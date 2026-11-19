@@ -56,6 +56,11 @@ running, **JUMP** jumps. Key bindings live in `KEY_BINDINGS` in `src/player/Inpu
 
 ## Scripts
 
+> **Data freeze (G1).** The turn-restriction snapshot is frozen. `data:build`, `data:all`, `data:fetch`,
+> `data:streetscape`, `data:places` and `data:restrictions:fetch` are disabled and refuse to run. Do not run
+> `fetch-*.ts --force` directly or any world regeneration command until the G1 refresh-hardening milestone is
+> approved. See [docs/G1_REFRESH_HARDENING.md](docs/G1_REFRESH_HARDENING.md).
+
 | Command | What it does |
 |---|---|
 | `npm run dev` | Development server on 0.0.0.0:3000 |
@@ -77,6 +82,10 @@ Microsoft Edge by default; set `K3D_CHANNEL=chromium` after `npx playwright inst
 use Playwright's browser instead.
 
 ## Refreshing the map data
+
+> **FROZEN (G1): do not follow these instructions** until the refresh-hardening milestone in
+> [docs/G1_REFRESH_HARDENING.md](docs/G1_REFRESH_HARDENING.md) is approved. The commands below are kept for
+> reference only; the npm scripts refuse to run and the direct `fetch-*.ts --force` commands must not be run.
 
 `npm run data:streetscape` (shophouse rows, street furniture) and `npm run data:places` (shop
 identities; reads `data/places-overrides.json`) can be run on their own after editing their inputs.

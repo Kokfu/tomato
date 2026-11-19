@@ -9,6 +9,10 @@
 //            (boardwalks / jetties mapped inside the river polygon). Off by default.
 //   --debug  print every segment dropped for crossing water or a building.
 //   --drive  V8.4: build the car routing graph (public/data/kuching/drive-graph.json) instead.
+//   --restrictions  (with --drive) G1: append the OSM turn-restriction metadata as ONE optional top-level key
+//            `restrictions`, serialised last (tools/generate-world/compile-restrictions.ts). Reads
+//            data-src/osm/kuching-restrictions(.meta).json; without the flag or without that file the output is
+//            exactly the V8.6 graph. Metadata only: nothing in the graph or in src/ reads it yet.
 //
 // Drive profile (--drive):
 //  - only carriageway classes a car may use (src/vehicle/RoadQuery.ts DRIVABLE_CLASSES) that are wide
@@ -17,7 +21,7 @@
 //  - access=no|private, motor_vehicle / motorcar / vehicle = no|private and service=emergency_access are out;
 //  - oneway=yes|true|1, oneway=-1, junction=roundabout|circular and motorways are directed edges (flag 4:
 //    travel from node a to node b only); no deck rule (only bridge-tagged ways cross water);
-//  - turn restrictions are not available: the OSM extract holds no type=restriction relations.
+//  - turn restrictions are not part of the road cache; G1 adds them as metadata from a separate, date-pinned extract.
 //
 // Rules:
 //  - only walkable highway ways (osm.ts isWalkable) and open man_made=pier ways, inside the manifest area;
@@ -25,7 +29,11 @@
 //  - a segment that lies over water becomes an edge only when its way is bridge-tagged or a pier;
 //  - a segment that passes through a solid building footprint is dropped (the player cannot walk it);
 //  - chains of degree-2 nodes with identical attributes are contracted into one edge with geometry.
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { compileRestrictions, parseRestrictionData, checkDatePins, restrictionGate, COMPILER_VERSION } from './compile-restrictions.ts';
+import type { Lineage, RestrictionsKey } from './compile-restrictions.ts';
+import { checkFrozenKey, checkFrozenSources, guardedGraphWrite, FROZEN_DOC } from './restrictions-freeze.ts';
 import { CHUNK_SIZE, QUANT } from '../../src/world/config.ts';
 import { ROAD_TYPES, BUILDING_KINDS } from '../../src/world/types.ts';
 import type { ChunkData, Manifest, RoadType } from '../../src/world/types.ts';
@@ -40,6 +48,21 @@ import type { Pt } from './osm.ts';
 const OUT = 'public/data/kuching';
 const t0 = Date.now();
 const log = (...a: unknown[]) => console.log(`[graph ${((Date.now() - t0) / 1000).toFixed(1)}s]`, ...a);
+// G1 guard (fail closed, no override): the car graph carries the frozen restriction key, so it is never written without it.
+// This runs before any computation and before any write.
+if (process.argv.includes('--drive') && !process.argv.includes('--restrictions')) {
+  console.error(`build-graph.ts --drive needs --restrictions: the drive graph carries the frozen turn-restriction key and is never written without it. See ${FROZEN_DOC}.`);
+  process.exit(1);
+}
+// G1 guard: a direct drive build also checks the four frozen source caches (full-file hashes, as the preflight does) before any work.
+if (process.argv.includes('--drive')) {
+  const rd = (f: string): Buffer | undefined => (existsSync(f) ? readFileSync(f) : undefined);
+  const srcErrors = checkFrozenSources({
+    extractText: rd('data-src/osm/kuching-restrictions.json'), metaText: rd('data-src/osm/kuching-restrictions.meta.json'),
+    roadText: rd('data-src/osm/kuching.json'), roadMetaText: rd('data-src/osm/kuching.meta.json'),
+  });
+  if (srcErrors.length) throw new Error(`the source caches are not the frozen ones, nothing written:\n  ${srcErrors.join('\n  ')}`);
+}
 
 const manifest = JSON.parse(readFileSync(`${OUT}/manifest.json`, 'utf8')) as Manifest;
 let cx0 = Infinity, cx1 = -Infinity, cz0 = Infinity, cz1 = -Infinity;
@@ -64,6 +87,8 @@ const deckWays = new Set<number>();
 const ALLOW_DECKS = process.argv.includes('--decks');
 const DEBUG = process.argv.includes('--debug');
 const DRIVE = process.argv.includes('--drive');
+const RESTRICTIONS = process.argv.includes('--restrictions');
+if (RESTRICTIONS && !DRIVE) { console.error('--restrictions needs --drive'); process.exit(1); }
 const NO = new Set(['no', 'private']);
 /** Drive profile: may a car use this way, and in which direction (0 = both, 1 = node order, -1 = against it)? */
 function driveAccess(tags: Record<string, string>, type: RoadType): { ok: boolean; dir: 0 | 1 | -1 } {
@@ -147,7 +172,8 @@ log(`area ${JSON.stringify(AREA)}, ${chunkWater.size} chunks with water, ${nBuil
 // ---------------------------------------------------------------------------------------------
 // Segments from walkable OSM ways
 // ---------------------------------------------------------------------------------------------
-interface Seg { a: number; b: number; attr: number; len: number }
+// `way` is OSM lineage for the restriction compiler only (G1); nothing else reads it.
+interface Seg { a: number; b: number; attr: number; len: number; way: number }
 interface Attr { t: number; f: number; n: number; way: number }
 const { elements } = loadOsm();
 const names: string[] = [];
@@ -237,7 +263,7 @@ for (const el of elements) {
     pos.set(el.nodes[i], b);
     // Directed (one-way) segments run from a to b in the direction of travel.
     const [na, nb] = dir === -1 ? [el.nodes[i], el.nodes[i - 1]] : [el.nodes[i - 1], el.nodes[i]];
-    segs.push({ a: na, b: nb, attr: deck && !bridge ? deckAttrOf() : ai, len });
+    segs.push({ a: na, b: nb, attr: deck && !bridge ? deckAttrOf() : ai, len, way: wayId });
     if (deck) stats.bridgeSegments++;
     used = true;
   }
@@ -246,13 +272,16 @@ for (const el of elements) {
 stats.segments = segs.length;
 
 // Duplicate segments (two ways drawn over the same node pair): keep one per attribute.
+// (G1 side channel: the dropped duplicate's way id is remembered so a restriction naming it still resolves.)
+const lineageAlias: Lineage['alias'] = [];
 {
-  const seen = new Set<string>();
+  const seen = new Map<string, Seg>();
   let w = 0;
   for (const s of segs) {
     const k = s.a < s.b || attrs[s.attr].f & EDGE_ONEWAY ? `${s.a}_${s.b}_${s.attr}` : `${s.b}_${s.a}_${s.attr}`;
-    if (seen.has(k)) continue;
-    seen.add(k);
+    const kept = seen.get(k);
+    if (kept) { if (kept.way !== s.way) lineageAlias.push({ way: s.way, keptWay: kept.way, a: s.a, b: s.b, oneway: (attrs[s.attr].f & EDGE_ONEWAY) !== 0 }); continue; }
+    seen.set(k, s);
     segs[w++] = s;
   }
   segs.length = w;
@@ -282,9 +311,12 @@ const isJunction = (n: number): boolean => {
 };
 interface Edge { a: number; b: number; attr: number; mid: number[] }
 const edges: Edge[] = [];
+/** G1 side channel, parallel to `edges`: OSM way id of each contracted segment in a -> b order. Never used for the graph. */
+const lineageWays: number[][] = [];
 const usedSeg = new Uint8Array(segs.length);
 const walk = (start: number, first: number): void => {
   const mid: number[] = [];
+  const wayIds: number[] = [];
   let node = start, si = first;
   // A one-way chain walked against its direction is stored reversed, so that a -> b is the direction of travel.
   const rev = (attrs[segs[first].attr].f & EDGE_ONEWAY) !== 0 && segs[first].a !== start;
@@ -292,7 +324,9 @@ const walk = (start: number, first: number): void => {
     usedSeg[si] = 1;
     const s = segs[si];
     const next = s.a === node ? s.b : s.a;
+    wayIds.push(s.way);
     if (next === start || isJunction(next)) {
+      lineageWays.push(rev ? wayIds.reverse() : wayIds);
       edges.push(rev ? { a: next, b: start, attr: s.attr, mid: mid.reverse() } : { a: start, b: next, attr: s.attr, mid });
       return;
     }
@@ -372,7 +406,7 @@ edges.forEach((e, ei) => {
   if (at.way) { ways[ei] = at.way; bridgeEdges++; }
 });
 
-const graph: GraphFile = {
+const graph: GraphFile & { restrictions?: RestrictionsKey } = {
   v: GRAPH_VERSION,
   scale: GRAPH_SCALE,
   bounds: AREA,
@@ -384,9 +418,49 @@ const graph: GraphFile = {
   ways,
 };
 if (DRIVE) graph.profile = 'drive';
+// G1: optional turn-restriction metadata, one extra key serialised LAST (every other key stays byte-identical).
+const RESTR_DATA = 'data-src/osm/kuching-restrictions.json', RESTR_META = 'data-src/osm/kuching-restrictions.meta.json';
+if (RESTRICTIONS) {
+  if (!existsSync(RESTR_DATA) || !existsSync(RESTR_META)) {
+    throw new Error(`--restrictions was given but ${RESTR_DATA} (or its .meta.json) is missing: the frozen restriction snapshot cannot be rebuilt, nothing written. Supply the exact frozen files; see ${FROZEN_DOC}.`);
+  } else {
+    const text = readFileSync(RESTR_DATA, 'utf8');
+    const meta = JSON.parse(readFileSync(RESTR_META, 'utf8')) as { sha256: string; osmBase: string | null; datePin: string; query: string };
+    const sha256 = createHash('sha256').update(text).digest('hex');
+    if (sha256 !== meta.sha256) throw new Error(`${RESTR_DATA} sha256 ${sha256} does not match ${RESTR_META} (${meta.sha256}); re-run fetch-restrictions.ts`);
+    // D3: the extract, its meta and the road cache must carry one date pin; nothing has been written yet when this throws.
+    const roadMeta = existsSync('data-src/osm/kuching.meta.json') ? JSON.parse(readFileSync('data-src/osm/kuching.meta.json', 'utf8')) : {};
+    const pinErrors = checkDatePins({ extract: JSON.parse(text).datePin, meta: meta.datePin, road: roadMeta.osmBaseTimestamp });
+    if (pinErrors.length) throw new Error(`restriction source / road cache date mismatch, nothing written:\n  ${pinErrors.join('\n  ')}\n  Re-run node tools/extract-map-data/fetch-restrictions.ts --force against the current road cache.`);
+    const cacheWays = new Map<number, number[]>();
+    for (const el of elements) if (el.type === 'way' && el.nodes) cacheWays.set(el.id, el.nodes);
+    const lineage: Lineage = {
+      edges: edges.map((e, i) => ({ nodes: [e.a, ...e.mid, e.b], ways: lineageWays[i], oneway: (attrs[e.attr].f & EDGE_ONEWAY) !== 0 })),
+      alias: lineageAlias,
+    };
+    const rdata = parseRestrictionData(JSON.parse(text));
+    const key = compileRestrictions(lineage, rdata, {
+      source: 'kuching-restrictions.json', sha256, osmBase: meta.osmBase, datePin: meta.datePin, query: meta.query, compiler: COMPILER_VERSION,
+    }, cacheWays);
+    graph.restrictions = key;
+    // R2-D2b: verify the would-be graph and the member mapping (lineage exists only here) BEFORE anything is written.
+    const gate = restrictionGate(graph, key, lineage, rdata);
+    const bad = gate.errors;
+    const rep = { warnings: gate.warnings };
+    for (const w of rep.warnings) console.warn(`  restrictions warning: ${w}`);
+    if (bad.length) throw new Error(`compiled restrictions failed verification, nothing written:\n  ${bad.slice(0, 40).join('\n  ')}${bad.length > 40 ? `\n  ... and ${bad.length - 40} more errors (total ${bad.length})` : ''}`);
+    log('restrictions', JSON.stringify(key.counts), `${rep.warnings.length} warning(s)`);
+  }
+}
+if (DRIVE) {
+  // G1 guard: the compiled key must be exactly the frozen snapshot; otherwise nothing is written.
+  const frozenErrors = checkFrozenKey(graph.restrictions);
+  if (frozenErrors.length) throw new Error(`compiled restrictions differ from the frozen snapshot, nothing written:\n  ${frozenErrors.join('\n  ')}`);
+}
 const json = JSON.stringify(graph);
 const FILE = DRIVE ? 'drive-graph.json' : 'graph.json';
-writeFileSync(`${OUT}/${FILE}`, json);
+// The ONLY write of a graph: it must be byte for byte the frozen snapshot (complete sha256), otherwise nothing is written.
+guardedGraphWrite(DRIVE ? 'drive' : 'walk', `${OUT}/${FILE}`, json);
 log('stats', JSON.stringify({
   ...stats, ...(DRIVE ? driveStats : {}), nodes: nodesOut.length / 2, edges: edges.length, shapeVertices: vertices, bridgeEdges, names: names.length,
   lengthKm: +totalKm.toFixed(1), edgesTouchingObstacleAfterQuantisation: wetAfterQuant, bytes: json.length,
