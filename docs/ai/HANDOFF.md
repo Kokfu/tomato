@@ -35,9 +35,12 @@ The last two are documented in the G1 doc; not recomputed by me.
 
 ## Unresolved
 - Push/merge of `6feaccd`; final release proposal (live Cloudflare production commit/settings unknown); stale docs (list in
-  PROJECT_STATE); RD-0 results.
+  PROJECT_STATE); RD-0 done 2026-11-20, see ACTIVE_MILESTONE (c) and Mobile `reports/omb-pilot/rd0/RD0_BASELINE.md`;
+  M2b-1 approved 02:03: cause = VEC4 GLB vertex colours flipping three.js vertexAlphas variant; one-file fix in Mobile
+  worktree (uncommitted, src/v5/V5Scene.ts, reports/omb-pilot/m2b/), Codex ACCEPT WITH LISTED FIXES (none in src/); A/B runner ready 12:32
+  (reports/omb-pilot/m2b/AB_PROTOCOL.md); awaiting supervised phone A/B + owner acceptance; phone FPS gain not yet measured. RD-0/M2a raw data in Mobile test-results/ was wiped by a Playwright run 2026-11-20 (summaries survive).
+  Release Option A smoke tests, checklist and final proposal still pending.
 - Roadmap G2 names `src/navigation/*`, which does not exist; router is `src/ui/Router.ts`.
-- Cause of frequent three.js program lookups is undetermined (`M2A_FINDINGS.md:157`); that is M2b-0.
 
 ## Approval boundaries
 Explicit owner approval is required for: commit, merge, rebase of shared branches, push, deploy, deleting important files,

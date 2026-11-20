@@ -35,6 +35,11 @@ Approved by the owner on 2026-11-19 (per task brief). Roadmap: [ROADMAP](ROADMAP
   A = stationary in the car, B = Jalan China lane drive) for emulation-vs-device comparison; plus a 10 min sustained run.
 - Roles: Claude prepares the instrumentation; Codex reviews the method before device runs; Atlas runs and reports.
 - Do not start M2b, mesh merging, G2, G1-H or visual work on the strength of this approval.
+- **Status 2026-11-20: measurement complete** (supervised session s1, 00:52-01:34, owner-approved Option A safety exception).
+  15/15 runs valid; phone left with no adb mappings. Report: `reports/omb-pilot/rd0/RD0_BASELINE.md` (Mobile worktree,
+  untracked). Headline: 60 Hz; walk 60 FPS; car views 46-54 FPS, bimodal 16.7/33 ms frames; no thermal drop in 10 min;
+  setProgram+getProgram ~44 % inclusive of busy CPU in drive B; no GPU timer on Adreno 610. Owner approved the M2b-1
+  prototype (program-selection reduction) 2026-11-20 02:03; see HANDOFF.
 
 ## Boundaries
 Commit, merge, rebase of shared branches, push, deploy, deleting important files, destructive git, refreshing geographic data
