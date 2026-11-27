@@ -10,6 +10,7 @@ function computeDataHash(commit: string): string {
     'public/data/kuching/streetscape-report.json',
     'public/data/kuching/places/index.json',
     'public/data/kuching/jobs.json',
+    'public/data/kuching/services.json',
     'public/data/kuching/drive-graph.json',
   ]) {
     if (existsSync(f)) h.update(readFileSync(f));
