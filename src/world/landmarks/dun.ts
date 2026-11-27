@@ -38,7 +38,7 @@ const DRUM_R = 0.44;
 
 /** Gold roof metal: one shared PBR material lit by a small analytic sky reflection. */
 let goldMat: THREE.MeshStandardMaterial | null = null;
-function gold(): THREE.MeshStandardMaterial {
+export function gold(): THREE.MeshStandardMaterial {
   if (goldMat) return goldMat;
   const w = 16, h = 8, px = new Uint8Array(w * h * 4);
   const ground = [112, 104, 86], horizon = [214, 226, 232], zenith = [86, 140, 204];

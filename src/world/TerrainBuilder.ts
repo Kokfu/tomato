@@ -23,7 +23,8 @@ const ROAD_APRON: Partial<Record<RoadType, number>> = { motorway: 1.2, trunk: 2.
 
 /** Paint mapped land-use polygons into a small ground texture for the chunk (yields between layers, V8.2). */
 function* groundTexture(data: ChunkData, size: number): Generator<void, THREE.CanvasTexture> {
-  const c = document.createElement('canvas');
+  // P1: in the chunk worker (src/world/worker) there is no document; an OffscreenCanvas draws the same.
+  const c = typeof document !== 'undefined' ? document.createElement('canvas') : (new OffscreenCanvas(size, size) as unknown as HTMLCanvasElement);
   c.width = c.height = size;
   const g = c.getContext('2d')!;
   g.fillStyle = ROUGH;

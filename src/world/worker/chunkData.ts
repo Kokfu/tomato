@@ -1,0 +1,24 @@
+// P1: the corrections applied to a chunk's data as it arrives, in one place, because the data is parsed twice: by
+// ChunkManager on the main thread (collision, minimap, traffic) and by the chunk worker (the meshes). A correction added
+// to one and not the other would build meshes from different data than the collision; `fingerprint` catches that (the
+// worker then refuses to build the chunk, and the main thread builds it, with a console warning).
+import { QUANT } from '../config.ts';
+import type { ChunkData } from '../types.ts';
+import { ROAD_WIDTHS } from '../district/mainBazaar.ts';
+import { patchHeroData } from '../district/indiaStreet.ts';
+
+/** Every correction to a downloaded chunk, in order. Add new ones here, not in ChunkManager.fetchChunk. */
+export function patchChunkData(data: ChunkData): void {
+  // District carriageway widths estimated from photographs (see district/mainBazaar.ts).
+  for (const r of data.roads) if (ROAD_WIDTHS[r.id]) r.w = r.rw = Math.round(ROAD_WIDTHS[r.id] * QUANT);
+  // N1-M5: India Street's rows get their street frontage (district/indiaStreet.ts; nothing happens with ?m5=0).
+  patchHeroData(data);
+}
+
+/** A cheap summary of a patched chunk (counts, ids, widths, heights) that differs when the corrections differ. */
+export function fingerprint(data: ChunkData): string {
+  let b = 0, r = 0;
+  for (const x of data.buildings) b = (b * 31 + x.id + x.h + x.r[0].length) % 1e9;
+  for (const x of data.roads) r = (r * 31 + x.id + (x.w ?? 0) + x.p.length) % 1e9;
+  return `${data.buildings.length}/${data.roads.length}/${data.areas?.length ?? 0}/${b}/${r}`;
+}

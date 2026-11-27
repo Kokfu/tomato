@@ -6,7 +6,8 @@
 //        [--scenarios=A,B,C,D,E] [--quality=medium] [--runs=2]
 // Scenarios: A stationary at Jalan China, B the 88 m Jalan China lane, C the block loop (Carpenter, Bishopgate,
 // Main Bazaar), D the 2 km high-speed run on Jalan Tun Abang Haji Openg (crosses many chunk borders),
-// E the central-city loop (Main Bazaar -> India Street south edge -> City Mosque -> Jalan Gambier -> Main Bazaar -> Padungan).
+// E the central-city loop (Main Bazaar -> India Street south edge -> City Mosque -> Jalan Gambier -> Main Bazaar -> Padungan),
+// F (P1) the fast drive: 1.9 km south on Jalan Tun Ahmad Zaidi Adruce at 80 km/h (the straight trunk road toward the airport).
 // Every scenario runs `runs` times in the same page: run 1 is cold (fresh browser profile: empty HTTP cache, no
 // compiled shaders, chunks never built), later runs are warm (HTTP cache and shader programs warm, chunk meshes
 // rebuilt as they stream in again).
@@ -31,6 +32,8 @@ const SCEN = opt('scenarios', MOBILE ? 'A,C,E' : 'A,B,C,D,E').split(','), QUALIT
 const DEV = process.argv.includes('--dev');
 /** --trace=file.json: record a Chrome trace (all processes, GPU included) of the first scenario of the first run. */
 const TRACE = opt('trace', '');
+/** --trace-light (P1): leave the JS sampling profiler and per-task timeline out of the trace (a phone trace of E is then ~10x smaller). */
+const TRACE_LIGHT = process.argv.includes('--trace-light');
 /** --cpu=4: CPU throttling through the DevTools protocol (low frame-rate runs). */
 const CPU = +opt('cpu', '1');
 /** --gps=fort-margherita: V8.4 builds only: keep a GPS (driving) route to this landmark active during every scenario. */
@@ -95,6 +98,17 @@ function highSpeedRoute(): [number, number][] {
  * Jalan Padungan (Cat Column) -> Jalan Main Bazaar -> India Street south edge (Khoo Hun Yeang, chunk -1_-1) ->
  * City Mosque (chunk -2_-1) -> Jalan Market / India Street west mouth & Waterfront (chunk -1_-1).
  */
+/**
+ * P1 Scenario F: the fast drive S2's airport trips will make, on the longest straight trunk road in today's map: Jalan
+ * Tun Ahmad Zaidi Adruce, 1.95 km due south from Jalan Satok (-723, 610) to the map's south edge, at 80 km/h. It crosses
+ * a chunk border about every 12 s, the rate a 60-80 km/h drive to the airport will stream chunks.
+ */
+function fastRoute(): [number, number][] {
+  const { pts } = chainOfWays(waysNamed('Jalan Tun Ahmad Zaidi Adruce'), [-723, 610]);
+  // stop 80 m short of the data edge (z 2560)
+  return pts.filter((p) => p[1] < 2480);
+}
+
 function centralCityRoute(): [number, number][] {
   const g = new RouteGraph(JSON.parse(readFileSync(`${DATA}/drive-graph.json`, 'utf8')));
   const wps: [number, number][] = [
@@ -164,9 +178,11 @@ function instrument(): void {
         t: +(now).toFixed(1), dt: +(now - P.last).toFixed(2), sp: +Math.abs(car.vf).toFixed(1),
         calls: info.render.calls, tris: info.render.triangles, progs: info.programs?.length ?? 0,
         geo: info.memory.geometries, tex: info.memory.textures, heap: mem ? Math.round(mem.usedJSHeapSize / 1e5) / 10 : 0,
-        built: ch.stats.built, fetched: ch.stats.fetched, chunks: ch.loadedCount, cam: camSample(),
+        built: ch.stats.built, disposed: ch.stats.disposed, fetched: ch.stats.fetched, chunks: ch.loadedCount, cam: camSample(),
         ...Object.fromEntries(Object.entries(P.acc).map(([key, v]) => [key, +(v as number).toFixed(2)])),
         ...(Object.keys(P.gc).length ? { gc: P.gc } : {}),
+        ...(P.ng?.length ? { ng: P.ng.splice(0).slice(0, 12) } : {}),
+        ...(P.gl ? { gl: Object.fromEntries(Object.entries(P.gl).splice(0)) } : {}),
       });
       // Names of the shader programs compiled during this frame.
       const progs = info.programs ?? [];
@@ -186,14 +202,70 @@ function instrument(): void {
         f.who = [...new Set(who)]; f.keys = fresh.map((p: any) => String(p.cacheKey));
       }
       P.progN = progs.length;
+      // P1: a slow frame shows in a --trace as a user-timing span named after its length (find it in the trace).
+      if (now - P.last > 80) try { performance.measure(`k3d-slow-${Math.round(now - P.last)}`, { start: P.last, end: now }); } catch { /* old browser */ }
     }
     P.acc = {};
     P.gc = {};
+    if (P.gl) for (const key of Object.keys(P.gl)) delete P.gl[key];
     P.last = now;
     const t = performance.now();
     try { return upd.apply(this, a); } finally { P.acc['world.update'] = performance.now() - t; }
   };
   // --who-render (V8.6): name the object drawn when a program is created, in any scene (Object3D.onAfterRender).
+  // --gl-calls (P1): the WebGL calls that cost the GPU process work, counted per frame (`gl` on the frame record):
+  // buffer and texture uploads (count, KB), deletions, mipmaps, shader compiles / links, sync program queries (count,
+  // JS ms) and draw calls.
+  if (w.__glCalls) {
+    const gl = k.renderer.getContext(), G: Record<string, number> = (P.gl = {});
+    const count = (name: string, kb?: (a: any[]) => number, timed = false) => {
+      const f = gl[name];
+      if (typeof f !== 'function') return;
+      gl[name] = function (...a: any[]) {
+        G[name] = (G[name] ?? 0) + 1;
+        if (kb) G[`${name}KB`] = Math.round((G[`${name}KB`] ?? 0) + kb(a));
+        if (!timed) return f.apply(gl, a);
+        const t = performance.now();
+        try { return f.apply(gl, a); } finally { G[`${name}Ms`] = +((G[`${name}Ms`] ?? 0) + performance.now() - t).toFixed(1); }
+      };
+    };
+    const bytes = (x: any) => (x && typeof x === 'object' ? (x.byteLength ?? (x.width ? x.width * x.height * 4 : 0)) : typeof x === 'number' ? x : 0) / 1024;
+    count('bufferData', (a) => bytes(a[1]));
+    count('bufferSubData', (a) => bytes(a[2]));
+    count('deleteBuffer');
+    count('texImage2D', (a) => bytes(a[a.length - 1]));
+    count('texSubImage2D', (a) => bytes(a[a.length - 1]));
+    count('texStorage2D', (a) => (a[3] * a[4] * 4) / 1024);
+    count('generateMipmap', undefined, true);
+    count('deleteTexture');
+    count('compileShader');
+    count('linkProgram');
+    count('getProgramParameter', undefined, true);
+    count('getShaderParameter', undefined, true);
+    count('getProgramInfoLog', undefined, true);
+    count('drawElements');
+    count('drawElementsInstanced');
+    count('drawArrays');
+  }
+  // --who-geo (P1): every object whose geometry (or instance buffer) is drawn for the first time, per frame: what was
+  // uploaded in that frame's render. Recorded as `ng` on the frame: [path, vertices, KB].
+  if (w.__whoGeo) {
+    let o3 = Object.getPrototypeOf(W.scene); while (o3 && !Object.prototype.hasOwnProperty.call(o3, 'onAfterRender')) o3 = Object.getPrototypeOf(o3);
+    const seen = new WeakSet<object>();
+    P.ng = [];
+    o3.onAfterRender = function (_r: any, _s: any, _c: any, g: any) {
+      const key = this.isInstancedMesh ? this.instanceMatrix : g;
+      if (!key || seen.has(key)) return;
+      seen.add(key);
+      if (!P.on) return;
+      let kb = 0;
+      if (g && !seen.has(g)) seen.add(g);
+      for (const a of Object.values(g?.attributes ?? {}) as any[]) kb += a.array?.byteLength ?? 0;
+      if (g?.index) kb += g.index.array.byteLength;
+      const path: string[] = []; for (let a: any = this; a && path.length < 4; a = a.parent) path.push(a.name || a.type);
+      P.ng.push([path.join('<'), g?.attributes?.position?.count ?? 0, Math.round(kb / 1024)]);
+    };
+  }
   if (w.__whoRender) {
     let o3 = Object.getPrototypeOf(W.scene); while (o3 && !Object.prototype.hasOwnProperty.call(o3, 'onAfterRender')) o3 = Object.getPrototypeOf(o3);
     let n0 = k.renderer.info.programs.length;
@@ -289,7 +361,7 @@ function summarise(frames: any[], builds: any[], loaf: any[]) {
   const worst = [...frames].sort((a, c) => c.dt - a.dt).slice(0, 8).map((f) => {
     const parts = Object.fromEntries(keys.filter((key) => (f[key] ?? 0) > 1).map((key) => [key, f[key]]));
     const prev = frames[frames.indexOf(f) - 1];
-    return { dt: f.dt, sp: f.sp, ...parts, gc: f.gc, pn: f.pn, newProgs: prev ? f.progs - prev.progs : 0, newGeo: prev ? f.geo - prev.geo : 0, newTex: prev ? f.tex - prev.tex : 0, builtΔ: prev ? f.built - prev.built : 0 };
+    return { dt: f.dt, sp: f.sp, ...parts, ng: f.ng, prevNg: prev?.ng, gl: f.gl, prevGl: prev?.gl, gc: f.gc, pn: f.pn, newProgs: prev ? f.progs - prev.progs : 0, newGeo: prev ? f.geo - prev.geo : 0, newTex: prev ? f.tex - prev.tex : 0, builtΔ: prev ? f.built - prev.built : 0 };
   });
   // Camera: per-frame changes of height-above-car and boom length (jitter shows as sign reversals of the change),
   // angular acceleration of the view (rad/s^2), frames clipped / occluded / with a wall within 0.4 m.
@@ -354,7 +426,7 @@ async function run(page: Page, name: string, fn: () => Promise<any>) {
   for (const w of s.worst.slice(0, 5)) console.log('  worst', JSON.stringify(w));
   for (const b of s.worstBuilds) console.log('  build', JSON.stringify(b));
   for (const c of s.compiles) console.log('  compile', JSON.stringify({ ...c, keys: undefined }));
-  return { name, ...s, collision, frameTimes: frames.map((f: any) => [Math.round(f.t), f.dt, f.sp, f.heap, +(f.physics ?? 0).toFixed(1), +(f.pipeline ?? f.render ?? 0).toFixed(1), +(f.other ?? 0).toFixed(1)]) };
+  return { name, ...s, collision, frameTimes: frames.map((f: any) => [Math.round(f.t), f.dt, f.sp, f.heap, +(f.physics ?? 0).toFixed(1), +(f.pipeline ?? f.render ?? 0).toFixed(1), +(f.other ?? 0).toFixed(1), f.built, f.disposed, f.geo, f.tex, +(f.build ?? 0).toFixed(1)]) };
 }
 
 async function toCar(page: Page) {
@@ -426,19 +498,22 @@ try {
   // P0 GPU split: every pixel ratio the game sets is scaled by RES (applyResolution runs on resize; the adaptive
   // resolution is off for the bench, so nothing else changes it).
   if (RES !== 1) await page.evaluate((f) => { const r = (window as any).__k3d.renderer, set = r.setPixelRatio.bind(r); r.setPixelRatio = (p: number) => set(p * f); window.dispatchEvent(new Event('resize')); }, RES);
+  if (process.argv.includes('--gl-calls')) await page.evaluate(() => { (window as any).__glCalls = true; });
+  if (process.argv.includes('--who-geo')) await page.evaluate(() => { (window as any).__whoGeo = true; });
   if (process.argv.includes('--who-render')) await page.evaluate(() => { (window as any).__whoRender = true; });
   if (process.argv.includes('--physics-detail')) await page.evaluate(() => { (window as any).__physDetail = true; });
   await page.evaluate(instrument);
   const start = await page.evaluate(() => { const c = (window as any).__k3d.driving.car; return { x: c.x, z: c.z, h: c.heading }; });
   const hs = SCEN.includes('D') ? highSpeedRoute() : [];
   const cc = SCEN.includes('E') ? centralCityRoute() : [];
+  const fr = SCEN.includes('F') ? fastRoute() : [];
   for (let runNo = 1; runNo <= RUNS; runNo++) {
     const tag = runNo === 1 ? 'cold' : `warm${runNo - 1}`;
     for (const sc of SCEN) {
       // Every scenario starts from a settled world at its starting place.
       await leaveCar(page);
-      if (sc === 'D' || sc === 'E') {
-        const route = sc === 'D' ? hs : cc;
+      if (sc === 'D' || sc === 'E' || sc === 'F') {
+        const route = sc === 'D' ? hs : sc === 'E' ? cc : fr;
         const h0 = Math.atan2(route[1][0] - route[0][0], route[1][1] - route[0][1]);
         await page.evaluate(([x, z]) => (window as any).__k3d.player.teleport(x, z), route[0]);
         await waitChunks(page);
@@ -461,12 +536,13 @@ try {
       }
       await page.waitForTimeout(1500);
       const tracing = TRACE && runNo === 1 && sc === SCEN[0];
-      if (tracing) await browser.startTracing(page, { path: TRACE, categories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'toplevel', 'v8', 'disabled-by-default-v8.gc', 'gpu', 'gpu.angle', 'disabled-by-default-gpu.angle', 'gpu.service', 'gpu.decoder', 'cc', 'viz', 'blink.user_timing'] });
+      if (tracing) await browser.startTracing(page, { path: TRACE, categories: TRACE_LIGHT ? ['devtools.timeline', 'toplevel', 'v8', 'disabled-by-default-v8.gc', 'gpu', 'gpu.service', 'viz', 'blink.user_timing'] : ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'toplevel', 'v8', 'disabled-by-default-v8.gc', 'gpu', 'gpu.angle', 'disabled-by-default-gpu.angle', 'gpu.service', 'gpu.decoder', 'cc', 'viz', 'blink.user_timing', 'disabled-by-default-v8.cpu_profiler', 'disabled-by-default-devtools.timeline.frame', 'loading'] });
       if (sc === 'A') results.push(await run(page, `A stationary ${tag}`, async () => { await page.waitForTimeout(10_000); return { stationary: true }; }));
       if (sc === 'B') results.push(await run(page, `B Jalan China lane ${tag}`, () => driveRoute(page, LANE, { speed: 8, realTime: true, maxSeconds: 60 })));
       if (sc === 'C') results.push(await run(page, `C block loop ${tag}`, () => driveRoute(page, BLOCK_LOOP_V7, { speed: 9, realTime: true, maxSeconds: 200 })));
       if (sc === 'D') results.push(await run(page, `D high-speed 2 km ${tag}`, () => driveRoute(page, hs, { speed: 27, cornerSpeed: 9, realTime: true, maxSeconds: 300, tolerance: 8 })));
       if (sc === 'E') results.push(await run(page, `E central loop ${tag}`, () => driveRoute(page, cc, { speed: 15, cornerSpeed: 5.5, realTime: true, maxSeconds: 320, tolerance: 7 })));
+      if (sc === 'F') results.push(await run(page, `F fast trunk ${tag}`, () => driveRoute(page, fr, { speed: 22.2, cornerSpeed: 12, realTime: true, maxSeconds: 200, tolerance: 8 })));
       if (tracing) await browser.stopTracing();
       if (ADB) { results[results.length - 1].thermal = { before: thermalBefore, after: thermal() }; console.log('  thermal', JSON.stringify(results[results.length - 1].thermal)); }
       if (GPS) {

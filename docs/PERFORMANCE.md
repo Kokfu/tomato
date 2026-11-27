@@ -142,4 +142,4 @@ speed, Medium preset):
 | Graphics presets Low / Medium / High | Yes; they never change geography or collision |
 | Simplified machine-detected outlines | Yes: 0.3 m tolerance at build time, Overture footprints only (never OSM); flat roofs only |
 | Texture compression | Not used: the app ships no image textures (see `LIMITATIONS.md`) |
-| Worker-based chunk meshing | Not implemented (roadmap) |
+| Worker-based chunk meshing | P1 (PLAN_SOUTH.md): a Web Worker builds every chunk stage, the landmark models and the sign boards (`src/world/worker/`, `docs/south/p1/NOTES.md`); `?worker=0` builds on the main thread as before |

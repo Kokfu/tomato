@@ -13,7 +13,7 @@ main folder and night 3 runs in parallel (N3-M2 and N3-M3 in their own worktrees
 | # | Milestone | Model | Status | Commit | Result |
 |---|---|---|---|---|---|
 | P0 | Measure the lag on the real phone | Opus 5.5 High | **DONE** 2026-11-28 | (P0 commit, see `git log -- docs/south/p0`) | Phone Low p95 A/C/E 58.8/50.3/33.5 ms (half res 31.8/30.6/25.2). GPU-bound on pixels; V5 PBR materials alone take the old town from 60 to 30 fps. 447–576k triangles are real. Budgets proposed; P1 = Web Worker. `docs/south/p0/NOTES.md` |
-| P1 | No hitches | Opus 5.5 High | TODO | | |
+| P1 | No hitches | Opus 5.5 High | **DONE** 2026-11-28 | (P1 commit, see `git log -- docs/south/p1`) | Phone, 3 cold runs of C/E/F each: frames over 100 ms 9 → 4 (worst 162 → 148 ms), none from chunk building or uploads (P0's untimed stalls were major GCs of build garbage). Chunk building (all stages, landmarks, signs) in two Web Workers; main-thread build slices 46–122 → mostly 1–6 ms (11 ms once). p95 A/C/E/F 59.7/50.8/33.8/35.7 → 57.1/51.1/34.8/35.4 ms (E +1 ms). New scenario F. `?worker=0`. `docs/south/p1/NOTES.md` |
 | P2 | Lighter frames | Opus 5.5 High | TODO | | |
 | P3 | Quality that adapts by itself | Sonnet 5.5 High | TODO | | |
 | S2 | Grow the map south | Opus 5.5 High | TODO | | |
@@ -249,3 +249,14 @@ must re-check the new southern roundabouts as well.
   phone trace of the 110–214 ms untimed stalls.
 - 2026-11-28 P0: suggested for P2: first a cheaper Low-tier material for the V5 section (the largest GPU cost measured on
   the phone), then the V5 kit and old-town LOD, then the outer ring.
+- 2026-11-28 P1: the phone trace showed P0's 110–214 ms "untimed" frames are major GCs (81–91 ms) of chunk-building
+  garbage, plus first-draw stalls; so P1 moved all chunk building into Web Workers (unchanged builders, typed arrays
+  transferred) and spread GPU uploads (about 1 MB a frame); buffer reuse ("treadmill") was not needed.
+- 2026-11-28 P1: working budgets were P0's proposals (coordinator). Met: no frame over 100 ms from chunk building or
+  uploads in C, E, F (3 cold runs each). Not fully met: E's p95 is 1 ms worse (34.8 vs 33.8 ms, GPU side), one 11 ms
+  main-thread slice (a 1024×2048 sign texture upload), and the world completes up to 1.5× slower after a teleport.
+  Logged for P2; the owner confirms the budgets.
+- 2026-11-28 P1: the phone's battery sat at 35–36 °C idle, so runs were gated on battery ≤ 36 °C and CPU ≤ 42 °C (P0:
+  ≤ 32 °C, which only ran into its 15-minute limit tonight).
+- 2026-11-28 P1: merging night 3: N3-M2's `patchPlacesData` call in `ChunkManager.fetchChunk` must move into
+  `src/world/worker/chunkData.ts` (`patchChunkData`); then run `tools/dev/worker-compare.ts`. Details in the P1 notes.

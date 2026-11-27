@@ -30,8 +30,9 @@ export function whenCompiled(renderer: THREE.WebGLRenderer, materials: Set<THREE
   return new Promise((resolve) => {
     const check = () => {
       for (const m of materials) {
-        const p = (renderer.properties.get(m) as { currentProgram?: { isReady(): boolean } }).currentProgram;
-        if (!p || p.isReady()) materials.delete(m);
+        const p = (renderer.properties.get(m) as { currentProgram?: { isReady(): boolean; usedTimes: number } }).currentProgram;
+        // (P1: a material disposed meanwhile, such as a chunk's terrain replaced at another detail level, has a released program)
+        if (!p || p.usedTimes <= 0 || p.isReady()) materials.delete(m);
       }
       if (materials.size) window.setTimeout(check, 10); else resolve();
     };

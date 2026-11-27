@@ -303,6 +303,8 @@ export class V5Scene {
           if (!r.ok || !(r.headers.get('content-type') ?? '').startsWith('image/')) throw new Error(`${name}: ${r.status}`);
           const blob = await r.blob(), src = URL.createObjectURL(blob);
           const tex = await new THREE.TextureLoader().loadAsync(src).finally(() => URL.revokeObjectURL(src));
+          // P1: decode now, off the main thread; otherwise the first upload decodes it there (51 ms on the phone)
+          await (tex.image as HTMLImageElement).decode?.().catch(() => undefined);
           tex.colorSpace = srgb ? THREE.SRGBColorSpace : THREE.NoColorSpace;
           tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
           tex.anisotropy = aniso;

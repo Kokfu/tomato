@@ -1,0 +1,223 @@
+events 3991617, kept 607428, slow frames 5
+
+=== k3d-slow-86 at +0.0 s (window 85.8 ms)
+  [Renderer/DedicatedWorker thread]
+      64.1 ms of 82.4  toplevel ThreadControllerImpl::RunTask +-18.3 
+      64.1 ms of 82.4  devtools.timeline HandlePostMessage +-18.3 
+      64.1 ms of 82.3  v8 v8.callFunction +-18.2 
+      64.1 ms of 82.3  devtools.timeline FunctionCall +-18.2 {"data":{"columnNumber":208682,"functionName":"self.onmessage","isolate":"980880253163489062","lineNumber":3538,"sampleTraceId":4473919713553096,"scriptId":"3",
+       2.8 ms of 2.8  devtools.timeline,v8 MinorGC +50.5 {"type":"allocation failure","usedHeapSizeAfter":45495976,"usedHeapSizeBefore":56312768}
+       2.5 ms of 2.5  v8 V8.GCScavenger +50.5 {}
+       2.2 ms of 2.2  devtools.timeline,disabled-by-default-v8.gc V8.GC_SCAVENGER +50.8 {"epoch":237}
+       2.2 ms of 2.2  devtools.timeline,v8 MinorGC +26.8 {"type":"allocation failure","usedHeapSizeAfter":43056024,"usedHeapSizeBefore":50297548}
+       2.1 ms of 2.1  devtools.timeline,disabled-by-default-v8.gc V8.GC_SCAVENGER_SCAVENGE +50.8 {}
+       1.9 ms of 1.9  v8 V8.GCScavenger +26.8 {}
+  [Renderer/ThreadPoolForegroundWorker]
+      34.4 ms of 34.4  toplevel ThreadPool_RunTask +29.4 
+      22.7 ms of 26.6  toplevel ThreadPool_RunTask +63.1 
+      15.6 ms of 29.1  toplevel ThreadPool_RunTask +-13.5 
+      15.5 ms of 33.0  toplevel ThreadPool_RunTask +-17.5 
+      13.5 ms of 13.5  toplevel ThreadPool_RunTask +45.7 
+       2.4 ms of 2.4  devtools.timeline,disabled-by-default-v8.gc V8.GC_BACKGROUND_SAFEPOINT +50.6 {}
+       1.0 ms of 1.0  toplevel ThreadPool_RunTask +27.3 
+       1.0 ms of 1.0  devtools.timeline,disabled-by-default-v8.gc V8.GC_SCAVENGER_BACKGROUND_SCAVENGE_PARALLEL +27.3 {"epoch":236}
+       0.7 ms of 0.7  toplevel ThreadPool_RunTask +51.3 
+       0.7 ms of 0.7  toplevel ThreadPool_RunTask +27.3 
+  [GPU Process/VizCompositorThread]
+       3.6 ms of 5.1  toplevel ThreadControllerImpl::RunTask +-1.4 
+       3.6 ms of 5.0  viz,input.scrolling DisplayScheduler::OnBeginFrameDeadline +-1.4 
+       3.6 ms of 5.0  viz DisplayScheduler::DrawAndSwap +-1.4 
+       3.6 ms of 5.0  viz Display::DrawAndSwap +-1.4 
+       3.6 ms of 5.0  viz,benchmark,graphics.pipeline Graphics.Pipeline +-1.4 
+       3.3 ms of 4.3  viz,benchmark DirectRenderer::DrawFrame +-1.1 
+       3.2 ms of 4.1  viz DirectRenderer::DrawRenderPass +-1.0 
+       1.4 ms of 9.5  toplevel ThreadControllerImpl::RunTask +84.4 
+       1.4 ms of 9.4  viz,input.scrolling DisplayScheduler::OnBeginFrameDeadline +84.4 
+       1.4 ms of 9.4  viz DisplayScheduler::DrawAndSwap +84.4 
+  [GPU Process/CrGpuMain]
+      83.7 ms of 84.4  toplevel ThreadControllerImpl::RunTask +-0.7 
+      83.7 ms of 84.4  gpu,toplevel.flow Scheduler::RunTask +-0.7 
+      83.6 ms of 84.3  gpu GpuChannel::ExecuteDeferredRequest +-0.7 
+      83.6 ms of 84.3  gpu WebGL +-0.7 
+      83.6 ms of 84.3  gpu,toplevel.flow CommandBuffer::Flush +-0.7 
+      83.6 ms of 84.3  gpu CommandBufferStub::OnAsyncFlush +-0.7 
+      83.6 ms of 84.3  gpu CommandBufferService:PutChanged +-0.7 
+       2.0 ms of 11.4  toplevel ThreadControllerImpl::RunTask +83.8 
+       2.0 ms of 11.4  gpu,toplevel.flow Scheduler::RunTask +83.8 
+       1.9 ms of 7.7  viz SkiaOutputSurfaceImplOnGpu::FinishPaintRenderPass +83.9 
+  [Renderer/CrRendererMain]
+      10.2 ms of 10.7  toplevel ThreadControllerImpl::RunTask +-0.5 
+       9.1 ms of 9.3  devtools.timeline FireAnimationFrame +-0.3 
+       9.0 ms of 9.2  v8 v8.callFunction +-0.2 
+       9.0 ms of 9.1  devtools.timeline FunctionCall +-0.1 {"data":{"columnNumber":56055,"frame":"D32B2C1E3B03ED2C7ADFDC165EB540DF","functionName":"Xe","isolate":"7583672074777096563","lineNumber":4176,"sampleTraceId":4
+       0.7 ms of 0.7  toplevel ThreadControllerImpl::RunTask +15.8 
+       0.6 ms of 0.6  devtools.timeline HandlePostMessage +15.8 
+       0.5 ms of 0.5  v8 v8.callFunction +15.9 
+       0.3 ms of 19.9  toplevel ThreadControllerImpl::RunTask +85.5 
+       0.1 ms of 16.9  devtools.timeline FireAnimationFrame +85.7 
+       0.1 ms of 16.8  v8 v8.callFunction +85.7 
+
+=== k3d-slow-88 at +0.1 s (window 88.4 ms)
+  [GPU Process/VizCompositorThread]
+       9.8 ms of 9.8  toplevel ThreadControllerImpl::RunTask +76.7 
+       9.8 ms of 9.8  viz,input.scrolling DisplayScheduler::OnBeginFrameDeadline +76.7 
+       9.8 ms of 9.8  viz DisplayScheduler::DrawAndSwap +76.7 
+       9.8 ms of 9.8  viz Display::DrawAndSwap +76.8 
+       9.8 ms of 9.8  viz,benchmark,graphics.pipeline Graphics.Pipeline +76.8 
+       8.6 ms of 8.6  viz,benchmark DirectRenderer::DrawFrame +77.4 
+       8.5 ms of 10.2  toplevel ThreadControllerImpl::RunTask +-1.7 
+       8.5 ms of 10.2  viz,input.scrolling DisplayScheduler::OnBeginFrameDeadline +-1.7 
+       8.5 ms of 10.2  viz DisplayScheduler::DrawAndSwap +-1.7 
+       8.5 ms of 10.2  viz Display::DrawAndSwap +-1.7 
+  [GPU Process/CrGpuMain]
+      66.2 ms of 66.2  toplevel ThreadControllerImpl::RunTask +9.7 
+      66.1 ms of 66.1  gpu,toplevel.flow Scheduler::RunTask +9.7 
+      56.1 ms of 56.1  viz SkiaOutputSurfaceImplOnGpu::SwapBuffers +19.7 
+       9.9 ms of 9.9  viz SkiaOutputSurfaceImplOnGpu::FinishPaintRenderPass +9.7 
+       7.2 ms of 8.8  toplevel ThreadControllerImpl::RunTask +-1.5 
+       7.2 ms of 8.7  gpu,toplevel.flow Scheduler::RunTask +-1.5 
+       7.2 ms of 8.7  gpu GpuChannel::ExecuteDeferredRequest +-1.5 
+       7.2 ms of 8.7  gpu WebGL +-1.5 
+       7.2 ms of 8.7  gpu,toplevel.flow CommandBuffer::Flush +-1.5 
+       7.2 ms of 8.7  gpu CommandBufferStub::OnAsyncFlush +-1.5 
+  [Renderer/CrRendererMain]
+      11.2 ms of 11.4  toplevel ThreadControllerImpl::RunTask +-0.2 
+       9.6 ms of 9.6  devtools.timeline FireAnimationFrame +-0.1 
+       9.5 ms of 9.6  v8 v8.callFunction +-0.0 
+       9.5 ms of 9.5  devtools.timeline FunctionCall +-0.0 {"data":{"columnNumber":56055,"frame":"D32B2C1E3B03ED2C7ADFDC165EB540DF","functionName":"Xe","isolate":"7583672074777096563","lineNumber":4176,"sampleTraceId":4
+       1.1 ms of 1.1  devtools.timeline FireAnimationFrame +9.6 
+       1.0 ms of 1.0  v8 v8.callFunction +9.6 
+       1.0 ms of 1.0  devtools.timeline FunctionCall +9.6 {"data":{"columnNumber":22,"frame":"D32B2C1E3B03ED2C7ADFDC165EB540DF","functionName":"tick","isolate":"7583672074777096563","lineNumber":83,"sampleTraceId":4473
+       0.6 ms of 26.0  toplevel ThreadControllerImpl::RunTask +87.8 
+       0.4 ms of 22.7  devtools.timeline FireAnimationFrame +88.0 
+       0.3 ms of 22.5  v8 v8.callFunction +88.1 
+
+=== k3d-slow-101 at +28.3 s (window 101.2 ms)
+  [GPU Process/CrGpuMain]
+      13.2 ms of 13.2  toplevel ThreadControllerImpl::RunTask +30.7 
+      13.2 ms of 13.2  gpu,toplevel.flow Scheduler::RunTask +30.7 
+      11.3 ms of 11.3  viz SkiaOutputSurfaceImplOnGpu::FinishPaintRenderPass +30.8 
+      10.5 ms of 12.5  toplevel ThreadControllerImpl::RunTask +-2.0 
+      10.5 ms of 12.4  gpu,toplevel.flow Scheduler::RunTask +-2.0 
+       9.6 ms of 11.5  viz SkiaOutputSurfaceImplOnGpu::FinishPaintRenderPass +-1.9 
+       9.6 ms of 9.6  toplevel ThreadControllerImpl::RunTask +20.9 
+       9.5 ms of 9.5  gpu,toplevel.flow Scheduler::RunTask +20.9 
+       9.5 ms of 9.5  gpu GpuChannel::ExecuteDeferredRequest +20.9 
+       9.5 ms of 9.5  gpu WebGL +20.9 
+  [Renderer/CrRendererMain]
+     100.5 ms of 100.8  toplevel ThreadControllerImpl::RunTask +-0.4 
+      97.4 ms of 97.6  devtools.timeline FireAnimationFrame +-0.2 
+      97.4 ms of 97.6  v8 v8.callFunction +-0.2 
+      97.4 ms of 97.5  devtools.timeline FunctionCall +-0.1 {"data":{"columnNumber":56055,"frame":"D32B2C1E3B03ED2C7ADFDC165EB540DF","functionName":"Xe","isolate":"7583672074777096563","lineNumber":4176,"sampleTraceId":4
+      19.6 ms of 19.6  gpu GLES2Implementation::GetProgramiv +11.7 
+      19.5 ms of 19.5  gpu ImplementationBase::GetBucketContents +11.7 
+      19.5 ms of 19.5  gpu ImplementationBase::WaitForCmd +11.7 
+      19.5 ms of 19.5  gpu CommandBufferHelper::Finish +11.7 
+      19.3 ms of 19.3  gpu CommandBufferProxyImpl::WaitForGetOffset +11.9 
+       0.6 ms of 0.6  devtools.timeline Layout +98.3 
+  [GPU Process/VizCompositorThread]
+       9.9 ms of 9.9  toplevel ThreadControllerImpl::RunTask +11.1 
+       9.8 ms of 9.8  viz,input.scrolling DisplayScheduler::OnBeginFrameDeadline +11.1 
+       9.8 ms of 9.8  viz DisplayScheduler::DrawAndSwap +11.1 
+       9.8 ms of 9.8  viz Display::DrawAndSwap +11.1 
+       9.8 ms of 9.8  viz,benchmark,graphics.pipeline Graphics.Pipeline +11.1 
+       8.8 ms of 8.8  viz,benchmark DirectRenderer::DrawFrame +11.8 
+       8.4 ms of 8.4  viz DirectRenderer::DrawRenderPass +12.0 
+       0.9 ms of 0.9  viz,input.scrolling ExternalBeginFrameSource::OnBeginFrame +87.4 
+       0.8 ms of 0.8  toplevel SimpleWatcher::OnHandleReady +2.3 
+       0.7 ms of 0.7  viz,benchmark,graphics.pipeline Graphics.Pipeline +87.5 
+  [Browser/ThreadPoolForegroundWorker]
+       4.8 ms of 4.8  toplevel ThreadPool_RunTask +28.4 
+       1.7 ms of 1.7  toplevel ThreadPool_RunTask +31.5 
+
+=== k3d-slow-101 at +28.4 s (window 100.8 ms)
+  [Renderer/CrRendererMain]
+     100.3 ms of 100.5  toplevel ThreadControllerImpl::RunTask +-0.2 
+      98.9 ms of 99.0  devtools.timeline FireAnimationFrame +-0.1 
+      98.9 ms of 99.0  v8 v8.callFunction +-0.1 
+      98.8 ms of 98.9  devtools.timeline FunctionCall +-0.1 {"data":{"columnNumber":56055,"frame":"D32B2C1E3B03ED2C7ADFDC165EB540DF","functionName":"Xe","isolate":"7583672074777096563","lineNumber":4176,"sampleTraceId":4
+      38.5 ms of 38.5  gpu GLES2Implementation::GetProgramiv +16.2 
+      38.4 ms of 38.4  gpu ImplementationBase::GetBucketContents +16.2 
+      38.4 ms of 38.4  gpu ImplementationBase::WaitForCmd +16.2 
+      38.4 ms of 38.4  gpu CommandBufferHelper::Finish +16.3 
+      38.2 ms of 38.2  gpu CommandBufferProxyImpl::WaitForGetOffset +16.4 
+      20.4 ms of 20.4  gpu GLES2Implementation::GetProgramiv +57.5 
+  [GPU Process/CrGpuMain]
+      34.0 ms of 34.0  toplevel ThreadControllerImpl::RunTask +19.9 
+      34.0 ms of 34.0  gpu,toplevel.flow Scheduler::RunTask +20.0 
+      33.9 ms of 33.9  gpu GpuChannel::ExecuteDeferredRequest +20.0 
+      33.7 ms of 33.7  gpu WebGL +20.2 
+      33.7 ms of 33.7  gpu,toplevel.flow CommandBuffer::Flush +20.2 
+      33.7 ms of 33.7  gpu CommandBufferStub::OnAsyncFlush +20.2 
+      33.7 ms of 33.7  gpu CommandBufferService:PutChanged +20.2 
+      15.6 ms of 15.6  toplevel ThreadControllerImpl::RunTask +0.9 
+      15.6 ms of 15.6  toplevel ThreadControllerImpl::RunTask +53.9 
+      15.6 ms of 15.6  gpu,toplevel.flow Scheduler::RunTask +1.0 
+  [GPU Process/VizCompositorThread]
+      11.4 ms of 11.4  toplevel ThreadControllerImpl::RunTask +6.1 
+      11.4 ms of 11.4  viz,input.scrolling DisplayScheduler::OnBeginFrameDeadline +6.1 
+      11.4 ms of 11.4  viz DisplayScheduler::DrawAndSwap +6.1 
+      11.4 ms of 11.4  viz Display::DrawAndSwap +6.1 
+      11.3 ms of 11.3  viz,benchmark,graphics.pipeline Graphics.Pipeline +6.1 
+       9.7 ms of 9.7  viz,benchmark DirectRenderer::DrawFrame +7.2 
+       9.3 ms of 9.3  viz DirectRenderer::DrawRenderPass +7.4 
+       1.5 ms of 1.5  toplevel SimpleWatcher::OnHandleReady +4.3 
+       1.3 ms of 1.3  toplevel,mojom Receive mojo message +4.5 
+       0.9 ms of 0.9  viz,benchmark,graphics.pipeline Graphics.Pipeline +4.9 
+  [Browser/ThreadPoolForegroundWorker]
+       5.1 ms of 5.1  toplevel ThreadPool_RunTask +49.6 
+       3.7 ms of 3.7  toplevel ThreadPool_RunTask +74.7 
+       2.9 ms of 2.9  toplevel ThreadPool_RunTask +54.7 
+       2.7 ms of 2.7  toplevel ThreadPool_RunTask +52.0 
+       2.0 ms of 2.0  toplevel ThreadPool_RunTask +85.1 
+       1.7 ms of 1.7  toplevel ThreadPool_RunTask +77.6 
+       1.7 ms of 1.7  toplevel ThreadPool_RunTask +97.2 
+       1.5 ms of 1.5  toplevel ThreadPool_RunTask +94.5 
+       1.5 ms of 1.5  toplevel ThreadPool_RunTask +88.5 
+       0.9 ms of 0.9  toplevel ThreadPool_RunTask +72.1 
+
+=== k3d-slow-106 at +110.2 s (window 105.6 ms)
+  [GPU Process/CrGpuMain]
+     102.5 ms of 108.3  toplevel ThreadControllerImpl::RunTask +-5.8 
+     102.5 ms of 108.3  gpu,toplevel.flow Scheduler::RunTask +-5.8 
+     102.5 ms of 108.2  gpu GpuChannel::ExecuteDeferredRequest +-5.8 
+     102.5 ms of 108.2  gpu WebGL +-5.7 
+     102.5 ms of 108.2  gpu,toplevel.flow CommandBuffer::Flush +-5.7 
+     102.5 ms of 108.2  gpu CommandBufferStub::OnAsyncFlush +-5.7 
+     102.5 ms of 108.2  gpu CommandBufferService:PutChanged +-5.7 
+       2.9 ms of 19.8  toplevel ThreadControllerImpl::RunTask +102.7 
+       2.9 ms of 19.7  gpu,toplevel.flow Scheduler::RunTask +102.7 
+       2.8 ms of 13.9  viz SkiaOutputSurfaceImplOnGpu::FinishPaintRenderPass +102.8 
+  [Renderer/ThreadPoolForegroundWorker]
+      26.8 ms of 26.8  toplevel ThreadPool_RunTask +7.5 
+      18.1 ms of 29.5  toplevel ThreadPool_RunTask +87.5 
+      14.4 ms of 14.4  toplevel ThreadPool_RunTask +34.3 
+       7.5 ms of 7.9  toplevel ThreadPool_RunTask +98.1 
+       6.4 ms of 6.4  toplevel ThreadPool_RunTask +18.3 
+       6.2 ms of 11.7  toplevel ThreadPool_RunTask +-5.5 
+       4.6 ms of 4.6  toplevel ThreadPool_RunTask +26.6 
+       3.5 ms of 3.5  toplevel ThreadPool_RunTask +26.7 
+       3.1 ms of 3.1  toplevel ThreadPool_RunTask +98.6 
+       2.9 ms of 2.9  toplevel ThreadPool_RunTask +3.7 
+  [Renderer/CrRendererMain]
+      19.7 ms of 19.9  toplevel ThreadControllerImpl::RunTask +-0.2 
+      18.4 ms of 18.5  devtools.timeline FireAnimationFrame +-0.1 
+      18.4 ms of 18.4  v8 v8.callFunction +-0.0 
+      18.4 ms of 18.4  devtools.timeline FunctionCall +-0.0 {"data":{"columnNumber":56055,"frame":"D32B2C1E3B03ED2C7ADFDC165EB540DF","functionName":"Xe","isolate":"7583672074777096563","lineNumber":4176,"sampleTraceId":4
+       1.9 ms of 1.9  toplevel ThreadControllerImpl::RunTask +97.4 
+       1.8 ms of 1.8  devtools.timeline HandlePostMessage +97.6 
+       1.6 ms of 1.6  v8 v8.callFunction +97.7 
+       1.5 ms of 1.5  devtools.timeline FunctionCall +97.8 {"data":{"columnNumber":136683,"frame":"D32B2C1E3B03ED2C7ADFDC165EB540DF","functionName":"w.onmessage","isolate":"7583672074777096563","lineNumber":4034,"sample
+       0.6 ms of 0.6  devtools.timeline FireAnimationFrame +18.4 
+       0.6 ms of 0.6  v8 v8.callFunction +18.5 
+  [Renderer/DedicatedWorker thread]
+      97.8 ms of 142.5  toplevel ThreadControllerImpl::RunTask +7.9 
+      97.7 ms of 142.4  devtools.timeline HandlePostMessage +7.9 
+      97.7 ms of 142.4  v8 v8.callFunction +7.9 
+      97.6 ms of 142.3  devtools.timeline FunctionCall +8.0 {"data":{"columnNumber":208682,"functionName":"self.onmessage","isolate":"980880253163489062","lineNumber":3538,"sampleTraceId":4473919713482344,"scriptId":"3",
+       3.5 ms of 3.5  devtools.timeline,v8 MinorGC +80.4 {"type":"allocation failure","usedHeapSizeAfter":15721120,"usedHeapSizeBefore":22797432}
+       3.1 ms of 3.1  v8 V8.GCScavenger +80.5 {}
+       3.0 ms of 3.0  devtools.timeline,disabled-by-default-v8.gc V8.GC_SCAVENGER +80.5 {"epoch":394}
+       2.9 ms of 2.9  devtools.timeline,disabled-by-default-v8.gc V8.GC_SCAVENGER_SCAVENGE +80.6 {}
+       2.8 ms of 2.8  devtools.timeline,v8 MinorGC +26.8 {"type":"allocation failure","usedHeapSizeAfter":15001792,"usedHeapSizeBefore":22760668}
+       2.5 ms of 2.5  v8 V8.GCScavenger +26.8 {}

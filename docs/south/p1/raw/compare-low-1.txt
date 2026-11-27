@@ -1,0 +1,16 @@
+A (worker=0): worker off, 82 chunks; B (default): worker on, 82 chunks
+B worker profile (ms by stage): {"terrain":93.70000010728836,"roads":445.3000002503395,"shore":25.80000013113022,"buildings":865.3999999165535,"serialize":25.999999701976776,"decor":439.19999969005585}
+  console B warning: [.WebGL-0x4a0c003dd000] GL_INVALID_VALUE: glGetProgramiv: Program object expected.
+  console B warning: [.WebGL-0x4a0c003dd000] GL_INVALID_VALUE: glGetProgramiv: Program object expected.
+  console B warning: [.WebGL-0x4a0c003dd000] GL_INVALID_VALUE: glGetProgramiv: Program object expected.
+  console B warning: [.WebGL-0x4a0c003dd000] GL_INVALID_VALUE: glGetProgramiv: Program object expected.
+  console B warning: [.WebGL-0x4a0c003dd000] GL_INVALID_VALUE: glGetProgramiv: Program object expected.
+  console B warning: [.WebGL-0x4a0c003dd000] GL_INVALID_VALUE: glGetProgramiv: Program object expected.
+  console B warning: [.WebGL-0x4a0c003dd000] GL_INVALID_VALUE: glGetProgramiv: Program object expected.
+  console B warning: [.WebGL-0x4a0c003dd000] GL_INVALID_VALUE: glGetProgramiv: Program object expected.
+  console B warning: [.WebGL-0x4a0c003dd000] GL_INVALID_VALUE: glGetProgramiv: Program object expected.
+  console B warning: [.WebGL-0x4a0c003dd000] GL_INVALID_VALUE: glGetProgramiv: Program object expected.
+  console B warning: [.WebGL-0x4a0c003dd000] GL_INVALID_VALUE: glGetProgramiv: Program object expected.
+  console B warning: [.WebGL-0x4a0c003dd000] GL_INVALID_VALUE: glGetProgramiv: Program object expected.
+chunks identical: 81, different: 1
+{"key":"4_0/high","meshesA":15,"meshesB":15,"diffs":[{"i":10,"a":{"path":"Mesh","type":"Mesh","mat":"furniture","ro":0,"cs":false,"rs":false,"vis":true,"idx":[10656,200728310,50184480],"attrs":{"position":[9472,3,10145433.6,2536540.6],"normal":[9472,3,21809.7,14583.1],"color":[9472,3,18641.6,4660.3]},"sphere":[125.91,12.69,197.71,125.1]},"b":{"path":"Mesh","type":"Mesh","mat":"furniture","ro":0,"cs":false,"rs":false,"vis":true,"idx":[10992,213655509,53416356],"attrs":{"position":[9786,3,10421416.2,2605471.4],"normal":[9786,3,22540.3,15045.6],"color":[9786,3,19451.7,4862.5]},"sphere":[125.91,12.69,197.71,125.1]}}]}
