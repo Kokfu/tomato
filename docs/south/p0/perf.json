@@ -1,0 +1,2067 @@
+{
+ "milestone": "P0",
+ "build": "C:/Kuching3D-night-builds/p0 (branch claude/perf-south-25a9c5, game code = 1ce6b8e)",
+ "device": {
+  "phone": "Huawei Y9 Prime 2019 STK-L22, Android 10, Chrome 158.0.8127.42, ANGLE Mali-G51 OpenGL ES 3.2, 360x700 CSS px DPR 3, Low draws 450x875",
+  "bench": "Edge 157 emulated 390x844 DPR 3, Low draws 487x1055, CPU x4, Intel UHD; host 50-77% busy during P0 (noisy)"
+ },
+ "drive": {
+  "when": "2026-11-27T19:39:07.156Z",
+  "meta": {
+   "bench-res0.5": {
+    "gl": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "buffer": [
+     243,
+     527
+    ],
+    "css": [
+     390,
+     844
+    ],
+    "dpr": 3,
+    "pixelRatio": 0.625,
+    "quality": "low"
+   },
+   "bench-res1": {
+    "gl": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+    "buffer": [
+     487,
+     1055
+    ],
+    "css": [
+     390,
+     844
+    ],
+    "dpr": 3,
+    "pixelRatio": 1.25,
+    "quality": "low"
+   },
+   "phone-res0.5": {
+    "gl": "ANGLE (ARM, Mali-G51, OpenGL ES 3.2)",
+    "buffer": [
+     225,
+     437
+    ],
+    "css": [
+     360,
+     700
+    ],
+    "dpr": 3,
+    "pixelRatio": 0.625,
+    "quality": "low"
+   },
+   "phone-res1": {
+    "gl": "ANGLE (ARM, Mali-G51, OpenGL ES 3.2)",
+    "buffer": [
+     450,
+     875
+    ],
+    "css": [
+     360,
+     700
+    ],
+    "dpr": 3,
+    "pixelRatio": 1.25,
+    "quality": "low"
+   }
+  },
+  "runs": {
+   "bench-res0.5-A": {
+    "device": "bench",
+    "res": 0.5,
+    "scenario": "A",
+    "runs": 2,
+    "files": [
+     "bench-res0.5-1.json",
+     "bench-res0.5-2.json"
+    ],
+    "medianMs": 24.2,
+    "p95Ms": 52.8,
+    "p99Ms": 72.05,
+    "worstMs": 96.65,
+    "over50": 19,
+    "over100": 1.5,
+    "avgFps": 36.65,
+    "maxTrisK": 445.5,
+    "maxCalls": 123,
+    "avgCalls": 123,
+    "buildMsMax": 0,
+    "buildTotalMsMax": 0,
+    "decorMsMax": 0,
+    "peakHeapMB": 151.25,
+    "p95Each": [
+     58.7,
+     46.9
+    ],
+    "worstEach": [
+     131.4,
+     61.9
+    ],
+    "msPerFrame": {
+     "render": 16.05,
+     "other": 6.73,
+     "physics": 2.1,
+     "life": 0.75,
+     "camera": 0.82,
+     "world.update": 0.36,
+     "chunks.update": 0.11,
+     "build": 0.03,
+     "v5.update": 0.38,
+     "minimap": 0.38,
+     "play": 0.18,
+     "gps": 0.04
+    },
+    "stageMax": {
+     "terrain": 0,
+     "roads": 0,
+     "shore": 0,
+     "buildings": 0,
+     "landmarks": 0,
+     "upload": 0,
+     "decor": 0
+    },
+    "thermal": [],
+    "slowFrames": 19,
+    "slowShare": {
+     "render": 0.58,
+     "other": 0.24,
+     "build": 0,
+     "physics": 0.08,
+     "life": 0.02
+    }
+   },
+   "bench-res0.5-C": {
+    "device": "bench",
+    "res": 0.5,
+    "scenario": "C",
+    "runs": 2,
+    "files": [
+     "bench-res0.5-1.json",
+     "bench-res0.5-2.json"
+    ],
+    "medianMs": 24.2,
+    "p95Ms": 72.35,
+    "p99Ms": 133.6,
+    "worstMs": 1016.9,
+    "over50": 317.5,
+    "over100": 74.5,
+    "avgFps": 33.1,
+    "maxTrisK": 488.5,
+    "maxCalls": 160.5,
+    "avgCalls": 107.5,
+    "buildMsMax": 134.15,
+    "buildTotalMsMax": 158.15,
+    "decorMsMax": 88.8,
+    "peakHeapMB": 180.25,
+    "p95Each": [
+     104.8,
+     39.9
+    ],
+    "worstEach": [
+     1489.1,
+     544.7
+    ],
+    "msPerFrame": {
+     "render": 17.67,
+     "other": 8.88,
+     "physics": 2.22,
+     "life": 0.99,
+     "camera": 0.78,
+     "world.update": 1.02,
+     "chunks.update": 0.8,
+     "build": 0.44,
+     "v5.update": 0.36,
+     "minimap": 0.43,
+     "play": 0.17,
+     "gps": 0.03
+    },
+    "stageMax": {
+     "terrain": 65.5,
+     "roads": 81.7,
+     "shore": 4.7,
+     "buildings": 203.3,
+     "landmarks": 18.6,
+     "upload": 7.2,
+     "decor": 161.4
+    },
+    "thermal": [],
+    "slowFrames": 317.5,
+    "slowShare": {
+     "render": 0.5,
+     "other": 0.31,
+     "build": 0.03,
+     "physics": 0.06,
+     "life": 0.02
+    }
+   },
+   "bench-res0.5-E": {
+    "device": "bench",
+    "res": 0.5,
+    "scenario": "E",
+    "runs": 2,
+    "files": [
+     "bench-res0.5-1.json",
+     "bench-res0.5-2.json"
+    ],
+    "medianMs": 19.5,
+    "p95Ms": 44.2,
+    "p99Ms": 102.55,
+    "worstMs": 818.2,
+    "over50": 567.5,
+    "over100": 125,
+    "avgFps": 45.1,
+    "maxTrisK": 572.5,
+    "maxCalls": 176,
+    "avgCalls": 85,
+    "buildMsMax": 219.6,
+    "buildTotalMsMax": 460.45,
+    "decorMsMax": 341.65,
+    "peakHeapMB": 152.7,
+    "p95Each": [
+     67.7,
+     20.7
+    ],
+    "worstEach": [
+     1267,
+     369.4
+    ],
+    "msPerFrame": {
+     "render": 11.14,
+     "other": 9.09,
+     "physics": 1.24,
+     "life": 0.74,
+     "camera": 0.45,
+     "world.update": 0.82,
+     "chunks.update": 0.66,
+     "build": 0.43,
+     "v5.update": 0.38,
+     "minimap": 0.27,
+     "play": 0.1,
+     "gps": 0.03
+    },
+    "stageMax": {
+     "terrain": 33.4,
+     "roads": 159.4,
+     "shore": 9.1,
+     "buildings": 430.6,
+     "landmarks": 115,
+     "upload": 8.8,
+     "decor": 594.7
+    },
+    "thermal": [],
+    "slowFrames": 567.5,
+    "slowShare": {
+     "render": 0.37,
+     "other": 0.34,
+     "build": 0.18,
+     "physics": 0.04,
+     "life": 0.02
+    }
+   },
+   "bench-res1-A": {
+    "device": "bench",
+    "res": 1,
+    "scenario": "A",
+    "runs": 2,
+    "files": [
+     "bench-res1-1.json",
+     "bench-res1-2.json"
+    ],
+    "medianMs": 49.95,
+    "p95Ms": 118.9,
+    "p99Ms": 336.15,
+    "worstMs": 456.15,
+    "over50": 73.5,
+    "over100": 19.5,
+    "avgFps": 17.55,
+    "maxTrisK": 444.5,
+    "maxCalls": 123,
+    "avgCalls": 123,
+    "buildMsMax": 0,
+    "buildTotalMsMax": 0,
+    "decorMsMax": 0,
+    "peakHeapMB": 228.45,
+    "p95Each": [
+     131.6,
+     106.2
+    ],
+    "worstEach": [
+     208.8,
+     703.5
+    ],
+    "msPerFrame": {
+     "render": 33.73,
+     "other": 15.09,
+     "physics": 5.72,
+     "life": 1.65,
+     "camera": 1.29,
+     "world.update": 0.55,
+     "chunks.update": 0.27,
+     "build": 0.07,
+     "v5.update": 0.51,
+     "minimap": 0.89,
+     "play": 0.82,
+     "gps": 0.04
+    },
+    "stageMax": {
+     "terrain": 0,
+     "roads": 0,
+     "shore": 0,
+     "buildings": 0,
+     "landmarks": 0,
+     "upload": 0,
+     "decor": 0
+    },
+    "thermal": [],
+    "slowFrames": 73.5,
+    "slowShare": {
+     "render": 0.56,
+     "other": 0.27,
+     "build": 0,
+     "physics": 0.09,
+     "life": 0.02
+    }
+   },
+   "bench-res1-C": {
+    "device": "bench",
+    "res": 1,
+    "scenario": "C",
+    "runs": 2,
+    "files": [
+     "bench-res1-1.json",
+     "bench-res1-2.json"
+    ],
+    "medianMs": 32.4,
+    "p95Ms": 75.45,
+    "p99Ms": 159.45,
+    "worstMs": 1551.25,
+    "over50": 494.5,
+    "over100": 48,
+    "avgFps": 25.95,
+    "maxTrisK": 484,
+    "maxCalls": 161,
+    "avgCalls": 107.5,
+    "buildMsMax": 30.55,
+    "buildTotalMsMax": 146.45,
+    "decorMsMax": 63.15,
+    "peakHeapMB": 131,
+    "p95Each": [
+     66,
+     84.9
+    ],
+    "worstEach": [
+     2295.7,
+     806.8
+    ],
+    "msPerFrame": {
+     "render": 20.3,
+     "other": 11.89,
+     "physics": 2.85,
+     "life": 1.22,
+     "camera": 0.88,
+     "world.update": 1.28,
+     "chunks.update": 1.05,
+     "build": 0.66,
+     "v5.update": 0.41,
+     "minimap": 0.64,
+     "play": 0.18,
+     "gps": 0.04
+    },
+    "stageMax": {
+     "terrain": 22.4,
+     "roads": 120.3,
+     "shore": 12.1,
+     "buildings": 60.8,
+     "landmarks": 22.5,
+     "upload": 4.8,
+     "decor": 149.8
+    },
+    "thermal": [],
+    "slowFrames": 494.5,
+    "slowShare": {
+     "render": 0.43,
+     "other": 0.38,
+     "build": 0.02,
+     "physics": 0.08,
+     "life": 0.02
+    }
+   },
+   "bench-res1-E": {
+    "device": "bench",
+    "res": 1,
+    "scenario": "E",
+    "runs": 2,
+    "files": [
+     "bench-res1-1.json",
+     "bench-res1-2.json"
+    ],
+    "medianMs": 22.4,
+    "p95Ms": 58.15,
+    "p99Ms": 121.55,
+    "worstMs": 1625.3,
+    "over50": 821.5,
+    "over100": 166,
+    "avgFps": 34.1,
+    "maxTrisK": 572.5,
+    "maxCalls": 176.5,
+    "avgCalls": 86,
+    "buildMsMax": 238.45,
+    "buildTotalMsMax": 740.05,
+    "decorMsMax": 390.9,
+    "peakHeapMB": 161.55,
+    "p95Each": [
+     64.2,
+     52.1
+    ],
+    "worstEach": [
+     2382,
+     868.6
+    ],
+    "msPerFrame": {
+     "render": 14.43,
+     "other": 9.54,
+     "physics": 1.62,
+     "life": 0.98,
+     "camera": 0.66,
+     "world.update": 1.08,
+     "chunks.update": 0.9,
+     "build": 0.63,
+     "v5.update": 0.41,
+     "minimap": 0.45,
+     "play": 0.11,
+     "gps": 0.03
+    },
+    "stageMax": {
+     "terrain": 27.7,
+     "roads": 197.8,
+     "shore": 9.9,
+     "buildings": 699.5,
+     "landmarks": 115.4,
+     "upload": 24.5,
+     "decor": 669.3
+    },
+    "thermal": [],
+    "slowFrames": 821.5,
+    "slowShare": {
+     "render": 0.4,
+     "other": 0.39,
+     "build": 0.05,
+     "physics": 0.06,
+     "life": 0.03
+    }
+   },
+   "phone-res0.5-A": {
+    "device": "phone",
+    "res": 0.5,
+    "scenario": "A",
+    "runs": 3,
+    "files": [
+     "phone-res0.5-1.json",
+     "phone-res0.5-2.json",
+     "phone-res0.5-3.json"
+    ],
+    "medianMs": 21,
+    "p95Ms": 31.8,
+    "p99Ms": 33.6,
+    "worstMs": 46.7,
+    "over50": 0,
+    "over100": 0,
+    "avgFps": 43.8,
+    "maxTrisK": 447,
+    "maxCalls": 131,
+    "avgCalls": 131,
+    "buildMsMax": 0,
+    "buildTotalMsMax": 0,
+    "decorMsMax": 0,
+    "peakHeapMB": 269,
+    "p95Each": [
+     32.1,
+     31.7,
+     31.8
+    ],
+    "worstEach": [
+     46.7,
+     84.7,
+     37.7
+    ],
+    "msPerFrame": {
+     "render": 8.32,
+     "other": 11.56,
+     "physics": 1.16,
+     "life": 0.44,
+     "camera": 0.52,
+     "world.update": 0.31,
+     "chunks.update": 0.07,
+     "build": 0.02,
+     "v5.update": 0.24,
+     "minimap": 0.16,
+     "play": 0.05,
+     "gps": 0.02
+    },
+    "stageMax": {
+     "terrain": 0,
+     "roads": 0,
+     "shore": 0,
+     "buildings": 0,
+     "landmarks": 0,
+     "upload": 0,
+     "decor": 0
+    },
+    "thermal": [
+     {
+      "battery": [
+       32,
+       32
+      ],
+      "cpu": [
+       50,
+       52
+      ],
+      "gpu": [
+       53,
+       56
+      ],
+      "status": 0
+     },
+     {
+      "battery": [
+       32,
+       32
+      ],
+      "cpu": [
+       43,
+       49
+      ],
+      "gpu": [
+       42,
+       52
+      ],
+      "status": 0
+     },
+     {
+      "battery": [
+       32,
+       32
+      ],
+      "cpu": [
+       43,
+       50
+      ],
+      "gpu": [
+       42,
+       53
+      ],
+      "status": 0
+     }
+    ],
+    "slowFrames": 0,
+    "slowShare": {
+     "render": 0,
+     "other": 0,
+     "build": 0,
+     "physics": 0,
+     "life": 0
+    }
+   },
+   "phone-res0.5-C": {
+    "device": "phone",
+    "res": 0.5,
+    "scenario": "C",
+    "runs": 3,
+    "files": [
+     "phone-res0.5-1.json",
+     "phone-res0.5-2.json",
+     "phone-res0.5-3.json"
+    ],
+    "medianMs": 18.7,
+    "p95Ms": 30.6,
+    "p99Ms": 33.8,
+    "worstMs": 108,
+    "over50": 4,
+    "over100": 1,
+    "avgFps": 48.4,
+    "maxTrisK": 486,
+    "maxCalls": 164,
+    "avgCalls": 110,
+    "buildMsMax": 13.8,
+    "buildTotalMsMax": 54.4,
+    "decorMsMax": 26.1,
+    "peakHeapMB": 269,
+    "p95Each": [
+     30.8,
+     30.2,
+     30.6
+    ],
+    "worstEach": [
+     126.1,
+     108,
+     83.2
+    ],
+    "msPerFrame": {
+     "render": 7.09,
+     "other": 10.86,
+     "physics": 0.88,
+     "life": 0.48,
+     "camera": 0.44,
+     "world.update": 0.46,
+     "chunks.update": 0.3,
+     "build": 0.17,
+     "v5.update": 0.22,
+     "minimap": 0.14,
+     "play": 0.06,
+     "gps": 0.01
+    },
+    "stageMax": {
+     "terrain": 5.7,
+     "roads": 48.9,
+     "shore": 2.9,
+     "buildings": 17.6,
+     "landmarks": 8.5,
+     "upload": 2.4,
+     "decor": 54
+    },
+    "thermal": [
+     {
+      "battery": [
+       32,
+       33
+      ],
+      "cpu": [
+       53,
+       55
+      ],
+      "gpu": [
+       56,
+       58
+      ],
+      "status": 0
+     },
+     {
+      "battery": [
+       32,
+       33
+      ],
+      "cpu": [
+       50,
+       54
+      ],
+      "gpu": [
+       53,
+       57
+      ],
+      "status": 0
+     },
+     {
+      "battery": [
+       32,
+       33
+      ],
+      "cpu": [
+       50,
+       54
+      ],
+      "gpu": [
+       53,
+       57
+      ],
+      "status": 0
+     }
+    ],
+    "slowFrames": 4,
+    "slowShare": {
+     "render": 0.11,
+     "other": 0.78,
+     "build": 0.04,
+     "physics": 0.01,
+     "life": 0.01
+    }
+   },
+   "phone-res0.5-E": {
+    "device": "phone",
+    "res": 0.5,
+    "scenario": "E",
+    "runs": 3,
+    "files": [
+     "phone-res0.5-1.json",
+     "phone-res0.5-2.json",
+     "phone-res0.5-3.json"
+    ],
+    "medianMs": 16.9,
+    "p95Ms": 25.2,
+    "p99Ms": 30.4,
+    "worstMs": 105,
+    "over50": 16,
+    "over100": 1,
+    "avgFps": 56.5,
+    "maxTrisK": 576,
+    "maxCalls": 178,
+    "avgCalls": 94,
+    "buildMsMax": 59.6,
+    "buildTotalMsMax": 304.9,
+    "decorMsMax": 79.4,
+    "peakHeapMB": 269,
+    "p95Each": [
+     25.2,
+     25.5,
+     25
+    ],
+    "worstEach": [
+     105,
+     146.6,
+     93
+    ],
+    "msPerFrame": {
+     "render": 5.68,
+     "other": 9.72,
+     "physics": 0.62,
+     "life": 0.39,
+     "camera": 0.36,
+     "world.update": 0.47,
+     "chunks.update": 0.31,
+     "build": 0.21,
+     "v5.update": 0.21,
+     "minimap": 0.1,
+     "play": 0.05,
+     "gps": 0.01
+    },
+    "stageMax": {
+     "terrain": 4.5,
+     "roads": 91,
+     "shore": 6.1,
+     "buildings": 205.2,
+     "landmarks": 40.7,
+     "upload": 2.7,
+     "decor": 96.4
+    },
+    "thermal": [
+     {
+      "battery": [
+       33,
+       36
+      ],
+      "cpu": [
+       54,
+       57
+      ],
+      "gpu": [
+       56,
+       60
+      ],
+      "status": 0
+     },
+     {
+      "battery": [
+       33,
+       35
+      ],
+      "cpu": [
+       54,
+       57
+      ],
+      "gpu": [
+       54,
+       60
+      ],
+      "status": 0
+     },
+     {
+      "battery": [
+       33,
+       35
+      ],
+      "cpu": [
+       54,
+       57
+      ],
+      "gpu": [
+       55,
+       59
+      ],
+      "status": 0
+     }
+    ],
+    "slowFrames": 16,
+    "slowShare": {
+     "render": 0.08,
+     "other": 0.47,
+     "build": 0.41,
+     "physics": 0.01,
+     "life": 0.01
+    }
+   },
+   "phone-res1-A": {
+    "device": "phone",
+    "res": 1,
+    "scenario": "A",
+    "runs": 3,
+    "files": [
+     "phone-res1-1.json",
+     "phone-res1-2.json",
+     "phone-res1-3.json"
+    ],
+    "medianMs": 35.7,
+    "p95Ms": 58.8,
+    "p99Ms": 67.2,
+    "worstMs": 72.3,
+    "over50": 34,
+    "over100": 0,
+    "avgFps": 26.7,
+    "maxTrisK": 447,
+    "maxCalls": 131,
+    "avgCalls": 131,
+    "buildMsMax": 0,
+    "buildTotalMsMax": 0,
+    "decorMsMax": 0,
+    "peakHeapMB": 254,
+    "p95Each": [
+     57.1,
+     61.5,
+     58.8
+    ],
+    "worstEach": [
+     76.7,
+     72.3,
+     68.6
+    ],
+    "msPerFrame": {
+     "render": 9.68,
+     "other": 23.36,
+     "physics": 2.14,
+     "life": 0.63,
+     "camera": 0.71,
+     "world.update": 0.37,
+     "chunks.update": 0.09,
+     "build": 0.03,
+     "v5.update": 0.28,
+     "minimap": 0.3,
+     "play": 0.11,
+     "gps": 0.02
+    },
+    "stageMax": {
+     "terrain": 0,
+     "roads": 0,
+     "shore": 0,
+     "buildings": 0,
+     "landmarks": 0,
+     "upload": 0,
+     "decor": 0
+    },
+    "thermal": [
+     {
+      "battery": [
+       30,
+       30
+      ],
+      "cpu": [
+       41,
+       46
+      ],
+      "gpu": [
+       42,
+       50
+      ],
+      "status": 0
+     },
+     {
+      "battery": [
+       32,
+       32
+      ],
+      "cpu": [
+       43,
+       49
+      ],
+      "gpu": [
+       41,
+       52
+      ],
+      "status": 0
+     },
+     {
+      "battery": [
+       32,
+       32
+      ],
+      "cpu": [
+       42,
+       49
+      ],
+      "gpu": [
+       41,
+       52
+      ],
+      "status": 0
+     }
+    ],
+    "slowFrames": 34,
+    "slowShare": {
+     "render": 0.16,
+     "other": 0.77,
+     "build": 0,
+     "physics": 0.03,
+     "life": 0.01
+    }
+   },
+   "phone-res1-C": {
+    "device": "phone",
+    "res": 1,
+    "scenario": "C",
+    "runs": 3,
+    "files": [
+     "phone-res1-1.json",
+     "phone-res1-2.json",
+     "phone-res1-3.json"
+    ],
+    "medianMs": 29.7,
+    "p95Ms": 50.3,
+    "p99Ms": 63.4,
+    "worstMs": 84.1,
+    "over50": 139,
+    "over100": 0,
+    "avgFps": 33.1,
+    "maxTrisK": 485,
+    "maxCalls": 164,
+    "avgCalls": 110,
+    "buildMsMax": 15.1,
+    "buildTotalMsMax": 68.2,
+    "decorMsMax": 29.5,
+    "peakHeapMB": 254,
+    "p95Each": [
+     49.4,
+     50.3,
+     50.5
+    ],
+    "worstEach": [
+     77.4,
+     122.9,
+     84.1
+    ],
+    "msPerFrame": {
+     "render": 7.97,
+     "other": 18.26,
+     "physics": 1.47,
+     "life": 0.7,
+     "camera": 0.6,
+     "world.update": 0.66,
+     "chunks.update": 0.45,
+     "build": 0.28,
+     "v5.update": 0.26,
+     "minimap": 0.23,
+     "play": 0.09,
+     "gps": 0.02
+    },
+    "stageMax": {
+     "terrain": 6.9,
+     "roads": 46.1,
+     "shore": 3.9,
+     "buildings": 20.6,
+     "landmarks": 18.7,
+     "upload": 1.3,
+     "decor": 54.9
+    },
+    "thermal": [
+     {
+      "battery": [
+       30,
+       31
+      ],
+      "cpu": [
+       47,
+       51
+      ],
+      "gpu": [
+       51,
+       55
+      ],
+      "status": 0
+     },
+     {
+      "battery": [
+       32,
+       33
+      ],
+      "cpu": [
+       49,
+       53
+      ],
+      "gpu": [
+       52,
+       58
+      ],
+      "status": 0
+     },
+     {
+      "battery": [
+       32,
+       33
+      ],
+      "cpu": [
+       49,
+       55
+      ],
+      "gpu": [
+       53,
+       58
+      ],
+      "status": 0
+     }
+    ],
+    "slowFrames": 139,
+    "slowShare": {
+     "render": 0.15,
+     "other": 0.77,
+     "build": 0.01,
+     "physics": 0.03,
+     "life": 0.01
+    }
+   },
+   "phone-res1-E": {
+    "device": "phone",
+    "res": 1,
+    "scenario": "E",
+    "runs": 3,
+    "files": [
+     "phone-res1-1.json",
+     "phone-res1-2.json",
+     "phone-res1-3.json"
+    ],
+    "medianMs": 21.3,
+    "p95Ms": 33.5,
+    "p99Ms": 42.3,
+    "worstMs": 190.7,
+    "over50": 34,
+    "over100": 2,
+    "avgFps": 43.2,
+    "maxTrisK": 575,
+    "maxCalls": 177,
+    "avgCalls": 91,
+    "buildMsMax": 63.5,
+    "buildTotalMsMax": 314.1,
+    "decorMsMax": 83.1,
+    "peakHeapMB": 254,
+    "p95Each": [
+     33.5,
+     33,
+     35
+    ],
+    "worstEach": [
+     221.1,
+     190.7,
+     125.4
+    ],
+    "msPerFrame": {
+     "render": 6.65,
+     "other": 13.4,
+     "physics": 0.96,
+     "life": 0.53,
+     "camera": 0.47,
+     "world.update": 0.6,
+     "chunks.update": 0.4,
+     "build": 0.28,
+     "v5.update": 0.25,
+     "minimap": 0.14,
+     "play": 0.06,
+     "gps": 0.01
+    },
+    "stageMax": {
+     "terrain": 7.9,
+     "roads": 98.2,
+     "shore": 5.7,
+     "buildings": 208.7,
+     "landmarks": 50.9,
+     "upload": 2.3,
+     "decor": 102.6
+    },
+    "thermal": [
+     {
+      "battery": [
+       31,
+       34
+      ],
+      "cpu": [
+       52,
+       56
+      ],
+      "gpu": [
+       56,
+       60
+      ],
+      "status": 0
+     },
+     {
+      "battery": [
+       33,
+       36
+      ],
+      "cpu": [
+       54,
+       57
+      ],
+      "gpu": [
+       58,
+       61
+      ],
+      "status": 0
+     },
+     {
+      "battery": [
+       33,
+       36
+      ],
+      "cpu": [
+       54,
+       56
+      ],
+      "gpu": [
+       58,
+       61
+      ],
+      "status": 0
+     }
+    ],
+    "slowFrames": 34,
+    "slowShare": {
+     "render": 0.11,
+     "other": 0.63,
+     "build": 0.21,
+     "physics": 0.01,
+     "life": 0.01
+    }
+   }
+  }
+ },
+ "layersPerView": {
+  "01-waterfront": {
+   "drawn": {
+    "calls": 68,
+    "tris": 115885
+   },
+   "layers": {
+    "furniture": {
+     "calls": 7,
+     "tris": 26196
+    },
+    "life": {
+     "calls": 5,
+     "tris": 23034
+    },
+    "buildings": {
+     "calls": 12,
+     "tris": 21672
+    },
+    "structure": {
+     "calls": 7,
+     "tris": 13296
+    },
+    "trees": {
+     "calls": 1,
+     "tris": 10400
+    },
+    "roads": {
+     "calls": 15,
+     "tris": 8931
+    },
+    "landmarks": {
+     "calls": 6,
+     "tris": 8390
+    },
+    "terrain": {
+     "calls": 7,
+     "tris": 2537
+    },
+    "water": {
+     "calls": 6,
+     "tris": 761
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    },
+    "dressing": {
+     "calls": 1,
+     "tris": 140
+    }
+   }
+  },
+  "02-main-bazaar": {
+   "drawn": {
+    "calls": 78,
+    "tris": 319990
+   },
+   "layers": {
+    "v5-kit": {
+     "calls": 19,
+     "tris": 134934
+    },
+    "buildings": {
+     "calls": 15,
+     "tris": 100263
+    },
+    "furniture": {
+     "calls": 8,
+     "tris": 27750
+    },
+    "life": {
+     "calls": 6,
+     "tris": 23136
+    },
+    "structure": {
+     "calls": 4,
+     "tris": 12715
+    },
+    "roads": {
+     "calls": 16,
+     "tris": 12447
+    },
+    "trees": {
+     "calls": 1,
+     "tris": 5120
+    },
+    "terrain": {
+     "calls": 6,
+     "tris": 2830
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    },
+    "water": {
+     "calls": 1,
+     "tris": 137
+    },
+    "dressing": {
+     "calls": 1,
+     "tris": 130
+    }
+   }
+  },
+  "03-carpenter-street": {
+   "drawn": {
+    "calls": 104,
+    "tris": 431372
+   },
+   "layers": {
+    "v5-kit": {
+     "calls": 23,
+     "tris": 198320
+    },
+    "buildings": {
+     "calls": 19,
+     "tris": 105936
+    },
+    "furniture": {
+     "calls": 14,
+     "tris": 56379
+    },
+    "life": {
+     "calls": 6,
+     "tris": 23120
+    },
+    "roads": {
+     "calls": 23,
+     "tris": 19762
+    },
+    "structure": {
+     "calls": 6,
+     "tris": 18567
+    },
+    "trees": {
+     "calls": 1,
+     "tris": 4400
+    },
+    "terrain": {
+     "calls": 7,
+     "tris": 3484
+    },
+    "landmarks": {
+     "calls": 1,
+     "tris": 642
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    },
+    "dressing": {
+     "calls": 3,
+     "tris": 234
+    }
+   }
+  },
+  "04-india-street": {
+   "drawn": {
+    "calls": 42,
+    "tris": 72337
+   },
+   "layers": {
+    "life": {
+     "calls": 5,
+     "tris": 25996
+    },
+    "buildings": {
+     "calls": 11,
+     "tris": 23664
+    },
+    "structure": {
+     "calls": 4,
+     "tris": 9026
+    },
+    "roads": {
+     "calls": 8,
+     "tris": 5327
+    },
+    "furniture": {
+     "calls": 3,
+     "tris": 4332
+    },
+    "terrain": {
+     "calls": 5,
+     "tris": 1814
+    },
+    "landmarks": {
+     "calls": 1,
+     "tris": 1076
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    },
+    "water": {
+     "calls": 3,
+     "tris": 434
+    },
+    "dressing": {
+     "calls": 1,
+     "tris": 140
+    }
+   }
+  },
+  "05-jalan-gambier": {
+   "drawn": {
+    "calls": 105,
+    "tris": 142763
+   },
+   "layers": {
+    "furniture": {
+     "calls": 18,
+     "tris": 40108
+    },
+    "buildings": {
+     "calls": 20,
+     "tris": 29772
+    },
+    "life": {
+     "calls": 5,
+     "tris": 25014
+    },
+    "structure": {
+     "calls": 10,
+     "tris": 19778
+    },
+    "roads": {
+     "calls": 30,
+     "tris": 18802
+    },
+    "terrain": {
+     "calls": 10,
+     "tris": 4706
+    },
+    "landmarks": {
+     "calls": 1,
+     "tris": 3081
+    },
+    "water": {
+     "calls": 6,
+     "tris": 728
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    },
+    "dressing": {
+     "calls": 4,
+     "tris": 246
+    }
+   }
+  },
+  "06-plaza-merdeka": {
+   "drawn": {
+    "calls": 89,
+    "tris": 250754
+   },
+   "layers": {
+    "v5-kit": {
+     "calls": 9,
+     "tris": 66616
+    },
+    "buildings": {
+     "calls": 19,
+     "tris": 65717
+    },
+    "furniture": {
+     "calls": 12,
+     "tris": 41438
+    },
+    "life": {
+     "calls": 5,
+     "tris": 24016
+    },
+    "structure": {
+     "calls": 5,
+     "tris": 14656
+    },
+    "roads": {
+     "calls": 18,
+     "tris": 14396
+    },
+    "trees": {
+     "calls": 1,
+     "tris": 10400
+    },
+    "landmarks": {
+     "calls": 4,
+     "tris": 8237
+    },
+    "terrain": {
+     "calls": 9,
+     "tris": 4002
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    },
+    "water": {
+     "calls": 3,
+     "tris": 520
+    },
+    "dressing": {
+     "calls": 3,
+     "tris": 228
+    }
+   }
+  },
+  "07-padungan-cat-statue": {
+   "drawn": {
+    "calls": 74,
+    "tris": 102022
+   },
+   "layers": {
+    "life": {
+     "calls": 6,
+     "tris": 27150
+    },
+    "buildings": {
+     "calls": 17,
+     "tris": 26376
+    },
+    "furniture": {
+     "calls": 12,
+     "tris": 20418
+    },
+    "roads": {
+     "calls": 19,
+     "tris": 11596
+    },
+    "structure": {
+     "calls": 6,
+     "tris": 10673
+    },
+    "terrain": {
+     "calls": 6,
+     "tris": 2990
+    },
+    "landmarks": {
+     "calls": 1,
+     "tris": 1916
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    },
+    "dressing": {
+     "calls": 4,
+     "tris": 304
+    },
+    "water": {
+     "calls": 2,
+     "tris": 71
+    }
+   }
+  },
+  "08-kuching-mosque": {
+   "drawn": {
+    "calls": 46,
+    "tris": 69096
+   },
+   "layers": {
+    "life": {
+     "calls": 6,
+     "tris": 25084
+    },
+    "furniture": {
+     "calls": 4,
+     "tris": 19266
+    },
+    "structure": {
+     "calls": 7,
+     "tris": 7020
+    },
+    "buildings": {
+     "calls": 8,
+     "tris": 6011
+    },
+    "roads": {
+     "calls": 10,
+     "tris": 4933
+    },
+    "landmarks": {
+     "calls": 1,
+     "tris": 4084
+    },
+    "terrain": {
+     "calls": 4,
+     "tris": 1659
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    },
+    "water": {
+     "calls": 4,
+     "tris": 459
+    },
+    "dressing": {
+     "calls": 1,
+     "tris": 52
+    }
+   }
+  },
+  "09-satok": {
+   "drawn": {
+    "calls": 47,
+    "tris": 64360
+   },
+   "layers": {
+    "life": {
+     "calls": 5,
+     "tris": 24270
+    },
+    "furniture": {
+     "calls": 6,
+     "tris": 10548
+    },
+    "structure": {
+     "calls": 3,
+     "tris": 9056
+    },
+    "roads": {
+     "calls": 12,
+     "tris": 8552
+    },
+    "buildings": {
+     "calls": 12,
+     "tris": 8449
+    },
+    "terrain": {
+     "calls": 6,
+     "tris": 2756
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    },
+    "water": {
+     "calls": 1,
+     "tris": 171
+    },
+    "dressing": {
+     "calls": 1,
+     "tris": 30
+    }
+   }
+  },
+  "10-the-spring": {
+   "drawn": {
+    "calls": 32,
+    "tris": 63501
+   },
+   "layers": {
+    "life": {
+     "calls": 4,
+     "tris": 23018
+    },
+    "furniture": {
+     "calls": 6,
+     "tris": 17444
+    },
+    "structure": {
+     "calls": 2,
+     "tris": 7532
+    },
+    "roads": {
+     "calls": 9,
+     "tris": 6892
+    },
+    "buildings": {
+     "calls": 6,
+     "tris": 6497
+    },
+    "terrain": {
+     "calls": 3,
+     "tris": 1536
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    },
+    "dressing": {
+     "calls": 1,
+     "tris": 54
+    }
+   }
+  },
+  "11-residential-overture": {
+   "drawn": {
+    "calls": 56,
+    "tris": 85155
+   },
+   "layers": {
+    "life": {
+     "calls": 5,
+     "tris": 22122
+    },
+    "furniture": {
+     "calls": 12,
+     "tris": 16200
+    },
+    "structure": {
+     "calls": 4,
+     "tris": 15764
+    },
+    "buildings": {
+     "calls": 12,
+     "tris": 15273
+    },
+    "roads": {
+     "calls": 13,
+     "tris": 12112
+    },
+    "terrain": {
+     "calls": 6,
+     "tris": 3072
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    },
+    "dressing": {
+     "calls": 3,
+     "tris": 84
+    }
+   }
+  },
+  "12-trunk-road-openg": {
+   "drawn": {
+    "calls": 66,
+    "tris": 96326
+   },
+   "layers": {
+    "furniture": {
+     "calls": 11,
+     "tris": 42028
+    },
+    "life": {
+     "calls": 5,
+     "tris": 22122
+    },
+    "roads": {
+     "calls": 18,
+     "tris": 10332
+    },
+    "buildings": {
+     "calls": 16,
+     "tris": 8707
+    },
+    "structure": {
+     "calls": 4,
+     "tris": 7971
+    },
+    "terrain": {
+     "calls": 9,
+     "tris": 4608
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    },
+    "dressing": {
+     "calls": 2,
+     "tris": 30
+    }
+   }
+  },
+  "13-river-to-dun": {
+   "drawn": {
+    "calls": 83,
+    "tris": 247782
+   },
+   "layers": {
+    "buildings": {
+     "calls": 17,
+     "tris": 93547
+    },
+    "furniture": {
+     "calls": 9,
+     "tris": 41964
+    },
+    "v5-kit": {
+     "calls": 13,
+     "tris": 40354
+    },
+    "life": {
+     "calls": 6,
+     "tris": 21156
+    },
+    "trees": {
+     "calls": 2,
+     "tris": 15520
+    },
+    "structure": {
+     "calls": 5,
+     "tris": 11730
+    },
+    "roads": {
+     "calls": 17,
+     "tris": 9596
+    },
+    "landmarks": {
+     "calls": 2,
+     "tris": 9550
+    },
+    "terrain": {
+     "calls": 7,
+     "tris": 3283
+    },
+    "water": {
+     "calls": 4,
+     "tris": 554
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    }
+   }
+  },
+  "14-jalan-china-control": {
+   "drawn": {
+    "calls": 105,
+    "tris": 388309
+   },
+   "layers": {
+    "v5-kit": {
+     "calls": 26,
+     "tris": 223444
+    },
+    "furniture": {
+     "calls": 10,
+     "tris": 44424
+    },
+    "buildings": {
+     "calls": 13,
+     "tris": 42724
+    },
+    "life": {
+     "calls": 6,
+     "tris": 22138
+    },
+    "trees": {
+     "calls": 2,
+     "tris": 15520
+    },
+    "landmarks": {
+     "calls": 3,
+     "tris": 13268
+    },
+    "structure": {
+     "calls": 5,
+     "tris": 11374
+    },
+    "roads": {
+     "calls": 14,
+     "tris": 9968
+    },
+    "terrain": {
+     "calls": 6,
+     "tris": 2771
+    },
+    "player": {
+     "calls": 14,
+     "tris": 1560
+    },
+    "water": {
+     "calls": 4,
+     "tris": 554
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    },
+    "dressing": {
+     "calls": 1,
+     "tris": 36
+    }
+   }
+  }
+ },
+ "v5KitByMaterial": {
+  "02-main-bazaar": {
+   "k5-paint-l": {
+    "calls": 1,
+    "tris": 33330
+   },
+   "k5-wire-l": {
+    "calls": 1,
+    "tris": 31616
+   },
+   "k5-plaster-l": {
+    "calls": 1,
+    "tris": 16552
+   },
+   "k5-glow-l": {
+    "calls": 1,
+    "tris": 13174
+   },
+   "k5-timber-l": {
+    "calls": 1,
+    "tris": 11306
+   },
+   "k5-carpaint-l": {
+    "calls": 1,
+    "tris": 8838
+   },
+   "k5-concrete-l": {
+    "calls": 1,
+    "tris": 8396
+   },
+   "k5-gold-l": {
+    "calls": 1,
+    "tris": 3672
+   },
+   "k5-glass-l": {
+    "calls": 1,
+    "tris": 2090
+   },
+   "k5-fabric-l": {
+    "calls": 1,
+    "tris": 1232
+   },
+   "k5-louvre-l": {
+    "calls": 1,
+    "tris": 1104
+   },
+   "k5-stone-l": {
+    "calls": 1,
+    "tris": 1060
+   }
+  },
+  "03-carpenter-street": {
+   "k5-paint-l": {
+    "calls": 2,
+    "tris": 69374
+   },
+   "k5-plaster-l": {
+    "calls": 3,
+    "tris": 43534
+   },
+   "k5-wire-l": {
+    "calls": 1,
+    "tris": 31616
+   },
+   "k5-glow-l": {
+    "calls": 1,
+    "tris": 13174
+   },
+   "k5-timber-l": {
+    "calls": 1,
+    "tris": 11306
+   },
+   "k5-carpaint-l": {
+    "calls": 1,
+    "tris": 8838
+   },
+   "k5-concrete-l": {
+    "calls": 1,
+    "tris": 8396
+   },
+   "k5-gold-l": {
+    "calls": 1,
+    "tris": 3672
+   },
+   "k5-glass-l": {
+    "calls": 1,
+    "tris": 2090
+   },
+   "k5-fabric-l": {
+    "calls": 1,
+    "tris": 1232
+   },
+   "k5-louvre-l": {
+    "calls": 1,
+    "tris": 1104
+   },
+   "k5-stone-l": {
+    "calls": 1,
+    "tris": 1060
+   }
+  },
+  "14-jalan-china-control": {
+   "k5-paint-l": {
+    "calls": 2,
+    "tris": 69772
+   },
+   "k5-plaster-l": {
+    "calls": 3,
+    "tris": 43534
+   },
+   "k5-wire-l": {
+    "calls": 1,
+    "tris": 31616
+   },
+   "k5-gold-l": {
+    "calls": 1,
+    "tris": 15392
+   },
+   "k5-glow-l": {
+    "calls": 1,
+    "tris": 13174
+   },
+   "k5-foliage-l": {
+    "calls": 1,
+    "tris": 12838
+   },
+   "k5-timber-l": {
+    "calls": 1,
+    "tris": 11306
+   },
+   "k5-carpaint-l": {
+    "calls": 1,
+    "tris": 8838
+   },
+   "k5-concrete-l": {
+    "calls": 1,
+    "tris": 8396
+   },
+   "k5-glass-l": {
+    "calls": 1,
+    "tris": 2090
+   },
+   "k5-fabric-l": {
+    "calls": 1,
+    "tris": 1232
+   },
+   "k5-louvre-l": {
+    "calls": 1,
+    "tris": 1104
+   }
+  }
+ },
+ "phoneLayerTiming": {
+  "02-main-bazaar": {
+   "baseMs": 16.7,
+   "withoutMs": {
+    "v5-kit": 16.6,
+    "buildings": 16.6,
+    "furniture": 16.7,
+    "life": 16.6,
+    "structure": 16.6,
+    "roads": 16.6,
+    "trees": 16.6,
+    "terrain": 16.6,
+    "sky": 16.6,
+    "water": 16.7,
+    "dressing": 16.6
+   }
+  },
+  "03-carpenter-street": {
+   "baseMs": 33.2,
+   "withoutMs": {
+    "v5-kit": 16.7,
+    "buildings": 33.2,
+    "furniture": 33.2,
+    "life": 33.2,
+    "roads": 33.2,
+    "structure": 33.2,
+    "trees": 33.2,
+    "terrain": 33.2,
+    "landmarks": 33.2,
+    "sky": 33.2,
+    "dressing": 33.2,
+    "water": 33.2
+   }
+  },
+  "14-jalan-china-control": {
+   "baseMs": 33.3,
+   "withoutMs": {
+    "v5-kit": 16.7,
+    "buildings": 33.3,
+    "furniture": 33.2,
+    "life": 33.3,
+    "trees": 33.3,
+    "landmarks": 33.2,
+    "structure": 33.3,
+    "roads": 33.3,
+    "terrain": 33.3,
+    "player": 33.3,
+    "water": 33.3,
+    "sky": 33.2,
+    "dressing": 33.3
+   }
+  }
+ },
+ "phoneLayerTimingHalfRes": {
+  "03-carpenter-street": {
+   "baseMs": 16.6,
+   "withoutMs": {
+    "v5-kit": 16.6,
+    "buildings": 16.6,
+    "furniture": 16.6,
+    "life": 16.6,
+    "roads": 16.6,
+    "structure": 16.6,
+    "trees": 16.6,
+    "terrain": 16.6,
+    "landmarks": 16.6,
+    "sky": 16.6,
+    "dressing": 16.6,
+    "water": 16.6
+   }
+  },
+  "14-jalan-china-control": {
+   "baseMs": 16.6,
+   "withoutMs": {
+    "v5-kit": 16.6,
+    "furniture": 16.6,
+    "buildings": 16.6,
+    "life": 16.6,
+    "trees": 16.6,
+    "structure": 16.6,
+    "roads": 16.6,
+    "landmarks": 16.6,
+    "terrain": 16.7,
+    "player": 16.7,
+    "water": 16.6,
+    "sky": 16.6,
+    "dressing": 16.6
+   }
+  }
+ },
+ "proposedBudgets": {
+  "phoneLowP95Ms": 33,
+  "phoneLowMedianMs": 25,
+  "maxFrameWhileDrivingMs": 100,
+  "trianglesInViewK": 250,
+  "drawCallsInView": 120,
+  "jsRenderSubmitMsPhone": 6,
+  "minRenderScale": 0.75,
+  "status": "proposed, owner to confirm"
+ }
+}

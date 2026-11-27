@@ -1,0 +1,173 @@
+meta {"gl":"ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)","buffer":[487,1055],"css":[390,844],"quality":"low","autoReset":false}
+
+01-waterfront: drawn 68 calls 116k tris; renderer.info at world.update 68 / 116k; renders world
+  furniture           7 calls    26.2k tris
+  life                5 calls    23.0k tris
+  buildings          12 calls    21.7k tris
+  structure           7 calls    13.3k tris
+  trees               1 calls    10.4k tris
+  roads              15 calls     8.9k tris
+  landmarks           6 calls     8.4k tris
+  terrain             7 calls     2.5k tris
+  water               6 calls     0.8k tris
+  sky                 1 calls     0.5k tris
+  dressing            1 calls     0.1k tris
+
+02-main-bazaar: drawn 78 calls 320k tris; renderer.info at world.update 78 / 320k; renders world
+  v5-kit             19 calls   134.9k tris
+  buildings          15 calls   100.3k tris
+  furniture           8 calls    27.8k tris
+  life                6 calls    23.1k tris
+  structure           4 calls    12.7k tris
+  roads              16 calls    12.4k tris
+  trees               1 calls     5.1k tris
+  terrain             6 calls     2.8k tris
+  sky                 1 calls     0.5k tris
+  water               1 calls     0.1k tris
+  dressing            1 calls     0.1k tris
+
+03-carpenter-street: drawn 104 calls 431k tris; renderer.info at world.update 104 / 431k; renders world
+  v5-kit             23 calls   198.3k tris
+  buildings          19 calls   105.9k tris
+  furniture          14 calls    56.4k tris
+  life                6 calls    23.1k tris
+  roads              23 calls    19.8k tris
+  structure           6 calls    18.6k tris
+  trees               1 calls     4.4k tris
+  terrain             7 calls     3.5k tris
+  landmarks           1 calls     0.6k tris
+  sky                 1 calls     0.5k tris
+  dressing            3 calls     0.2k tris
+
+04-india-street: drawn 42 calls 72k tris; renderer.info at world.update 42 / 72k; renders world
+  life                5 calls    26.0k tris
+  buildings          11 calls    23.7k tris
+  structure           4 calls     9.0k tris
+  roads               8 calls     5.3k tris
+  furniture           3 calls     4.3k tris
+  terrain             5 calls     1.8k tris
+  landmarks           1 calls     1.1k tris
+  sky                 1 calls     0.5k tris
+  water               3 calls     0.4k tris
+  dressing            1 calls     0.1k tris
+
+05-jalan-gambier: drawn 105 calls 143k tris; renderer.info at world.update 105 / 143k; renders world
+  furniture          18 calls    40.1k tris
+  buildings          20 calls    29.8k tris
+  life                5 calls    25.0k tris
+  structure          10 calls    19.8k tris
+  roads              30 calls    18.8k tris
+  terrain            10 calls     4.7k tris
+  landmarks           1 calls     3.1k tris
+  water               6 calls     0.7k tris
+  sky                 1 calls     0.5k tris
+  dressing            4 calls     0.2k tris
+
+06-plaza-merdeka: drawn 89 calls 251k tris; renderer.info at world.update 89 / 251k; renders world
+  v5-kit              9 calls    66.6k tris
+  buildings          19 calls    65.7k tris
+  furniture          12 calls    41.4k tris
+  life                5 calls    24.0k tris
+  structure           5 calls    14.7k tris
+  roads              18 calls    14.4k tris
+  trees               1 calls    10.4k tris
+  landmarks           4 calls     8.2k tris
+  terrain             9 calls     4.0k tris
+  sky                 1 calls     0.5k tris
+  water               3 calls     0.5k tris
+  dressing            3 calls     0.2k tris
+
+07-padungan-cat-statue: drawn 74 calls 102k tris; renderer.info at world.update 74 / 102k; renders world
+  life                6 calls    27.1k tris
+  buildings          17 calls    26.4k tris
+  furniture          12 calls    20.4k tris
+  roads              19 calls    11.6k tris
+  structure           6 calls    10.7k tris
+  terrain             6 calls     3.0k tris
+  landmarks           1 calls     1.9k tris
+  sky                 1 calls     0.5k tris
+  dressing            4 calls     0.3k tris
+  water               2 calls     0.1k tris
+
+08-kuching-mosque: drawn 46 calls 69k tris; renderer.info at world.update 46 / 69k; renders world
+  life                6 calls    25.1k tris
+  furniture           4 calls    19.3k tris
+  structure           7 calls     7.0k tris
+  buildings           8 calls     6.0k tris
+  roads              10 calls     4.9k tris
+  landmarks           1 calls     4.1k tris
+  terrain             4 calls     1.7k tris
+  sky                 1 calls     0.5k tris
+  water               4 calls     0.5k tris
+  dressing            1 calls     0.1k tris
+
+09-satok: drawn 47 calls 64k tris; renderer.info at world.update 47 / 64k; renders world
+  life                5 calls    24.3k tris
+  furniture           6 calls    10.5k tris
+  structure           3 calls     9.1k tris
+  roads              12 calls     8.6k tris
+  buildings          12 calls     8.4k tris
+  terrain             6 calls     2.8k tris
+  sky                 1 calls     0.5k tris
+  water               1 calls     0.2k tris
+  dressing            1 calls     0.0k tris
+
+10-the-spring: drawn 32 calls 64k tris; renderer.info at world.update 32 / 64k; renders world
+  life                4 calls    23.0k tris
+  furniture           6 calls    17.4k tris
+  structure           2 calls     7.5k tris
+  roads               9 calls     6.9k tris
+  buildings           6 calls     6.5k tris
+  terrain             3 calls     1.5k tris
+  sky                 1 calls     0.5k tris
+  dressing            1 calls     0.1k tris
+
+11-residential-overture: drawn 56 calls 85k tris; renderer.info at world.update 56 / 85k; renders world
+  life                5 calls    22.1k tris
+  furniture          12 calls    16.2k tris
+  structure           4 calls    15.8k tris
+  buildings          12 calls    15.3k tris
+  roads              13 calls    12.1k tris
+  terrain             6 calls     3.1k tris
+  sky                 1 calls     0.5k tris
+  dressing            3 calls     0.1k tris
+
+12-trunk-road-openg: drawn 66 calls 96k tris; renderer.info at world.update 66 / 96k; renders world
+  furniture          11 calls    42.0k tris
+  life                5 calls    22.1k tris
+  roads              18 calls    10.3k tris
+  buildings          16 calls     8.7k tris
+  structure           4 calls     8.0k tris
+  terrain             9 calls     4.6k tris
+  sky                 1 calls     0.5k tris
+  dressing            2 calls     0.0k tris
+
+13-river-to-dun: drawn 83 calls 248k tris; renderer.info at world.update 83 / 248k; renders world
+  buildings          17 calls    93.5k tris
+  furniture           9 calls    42.0k tris
+  v5-kit             13 calls    40.4k tris
+  life                6 calls    21.2k tris
+  trees               2 calls    15.5k tris
+  structure           5 calls    11.7k tris
+  roads              17 calls     9.6k tris
+  landmarks           2 calls     9.6k tris
+  terrain             7 calls     3.3k tris
+  water               4 calls     0.6k tris
+  sky                 1 calls     0.5k tris
+
+14-jalan-china-control: drawn 105 calls 388k tris; renderer.info at world.update 105 / 388k; renders world
+  v5-kit             26 calls   223.4k tris
+  furniture          10 calls    44.4k tris
+  buildings          13 calls    42.7k tris
+  life                6 calls    22.1k tris
+  trees               2 calls    15.5k tris
+  landmarks           3 calls    13.3k tris
+  structure           5 calls    11.4k tris
+  roads              14 calls    10.0k tris
+  terrain             6 calls     2.8k tris
+  player             14 calls     1.6k tris
+  water               4 calls     0.6k tris
+  sky                 1 calls     0.5k tris
+  dressing            1 calls     0.0k tris
+
+written docs/south/p0/raw/layers-bench-low.json

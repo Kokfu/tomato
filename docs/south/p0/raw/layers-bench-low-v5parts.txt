@@ -1,0 +1,80 @@
+meta {"gl":"ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)","buffer":[487,1055],"css":[390,844],"quality":"low","autoReset":false}
+
+02-main-bazaar: drawn 74 calls 321k tris; renderer.info at world.update 74 / 321k; renders world
+  v5-kit             19 calls   134.9k tris
+  buildings          13 calls    99.5k tris
+  furniture           8 calls    27.8k tris
+  life                6 calls    25.1k tris
+  structure           4 calls    12.7k tris
+  roads              15 calls    12.3k tris
+  trees               1 calls     5.1k tris
+  terrain             5 calls     2.3k tris
+  sky                 1 calls     0.5k tris
+  water               1 calls     0.1k tris
+  dressing            1 calls     0.1k tris
+    v5 k5-paint-l                                  1 calls    33.3k tris
+    v5 k5-wire-l                                   1 calls    31.6k tris
+    v5 k5-plaster-l                                1 calls    16.6k tris
+    v5 k5-glow-l                                   1 calls    13.2k tris
+    v5 k5-timber-l                                 1 calls    11.3k tris
+    v5 k5-carpaint-l                               1 calls     8.8k tris
+    v5 k5-concrete-l                               1 calls     8.4k tris
+    v5 k5-gold-l                                   1 calls     3.7k tris
+    v5 k5-glass-l                                  1 calls     2.1k tris
+    v5 k5-fabric-l                                 1 calls     1.2k tris
+    v5 k5-louvre-l                                 1 calls     1.1k tris
+    v5 k5-stone-l                                  1 calls     1.1k tris
+
+03-carpenter-street: drawn 104 calls 432k tris; renderer.info at world.update 104 / 432k; renders world
+  v5-kit             23 calls   198.3k tris
+  buildings          19 calls   105.9k tris
+  furniture          14 calls    56.4k tris
+  life                6 calls    24.1k tris
+  roads              23 calls    19.8k tris
+  structure           6 calls    18.6k tris
+  trees               1 calls     4.4k tris
+  terrain             7 calls     3.5k tris
+  landmarks           1 calls     0.6k tris
+  sky                 1 calls     0.5k tris
+  dressing            3 calls     0.2k tris
+    v5 k5-paint-l                                  2 calls    69.4k tris
+    v5 k5-plaster-l                                3 calls    43.5k tris
+    v5 k5-wire-l                                   1 calls    31.6k tris
+    v5 k5-glow-l                                   1 calls    13.2k tris
+    v5 k5-timber-l                                 1 calls    11.3k tris
+    v5 k5-carpaint-l                               1 calls     8.8k tris
+    v5 k5-concrete-l                               1 calls     8.4k tris
+    v5 k5-gold-l                                   1 calls     3.7k tris
+    v5 k5-glass-l                                  1 calls     2.1k tris
+    v5 k5-fabric-l                                 1 calls     1.2k tris
+    v5 k5-louvre-l                                 1 calls     1.1k tris
+    v5 k5-stone-l                                  1 calls     1.1k tris
+
+14-jalan-china-control: drawn 105 calls 389k tris; renderer.info at world.update 105 / 389k; renders world
+  v5-kit             26 calls   223.4k tris
+  furniture          10 calls    44.4k tris
+  buildings          13 calls    42.7k tris
+  life                6 calls    23.1k tris
+  trees               2 calls    15.5k tris
+  landmarks           3 calls    13.3k tris
+  structure           5 calls    11.3k tris
+  roads              14 calls     9.9k tris
+  terrain             6 calls     2.8k tris
+  player             14 calls     1.6k tris
+  water               4 calls     0.6k tris
+  sky                 1 calls     0.5k tris
+  dressing            1 calls     0.0k tris
+    v5 k5-paint-l                                  2 calls    69.8k tris
+    v5 k5-plaster-l                                3 calls    43.5k tris
+    v5 k5-wire-l                                   1 calls    31.6k tris
+    v5 k5-gold-l                                   1 calls    15.4k tris
+    v5 k5-glow-l                                   1 calls    13.2k tris
+    v5 k5-foliage-l                                1 calls    12.8k tris
+    v5 k5-timber-l                                 1 calls    11.3k tris
+    v5 k5-carpaint-l                               1 calls     8.8k tris
+    v5 k5-concrete-l                               1 calls     8.4k tris
+    v5 k5-glass-l                                  1 calls     2.1k tris
+    v5 k5-fabric-l                                 1 calls     1.2k tris
+    v5 k5-louvre-l                                 1 calls     1.1k tris
+
+written docs/south/p0/raw/layers-bench-low-v5parts.json

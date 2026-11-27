@@ -2,6 +2,7 @@
 // Usage: node tools/dev/shots.ts <outDir> '<json views>' [--url=http://localhost:3000/] [--size=1280x720] [--mobile]
 //        [--quality=low|medium|high] [--jpeg] [--fps[=ms]]  (--fps: sample __k3d.fps for 5 s per view, writes <outDir>/fps.json)
 //        [--time=<hour 0..24>|day|evening|night] [--rain=<0..1>]  (N1-M6: the clock is stopped there; default a dry day at 09:40)
+//        [--cdp=http://localhost:9222]  (P0: the real phone's Chrome over adb; the viewport is the phone's own)
 // A view: { name, lm?: landmarkId, lat?, lon?, yaw?, pitch?, dist?, fp?: boolean, map?: boolean, wait?: ms, time?, rain?,
 //           signal?: { jct, group, redFor }, probe?: [x, z, r], until?: 'yield'|'signal', untilMs? }  (N2-M3: phase `group` of junction `jct` has been red
 //           `redFor` s at the shot; probe logs the vehicles within r m and why the stopped ones stopped)
@@ -28,17 +29,21 @@ const fpsOut: Record<string, any> = {};
 const views = JSON.parse(viewsJson);
 mkdirSync(outDir, { recursive: true });
 
-const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
-const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: mobile, isMobile: mobile, deviceScaleFactor: mobile ? 2 : 1 });
-await ctx.addInitScript(() => { try { if (!localStorage.getItem('k3d.character')) localStorage.setItem('k3d.character', 'man'); } catch { /* ignore */ } }); // N1-M1: skip the first-launch character picker
+// P0: --cdp=http://localhost:9222 shoots on an already-running Chrome (the real phone over adb: `adb reverse` for the
+// preview port, `adb forward tcp:9222 localabstract:chrome_devtools_remote`), in a new tab that is closed at the end.
+const cdp = opt('cdp', '');
+const browser = cdp ? await chromium.connectOverCDP(cdp) : await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const ctx = cdp ? browser.contexts()[0] : await browser.newContext({ viewport: { width: w, height: h }, hasTouch: mobile, isMobile: mobile, deviceScaleFactor: mobile ? 2 : 1 });
 const page = await ctx.newPage();
+const host = new URL(url).host;
+await page.addInitScript((host) => { if (location.host !== host) return; try { if (!localStorage.getItem('k3d.character')) localStorage.setItem('k3d.character', 'man'); } catch { /* ignore */ } }, host); // N1-M1: skip the first-launch character picker
 const errors: string[] = [];
 page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`[${m.type()}] ${m.text()}`); });
 page.on('pageerror', (e) => errors.push(`[pageerror] ${e.message}`));
 page.on('requestfailed', (r) => errors.push(`[requestfailed] ${r.url()}`));
 await page.goto(url);
-await page.waitForFunction(() => (window as any).__k3d?.ready, null, { timeout: 60000 });
-await page.click('#btn-start');
+await page.waitForFunction(() => (window as any).__k3d?.ready, null, { timeout: cdp ? 300000 : 60000 });
+await page.evaluate(() => (document.getElementById('btn-start') as HTMLElement).click());
 if (quality) await page.evaluate((q) => (document.querySelector(`#quality-seg [data-q="${q}"]`) as HTMLElement).click(), quality);
 await setSky(timeOpt, rainOpt);
 // N1-M6: the traffic and the walkers are loaded after `ready`
@@ -107,4 +112,5 @@ for (const v of views) {
 }
 if (fpsMs) { const { writeFileSync } = await import('node:fs'); writeFileSync(`${outDir}/fps.json`, JSON.stringify(fpsOut, null, 1)); console.log('fps', JSON.stringify(fpsOut)); }
 if (errors.length) console.log('CONSOLE:', [...new Set(errors)].slice(0, 20).join('\n'));
+if (cdp) await page.close();
 await browser.close();

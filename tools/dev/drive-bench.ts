@@ -37,6 +37,41 @@ const CPU = +opt('cpu', '1');
 const GPS = opt('gps', '');
 /** --query=time=21&rain=on: N1-M6: address parameters for the page (the bench otherwise runs on a frozen dry day). */
 const QUERY = opt('query', '');
+/** --cdp=http://localhost:9222 (P0): drive an already-running Chrome over its DevTools socket (the real phone: `adb reverse
+ *  tcp:<port> tcp:<port>` and `adb forward tcp:9222 localabstract:chrome_devtools_remote`) instead of launching Edge. The page
+ *  opens in a new tab and is closed at the end; the phone's other tabs are not touched. Files are served `no-store`, so
+ *  every run downloads them again (the phone's HTTP cache cannot be cleared for one origin); its shader cache stays warm. */
+const CDP = opt('cdp', '');
+/** --res=0.5 (P0 GPU split): draw at this share of the normal render resolution on each axis (0.5 = a quarter of the pixels). */
+const RES = +opt('res', '1');
+/** --adb=<serial> (P0): record the phone's battery and CPU/GPU temperatures (°C) before and after every scenario. */
+const ADB = opt('adb', '');
+/** --cool=34 (P0, with --adb): before opening the page, wait (up to 15 min) until the battery is at or below this temperature. */
+const COOL = +opt('cool', '0');
+/** --cool-cpu=40 (with --cool): also wait until the big CPU cluster is at or below this temperature. */
+const COOL_CPU = +opt('cool-cpu', '999');
+
+/** Battery level and temperatures of the phone from `dumpsys` (no settings are read or changed). */
+function thermal(): Record<string, number | string> | null {
+  if (!ADB) return null;
+  try {
+    const bat = execSync(`adb -s ${ADB} shell dumpsys battery`).toString();
+    const all = execSync(`adb -s ${ADB} shell dumpsys thermalservice`).toString(), th = all.split('Current temperatures from HAL')[1] ?? '';
+    const out: Record<string, number | string> = { at: new Date().toISOString(), battery: +(/temperature: (\d+)/.exec(bat)?.[1] ?? NaN) / 10, level: +(/level: (\d+)/.exec(bat)?.[1] ?? NaN) };
+    for (const m of th.split('Current cooling devices')[0].matchAll(/mValue=([\d.]+), mType=\d+, mName=(\w+)/g)) if (m[2] !== 'Battery') out[m[2]] = +m[1];
+    const throttle = /Thermal Status: (\d+)/.exec(all);
+    if (throttle) out.thermalStatus = +throttle[1];
+    return out;
+  } catch (e) { return { error: String(e).slice(0, 200) }; }
+}
+if (COOL && ADB) {
+  for (let i = 0; i < 60; i++) {
+    const t = thermal();
+    if (!t || !(+t.battery > COOL || +t.cluster1 > COOL_CPU)) break;
+    console.log(`bench: cooling down, battery ${t.battery} °C (want ≤ ${COOL}), cpu ${t.cluster1} °C (want ≤ ${COOL_CPU}), gpu ${t.gpu} °C`);
+    await new Promise((r) => setTimeout(r, 15_000));
+  }
+}
 
 const BLOCK_LOOP: [number, number][] = [
   [176, 34], [180.2, 36.4], [183, 37.4], [256, 54.8], [264, 56.7],
@@ -87,15 +122,19 @@ function centralCityRoute(): [number, number][] {
 function instrument(): void {
   const w = window as any, k = w.__k3d, W = k.world, ch = W.chunks;
   if (w.__prof) return;
-  const P: any = (w.__prof = { acc: {} as Record<string, number>, frames: [] as any[], builds: [] as any[], loaf: [] as any[], on: false, last: 0 });
+  const P: any = (w.__prof = { acc: {} as Record<string, number>, gc: {} as Record<string, number>, frames: [] as any[], builds: [] as any[], loaf: [] as any[], on: false, last: 0 });
+  // P0: garbage collection inside a timed call shows as the JS heap shrinking across it (MB freed, `gc` of the frame).
+  // Precise with Edge's --enable-precise-memory-info (the emulated bench); coarse on the phone.
+  const mem = (performance as any).memory;
   const wrap = (obj: any, name: string, label: string, onDone?: (ms: number, args: any[]) => void) => {
     const f = obj?.[name];
     if (typeof f !== 'function') { console.warn('bench: cannot wrap', label); return; }
     obj[name] = function (...a: any[]) {
-      const t = performance.now();
+      const t = performance.now(), h0 = mem ? mem.usedJSHeapSize : 0;
       try { return f.apply(this, a); } finally {
         const d = performance.now() - t;
         P.acc[label] = (P.acc[label] ?? 0) + d;
+        if (mem) { const freed = h0 - mem.usedJSHeapSize; if (freed > 1e6) P.gc[label] = +((P.gc[label] ?? 0) + freed / 1e6).toFixed(1); }
         onDone?.(d, a);
       }
     };
@@ -127,6 +166,7 @@ function instrument(): void {
         geo: info.memory.geometries, tex: info.memory.textures, heap: mem ? Math.round(mem.usedJSHeapSize / 1e5) / 10 : 0,
         built: ch.stats.built, fetched: ch.stats.fetched, chunks: ch.loadedCount, cam: camSample(),
         ...Object.fromEntries(Object.entries(P.acc).map(([key, v]) => [key, +(v as number).toFixed(2)])),
+        ...(Object.keys(P.gc).length ? { gc: P.gc } : {}),
       });
       // Names of the shader programs compiled during this frame.
       const progs = info.programs ?? [];
@@ -148,6 +188,7 @@ function instrument(): void {
       P.progN = progs.length;
     }
     P.acc = {};
+    P.gc = {};
     P.last = now;
     const t = performance.now();
     try { return upd.apply(this, a); } finally { P.acc['world.update'] = performance.now() - t; }
@@ -194,8 +235,19 @@ function instrument(): void {
   wrap(k.renderer, 'render', 'render');
   if (k.v5?.pipeline) wrap(k.v5.pipeline, 'render', 'pipeline');
   wrap(k.driving, 'drive', 'physics');
+  // --physics-detail (P0): split the physics call into the car's own update, its collision queries and the model sync.
+  if (w.__physDetail) {
+    const car = k.driving.car, env = car.env;
+    wrap(car, 'update', 'phys.car');
+    wrap(k.driving.model, 'sync', 'phys.model');
+    if (env) { wrap(env, 'boxContact', 'phys.box'); wrap(env, 'ground', 'phys.ground'); wrap(env, 'road', 'phys.road'); }
+  }
   wrap(k.driving.camera, 'update', 'camera');
   wrap(k.minimap, 'update', 'minimap');
+  // P0: traffic and walkers, the play loop and the GPS were not timed before.
+  if (k.life) wrap(k.life, 'update', 'life');
+  if (k.play) wrap(k.play, 'update', 'play');
+  if (k.gps) wrap(k.gps, 'update', 'gps');
   if (ch.onChunkData) wrap(ch, 'onChunkData', 'onChunkData');
   if (ch.onChunkRemoved) wrap(ch, 'onChunkRemoved', 'onChunkRemoved');
   const parse = JSON.parse;
@@ -223,7 +275,12 @@ const pct = (s: number[], p: number) => s[Math.min(s.length - 1, Math.floor((p /
 function summarise(frames: any[], builds: any[], loaf: any[]) {
   const dts = frames.map((f) => f.dt).sort((a, b) => a - b);
   const total = frames.reduce((s, f) => s + f.dt, 0);
-  const keys = ['world.update', 'chunks.update', 'build', 'decor', 'dispose', 'unload', 'recompute', 'col.add', 'col.remove', 'json.parse', 'onChunkData', 'onChunkRemoved', 'lmModels', 'v5.update', 'physics', 'camera', 'minimap', 'render', 'pipeline'];
+  // P0: 'other' = the frame time no timed system accounts for: waiting for the GPU (WebGL calls queue up and block once
+  // the GPU falls behind, usually inside the next render or at the frame swap), the browser's own work, garbage
+  // collection outside the timed calls, and idle time up to the display's next refresh.
+  const TOP = ['world.update', 'v5.update', 'life', 'play', 'gps', 'physics', 'camera', 'minimap'];
+  for (const f of frames) f.other = +Math.max(0, f.dt - TOP.reduce((s, key) => s + (f[key] ?? 0), 0) - (f.pipeline ?? f.render ?? 0)).toFixed(2);
+  const keys = ['world.update', 'chunks.update', 'build', 'decor', 'dispose', 'unload', 'recompute', 'col.add', 'col.remove', 'json.parse', 'onChunkData', 'onChunkRemoved', 'lmModels', 'v5.update', 'life', 'play', 'gps', 'physics', 'phys.car', 'phys.box', 'phys.ground', 'phys.road', 'phys.model', 'camera', 'minimap', 'render', 'pipeline', 'other'];
   const sum = (key: string, fr = frames) => fr.reduce((s, f) => s + (f[key] ?? 0), 0);
   const slow = frames.filter((f) => f.dt > 50);
   const attrib = (fr: any[]) => Object.fromEntries(keys.map((key) => [key, +sum(key, fr).toFixed(1)]).filter(([, v]) => (v as number) > 0.05));
@@ -232,7 +289,7 @@ function summarise(frames: any[], builds: any[], loaf: any[]) {
   const worst = [...frames].sort((a, c) => c.dt - a.dt).slice(0, 8).map((f) => {
     const parts = Object.fromEntries(keys.filter((key) => (f[key] ?? 0) > 1).map((key) => [key, f[key]]));
     const prev = frames[frames.indexOf(f) - 1];
-    return { dt: f.dt, sp: f.sp, ...parts, pn: f.pn, newProgs: prev ? f.progs - prev.progs : 0, newGeo: prev ? f.geo - prev.geo : 0, newTex: prev ? f.tex - prev.tex : 0, builtΔ: prev ? f.built - prev.built : 0 };
+    return { dt: f.dt, sp: f.sp, ...parts, gc: f.gc, pn: f.pn, newProgs: prev ? f.progs - prev.progs : 0, newGeo: prev ? f.geo - prev.geo : 0, newTex: prev ? f.tex - prev.tex : 0, builtΔ: prev ? f.built - prev.built : 0 };
   });
   // Camera: per-frame changes of height-above-car and boom length (jitter shows as sign reversals of the change),
   // angular acceleration of the view (rad/s^2), frames clipped / occluded / with a wall within 0.4 m.
@@ -270,6 +327,10 @@ function summarise(frames: any[], builds: any[], loaf: any[]) {
     maxTrisK: Math.round(Math.max(...frames.map((f) => f.tris)) / 1000), programs: [frames[0]?.progs, frames[frames.length - 1]?.progs],
     msPerFrame: Object.fromEntries(Object.entries(attrib(frames)).map(([key, v]) => [key, +((v as number) / frames.length).toFixed(2)])),
     slowFrameAttribution: { n: slow.length, totalMs: +sum('dt', slow).toFixed(0), ...attrib(slow) },
+    // P0: frames in which the heap shrank inside a timed call (a garbage collection ran there): how many, and the
+    // largest, with the call it ran in and that call's time.
+    gcFrames: frames.filter((f) => f.gc).length,
+    gcWorst: frames.filter((f) => f.gc).sort((a, c) => c.dt - a.dt).slice(0, 6).map((f) => ({ dt: f.dt, freedMB: f.gc, ms: Object.fromEntries(Object.keys(f.gc).map((key) => [key, f[key]])) })),
     worst,
     compiles: frames.filter((f) => f.pn).map((f) => ({ dt: f.dt, t: Math.round(f.t), at: f.at, programs: f.pn.join(' | '), who: f.who, keys: f.keys })),
     loaf: loaf.sort((a, c) => c.ms - a.ms).slice(0, 6),
@@ -293,7 +354,7 @@ async function run(page: Page, name: string, fn: () => Promise<any>) {
   for (const w of s.worst.slice(0, 5)) console.log('  worst', JSON.stringify(w));
   for (const b of s.worstBuilds) console.log('  build', JSON.stringify(b));
   for (const c of s.compiles) console.log('  compile', JSON.stringify({ ...c, keys: undefined }));
-  return { name, ...s, collision, frameTimes: frames.map((f: any) => [Math.round(f.t), f.dt, f.sp]) };
+  return { name, ...s, collision, frameTimes: frames.map((f: any) => [Math.round(f.t), f.dt, f.sp, f.heap, +(f.physics ?? 0).toFixed(1), +(f.pipeline ?? f.render ?? 0).toFixed(1), +(f.other ?? 0).toFixed(1)]) };
 }
 
 async function toCar(page: Page) {
@@ -337,29 +398,36 @@ if (DEV) {
     if (rel.endsWith('/')) rel += 'index.html';
     const file = resolve(root, rel);
     if (!file.startsWith(root) || !existsSync(file) || !statSync(file).isFile()) { res.writeHead(404).end('not found'); return; }
-    res.writeHead(200, { 'Content-Type': MIME[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'public, max-age=3600' });
+    res.writeHead(200, { 'Content-Type': MIME[extname(file)] ?? 'application/octet-stream', 'Cache-Control': CDP ? 'no-store' : 'public, max-age=3600' });
     res.end(readFileSync(file));
   });
   await new Promise<void>((r, rej) => { httpServer!.once('error', rej); httpServer!.listen(PORT, () => r()); });
 }
 const results: any[] = [];
-const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-precise-memory-info'] });
+const browser = CDP ? await chromium.connectOverCDP(CDP) : await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-precise-memory-info'] });
+let benchPage: Page | null = null;
 try {
-  const ctx = await browser.newContext(MOBILE ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 } : { viewport: { width: 1920, height: 1080 } });
-  await ctx.addInitScript((q) => { try { localStorage.setItem('k3d.quality', q); } catch { /* ignore */ } }, QUALITY);
-  await ctx.addInitScript(() => { try { if (!localStorage.getItem('k3d.character')) localStorage.setItem('k3d.character', 'man'); } catch { /* ignore */ } }); // N1-M1: skip the first-launch character picker
-  const page = await ctx.newPage();
+  const ctx = CDP ? browser.contexts()[0] : await browser.newContext(MOBILE ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 } : { viewport: { width: 1920, height: 1080 } });
+  const page = benchPage = await ctx.newPage();
+  // (on the page, not the context: over --cdp the context is the phone's own browser with its other tabs)
+  await page.addInitScript(([q, host]) => { if (location.host !== host) return; try { localStorage.setItem('k3d.quality', q); } catch { /* ignore */ } }, [QUALITY, `localhost:${PORT}`]);
+  await page.addInitScript((host) => { if (location.host !== host) return; try { if (!localStorage.getItem('k3d.character')) localStorage.setItem('k3d.character', 'man'); } catch { /* ignore */ } }, `localhost:${PORT}`); // N1-M1: skip the first-launch character picker
   if (CPU > 1) { const cdp = await ctx.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU }); }
   page.on('console', (m) => { if (m.type() === 'error' || m.text().startsWith('bench')) console.log('[page]', m.text()); });
+  const thermalAtStart = thermal();
   const tLoad = Date.now();
   await page.goto(`http://localhost:${PORT}/${QUERY ? `?${QUERY}` : ''}`);
-  await page.waitForFunction(() => (window as any).__k3d?.ready, null, { timeout: 120_000 });
+  await page.waitForFunction(() => (window as any).__k3d?.ready, null, { timeout: CDP ? 300_000 : 120_000 });
   const loadMs = Date.now() - tLoad;
   const programsAtReady = await page.evaluate(() => (window as any).__k3d.renderer.info.programs.length);
-  await page.click('#btn-start');
+  await page.evaluate(() => (document.getElementById('btn-start') as HTMLElement).click());
   await page.evaluate(() => { const el = document.getElementById('opt-adaptive') as HTMLInputElement | null; if (el?.checked) { el.checked = false; el.dispatchEvent(new Event('change')); } });
-  await page.waitForFunction(() => (window as any).__k3d.driving.placed, null, { timeout: 60_000 });
+  await page.waitForFunction(() => (window as any).__k3d.driving.placed, null, { timeout: CDP ? 180_000 : 60_000 });
+  // P0 GPU split: every pixel ratio the game sets is scaled by RES (applyResolution runs on resize; the adaptive
+  // resolution is off for the bench, so nothing else changes it).
+  if (RES !== 1) await page.evaluate((f) => { const r = (window as any).__k3d.renderer, set = r.setPixelRatio.bind(r); r.setPixelRatio = (p: number) => set(p * f); window.dispatchEvent(new Event('resize')); }, RES);
   if (process.argv.includes('--who-render')) await page.evaluate(() => { (window as any).__whoRender = true; });
+  if (process.argv.includes('--physics-detail')) await page.evaluate(() => { (window as any).__physDetail = true; });
   await page.evaluate(instrument);
   const start = await page.evaluate(() => { const c = (window as any).__k3d.driving.car; return { x: c.x, z: c.z, h: c.heading }; });
   const hs = SCEN.includes('D') ? highSpeedRoute() : [];
@@ -381,6 +449,7 @@ try {
         await placeCar(page, start.x, start.z, start.h);
       }
       await toCar(page);
+      const thermalBefore = thermal();
       if (GPS) {
         const ok = await page.evaluate(async (id) => {
           const k = (window as any).__k3d;
@@ -399,20 +468,23 @@ try {
       if (sc === 'D') results.push(await run(page, `D high-speed 2 km ${tag}`, () => driveRoute(page, hs, { speed: 27, cornerSpeed: 9, realTime: true, maxSeconds: 300, tolerance: 8 })));
       if (sc === 'E') results.push(await run(page, `E central loop ${tag}`, () => driveRoute(page, cc, { speed: 15, cornerSpeed: 5.5, realTime: true, maxSeconds: 320, tolerance: 7 })));
       if (tracing) await browser.stopTracing();
+      if (ADB) { results[results.length - 1].thermal = { before: thermalBefore, after: thermal() }; console.log('  thermal', JSON.stringify(results[results.length - 1].thermal)); }
       if (GPS) {
         const g = await page.evaluate(() => { const m = (window as any).__k3d.minimap; return m ? { routes: m.routeCount, lastRouteMs: m.lastRouteMs } : null; });
         if (g) results[results.length - 1].gps = g;
       }
     }
   }
-  const meta = await page.evaluate(() => { const k = (window as any).__k3d; return { loadMs: 0, programsAtReady: 0, quality: k.world.chunks.quality.name, pixelRatio: k.renderer.getPixelRatio(), mode: k.v5?.mode, gl: (() => { const g = k.renderer.getContext(); const e = g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; })() }; });
-  meta.loadMs = loadMs; meta.programsAtReady = programsAtReady;
+  const meta: any = await page.evaluate(() => { const k = (window as any).__k3d; return { loadMs: 0, programsAtReady: 0, quality: k.world.chunks.quality.name, pixelRatio: k.renderer.getPixelRatio(), mode: k.v5?.mode, gl: (() => { const g = k.renderer.getContext(); const e = g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; })(), css: [innerWidth, innerHeight], dpr: devicePixelRatio, buffer: [k.renderer.getContext().drawingBufferWidth, k.renderer.getContext().drawingBufferHeight], ua: navigator.userAgent }; });
+  meta.loadMs = loadMs; meta.programsAtReady = programsAtReady; meta.res = RES; meta.cdp = !!CDP; meta.thermalAtStart = thermalAtStart; meta.thermalAtEnd = thermal();
   (meta as any).programKeys = await page.evaluate(() => (window as any).__k3d.renderer.info.programs.map((p: any) => String(p.cacheKey)));
   mkdirSync(dirname(OUT), { recursive: true });
   writeFileSync(OUT, JSON.stringify({ meta, dist: DIST, when: new Date().toISOString(), results }, null, 1));
   if (process.argv.includes('--who-render')) for (const d of await page.evaluate(() => (window as any).__prof.drawn)) console.log('  drawn-new-program', d);
   console.log('\nmeta', JSON.stringify(meta), '\nwritten', OUT);
 } finally {
+  // Over --cdp only the bench's own tab is closed; closing the connection leaves the phone's Chrome running.
+  if (CDP) await benchPage?.close().catch(() => { /* gone */ });
   await browser.close();
   if (httpServer) await new Promise((r) => httpServer!.close(r));
   if (server) {

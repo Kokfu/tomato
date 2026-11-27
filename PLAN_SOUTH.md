@@ -12,7 +12,7 @@ main folder and night 3 runs in parallel (N3-M2 and N3-M3 in their own worktrees
 
 | # | Milestone | Model | Status | Commit | Result |
 |---|---|---|---|---|---|
-| P0 | Measure the lag on the real phone | Opus 5.5 High | TODO | | |
+| P0 | Measure the lag on the real phone | Opus 5.5 High | **DONE** 2026-11-28 | (P0 commit, see `git log -- docs/south/p0`) | Phone Low p95 A/C/E 58.8/50.3/33.5 ms (half res 31.8/30.6/25.2). GPU-bound on pixels; V5 PBR materials alone take the old town from 60 to 30 fps. 447–576k triangles are real. Budgets proposed; P1 = Web Worker. `docs/south/p0/NOTES.md` |
 | P1 | No hitches | Opus 5.5 High | TODO | | |
 | P2 | Lighter frames | Opus 5.5 High | TODO | | |
 | P3 | Quality that adapts by itself | Sonnet 5.5 High | TODO | | |
@@ -240,3 +240,12 @@ must re-check the new southern roundabouts as well.
 - 2026-11-28 go: owner said start the fixes and leave roundabouts (S0/S1) for later; one new session per milestone; the new
   map must match the quality of the built city; test phone is the owner's Huawei Y9 Prime 2019 on adb. Models: Opus 5.5 for
   P0–P2, S2, S3; Sonnet 5.5 for P3 and S4.
+- 2026-11-28 P0: the phone (Mali-G51, 450×875 at Low) is the budget measure. The emulated bench was too noisy on a busy
+  host and overstates chunk-build cost about 3×. Proposed budgets for the owner: phone Low p95 ≤ 33 ms in A, C, E; median
+  ≤ 25 ms; no frame > 100 ms while driving; ≤ 250k triangles; ≤ 120 draw calls; JS draw submission ≤ 6 ms; render scale
+  floor 0.75.
+- 2026-11-28 P0: P1 builds chunk geometry in a Web Worker (typed arrays), not an offline bake. A high-detail chunk is
+  1.35 MB of geometry (median) against 13 kB of JSON, and a bake would multiply by presets and flags. P1 starts with a
+  phone trace of the 110–214 ms untimed stalls.
+- 2026-11-28 P0: suggested for P2: first a cheaper Low-tier material for the V5 section (the largest GPU cost measured on
+  the phone), then the V5 kit and old-town LOD, then the outer ring.

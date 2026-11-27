@@ -1,0 +1,83 @@
+meta {"gl":"ANGLE (ARM, Mali-G51, OpenGL ES 3.2)","buffer":[225,437],"css":[360,700],"quality":"low","autoReset":false}
+
+03-carpenter-street: drawn 95 calls 414k tris; renderer.info at world.update 95 / 414k; renders world
+  v5-kit             23 calls   198.3k tris
+  buildings          16 calls   104.8k tris
+  furniture          11 calls    46.1k tris
+  life                6 calls    23.1k tris
+  roads              20 calls    16.5k tris
+  structure           7 calls    16.1k tris
+  trees               1 calls     4.4k tris
+  terrain             6 calls     3.0k tris
+  landmarks           1 calls     0.6k tris
+  sky                 1 calls     0.5k tris
+  dressing            2 calls     0.2k tris
+  water               1 calls     0.0k tris
+    v5 k5-paint-l                                  2 calls    69.4k tris
+    v5 k5-plaster-l                                3 calls    43.5k tris
+    v5 k5-wire-l                                   1 calls    31.6k tris
+    v5 k5-glow-l                                   1 calls    13.2k tris
+    v5 k5-timber-l                                 1 calls    11.3k tris
+    v5 k5-carpaint-l                               1 calls     8.8k tris
+    v5 k5-concrete-l                               1 calls     8.4k tris
+    v5 k5-gold-l                                   1 calls     3.7k tris
+    v5 k5-glass-l                                  1 calls     2.1k tris
+    v5 k5-fabric-l                                 1 calls     1.2k tris
+    v5 k5-louvre-l                                 1 calls     1.1k tris
+    v5 k5-stone-l                                  1 calls     1.1k tris
+  without v5-kit         median 16.6 ms (saves 0.0), p95 16.7, 28 objects
+  without buildings      median 16.6 ms (saves 0.0), p95 33.3, 50 objects
+  without furniture      median 16.6 ms (saves 0.0), p95 33.3, 42 objects
+  without life           median 16.6 ms (saves 0.0), p95 33.3, 6 objects
+  without roads          median 16.6 ms (saves 0.0), p95 33.3, 58 objects
+  without structure      median 16.6 ms (saves 0.0), p95 33.3, 18 objects
+  without trees          median 16.6 ms (saves 0.0), p95 33.3, 3 objects
+  without terrain        median 16.6 ms (saves 0.0), p95 33.3, 21 objects
+  without landmarks      median 16.6 ms (saves 0.0), p95 33.3, 14 objects
+  without sky            median 16.6 ms (saves 0.0), p95 33.3, 1 objects
+  without dressing       median 16.6 ms (saves 0.0), p95 33.3, 7 objects
+  without water          median 16.6 ms (saves 0.0), p95 33.3, 13 objects
+  base 16.6 ms -> end 16.6 ms
+
+14-jalan-china-control: drawn 97 calls 376k tris; renderer.info at world.update 97 / 376k; renders world
+  v5-kit             26 calls   223.4k tris
+  furniture           9 calls    42.8k tris
+  buildings           9 calls    41.8k tris
+  life                6 calls    23.1k tris
+  trees               2 calls    15.5k tris
+  structure           6 calls     9.0k tris
+  roads              11 calls     8.7k tris
+  landmarks           3 calls     6.5k tris
+  terrain             5 calls     1.9k tris
+  player             14 calls     1.6k tris
+  water               4 calls     0.6k tris
+  sky                 1 calls     0.5k tris
+  dressing            1 calls     0.0k tris
+    v5 k5-paint-l                                  2 calls    69.8k tris
+    v5 k5-plaster-l                                3 calls    43.5k tris
+    v5 k5-wire-l                                   1 calls    31.6k tris
+    v5 k5-gold-l                                   1 calls    15.4k tris
+    v5 k5-glow-l                                   1 calls    13.2k tris
+    v5 k5-foliage-l                                1 calls    12.8k tris
+    v5 k5-timber-l                                 1 calls    11.3k tris
+    v5 k5-carpaint-l                               1 calls     8.8k tris
+    v5 k5-concrete-l                               1 calls     8.4k tris
+    v5 k5-glass-l                                  1 calls     2.1k tris
+    v5 k5-fabric-l                                 1 calls     1.2k tris
+    v5 k5-louvre-l                                 1 calls     1.1k tris
+  without v5-kit         median 16.6 ms (saves 0.0), p95 16.7, 28 objects
+  without furniture      median 16.6 ms (saves 0.0), p95 33.3, 42 objects
+  without buildings      median 16.6 ms (saves 0.0), p95 33.3, 50 objects
+  without life           median 16.6 ms (saves 0.0), p95 33.3, 6 objects
+  without trees          median 16.6 ms (saves 0.0), p95 33.3, 3 objects
+  without structure      median 16.6 ms (saves 0.0), p95 33.3, 18 objects
+  without roads          median 16.6 ms (saves 0.0), p95 33.3, 58 objects
+  without landmarks      median 16.6 ms (saves 0.0), p95 33.3, 14 objects
+  without terrain        median 16.7 ms (saves -0.1), p95 33.3, 21 objects
+  without player         median 16.7 ms (saves -0.1), p95 33.3, 16 objects
+  without water          median 16.6 ms (saves 0.0), p95 33.3, 13 objects
+  without sky            median 16.6 ms (saves 0.0), p95 33.3, 1 objects
+  without dressing       median 16.6 ms (saves 0.0), p95 33.3, 7 objects
+  base 16.6 ms -> end 16.6 ms
+
+written docs/south/p0/raw/layers-phone-low-timing-res0.5.json

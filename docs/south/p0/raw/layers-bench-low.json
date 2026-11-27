@@ -1,0 +1,915 @@
+{
+ "dist": "C:/Kuching3D-night-builds/p0",
+ "quality": "low",
+ "query": "",
+ "mobile": true,
+ "cdp": false,
+ "cpu": 1,
+ "res": 1,
+ "when": "2026-11-27T18:16:06.043Z",
+ "views": [
+  {
+   "name": "01-waterfront",
+   "draws": {
+    "furniture": {
+     "calls": 7,
+     "tris": 26196
+    },
+    "life": {
+     "calls": 5,
+     "tris": 23034
+    },
+    "buildings": {
+     "calls": 12,
+     "tris": 21672
+    },
+    "structure": {
+     "calls": 7,
+     "tris": 13296
+    },
+    "trees": {
+     "calls": 1,
+     "tris": 10400
+    },
+    "roads": {
+     "calls": 15,
+     "tris": 8931
+    },
+    "landmarks": {
+     "calls": 6,
+     "tris": 8390
+    },
+    "terrain": {
+     "calls": 7,
+     "tris": 2537
+    },
+    "water": {
+     "calls": 6,
+     "tris": 761
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    },
+    "dressing": {
+     "calls": 1,
+     "tris": 140
+    }
+   },
+   "passes": {
+    "main": {
+     "calls": 68,
+     "tris": 115885
+    }
+   },
+   "renders": [
+    "world"
+   ],
+   "infoAtWorldUpdate": {
+    "calls": 68,
+    "tris": 115885
+   },
+   "drawn": {
+    "calls": 68,
+    "tris": 115885
+   },
+   "chunks": 21
+  },
+  {
+   "name": "02-main-bazaar",
+   "draws": {
+    "v5-kit": {
+     "calls": 19,
+     "tris": 134934
+    },
+    "buildings": {
+     "calls": 15,
+     "tris": 100263
+    },
+    "furniture": {
+     "calls": 8,
+     "tris": 27750
+    },
+    "life": {
+     "calls": 6,
+     "tris": 23136
+    },
+    "structure": {
+     "calls": 4,
+     "tris": 12715
+    },
+    "roads": {
+     "calls": 16,
+     "tris": 12447
+    },
+    "trees": {
+     "calls": 1,
+     "tris": 5120
+    },
+    "terrain": {
+     "calls": 6,
+     "tris": 2830
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    },
+    "water": {
+     "calls": 1,
+     "tris": 137
+    },
+    "dressing": {
+     "calls": 1,
+     "tris": 130
+    }
+   },
+   "passes": {
+    "main": {
+     "calls": 78,
+     "tris": 319990
+    }
+   },
+   "renders": [
+    "world"
+   ],
+   "infoAtWorldUpdate": {
+    "calls": 78,
+    "tris": 319990
+   },
+   "drawn": {
+    "calls": 78,
+    "tris": 319990
+   },
+   "chunks": 25
+  },
+  {
+   "name": "03-carpenter-street",
+   "draws": {
+    "v5-kit": {
+     "calls": 23,
+     "tris": 198320
+    },
+    "buildings": {
+     "calls": 19,
+     "tris": 105936
+    },
+    "furniture": {
+     "calls": 14,
+     "tris": 56379
+    },
+    "life": {
+     "calls": 6,
+     "tris": 23120
+    },
+    "roads": {
+     "calls": 23,
+     "tris": 19762
+    },
+    "structure": {
+     "calls": 6,
+     "tris": 18567
+    },
+    "trees": {
+     "calls": 1,
+     "tris": 4400
+    },
+    "terrain": {
+     "calls": 7,
+     "tris": 3484
+    },
+    "landmarks": {
+     "calls": 1,
+     "tris": 642
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    },
+    "dressing": {
+     "calls": 3,
+     "tris": 234
+    }
+   },
+   "passes": {
+    "main": {
+     "calls": 104,
+     "tris": 431372
+    }
+   },
+   "renders": [
+    "world"
+   ],
+   "infoAtWorldUpdate": {
+    "calls": 104,
+    "tris": 431372
+   },
+   "drawn": {
+    "calls": 104,
+    "tris": 431372
+   },
+   "chunks": 29
+  },
+  {
+   "name": "04-india-street",
+   "draws": {
+    "life": {
+     "calls": 5,
+     "tris": 25996
+    },
+    "buildings": {
+     "calls": 11,
+     "tris": 23664
+    },
+    "structure": {
+     "calls": 4,
+     "tris": 9026
+    },
+    "roads": {
+     "calls": 8,
+     "tris": 5327
+    },
+    "furniture": {
+     "calls": 3,
+     "tris": 4332
+    },
+    "terrain": {
+     "calls": 5,
+     "tris": 1814
+    },
+    "landmarks": {
+     "calls": 1,
+     "tris": 1076
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    },
+    "water": {
+     "calls": 3,
+     "tris": 434
+    },
+    "dressing": {
+     "calls": 1,
+     "tris": 140
+    }
+   },
+   "passes": {
+    "main": {
+     "calls": 42,
+     "tris": 72337
+    }
+   },
+   "renders": [
+    "world"
+   ],
+   "infoAtWorldUpdate": {
+    "calls": 42,
+    "tris": 72337
+   },
+   "drawn": {
+    "calls": 42,
+    "tris": 72337
+   },
+   "chunks": 27
+  },
+  {
+   "name": "05-jalan-gambier",
+   "draws": {
+    "furniture": {
+     "calls": 18,
+     "tris": 40108
+    },
+    "buildings": {
+     "calls": 20,
+     "tris": 29772
+    },
+    "life": {
+     "calls": 5,
+     "tris": 25014
+    },
+    "structure": {
+     "calls": 10,
+     "tris": 19778
+    },
+    "roads": {
+     "calls": 30,
+     "tris": 18802
+    },
+    "terrain": {
+     "calls": 10,
+     "tris": 4706
+    },
+    "landmarks": {
+     "calls": 1,
+     "tris": 3081
+    },
+    "water": {
+     "calls": 6,
+     "tris": 728
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    },
+    "dressing": {
+     "calls": 4,
+     "tris": 246
+    }
+   },
+   "passes": {
+    "main": {
+     "calls": 105,
+     "tris": 142763
+    }
+   },
+   "renders": [
+    "world"
+   ],
+   "infoAtWorldUpdate": {
+    "calls": 105,
+    "tris": 142763
+   },
+   "drawn": {
+    "calls": 105,
+    "tris": 142763
+   },
+   "chunks": 27
+  },
+  {
+   "name": "06-plaza-merdeka",
+   "draws": {
+    "v5-kit": {
+     "calls": 9,
+     "tris": 66616
+    },
+    "buildings": {
+     "calls": 19,
+     "tris": 65717
+    },
+    "furniture": {
+     "calls": 12,
+     "tris": 41438
+    },
+    "life": {
+     "calls": 5,
+     "tris": 24016
+    },
+    "structure": {
+     "calls": 5,
+     "tris": 14656
+    },
+    "roads": {
+     "calls": 18,
+     "tris": 14396
+    },
+    "trees": {
+     "calls": 1,
+     "tris": 10400
+    },
+    "landmarks": {
+     "calls": 4,
+     "tris": 8237
+    },
+    "terrain": {
+     "calls": 9,
+     "tris": 4002
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    },
+    "water": {
+     "calls": 3,
+     "tris": 520
+    },
+    "dressing": {
+     "calls": 3,
+     "tris": 228
+    }
+   },
+   "passes": {
+    "main": {
+     "calls": 89,
+     "tris": 250754
+    }
+   },
+   "renders": [
+    "world"
+   ],
+   "infoAtWorldUpdate": {
+    "calls": 89,
+    "tris": 250754
+   },
+   "drawn": {
+    "calls": 89,
+    "tris": 250754
+   },
+   "chunks": 29
+  },
+  {
+   "name": "07-padungan-cat-statue",
+   "draws": {
+    "life": {
+     "calls": 6,
+     "tris": 27150
+    },
+    "buildings": {
+     "calls": 17,
+     "tris": 26376
+    },
+    "furniture": {
+     "calls": 12,
+     "tris": 20418
+    },
+    "roads": {
+     "calls": 19,
+     "tris": 11596
+    },
+    "structure": {
+     "calls": 6,
+     "tris": 10673
+    },
+    "terrain": {
+     "calls": 6,
+     "tris": 2990
+    },
+    "landmarks": {
+     "calls": 1,
+     "tris": 1916
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    },
+    "dressing": {
+     "calls": 4,
+     "tris": 304
+    },
+    "water": {
+     "calls": 2,
+     "tris": 71
+    }
+   },
+   "passes": {
+    "main": {
+     "calls": 74,
+     "tris": 102022
+    }
+   },
+   "renders": [
+    "world"
+   ],
+   "infoAtWorldUpdate": {
+    "calls": 74,
+    "tris": 102022
+   },
+   "drawn": {
+    "calls": 74,
+    "tris": 102022
+   },
+   "chunks": 25
+  },
+  {
+   "name": "08-kuching-mosque",
+   "draws": {
+    "life": {
+     "calls": 6,
+     "tris": 25084
+    },
+    "furniture": {
+     "calls": 4,
+     "tris": 19266
+    },
+    "structure": {
+     "calls": 7,
+     "tris": 7020
+    },
+    "buildings": {
+     "calls": 8,
+     "tris": 6011
+    },
+    "roads": {
+     "calls": 10,
+     "tris": 4933
+    },
+    "landmarks": {
+     "calls": 1,
+     "tris": 4084
+    },
+    "terrain": {
+     "calls": 4,
+     "tris": 1659
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    },
+    "water": {
+     "calls": 4,
+     "tris": 459
+    },
+    "dressing": {
+     "calls": 1,
+     "tris": 52
+    }
+   },
+   "passes": {
+    "main": {
+     "calls": 46,
+     "tris": 69096
+    }
+   },
+   "renders": [
+    "world"
+   ],
+   "infoAtWorldUpdate": {
+    "calls": 46,
+    "tris": 69096
+   },
+   "drawn": {
+    "calls": 46,
+    "tris": 69096
+   },
+   "chunks": 24
+  },
+  {
+   "name": "09-satok",
+   "draws": {
+    "life": {
+     "calls": 5,
+     "tris": 24270
+    },
+    "furniture": {
+     "calls": 6,
+     "tris": 10548
+    },
+    "structure": {
+     "calls": 3,
+     "tris": 9056
+    },
+    "roads": {
+     "calls": 12,
+     "tris": 8552
+    },
+    "buildings": {
+     "calls": 12,
+     "tris": 8449
+    },
+    "terrain": {
+     "calls": 6,
+     "tris": 2756
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    },
+    "water": {
+     "calls": 1,
+     "tris": 171
+    },
+    "dressing": {
+     "calls": 1,
+     "tris": 30
+    }
+   },
+   "passes": {
+    "main": {
+     "calls": 47,
+     "tris": 64360
+    }
+   },
+   "renders": [
+    "world"
+   ],
+   "infoAtWorldUpdate": {
+    "calls": 47,
+    "tris": 64360
+   },
+   "drawn": {
+    "calls": 47,
+    "tris": 64360
+   },
+   "chunks": 21
+  },
+  {
+   "name": "10-the-spring",
+   "draws": {
+    "life": {
+     "calls": 4,
+     "tris": 23018
+    },
+    "furniture": {
+     "calls": 6,
+     "tris": 17444
+    },
+    "structure": {
+     "calls": 2,
+     "tris": 7532
+    },
+    "roads": {
+     "calls": 9,
+     "tris": 6892
+    },
+    "buildings": {
+     "calls": 6,
+     "tris": 6497
+    },
+    "terrain": {
+     "calls": 3,
+     "tris": 1536
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    },
+    "dressing": {
+     "calls": 1,
+     "tris": 54
+    }
+   },
+   "passes": {
+    "main": {
+     "calls": 32,
+     "tris": 63501
+    }
+   },
+   "renders": [
+    "world"
+   ],
+   "infoAtWorldUpdate": {
+    "calls": 32,
+    "tris": 63501
+   },
+   "drawn": {
+    "calls": 32,
+    "tris": 63501
+   },
+   "chunks": 13
+  },
+  {
+   "name": "11-residential-overture",
+   "draws": {
+    "life": {
+     "calls": 5,
+     "tris": 22122
+    },
+    "furniture": {
+     "calls": 12,
+     "tris": 16200
+    },
+    "structure": {
+     "calls": 4,
+     "tris": 15764
+    },
+    "buildings": {
+     "calls": 12,
+     "tris": 15273
+    },
+    "roads": {
+     "calls": 13,
+     "tris": 12112
+    },
+    "terrain": {
+     "calls": 6,
+     "tris": 3072
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    },
+    "dressing": {
+     "calls": 3,
+     "tris": 84
+    }
+   },
+   "passes": {
+    "main": {
+     "calls": 56,
+     "tris": 85155
+    }
+   },
+   "renders": [
+    "world"
+   ],
+   "infoAtWorldUpdate": {
+    "calls": 56,
+    "tris": 85155
+   },
+   "drawn": {
+    "calls": 56,
+    "tris": 85155
+   },
+   "chunks": 21
+  },
+  {
+   "name": "12-trunk-road-openg",
+   "draws": {
+    "furniture": {
+     "calls": 11,
+     "tris": 42028
+    },
+    "life": {
+     "calls": 5,
+     "tris": 22122
+    },
+    "roads": {
+     "calls": 18,
+     "tris": 10332
+    },
+    "buildings": {
+     "calls": 16,
+     "tris": 8707
+    },
+    "structure": {
+     "calls": 4,
+     "tris": 7971
+    },
+    "terrain": {
+     "calls": 9,
+     "tris": 4608
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    },
+    "dressing": {
+     "calls": 2,
+     "tris": 30
+    }
+   },
+   "passes": {
+    "main": {
+     "calls": 66,
+     "tris": 96326
+    }
+   },
+   "renders": [
+    "world"
+   ],
+   "infoAtWorldUpdate": {
+    "calls": 66,
+    "tris": 96326
+   },
+   "drawn": {
+    "calls": 66,
+    "tris": 96326
+   },
+   "chunks": 24
+  },
+  {
+   "name": "13-river-to-dun",
+   "draws": {
+    "buildings": {
+     "calls": 17,
+     "tris": 93547
+    },
+    "furniture": {
+     "calls": 9,
+     "tris": 41964
+    },
+    "v5-kit": {
+     "calls": 13,
+     "tris": 40354
+    },
+    "life": {
+     "calls": 6,
+     "tris": 21156
+    },
+    "trees": {
+     "calls": 2,
+     "tris": 15520
+    },
+    "structure": {
+     "calls": 5,
+     "tris": 11730
+    },
+    "roads": {
+     "calls": 17,
+     "tris": 9596
+    },
+    "landmarks": {
+     "calls": 2,
+     "tris": 9550
+    },
+    "terrain": {
+     "calls": 7,
+     "tris": 3283
+    },
+    "water": {
+     "calls": 4,
+     "tris": 554
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    }
+   },
+   "passes": {
+    "main": {
+     "calls": 83,
+     "tris": 247782
+    }
+   },
+   "renders": [
+    "world"
+   ],
+   "infoAtWorldUpdate": {
+    "calls": 83,
+    "tris": 247782
+   },
+   "drawn": {
+    "calls": 83,
+    "tris": 247782
+   },
+   "chunks": 21
+  },
+  {
+   "name": "14-jalan-china-control",
+   "draws": {
+    "v5-kit": {
+     "calls": 26,
+     "tris": 223444
+    },
+    "furniture": {
+     "calls": 10,
+     "tris": 44424
+    },
+    "buildings": {
+     "calls": 13,
+     "tris": 42724
+    },
+    "life": {
+     "calls": 6,
+     "tris": 22138
+    },
+    "trees": {
+     "calls": 2,
+     "tris": 15520
+    },
+    "landmarks": {
+     "calls": 3,
+     "tris": 13268
+    },
+    "structure": {
+     "calls": 5,
+     "tris": 11374
+    },
+    "roads": {
+     "calls": 14,
+     "tris": 9968
+    },
+    "terrain": {
+     "calls": 6,
+     "tris": 2771
+    },
+    "player": {
+     "calls": 14,
+     "tris": 1560
+    },
+    "water": {
+     "calls": 4,
+     "tris": 554
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    },
+    "dressing": {
+     "calls": 1,
+     "tris": 36
+    }
+   },
+   "passes": {
+    "main": {
+     "calls": 105,
+     "tris": 388309
+    }
+   },
+   "renders": [
+    "world"
+   ],
+   "infoAtWorldUpdate": {
+    "calls": 105,
+    "tris": 388309
+   },
+   "drawn": {
+    "calls": 105,
+    "tris": 388309
+   },
+   "chunks": 27
+  }
+ ],
+ "meta": {
+  "gl": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "buffer": [
+   487,
+   1055
+  ],
+  "css": [
+   390,
+   844
+  ],
+  "quality": "low",
+  "autoReset": false
+ }
+}

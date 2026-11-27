@@ -1,0 +1,4936 @@
+{
+ "meta": {
+  "loadMs": 17944,
+  "programsAtReady": 61,
+  "quality": "low",
+  "pixelRatio": 1.25,
+  "mode": "c",
+  "gl": "ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+  "css": [
+   390,
+   844
+  ],
+  "dpr": 3,
+  "buffer": [
+   487,
+   1055
+  ],
+  "ua": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0",
+  "res": 1,
+  "cdp": false,
+  "thermalAtStart": null,
+  "thermalAtEnd": null,
+  "programKeys": [
+   "basic,highp,srgb-linear,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,false,false,0,,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,1,131074,srgb,onBeforeCompile(){}",
+   "0,1,highp,srgb-linear,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,false,false,0,,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,1,135168,srgb,onBeforeCompile(){}",
+   "lambert,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,6145,133123,srgb,k3d-landmark",
+   "lambert,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,6145,4099,srgb,onBeforeCompile(){}",
+   "lambert,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,6145,3,srgb,onBeforeCompile(){}",
+   "lambert,highp,srgb,false,,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,1,131075,srgb,k3d-ground-l",
+   "4,5,RIVER_LIGHTS,8,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,1,133123,srgb,onBeforeCompile(){}",
+   "lambert,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2049,131075,srgb,k3d-concrete-l",
+   "lambert,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2049,131075,srgb,k3d-paving-l",
+   "lambert,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2049,131075,srgb,k3d-asphalt-l",
+   "basic,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2049,131075,srgb,onBeforeCompile(){}",
+   "lambert,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2049,133123,srgb,k3d-concrete",
+   "lambert,highp,srgb,false,,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2049,133123,srgb,k3d-arch",
+   "lambert,highp,srgb,false,,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2049,133123,srgb,k3d-heritage",
+   "lambert,highp,srgb,false,,uv,false,false,false,false,false,false,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2049,131075,srgb,k3d-citywalls",
+   "lambert,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2049,131075,srgb,k3d-roofs",
+   "lambert,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2049,133123,srgb,k3d-landmark",
+   "lambert,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2049,133123,srgb,onBeforeCompile(){}",
+   "basic,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2049,133123,srgb,k3d-lampglow",
+   "basic,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2049,1,srgb,onBeforeCompile(){}",
+   "lambert,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2049,131075,srgb,k3d-foliage",
+   "lambert,highp,srgb,false,,uv,false,false,false,false,false,false,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,1,133123,srgb,onBeforeCompile(){}",
+   "0,1,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,1,135169,srgb,onBeforeCompile(){}",
+   "6,7,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,1,2049,srgb,onBeforeCompile(){}",
+   "lambert,highp,srgb,false,,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,1025,133155,srgb,onBeforeCompile(){}",
+   "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2081,131075,srgb,onBeforeCompile(){}",
+   "basic,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,1,131075,srgb,onBeforeCompile(){}",
+   "basic,highp,srgb,false,,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,1,3,srgb,onBeforeCompile(){}",
+   "basic,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,1,1,srgb,onBeforeCompile(){}",
+   "basic,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,1,3,srgb,onBeforeCompile(){}",
+   "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2081,131075,srgb,k5-plaster-l",
+   "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2081,131075,srgb,k5-asphalt-l",
+   "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2081,131075,srgb,k5-paving-l",
+   "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2081,133123,srgb,k5-timber-l",
+   "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2081,131075,srgb,k5-shutter-l",
+   "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2081,133123,srgb,k5-paint-l",
+   "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2081,131075,srgb,k5-concrete-l",
+   "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2081,133123,srgb,k5-glass-l",
+   "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2081,133123,srgb,k5-zinc-l",
+   "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2081,133123,srgb,k5-foliage-l",
+   "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2081,133123,srgb,k5-glow-l",
+   "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2081,131075,srgb,k5-stone-l",
+   "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2081,133123,srgb,k5-louvre-l",
+   "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2081,131075,srgb,k5-tile-l",
+   "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2081,133123,srgb,k5-fabric-l",
+   "physical,STANDARD,,highp,srgb,306,1024,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2081,133123,srgb,k5-sign-l",
+   "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2081,131075,srgb,k5-wire-l",
+   "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2081,131075,srgb,k5-gold-l",
+   "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2081,131075,srgb,k5-carpaint-l",
+   "8,9,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,1,1,srgb,onBeforeCompile(){}",
+   "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2081,131075,srgb,k5-asphaltPhoto-l",
+   "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2081,4099,srgb,k5-pane-l",
+   "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2081,3,srgb,k5-pane-l",
+   "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2081,131075,srgb,k5-glazed-l",
+   "physical,STANDARD,,highp,srgb,306,1024,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2081,133123,srgb,k5-atlas-l",
+   "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2081,4099,srgb,k5-poly-l",
+   "physical,STANDARD,,highp,srgb,306,1024,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2081,3,srgb,k5-poly-l",
+   "10,11,highp,srgb-linear,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,false,false,0,,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,1,0,srgb,onBeforeCompile(){}",
+   "10,12,n,20,CUBEUV_TEXEL_WIDTH,0.002976190476190476,CUBEUV_TEXEL_HEIGHT,0.0625,CUBEUV_MAX_MIP,2.0,highp,srgb-linear,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,false,false,0,,0,0,0,0,0,0,0,0,0,0,0,2,0,0,0,0,1,0,srgb,onBeforeCompile(){}",
+   "physical,STANDARD,,highp,srgb,306,16,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,33,133123,srgb,onBeforeCompile(){}",
+   "lambert,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2049,131075,srgb,k3d-farwalls",
+   "lambert,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2051,131075,srgb,life-vehicle",
+   "basic,highp,srgb,false,,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,3,3,srgb,onBeforeCompile(){}",
+   "basic,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2051,1,srgb,onBeforeCompile(){}",
+   "lambert,highp,srgb,false,,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,2051,131079,srgb,life-walker-1",
+   "lambert,highp,srgb,false,,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,1,131075,srgb,onBeforeCompile(){}",
+   "lambert,highp,srgb,false,,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,1,131107,srgb,onBeforeCompile(){}"
+  ]
+ },
+ "dist": "C:/Kuching3D-night-builds/p0",
+ "when": "2026-11-27T18:20:52.252Z",
+ "results": [
+  {
+   "name": "A stationary cold",
+   "camera": {
+    "frames": 247,
+    "inside": 0,
+    "occluded": 0,
+    "wallWithin02": 0,
+    "wallWithin04": 0,
+    "heightReversals": 0,
+    "boomReversals": 0,
+    "maxBoomJump": 0,
+    "maxHeightJump": 0,
+    "angAccMedian": 0,
+    "angAccP95": 0,
+    "angAccP99": 0,
+    "boomMedian": 6.68
+   },
+   "frames": 247,
+   "seconds": 9.7,
+   "avgFps": 25.4,
+   "medianMs": 25.3,
+   "p95Ms": 92.2,
+   "p99Ms": 369.3,
+   "worstMs": 740.1,
+   "over50": 45,
+   "over100": 8,
+   "over200": 3,
+   "chunkBuilds": 0,
+   "buildMsMedian": 0,
+   "buildMsMax": 0,
+   "decors": 0,
+   "decorMsMax": 0,
+   "stageMax": {},
+   "worstBuilds": [],
+   "buildTotalMsMax": 0,
+   "peakHeapMB": 222.2,
+   "maxCalls": 123,
+   "avgCalls": 123,
+   "maxTrisK": 445,
+   "programs": [
+    67,
+    67
+   ],
+   "msPerFrame": {
+    "world.update": 0.43,
+    "chunks.update": 0.17,
+    "build": 0.03,
+    "lmModels": 0.02,
+    "v5.update": 0.41,
+    "life": 1.23,
+    "play": 0.37,
+    "gps": 0.07,
+    "physics": 5.16,
+    "camera": 0.89,
+    "minimap": 0.56,
+    "render": 21.29,
+    "pipeline": 21.32,
+    "other": 8.99
+   },
+   "slowFrameAttribution": {
+    "n": 45,
+    "totalMs": 4861,
+    "world.update": 28.4,
+    "chunks.update": 8.1,
+    "build": 1.7,
+    "lmModels": 1.2,
+    "v5.update": 23.2,
+    "life": 154.4,
+    "play": 60.3,
+    "gps": 7.2,
+    "physics": 922.9,
+    "camera": 74,
+    "minimap": 77,
+    "render": 2415.9,
+    "pipeline": 2417.3,
+    "other": 1096.4
+   },
+   "gcFrames": 0,
+   "gcWorst": [],
+   "worst": [
+    {
+     "dt": 740.1,
+     "sp": 0,
+     "life": 2.3,
+     "physics": 500.2,
+     "render": 207.6,
+     "pipeline": 207.6,
+     "other": 27.8,
+     "newProgs": 0,
+     "newGeo": 0,
+     "newTex": 0,
+     "builtΔ": 0
+    },
+    {
+     "dt": 497.6,
+     "sp": 0,
+     "v5.update": 2.6,
+     "physics": 123.4,
+     "render": 369.4,
+     "pipeline": 369.4,
+     "other": 1.8,
+     "newProgs": 0,
+     "newGeo": 0,
+     "newTex": 0,
+     "builtΔ": 0
+    },
+    {
+     "dt": 369.3,
+     "sp": 0,
+     "render": 4.4,
+     "pipeline": 4.4,
+     "other": 364,
+     "newProgs": 0,
+     "newGeo": 0,
+     "newTex": 0,
+     "builtΔ": 0
+    },
+    {
+     "dt": 191.4,
+     "sp": 0,
+     "life": 51.9,
+     "play": 1.2,
+     "physics": 2.3,
+     "render": 109,
+     "pipeline": 109,
+     "other": 25,
+     "newProgs": 0,
+     "newGeo": 0,
+     "newTex": 0,
+     "builtΔ": 0
+    },
+    {
+     "dt": 158.6,
+     "sp": 0,
+     "physics": 1.6,
+     "render": 82.4,
+     "pipeline": 82.5,
+     "other": 73.7,
+     "newProgs": 0,
+     "newGeo": 0,
+     "newTex": 0,
+     "builtΔ": 0
+    },
+    {
+     "dt": 143.5,
+     "sp": 0,
+     "physics": 11.1,
+     "camera": 1.8,
+     "render": 98.1,
+     "pipeline": 98.1,
+     "other": 31.2,
+     "newProgs": 0,
+     "newGeo": 0,
+     "newTex": 0,
+     "builtΔ": 0
+    },
+    {
+     "dt": 103.7,
+     "sp": 0,
+     "life": 7.8,
+     "play": 5.4,
+     "physics": 28.6,
+     "camera": 1.1,
+     "render": 53.7,
+     "pipeline": 53.7,
+     "other": 6.9,
+     "newProgs": 0,
+     "newGeo": 0,
+     "newTex": 0,
+     "builtΔ": 0
+    },
+    {
+     "dt": 102.1,
+     "sp": 0,
+     "physics": 19.5,
+     "render": 50.7,
+     "pipeline": 50.7,
+     "other": 29.3,
+     "newProgs": 0,
+     "newGeo": 0,
+     "newTex": 0,
+     "builtΔ": 0
+    }
+   ],
+   "compiles": [],
+   "loaf": [
+    {
+     "t": 31889.8,
+     "ms": 720.3,
+     "block": 670.2,
+     "render": 720.1,
+     "style": 3.8,
+     "scripts": [
+      {
+       "inv": "FrameRequestCallback",
+       "type": "user-callback",
+       "fn": "Ze",
+       "ms": 716.3,
+       "forced": 0
+      }
+     ]
+    },
+    {
+     "t": 28611.6,
+     "ms": 544.3,
+     "block": 480.9,
+     "render": 530.9,
+     "style": 11.9,
+     "scripts": [
+      {
+       "inv": "FrameRequestCallback",
+       "type": "user-callback",
+       "fn": "Ze",
+       "ms": 518.9,
+       "forced": 0
+      }
+     ]
+    },
+    {
+     "t": 31391.9,
+     "ms": 497.6,
+     "block": 447.1,
+     "render": 497,
+     "style": 0.1,
+     "scripts": [
+      {
+       "inv": "FrameRequestCallback",
+       "type": "user-callback",
+       "fn": "Ze",
+       "ms": 496.9,
+       "forced": 0
+      }
+     ]
+    },
+    {
+     "t": 25752.2,
+     "ms": 121.5,
+     "block": 71.1,
+     "render": 120.3,
+     "style": 2.8,
+     "scripts": [
+      {
+       "inv": "FrameRequestCallback",
+       "type": "user-callback",
+       "fn": "Ze",
+       "ms": 117.1,
+       "forced": 0
+      }
+     ]
+    },
+    {
+     "t": 25429.5,
+     "ms": 109.2,
+     "block": 47.6,
+     "render": 97.6,
+     "style": 8.9,
+     "scripts": [
+      {
+       "inv": "FrameRequestCallback",
+       "type": "user-callback",
+       "fn": "Ze",
+       "ms": 88.4,
+       "forced": 0
+      }
+     ]
+    },
+    {
+     "t": 23905.6,
+     "ms": 107.2,
+     "block": 54.3,
+     "render": 83.2,
+     "style": 0.6,
+     "scripts": [
+      {
+       "inv": "TimerHandler:setInterval",
+       "type": "user-callback",
+       "fn": "",
+       "ms": 21.3,
+       "forced": 0
+      },
+      {
+       "inv": "FrameRequestCallback",
+       "type": "user-callback",
+       "fn": "Ze",
+       "ms": 82.4,
+       "forced": 0
+      }
+     ]
+    }
+   ],
+   "collision": {
+    "stationary": true
+   },
+   "frameTimes": [
+    [
+     24359,
+     88.9,
+     0
+    ],
+    [
+     24433,
+     74.3,
+     0
+    ],
+    [
+     24495,
+     61.8,
+     0
+    ],
+    [
+     24552,
+     57.2,
+     0
+    ],
+    [
+     24584,
+     31.9,
+     0
+    ],
+    [
+     24616,
+     31.8,
+     0
+    ],
+    [
+     24666,
+     50.5,
+     0
+    ],
+    [
+     24705,
+     38.3,
+     0
+    ],
+    [
+     24761,
+     56,
+     0
+    ],
+    [
+     24823,
+     61.8,
+     0
+    ],
+    [
+     24881,
+     58.7,
+     0
+    ],
+    [
+     24959,
+     78,
+     0
+    ],
+    [
+     24992,
+     32.7,
+     0
+    ],
+    [
+     25048,
+     55.9,
+     0
+    ],
+    [
+     25124,
+     75.7,
+     0
+    ],
+    [
+     25172,
+     48.1,
+     0
+    ],
+    [
+     25187,
+     15.1,
+     0
+    ],
+    [
+     25203,
+     16.5,
+     0
+    ],
+    [
+     25254,
+     51.2,
+     0
+    ],
+    [
+     25324,
+     69.2,
+     0
+    ],
+    [
+     25343,
+     19,
+     0
+    ],
+    [
+     25442,
+     99.2,
+     0
+    ],
+    [
+     25600,
+     158.6,
+     0
+    ],
+    [
+     25628,
+     27.8,
+     0
+    ],
+    [
+     25637,
+     9,
+     0
+    ],
+    [
+     25650,
+     13.1,
+     0
+    ],
+    [
+     25754,
+     103.7,
+     0
+    ],
+    [
+     25898,
+     143.5,
+     0
+    ],
+    [
+     25994,
+     96.5,
+     0
+    ],
+    [
+     26068,
+     74.2,
+     0
+    ],
+    [
+     26148,
+     79.3,
+     0
+    ],
+    [
+     26240,
+     92.4,
+     0
+    ],
+    [
+     26342,
+     102.1,
+     0
+    ],
+    [
+     26406,
+     63.8,
+     0
+    ],
+    [
+     26429,
+     23.2,
+     0
+    ],
+    [
+     26445,
+     16.1,
+     0
+    ],
+    [
+     26454,
+     9.2,
+     0
+    ],
+    [
+     26486,
+     31.5,
+     0
+    ],
+    [
+     26498,
+     11.8,
+     0
+    ],
+    [
+     26543,
+     45,
+     0
+    ],
+    [
+     26608,
+     64.9,
+     0
+    ],
+    [
+     26683,
+     75.5,
+     0
+    ],
+    [
+     26702,
+     18.9,
+     0
+    ],
+    [
+     26741,
+     39.5,
+     0
+    ],
+    [
+     26799,
+     57.4,
+     0
+    ],
+    [
+     26826,
+     26.7,
+     0
+    ],
+    [
+     26849,
+     23.8,
+     0
+    ],
+    [
+     26872,
+     22.3,
+     0
+    ],
+    [
+     26883,
+     11.8,
+     0
+    ],
+    [
+     26899,
+     15.2,
+     0
+    ],
+    [
+     26916,
+     17.5,
+     0
+    ],
+    [
+     26941,
+     24.8,
+     0
+    ],
+    [
+     26971,
+     30,
+     0
+    ],
+    [
+     26990,
+     19.3,
+     0
+    ],
+    [
+     27021,
+     30.4,
+     0
+    ],
+    [
+     27059,
+     38.5,
+     0
+    ],
+    [
+     27152,
+     92.4,
+     0
+    ],
+    [
+     27239,
+     87,
+     0
+    ],
+    [
+     27284,
+     45,
+     0
+    ],
+    [
+     27322,
+     38.8,
+     0
+    ],
+    [
+     27349,
+     26.9,
+     0
+    ],
+    [
+     27363,
+     14,
+     0
+    ],
+    [
+     27378,
+     15,
+     0
+    ],
+    [
+     27395,
+     16.8,
+     0
+    ],
+    [
+     27412,
+     17.4,
+     0
+    ],
+    [
+     27429,
+     16.3,
+     0
+    ],
+    [
+     27449,
+     19.8,
+     0
+    ],
+    [
+     27464,
+     15.6,
+     0
+    ],
+    [
+     27489,
+     25.2,
+     0
+    ],
+    [
+     27541,
+     51.9,
+     0
+    ],
+    [
+     27556,
+     15.2,
+     0
+    ],
+    [
+     27572,
+     15.3,
+     0
+    ],
+    [
+     27651,
+     79.3,
+     0
+    ],
+    [
+     27709,
+     58.4,
+     0
+    ],
+    [
+     27746,
+     37,
+     0
+    ],
+    [
+     27791,
+     44.8,
+     0
+    ],
+    [
+     27803,
+     11.5,
+     0
+    ],
+    [
+     27817,
+     13.8,
+     0
+    ],
+    [
+     27839,
+     22.4,
+     0
+    ],
+    [
+     27854,
+     14.9,
+     0
+    ],
+    [
+     27888,
+     33.9,
+     0
+    ],
+    [
+     27923,
+     34.8,
+     0
+    ],
+    [
+     27964,
+     41.6,
+     0
+    ],
+    [
+     27981,
+     16.5,
+     0
+    ],
+    [
+     27995,
+     14.8,
+     0
+    ],
+    [
+     28012,
+     16.5,
+     0
+    ],
+    [
+     28029,
+     16.9,
+     0
+    ],
+    [
+     28055,
+     26.6,
+     0
+    ],
+    [
+     28077,
+     21.9,
+     0
+    ],
+    [
+     28093,
+     15.8,
+     0
+    ],
+    [
+     28130,
+     36.9,
+     0
+    ],
+    [
+     28158,
+     28.2,
+     0
+    ],
+    [
+     28181,
+     23,
+     0
+    ],
+    [
+     28200,
+     18.4,
+     0
+    ],
+    [
+     28219,
+     19.5,
+     0
+    ],
+    [
+     28235,
+     16.2,
+     0
+    ],
+    [
+     28258,
+     23,
+     0
+    ],
+    [
+     28298,
+     40.1,
+     0
+    ],
+    [
+     28314,
+     15.1,
+     0
+    ],
+    [
+     28338,
+     24.8,
+     0
+    ],
+    [
+     28369,
+     30.3,
+     0
+    ],
+    [
+     28397,
+     28.3,
+     0
+    ],
+    [
+     28433,
+     35.8,
+     0
+    ],
+    [
+     28495,
+     62.6,
+     0
+    ],
+    [
+     28518,
+     22.4,
+     0
+    ],
+    [
+     28543,
+     25.5,
+     0
+    ],
+    [
+     28560,
+     17.2,
+     0
+    ],
+    [
+     28584,
+     23.6,
+     0
+    ],
+    [
+     28605,
+     20.9,
+     0
+    ],
+    [
+     28974,
+     369.3,
+     0
+    ],
+    [
+     29166,
+     191.4,
+     0
+    ],
+    [
+     29258,
+     92.2,
+     0
+    ],
+    [
+     29288,
+     30.3,
+     0
+    ],
+    [
+     29322,
+     33.6,
+     0
+    ],
+    [
+     29333,
+     11.7,
+     0
+    ],
+    [
+     29350,
+     17,
+     0
+    ],
+    [
+     29369,
+     18.3,
+     0
+    ],
+    [
+     29390,
+     21.2,
+     0
+    ],
+    [
+     29400,
+     10.5,
+     0
+    ],
+    [
+     29418,
+     17.5,
+     0
+    ],
+    [
+     29428,
+     10.5,
+     0
+    ],
+    [
+     29448,
+     19.1,
+     0
+    ],
+    [
+     29462,
+     14.6,
+     0
+    ],
+    [
+     29479,
+     17.3,
+     0
+    ],
+    [
+     29501,
+     21.2,
+     0
+    ],
+    [
+     29529,
+     28.7,
+     0
+    ],
+    [
+     29556,
+     26.9,
+     0
+    ],
+    [
+     29564,
+     8,
+     0
+    ],
+    [
+     29584,
+     19.4,
+     0
+    ],
+    [
+     29634,
+     50.3,
+     0
+    ],
+    [
+     29658,
+     23.9,
+     0
+    ],
+    [
+     29693,
+     35.6,
+     0
+    ],
+    [
+     29715,
+     21.6,
+     0
+    ],
+    [
+     29728,
+     13.2,
+     0
+    ],
+    [
+     29751,
+     22.6,
+     0
+    ],
+    [
+     29764,
+     13.4,
+     0
+    ],
+    [
+     29791,
+     26.3,
+     0
+    ],
+    [
+     29813,
+     22,
+     0
+    ],
+    [
+     29833,
+     20.8,
+     0
+    ],
+    [
+     29860,
+     26.6,
+     0
+    ],
+    [
+     29893,
+     33.2,
+     0
+    ],
+    [
+     29930,
+     36.8,
+     0
+    ],
+    [
+     29957,
+     26.8,
+     0
+    ],
+    [
+     29981,
+     24.5,
+     0
+    ],
+    [
+     30028,
+     46.4,
+     0
+    ],
+    [
+     30090,
+     62.2,
+     0
+    ],
+    [
+     30103,
+     12.8,
+     0
+    ],
+    [
+     30121,
+     18.4,
+     0
+    ],
+    [
+     30163,
+     41.6,
+     0
+    ],
+    [
+     30204,
+     41,
+     0
+    ],
+    [
+     30259,
+     55.6,
+     0
+    ],
+    [
+     30303,
+     43.4,
+     0
+    ],
+    [
+     30329,
+     26.1,
+     0
+    ],
+    [
+     30373,
+     44,
+     0
+    ],
+    [
+     30444,
+     70.8,
+     0
+    ],
+    [
+     30475,
+     31.9,
+     0
+    ],
+    [
+     30520,
+     44.6,
+     0
+    ],
+    [
+     30567,
+     46.5,
+     0
+    ],
+    [
+     30589,
+     22.3,
+     0
+    ],
+    [
+     30617,
+     28.5,
+     0
+    ],
+    [
+     30657,
+     39.4,
+     0
+    ],
+    [
+     30700,
+     43.3,
+     0
+    ],
+    [
+     30743,
+     42.5,
+     0
+    ],
+    [
+     30762,
+     19.2,
+     0
+    ],
+    [
+     30803,
+     41.2,
+     0
+    ],
+    [
+     30815,
+     12,
+     0
+    ],
+    [
+     30830,
+     15.1,
+     0
+    ],
+    [
+     30867,
+     37.3,
+     0
+    ],
+    [
+     30895,
+     28.1,
+     0
+    ],
+    [
+     30916,
+     20.7,
+     0
+    ],
+    [
+     30936,
+     20.1,
+     0
+    ],
+    [
+     30957,
+     21.2,
+     0
+    ],
+    [
+     30980,
+     22.3,
+     0
+    ],
+    [
+     31007,
+     27.5,
+     0
+    ],
+    [
+     31034,
+     26.5,
+     0
+    ],
+    [
+     31052,
+     18.2,
+     0
+    ],
+    [
+     31069,
+     17,
+     0
+    ],
+    [
+     31078,
+     9.5,
+     0
+    ],
+    [
+     31098,
+     19.7,
+     0
+    ],
+    [
+     31181,
+     83.2,
+     0
+    ],
+    [
+     31219,
+     37.9,
+     0
+    ],
+    [
+     31259,
+     39.7,
+     0
+    ],
+    [
+     31310,
+     51.2,
+     0
+    ],
+    [
+     31348,
+     38.1,
+     0
+    ],
+    [
+     31393,
+     44.3,
+     0
+    ],
+    [
+     31890,
+     497.6,
+     0
+    ],
+    [
+     32630,
+     740.1,
+     0
+    ],
+    [
+     32673,
+     42.4,
+     0
+    ],
+    [
+     32734,
+     61,
+     0
+    ],
+    [
+     32783,
+     49.1,
+     0
+    ],
+    [
+     32825,
+     42.1,
+     0
+    ],
+    [
+     32852,
+     27.4,
+     0
+    ],
+    [
+     32885,
+     32.5,
+     0
+    ],
+    [
+     32913,
+     28.6,
+     0
+    ],
+    [
+     32940,
+     26.7,
+     0
+    ],
+    [
+     32953,
+     13.3,
+     0
+    ],
+    [
+     32964,
+     10.4,
+     0
+    ],
+    [
+     32986,
+     22.5,
+     0
+    ],
+    [
+     33015,
+     29.2,
+     0
+    ],
+    [
+     33043,
+     27.2,
+     0
+    ],
+    [
+     33062,
+     19.4,
+     0
+    ],
+    [
+     33089,
+     26.5,
+     0
+    ],
+    [
+     33114,
+     25.7,
+     0
+    ],
+    [
+     33140,
+     25.3,
+     0
+    ],
+    [
+     33188,
+     48.7,
+     0
+    ],
+    [
+     33210,
+     21.3,
+     0
+    ],
+    [
+     33230,
+     20.9,
+     0
+    ],
+    [
+     33252,
+     21.3,
+     0
+    ],
+    [
+     33265,
+     13.2,
+     0
+    ],
+    [
+     33282,
+     16.7,
+     0
+    ],
+    [
+     33297,
+     15.8,
+     0
+    ],
+    [
+     33312,
+     14.6,
+     0
+    ],
+    [
+     33332,
+     20,
+     0
+    ],
+    [
+     33347,
+     14.5,
+     0
+    ],
+    [
+     33388,
+     41.9,
+     0
+    ],
+    [
+     33415,
+     26.5,
+     0
+    ],
+    [
+     33438,
+     23,
+     0
+    ],
+    [
+     33455,
+     17.2,
+     0
+    ],
+    [
+     33509,
+     54.3,
+     0
+    ],
+    [
+     33523,
+     13.4,
+     0
+    ],
+    [
+     33535,
+     11.8,
+     0
+    ],
+    [
+     33545,
+     10.3,
+     0
+    ],
+    [
+     33565,
+     19.7,
+     0
+    ],
+    [
+     33579,
+     14.1,
+     0
+    ],
+    [
+     33595,
+     15.9,
+     0
+    ],
+    [
+     33621,
+     25.9,
+     0
+    ],
+    [
+     33632,
+     11.6,
+     0
+    ],
+    [
+     33645,
+     12.7,
+     0
+    ],
+    [
+     33664,
+     19.6,
+     0
+    ],
+    [
+     33682,
+     17.6,
+     0
+    ],
+    [
+     33697,
+     15.2,
+     0
+    ],
+    [
+     33715,
+     17.3,
+     0
+    ],
+    [
+     33731,
+     16.6,
+     0
+    ],
+    [
+     33746,
+     14.7,
+     0
+    ],
+    [
+     33766,
+     20.6,
+     0
+    ],
+    [
+     33790,
+     23.1,
+     0
+    ],
+    [
+     33820,
+     30.5,
+     0
+    ],
+    [
+     33845,
+     24.6,
+     0
+    ],
+    [
+     33852,
+     7.2,
+     0
+    ],
+    [
+     33867,
+     14.8,
+     0
+    ],
+    [
+     33878,
+     11.5,
+     0
+    ],
+    [
+     33903,
+     25.3,
+     0
+    ],
+    [
+     33922,
+     18.6,
+     0
+    ],
+    [
+     33937,
+     15,
+     0
+    ],
+    [
+     33956,
+     18.6,
+     0
+    ],
+    [
+     33985,
+     29.3,
+     0
+    ],
+    [
+     34009,
+     23.6,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "A stationary warm1",
+   "camera": {
+    "frames": 303,
+    "inside": 0,
+    "occluded": 0,
+    "wallWithin02": 0,
+    "wallWithin04": 0,
+    "heightReversals": 0,
+    "boomReversals": 0,
+    "maxBoomJump": 0,
+    "maxHeightJump": 0,
+    "angAccMedian": 0,
+    "angAccP95": 0,
+    "angAccP99": 0,
+    "boomMedian": 6.68
+   },
+   "frames": 303,
+   "seconds": 10,
+   "avgFps": 30.4,
+   "medianMs": 17.9,
+   "p95Ms": 87.7,
+   "p99Ms": 146.3,
+   "worstMs": 965,
+   "over50": 46,
+   "over100": 11,
+   "over200": 3,
+   "chunkBuilds": 0,
+   "buildMsMedian": 0,
+   "buildMsMax": 0,
+   "decors": 0,
+   "decorMsMax": 0,
+   "stageMax": {},
+   "worstBuilds": [],
+   "buildTotalMsMax": 0,
+   "peakHeapMB": 222.9,
+   "maxCalls": 123,
+   "avgCalls": 123,
+   "maxTrisK": 446,
+   "programs": [
+    67,
+    67
+   ],
+   "msPerFrame": {
+    "world.update": 0.28,
+    "chunks.update": 0.1,
+    "build": 0.03,
+    "lmModels": 0.02,
+    "v5.update": 3.27,
+    "life": 0.79,
+    "play": 0.08,
+    "gps": 0.03,
+    "physics": 2.26,
+    "camera": 0.66,
+    "minimap": 0.43,
+    "render": 14.76,
+    "pipeline": 14.79,
+    "other": 10.27
+   },
+   "slowFrameAttribution": {
+    "n": 46,
+    "totalMs": 4826,
+    "world.update": 30.7,
+    "chunks.update": 8,
+    "build": 2.8,
+    "lmModels": 2.2,
+    "v5.update": 904.3,
+    "life": 91,
+    "play": 11.1,
+    "gps": 3.1,
+    "physics": 390.8,
+    "camera": 76.2,
+    "minimap": 69.4,
+    "render": 2068.5,
+    "pipeline": 2071.2,
+    "other": 1178.4
+   },
+   "gcFrames": 0,
+   "gcWorst": [],
+   "worst": [
+    {
+     "dt": 965,
+     "sp": 0,
+     "v5.update": 862.4,
+     "physics": 52.9,
+     "render": 44.7,
+     "pipeline": 44.7,
+     "other": 4.6,
+     "newProgs": 0,
+     "newGeo": 0,
+     "newTex": 0,
+     "builtΔ": 0
+    },
+    {
+     "dt": 225.3,
+     "sp": 0,
+     "world.update": 2.4,
+     "v5.update": 13.3,
+     "physics": 85.1,
+     "minimap": 1.6,
+     "render": 84.7,
+     "pipeline": 84.7,
+     "other": 37.1,
+     "newProgs": 0,
+     "newGeo": 0,
+     "newTex": 0,
+     "builtΔ": 0
+    },
+    {
+     "dt": 210.5,
+     "sp": 0,
+     "physics": 10,
+     "camera": 2.4,
+     "minimap": 3.2,
+     "render": 171.8,
+     "pipeline": 171.9,
+     "other": 22.3,
+     "newProgs": 0,
+     "newGeo": 0,
+     "newTex": 0,
+     "builtΔ": 0
+    },
+    {
+     "dt": 146.3,
+     "sp": 0,
+     "life": 4.3,
+     "render": 105,
+     "pipeline": 105.5,
+     "other": 35.7,
+     "newProgs": 0,
+     "newGeo": 0,
+     "newTex": 0,
+     "builtΔ": 0
+    },
+    {
+     "dt": 145.2,
+     "sp": 0,
+     "render": 6.4,
+     "pipeline": 6.4,
+     "other": 137.9,
+     "newProgs": 0,
+     "newGeo": 0,
+     "newTex": 0,
+     "builtΔ": 0
+    },
+    {
+     "dt": 133.6,
+     "sp": 0,
+     "world.update": 2.7,
+     "life": 12.2,
+     "physics": 14.8,
+     "camera": 3,
+     "minimap": 11.2,
+     "render": 43.1,
+     "pipeline": 43.2,
+     "other": 45.4,
+     "newProgs": 0,
+     "newGeo": 0,
+     "newTex": 0,
+     "builtΔ": 0
+    },
+    {
+     "dt": 133.5,
+     "sp": 0,
+     "physics": 11.1,
+     "minimap": 4.5,
+     "render": 54.2,
+     "pipeline": 54.2,
+     "other": 61.8,
+     "newProgs": 0,
+     "newGeo": 0,
+     "newTex": 0,
+     "builtΔ": 0
+    },
+    {
+     "dt": 129.1,
+     "sp": 0,
+     "render": 111.6,
+     "pipeline": 111.8,
+     "other": 15.7,
+     "newProgs": 0,
+     "newGeo": 0,
+     "newTex": 0,
+     "builtΔ": 0
+    }
+   ],
+   "compiles": [],
+   "loaf": [
+    {
+     "t": 37754.4,
+     "ms": 1097.3,
+     "block": 911.3,
+     "render": 961.2,
+     "style": 0,
+     "scripts": [
+      {
+       "inv": "FrameRequestCallback",
+       "type": "user-callback",
+       "fn": "Ze",
+       "ms": 961.1,
+       "forced": 0
+      }
+     ]
+    },
+    {
+     "t": 46658.3,
+     "ms": 193.7,
+     "block": 143.4,
+     "render": 193,
+     "style": 0.4,
+     "scripts": [
+      {
+       "inv": "FrameRequestCallback",
+       "type": "user-callback",
+       "fn": "Ze",
+       "ms": 191.5,
+       "forced": 0
+      }
+     ]
+    },
+    {
+     "t": 47017.6,
+     "ms": 190.4,
+     "block": 140.1,
+     "render": 190,
+     "style": 0.4,
+     "scripts": [
+      {
+       "inv": "FrameRequestCallback",
+       "type": "user-callback",
+       "fn": "Ze",
+       "ms": 189.2,
+       "forced": 0
+      }
+     ]
+    },
+    {
+     "t": 43302.3,
+     "ms": 135.1,
+     "block": 85.2,
+     "render": 135.1,
+     "style": 7.3,
+     "scripts": [
+      {
+       "inv": "FrameRequestCallback",
+       "type": "user-callback",
+       "fn": "Ze",
+       "ms": 127.3,
+       "forced": 0
+      }
+     ]
+    },
+    {
+     "t": 46530.7,
+     "ms": 125.2,
+     "block": 62.2,
+     "render": 110.3,
+     "style": 0.8,
+     "scripts": [
+      {
+       "inv": "FrameRequestCallback",
+       "type": "user-callback",
+       "fn": "Ze",
+       "ms": 109.4,
+       "forced": 0
+      }
+     ]
+    },
+    {
+     "t": 43441.2,
+     "ms": 123.4,
+     "block": 66.9,
+     "render": 116.7,
+     "style": 1,
+     "scripts": [
+      {
+       "inv": "FrameRequestCallback",
+       "type": "user-callback",
+       "fn": "Ze",
+       "ms": 115.4,
+       "forced": 0
+      }
+     ]
+    }
+   ],
+   "collision": {
+    "stationary": true
+   },
+   "frameTimes": [
+    [
+     37645,
+     16.1,
+     0
+    ],
+    [
+     37661,
+     16.8,
+     0
+    ],
+    [
+     37678,
+     16.8,
+     0
+    ],
+    [
+     37695,
+     16.3,
+     0
+    ],
+    [
+     37714,
+     19.9,
+     0
+    ],
+    [
+     37731,
+     16.4,
+     0
+    ],
+    [
+     37746,
+     14.7,
+     0
+    ],
+    [
+     37891,
+     145.2,
+     0
+    ],
+    [
+     38856,
+     965,
+     0
+    ],
+    [
+     38862,
+     6.5,
+     0
+    ],
+    [
+     38878,
+     16.1,
+     0
+    ],
+    [
+     38974,
+     95.9,
+     0
+    ],
+    [
+     38995,
+     21.1,
+     0
+    ],
+    [
+     39015,
+     19.5,
+     0
+    ],
+    [
+     39031,
+     16.3,
+     0
+    ],
+    [
+     39057,
+     25.7,
+     0
+    ],
+    [
+     39074,
+     17.6,
+     0
+    ],
+    [
+     39129,
+     54.6,
+     0
+    ],
+    [
+     39150,
+     21.3,
+     0
+    ],
+    [
+     39161,
+     11.1,
+     0
+    ],
+    [
+     39178,
+     16.4,
+     0
+    ],
+    [
+     39195,
+     17.1,
+     0
+    ],
+    [
+     39214,
+     19.1,
+     0
+    ],
+    [
+     39229,
+     14.5,
+     0
+    ],
+    [
+     39245,
+     16.6,
+     0
+    ],
+    [
+     39263,
+     18.1,
+     0
+    ],
+    [
+     39279,
+     15.4,
+     0
+    ],
+    [
+     39296,
+     17.8,
+     0
+    ],
+    [
+     39312,
+     15.7,
+     0
+    ],
+    [
+     39329,
+     17,
+     0
+    ],
+    [
+     39349,
+     20.1,
+     0
+    ],
+    [
+     39371,
+     22.1,
+     0
+    ],
+    [
+     39389,
+     18.1,
+     0
+    ],
+    [
+     39402,
+     12.2,
+     0
+    ],
+    [
+     39418,
+     15.9,
+     0
+    ],
+    [
+     39434,
+     16.2,
+     0
+    ],
+    [
+     39450,
+     15.8,
+     0
+    ],
+    [
+     39483,
+     33,
+     0
+    ],
+    [
+     39498,
+     15.8,
+     0
+    ],
+    [
+     39511,
+     13,
+     0
+    ],
+    [
+     39528,
+     16.4,
+     0
+    ],
+    [
+     39545,
+     17.6,
+     0
+    ],
+    [
+     39562,
+     16.3,
+     0
+    ],
+    [
+     39581,
+     18.9,
+     0
+    ],
+    [
+     39595,
+     14.5,
+     0
+    ],
+    [
+     39613,
+     17.7,
+     0
+    ],
+    [
+     39637,
+     24.4,
+     0
+    ],
+    [
+     39645,
+     8.3,
+     0
+    ],
+    [
+     39693,
+     47.6,
+     0
+    ],
+    [
+     39738,
+     44.6,
+     0
+    ],
+    [
+     39749,
+     11.4,
+     0
+    ],
+    [
+     39781,
+     31.7,
+     0
+    ],
+    [
+     39795,
+     14.2,
+     0
+    ],
+    [
+     39814,
+     19.2,
+     0
+    ],
+    [
+     39928,
+     114.1,
+     0
+    ],
+    [
+     39945,
+     16.8,
+     0
+    ],
+    [
+     39964,
+     19.3,
+     0
+    ],
+    [
+     39978,
+     13.7,
+     0
+    ],
+    [
+     39997,
+     18.9,
+     0
+    ],
+    [
+     40026,
+     29.1,
+     0
+    ],
+    [
+     40041,
+     15.3,
+     0
+    ],
+    [
+     40058,
+     16.2,
+     0
+    ],
+    [
+     40091,
+     33,
+     0
+    ],
+    [
+     40121,
+     30.7,
+     0
+    ],
+    [
+     40142,
+     20.4,
+     0
+    ],
+    [
+     40156,
+     14.8,
+     0
+    ],
+    [
+     40170,
+     13.8,
+     0
+    ],
+    [
+     40186,
+     15.5,
+     0
+    ],
+    [
+     40208,
+     22.1,
+     0
+    ],
+    [
+     40218,
+     9.9,
+     0
+    ],
+    [
+     40231,
+     13,
+     0
+    ],
+    [
+     40248,
+     17.1,
+     0
+    ],
+    [
+     40261,
+     13.5,
+     0
+    ],
+    [
+     40281,
+     19.8,
+     0
+    ],
+    [
+     40295,
+     14,
+     0
+    ],
+    [
+     40311,
+     16.3,
+     0
+    ],
+    [
+     40329,
+     17.1,
+     0
+    ],
+    [
+     40345,
+     16.1,
+     0
+    ],
+    [
+     40361,
+     16.5,
+     0
+    ],
+    [
+     40379,
+     17.4,
+     0
+    ],
+    [
+     40395,
+     16.3,
+     0
+    ],
+    [
+     40418,
+     22.9,
+     0
+    ],
+    [
+     40437,
+     18.9,
+     0
+    ],
+    [
+     40445,
+     8.6,
+     0
+    ],
+    [
+     40462,
+     16.6,
+     0
+    ],
+    [
+     40479,
+     16.7,
+     0
+    ],
+    [
+     40501,
+     22.4,
+     0
+    ],
+    [
+     40511,
+     10.3,
+     0
+    ],
+    [
+     40528,
+     16.8,
+     0
+    ],
+    [
+     40547,
+     19.4,
+     0
+    ],
+    [
+     40562,
+     14.2,
+     0
+    ],
+    [
+     40579,
+     17.4,
+     0
+    ],
+    [
+     40604,
+     24.7,
+     0
+    ],
+    [
+     40616,
+     12.4,
+     0
+    ],
+    [
+     40629,
+     12.7,
+     0
+    ],
+    [
+     40647,
+     17.9,
+     0
+    ],
+    [
+     40661,
+     14.6,
+     0
+    ],
+    [
+     40678,
+     16.8,
+     0
+    ],
+    [
+     40695,
+     16.4,
+     0
+    ],
+    [
+     40712,
+     17.8,
+     0
+    ],
+    [
+     40728,
+     15.9,
+     0
+    ],
+    [
+     40769,
+     40.3,
+     0
+    ],
+    [
+     40778,
+     9.3,
+     0
+    ],
+    [
+     40795,
+     16.9,
+     0
+    ],
+    [
+     40812,
+     16.8,
+     0
+    ],
+    [
+     40853,
+     41,
+     0
+    ],
+    [
+     40886,
+     33.5,
+     0
+    ],
+    [
+     40900,
+     13.5,
+     0
+    ],
+    [
+     40912,
+     12.5,
+     0
+    ],
+    [
+     40939,
+     26.5,
+     0
+    ],
+    [
+     40957,
+     18.2,
+     0
+    ],
+    [
+     40975,
+     18.4,
+     0
+    ],
+    [
+     40987,
+     12.2,
+     0
+    ],
+    [
+     41003,
+     15.5,
+     0
+    ],
+    [
+     41020,
+     17.4,
+     0
+    ],
+    [
+     41041,
+     21,
+     0
+    ],
+    [
+     41057,
+     15.5,
+     0
+    ],
+    [
+     41081,
+     24.4,
+     0
+    ],
+    [
+     41096,
+     15.2,
+     0
+    ],
+    [
+     41115,
+     18.9,
+     0
+    ],
+    [
+     41155,
+     39.6,
+     0
+    ],
+    [
+     41176,
+     20.7,
+     0
+    ],
+    [
+     41190,
+     14.9,
+     0
+    ],
+    [
+     41200,
+     9.3,
+     0
+    ],
+    [
+     41213,
+     12.9,
+     0
+    ],
+    [
+     41228,
+     15.4,
+     0
+    ],
+    [
+     41246,
+     17.9,
+     0
+    ],
+    [
+     41261,
+     15.4,
+     0
+    ],
+    [
+     41278,
+     17,
+     0
+    ],
+    [
+     41296,
+     17.5,
+     0
+    ],
+    [
+     41315,
+     19.2,
+     0
+    ],
+    [
+     41333,
+     17.5,
+     0
+    ],
+    [
+     41348,
+     15.2,
+     0
+    ],
+    [
+     41365,
+     17.3,
+     0
+    ],
+    [
+     41378,
+     13.3,
+     0
+    ],
+    [
+     41395,
+     16.3,
+     0
+    ],
+    [
+     41415,
+     20,
+     0
+    ],
+    [
+     41431,
+     16.1,
+     0
+    ],
+    [
+     41445,
+     14,
+     0
+    ],
+    [
+     41463,
+     17.9,
+     0
+    ],
+    [
+     41483,
+     20.5,
+     0
+    ],
+    [
+     41518,
+     35.3,
+     0
+    ],
+    [
+     41535,
+     16.9,
+     0
+    ],
+    [
+     41555,
+     19.4,
+     0
+    ],
+    [
+     41566,
+     11.1,
+     0
+    ],
+    [
+     41581,
+     14.8,
+     0
+    ],
+    [
+     41601,
+     20.5,
+     0
+    ],
+    [
+     41617,
+     15.8,
+     0
+    ],
+    [
+     41658,
+     40.8,
+     0
+    ],
+    [
+     41677,
+     19.2,
+     0
+    ],
+    [
+     41717,
+     39.6,
+     0
+    ],
+    [
+     41728,
+     11.6,
+     0
+    ],
+    [
+     41746,
+     17.8,
+     0
+    ],
+    [
+     41765,
+     18.9,
+     0
+    ],
+    [
+     41779,
+     14.3,
+     0
+    ],
+    [
+     41795,
+     16.1,
+     0
+    ],
+    [
+     41812,
+     16.7,
+     0
+    ],
+    [
+     41828,
+     16.4,
+     0
+    ],
+    [
+     41848,
+     19.3,
+     0
+    ],
+    [
+     41862,
+     14.6,
+     0
+    ],
+    [
+     41878,
+     16.2,
+     0
+    ],
+    [
+     41898,
+     19.3,
+     0
+    ],
+    [
+     41914,
+     15.9,
+     0
+    ],
+    [
+     41928,
+     14.3,
+     0
+    ],
+    [
+     42006,
+     78.1,
+     0
+    ],
+    [
+     42026,
+     20,
+     0
+    ],
+    [
+     42039,
+     13.2,
+     0
+    ],
+    [
+     42045,
+     5.9,
+     0
+    ],
+    [
+     42064,
+     19.1,
+     0
+    ],
+    [
+     42104,
+     40.1,
+     0
+    ],
+    [
+     42194,
+     89.4,
+     0
+    ],
+    [
+     42204,
+     9.8,
+     0
+    ],
+    [
+     42214,
+     10.6,
+     0
+    ],
+    [
+     42249,
+     34.8,
+     0
+    ],
+    [
+     42266,
+     17.3,
+     0
+    ],
+    [
+     42282,
+     15.5,
+     0
+    ],
+    [
+     42306,
+     24.3,
+     0
+    ],
+    [
+     42321,
+     14.5,
+     0
+    ],
+    [
+     42339,
+     18.2,
+     0
+    ],
+    [
+     42350,
+     11.1,
+     0
+    ],
+    [
+     42367,
+     16.8,
+     0
+    ],
+    [
+     42381,
+     14.1,
+     0
+    ],
+    [
+     42395,
+     14.3,
+     0
+    ],
+    [
+     42412,
+     17.1,
+     0
+    ],
+    [
+     42441,
+     29,
+     0
+    ],
+    [
+     42498,
+     57.1,
+     0
+    ],
+    [
+     42523,
+     25.1,
+     0
+    ],
+    [
+     42547,
+     23.3,
+     0
+    ],
+    [
+     42562,
+     15,
+     0
+    ],
+    [
+     42578,
+     16.7,
+     0
+    ],
+    [
+     42596,
+     17.5,
+     0
+    ],
+    [
+     42613,
+     17.6,
+     0
+    ],
+    [
+     42650,
+     36.2,
+     0
+    ],
+    [
+     42671,
+     21,
+     0
+    ],
+    [
+     42685,
+     14.6,
+     0
+    ],
+    [
+     42740,
+     55,
+     0
+    ],
+    [
+     42753,
+     12.4,
+     0
+    ],
+    [
+     42762,
+     9.2,
+     0
+    ],
+    [
+     42784,
+     22.1,
+     0
+    ],
+    [
+     42795,
+     11.4,
+     0
+    ],
+    [
+     42811,
+     15.9,
+     0
+    ],
+    [
+     42828,
+     16.6,
+     0
+    ],
+    [
+     42846,
+     18,
+     0
+    ],
+    [
+     42861,
+     15.6,
+     0
+    ],
+    [
+     42879,
+     17.1,
+     0
+    ],
+    [
+     42895,
+     16.6,
+     0
+    ],
+    [
+     42912,
+     16.8,
+     0
+    ],
+    [
+     42929,
+     16.8,
+     0
+    ],
+    [
+     42946,
+     17.1,
+     0
+    ],
+    [
+     42965,
+     19.6,
+     0
+    ],
+    [
+     43025,
+     59.2,
+     0
+    ],
+    [
+     43037,
+     12,
+     0
+    ],
+    [
+     43058,
+     20.9,
+     0
+    ],
+    [
+     43097,
+     39.4,
+     0
+    ],
+    [
+     43116,
+     19,
+     0
+    ],
+    [
+     43135,
+     19.4,
+     0
+    ],
+    [
+     43159,
+     23.9,
+     0
+    ],
+    [
+     43168,
+     8.5,
+     0
+    ],
+    [
+     43186,
+     18.2,
+     0
+    ],
+    [
+     43206,
+     19.9,
+     0
+    ],
+    [
+     43213,
+     7.2,
+     0
+    ],
+    [
+     43228,
+     15.1,
+     0
+    ],
+    [
+     43248,
+     19.4,
+     0
+    ],
+    [
+     43278,
+     30.5,
+     0
+    ],
+    [
+     43286,
+     7.7,
+     0
+    ],
+    [
+     43302,
+     16.6,
+     0
+    ],
+    [
+     43449,
+     146.3,
+     0
+    ],
+    [
+     43574,
+     125.2,
+     0
+    ],
+    [
+     43652,
+     78,
+     0
+    ],
+    [
+     43684,
+     32.6,
+     0
+    ],
+    [
+     43756,
+     72,
+     0
+    ],
+    [
+     43807,
+     50.3,
+     0
+    ],
+    [
+     43879,
+     71.9,
+     0
+    ],
+    [
+     43941,
+     62.5,
+     0
+    ],
+    [
+     44009,
+     68.1,
+     0
+    ],
+    [
+     44049,
+     40.1,
+     0
+    ],
+    [
+     44099,
+     49.5,
+     0
+    ],
+    [
+     44118,
+     18.7,
+     0
+    ],
+    [
+     44151,
+     33.8,
+     0
+    ],
+    [
+     44163,
+     11.4,
+     0
+    ],
+    [
+     44207,
+     44.6,
+     0
+    ],
+    [
+     44244,
+     36.9,
+     0
+    ],
+    [
+     44272,
+     27.3,
+     0
+    ],
+    [
+     44298,
+     26.8,
+     0
+    ],
+    [
+     44336,
+     37.4,
+     0
+    ],
+    [
+     44380,
+     44.6,
+     0
+    ],
+    [
+     44415,
+     34.5,
+     0
+    ],
+    [
+     44435,
+     20.5,
+     0
+    ],
+    [
+     44470,
+     34.4,
+     0
+    ],
+    [
+     44527,
+     56.8,
+     0
+    ],
+    [
+     44575,
+     48.9,
+     0
+    ],
+    [
+     44634,
+     58.8,
+     0
+    ],
+    [
+     44690,
+     55.9,
+     0
+    ],
+    [
+     44745,
+     54.9,
+     0
+    ],
+    [
+     44841,
+     95.7,
+     0
+    ],
+    [
+     44910,
+     69.4,
+     0
+    ],
+    [
+     44969,
+     59,
+     0
+    ],
+    [
+     45028,
+     59.3,
+     0
+    ],
+    [
+     45085,
+     56.2,
+     0
+    ],
+    [
+     45155,
+     70.4,
+     0
+    ],
+    [
+     45204,
+     49.1,
+     0
+    ],
+    [
+     45252,
+     47.6,
+     0
+    ],
+    [
+     45316,
+     63.8,
+     0
+    ],
+    [
+     45398,
+     82.3,
+     0
+    ],
+    [
+     45465,
+     67.4,
+     0
+    ],
+    [
+     45521,
+     55.8,
+     0
+    ],
+    [
+     45589,
+     68.1,
+     0
+    ],
+    [
+     45723,
+     133.6,
+     0
+    ],
+    [
+     45783,
+     60.5,
+     0
+    ],
+    [
+     45841,
+     57.5,
+     0
+    ],
+    [
+     45885,
+     43.9,
+     0
+    ],
+    [
+     45928,
+     43.3,
+     0
+    ],
+    [
+     45948,
+     20.5,
+     0
+    ],
+    [
+     45963,
+     14.7,
+     0
+    ],
+    [
+     45978,
+     14.8,
+     0
+    ],
+    [
+     45995,
+     17.5,
+     0
+    ],
+    [
+     46023,
+     27.5,
+     0
+    ],
+    [
+     46036,
+     13.3,
+     0
+    ],
+    [
+     46120,
+     83.4,
+     0
+    ],
+    [
+     46147,
+     27.6,
+     0
+    ],
+    [
+     46162,
+     14.9,
+     0
+    ],
+    [
+     46170,
+     7.8,
+     0
+    ],
+    [
+     46186,
+     16,
+     0
+    ],
+    [
+     46226,
+     40.2,
+     0
+    ],
+    [
+     46243,
+     16.4,
+     0
+    ],
+    [
+     46261,
+     18.9,
+     0
+    ],
+    [
+     46278,
+     16.3,
+     0
+    ],
+    [
+     46308,
+     30,
+     0
+    ],
+    [
+     46361,
+     53,
+     0
+    ],
+    [
+     46401,
+     40.6,
+     0
+    ],
+    [
+     46418,
+     17.1,
+     0
+    ],
+    [
+     46495,
+     77,
+     0
+    ],
+    [
+     46525,
+     29.1,
+     0
+    ],
+    [
+     46546,
+     21.4,
+     0
+    ],
+    [
+     46659,
+     113.4,
+     0
+    ],
+    [
+     46885,
+     225.3,
+     0
+    ],
+    [
+     47018,
+     133.5,
+     0
+    ],
+    [
+     47229,
+     210.5,
+     0
+    ],
+    [
+     47316,
+     87.7,
+     0
+    ],
+    [
+     47334,
+     17.3,
+     0
+    ],
+    [
+     47353,
+     19.8,
+     0
+    ],
+    [
+     47483,
+     129.1,
+     0
+    ],
+    [
+     47583,
+     100,
+     0
+    ]
+   ]
+  },
+  {
+   "name": "A stationary warm2",
+   "camera": {
+    "frames": 243,
+    "inside": 0,
+    "occluded": 0,
+    "wallWithin02": 0,
+    "wallWithin04": 0,
+    "heightReversals": 0,
+    "boomReversals": 0,
+    "maxBoomJump": 0,
+    "maxHeightJump": 0,
+    "angAccMedian": 0,
+    "angAccP95": 0,
+    "angAccP99": 0,
+    "boomMedian": 6.68
+   },
+   "frames": 243,
+   "seconds": 10,
+   "avgFps": 24.3,
+   "medianMs": 26,
+   "p95Ms": 115.8,
+   "p99Ms": 376,
+   "worstMs": 516.1,
+   "over50": 44,
+   "over100": 16,
+   "over200": 5,
+   "chunkBuilds": 0,
+   "buildMsMedian": 0,
+   "buildMsMax": 0,
+   "decors": 0,
+   "decorMsMax": 0,
+   "stageMax": {},
+   "worstBuilds": [],
+   "buildTotalMsMax": 0,
+   "peakHeapMB": 224.1,
+   "maxCalls": 123,
+   "avgCalls": 123,
+   "maxTrisK": 447,
+   "programs": [
+    67,
+    67
+   ],
+   "msPerFrame": {
+    "world.update": 0.27,
+    "chunks.update": 0.11,
+    "build": 0.03,
+    "lmModels": 0.01,
+    "v5.update": 0.34,
+    "life": 1.03,
+    "play": 0.06,
+    "gps": 0.04,
+    "physics": 3.04,
+    "camera": 0.74,
+    "minimap": 0.85,
+    "render": 24.43,
+    "pipeline": 24.46,
+    "other": 10.27
+   },
+   "slowFrameAttribution": {
+    "n": 44,
+    "totalMs": 5247,
+    "world.update": 25,
+    "chunks.update": 10.8,
+    "build": 2.9,
+    "lmModels": 0.5,
+    "v5.update": 28.2,
+    "life": 99.2,
+    "play": 5.8,
+    "gps": 2.9,
+    "physics": 378.8,
+    "camera": 67.4,
+    "minimap": 136.1,
+    "render": 3176.7,
+    "pipeline": 3178.5,
+    "other": 1325.5
+   },
+   "gcFrames": 0,
+   "gcWorst": [],
+   "worst": [
+    {
+     "dt": 516.1,
+     "sp": 0,
+     "life": 1.3,
+     "physics": 4.8,
+     "minimap": 1.4,
+     "render": 495.3,
+     "pipeline": 495.3,
+     "other": 11.4,
+     "newProgs": 0,
+     "newGeo": 0,
+     "newTex": 0,
+     "builtΔ": 0
+    },
+    {
+     "dt": 449.1,
+     "sp": 0,
+     "physics": 1.5,
+     "render": 441.3,
+     "pipeline": 441.3,
+     "other": 5.3,
+     "newProgs": 0,
+     "newGeo": 0,
+     "newTex": 0,
+     "builtΔ": 0
+    },
+    {
+     "dt": 376,
+     "sp": 0,
+     "physics": 1.6,
+     "camera": 7,
+     "render": 73,
+     "pipeline": 73,
+     "other": 292.5,
+     "newProgs": 0,
+     "newGeo": 0,
+     "newTex": 0,
+     "builtΔ": 0
+    },
+    {
+     "dt": 278.3,
+     "sp": 0,
+     "render": 54.4,
+     "pipeline": 54.5,
+     "other": 222.3,
+     "newProgs": 0,
+     "newGeo": 0,
+     "newTex": 0,
+     "builtΔ": 0
+    },
+    {
+     "dt": 217.3,
+     "sp": 0,
+     "render": 214.3,
+     "pipeline": 214.3,
+     "other": 1.7,
+     "newProgs": 0,
+     "newGeo": 0,
+     "newTex": 0,
+     "builtΔ": 0
+    },
+    {
+     "dt": 168.4,
+     "sp": 0,
+     "physics": 1.2,
+     "render": 160.7,
+     "pipeline": 160.7,
+     "other": 4.4,
+     "newProgs": 0,
+     "newGeo": 0,
+     "newTex": 0,
+     "builtΔ": 0
+    },
+    {
+     "dt": 151.8,
+     "sp": 0,
+     "life": 13.8,
+     "physics": 13.8,
+     "camera": 1.1,
+     "minimap": 9.4,
+     "render": 49.5,
+     "pipeline": 50.1,
+     "other": 62.7,
+     "newProgs": 0,
+     "newGeo": 0,
+     "newTex": 0,
+     "builtΔ": 0
+    },
+    {
+     "dt": 149.6,
+     "sp": 0,
+     "physics": 3.8,
+     "camera": 11.1,
+     "render": 117.9,
+     "pipeline": 117.9,
+     "other": 15.7,
+     "newProgs": 0,
+     "newGeo": 0,
+     "newTex": 0,
+     "builtΔ": 0
+    }
+   ],
+   "compiles": [],
+   "loaf": [
+    {
+     "t": 51061.1,
+     "ms": 603.9,
+     "block": 545.8,
+     "render": 595.1,
+     "style": 3,
+     "scripts": [
+      {
+       "inv": "FrameRequestCallback",
+       "type": "user-callback",
+       "fn": "Ze",
+       "ms": 270.6,
+       "forced": 0
+      }
+     ]
+    },
+    {
+     "t": 54445.6,
+     "ms": 511.9,
+     "block": 461.5,
+     "render": 511.4,
+     "style": 1.8,
+     "scripts": [
+      {
+       "inv": "FrameRequestCallback",
+       "type": "user-callback",
+       "fn": "Ze",
+       "ms": 509.3,
+       "forced": 0
+      }
+     ]
+    },
+    {
+     "t": 53996.6,
+     "ms": 448.2,
+     "block": 398.1,
+     "render": 447.9,
+     "style": 0.4,
+     "scripts": [
+      {
+       "inv": "FrameRequestCallback",
+       "type": "user-callback",
+       "fn": "Ze",
+       "ms": 447.4,
+       "forced": 0
+      }
+     ]
+    },
+    {
+     "t": 60664.8,
+     "ms": 370,
+     "block": 319.5,
+     "render": 369.5,
+     "style": 0.3,
+     "scripts": [
+      {
+       "inv": "FrameRequestCallback",
+       "type": "user-callback",
+       "fn": "Ze",
+       "ms": 369.1,
+       "forced": 0
+      }
+     ]
+    },
+    {
+     "t": 58045.8,
+     "ms": 216.4,
+     "block": 166.3,
+     "render": 216.3,
+     "style": 0,
+     "scripts": [
+      {
+       "inv": "FrameRequestCallback",
+       "type": "user-callback",
+       "fn": "Ze",
+       "ms": 216.1,
+       "forced": 0
+      }
+     ]
+    },
+    {
+     "t": 55059.7,
+     "ms": 166.7,
+     "block": 116.3,
+     "render": 166.1,
+     "style": 0.2,
+     "scripts": [
+      {
+       "inv": "FrameRequestCallback",
+       "type": "user-callback",
+       "fn": "Ze",
+       "ms": 165.7,
+       "forced": 0
+      }
+     ]
+    }
+   ],
+   "collision": {
+    "stationary": true
+   },
+   "frameTimes": [
+    [
+     52051,
+     151.8,
+     0
+    ],
+    [
+     52147,
+     95.7,
+     0
+    ],
+    [
+     52241,
+     94.2,
+     0
+    ],
+    [
+     52284,
+     43.1,
+     0
+    ],
+    [
+     52296,
+     11.6,
+     0
+    ],
+    [
+     52309,
+     13,
+     0
+    ],
+    [
+     52326,
+     16.8,
+     0
+    ],
+    [
+     52341,
+     15.7,
+     0
+    ],
+    [
+     52354,
+     12.3,
+     0
+    ],
+    [
+     52383,
+     29.5,
+     0
+    ],
+    [
+     52419,
+     36.3,
+     0
+    ],
+    [
+     52440,
+     20.1,
+     0
+    ],
+    [
+     52457,
+     17.9,
+     0
+    ],
+    [
+     52477,
+     19.6,
+     0
+    ],
+    [
+     52492,
+     14.6,
+     0
+    ],
+    [
+     52523,
+     31.1,
+     0
+    ],
+    [
+     52552,
+     29.3,
+     0
+    ],
+    [
+     52568,
+     16.1,
+     0
+    ],
+    [
+     52589,
+     20.4,
+     0
+    ],
+    [
+     52634,
+     45.3,
+     0
+    ],
+    [
+     52667,
+     33.4,
+     0
+    ],
+    [
+     52688,
+     20.8,
+     0
+    ],
+    [
+     52710,
+     22,
+     0
+    ],
+    [
+     52730,
+     19.7,
+     0
+    ],
+    [
+     52762,
+     32,
+     0
+    ],
+    [
+     52795,
+     32.9,
+     0
+    ],
+    [
+     52823,
+     28.1,
+     0
+    ],
+    [
+     52842,
+     18.9,
+     0
+    ],
+    [
+     52854,
+     12.8,
+     0
+    ],
+    [
+     52876,
+     21.5,
+     0
+    ],
+    [
+     52897,
+     20.8,
+     0
+    ],
+    [
+     52909,
+     12.4,
+     0
+    ],
+    [
+     52926,
+     17,
+     0
+    ],
+    [
+     52942,
+     16,
+     0
+    ],
+    [
+     52965,
+     22.8,
+     0
+    ],
+    [
+     52983,
+     17.9,
+     0
+    ],
+    [
+     53000,
+     17.2,
+     0
+    ],
+    [
+     53025,
+     25.1,
+     0
+    ],
+    [
+     53050,
+     25.2,
+     0
+    ],
+    [
+     53077,
+     27.1,
+     0
+    ],
+    [
+     53090,
+     12.7,
+     0
+    ],
+    [
+     53107,
+     16.5,
+     0
+    ],
+    [
+     53130,
+     23.6,
+     0
+    ],
+    [
+     53172,
+     41.8,
+     0
+    ],
+    [
+     53195,
+     22.6,
+     0
+    ],
+    [
+     53226,
+     31.8,
+     0
+    ],
+    [
+     53256,
+     29.8,
+     0
+    ],
+    [
+     53285,
+     28.6,
+     0
+    ],
+    [
+     53299,
+     14.6,
+     0
+    ],
+    [
+     53306,
+     7,
+     0
+    ],
+    [
+     53325,
+     18.3,
+     0
+    ],
+    [
+     53345,
+     20.7,
+     0
+    ],
+    [
+     53361,
+     15.5,
+     0
+    ],
+    [
+     53417,
+     55.8,
+     0
+    ],
+    [
+     53426,
+     9.7,
+     0
+    ],
+    [
+     53449,
+     22.6,
+     0
+    ],
+    [
+     53483,
+     33.8,
+     0
+    ],
+    [
+     53501,
+     18.2,
+     0
+    ],
+    [
+     53531,
+     29.8,
+     0
+    ],
+    [
+     53564,
+     32.8,
+     0
+    ],
+    [
+     53575,
+     11.7,
+     0
+    ],
+    [
+     53597,
+     21.3,
+     0
+    ],
+    [
+     53621,
+     24.3,
+     0
+    ],
+    [
+     53649,
+     27.8,
+     0
+    ],
+    [
+     53679,
+     29.9,
+     0
+    ],
+    [
+     53707,
+     27.9,
+     0
+    ],
+    [
+     53724,
+     17.9,
+     0
+    ],
+    [
+     53736,
+     11.3,
+     0
+    ],
+    [
+     53757,
+     21.5,
+     0
+    ],
+    [
+     53773,
+     16.2,
+     0
+    ],
+    [
+     53797,
+     23.7,
+     0
+    ],
+    [
+     53824,
+     26.8,
+     0
+    ],
+    [
+     53866,
+     42.1,
+     0
+    ],
+    [
+     53883,
+     16.8,
+     0
+    ],
+    [
+     53897,
+     14.4,
+     0
+    ],
+    [
+     53907,
+     9.7,
+     0
+    ],
+    [
+     53921,
+     14.4,
+     0
+    ],
+    [
+     53936,
+     15.1,
+     0
+    ],
+    [
+     53954,
+     17.4,
+     0
+    ],
+    [
+     53974,
+     20.6,
+     0
+    ],
+    [
+     53997,
+     22.8,
+     0
+    ],
+    [
+     54446,
+     449.1,
+     0
+    ],
+    [
+     54962,
+     516.1,
+     0
+    ],
+    [
+     54990,
+     27.5,
+     0
+    ],
+    [
+     55014,
+     24.3,
+     0
+    ],
+    [
+     55039,
+     24.7,
+     0
+    ],
+    [
+     55061,
+     21.6,
+     0
+    ],
+    [
+     55229,
+     168.4,
+     0
+    ],
+    [
+     55265,
+     36.1,
+     0
+    ],
+    [
+     55296,
+     30.7,
+     0
+    ],
+    [
+     55303,
+     6.8,
+     0
+    ],
+    [
+     55320,
+     17,
+     0
+    ],
+    [
+     55374,
+     54,
+     0
+    ],
+    [
+     55400,
+     26,
+     0
+    ],
+    [
+     55452,
+     52.4,
+     0
+    ],
+    [
+     55475,
+     23,
+     0
+    ],
+    [
+     55514,
+     38.9,
+     0
+    ],
+    [
+     55549,
+     35.6,
+     0
+    ],
+    [
+     55600,
+     50.4,
+     0
+    ],
+    [
+     55629,
+     29.5,
+     0
+    ],
+    [
+     55667,
+     37.4,
+     0
+    ],
+    [
+     55702,
+     35,
+     0
+    ],
+    [
+     55732,
+     30.4,
+     0
+    ],
+    [
+     55763,
+     30.5,
+     0
+    ],
+    [
+     55799,
+     36.3,
+     0
+    ],
+    [
+     55830,
+     31.2,
+     0
+    ],
+    [
+     55865,
+     34.9,
+     0
+    ],
+    [
+     55893,
+     28.1,
+     0
+    ],
+    [
+     55933,
+     39.7,
+     0
+    ],
+    [
+     55971,
+     38.6,
+     0
+    ],
+    [
+     55993,
+     22,
+     0
+    ],
+    [
+     56006,
+     12.3,
+     0
+    ],
+    [
+     56024,
+     18.3,
+     0
+    ],
+    [
+     56045,
+     20.7,
+     0
+    ],
+    [
+     56064,
+     19.2,
+     0
+    ],
+    [
+     56082,
+     17.7,
+     0
+    ],
+    [
+     56098,
+     16.5,
+     0
+    ],
+    [
+     56110,
+     11.8,
+     0
+    ],
+    [
+     56127,
+     17.5,
+     0
+    ],
+    [
+     56165,
+     37.3,
+     0
+    ],
+    [
+     56184,
+     19.2,
+     0
+    ],
+    [
+     56208,
+     23.8,
+     0
+    ],
+    [
+     56231,
+     23.2,
+     0
+    ],
+    [
+     56247,
+     15.9,
+     0
+    ],
+    [
+     56277,
+     30.5,
+     0
+    ],
+    [
+     56287,
+     9.5,
+     0
+    ],
+    [
+     56304,
+     16.8,
+     0
+    ],
+    [
+     56325,
+     21.8,
+     0
+    ],
+    [
+     56342,
+     16.3,
+     0
+    ],
+    [
+     56355,
+     13.7,
+     0
+    ],
+    [
+     56375,
+     19.6,
+     0
+    ],
+    [
+     56450,
+     75.3,
+     0
+    ],
+    [
+     56561,
+     110.5,
+     0
+    ],
+    [
+     56641,
+     80.3,
+     0
+    ],
+    [
+     56696,
+     55,
+     0
+    ],
+    [
+     56728,
+     32.1,
+     0
+    ],
+    [
+     56766,
+     37.7,
+     0
+    ],
+    [
+     56803,
+     37.3,
+     0
+    ],
+    [
+     56843,
+     40,
+     0
+    ],
+    [
+     56864,
+     20.4,
+     0
+    ],
+    [
+     56895,
+     31.3,
+     0
+    ],
+    [
+     56924,
+     28.7,
+     0
+    ],
+    [
+     56937,
+     13.5,
+     0
+    ],
+    [
+     56952,
+     15.2,
+     0
+    ],
+    [
+     56969,
+     17,
+     0
+    ],
+    [
+     56997,
+     27.8,
+     0
+    ],
+    [
+     57033,
+     36,
+     0
+    ],
+    [
+     57058,
+     25.2,
+     0
+    ],
+    [
+     57089,
+     31,
+     0
+    ],
+    [
+     57123,
+     34.1,
+     0
+    ],
+    [
+     57150,
+     26.5,
+     0
+    ],
+    [
+     57159,
+     8.9,
+     0
+    ],
+    [
+     57171,
+     12.4,
+     0
+    ],
+    [
+     57189,
+     17.4,
+     0
+    ],
+    [
+     57202,
+     13.8,
+     0
+    ],
+    [
+     57222,
+     19.6,
+     0
+    ],
+    [
+     57242,
+     19.7,
+     0
+    ],
+    [
+     57297,
+     54.9,
+     0
+    ],
+    [
+     57341,
+     44.3,
+     0
+    ],
+    [
+     57385,
+     43.9,
+     0
+    ],
+    [
+     57425,
+     40.1,
+     0
+    ],
+    [
+     57575,
+     149.6,
+     0
+    ],
+    [
+     57651,
+     76.4,
+     0
+    ],
+    [
+     57683,
+     31.7,
+     0
+    ],
+    [
+     57700,
+     17.7,
+     0
+    ],
+    [
+     57735,
+     34.5,
+     0
+    ],
+    [
+     57746,
+     10.8,
+     0
+    ],
+    [
+     57752,
+     6.6,
+     0
+    ],
+    [
+     57769,
+     16.9,
+     0
+    ],
+    [
+     57805,
+     35.7,
+     0
+    ],
+    [
+     57927,
+     122.5,
+     0
+    ],
+    [
+     58012,
+     85,
+     0
+    ],
+    [
+     58046,
+     33.7,
+     0
+    ],
+    [
+     58263,
+     217.3,
+     0
+    ],
+    [
+     58364,
+     100.9,
+     0
+    ],
+    [
+     58480,
+     115.8,
+     0
+    ],
+    [
+     58581,
+     100.8,
+     0
+    ],
+    [
+     58616,
+     35,
+     0
+    ],
+    [
+     58658,
+     42.4,
+     0
+    ],
+    [
+     58691,
+     32.9,
+     0
+    ],
+    [
+     58736,
+     45.2,
+     0
+    ],
+    [
+     58760,
+     23.7,
+     0
+    ],
+    [
+     58779,
+     19.4,
+     0
+    ],
+    [
+     58792,
+     12.4,
+     0
+    ],
+    [
+     58874,
+     82.4,
+     0
+    ],
+    [
+     58961,
+     86.3,
+     0
+    ],
+    [
+     59049,
+     88.3,
+     0
+    ],
+    [
+     59168,
+     119.4,
+     0
+    ],
+    [
+     59234,
+     65.7,
+     0
+    ],
+    [
+     59270,
+     36.2,
+     0
+    ],
+    [
+     59301,
+     31.2,
+     0
+    ],
+    [
+     59363,
+     62,
+     0
+    ],
+    [
+     59392,
+     28.5,
+     0
+    ],
+    [
+     59406,
+     13.9,
+     0
+    ],
+    [
+     59421,
+     15,
+     0
+    ],
+    [
+     59436,
+     15.1,
+     0
+    ],
+    [
+     59452,
+     16.6,
+     0
+    ],
+    [
+     59472,
+     20,
+     0
+    ],
+    [
+     59487,
+     14.3,
+     0
+    ],
+    [
+     59505,
+     18.3,
+     0
+    ],
+    [
+     59533,
+     28,
+     0
+    ],
+    [
+     59601,
+     68.2,
+     0
+    ],
+    [
+     59684,
+     82.3,
+     0
+    ],
+    [
+     59782,
+     98.7,
+     0
+    ],
+    [
+     59898,
+     116,
+     0
+    ],
+    [
+     59962,
+     63.8,
+     0
+    ],
+    [
+     60003,
+     40.9,
+     0
+    ],
+    [
+     60019,
+     16.1,
+     0
+    ],
+    [
+     60048,
+     29,
+     0
+    ],
+    [
+     60075,
+     26.5,
+     0
+    ],
+    [
+     60096,
+     21.8,
+     0
+    ],
+    [
+     60130,
+     33.5,
+     0
+    ],
+    [
+     60151,
+     21.5,
+     0
+    ],
+    [
+     60170,
+     18.2,
+     0
+    ],
+    [
+     60184,
+     14.8,
+     0
+    ],
+    [
+     60203,
+     18.8,
+     0
+    ],
+    [
+     60235,
+     31.5,
+     0
+    ],
+    [
+     60309,
+     73.9,
+     0
+    ],
+    [
+     60344,
+     35,
+     0
+    ],
+    [
+     60354,
+     10.2,
+     0
+    ],
+    [
+     60375,
+     21,
+     0
+    ],
+    [
+     60462,
+     87.5,
+     0
+    ],
+    [
+     60481,
+     18.8,
+     0
+    ],
+    [
+     60505,
+     23.7,
+     0
+    ],
+    [
+     60547,
+     42.3,
+     0
+    ],
+    [
+     60568,
+     20.8,
+     0
+    ],
+    [
+     60574,
+     6.2,
+     0
+    ],
+    [
+     60634,
+     59.5,
+     0
+    ],
+    [
+     60665,
+     31.9,
+     0
+    ],
+    [
+     61041,
+     376,
+     0
+    ],
+    [
+     61102,
+     60.1,
+     0
+    ],
+    [
+     61148,
+     46.3,
+     0
+    ],
+    [
+     61281,
+     133,
+     0
+    ],
+    [
+     61349,
+     68.6,
+     0
+    ],
+    [
+     61423,
+     73.8,
+     0
+    ],
+    [
+     61495,
+     71.4,
+     0
+    ],
+    [
+     61527,
+     31.9,
+     0
+    ],
+    [
+     61540,
+     13.3,
+     0
+    ],
+    [
+     61561,
+     21.1,
+     0
+    ],
+    [
+     61576,
+     15.3,
+     0
+    ],
+    [
+     61599,
+     22.3,
+     0
+    ],
+    [
+     61610,
+     11.6,
+     0
+    ],
+    [
+     61888,
+     278.3,
+     0
+    ]
+   ]
+  }
+ ]
+}

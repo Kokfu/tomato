@@ -1,0 +1,1213 @@
+{
+ "dist": "C:/Kuching3D-night-builds/p0",
+ "quality": "low",
+ "query": "",
+ "mobile": false,
+ "cdp": true,
+ "cpu": 1,
+ "res": 1,
+ "when": "2026-11-27T19:32:18.364Z",
+ "views": [
+  {
+   "name": "02-main-bazaar",
+   "draws": {
+    "v5-kit": {
+     "calls": 19,
+     "tris": 134934
+    },
+    "buildings": {
+     "calls": 13,
+     "tris": 99524
+    },
+    "furniture": {
+     "calls": 8,
+     "tris": 27750
+    },
+    "life": {
+     "calls": 6,
+     "tris": 24118
+    },
+    "structure": {
+     "calls": 4,
+     "tris": 12715
+    },
+    "roads": {
+     "calls": 15,
+     "tris": 12305
+    },
+    "trees": {
+     "calls": 1,
+     "tris": 5120
+    },
+    "terrain": {
+     "calls": 5,
+     "tris": 2287
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    },
+    "water": {
+     "calls": 1,
+     "tris": 137
+    },
+    "dressing": {
+     "calls": 1,
+     "tris": 130
+    }
+   },
+   "passes": {
+    "main": {
+     "calls": 74,
+     "tris": 319548
+    }
+   },
+   "renders": [
+    "world"
+   ],
+   "infoAtWorldUpdate": {
+    "calls": 74,
+    "tris": 319548
+   },
+   "v5parts": {
+    "k5-paint-l": {
+     "calls": 1,
+     "tris": 33330
+    },
+    "k5-wire-l": {
+     "calls": 1,
+     "tris": 31616
+    },
+    "k5-plaster-l": {
+     "calls": 1,
+     "tris": 16552
+    },
+    "k5-glow-l": {
+     "calls": 1,
+     "tris": 13174
+    },
+    "k5-timber-l": {
+     "calls": 1,
+     "tris": 11306
+    },
+    "k5-carpaint-l": {
+     "calls": 1,
+     "tris": 8838
+    },
+    "k5-concrete-l": {
+     "calls": 1,
+     "tris": 8396
+    },
+    "k5-gold-l": {
+     "calls": 1,
+     "tris": 3672
+    },
+    "k5-glass-l": {
+     "calls": 1,
+     "tris": 2090
+    },
+    "k5-fabric-l": {
+     "calls": 1,
+     "tris": 1232
+    },
+    "k5-louvre-l": {
+     "calls": 1,
+     "tris": 1104
+    },
+    "k5-stone-l": {
+     "calls": 1,
+     "tris": 1060
+    }
+   },
+   "drawn": {
+    "calls": 74,
+    "tris": 319548
+   },
+   "chunks": 21,
+   "chunkGeometry": [
+    {
+     "key": "0_-1",
+     "detail": "high",
+     "kB": 7797,
+     "verts": 182106,
+     "tris": 86486
+    },
+    {
+     "key": "0_-2",
+     "detail": "high",
+     "kB": 428,
+     "verts": 11132,
+     "tris": 6010
+    },
+    {
+     "key": "-1_-1",
+     "detail": "low",
+     "kB": 177,
+     "verts": 4071,
+     "tris": 2724
+    },
+    {
+     "key": "1_-1",
+     "detail": "high",
+     "kB": 1925,
+     "verts": 50823,
+     "tris": 23519
+    },
+    {
+     "key": "0_0",
+     "detail": "high",
+     "kB": 1338,
+     "verts": 33658,
+     "tris": 16905
+    },
+    {
+     "key": "-1_-2",
+     "detail": "low",
+     "kB": 55,
+     "verts": 1424,
+     "tris": 803
+    },
+    {
+     "key": "1_-2",
+     "detail": "high",
+     "kB": 680,
+     "verts": 18166,
+     "tris": 13149
+    },
+    {
+     "key": "-1_0",
+     "detail": "low",
+     "kB": 97,
+     "verts": 2160,
+     "tris": 1821
+    },
+    {
+     "key": "1_0",
+     "detail": "high",
+     "kB": 8660,
+     "verts": 195202,
+     "tris": 94783
+    },
+    {
+     "key": "0_-3",
+     "detail": "low",
+     "kB": 133,
+     "verts": 3153,
+     "tris": 2042
+    },
+    {
+     "key": "2_-1",
+     "detail": "high",
+     "kB": 770,
+     "verts": 19675,
+     "tris": 10483
+    },
+    {
+     "key": "0_1",
+     "detail": "low",
+     "kB": 77,
+     "verts": 1706,
+     "tris": 1295
+    },
+    {
+     "key": "1_-3",
+     "detail": "low",
+     "kB": 24,
+     "verts": 531,
+     "tris": 714
+    },
+    {
+     "key": "2_-2",
+     "detail": "high",
+     "kB": 854,
+     "verts": 22025,
+     "tris": 11862
+    },
+    {
+     "key": "2_0",
+     "detail": "high",
+     "kB": 1360,
+     "verts": 34943,
+     "tris": 18603
+    },
+    {
+     "key": "1_1",
+     "detail": "low",
+     "kB": 111,
+     "verts": 2447,
+     "tris": 2166
+    },
+    {
+     "key": "3_-1",
+     "detail": "low",
+     "kB": 130,
+     "verts": 3157,
+     "tris": 2103
+    },
+    {
+     "key": "2_-3",
+     "detail": "low",
+     "kB": 43,
+     "verts": 945,
+     "tris": 1180
+    },
+    {
+     "key": "3_-2",
+     "detail": "low",
+     "kB": 192,
+     "verts": 4267,
+     "tris": 2508
+    },
+    {
+     "key": "3_0",
+     "detail": "low",
+     "kB": 88,
+     "verts": 2008,
+     "tris": 1665
+    },
+    {
+     "key": "2_1",
+     "detail": "low",
+     "kB": 74,
+     "verts": 1646,
+     "tris": 1343
+    }
+   ],
+   "timing": {
+    "base": {
+     "median": 16.7,
+     "p95": 33.3,
+     "n": 134
+    },
+    "without": {
+     "v5-kit": {
+      "median": 16.6,
+      "p95": 33.3,
+      "n": 145,
+      "objects": 28,
+      "savedMs": 0.1
+     },
+     "buildings": {
+      "median": 16.6,
+      "p95": 33.3,
+      "n": 149,
+      "objects": 50,
+      "savedMs": 0.1
+     },
+     "furniture": {
+      "median": 16.7,
+      "p95": 33.3,
+      "n": 138,
+      "objects": 36,
+      "savedMs": 0
+     },
+     "life": {
+      "median": 16.6,
+      "p95": 33.3,
+      "n": 137,
+      "objects": 6,
+      "savedMs": 0.1
+     },
+     "structure": {
+      "median": 16.6,
+      "p95": 33.3,
+      "n": 144,
+      "objects": 12,
+      "savedMs": 0.1
+     },
+     "roads": {
+      "median": 16.6,
+      "p95": 33.3,
+      "n": 144,
+      "objects": 49,
+      "savedMs": 0.1
+     },
+     "trees": {
+      "median": 16.6,
+      "p95": 33.3,
+      "n": 144,
+      "objects": 3,
+      "savedMs": 0.1
+     },
+     "terrain": {
+      "median": 16.6,
+      "p95": 33.3,
+      "n": 145,
+      "objects": 21,
+      "savedMs": 0.1
+     },
+     "sky": {
+      "median": 16.6,
+      "p95": 33.3,
+      "n": 153,
+      "objects": 1,
+      "savedMs": 0.1
+     },
+     "water": {
+      "median": 16.7,
+      "p95": 33.3,
+      "n": 142,
+      "objects": 10,
+      "savedMs": 0
+     },
+     "dressing": {
+      "median": 16.6,
+      "p95": 33.3,
+      "n": 142,
+      "objects": 4,
+      "savedMs": 0.1
+     }
+    },
+    "baseEnd": {
+     "median": 16.6,
+     "p95": 33.3,
+     "n": 142
+    }
+   }
+  },
+  {
+   "name": "03-carpenter-street",
+   "draws": {
+    "v5-kit": {
+     "calls": 23,
+     "tris": 198320
+    },
+    "buildings": {
+     "calls": 19,
+     "tris": 105936
+    },
+    "furniture": {
+     "calls": 14,
+     "tris": 56379
+    },
+    "life": {
+     "calls": 6,
+     "tris": 24102
+    },
+    "roads": {
+     "calls": 23,
+     "tris": 19762
+    },
+    "structure": {
+     "calls": 6,
+     "tris": 18567
+    },
+    "trees": {
+     "calls": 1,
+     "tris": 4400
+    },
+    "terrain": {
+     "calls": 7,
+     "tris": 3484
+    },
+    "landmarks": {
+     "calls": 1,
+     "tris": 642
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    },
+    "dressing": {
+     "calls": 3,
+     "tris": 234
+    },
+    "water": {
+     "calls": 1,
+     "tris": 40
+    }
+   },
+   "passes": {
+    "main": {
+     "calls": 105,
+     "tris": 432394
+    }
+   },
+   "renders": [
+    "world"
+   ],
+   "infoAtWorldUpdate": {
+    "calls": 105,
+    "tris": 432394
+   },
+   "v5parts": {
+    "k5-paint-l": {
+     "calls": 2,
+     "tris": 69374
+    },
+    "k5-plaster-l": {
+     "calls": 3,
+     "tris": 43534
+    },
+    "k5-wire-l": {
+     "calls": 1,
+     "tris": 31616
+    },
+    "k5-glow-l": {
+     "calls": 1,
+     "tris": 13174
+    },
+    "k5-timber-l": {
+     "calls": 1,
+     "tris": 11306
+    },
+    "k5-carpaint-l": {
+     "calls": 1,
+     "tris": 8838
+    },
+    "k5-concrete-l": {
+     "calls": 1,
+     "tris": 8396
+    },
+    "k5-gold-l": {
+     "calls": 1,
+     "tris": 3672
+    },
+    "k5-glass-l": {
+     "calls": 1,
+     "tris": 2090
+    },
+    "k5-fabric-l": {
+     "calls": 1,
+     "tris": 1232
+    },
+    "k5-louvre-l": {
+     "calls": 1,
+     "tris": 1104
+    },
+    "k5-stone-l": {
+     "calls": 1,
+     "tris": 1060
+    }
+   },
+   "drawn": {
+    "calls": 105,
+    "tris": 432394
+   },
+   "chunks": 27,
+   "chunkGeometry": [
+    {
+     "key": "0_-1",
+     "detail": "high",
+     "kB": 7797,
+     "verts": 182106,
+     "tris": 86486
+    },
+    {
+     "key": "0_-2",
+     "detail": "high",
+     "kB": 428,
+     "verts": 11132,
+     "tris": 6010
+    },
+    {
+     "key": "-1_-1",
+     "detail": "high",
+     "kB": 2893,
+     "verts": 67581,
+     "tris": 36492
+    },
+    {
+     "key": "1_-1",
+     "detail": "high",
+     "kB": 1925,
+     "verts": 50823,
+     "tris": 23519
+    },
+    {
+     "key": "0_0",
+     "detail": "high",
+     "kB": 1338,
+     "verts": 33658,
+     "tris": 16905
+    },
+    {
+     "key": "-1_-2",
+     "detail": "low",
+     "kB": 55,
+     "verts": 1424,
+     "tris": 803
+    },
+    {
+     "key": "1_-2",
+     "detail": "high",
+     "kB": 680,
+     "verts": 18166,
+     "tris": 13149
+    },
+    {
+     "key": "-1_0",
+     "detail": "high",
+     "kB": 1896,
+     "verts": 48087,
+     "tris": 23937
+    },
+    {
+     "key": "1_0",
+     "detail": "high",
+     "kB": 8660,
+     "verts": 195202,
+     "tris": 94783
+    },
+    {
+     "key": "0_-3",
+     "detail": "low",
+     "kB": 133,
+     "verts": 3153,
+     "tris": 2042
+    },
+    {
+     "key": "-2_-1",
+     "detail": "low",
+     "kB": 153,
+     "verts": 3631,
+     "tris": 2298
+    },
+    {
+     "key": "2_-1",
+     "detail": "high",
+     "kB": 770,
+     "verts": 19675,
+     "tris": 10483
+    },
+    {
+     "key": "0_1",
+     "detail": "high",
+     "kB": 643,
+     "verts": 16276,
+     "tris": 8352
+    },
+    {
+     "key": "1_-3",
+     "detail": "low",
+     "kB": 24,
+     "verts": 531,
+     "tris": 714
+    },
+    {
+     "key": "-2_0",
+     "detail": "low",
+     "kB": 87,
+     "verts": 1984,
+     "tris": 1653
+    },
+    {
+     "key": "2_0",
+     "detail": "high",
+     "kB": 1360,
+     "verts": 34943,
+     "tris": 18603
+    },
+    {
+     "key": "-1_1",
+     "detail": "high",
+     "kB": 1299,
+     "verts": 33738,
+     "tris": 16004
+    },
+    {
+     "key": "1_1",
+     "detail": "high",
+     "kB": 2236,
+     "verts": 56631,
+     "tris": 27049
+    },
+    {
+     "key": "3_-1",
+     "detail": "low",
+     "kB": 130,
+     "verts": 3157,
+     "tris": 2103
+    },
+    {
+     "key": "2_-3",
+     "detail": "low",
+     "kB": 43,
+     "verts": 945,
+     "tris": 1180
+    },
+    {
+     "key": "3_-2",
+     "detail": "low",
+     "kB": 192,
+     "verts": 4267,
+     "tris": 2508
+    },
+    {
+     "key": "3_0",
+     "detail": "low",
+     "kB": 88,
+     "verts": 2008,
+     "tris": 1665
+    },
+    {
+     "key": "2_1",
+     "detail": "low",
+     "kB": 74,
+     "verts": 1646,
+     "tris": 1343
+    },
+    {
+     "key": "0_2",
+     "detail": "low",
+     "kB": 75,
+     "verts": 1848,
+     "tris": 1636
+    },
+    {
+     "key": "-2_1",
+     "detail": "low",
+     "kB": 97,
+     "verts": 2171,
+     "tris": 1690
+    },
+    {
+     "key": "-1_2",
+     "detail": "low",
+     "kB": 85,
+     "verts": 1953,
+     "tris": 1640
+    },
+    {
+     "key": "1_2",
+     "detail": "low",
+     "kB": 90,
+     "verts": 2026,
+     "tris": 1791
+    }
+   ],
+   "timing": {
+    "base": {
+     "median": 33.2,
+     "p95": 49.9,
+     "n": 90
+    },
+    "without": {
+     "v5-kit": {
+      "median": 16.7,
+      "p95": 33.3,
+      "n": 139,
+      "objects": 28,
+      "savedMs": 16.5
+     },
+     "buildings": {
+      "median": 33.2,
+      "p95": 49.9,
+      "n": 99,
+      "objects": 63,
+      "savedMs": 0
+     },
+     "furniture": {
+      "median": 33.2,
+      "p95": 49.9,
+      "n": 95,
+      "objects": 52,
+      "savedMs": 0
+     },
+     "life": {
+      "median": 33.2,
+      "p95": 49.9,
+      "n": 92,
+      "objects": 6,
+      "savedMs": 0
+     },
+     "roads": {
+      "median": 33.2,
+      "p95": 49.9,
+      "n": 95,
+      "objects": 71,
+      "savedMs": 0
+     },
+     "structure": {
+      "median": 33.2,
+      "p95": 49.9,
+      "n": 95,
+      "objects": 19,
+      "savedMs": 0
+     },
+     "trees": {
+      "median": 33.2,
+      "p95": 49.9,
+      "n": 93,
+      "objects": 3,
+      "savedMs": 0
+     },
+     "terrain": {
+      "median": 33.2,
+      "p95": 49.9,
+      "n": 93,
+      "objects": 27,
+      "savedMs": 0
+     },
+     "landmarks": {
+      "median": 33.2,
+      "p95": 66.4,
+      "n": 89,
+      "objects": 15,
+      "savedMs": 0
+     },
+     "sky": {
+      "median": 33.2,
+      "p95": 49.9,
+      "n": 93,
+      "objects": 1,
+      "savedMs": 0
+     },
+     "dressing": {
+      "median": 33.2,
+      "p95": 49.8,
+      "n": 95,
+      "objects": 8,
+      "savedMs": 0
+     },
+     "water": {
+      "median": 33.2,
+      "p95": 50,
+      "n": 94,
+      "objects": 14,
+      "savedMs": 0
+     }
+    },
+    "baseEnd": {
+     "median": 33.2,
+     "p95": 49.9,
+     "n": 93
+    }
+   }
+  },
+  {
+   "name": "14-jalan-china-control",
+   "draws": {
+    "v5-kit": {
+     "calls": 26,
+     "tris": 223444
+    },
+    "buildings": {
+     "calls": 15,
+     "tris": 44486
+    },
+    "furniture": {
+     "calls": 10,
+     "tris": 44424
+    },
+    "life": {
+     "calls": 6,
+     "tris": 22138
+    },
+    "trees": {
+     "calls": 2,
+     "tris": 15520
+    },
+    "landmarks": {
+     "calls": 3,
+     "tris": 13268
+    },
+    "structure": {
+     "calls": 6,
+     "tris": 12118
+    },
+    "roads": {
+     "calls": 16,
+     "tris": 10274
+    },
+    "terrain": {
+     "calls": 8,
+     "tris": 3478
+    },
+    "player": {
+     "calls": 14,
+     "tris": 1560
+    },
+    "water": {
+     "calls": 4,
+     "tris": 554
+    },
+    "sky": {
+     "calls": 1,
+     "tris": 528
+    },
+    "dressing": {
+     "calls": 1,
+     "tris": 36
+    }
+   },
+   "passes": {
+    "main": {
+     "calls": 112,
+     "tris": 391828
+    }
+   },
+   "renders": [
+    "world"
+   ],
+   "infoAtWorldUpdate": {
+    "calls": 112,
+    "tris": 391828
+   },
+   "v5parts": {
+    "k5-paint-l": {
+     "calls": 2,
+     "tris": 69772
+    },
+    "k5-plaster-l": {
+     "calls": 3,
+     "tris": 43534
+    },
+    "k5-wire-l": {
+     "calls": 1,
+     "tris": 31616
+    },
+    "k5-gold-l": {
+     "calls": 1,
+     "tris": 15392
+    },
+    "k5-glow-l": {
+     "calls": 1,
+     "tris": 13174
+    },
+    "k5-foliage-l": {
+     "calls": 1,
+     "tris": 12838
+    },
+    "k5-timber-l": {
+     "calls": 1,
+     "tris": 11306
+    },
+    "k5-carpaint-l": {
+     "calls": 1,
+     "tris": 8838
+    },
+    "k5-concrete-l": {
+     "calls": 1,
+     "tris": 8396
+    },
+    "k5-glass-l": {
+     "calls": 1,
+     "tris": 2090
+    },
+    "k5-fabric-l": {
+     "calls": 1,
+     "tris": 1232
+    },
+    "k5-louvre-l": {
+     "calls": 1,
+     "tris": 1104
+    }
+   },
+   "drawn": {
+    "calls": 112,
+    "tris": 391828
+   },
+   "chunks": 27,
+   "chunkGeometry": [
+    {
+     "key": "0_-1",
+     "detail": "high",
+     "kB": 7797,
+     "verts": 182106,
+     "tris": 86486
+    },
+    {
+     "key": "0_-2",
+     "detail": "high",
+     "kB": 428,
+     "verts": 11132,
+     "tris": 6010
+    },
+    {
+     "key": "-1_-1",
+     "detail": "high",
+     "kB": 2893,
+     "verts": 67581,
+     "tris": 36492
+    },
+    {
+     "key": "1_-1",
+     "detail": "high",
+     "kB": 1925,
+     "verts": 50823,
+     "tris": 23519
+    },
+    {
+     "key": "0_0",
+     "detail": "high",
+     "kB": 1338,
+     "verts": 33658,
+     "tris": 16905
+    },
+    {
+     "key": "-1_-2",
+     "detail": "low",
+     "kB": 55,
+     "verts": 1424,
+     "tris": 803
+    },
+    {
+     "key": "1_-2",
+     "detail": "high",
+     "kB": 680,
+     "verts": 18166,
+     "tris": 13149
+    },
+    {
+     "key": "-1_0",
+     "detail": "high",
+     "kB": 1896,
+     "verts": 48087,
+     "tris": 23937
+    },
+    {
+     "key": "1_0",
+     "detail": "high",
+     "kB": 8660,
+     "verts": 195202,
+     "tris": 94783
+    },
+    {
+     "key": "0_-3",
+     "detail": "low",
+     "kB": 133,
+     "verts": 3153,
+     "tris": 2042
+    },
+    {
+     "key": "-2_-1",
+     "detail": "low",
+     "kB": 153,
+     "verts": 3631,
+     "tris": 2298
+    },
+    {
+     "key": "2_-1",
+     "detail": "high",
+     "kB": 770,
+     "verts": 19675,
+     "tris": 10483
+    },
+    {
+     "key": "0_1",
+     "detail": "high",
+     "kB": 643,
+     "verts": 16276,
+     "tris": 8352
+    },
+    {
+     "key": "1_-3",
+     "detail": "low",
+     "kB": 24,
+     "verts": 531,
+     "tris": 714
+    },
+    {
+     "key": "-2_0",
+     "detail": "low",
+     "kB": 87,
+     "verts": 1984,
+     "tris": 1653
+    },
+    {
+     "key": "2_0",
+     "detail": "high",
+     "kB": 1360,
+     "verts": 34943,
+     "tris": 18603
+    },
+    {
+     "key": "-1_1",
+     "detail": "high",
+     "kB": 1299,
+     "verts": 33738,
+     "tris": 16004
+    },
+    {
+     "key": "1_1",
+     "detail": "high",
+     "kB": 2236,
+     "verts": 56631,
+     "tris": 27049
+    },
+    {
+     "key": "3_-1",
+     "detail": "low",
+     "kB": 130,
+     "verts": 3157,
+     "tris": 2103
+    },
+    {
+     "key": "2_-3",
+     "detail": "low",
+     "kB": 43,
+     "verts": 945,
+     "tris": 1180
+    },
+    {
+     "key": "3_-2",
+     "detail": "low",
+     "kB": 192,
+     "verts": 4267,
+     "tris": 2508
+    },
+    {
+     "key": "3_0",
+     "detail": "low",
+     "kB": 88,
+     "verts": 2008,
+     "tris": 1665
+    },
+    {
+     "key": "2_1",
+     "detail": "low",
+     "kB": 74,
+     "verts": 1646,
+     "tris": 1343
+    },
+    {
+     "key": "0_2",
+     "detail": "low",
+     "kB": 75,
+     "verts": 1848,
+     "tris": 1636
+    },
+    {
+     "key": "-2_1",
+     "detail": "low",
+     "kB": 97,
+     "verts": 2171,
+     "tris": 1690
+    },
+    {
+     "key": "-1_2",
+     "detail": "low",
+     "kB": 85,
+     "verts": 1953,
+     "tris": 1640
+    },
+    {
+     "key": "1_2",
+     "detail": "low",
+     "kB": 90,
+     "verts": 2026,
+     "tris": 1791
+    }
+   ],
+   "timing": {
+    "base": {
+     "median": 33.3,
+     "p95": 50,
+     "n": 85
+    },
+    "without": {
+     "v5-kit": {
+      "median": 16.7,
+      "p95": 33.3,
+      "n": 134,
+      "objects": 28,
+      "savedMs": 16.6
+     },
+     "buildings": {
+      "median": 33.3,
+      "p95": 49.9,
+      "n": 88,
+      "objects": 63,
+      "savedMs": 0
+     },
+     "furniture": {
+      "median": 33.2,
+      "p95": 54.9,
+      "n": 86,
+      "objects": 52,
+      "savedMs": 0.1
+     },
+     "life": {
+      "median": 33.3,
+      "p95": 49.9,
+      "n": 84,
+      "objects": 6,
+      "savedMs": 0
+     },
+     "trees": {
+      "median": 33.3,
+      "p95": 50,
+      "n": 84,
+      "objects": 3,
+      "savedMs": 0
+     },
+     "landmarks": {
+      "median": 33.2,
+      "p95": 49.9,
+      "n": 89,
+      "objects": 15,
+      "savedMs": 0.1
+     },
+     "structure": {
+      "median": 33.3,
+      "p95": 49.9,
+      "n": 84,
+      "objects": 19,
+      "savedMs": 0
+     },
+     "roads": {
+      "median": 33.3,
+      "p95": 49.9,
+      "n": 86,
+      "objects": 71,
+      "savedMs": 0
+     },
+     "terrain": {
+      "median": 33.3,
+      "p95": 49.9,
+      "n": 84,
+      "objects": 27,
+      "savedMs": 0
+     },
+     "player": {
+      "median": 33.3,
+      "p95": 49.9,
+      "n": 85,
+      "objects": 16,
+      "savedMs": 0
+     },
+     "water": {
+      "median": 33.3,
+      "p95": 49.9,
+      "n": 85,
+      "objects": 14,
+      "savedMs": 0
+     },
+     "sky": {
+      "median": 33.2,
+      "p95": 49.9,
+      "n": 93,
+      "objects": 1,
+      "savedMs": 0.1
+     },
+     "dressing": {
+      "median": 33.3,
+      "p95": 49.9,
+      "n": 83,
+      "objects": 8,
+      "savedMs": 0
+     }
+    },
+    "baseEnd": {
+     "median": 33.3,
+     "p95": 49.9,
+     "n": 83
+    }
+   }
+  }
+ ],
+ "meta": {
+  "gl": "ANGLE (ARM, Mali-G51, OpenGL ES 3.2)",
+  "buffer": [
+   450,
+   875
+  ],
+  "css": [
+   360,
+   700
+  ],
+  "quality": "low",
+  "autoReset": false
+ }
+}
