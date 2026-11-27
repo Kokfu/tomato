@@ -273,6 +273,11 @@ export class Driving {
     return this.exitSpot();
   }
 
+  /** E0: a free standing place beside the car, also while it is driven (where a saved game stands the player). */
+  besideSpot(): [number, number] | null {
+    return this.placed ? this.exitSpot() : null;
+  }
+
   /** A free standing place beside the car: right door first, then left, then behind and in front. */
   private exitSpot(): [number, number] | null {
     const car = this.car, c = this.world.collision;

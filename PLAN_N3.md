@@ -32,7 +32,8 @@ Baseline: the production build of night 2's last commit, measured in N3-M0 with 
   OpenStreetMap or the existing `places/*.json` gives one. Never an invented name.
 - The parked cars of the hand-built streets (Jalan China, Carpenter Street, Main Bazaar, Jalan Gambier, India Street) can be taken:
   move them out of the baked meshes into the `src/play/parked.ts` pool as one shared list of spots.
-- Save the player's walking position too, not only the car (`src/play/save.ts`).
+- ~~Save the player's walking position too, not only the car (`src/play/save.ts`).~~ **Done in `PLAN_ECONOMY.md` E0**
+  (`k3d.save2`, `src/play/save2.ts`, branch `night/economy-1`).
 - Walkers step out of the player's car's way, or at least are not driven through.
 - **Done when:** tour views 01–06 and 13 show people, the trunk-road view shows traffic, and a job starts and ends with a person.
 

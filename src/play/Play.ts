@@ -2,6 +2,8 @@
 // vehicle hits something, the horn, the phone and saved progress. The pure parts (jobs, parking places, box tests,
 // the saved value) live beside this file and are unit-tested; this is the glue to the game.
 // Flag `m7` (on by default; `?m7=0` = the N1-M6 game: one car, nothing to earn, nothing collides with the traffic).
+// E0, flag `econ` (on by default): progress is saved as version 2 (save2.ts) with a ledger shown by the phone's Wallet,
+// and the player starts where they last stood. `?econ=0` plays and saves as N1-M7 did (save.ts).
 import * as THREE from 'three';
 import type { WorldManager } from '../world/WorldManager.ts';
 import type { PlayerController } from '../player/PlayerController.ts';
@@ -32,11 +34,16 @@ import { arrive, arrived, formatRM, goalOf, makeOffers, parTime, sen, startJob }
 import type { Job, JobKind, Offer } from './missions.ts';
 import { describeSite, isPublicLandmark, sitesOf } from './sites.ts';
 import type { JobsFile, Site } from './sites.ts';
-import { freshSave, loadSave, writeSave } from './save.ts';
-import type { SaveState } from './save.ts';
+import { loadSave, writeSave } from './save.ts';
+import type { SavedVehicle } from './save.ts';
+import { currentVehicle, freshSave2, loadProgress, migrateV1, setCurrentVehicle, toV1, writeSave2 } from './save2.ts';
+import type { Save2, Walker } from './save2.ts';
+import { emptyLedger, incomeRows, recordIncome, recordSpending, spendingRows, totalIncome, totalSpending } from './ledger.ts';
+import type { IncomeCategory, LedgerRow, SpendCategory } from './ledger.ts';
+import { getFlags } from '../flags.ts';
 
-/** A vehicle standing parked: one placed by the rule (`key`), or one the player left behind. */
-export interface Parked extends ParkedDraw { drive: DriveKind; key: string | null; chunk: string | null }
+/** A vehicle standing parked: one placed by the rule (`key`), or one the player left behind (`owned`: their own). */
+export interface Parked extends ParkedDraw { drive: DriveKind; key: string | null; chunk: string | null; owned?: string | null }
 
 export interface PlayHost {
   world: WorldManager;
@@ -69,8 +76,13 @@ export class Play {
   readonly parked: Parked[] = [];
   readonly sfx = new Sfx();
   readonly phone: Phone;
-  /** Progress as it would be saved now. */
-  readonly stats: SaveState;
+  /** Progress as last loaded or saved (`money` above is the wallet in play). */
+  readonly book: Save2;
+  /** Money in and out since the page was loaded. */
+  readonly session = emptyLedger();
+  /** Where a saved game stands the player at the start (null: the usual start). */
+  readonly resume: Walker | null;
+  private readonly econ = getFlags().econ;
   /** Offers last shown by the phone. */
   offersShown: Offer[] = [];
   /** Collisions that did damage, and the hardest blow (tests and diagnostics). */
@@ -121,13 +133,20 @@ export class Play {
   constructor(host: PlayHost) {
     this.host = host;
     // saved progress: money, jobs done, and the vehicle the player had (put back where it was left)
-    const saved = loadSave();
-    this.stats = saved ?? freshSave();
-    this.money = this.stats.money;
-    if (saved?.vehicle) {
-      const v = saved.vehicle;
-      host.driving.setVehicle(v.kind, v.paint, v.damage);
-      host.driving.start = { x: v.x, z: v.z, heading: v.heading };
+    if (this.econ) {
+      const { save, migrated } = loadProgress();
+      this.book = save;
+      if (migrated) writeSave2(save);
+    } else {
+      const old = loadSave();
+      this.book = old ? migrateV1(old) : freshSave2();
+    }
+    this.money = this.book.money;
+    this.resume = this.econ ? this.book.walker : null;
+    const mine = currentVehicle(this.book);
+    if (mine) {
+      host.driving.setVehicle(mine.kind, mine.paint, mine.damage);
+      if (mine.at) host.driving.start = { ...mine.at };
     }
 
     const hud = document.getElementById('hud')!;
@@ -153,6 +172,7 @@ export class Play {
     host.world.scene.add(this.beacon);
 
     this.phone = new Phone({
+      apps: this.econ,
       canOpen: () => host.canOpenPhone(),
       onOpenChange: (open) => host.onPhone(open),
       status: () => this.status(),
@@ -185,6 +205,50 @@ export class Play {
     // getting out: a place inside a parked vehicle's outline is not free (their walls are down while driving)
     host.driving.spotTaken = (x, z) => this.draw.some((q) => this.reach(q, x, z) < 0.45);
     this.showMoney();
+    // (the place the player stands is worth keeping: with the economy, a page that is hidden, left or reloaded saves.
+    // Only as it goes out of sight: closing a tab that was already hidden writes nothing, so an old tab cannot put its
+    // progress over a newer one's.)
+    if (this.econ) document.addEventListener('visibilitychange', () => { if (document.hidden && this.time > 0) this.save(); });
+  }
+
+  /** Totals shown by tests and the phone. */
+  get stats(): { delivery: number; taxi: number; earned: number } {
+    return { delivery: this.book.jobs.delivery, taxi: this.book.jobs.taxi, earned: this.book.earned };
+  }
+
+  /** Money in, entered in both ledgers. */
+  credit(category: IncomeCategory, amount: number): void {
+    this.money = sen(this.money + amount);
+    this.book.earned = sen(this.book.earned + amount);
+    recordIncome(this.book.ledger, category, amount);
+    recordIncome(this.session, category, amount);
+    this.showMoney(true);
+  }
+
+  /** Money out, entered in both ledgers. False (and nothing taken) when there is not enough. */
+  debit(category: SpendCategory, amount: number): boolean {
+    if (!(amount > 0) || this.money < amount) return false;
+    this.money = sen(this.money - amount);
+    this.book.spent = sen(this.book.spent + amount);
+    recordSpending(this.book.ledger, category, amount);
+    recordSpending(this.session, category, amount);
+    this.showMoney(true);
+    return true;
+  }
+
+  /** The player's vehicle as it stands (before its area has loaded: where it was saved, or where it starts). */
+  private vehicleNow(): SavedVehicle {
+    const d = this.host.driving, at = d.placed ? d.car : d.start;
+    return { kind: d.kind, x: at.x, z: at.z, heading: at.heading, damage: d.damage, paint: d.paint };
+  }
+
+  /** Where a saved game should stand the player: here on foot, or beside the vehicle being driven. */
+  private walkerNow(): Walker | null {
+    const { player, driving, world } = this.host;
+    if (!driving.active) { const p = player.position; return { x: p.x, y: p.y, z: p.z, heading: player.heading }; }
+    const spot = driving.besideSpot(), car = driving.car;
+    if (!spot) return null;
+    return { x: spot[0], y: world.collision.groundAt(spot[0], spot[1], car.y + 0.6).h, z: spot[1], heading: Math.atan2(car.x - spot[0], car.z - spot[1]) };
   }
 
   /** After the first click: audio may start. */
@@ -324,8 +388,11 @@ export class Play {
     if (p.key) this.taken.add(p.key);
     {
       // (a vehicle from a saved game whose area has not loaded yet stays where it was saved)
-      const at = d.placed ? d.car : d.start;
-      this.parked.push(this.make(d.kind, d.paint, d.damage, at.x, at.z, at.heading, null, null, d.placed ? d.car.y : undefined));
+      const old = this.vehicleNow();
+      setCurrentVehicle(this.book, this.book.using, old);
+      const behind = this.make(old.kind, old.paint, old.damage, old.x, old.z, old.heading, null, null, d.placed ? d.car.y : undefined);
+      behind.owned = this.book.using;
+      this.parked.push(behind);
       // (no more than three vehicles are left about: the one furthest away goes)
       const left = this.parked.filter((q) => !q.key);
       if (left.length > 3) {
@@ -336,6 +403,7 @@ export class Play {
     }
     d.setVehicle(p.drive, p.paint, p.damage);
     d.adopt(p.x, p.z, p.heading);
+    setCurrentVehicle(this.book, p.owned ?? null, this.vehicleNow());
     this.near = null;
     this.clearWalls();
     // (the taken vehicle must not be drawn as a parked one for another frame, under the player's own model)
@@ -541,15 +609,13 @@ export class Play {
       return;
     }
     this.job = null;
-    this.money = sen(this.money + pay.total);
-    this.stats.earned = sen(this.stats.earned + pay.total);
-    this.stats[job.offer.kind]++;
+    this.credit(job.offer.kind, pay.total);
+    this.book.jobs[job.offer.kind]++;
     this.paid.push({ kind: job.offer.kind, total: pay.total, tip: pay.tip });
     if (minimap.nav?.target.id === JOB_ID) minimap.clearRoute();
     this.beacon.visible = false; this.beaconAt = null; this.goalStop = null;
     this.sfx.cash();
     this.host.toast(`${job.offer.kind === 'taxi' ? 'Fare paid' : 'Delivered'}: ${formatRM(pay.fare)}${pay.tip > 0 ? ` + ${formatRM(pay.tip)} tip` : ', no tip'}. The phone has more jobs.`, 5);
-    this.showMoney(true);
     this.showJob();
     this.save();
     this.phone.refresh();
@@ -559,22 +625,20 @@ export class Play {
 
   private repair(): void {
     const d = this.host.driving, cost = repairCost(d.damage);
-    if (cost <= 0 || this.money < cost) return;
-    this.money = sen(this.money - cost);
+    if (!this.debit('repair', cost)) return;
     d.repair();
-    this.showMoney(true);
     this.host.toast(`Repaired for ${formatRM(cost)}.`, 2.5);
     this.save();
   }
 
   /** Store the progress. False when the browser would not keep it (the game carries on). */
   save(): boolean {
-    const d = this.host.driving, s = this.stats;
+    const s = this.book;
     s.money = this.money;
-    // (after a reload the vehicle is not stood on its ground until its area has loaded: it is still where it was saved)
-    const at = d.placed ? d.car : d.start;
-    s.vehicle = { kind: d.kind, x: at.x, z: at.z, heading: at.heading, damage: d.damage, paint: d.paint };
-    return writeSave(s);
+    setCurrentVehicle(s, s.using, this.vehicleNow());
+    if (!this.econ) return writeSave(toV1(s));
+    s.walker = this.walkerNow();
+    return writeSave2(s);
   }
 
   private status(): PhoneStatus {
@@ -590,8 +654,18 @@ export class Play {
       } : null,
       vehicle: { name: `${KIND_NAME[d.kind]}${d.active ? '' : ' (parked)'}`, driving: d.active, damage: d.damage, repair: cost > 0 ? formatRM(cost) : null, canRepair: this.money >= cost },
       stats: `${this.stats.delivery} deliveries · ${this.stats.taxi} fares · ${formatRM(this.stats.earned)} earned`,
+      wallet: this.walletView(),
       taxiBlock: inTaxi ? '' : this.host.life ? 'Fares are driven in a taxi: get into one first.' : 'Fares are driven in a taxi, and no vehicles stand parked with ?life=0.',
       taxiNear: inTaxi ? null : this.taxiNear(),
+    };
+  }
+
+  private walletView(): PhoneStatus['wallet'] {
+    const all = this.book.ledger, now = this.session;
+    const view = (rows: LedgerRow[]) => rows.map((r) => ({ id: r.id, label: r.label, session: formatRM(r.session), all: formatRM(r.all) }));
+    return {
+      income: { rows: view(incomeRows(now, all)), session: formatRM(totalIncome(now)), all: formatRM(totalIncome(all)) },
+      spending: { rows: view(spendingRows(now, all)), session: formatRM(totalSpending(now)), all: formatRM(totalSpending(all)) },
     };
   }
 

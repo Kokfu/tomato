@@ -3,6 +3,8 @@
 // The collision world knows walls, piers and the hand-built parked rows; vehicles that move or can be taken (ambient
 // traffic, the parked vehicles of src/play/parked.ts) are tested here, box against box.
 
+import { tuning } from './economy.ts';
+
 /** A vehicle's footprint: centre, heading (it faces (sin, cos)), half length and half width. */
 export interface Box { x: number; z: number; heading: number; half: number; hw: number }
 
@@ -54,5 +56,6 @@ export function powerAt(damage: number): number {
 
 /** What a repair costs, ringgit. */
 export function repairCost(damage: number): number {
-  return damage < 0.02 ? 0 : Math.round((8 + 52 * Math.min(1, damage)) * 10) / 10;
+  const { base, perDamage, minDamage } = tuning('repair');
+  return damage < minDamage ? 0 : Math.round((base + perDamage * Math.min(1, damage)) * 10) / 10;
 }

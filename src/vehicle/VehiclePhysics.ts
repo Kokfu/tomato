@@ -75,6 +75,8 @@ export const CAR: VehicleSpec = {
  * the waterfront.
  */
 export const CAR_START = { x: 205.882, z: -55.044, heading: -0.58863 };
+/** The paint of the car that waits there (sRGB hex). */
+export const START_PAINT = 0xf2b632;
 
 export type CarBlock = '' | 'water' | 'edge' | 'loading' | 'deck';
 

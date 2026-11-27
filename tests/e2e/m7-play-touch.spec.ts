@@ -72,11 +72,12 @@ test.describe('N1-M7 play loop by touch', () => {
     expect(box.x + box.width).toBeLessThanOrEqual(vp.width);
     expect(box.y + box.height).toBeLessThanOrEqual(vp.height);
     // (nothing of the touch controls lies over a phone button)
-    for (const id of ['ph-delivery', 'ph-taxi', 'ph-garage', 'ph-save']) {
+    for (const id of ['ph-app-jobs', 'ph-garage', 'ph-app-map', 'ph-app-wallet', 'ph-save']) {
       const top = await page.evaluate((id) => { const r = document.getElementById(id)!.getBoundingClientRect(); return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)?.closest('button')?.id ?? ''; }, id);
       expect(top).toBe(id);
     }
     expect(await k3d(page, (k) => [k.input.enabled, k.mobile.holding])).toEqual([false, false]);
+    await page.locator('#ph-app-jobs').tap();
     await page.locator('#ph-delivery').tap();
     await expect(page.locator('.ph-offer').first()).toBeVisible({ timeout: 30_000 });
     const job = await k3d(page, (k) => ({ fare: k.play.offersShown[0].fare, trip: k.play.offersShown[0].trip }));
@@ -110,12 +111,13 @@ test.describe('N1-M7 play loop by touch', () => {
     expect(await overlaps(page)).toEqual([]);
     await follow('dropoff');
 
-    const end = await k3d(page, (k) => ({ money: k.play.money, paid: k.play.paid.length, job: k.play.job, saved: localStorage.getItem('k3d.save') }));
+    const end = await k3d(page, (k) => ({ money: k.play.money, paid: k.play.paid.length, job: k.play.job, saved: localStorage.getItem('k3d.save2'), old: localStorage.getItem('k3d.save') }));
     expect(end.job).toBeNull();
     expect(end.paid).toBe(1);
     expect(end.money).toBeGreaterThanOrEqual(job.fare);
     await expect(page.locator('#wallet-money')).toHaveText(`RM ${end.money.toFixed(2)}`);
-    expect(JSON.parse(end.saved!)).toMatchObject({ v: 1, money: end.money, delivery: 1 });
+    expect(JSON.parse(end.saved!)).toMatchObject({ v: 2, money: end.money, jobs: { delivery: 1 }, ledger: { in: { delivery: end.money } } });
+    expect(end.old).toBeNull();
 
     // save by hand from the phone, by touch
     await page.locator('#btn-phone').tap();

@@ -1,12 +1,18 @@
 // N1-M7: the phone. A small phone-shaped menu for play: the wallet, the job in hand, job offers (food deliveries and
 // taxi fares), the garage, saving, and shortcuts to the GPS, the map and the pause menu. Opened with T or the phone
 // button of the HUD; while it is open the game runs on but the controls are let go, as with the full map.
+// E0: with the economy (`apps`), the home screen is a grid of apps (Jobs, Vehicles, Map, Wallet), each a screen of its
+// own, so that the later apps still fit a small phone; without it (`?econ=0`) it is the one list of N1-M7.
 // DOM and text only: what the buttons do lives in src/play/Play.ts.
 import type { JobKind } from '../play/missions.ts';
 
 export interface OfferView { id: number; from: string; to: string; meta: string; fare: string }
 
+/** One side of the Wallet (earned, or spent): its categories and its total, this session and in all. */
+export interface WalletSide { rows: { id: string; label: string; session: string; all: string }[]; session: string; all: string }
+
 export interface PhoneStatus {
+  wallet: { income: WalletSide; spending: WalletSide };
   money: string;
   /** The job in hand: a title ("Food delivery"), what to do now, and where. */
   job: { title: string; step: string; place: string; pay: string } | null;
@@ -20,6 +26,8 @@ export interface PhoneStatus {
 }
 
 export interface PhoneHost {
+  /** E0: the home screen is a grid of apps. */
+  apps: boolean;
   canOpen(): boolean;
   onOpenChange(open: boolean): void;
   status(): PhoneStatus;
@@ -43,7 +51,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
   return e;
 }
 
-type Screen = 'home' | JobKind | 'garage';
+type Screen = 'home' | JobKind | 'garage' | 'jobs' | 'map' | 'wallet';
 
 export class Phone {
   open = false;
@@ -63,7 +71,7 @@ export class Phone {
     this.button = el('button', 'icon-btn', '\u{1F4F1}');
     this.button.id = 'btn-phone';
     this.button.type = 'button';
-    this.button.title = 'Phone: jobs, garage, save (T)';
+    this.button.title = host.apps ? 'Phone: jobs, vehicles, wallet (T)' : 'Phone: jobs, garage, save (T)';
     this.button.setAttribute('aria-label', 'Phone');
     this.button.addEventListener('click', (e) => { e.stopPropagation(); this.button.blur(); this.toggle(); });
     document.getElementById('topbar')!.prepend(this.button);
@@ -76,7 +84,7 @@ export class Phone {
     this.back = el('button', 'ph-back', '‹');
     this.back.type = 'button';
     this.back.setAttribute('aria-label', 'Back');
-    this.back.addEventListener('click', () => this.show('home'));
+    this.back.addEventListener('click', () => this.show(this.host.apps && (this.screen === 'delivery' || this.screen === 'taxi') ? 'jobs' : 'home'));
     this.title = el('b', 'ph-title', 'Phone');
     this.money = el('span', 'ph-money');
     this.money.id = 'ph-money';
@@ -128,6 +136,94 @@ export class Phone {
     return b;
   }
 
+  /** The job in hand, with its route and the way to give it up. */
+  private jobCard(job: NonNullable<PhoneStatus['job']>): HTMLElement {
+    const card = el('div', 'ph-job');
+    card.id = 'ph-job';
+    card.append(el('b', '', job.title), el('div', 'ph-step', job.step), el('div', 'ph-place', job.place), el('div', 'ph-sub', job.pay));
+    const btns = el('div', 'ph-btns');
+    btns.append(this.row('Show the route', '', 'ph-route', () => { this.host.showRoute(); this.toggle(false); }), this.row('Give up the job', '', 'ph-cancel', () => { this.host.cancelJob(); this.note = 'Job given up.'; this.show(this.screen); }));
+    card.append(btns);
+    return card;
+  }
+
+  private jobRows(st: PhoneStatus): HTMLButtonElement[] {
+    return [
+      this.row('Food delivery', 'Collect an order, take it to the customer. Any vehicle.', 'ph-delivery', () => this.show('delivery'), true),
+      this.row('Taxi fares', st.taxiBlock || 'Collect a passenger, drive them there.', 'ph-taxi', () => this.show('taxi')),
+    ];
+  }
+
+  private noteLine(): void {
+    if (!this.note) return;
+    const n = el('div', 'ph-note', this.note);
+    n.id = 'ph-note';
+    this.body.append(n);
+  }
+
+  private gpsRow(st: PhoneStatus): HTMLButtonElement {
+    return this.row('GPS', st.vehicle.driving ? 'Destinations by road' : 'At the wheel only', 'ph-gps', () => { this.toggle(false); this.host.openGps(); });
+  }
+
+  private mapRow(label: string): HTMLButtonElement {
+    return this.row(label, '', 'ph-map', () => { this.toggle(false); this.host.openMap(); });
+  }
+
+  private saveRow(sub: string): HTMLButtonElement {
+    return this.row('Save game', sub, 'ph-save', () => { this.note = this.host.save() ? 'Saved on this device.' : 'Could not save: this browser blocks storage.'; this.show('home'); });
+  }
+
+  private pauseRow(): HTMLButtonElement {
+    return this.row('Pause menu', '', 'ph-pause', () => { this.toggle(false); this.host.pause(); });
+  }
+
+  private damageLine(st: PhoneStatus): string {
+    return st.vehicle.damage >= 0.02 ? `damage ${Math.round(st.vehicle.damage * 100)}%` : 'no damage';
+  }
+
+  /** E0: the grid of apps. */
+  private appsHome(st: PhoneStatus): void {
+    const app = (id: string, icon: string, label: string, sub: string, screen: Screen) => {
+      const b = this.row(label, sub, id, () => { this.note = ''; this.show(screen); });
+      b.className = 'ph-app';
+      const i = el('span', 'ph-icon', icon);
+      i.setAttribute('aria-hidden', 'true');
+      b.prepend(i);
+      return b;
+    };
+    if (st.job) this.body.append(this.jobCard(st.job));
+    const grid = el('div', 'ph-apps');
+    grid.append(
+      app('ph-app-jobs', '\u{1F4BC}', 'Jobs', st.job ? 'One in hand' : 'Delivery, taxi', 'jobs'),
+      app('ph-garage', '\u{1F697}', 'Vehicles', this.damageLine(st), 'garage'),
+      app('ph-app-map', '\u{1F5FA}\u{FE0F}', 'Map', 'Map and GPS', 'map'),
+      app('ph-app-wallet', '\u{1F45B}', 'Wallet', st.money, 'wallet'),
+    );
+    const foot = el('div', 'ph-btns');
+    foot.append(this.saveRow(''), this.pauseRow());
+    this.body.append(grid, foot);
+    this.noteLine();
+  }
+
+  /** E0: money earned and spent by category, this session and in all. */
+  private walletScreen(st: PhoneStatus): void {
+    const table = el('table', 'ph-ledger');
+    table.id = 'ph-wallet';
+    const line = (cls: string, cells: string[], tag: 'td' | 'th' = 'td') => {
+      const tr = el('tr', cls);
+      for (const c of cells) tr.append(el(tag, '', c));
+      table.append(tr);
+      return tr;
+    };
+    line('ph-cols', ['', 'This session', 'In all'], 'th');
+    for (const [id, title, side, none] of [['income', 'Earned', st.wallet.income, 'Nothing earned yet.'], ['spending', 'Spent', st.wallet.spending, 'Nothing spent yet.']] as const) {
+      line('ph-side', [title, side.session, side.all], 'th').dataset.side = id;
+      for (const r of side.rows) line('', [r.label, r.session, r.all]).dataset.cat = `${id}:${r.id}`;
+      if (!side.rows.length) { const td = el('td', 'ph-sub', none); td.colSpan = 3; const tr = el('tr'); tr.append(td); table.append(tr); }
+    }
+    this.body.append(table);
+  }
+
   private show(screen: Screen): void {
     this.screen = screen;
     const st = this.host.status(), body = this.body;
@@ -137,32 +233,39 @@ export class Phone {
     body.textContent = '';
     if (screen === 'home') {
       this.title.textContent = 'Phone';
-      if (st.job) {
-        const card = el('div', 'ph-job');
-        card.id = 'ph-job';
-        card.append(el('b', '', st.job.title), el('div', 'ph-step', st.job.step), el('div', 'ph-place', st.job.place), el('div', 'ph-sub', st.job.pay));
-        const btns = el('div', 'ph-btns');
-        btns.append(this.row('Show the route', '', 'ph-route', () => { this.host.showRoute(); this.toggle(false); }), this.row('Give up the job', '', 'ph-cancel', () => { this.host.cancelJob(); this.note = 'Job given up.'; this.show('home'); }));
-        card.append(btns);
-        body.append(card);
-      } else {
-        body.append(
-          this.row('Food delivery', 'Collect an order, take it to the customer. Any vehicle.', 'ph-delivery', () => this.show('delivery'), true),
-          this.row('Taxi fares', st.taxiBlock || 'Collect a passenger, drive them there.', 'ph-taxi', () => this.show('taxi')),
-        );
-      }
+      if (this.host.apps) return this.appsHome(st);
+      if (st.job) body.append(this.jobCard(st.job));
+      else body.append(...this.jobRows(st));
       body.append(
-        this.row('Garage', `${st.vehicle.name}${st.vehicle.damage >= 0.02 ? ` · damage ${Math.round(st.vehicle.damage * 100)}%` : ' · no damage'}`, 'ph-garage', () => this.show('garage')),
-        this.row('GPS', st.vehicle.driving ? 'Destinations by road' : 'At the wheel only', 'ph-gps', () => { this.toggle(false); this.host.openGps(); }),
-        this.row('Map', '', 'ph-map', () => { this.toggle(false); this.host.openMap(); }),
-        this.row('Save game', st.stats, 'ph-save', () => { this.note = this.host.save() ? 'Saved on this device.' : 'Could not save: this browser blocks storage.'; this.show('home'); }),
-        this.row('Pause menu', '', 'ph-pause', () => { this.toggle(false); this.host.pause(); }),
+        this.row('Garage', `${st.vehicle.name} · ${this.damageLine(st)}`, 'ph-garage', () => this.show('garage')),
+        this.gpsRow(st),
+        this.mapRow('Map'),
+        this.saveRow(st.stats),
+        this.pauseRow(),
       );
-      if (this.note) { const n = el('div', 'ph-note', this.note); n.id = 'ph-note'; body.append(n); }
+      this.noteLine();
+      return;
+    }
+    if (screen === 'jobs') {
+      this.title.textContent = 'Jobs';
+      if (st.job) body.append(this.jobCard(st.job));
+      else body.append(...this.jobRows(st));
+      body.append(el('div', 'ph-note', st.stats));
+      this.noteLine();
+      return;
+    }
+    if (screen === 'map') {
+      this.title.textContent = 'Map';
+      body.append(this.mapRow('Open the map'), this.gpsRow(st));
+      return;
+    }
+    if (screen === 'wallet') {
+      this.title.textContent = 'Wallet';
+      this.walletScreen(st);
       return;
     }
     if (screen === 'garage') {
-      this.title.textContent = 'Garage';
+      this.title.textContent = this.host.apps ? 'Vehicles' : 'Garage';
       const v = st.vehicle;
       body.append(el('div', 'ph-step', v.name), el('div', 'ph-sub', v.damage >= 0.02 ? `Damage ${Math.round(v.damage * 100)}%. A badly damaged vehicle is slow.` : 'No damage.'));
       if (v.repair) {

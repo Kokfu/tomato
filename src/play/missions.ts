@@ -3,6 +3,7 @@
 // Two kinds: a food delivery (collect at a place that serves food, take it to a customer at another mapped place) and
 // a taxi fare (collect a passenger, take them where they want to go). Places are real mapped places (src/play/sites.ts);
 // the customers, the fares and the tips are invented.
+import { tuning } from './economy.ts';
 import type { Site } from './sites.ts';
 
 export type JobKind = 'delivery' | 'taxi';
@@ -40,23 +41,26 @@ export const TO: Record<JobKind, readonly string[]> = { delivery: ['stay', 'offi
 /** Fare by road distance: a flag-fall plus a rate per kilometre. */
 export function fareFor(kind: JobKind, tripMetres: number): number {
   const km = Math.max(0, tripMetres) / 1000;
-  return sen(kind === 'taxi' ? 4 + 3.2 * km : 3 + 2.6 * km);
+  const { base, perKm } = tuning('fares')[kind];
+  return sen(base + perKm * km);
 }
 
 /** Seconds a careful driver needs for the trip: the tip is full inside it and gone at twice it. */
 export function parTime(tripMetres: number): number {
-  return 25 + Math.max(0, tripMetres) / 7;
+  const { seconds, metresPerSecond } = tuning('tips').par;
+  return seconds + Math.max(0, tripMetres) / metresPerSecond;
 }
 
 /**
- * What a finished job pays. The tip is up to 40 % of the fare for hot food (30 % from a passenger), falls to nothing
- * between the par time and twice the par time, and loses a fifth for every collision on the way.
+ * What a finished job pays. The tip is up to a share of the fare (economy.json: more for hot food than from a
+ * passenger), falls to nothing between the par time and twice the par time, and loses a share for every collision.
  */
 export function payout(job: Job): Payout {
   const { offer } = job, par = parTime(offer.trip);
   const late = Math.max(0, Math.min(1, (job.time - par) / par));
-  const care = Math.max(0, 1 - 0.2 * job.crashes);
-  const tip = sen(offer.fare * (offer.kind === 'taxi' ? 0.3 : 0.4) * (1 - late) * care);
+  const tips = tuning('tips');
+  const care = Math.max(0, 1 - tips.perCrash * job.crashes);
+  const tip = sen(offer.fare * tips[offer.kind] * (1 - late) * care);
   return { fare: offer.fare, tip, total: sen(offer.fare + tip), onTime: job.time <= par };
 }
 

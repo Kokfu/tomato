@@ -455,7 +455,17 @@ body.touch-drive #hud:has(#gps-panel:not(.hidden)) #wallet { display: none; }
 #phone .ph-btns .ph-row { flex: 1; min-height: 38px; padding: 6px 8px; align-items: center; text-align: center; }
 #phone .ph-btns .ph-label { font-size: 12.5px; }
 #phone .ph-note { color: var(--muted); font-size: 12px; line-height: 1.35; padding: 4px 4px 0; }
-@media (max-height: 520px) { #phone { padding: 6px 8px 8px; border-radius: 18px; } #phone .ph-row, #phone .ph-offer { min-height: 38px; padding: 5px 10px; } }
+/* E0: the grid of apps and the Wallet */
+#phone .ph-apps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; flex: none; }
+#phone .ph-app { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 84px; padding: 8px 6px; text-align: center; border-radius: 16px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.06); }
+#phone .ph-app:hover { border-color: var(--accent); }
+#phone .ph-icon { font-size: 24px; line-height: 1.1; }
+#phone .ph-ledger { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+#phone .ph-ledger th, #phone .ph-ledger td { padding: 4px; text-align: right; font-weight: 400; vertical-align: top; }
+#phone .ph-ledger tr > :first-child { text-align: left; }
+#phone .ph-ledger .ph-cols th { color: var(--muted); font-size: 11px; }
+#phone .ph-ledger .ph-side th { font-weight: 700; color: var(--accent); border-top: 1px solid var(--line); }
+@media (max-height: 520px) { #phone { padding: 6px 8px 8px; border-radius: 18px; } #phone .ph-row, #phone .ph-offer { min-height: 38px; padding: 5px 10px; } #phone .ph-apps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } #phone .ph-app { min-height: 66px; padding: 4px; } }
 /* Touch driving: HORN joins GPS and RESET in the upper row above the steering pad (the lower row ends at the handbrake). */
 #btn-horn { left: calc(152px + var(--safe-l)); bottom: calc(192px + var(--safe-b)); }
 #btn-horn:active { background: rgba(242, 193, 78, 0.85); color: var(--accent-ink); }

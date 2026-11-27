@@ -308,9 +308,16 @@ This list is deliberately explicit. Nothing here is hidden by decoration in the 
   collide with each other or with parked ones, and a struck one only stops, hoots and drives on.
 - **The horn** makes waiting drivers edge past and nearby walkers pause. Ambient drivers hoot when held up for five
   seconds or run into. All sounds are synthesised.
-- **Saved progress** is one value in the browser's local storage on this device (money, jobs done, the vehicle and
-  where it stood): it is written when a job is paid, a repair is made, or "Save game" is tapped on the phone, and is
-  lost with the site data. Parked vehicles taken, the job in hand and the player's position are not saved.
+- **Saved progress** is one value (`k3d.save2`) in the browser's local storage on this device: money, jobs done, the
+  Wallet's totals, the player's vehicle and where it stands, and where the player last stood on foot. It is written when a
+  job is paid, a repair is made, "Save game" is tapped, or the page is hidden or closed, and is lost with the site data.
+  The job in hand is not saved. A vehicle taken from the street is not kept as the player's own, and the player's own
+  vehicle left behind for it is not put back after a reload. With two tabs open, the one hidden last is the one saved.
+- **A night-2 save is carried over once** (money, job counts, the vehicle); money already spent shows in the Wallet as
+  "Before the Wallet". The old value is never written again, except that `?econ=0` plays night 2's game on it: the two
+  saves then move apart.
+- **All prices, fares, tips and repair costs are invented** (`src/play/economy.json`). Most of the table is for later
+  milestones and nothing in the game charges it yet. `?econ=0` reads its fares and repair price from the same file.
 
 ## Characters, quick guide and night-1 merges (N1-M1)
 

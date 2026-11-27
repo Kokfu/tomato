@@ -294,7 +294,7 @@ group and street index only, no names, like `jobs.json`; ~20-30 kB, fetched with
 
 | # | Milestone | Model | Status | Commit | Result |
 |---|---|---|---|---|---|
-| E0 | Core: tuning file, ledger, save v2 with migration, flags, baseline | Sonnet Medium | TODO | | |
+| E0 | Core: tuning file, ledger, save v2 with migration, flags, baseline | Sonnet Medium | DONE | | `economy.json`, ledger, `k3d.save2` with v1 migration, `?econ=0`, phone apps and Wallet. Baseline RM 1.68 (delivery) and 1.98 (taxi) a minute. Unit 350/350, E0 e2e 6/6, regression 19/20 (flake also on `eb521e8`); phone at 60 fps as night 2, no new shader compiles (`docs/economy/e0/`) |
 | E1 | Places to spend on the map, and hire and own | Fable High | TODO | | |
 | E2 | Fuel, workshops, upgrades and paint | Fable High | TODO | | |
 | E3 | E-hailing with surge, and the star rating | Fable High | TODO | | |
@@ -452,3 +452,13 @@ lights and one-way streets only. The questions are kept below for the record.
   probe's own touch step for leaving the car.
 - 2026-11-26 plan: tuning in `src/play/economy.json` bundled at build time, map places in a generated `services.json`; reason:
   no extra download for numbers, and the place data follows the `jobs.json` pattern (positions and groups, no names).
+- 2026-11-28 E0: master flag `econ` with one reserved flag per later system; `?econ=0` keeps night 2's phone and v1 save, and
+  `?m7=0` means no economy at all.
+- 2026-11-28 E0: with the economy on, progress is also saved when the page is hidden (not on `pagehide`, so an old hidden tab
+  cannot overwrite newer progress when it closes).
+- 2026-11-28 E0: money already spent in a v1 save (earned less money) is entered in the ledger as "Before the Wallet"; the
+  star rating starts at 4.5. The ride tip, surge hours and taxi, saloon and SUV fuel are not priced in the plan and are left
+  out of `economy.json` until their milestones.
+- 2026-11-28 E0: `m7-play.spec.ts` now runs with `?econ=0` (night 2's phone); the economy's specs are `econ-*`, and the touch
+  play spec runs with the economy on. On the touch layout the exit button is `#btn-exit`, not `#speedo-exit`.
+- 2026-11-28 E0: no city tour (nothing in the world looks different); phone screens are in `docs/economy/e0/shots`.
