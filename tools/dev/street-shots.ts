@@ -1,5 +1,6 @@
 // Fixed-camera captures of the Jalan China test section (the V7 visual quality gate).
-// Usage: node tools/dev/street-shots.ts <outDir> [--url=http://localhost:3000/] [--size=1280x960] [--mode=c] [--quality=high] [--prefix=after-] [--views=file.json] [--stats]
+// Usage: node tools/dev/street-shots.ts <outDir> [--url=http://localhost:3000/] [--size=1280x960] [--mode=c] [--quality=high] [--prefix=after-] [--views=file.json] [--stats] [--life] [--jpeg]
+// A view may also set `time` (hour or 'day' / 'evening' / 'night') and `rain` (0..1).
 // Cameras are OP fly-mode poses (world metres, eye height above local ground, yaw, pitch, vertical FOV).
 // Without --mode the app's default rendering is captured (the "before" state).
 import { chromium } from '@playwright/test';
@@ -55,7 +56,16 @@ for (const v of views) {
       for (const [i, s, walking, north] of v.peds) k.v5.peds.list[i]?.place(s, walking, north, k.v5.peds.host);
     }
   }, { v, mode, first });
+  // --life: after the first move, wait for the ambient traffic and walkers (loaded after `ready`) to be drawn.
+  if (first && rest.includes('--life')) await page.waitForFunction(() => { const l = (window as any).__k3d.life; return !l || (l.active && l.render.walkerTriangles > 0); }, null, { timeout: 60000 }).catch(() => errors.push('life not started'));
   first = false;
+  // Optional per view: `time` (hour 0..24 or 'day' | 'evening' | 'night') and `rain` (0..1) stop the clock and set the weather.
+  const sky = v as { time?: number | string; rain?: number };
+  if (sky.time !== undefined || sky.rain !== undefined) await page.evaluate(({ t, r }) => {
+    const k = (window as any).__k3d;
+    if (t !== undefined) k.setTime(t);
+    if (r !== undefined) k.setRain(r > 0 ? 'on' : 'off', r);
+  }, { t: sky.time, r: sky.rain });
   await page.waitForFunction(() => (window as any).__k3d.world.chunks.progress() >= 0.999, null, { timeout: 90000 }).catch(() => errors.push('chunk load timeout'));
   await page.waitForFunction(() => (window as any).__k3d.world.landmarkModels?.settled !== false, null, { timeout: 30000 }).catch(() => errors.push('landmark model load timeout'));
   await page.waitForTimeout(2500);

@@ -14,7 +14,7 @@ import type { LandmarkSite } from './landmarks/LandmarkModels.ts';
 import { Haze } from './atmosphere.ts';
 import { DAY_HOUR, Showers, TIME_HOURS, advanceHour, lightAt, phaseAt, stepWeather, withWeather, wrapHour } from './dayCycle.ts';
 import type { RainMode, TimeMode, Weather } from './dayCycle.ts';
-import { ENV, SIGN_GLOW, envListeners } from './env.ts';
+import { CLOCK, ENV, SIGN_GLOW, clockListeners, envListeners } from './env.ts';
 import { Rain } from './Rain.ts';
 import { loadGroundTextures } from './GroundTextures.ts';
 import type { GroundTextures } from './GroundTextures.ts';
@@ -303,6 +303,9 @@ export class WorldManager {
     // (at night a wet road also picks up the glow of the town)
     ENV.uSkyRefl.value.copy(horizon).lerp(zenith, 0.25).add(b.setRGB(0.09, 0.065, 0.04).multiplyScalar(p.night));
     for (const f of envListeners) f(p.night, this.weather.wet);
+    CLOCK.hour = this.hour;
+    CLOCK.rain = this.weather.rain;
+    for (const f of clockListeners) f(this.hour, this.weather.rain);
   }
 
   applyQuality(q: Quality): void {

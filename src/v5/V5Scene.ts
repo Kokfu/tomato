@@ -22,7 +22,10 @@ import { LOT_OVERRIDES, M5_GENERIC_SIGNS, M5_WRAP_NEIGHBOUR } from './lots.ts';
 import { m5Enabled } from '../world/district/m5.ts';
 import { buildCarpenterEast } from './carpenterEast.ts';
 import { c1FullNameSign } from './c1flag.ts';
-import { buildRoad, buildApron, lampPost, cables, pushcart, streetLanterns } from './street.ts';
+import { buildRoad, buildApron, lampPost, cables, pushcart, streetLanterns, fritterCart, fritterCartOpen, fritterCartShut } from './street.ts';
+import { iconsEnabled } from '../world/icons/iconsFlag.ts';
+import { FRITTER, fritterOpen, fritterState } from '../world/icons/places.ts';
+import { CLOCK, clockListeners } from '../world/env.ts';
 import { vehicle, plateFor } from './vehicles.ts';
 import { buildTemple, buildGenericTemple } from './landmarks/temple.ts';
 import { buildFoodCourt, buildGenericFoodCourt, buildOperaStage, buildGenericStage } from './landmarks/foodcourt.ts';
@@ -244,6 +247,8 @@ export class V5Scene {
   private photoBytes = 0;
   private photoLoad: Promise<boolean> | null = null;
   private token = 0;
+  /** Icons Q2: the fritter cart's open-state and closed-state parts, shown by the hour and the rain. */
+  private cart: { open: THREE.Group; shut: THREE.Group } | null = null;
 
   constructor(host: V5Host) {
     this.host = host;
@@ -251,6 +256,15 @@ export class V5Scene {
     // Sign text is read at arm's length in the Jalan China section: 2048 px except on the low preset.
     this.signs = new SignAtlas(host.low ? 1024 : 2048);
     this.materials = createMaterials({ low: host.low, sign: this.signs.texture });
+    clockListeners.push((hour, rain) => this.showCart(hour, rain));
+  }
+
+  /** Icons Q2: the cart trades 13:00-15:00 and not in heavy rain. */
+  private showCart(hour: number, rain: number): void {
+    if (!this.cart) return;
+    const open = fritterOpen(hour, rain);
+    this.cart.open.visible = open;
+    this.cart.shut.visible = !open;
   }
 
   private async loadPlaces(): Promise<PlaceLike[]> {
@@ -462,6 +476,8 @@ export class V5Scene {
     const temple = site(V5_LANDMARK_IDS[0]), court = site(V5_LANDMARK_IDS[1]), stage = site(V5_LANDMARK_IDS[2]);
     const place = (s: SiteLike | undefined, fn: () => void, k = kitWest) => { if (s) k.at({ x: s.anchor.x, y: s.anchor.y, z: s.anchor.z, ry: s.anchor.yaw }, fn); };
     let glbs: THREE.Object3D[] = [];
+    let cartKits: { open: Kit; shut: Kit } | null = null;
+    fritterState.anchor = null;
     if (mode === 'a') {
       place(temple, () => buildGenericTemple(kitWest, temple!.widthM ?? 10.4, temple!.depthM ?? 29.4));
       place(court, () => buildGenericFoodCourt(kitWest));
@@ -475,8 +491,17 @@ export class V5Scene {
       }
       // reference-specific street dressing
       const tf = temple!.anchor, nx = Math.sin(tf.yaw), nz = Math.cos(tf.yaw), rx = Math.cos(tf.yaw), rz = -Math.sin(tf.yaw);
-      const at = (u: number, v: number, ry: number, fn: () => void) => { const x = tf.x + rx * u + nx * v, z = tf.z + rz * u + nz * v; kitWest.at({ x, y: h(x, z) + 0.04, z, ry: tf.yaw + ry }, fn); };
-      at(-6.6, 0.9, 0.2, () => pushcart(kitWest));                                   // mapped banana-fritter pushcart beside the forecourt
+      const pose = (u: number, v: number, ry: number) => { const x = tf.x + rx * u + nx * v, z = tf.z + rz * u + nz * v; return { x, y: h(x, z) + 0.04, z, ry: tf.yaw + ry }; };
+      const at = (u: number, v: number, ry: number, fn: () => void) => kitWest.at(pose(u, v, ry), fn);
+      // the mapped banana-fritter pushcart: icons Q2 moves it to the mapped corner and drops the invented umbrella
+      if (iconsEnabled()) {
+        const p = pose(FRITTER.u, FRITTER.v, FRITTER.ry), kOpen = new Kit(0), kShut = new Kit(0);
+        kitWest.at(p, () => fritterCart(kitWest));
+        kOpen.at(p, () => fritterCartOpen(kOpen));
+        kShut.at(p, () => fritterCartShut(kShut));
+        cartKits = { open: kOpen, shut: kShut };
+        fritterState.anchor = { x: tf.x, z: tf.z, yaw: tf.yaw };
+      } else at(-6.6, 0.9, 0.2, () => pushcart(kitWest));
       // cars at the kerb either side of the food court mouth (iPackTravel street-front photograph)
       at(-7.4, 6.7, 0.03, () => vehicle(kitWest, 'saloon', hex(0xc9cdd0), this.signs, plateFor(1)));
       at(7.6, 6.7, Math.PI - 0.02, () => vehicle(kitWest, 'hatch', hex(0xe9e9e6), this.signs, plateFor(2)));
@@ -516,6 +541,26 @@ export class V5Scene {
     for (const [name, list] of byMat) {
       if (splitMats.has(name)) for (const buf of list) addBuf(name, buf);
       else addBuf(name, mergeBufs(list));
+    }
+    // Icons Q2: the cart's open and shut parts, one small group each (one is drawn at a time: +2 draw calls when open)
+    this.cart = null;
+    if (cartKits) {
+      const cart = { open: new THREE.Group(), shut: new THREE.Group() };
+      for (const [key, kit] of [['open', cartKits.open], ['shut', cartKits.shut]] as const) {
+        const g = cart[key];
+        g.name = `fritter-cart-${key}`;
+        for (const [name, buf] of kit.bufs) {
+          if (!buf.idx.length) continue;
+          const mesh = new THREE.Mesh(bufGeometry(buf), this.materials.byName[name as MaterialName]);
+          mesh.castShadow = !NO_SHADOW.has(name); mesh.receiveShadow = !NO_RECEIVE.has(name);
+          mesh.matrixAutoUpdate = false;
+          g.add(mesh);
+          if (key === 'open') { tris += buf.idx.length / 3; calls++; } // (counted in the open state, the larger one)
+        }
+        this.group.add(g);
+      }
+      this.cart = cart;
+      this.showCart(CLOCK.hour, CLOCK.rain);
     }
     for (const o of glbs) {
       this.group.add(o);
@@ -611,5 +656,5 @@ export class V5Scene {
     }
   }
 
-  dispose(): void { this.token++; this.disposeMeshes(); this.host.setFloors([]); this.host.setWalls([]); this.mode = null; }
+  dispose(): void { this.token++; this.disposeMeshes(); this.cart = null; fritterState.anchor = null; this.host.setFloors([]); this.host.setWalls([]); this.mode = null; }
 }
