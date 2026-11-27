@@ -28,6 +28,8 @@ export const SIGN_STYLES: [string, string, string][] = [
   ['#1d1b19', '#f3efe6', '#8a8376'], // black / white
   ['#efe3c8', '#5a2f1a', '#8a5a3a'], // cream / brown
   ['#0f5a3c', '#ffffff', '#ffffff'], // street-name plate (green, white text)
+  ['#eceeef', '#c0186a', '#eceeef'], // N3-M2: lettering on a silver panel (The Spring, photograph)
+  ['#d64a1f', '#ffffff', '#ee8a3c'], // N3-M2: orange-red board, white capitals (Medan Niaga Satok, photograph)
 ];
 export const STREET_STYLE = 7;
 

@@ -1,0 +1,33 @@
+
+Running 24 tests using 1 worker
+
+  ok  1 [desktop-1920] › tests\e2e\district.spec.ts:20:3 › Main Bazaar district › the character walks the whole street without leaving the ground or entering a building (26.4s)
+  ok  2 [desktop-1920] › tests\e2e\district.spec.ts:35:3 › Main Bazaar district › the covered five-foot ways of two blocks are walkable end to end between piers and goods (42.4s)
+  ok  3 [desktop-1920] › tests\e2e\district.spec.ts:49:3 › Main Bazaar district › parked cars, piers and shopfronts block the character (20.3s)
+  ok  4 [desktop-1920] › tests\e2e\district.spec.ts:77:3 › Main Bazaar district › pinned verified businesses carry a sign; unverified pinned businesses stay on their lot without one (10.7s)
+  ok  5 [desktop-1920] › tests\e2e\gameplay.spec.ts:9:3 › gameplay › spawns on valid walkable ground with collision loaded (12.3s)
+  ok  6 [desktop-1920] › tests\e2e\gameplay.spec.ts:22:3 › gameplay › W/A/S/D move relative to the camera, Shift runs, Space jumps (25.1s)
+  ok  7 [desktop-1920] › tests\e2e\gameplay.spec.ts:80:3 › gameplay › camera follows the character and rotates with the mouse (19.2s)
+  ok  8 [desktop-1920] › tests\e2e\gameplay.spec.ts:116:3 › gameplay › cannot walk through buildings (38.7s)
+  ok  9 [desktop-1920] › tests\e2e\gameplay.spec.ts:145:3 › gameplay › the river blocks walking; only the bridge crosses it (32.9s)
+  ok 10 [desktop-1920] › tests\e2e\gameplay.spec.ts:158:3 › gameplay › Darul Hana Bridge is traversable end to end (53.0s)
+distance in 2.5 s at 15/30/60/144 fps: 11.631 / 11.458 / 11.458 / 11.428 m
+  ok 11 [desktop-1920] › tests\e2e\gameplay.spec.ts:190:3 › gameplay › movement is frame-rate independent (43.8s)
+road length 1686 m, reached=true, fetched 74->129, disposed 110, loaded 47, max build 536.5 ms
+  ok 12 [desktop-1920] › tests\e2e\gameplay.spec.ts:234:3 › gameplay › chunks stream in ahead of the player and old ones are released (3.4m)
+  ok 13 [desktop-1920] › tests\e2e\landmarks.spec.ts:80:3 › landmark models › load only near the landmark, switch LOD with distance and are released far away (8.3s)
+  ok 14 [desktop-1920] › tests\e2e\landmarks.spec.ts:124:3 › landmark models › switching render modes hands the temple-area sites between the renderers, never two copies (6.7s)
+  ok 15 [desktop-1920] › tests\e2e\landmarks.spec.ts:149:3 › landmark models › the player walks into the forecourt and the food court; halls, stalls and the stage block (54.5s)
+  ok 16 [desktop-1920] › tests\e2e\landmarks.spec.ts:179:3 › landmark models › the street past the landmarks stays walkable and chunks keep streaming (14.6s)
+  ok 17 [desktop-1920] › tests\e2e\landmarks.spec.ts:194:3 › landmark models › the Harmony Arch is an open gate: the player walks through it, its columns block (32.5s)
+  ok 18 [desktop-1920] › tests\e2e\landmarks.spec.ts:212:3 › landmark models › graphics presets never remove landmark geometry (50.0s)
+  ok 19 [desktop-1920] › tests\e2e\m5-carpenter.spec.ts:8:3 › N1-M5 Carpenter Street › Carpenter Street east of Jalan China: the street, both five-foot ways and the corner block wall (21.5s)
+  ok 20 [desktop-1920] › tests\e2e\m5-mosques.spec.ts:20:3 › N1-M5 City Mosque + Floating Mosque › City Mosque: its own model with domes and minarets; the hall is solid, the cemetery is walkable (57.7s)
+  ok 21 [desktop-1920] › tests\e2e\m5-mosques.spec.ts:39:3 › N1-M5 City Mosque + Floating Mosque › floating mosque: one slender minaret beside the dome, not two at the corners (8.4s)
+  ok 22 [desktop-1920] › tests\e2e\shader-prep.spec.ts:12:3 › V8.6 shader preparation › Low: shadows stay off across a resize, and a look round at the spawn compiles no new program (11.5s)
+  ok 23 [desktop-1920] › tests\e2e\shader-prep.spec.ts:40:3 › V8.6 shader preparation › Low -> Medium -> Low: shadows follow the preset and drawing resumes after the new programs compile (18.8s)
+  ok 24 [desktop-1920] › tests\e2e\shader-prep.spec.ts:57:3 › V8.6 shader preparation › Medium: walking from spawn to the waterfront compiles zero shadow-pass programs (44.3s)
+
+  Slow test file: [desktop-1920] › tests\e2e\gameplay.spec.ts (7.1m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  24 passed (14.5m)

@@ -11,6 +11,7 @@ import { districtFloors, propObstacles } from './district/props.ts';
 import { heroObstacles } from './district/indiaStreet.ts';
 import { plazaObstacles } from './district/plazaMerdeka.ts';
 import { isOpenGate, padunganObstacles } from './district/padungan.ts';
+import { satokObstacles } from './district/satok.ts';
 import type { LandmarkSite } from './landmarks/LandmarkModels.ts';
 
 interface Wall {
@@ -150,7 +151,8 @@ export class CollisionWorld {
       walls.push({ ...bbox(ring), rings: [ring], top: this.height.sample(ring[0], ring[1]) + o.h });
     }
     // N1-M5 place 3: canopy columns and stalls of India Street, parked cars of Jalan Gambier.
-    for (const o of [...heroObstacles(data), ...plazaObstacles(data), ...padunganObstacles(data)]) {
+    // N3-M2: the Satok weekend-market stalls (district/satok.ts, `?places=1`).
+    for (const o of [...heroObstacles(data), ...plazaObstacles(data), ...padunganObstacles(data), ...satokObstacles(data)]) {
       const ring = Float32Array.from(o.ring);
       walls.push({ ...bbox(ring), rings: [ring], top: this.height.sample(ring[0], ring[1]) + o.h });
     }

@@ -1,0 +1,8 @@
+# tools/dev/chunk-tris.mts, Medium, high detail (triangles, meshes); ?places=0 vs default, same dev build
+-10_1 (Satok halls + stalls)   22335 / 21  ->  24323 / 22   +8.9 %
+-11_1 (Satok stalls)           14574 / 15  ->  15982 / 16   +9.7 %   (64 stalls: 16622, +14.1 %; capped at 44)
+-9_1  (Satok bridge pylons)    15944 / 20  ->  16328 / 20   +2.4 %
+5_9   (The Spring)             36476 / 19  ->  36736 / 20   +0.7 %
+6_9                            24945 / 19  ->  24661 / 19   -1.1 %
+-2_-1 (City Mosque)            26388 / 24  ->  26318 / 24   -0.3 %
+-2_0  (mosque forecourt)       37065 / 20  ->  37125 / 20   +0.2 %

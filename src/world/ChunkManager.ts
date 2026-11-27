@@ -1,4 +1,5 @@
 import { patchHeroData } from './district/indiaStreet.ts';
+import { patchPlacesData } from './district/places3.ts';
 import * as THREE from 'three';
 import { CHUNK_SIZE, QUANT, DATA_ROOT, chunkKey } from './config.ts';
 import { withDataVersion } from '../version.ts';
@@ -358,6 +359,8 @@ export class ChunkManager {
         for (const r of c.data.roads) if (ROAD_WIDTHS[r.id]) r.w = r.rw = Math.round(ROAD_WIDTHS[r.id] * QUANT);
         // N1-M5: India Street's rows get their street frontage (district/indiaStreet.ts; nothing happens with ?m5=0).
         patchHeroData(c.data);
+        // N3-M2: machine-detected footprints in a landmark's forecourt are dropped (district/places3.ts; not with ?places=0).
+        patchPlacesData(c.data);
         c.state = 'loaded';
         this.ctxBase.collision.addChunk(c.data);
         this.onChunkData?.(c.data);

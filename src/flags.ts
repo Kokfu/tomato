@@ -21,11 +21,12 @@ export interface Flags {
   readonly roads: boolean;
   readonly signals: boolean;
   readonly inferredSignals: boolean;
+  readonly places: boolean;
   readonly lab: boolean;
 }
 
 /** Flags that ?lab=1 switches on. Add a name here only when the owner approves it for the preview. */
-export const LAB_FLAGS = ['v9', 'ux1', 'c1', 'char', 'm5', 'life', 'm7', 'roads', 'signals', 'inferredSignals'] as const;
+export const LAB_FLAGS = ['v9', 'ux1', 'c1', 'char', 'm5', 'life', 'm7', 'roads', 'signals', 'inferredSignals', 'places'] as const;
 
 /** Pure: parse a query string such as "?v9=0". `defaultOn` is what a flag without a parameter means. */
 export function parseFlags(search: string, defaultOn = true): Flags {
@@ -42,6 +43,7 @@ export function parseFlags(search: string, defaultOn = true): Flags {
     roads: resolve('roads'),
     signals: resolve('signals'),
     inferredSignals: resolve('inferredSignals'),
+    places: resolve('places'), // N3-M2 the weakest places (Satok, The Spring, City Mosque forecourt, chunk-border types, shopfront lines)
     lab: q.get('lab') === '1',
   });
 }

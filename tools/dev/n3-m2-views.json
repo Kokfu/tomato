@@ -1,0 +1,9 @@
+[
+ { "name": "satok-overview", "x": -2560, "z": 420, "yaw": 0.568, "pitch": 1.15, "dist": 140, "fp": false, "wait": 2500 },
+ { "name": "satok-stalls", "x": -2575, "z": 492, "yaw": 0.2, "pitch": 0.08, "fp": true, "wait": 2500 },
+ { "name": "satok-halls", "x": -2600, "z": 470, "yaw": -0.9, "pitch": 0.18, "fp": true, "wait": 2500 },
+ { "name": "satok-bridge", "x": -2280, "z": 420, "yaw": -1.2, "pitch": 0.1, "fp": true, "wait": 2500 },
+ { "name": "spring-oblique", "x": 1622.9, "z": 2536.8, "yaw": 1.489, "pitch": 0.3, "dist": 70, "fp": false, "wait": 2500 },
+ { "name": "spring-road", "x": 1650, "z": 2560, "yaw": 1.2, "pitch": 0.12, "fp": true, "wait": 2500 },
+ { "name": "mosque-forecourt-top", "x": -430, "z": 0, "yaw": 0.46, "pitch": 1.2, "dist": 120, "fp": false, "wait": 2500 }
+]

@@ -9,6 +9,7 @@ import { streetEdges, laneMarkings, stopLine, KERB_H, PAINT_WHITE } from './Stre
 import { pointInRing } from './CollisionWorld.ts';
 import { roadsEnabled, roadWidthCm, ROAD_DEEP_TUNNEL, ROAD_LINK, ROAD_ROUNDABOUT, ROAD_SUSPENSION } from './roadsFlag.ts';
 import { m5Enabled } from './district/m5.ts';
+import { placesEnabled } from './district/places3.ts';
 import { stationOfChunk } from './district/props.ts';
 import { buildPromenadePaving, ringRailing, ringRailingAt } from './district/PromenadeMesh.ts';
 import { buildIndiaStreet } from './district/IndiaStreetMesh.ts';
@@ -118,6 +119,39 @@ function quad(buf: GeoBuf, ax: number, ay0: number, ay1: number, az: number, bx:
   buf.tri(a, e, d);
 }
 
+const SUSP_BASE = new THREE.Color(0xe9e9e4);
+/**
+ * N3-M2 (`?places=1`): a pylon leg of the Satok suspension bridge as the photograph shows it (Commons "Satok Bridge.jpg",
+ * 2023, CC BY-SA 4.0): a white concrete base up to the deck, then a tapering steel lattice tower, X-braced panel by
+ * panel. Dimensions and panel count are approximate. (x, z): leg centre; (dx, dz): along the deck.
+ */
+function latticeLeg(buf: GeoBuf, x: number, z: number, dx: number, dz: number, gY: number, deckY: number, topY: number): void {
+  const nx = -dz, nz = dx;
+  // base: a white box from the ground to just under the deck
+  const B = 0.95, cb = [[-B, -B], [B, -B], [B, B], [-B, B]];
+  for (let k = 0; k < 4; k++) {
+    const p = cb[k], q = cb[(k + 1) % 4];
+    quad(buf, x + dx * p[0] + nx * p[1], gY, deckY, z + dz * p[0] + nz * p[1], x + dx * q[0] + nx * q[1], gY, deckY, z + dz * q[0] + nz * q[1], SUSP_BASE);
+  }
+  const panels = Math.max(4, Math.round((topY - deckY) / 2.4)), w0 = 0.8, w1 = 0.36;
+  const corner = (k: number, y: number): [number, number] => {
+    const w = w0 + ((w1 - w0) * (y - deckY)) / (topY - deckY), c = cb[k];
+    return [x + (dx * c[0] + nx * c[1]) * (w / B), z + (dz * c[0] + nz * c[1]) * (w / B)];
+  };
+  for (let k = 0; k < 4; k++) {
+    const k2 = (k + 1) % 4;
+    for (let i = 0; i < panels; i++) {
+      const y0 = deckY + ((topY - deckY) * i) / panels, y1 = deckY + ((topY - deckY) * (i + 1)) / panels;
+      const [ax0, az0] = corner(k, y0), [bx0, bz0] = corner(k2, y0), [ax1, az1] = corner(k, y1), [bx1, bz1] = corner(k2, y1);
+      // the corner post of this face (its neighbour face draws the other), a tie, and the two diagonals
+      quad(buf, ax0, y0, y1, az0, ax0 + (bx0 - ax0) * 0.12, y0, y1, az0 + (bz0 - az0) * 0.12, SUSP_STEEL);
+      quad(buf, ax0, y0, y0 + 0.1, az0, bx0, y0, y0 + 0.1, bz0, SUSP_STEEL);
+      quad(buf, ax0, y0, y0 + 0.12, az0, bx1, y1 - 0.12, y1, bz1, SUSP_STEEL);
+      quad(buf, bx0, y0, y0 + 0.12, bz0, ax1, y1 - 0.12, y1, az1, SUSP_STEEL);
+    }
+  }
+}
+
 /** Deck sides, railings and piers for a bridge road (plus N2-M2 suspension towers & cables when flagged). */
 function bridgeStructure(buf: GeoBuf, pts: Sample[], hw: number, ox: number, oz: number, ctx: BuildContext, pier: boolean, suspension = false): void {
   const off = offsets(pts, hw);
@@ -160,12 +194,14 @@ function bridgeStructure(buf: GeoBuf, pts: Sample[], hw: number, ox: number, oz:
       const gY = ctx.height.sample(ox + tx, oz + tz) - 0.5, topY = ty + 13.4;
       for (const s of [-1, 1]) {
         const lx = tx - dz * (hw + 0.25) * s, lz = tz + dx * (hw + 0.25) * s, r = 0.28;
+        if (placesEnabled()) { latticeLeg(buf, tx - dz * (hw + 1.05) * s, tz + dx * (hw + 1.05) * s, dx, dz, gY, ty - thick, topY); continue; }
         const c = [[-r, -r], [r, -r], [r, r], [-r, r]];
         for (let k = 0; k < 4; k++) {
           quad(buf, lx + c[k][0], gY, topY, lz + c[k][1], lx + c[(k + 1) % 4][0], gY, topY, lz + c[(k + 1) % 4][1], SUSP_STEEL);
         }
       }
-      const lx0 = tx - dz * (hw + 0.25), lz0 = tz + dx * (hw + 0.25), lx1 = tx + dz * (hw + 0.25), lz1 = tz - dx * (hw + 0.25);
+      const bo = placesEnabled() ? hw + 1.05 : hw + 0.25; // N3-M2: the beams meet the lattice legs, which stand clear of the deck
+      const lx0 = tx - dz * bo, lz0 = tz + dx * bo, lx1 = tx + dz * bo, lz1 = tz - dx * bo;
       for (const beamY of [ty + 5.2, topY - 0.5]) {
         quad(buf, lx0, beamY, beamY + 0.42, lz0, lx1, beamY, beamY + 0.42, lz1, SUSP_STEEL);
       }

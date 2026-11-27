@@ -1,0 +1,95 @@
+{
+ "footprints": 29059,
+ "changedByContext": 902,
+ "changes": {
+  "house -> kampung": 548,
+  "kampung -> house": 260,
+  "warehouse -> shophouse": 39,
+  "house -> shophouse": 35,
+  "terrace -> shophouse": 16,
+  "warehouse -> mall": 2,
+  "warehouse -> midrise": 2
+ },
+ "off": {
+  "inside": {
+   "pairs": 15844,
+   "flips": 2330,
+   "pct": 14.71
+  },
+  "across": {
+   "pairs": 1372,
+   "flips": 330,
+   "pct": 24.05
+  }
+ },
+ "on": {
+  "inside": {
+   "pairs": 15844,
+   "flips": 2509,
+   "pct": 15.84
+  },
+  "across": {
+   "pairs": 1372,
+   "flips": 213,
+   "pct": 15.52
+  }
+ },
+ "tour": {
+  "01-waterfront": {
+   "off": 0,
+   "on": 0
+  },
+  "02-main-bazaar": {
+   "off": 0,
+   "on": 0
+  },
+  "03-carpenter-street": {
+   "off": 0,
+   "on": 0
+  },
+  "04-india-street": {
+   "off": 0,
+   "on": 0
+  },
+  "05-jalan-gambier": {
+   "off": 0,
+   "on": 0
+  },
+  "06-plaza-merdeka": {
+   "off": 0,
+   "on": 0
+  },
+  "07-padungan-cat-statue": {
+   "off": 0,
+   "on": 0
+  },
+  "08-kuching-mosque": {
+   "off": 0,
+   "on": 0
+  },
+  "09-satok": {
+   "off": 0,
+   "on": 0
+  },
+  "10-the-spring": {
+   "off": 0,
+   "on": 0
+  },
+  "11-residential-overture": {
+   "off": 0,
+   "on": 0
+  },
+  "12-trunk-road-openg": {
+   "off": 0,
+   "on": 0
+  },
+  "13-river-to-dun": {
+   "off": 0,
+   "on": 0
+  },
+  "14-jalan-china-control": {
+   "off": 0,
+   "on": 0
+  }
+ }
+}

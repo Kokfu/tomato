@@ -4,7 +4,7 @@ import { defineConfig } from '@playwright/test';
 // Set K3D_CHANNEL=chromium to use Playwright's bundled browser instead (npx playwright install chromium).
 const channel = process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge';
 const launchOptions = { args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] };
-const PORT = 5174;
+const PORT = Number(process.env.PUBLIC_PORT) || 5174; // N3-M2: parallel sessions each use their own port (PUBLIC_PORT)
 
 export default defineConfig({
   testDir: 'tests/e2e',

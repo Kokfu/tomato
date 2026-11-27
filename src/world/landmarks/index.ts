@@ -12,6 +12,11 @@ import { buildCatColumn, buildPaifang } from './padungan.ts';
 import { buildCityMosque, CITY_MOSQUE_BUILDING } from './cityMosque.ts';
 import { CAT_COLUMN, PAIFANG_ID } from '../district/padungan.ts';
 import { m5Enabled } from '../district/m5.ts';
+import { placesEnabled } from '../district/places3.ts';
+import { buildSatokMarket } from './satokMarket.ts';
+import { buildTheSpring } from './theSpring.ts';
+import { SATOK_CHUNKS, SATOK_HALL_IDS } from '../district/satok.ts';
+import { SPRING_ID } from '../district/theSpring.ts';
 
 /**
  * Register custom landmark models (overrides for generic generated buildings).
@@ -34,5 +39,10 @@ export function registerLandmarks(manager: LandmarkManager): void {
     manager.register({ buildingIds: [], chunks: [CAT_COLUMN.key], landmarkId: 'cat-statue', build: buildCatColumn });
     manager.register({ buildingIds: [PAIFANG_ID], build: buildPaifang });
     manager.register({ buildingIds: [CITY_MOSQUE_BUILDING], landmarkId: 'kuching-mosque', build: buildCityMosque });
+  }
+  // N3-M2 the weakest places: Medan Niaga Satok's halls and weekend market, The Spring's frontage (`?places=0` = night 2).
+  if (placesEnabled()) {
+    manager.register({ buildingIds: SATOK_HALL_IDS, chunks: SATOK_CHUNKS, landmarkId: 'satok-market', build: buildSatokMarket });
+    manager.register({ buildingIds: [SPRING_ID], landmarkId: 'the-spring', build: buildTheSpring });
   }
 }

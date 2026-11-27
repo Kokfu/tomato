@@ -9,7 +9,7 @@ import { chromium } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 
 const [outDir, viewsJson, ...rest] = process.argv.slice(2);
-const opt = (k: string, d: string) => rest.find((a) => a.startsWith(`--${k}=`))?.split('=')[1] ?? d;
+const opt = (k: string, d: string) => rest.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d; // N3-M2: keep any '=' in the value (a --url with ?flag=0 lost its '=0')
 const url = opt('url', 'http://localhost:3000/');
 const [w, h] = opt('size', '1280x720').split('x').map(Number);
 const mobile = rest.includes('--mobile');

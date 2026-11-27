@@ -67,6 +67,28 @@ export interface BuildingData {
    * landmark site: it is drawn by its dedicated model only and must never reach a generic renderer.
    */
   lm?: string;
+  /**
+   * N3-M2 (tools/generate-world/build-context.ts): landmark id of a protected landmark whose forecourt this
+   * machine-detected footprint stands in (it lies within that landmark's clear margin). With `?places=1` the footprint
+   * is dropped at load and its outline kept only as a keep-clear zone (ChunkData.clr).
+   */
+  cl?: string;
+}
+
+/**
+ * N3-M2 (tools/generate-world/build-context.ts): what lies just beyond the chunk's edges, so building types do not flip
+ * at a chunk border. Polylines from the neighbouring chunks, in this chunk's local frame in WHOLE METRES (not cm; they
+ * lie outside 0..256), kept within the margins of `EDGE_MARGIN` (src/world/arch/buildingType.ts).
+ */
+export interface EdgeContext {
+  /** Tertiary-or-larger roads (not tunnels). */
+  m: number[][];
+  /** The other roads a car can use (residential, service; not tunnels): with `m`, every drivable road. */
+  d: number[][];
+  /** Real shoreline. */
+  s: number[][];
+  /** Roads named "Kampung ..." (any type). */
+  k: number[][];
 }
 
 export interface AreaData {
@@ -128,6 +150,10 @@ export interface ChunkData {
   gwl?: number[];
   /** N2-M2 (?roads=1): underground road tunnel portals, 6 ints each [x, z, dx*1000, dz*1000, hwCm, lenCm]. */
   tpr?: number[];
+  /** N3-M2: neighbouring-chunk context for the building-type rules (see EdgeContext). */
+  ctx?: EdgeContext;
+  /** N3-M2, set at load only (never in the files): outlines of landmark-forecourt footprints dropped with `?places=1` (cm). */
+  clr?: number[][];
   names: string[];
 }
 

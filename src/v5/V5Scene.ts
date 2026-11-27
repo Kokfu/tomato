@@ -20,6 +20,7 @@ import { buildChinaStreet } from './china.ts';
 import type { RowDef } from './geo.ts';
 import { LOT_OVERRIDES, M5_GENERIC_SIGNS, M5_WRAP_NEIGHBOUR } from './lots.ts';
 import { m5Enabled } from '../world/district/m5.ts';
+import { placesEnabled } from '../world/district/places3.ts';
 import { buildCarpenterEast } from './carpenterEast.ts';
 import { c1FullNameSign } from './c1flag.ts';
 import { buildRoad, buildApron, lampPost, cables, pushcart, streetLanterns } from './street.ts';
@@ -420,8 +421,10 @@ export class V5Scene {
         // C1a (?c1=1 only): the corner wrap's return five-foot way (Auditor S1)
         if (s.wrap) floors.push(...wrapReturnFloors(s, c, base));
         // N1-M5 rows: the shopfront line and the piers block, as in the Jalan China section (the chunk's own collision
-        // keeps a strip about 0.7 m deeper than the drawn five-foot way open)
-        if (stepped && row.lod === 0) {
+        // keeps a strip about 0.7 m deeper than the drawn five-foot way open). N3-M2 (`?places=1`): every hand-built row
+        // gets them; on Carpenter Street west a walker could step through the open shopfront of row N2's lot and the end lot
+        // of N3 into the hollow block (tools/dev/shopfront-probe.mts).
+        if ((stepped || placesEnabled()) && row.lod === 0) {
           stepWalls.push({ ring: [...c(s.wrap ? ARCADE : 0, -ARCADE), ...c(w, -ARCADE), ...c(w, -ARCADE - 0.5), ...c(s.wrap ? ARCADE : 0, -ARCADE - 0.5)], top: base + 3 });
           for (const u of i === 0 && !s.wrap ? [0, w] : [w]) stepWalls.push({ ring: [...c(u - PIER / 2, 0), ...c(u + PIER / 2, 0), ...c(u + PIER / 2, -PIER), ...c(u - PIER / 2, -PIER)], top: base + 3 });
         }
@@ -444,6 +447,7 @@ export class V5Scene {
     }
     if (china) { const r = buildChinaStreet(kitChina, h, this.signs, photo); floors.push(...r.floors); walls = r.walls; lots += r.lots; }
     if (m5Enabled()) { const r = buildCarpenterEast(kitEast, h, this.signs, china); floors.push(...r.floors); walls.push(...r.walls, ...stepWalls); }
+    else walls.push(...stepWalls); // N3-M2: only the `?places=1` threshold lines can be here with ?m5=0
     const allRowDefs = china ? [...rowDefs, CHINA_WEST, CHINA_EAST] : ROWS;
     const westBlocks = m5Enabled() ? BLOCKS.slice(0, -2) : BLOCKS;
     this.yards(kitWest, h, westBlocks, allRowDefs);
