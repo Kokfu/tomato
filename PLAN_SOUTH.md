@@ -1,0 +1,242 @@
+# Kuching 3D: plan for roundabouts, a bigger map and four places (draft for the owner's review)
+
+Written 2026-11-28 on `night/city-realism-2` (last commit `1ce6b8e`). **Nothing here has started.** The owner reviews it, answers
+the questions in "Owner decisions", and says "go". The rules, budgets and tools of `PLAN.md` / `PLAN_N2.md` apply (local commits
+only, frozen tour cameras, `?flag=0` switches, `kuching-verify`, `kuching-milestone`, `kuching-district` for places).
+
+## Status
+
+Its own worktree and branch (`perf-south`) cut from `night/city-realism-2` at `1ce6b8e`, because other sessions share the
+main folder and night 3 runs in parallel (N3-M2 and N3-M3 in their own worktrees, also from `1ce6b8e`). Results in `docs/south/<milestone>/` (`NOTES.md`, `perf.json`, shots), report
+`docs/south/REPORT.md`. Owner's go: 2026-11-28 ("start the fixes, roundabouts later").
+
+| # | Milestone | Model | Status | Commit | Result |
+|---|---|---|---|---|---|
+| P0 | Measure the lag on the real phone | Opus 5.5 High | TODO | | |
+| P1 | No hitches | Opus 5.5 High | TODO | | |
+| P2 | Lighter frames | Opus 5.5 High | TODO | | |
+| P3 | Quality that adapts by itself | Sonnet 5.5 High | TODO | | |
+| S2 | Grow the map south | Opus 5.5 High | TODO | | |
+| S3a | The Spring and Vivacity Megamall | Opus 5.5 High | TODO | | |
+| S3b | Saradise | Opus 5.5 High | TODO | | |
+| S3c | Kuching International Airport | Opus 5.5 High | TODO | | |
+| S4 | Docs and report | Sonnet 5.5 Medium | TODO | | |
+| S0/S1 | Roundabouts | Opus 5.5 High | **Deferred**: the owner checks roundabouts after the rest | | |
+
+### How the work runs
+- **One session per milestone.** A coordinating Opus session starts each milestone in a new session, one at a time, in the
+  `perf-south` worktree (only one session edits it). A session never carries on into the next milestone.
+- **Overlap with night 3, running in parallel:** N3-M2 rebuilds The Spring's frontage and touches `buildingType.ts`; N3-M3
+  changes night lighting, rain and wet-road shaders (more GPU cost). P0 only measures, so it can run now. Before P1 and P2
+  (which change chunk building, LOD and the builders), the coordinator checks what night 3 has committed and asks the owner
+  whether to merge it into `perf-south` first. S3a builds on N3-M2's Spring instead of redoing it.
+- **Context rule:** everything the next session needs goes in files, not chat: this Status table, `docs/south/<m>/NOTES.md`
+  (what was done, numbers, pitfalls, what is left) and the decision log below. Each session starts by reading `PLAN_SOUTH.md`
+  and the previous milestone's `NOTES.md`. If a session's context gets long, it writes `NOTES.md` and its partial status
+  first, commits what is safe, and says so, so a fresh session can finish.
+- **The test phone:** Huawei Y9 Prime 2019 (`STK-L22`), Android 10, Chrome 158, Mali-G51 GPU, on `adb`
+  (`adb reverse` for the preview port; Chrome's DevTools socket via `adb forward tcp:9222 localabstract:chrome_devtools_remote`).
+  From P0 on, the phone's numbers are the budget measure; the emulated bench stays as the repeatable check.
+- **Quality rule for the new map (S2, S3):** the new south must look like it belongs to the city already built. Same
+  building classifier, row atlas, roof and wall materials, road widths, medians, kerbs, roundabout islands, signals,
+  street furniture, trees, terrain shading and day/night/rain look; no new visual style. Every S2/S3 milestone shoots
+  matching views of an existing area and the new area side by side, from the same build, and critiques them in its
+  `CRITIQUE.md`: a new-area view must score within 0.5 of the comparable existing view. The P2 outer-ring LOD applies to the
+  whole map equally, never to the new area only.
+- **Model choice:** Opus 5.5 for every milestone where the next step depends on what the last measurement or picture
+  showed (P0–P2, S2, S3), because measuring, deciding and building go together and a written hand-off would lose
+  detail. Sonnet 5.5 for P3 and S4, which are small and fully specified.
+
+## What was found (facts behind the order)
+
+- **The map today:** 1.535–1.580 N, 110.315–110.380 E = 6.9 km × 4.9 km, 513 chunks of 256 m (`src/world/config.ts` `DATA_BBOX`,
+  `docs/DATA_COVERAGE.md`). Origin 1.5585 N, 110.3445 E. Generated data is about 10 MB.
+- **Where the four places are** (OpenStreetMap, looked up 2026-11-28):
+
+  | Place | Where | Inside today's map? |
+  |---|---|---|
+  | The Spring Shopping Mall (`way/166091377`) | 1.5348–1.5365 N, 110.3572–110.3591 E | **Cut in half by the south edge** (1.535 N). This is why tour view 10 only sees a side wall. |
+  | Vivacity Megamall (Jalan Wan Alwi) | about 1.5268 N, 110.3693 E | No: 0.9 km south of the edge |
+  | Saradise (BDC) | about 1.505 N, 110.361 E | No: 3.3 km south |
+  | Kuching International Airport | 1.479–1.497 N, 110.334–110.377 E | No: 4.2–6.2 km south |
+
+  So **items 2 and 3 are one job**: three of the four places cannot be built until the map grows south, and The Spring needs it too.
+- **Roundabouts:** night 2 rebuilt all 39 (N2-M2). The owner says some still look wrong but did not say which. Known suspects:
+  - **Cut by the map edge:** Bulatan Datuk Amar Abang Haji Suleiman (`way/54254288`) and `way/129613881` are cut in half at
+    1.580 N (audit item 20). Only a bigger map fixes these; no road code can.
+  - **Bulatan Abang Kipali** (`way/54244417`): the trunk underpass ways still show as lines through the island in the
+    after-shot (`docs/night2/m2/before-after-top-sheet.jpg`, row 7).
+  - **Padungan / Abell / Central Timur** (`way/69063568` + 7 ring ways): eight ring ways, island shape and kerbs to check.
+  - **Bulatan Engleham**: a long block-roundabout with Transit Inn inside; may read as "not a roundabout" at eye level.
+  - **Small residential rings** (Darul Hana, Nanas Barat, Satok, 12–25 m): islands may be too big or too small for the ring.
+  - The southern roundabouts (3rd Mile, BDC, airport road) do not exist in the game yet. They will be generated by the same
+    code (`tools/generate-world/build-roads-true.ts`), so **fixing the generator before the map grows** means they come out right
+    the first time.
+
+## Recommended order
+
+| # | Milestone | Model | Why this place in the order |
+|---|---|---|---|
+| S0 | Owner marks the bad roundabouts | Sonnet 5.5 Medium | 30 minutes. Without it, S1 guesses. |
+| S1 | Fix roundabouts | Opus 5.5 High | Small, inside the map the owner already plays; fixes the shared generator the south will use |
+| P0 | Measure the lag honestly (real phone) | Opus 5.5 High | The owner feels lag now; every later number depends on this |
+| P1 | No hitches: chunk building off the frame | Opus 5.5 High | Long fast drives to the airport build many more chunks per minute |
+| P2 | Lighter frames: fewer triangles in view | Opus 5.5 High | Phone Low draws about 450–575k triangles today |
+| P3 | Quality that adapts by itself | Sonnet 5.5 High | Safety net for weak phones |
+| S2 | Grow the map south (and a little north) | Opus 5.5 High | Only after P1–P2 meet their budgets. Places need it. |
+| S3a | The Spring and Vivacity Megamall | Opus 5.5 High | 1 km apart; one reference trip, one milestone |
+| S3b | Saradise | Opus 5.5 High | |
+| S3c | Kuching International Airport | Opus 5.5 High | Largest place: runway, apron, terminal, car parks, airport road |
+| S4 | Docs and report | Sonnet 5.5 Medium | |
+
+**Do S1 first.** It is the cheapest, you see the result in the build you already play, and S2 would otherwise copy the same faults
+to a dozen new roundabouts. If the airport and malls matter more to you than the roundabouts, S2 → S3 → S1 also works, but then S1
+must re-check the new southern roundabouts as well.
+
+## Milestones
+
+### S0: Mark the bad roundabouts
+- Build the current branch; shoot all 39 roundabouts top-down and at eye level from the same build (the audit's sheets were taken
+  before N2-M2, so they are out of date). One contact sheet, cells labelled `#-wayId` as in `docs/night2/audit/AUDIT.md` §2.
+- The owner circles the bad cells and says in one line what looks wrong (island shape, kerb, road too thin, trees in the road,
+  lines across the island, …). A screenshot from the game with the minimap visible is just as good.
+- **Done when:** a list of the roundabouts to fix, each with what is wrong.
+
+### S1: Fix roundabouts
+- For each marked roundabout: find the cause in `build-roads-true.ts` (island polygon, ring width, chunk clipping, splitter
+  islands, give-way lines), `TerrainBuilder` / `StreetEdges` / `RoadBuilder` (kerbs, asphalt, drains), `VegetationBuilder`
+  (trees in the ring), or the OSM data (then a `data-src/overrides/roads.json` entry, and a line in the owner's to-do).
+- Fix the cause in the generator, not one roundabout by hand, unless the fault is in one roundabout's data.
+- Traffic must still go round: the N2-M3 roundabout give-way scenes still pass, and no vehicle is stuck at a fixed roundabout.
+- **Done when:** each marked roundabout has a before/after pair (top-down and eye level, same build with `?roads=` or the old
+  build) that the owner agrees with; e2e and the phone bench within budget.
+
+### Performance first (P0–P3): why, and what similar projects do
+
+**What our own numbers say** (night-2 bench, `docs/night2/m3/bench-m3-*.txt`, emulated phone, Low, CPU ×4, Intel UHD):
+- **The map size is not what makes it laggy.** Only the chunks near the player are loaded (Low: 3×3 at full detail, 5×5 in
+  all, `src/ui/GraphicsSettings.ts`), traffic has a fixed budget, and the whole-map files are about 2 MB (drive graph 0.47 MB,
+  routing graph 0.51 MB, height grid 0.26 MB, overview 0.27 MB). Doubling the map roughly doubles those files and the download,
+  not the cost of a frame.
+- **Lag type 1, every frame: the GPU.** Rendering takes 12–20 ms of each frame; median frame 18–34 ms, p95 43–65 ms.
+  The bench counts **446–575 thousand triangles** and 85–176 draw calls per frame. The 2026-11-15 measurement of the same
+  preset counted 16–28 thousand, before the V5 old town, hero places, furniture, signals, medians and life were added.
+  The two tools may not count the same way (`renderer.info.autoReset` is off since then), so P0 must confirm the real
+  growth. One full-detail chunk is 20–44 thousand triangles (`docs/night2/m3/chunk-tris.txt`).
+- **Lag type 2, stutters: building chunks on the main thread.** Single frames of 120–184 ms while driving, from
+  `chunks.update`: roads stage up to 226 ms, buildings up to 395 ms, decor up to 197 ms (spread over a few frames, but slices
+  of 74–150 ms remain). Worker-based meshing is listed as "not implemented" in `docs/PERFORMANCE.md`.
+  A drive to the airport at 60–80 km/h crosses a new chunk every 11–15 s, so these stutters will come more often.
+- **Lag type 3, rare: physics spikes** up to 75 ms in a standing scene (cause unknown).
+- **Never measured on a real phone.** Every phone number so far is Edge emulation on the laptop's GPU.
+
+**What similar projects do** (sources in the chat reply of 2026-11-28):
+- **Slow Roads** (three.js, endless driving world in the browser): spreads the costly scenery generation over many frames
+  instead of building it at once, reuses geometry buffers on a "treadmill" instead of creating and freeing them, uses a tiny
+  custom physics engine, and changes the generated level of detail at run time to fit the player's machine.
+- **Cesium 3D Tiles** (city-scale streaming): hierarchical LOD. Geometry is prepared offline into a tree; far away, one coarse
+  tile stands in for many detailed ones, chosen by how many pixels of error it would cause on screen.
+- **Big console open worlds (The Witcher 3, Horizon Zero Dawn):** occlusion culling plus "too small on screen, don't draw"
+  thresholds; far geometry as simple stand-ins.
+- **Streets GL** (OpenStreetMap 3D in WebGL2): builds tile geometry at run time and says it needs a modern discrete GPU. That is
+  the warning for us: run-time building with no budget does not scale to phones.
+- **three.js community:** build geometry in a Web Worker as plain typed arrays and transfer them (no copy) to the main thread;
+  `BatchedMesh` with per-object LOD and culling for many different small objects.
+- **WebGPU:** not yet a safe switch for phones in 2026 (three.js forum reports of regressions); stay on WebGL 2.
+
+### P0: Measure the lag honestly
+- Play the production build on the owner's phone (Huawei Y9 Prime 2019, on `adb`): serve the preview through
+  `adb reverse`, drive Chrome on the phone over its DevTools socket (Playwright `connectOverCDP` or a small CDP script), and
+  run scenes A, C and E there with the bench's per-stage numbers. Also run the 14-view tour on the phone once, as the
+  "before" picture.
+- GPU split: run scenes A, C and E at full and half render resolution. If half resolution is much faster, pixel cost (fog,
+  lighting, wet roads) matters; if not, triangles and draw calls do.
+- Per-layer table of triangles and draw calls in the three heaviest views (terrain, roads, buildings, V5 kit, furniture,
+  trees, life, landmarks).
+- Find the 75 ms physics spike.
+- **Budgets for the rest of the plan** (owner to confirm): phone Low p95 ≤ 33 ms, no frame over 100 ms while driving,
+  ≤ 250 thousand triangles and ≤ 120 draw calls in view on Low.
+- **Done when:** a table of where the time goes, on the real phone and in the bench, and agreed budgets.
+
+### P1: No hitches
+- Chunk building may use at most about 4 ms of any frame. Two ways, in order of preference after a one-day trial on the
+  roads stage (the worst one):
+  1. **A Web Worker builds the geometry** as typed arrays (roads, buildings, decor) and transfers them; the main thread only
+     wraps them in meshes and uploads. Needs the builders to be plain functions of the chunk data.
+  2. **Bake the geometry offline** in the world generator (like 3D Tiles): the browser downloads ready meshes (compressed)
+     and only uploads them. Most work moves out of the game; downloads grow (measure).
+- Reuse geometry buffers between chunks (the Slow Roads "treadmill") so unloads do not churn memory.
+- Prefetch and build ahead along the driving direction, further at higher speed.
+- **Done when:** scenario E and a new fast-drive scenario have no frame over 100 ms from chunk building, on the bench and
+  the phone.
+
+### P2: Lighter frames
+- Hierarchical LOD for the outer ring: one merged, simplified mesh per chunk (or per 2×2 chunks) for everything beyond the
+  full-detail ring: box buildings, no furniture, no V5 detail, no decor. Built offline.
+- Small-on-screen culling: furniture, poles, signs, stalls and graves drawn only within a short radius (some already are).
+- Trees far away as flat cards or not at all on Low.
+- Check that hero-place kits (V5 old town, India Street, landmarks) use their low form outside the full-detail ring.
+- **Done when:** Low meets the P0 triangle and draw-call budget in tour views 01–14 and the phone p95 budget holds, with the
+  tour score unchanged (no view drops below its night-2 score).
+
+### P3: Quality that adapts by itself
+- The render-resolution probe already exists. Add: if p95 stays over budget for 10 s, shrink the full-detail radius, tree
+  density and life budget one step; grow them back when there is headroom. Never change geography or collision.
+- **Done when:** a throttled run settles under budget without the player touching settings.
+
+### S2: Grow the map south
+- **Gate:** start only when P1 and P2 are done and their budgets hold.
+- **New area (owner decides, see below):** south edge 1.476 N (airport with its runway ends), north edge 1.584 N (Bulatan
+  Suleiman whole), west and east unchanged. About 6.9 km × 12.0 km = 83 km², about 1,150 chunks: **2.2 times today's map.**
+- Keep the origin (1.5585 N, 110.3445 E) so every hand-built street, landmark, tour camera and saved game keeps its coordinates.
+- Re-fetch OpenStreetMap, Overture and the elevation model for the new box (`tools/extract-map-data/*`). Overpass timed out in
+  N2-M2: fetch in tiles, keep the old cache, record the new data date.
+- Regenerate the world; the roads, roundabouts, signals, medians, bridges and drive graph cover the new area; minimap and
+  credits updated; `docs/DATA_COVERAGE.md` rewritten.
+- The new south is ordinary city (generated buildings, mapped roads) until S3 adds the four places. Keep it lighter than the
+  centre: machine-detected box buildings, the P2 outer-ring LOD everywhere, no hand-built kit outside the four places.
+- Whole-map files (drive graph, routing graph, height grid, overview) roughly double; if start-up suffers, split them into
+  regions that load when the player gets near.
+- **Budgets:** start-up time ≤ +20 % against S1's end, phone p95 ≤ +15 % on scenarios A, C, E, worst chunk triangles ≤ +15 %,
+  data download measured and reported (expect about 2×). Add a bench scenario F: a drive from the city to the airport.
+- **Done when:** you can drive from the Waterfront to the airport gate without a gap, a missing chunk or a stall; Bulatan
+  Suleiman is whole; The Spring is whole; budgets hold.
+
+### S3a / S3b / S3c: The four places (`kuching-district`, the Jalan China method)
+- Each place: licensed references (`docs/MAP_SOURCES.md`), footprint and height from OSM/Overture, a lot table with
+  verified/approximate labels, entrances on the real side, car parks from `amenity=parking` with parked cars, taxi/bus stops.
+- **Names and brands only from OSM or a licensed photograph**; otherwise category words ("a cinema", "a supermarket").
+- **The Spring:** the whole mall now inside the map; the main entrance on Persiaran Spring facing tour view 10.
+  This replaces The Spring item in `PLAN_N3.md` N3-M2.
+- **Vivacity Megamall:** mall block and its frontage on Jalan Wan Alwi.
+- **Saradise:** the commercial area's shop-office rows, open car parks and the main block, as mapped.
+- **Kuching International Airport:** runway, taxiways and apron from `aeroway=*`; terminal with the departure-hall kerb;
+  control tower; car parks; the airport road. Parked aircraft in plain white with no airline markings. The runway and apron are
+  fenced off for the player (or not: owner decides).
+- Each place gets a new frozen tour view, so the tour grows from 14 to 18 views.
+- **Done when:** each new view scores at least 4 and the phone budget holds.
+
+### S4: Docs and report
+- README, LIMITATIONS, ASSETS, DATA_COVERAGE; full e2e in the background; a report like night 2's with before/after sheets.
+
+## Owner decisions (answer before "go")
+
+1. **Which roundabouts look wrong?** Names, screenshots, or "do S0 and I will mark the sheet".
+2. **How big?** (a) south to 1.476 N with the airport, 2.2× today's map (recommended, it is what item 3 needs);
+   (b) south to 1.500 N: The Spring, Vivacity and Saradise but no airport, about 1.6×; (c) only a strip south to 1.530 N for
+   The Spring and Vivacity, about 1.2×.
+3. **Where does this go?** `PLAN_ECONOMY.md` (E0–E10) and `PLAN_N3.md` (night 3) are both still TODO. Recommended: this plan
+   first (night 3's traffic, walkers and places then sit on the bigger map, and the economy can use the airport and malls for
+   jobs), then the economy, then night 3.
+4. **Airport:** can the player drive onto the runway and apron, or is it fenced?
+5. **Lag:** on which device do you feel it (phone model, or the laptop)? Do the P0 budgets suit you?
+
+## Decision log
+(one line each: date-time, milestone, decision, reason)
+- 2026-11-28 plan: drafted from the owner's three items; map growth and the four places merged because three places are outside
+  today's map.
+- 2026-11-28 plan: performance milestones P0–P3 added before S2 on the owner's request; the map grows only after the
+  no-hitch and lighter-frame budgets hold.
+- 2026-11-28 go: owner said start the fixes and leave roundabouts (S0/S1) for later; one new session per milestone; the new
+  map must match the quality of the built city; test phone is the owner's Huawei Y9 Prime 2019 on adb. Models: Opus 5.5 for
+  P0–P2, S2, S3; Sonnet 5.5 for P3 and S4.
