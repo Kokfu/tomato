@@ -1,0 +1,6 @@
+{"reviewer": "fresh subagent (sonnet), kuching-city-tour rubric, sides shuffled, key in critique-key.json",
+ "pairs": {
+  "pair1 (01-waterfront)": {"A": 3, "B": 3, "differences": "none apart from people"},
+  "pair2 (07-padungan-cat-statue)": {"A": 3, "B": 3, "differences": "none apart from people"},
+  "pair3 (13-river-to-dun)": {"A": 3, "B": 3, "differences": "none apart from people"}},
+ "shared_problems": ["parked kapcai/car read as a voxel lump", "shophouse shutters blank, five-foot way only a red strip", "golf-course lawns, toy trees", "flat primary-colour shophouse boxes, clean road without patches or drains", "crisp air, clean blue sky (no humid haze)", "blobby tree canopies; flat paving; sparse kampung stilt houses on the far bank"]}
