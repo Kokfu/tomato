@@ -1,0 +1,123 @@
+{
+  "night-01-waterfront.jpg": {
+    "left": 2, "right": 2, "differ": "none",
+    "difference": "Pixel-identical apart from JPEG noise: same light pools, same parked car, same pedestrian.",
+    "better": "same",
+    "worst": [
+      "Right 25 % of frame: the shophouse row is flat blue-black with shutters fully unlit; Kuching's waterfront shophouses glow from five-foot-way tubes and signage, so add warm light spill on the arcade soffit and shutter faces.",
+      "Bottom 45 % of frame: the road is a uniform matte brown-grey with the lamp pool as a single soft blob; it needs the bluish sodium/LED falloff, darker asphalt between poles and lane markings that catch light.",
+      "Background mosque and tent roof (left-centre): lit as if by daylight ambient with no floodlighting or window glow and no haze; Masjid Bandaraya should be flood-lit cream with humid haze softening the far skyline."
+    ]
+  },
+  "night-04-india-street.jpg": {
+    "left": 2, "right": 2, "differ": "none",
+    "difference": "No visible difference; the halves match to within compression noise.",
+    "better": "same",
+    "worst": [
+      "Upper 40 % of frame: upper-floor walls and the left building's flat facade are lit evenly cool-grey with no lamp falloff; the street lamp on the right should throw a warm cone onto the walls and leave the rest darker.",
+      "Right 35 % of frame: shutters and arcade read as a black void with a flat-blue pillar; add the fluorescent spill from the five-foot-way ceiling and some shop signage glow.",
+      "Floor (bottom 40 %): pedestrianised paving is uniformly lit grey with no light pools at shopfronts and no people at all; India Street at night has shoppers and bright open textile/stationery shops spilling light onto the tiles."
+    ]
+  },
+  "night-07-padungan-cat-statue.jpg": {
+    "left": 2, "right": 2, "differ": "slight",
+    "difference": "Only a pedestrian crossing the road at centre-right on the left side; lighting, buildings and road are identical.",
+    "better": "left",
+    "worst": [
+      "Centre: the cat statue column is barely lit and the multi-colour tiers look like flat blocks; the real Padungan cat statue is flood-lit at night and is the focal point of the roundabout.",
+      "Left 15 % and middle-left shophouse row: ground-floor shutters are pitch black under the arcade with only window panes glowing; Padungan's kopitiams and bars are open at night with lit five-foot ways and neon.",
+      "Bottom 45 % of frame: the junction road is a featureless dark grey with a single odd brown smudge on the left kerb; needs lamp pools from the poles visible at right and some traffic."
+    ]
+  },
+  "night-12-trunk-road-openg.jpg": {
+    "left": 2.5, "right": 2.5, "differ": "slight",
+    "difference": "Only traffic and people placement changes (a distant red car on the right side, a pedestrian on the left); lighting is identical.",
+    "better": "same",
+    "worst": [
+      "Top-left 30 % of frame: the big rain-tree canopy is lit bright olive-green as if in daylight while the sky is night; foliage overhead should be near-silhouette with only the underside caught by lamp light.",
+      "Road (centre-bottom): lamp pools are wide flat smears with a hard bright band along the right kerb; sodium/LED lamps should make distinct overlapping ovals with darker gaps between poles.",
+      "Right-centre office block: windows are evenly lit squares and the ground-floor shops are pale with no signage glow, and the whole skyline has no haze or glow dome; add humid haze and light pollution near the horizon."
+    ]
+  },
+  "night-14-jalan-china-control.jpg": {
+    "left": 2.5, "right": 3, "differ": "clear",
+    "difference": "The right side lights the parked cars and five-foot-way soffit noticeably brighter (and puts a reflection on the white car's windscreen), where the left leaves the cars and arcade ceiling much darker.",
+    "better": "right",
+    "worst": [
+      "Bottom-left 40 % of frame: the nearest parked car is an almost pure black wedge on the left side (still very dark on the right); a car under the shophouse lights should show bodywork and window highlights.",
+      "Right side, white car windscreen (right 20 %): the reflection is a bright grey cloudy daytime sky texture; at night the glass should reflect the dark sky, the lanterns and the shop lights.",
+      "Road (centre-bottom): the asphalt is flat dark grey with no lantern or shop light pooling on it; the red lanterns strung overhead should tint the street and the five-foot-way tiles warm."
+    ]
+  },
+  "nightrain-12-trunk-road-openg.jpg": {
+    "left": 2.5, "right": 1.5, "differ": "clear",
+    "difference": "The right side paints a hard-edged bright beige wedge down the middle of the road and drops the lit cars on the right verge, while the left has soft streaked wet reflections and headlight pools by the parked cars.",
+    "better": "left",
+    "worst": [
+      "Right side, centre-bottom 40 %: a solid, sharp-edged beige band runs from the camera to the vanishing point like a painted strip; wet-road reflections must be soft vertical streaks under each lamp, not a geometric wedge.",
+      "Both sides, whole road: the wet asphalt is tinted uniformly orange-brown and as bright as the kerb, so the road reads as dry sand; wet roads should go darker and more contrasty with only the lamp reflections bright.",
+      "Top-left 30 % of frame: the tree canopy is still lit bright green in night rain and the sky is a flat charcoal with no haze; darken the foliage and add rain haze or mist towards the horizon."
+    ]
+  },
+  "nightrain-14-jalan-china-control.jpg": {
+    "left": 3, "right": 2.5, "differ": "clear",
+    "difference": "The left side lights the parked cars and arcade soffit brighter and puts a reflection on the white car's windscreen, while the right side leaves the cars and front-left car much darker.",
+    "better": "left",
+    "worst": [
+      "Bottom-left 40 % of frame: the nearest car is a black mass with no wet sheen or rain beading; in rain under street lights its roof and bonnet should show bright specular streaks.",
+      "Road (centre-bottom): wetness only shows as faint ripple rings on a uniform brown-grey; there are no puddles reflecting the red lanterns, signs or shop lights, which is the defining look of Jalan China in rain.",
+      "Sky and far end (centre-top): flat charcoal sky with a pale grey tent roof and no rain haze; add a misty depth fade and lantern glow halos in the rain."
+    ]
+  },
+  "rain-02-main-bazaar.jpg": {
+    "left": 2.5, "right": 2.5, "differ": "slight",
+    "difference": "Only the traffic changes (a cyclist on the left side, a white car on the right side); lighting, wetness and buildings match.",
+    "better": "same",
+    "worst": [
+      "Road (bottom 55 %): wetness is shown only as repeated identical ripple circles stamped on a matte grey surface; add darkening, sky reflection and puddles in the gutters along the kerbs.",
+      "Upper 40 %: sky and upper facades are a single flat pale grey and the rain streaks are almost invisible; a tropical downpour needs dense streaks, haze, and darker saturated walls.",
+      "Right 25 % and left 25 %: the red-tiled five-foot ways are correctly dry, but the shop interiors are lit at full daylight brightness with no wet-weather gloom; the rest of the arcade (left arch) is plain."
+    ]
+  },
+  "rain-04-india-street.jpg": {
+    "left": 2.5, "right": 2.5, "differ": "slight",
+    "difference": "Only a distant pedestrian at the end of the street on the left side; everything else is identical.",
+    "better": "same",
+    "worst": [
+      "Floor (bottom 45 %): the paving tiles look completely dry and pale with faint ripple rings; open pedestrian paving in rain should darken, gloss and pool in the joints.",
+      "Top 15 %: the canopy/overhead structure and sky are one flat grey with sparse rain streaks; India Street's covered roof should show wet sheen and dripping edges.",
+      "Whole frame: no people sheltering under the five-foot ways and the open shops are dim; a resident expects shoppers huddled under the arcades during rain."
+    ]
+  },
+  "rain-12-trunk-road-openg.jpg": {
+    "left": 2.5, "right": 2.5, "differ": "slight",
+    "difference": "Only traffic and people placement differ (more parked cars far right on the left side, a red-clad pedestrian on the right side).",
+    "better": "same",
+    "worst": [
+      "Road (bottom 50 %): giant identical ripple circles tile the asphalt in a visible grid, and their size near the camera is far too large; scale them down and break up the pattern.",
+      "Road centre: the dark irregular patches read as cloud shadows rather than puddles; true puddles should reflect the grey sky and lamp posts brighter than the surrounding wet tarmac.",
+      "Top-left 30 %: tree canopy is saturated, dry-looking green and the distant skyline has no rain haze; tropical rain should wash out the background into mist within a few hundred metres."
+    ]
+  },
+  "x-car-rain-day.jpg": {
+    "left": 2.5, "right": 2.5, "differ": "slight",
+    "difference": "Only a distant pedestrian near the right-hand shops on the right side; the car, road and lighting are identical.",
+    "better": "same",
+    "worst": [
+      "Centre: the yellow car body is matte with no wet gloss, no rain beading and no spray from the tyres; the rear window is a flat black panel.",
+      "Road (bottom 50 %): same oversized stamped ripple circles; the road surface beneath the car is not darker or reflective and the car casts no wet reflection.",
+      "Background (top 40 %): skyline is crisp to the horizon under a flat grey sky; add rain haze and denser streaks."
+    ]
+  },
+  "x-seam-rain.jpg": {
+    "left": 2.5, "right": 2.5, "differ": "none",
+    "difference": "No visible difference beyond compression noise and rain-streak positions.",
+    "better": "same",
+    "worst": [
+      "Centre: a hard diagonal lighting seam cuts across the road, with a light-grey wedge on the left and a darker band on the right, meeting at an abrupt edge behind the pedestrian; blend the tiles/patches so the wet road shading is continuous.",
+      "Left 25 % and right 20 %: the corner pillars and arcade show no wet sheen and the five-foot-way floor tiles are the same tone inside and outside the cover; the street edge should be darker and wet with dry tiles inside.",
+      "Whole frame: rain is a handful of thin streaks and the light is flat midday grey; Carpenter Street in rain needs darker saturated facades, dripping awnings and puddle reflections of the red lanterns."
+    ]
+  },
+  "overall": "Ten of the twelve pairs are identical except for where the traffic and people happen to be; the two builds only differ clearly on the night scenes in Jalan China and Trunk Road. In Jalan China, the side with brighter-lit cars and arcade ceilings is better both times (night-14 right, nightrain-14 left), though its windscreen reflection shows a daytime sky. In nightrain-12, the right side has a hard-edged beige wedge painted down the road, a serious regression against the left's soft wet streaks. Across both builds, realism holds at about 2–3: walls under lamps are unlit, wet roads look dry or sandy, puddles are missing, there's no haze, and the ripple rings are oversized and tiled."
+}

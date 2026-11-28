@@ -1,7 +1,11 @@
 # Merge: night 3 and the icons into perf-south (before S2)
 
 The owner, 2026-11-28: **"Merge first, then S2."** Branch `claude/perf-south-merge-01ff4c`, from `438f99e` (P0–P3, the
-owner's acceptance of A at 33.3 ms, the e2e fix). Three real merge commits, in this order:
+owner's acceptance of A at 33.3 ms, the e2e fix). **Status: DONE; S2 may start.** By day the phone holds the budget (p95 A/C/E/F 33.0/32.4/30.0/30.2 ms). **At night the Low
+old town is over** (A 36, C 35 ms; E and F hold): N3-M3's light on the pixels, which no cut that keeps the look removes; the
+owner chooses what to give up (below). No tour view drops more than 0.5, by day or at night.
+
+Three real merge commits, in this order:
 
 | Merge commit | Branch merged | What it brings |
 |---|---|---|
@@ -64,7 +68,7 @@ name on the main thread. Unit test `tests/unit/merge-adopt.test.ts`. No other bu
 
 ## Checks
 
-- **Typecheck** clean. **Unit tests** 384/384 (`npm test`; 359 at P3, +23 from the night-3 branches, +2 new).
+- **Typecheck** clean. **Unit tests** 385/385 on the final code (`npm test`; 359 at P3, +23 from the night-3 branches, +3 new).
 - **e2e, full suite on a fresh server** (the e2e fix's per-checkout port 5563, `reuseExistingServer: false`), merge commit
   `103d603`, 41 min: **168 passed, 2 failed, 8 did not run** (`raw/e2e-full.txt`).
   - `icons.spec.ts` Q1: a real merge fault (above), fixed in `b250c61`.
@@ -73,6 +77,8 @@ name on the main thread. Unit test `tests/unit/merge-adopt.test.ts`. No other bu
   - Re-run on `b250c61` (`raw/e2e-rerun.txt`): `icons.spec.ts` 3/3 and `character-p5.spec.ts` 9/9 (E1.1 included). So all
     178 tests pass on the final code; 168 of them were not re-run after `b250c61`, which changes only the crocodiles' jets.
   - The layout specs' rewritten `docs/screenshots/*.png` were restored.
+  - After the later shader changes (`cdfabe0`, `7736f96`, `4d42c50`), the specs that cover them on the final code
+    (`raw/e2e-final-targeted.txt`): n3-night-rain, m6-daynight, shader-prep, m6-life, icons, landmarks, driving **29/29**.
 - **`node tools/dev/worker-compare.ts --dist=…/merge2 --quality=low`** (`raw/compare-low.*`): 82 chunks, **58 identical, 22
   differ only in the sign texture's `flipY`, 2 (`-1_0`, `2_-2`) in roads and kerbs at a chunk border** (the known neighbour
   race; P1 and P2 saw 2–4). **No "could not build" warning.** The visited places include the mosque chunks that N3-M2's
@@ -156,6 +162,45 @@ Same build, `?nightlight=0` (night 2's night) against the default, alternating c
   softness by day), or (c) accepting about 36 / 35 ms at night in the old town on Low (no frame slower than 30 fps more
   often than by day: 0 frames over 50 ms in A, 10–11 in C, as with the lights off). **This is the owner's call**; nothing
   was changed for it here.
+
+## Quality: blind critiques (kuching-city-tour rubric, fresh reviewer subagents, unlabelled pairs, sides shuffled)
+
+**By day, on the owner's phone** (Low, full resolution `?adapt=0`, `--time=9.67 --rain=0`): this build's 14-view tour
+(`phone-day/`, final code `4d42c50`) against P3's (`docs/south/p3/raw/tour-full/`, shot the same way). Key and result:
+`raw/critique-key-day.json`, `raw/critique-day.json`.
+
+| View | P3 | Merge | What differs |
+|---|---|---|---|
+| 01 waterfront | 1.5 | 1.5 | none |
+| 02 Main Bazaar | 2.5 | 2.5 | a cyclist |
+| 03 Carpenter Street | 2 | 2 | none |
+| 04 India Street | 2.5 | 2.5 | none |
+| 05 Jalan Gambier | 2 | 2 | a car |
+| 06 Plaza Merdeka | 2 | 2 | a walker |
+| 07 Padungan | 2.5 | 2.5 | a walker |
+| 08 Kuching Mosque | 2.5 | 2.5 | walkers |
+| 09 Satok | 1.5 | **2.5** | the market stalls and halls (N3-M2) |
+| 10 The Spring | 1 | **2** | the entrance, fascia and forecourt (N3-M2) |
+| 11 residential | 2 | **2.5** | a building where types no longer flip at the border (N3-M2), more people |
+| 12 trunk road | 2.5 | 2.5 | a distant car |
+| 13 river to DUN | 2 | 2 | none |
+| 14 Jalan China | 3 | 3 | none |
+
+**At night and in rain** (Low, the 12 views N3-M3 shot as "phone": emulated `--mobile --quality=low`, 2560×1440): this build
+(`emuphone-nightrain/`, `merge2`; the later shader changes give the same picture) against N3-M3's own candidate shots
+(`docs/night3/m3/cand-phone/`). Key and result: `raw/critique-key-night.json`, `raw/critique-night.json`.
+
+| View | N3-M3 | Merge | What differs |
+|---|---|---|---|
+| night 01, 04, 07, 12; rain 02, 04, 12; x-car-rain-day; x-seam-rain | 2–2.5 | the same | none, or traffic and walkers only |
+| night 14 Jalan China | 3 | **2.5** | the parked cars and the arcade soffit less bright; no daytime-sky reflection on the windscreen |
+| nightrain 14 Jalan China | 3 | **2.5** | the same |
+| nightrain 12 trunk road | 1.5 | **2.5** | N3-M3's build had a hard-edged beige wedge down the road; the merge does not |
+
+**No view drops more than 0.5.** The two −0.5 views are the Jalan China section on Low: N3-M3 was built before P2, so its Low
+drew the section's PBR materials; the merge draws P2's Lambert twins, whose car paint is flatter (P2's known half-vector
+issue in `lowTier.ts`, named in P3's notes; not changed here). The real-phone night views (`phone-nightrain/`) show the
+same: lamp and shop light on walls, warm wet street, dry five-foot ways.
 
 ## What S2 must know
 
