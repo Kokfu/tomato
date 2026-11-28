@@ -13,7 +13,7 @@ Baseline: the production build of night 2's last commit, measured in N3-M0 with 
 | N3-M0 | Baseline of night 2's end | Sonnet Medium | TODO | | |
 | N3-M1 | People where the player looks | Fable High | TODO | | |
 | N3-M2 | The weakest places | Fable High | TODO | | |
-| N3-M3 | Night and rain done properly | Fable High | TODO | | |
+| N3-M3 | Night and rain done properly | Fable High, built by Opus 5.5 | PARTIAL | (this commit, branch `night/n3-m3-night-rain`) | `?nightlight=1`: nearest lamps/shops/headlights light walls, people, vehicles (6+2 uniforms, Low 3+1); roof mask keeps rain off arcades, five-foot ways, India St canopy; one wet look (seam fixed), warm tint, streaks on Medium+; river on High, daytime-rain pools fixed. Night set 4.0 (base 3.5), **rain set 3.9** (base 3.3; Satok, view 13). Phone cold p95 A/C/E -24/-24/+1 % (day, noisy), on/off at night in rain -6/+2/+1 %; ready +0.5 %; 339 unit, 10 e2e |
 | N3-M4 | Feel: collisions, reactions, a second job | Fable High | TODO | | |
 | N3-M5 | Docs and night-3 report | Sonnet Medium | TODO | | |
 
@@ -75,3 +75,19 @@ Baseline: the production build of night 2's last commit, measured in N3-M0 with 
 (one line each: date-time, milestone, decision, reason)
 - 2026-11-26 plan: these milestones were night 2's M1-M4; moved to night 3 so they are built on corrected roads. Traffic signals
   moved to night 2 (roads).
+- 2026-11-28 N3-M3: built before N3-M0 to N3-M2, in parallel with the economy (E0) and N3-M2, on its own branch
+  `night/n3-m3-night-rain` from night 2's end (`1ce6b8e`); measured against `C:/Kuching3D-night-builds/n2-m3-final` (night 2's
+  last code, `eb521e8`), not an N3-M0 baseline, which did not exist yet. Phone pairs A, C, E as N3-M0 prescribes.
+- 2026-11-28 N3-M3: light on walls by a few nearest lights as uniforms (6 + 2 headlights; Low 3 + 1), not baked light cards:
+  it also lights people and moving vehicles, compiles nothing at nightfall and costs nothing by day (every slot empty).
+- 2026-11-28 N3-M3: shop light comes from the shopfront line of every shophouse-row unit (one in four closed, by building id),
+  not from mapped shops: lit interiors are drawn on every row already, and no shop name or position is invented.
+- 2026-11-28 N3-M3: the roof mask is a depth pass from above, drawn only while wet and every few metres of camera movement,
+  instead of tagging covered floors in the builders: it covers every roof, arcade, awning, canopy and bridge with no data change.
+- 2026-11-28 N3-M3: lamp pools and headlight patches follow the darkness of the hour, not rain's "lamps on": in daytime rain
+  they were beige shapes. Signs, windows and lamp heads still light up under a storm sky.
+- 2026-11-28 N3-M3: the river black on High was the ambient-occlusion pass reading a mesh without normals (any weather, not
+  rain); fixed with up-normals on the water mesh.
+- 2026-11-28 N3-M3: hard terrain (forecourts, brick, earth) shines wet like a road, a little less: Satok's forecourt was the
+  weakest rain view. Status PARTIAL: the night set reaches 4.0, the rain set 3.9 (Satok's empty forecourt and view 13's camera,
+  which sees trees, not the river); the rest of "Done when" (the phone budget) holds.

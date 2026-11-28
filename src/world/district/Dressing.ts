@@ -3,6 +3,7 @@ import { CHUNK_SIZE, QUANT, WATER_LEVEL } from '../config.ts';
 import type { ChunkData } from '../types.ts';
 import { GeoBuf } from '../Materials.ts';
 import { lightPool } from '../StreetFurniture.ts';
+import { LIGHT_KIND } from '../nightRain.ts';
 import type { BuildContext } from '../ChunkManager.ts';
 import { PROP, chunkProps, medianRuns, stationOfChunk } from './props.ts';
 import type { Prop } from './props.ts';
@@ -264,7 +265,7 @@ export function buildDressing(data: ChunkData, ctx: BuildContext): THREE.Object3
       const L = Math.hypot(p.tx, p.tz), ux = p.tx / L, uz = p.tz / L, y1 = H(lx + p.tx, lz + p.tz), N = 12;
       const w = new Fr(solid, lx, 0, lz, ux, uz), g = new Fr(glow, lx, 0, lz, ux, uz), wire = new THREE.Color(0x1b1c1e), bulb = new THREE.Color(1.5, 1.35, 0.95);
       const at = (i: number): [number, number] => { const t = i / N; return [L * t, y + (y1 - y) * t + 3.52 - 0.45 * 4 * t * (1 - t)]; };
-      lightPool(pools, H, lx + p.tx / 2, lz + p.tz / 2, 5.5, low, 0.6);
+      lightPool(pools, H, lx + p.tx / 2, lz + p.tz / 2, 5.5, low, 0.6, LIGHT_KIND.festoon);
       for (let i = 0; i < N; i++) {
         const [a0, h0] = at(i), [a1, h1] = at(i + 1);
         w.poly([[a0, 0, h0], [a1, 0, h1], [a1, 0, h1 + 0.016], [a0, 0, h0 + 0.016]], wire);
@@ -371,6 +372,6 @@ export function buildDressing(data: ChunkData, ctx: BuildContext): THREE.Object3
   add(leaf.build(), ctx.mats.foliage, true);
   add(glow.build(), ctx.mats.lampGlow, false);
   const lg = pools.build();
-  if (lg) { const m = new THREE.Mesh(lg, ctx.mats.pools); m.renderOrder = 7; m.userData.noAO = true; out.push(m); }
+  if (lg) { const m = new THREE.Mesh(lg, ctx.mats.pools); m.renderOrder = 7; m.userData.noAO = true; if (pools.lights) m.userData.lights = pools.lights; out.push(m); }
   return out;
 }

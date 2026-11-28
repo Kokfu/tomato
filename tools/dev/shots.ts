@@ -3,6 +3,7 @@
 //        [--quality=low|medium|high] [--jpeg] [--fps[=ms]]  (--fps: sample __k3d.fps for 5 s per view, writes <outDir>/fps.json)
 //        [--time=<hour 0..24>|day|evening|night] [--rain=<0..1>]  (N1-M6: the clock is stopped there; default a dry day at 09:40)
 // A view: { name, lm?: landmarkId, lat?, lon?, yaw?, pitch?, dist?, fp?: boolean, map?: boolean, wait?: ms, time?, rain?,
+//           car?: heading (N3-M3: drive the player's car from x, z),
 //           signal?: { jct, group, redFor }, probe?: [x, z, r], until?: 'yield'|'signal', untilMs? }  (N2-M3: phase `group` of junction `jct` has been red
 //           `redFor` s at the shot; probe logs the vehicles within r m and why the stopped ones stopped)
 import { chromium } from '@playwright/test';
@@ -46,6 +47,7 @@ await page.waitForFunction(() => { const l = (window as any).__k3d.life; return 
 for (const v of views) {
   await page.evaluate((v) => {
     const k = (window as any).__k3d;
+    if (k.driving.active && !v.car) k.driving.exit(k.player, true);
     if (v.lm) { const l = k.world.landmarks.landmarks.find((x: any) => x.id === v.lm); k.player.teleport(l.x + (v.dx ?? 0), l.z + (v.dz ?? 0)); }
     else if (v.lat !== undefined) k.teleportGeo(v.lat, v.lon);
     else if (v.x !== undefined) k.player.teleport(v.x, v.z); // world metres (e.g. taken from chunk data)
@@ -55,6 +57,8 @@ for (const v of views) {
     if (v.heading !== undefined) k.player.heading = v.heading;
     if (v.fp !== undefined) { k.tpc.firstPerson = !!v.fp; k.player.visual.root.visible = !v.fp; }
     if (v.quality) (document.querySelector(`#quality-seg [data-q="${v.quality}"]`) as HTMLElement).click();
+    // N3-M3: `car: <heading>` stands the player's car at (x, z) facing that way and gets in (headlights, chase camera)
+    if (v.car !== undefined && v.x !== undefined) { k.driving.adopt(v.x, v.z, v.car); k.driving.enter(k.player); }
   }, v);
   if (v.time !== undefined || v.rain !== undefined) await setSky(v.time, v.rain);
   await page.waitForFunction(() => (window as any).__k3d.world.chunks.progress() >= 0.999, null, { timeout: 60000 }).catch(() => errors.push('chunk load timeout'));

@@ -1,14 +1,15 @@
 // V8.1: start-up cost of the V7 street section's shader programs. For each build: time from navigation to
 // __k3d.ready, then Start and a 360-degree look round at the spawn (where the section is), recording the frames.
 // A program compiled before `ready` lengthens loading; one compiled after it is a freeze during play.
-// Usage: node tools/dev/load-probe.ts <distA> [<distB> ...] [--repeat=3]
+// Usage: node tools/dev/load-probe.ts <distA> [<distB> ...] [--repeat=3] [--port=4190]  (N3-M3: --port, the first of the ports used)
 import { chromium } from '@playwright/test';
 import { spawn } from 'node:child_process';
 
 const dists = process.argv.slice(2).filter((a) => !a.startsWith('--'));
 const repeat = +(process.argv.find((a) => a.startsWith('--repeat='))?.slice(9) ?? 3);
+const basePort = +(process.argv.find((a) => a.startsWith('--port='))?.slice(7) ?? 4190);
 for (let r = 0; r < repeat; r++) for (const [i, dist] of dists.entries()) {
-  const port = 4190 + i;
+  const port = basePort + i;
   const server = spawn('npx', ['vite', 'preview', '--outDir', dist, '--port', String(port), '--strictPort'], { shell: true, stdio: 'pipe' });
   await new Promise<void>((res) => server.stdout.on('data', (b) => String(b).includes(String(port)) && res()));
   const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });

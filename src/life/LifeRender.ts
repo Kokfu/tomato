@@ -18,6 +18,7 @@ import { ProceduralHumanoid } from '../player/CharacterAnimator.ts';
 import { KIND, KINDS, SIZE } from './traffic.ts';
 import type { Vehicle } from './traffic.ts';
 import type { Walker } from './walkers.ts';
+import { fadeInHaze, litAtNight, nightLightEnabled } from '../world/nightRain.ts';
 
 /** Body paints seen on Kuching's roads (plain colours; no make or model is implied). */
 export const PAINTS = [0xf1f1ee, 0xf1f1ee, 0xbfc3c7, 0xbfc3c7, 0x70757b, 0x1b1c1f, 0x9e1f1f, 0x22427a, 0x5c1a22, 0xc7b697, 0x2f5a4a, 0xd8d5cc];
@@ -111,7 +112,8 @@ function vehicleMaterial(): THREE.MeshLambertMaterial {
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vGlow;');
   };
   m.customProgramCacheKey = () => 'life-vehicle';
-  return m;
+  // N3-M3: lamps, shops and other cars' headlights fall on the traffic
+  return litAtNight(m, 'life-vehicle-nl');
 }
 
 /** Shadow pass of the kapcai: the same folding of the rider, so a parked bike casts no rider's shadow. */
@@ -371,6 +373,7 @@ if (iAnim.y > 0.5) transformed = vatAt(0);
 else { float f = fract(iAnim.x) * ${WALK_FRAMES}.0; int f0 = int(f) % ${WALK_FRAMES}; transformed = mix(vatAt(1 + f0), vatAt(1 + (f0 + 1) % ${WALK_FRAMES}), fract(f)); }`);
   };
   m.customProgramCacheKey = () => `life-walker-${bake.rows}`;
+  litAtNight(m, `life-walker-${bake.rows}-nl`);
   // (a plain property, so that the shader preparation finds the texture and uploads it before the first walker is drawn)
   Object.assign(m, { vatTexture: bake.texture });
   return m;
@@ -436,6 +439,7 @@ export class LifeRender {
     this.blobs.count = 0; this.blobs.frustumCulled = false; this.blobs.renderOrder = 8; this.blobs.userData.noAO = true; this.blobs.name = 'life-shadows';
     this.blobs.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.beamMat = new THREE.MeshBasicMaterial({ color: 0x000000, vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -7, polygonOffsetUnits: -28 });
+    if (nightLightEnabled()) fadeInHaze(this.beamMat, 'life-beams-haze'); // (N3-M3)
     this.beams = new THREE.InstancedMesh(headlightGeometry(), this.beamMat, this.maxVehicles);
     this.beams.count = 0; this.beams.frustumCulled = false; this.beams.renderOrder = 7; this.beams.userData.noAO = true; this.beams.name = 'life-headlights';
     this.beams.instanceMatrix.setUsage(THREE.DynamicDrawUsage);

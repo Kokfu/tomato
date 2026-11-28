@@ -16,6 +16,8 @@ import { addFarTrees } from './VegetationBuilder.ts';
 import { typedBuildings } from './arch/buildingType.ts';
 import { addTypedBuilding } from './arch/TypedBuilding.ts';
 import { ROW, rowV, PLAIN_UV } from './arch/CityAtlas.ts';
+import { ARCADE_DEPTH, edgeOutward, hash3, ringArea2, unitsAlong } from './arch/frontage.ts';
+import { LIGHT_KIND, nightLightEnabled } from './nightRain.ts';
 
 type Kind = (typeof BUILDING_KINDS)[number];
 const WALLS: Record<Kind, number[]> = {
@@ -310,6 +312,28 @@ function addPitchedRoof(kind: Kind, hash: number, ringIn: number[], top: number,
 }
 
 /**
+ * N3-M3: lights for the shops of a row (NightLights.ts): one per shop unit along each street frontage, in the shopfront
+ * at the back of the five-foot way, 2.6 m up (the light comes out of the shop: the shopfront's own face is not lit). About one in four is closed for the night (by the building id,
+ * so always the same ones); the others differ a little in strength. Local metres, like the chunk's meshes.
+ */
+function addShopLights(b: BuildingData, ox: number, oz: number, ctx: BuildContext, out: number[]): void {
+  const r = b.r[0].map((v) => v / QUANT), n = r.length / 2, a2 = ringArea2(r);
+  for (const e of b.a!.f) {
+    if (e < 0 || e >= n) continue;
+    const j = (e + 1) % n, ax = r[e * 2], az = r[e * 2 + 1], dx = r[j * 2] - ax, dz = r[j * 2 + 1] - az;
+    const len = Math.hypot(dx, dz);
+    if (len < 2) continue;
+    const [nx, nz] = edgeOutward(r, e, a2), units = unitsAlong(len), back = ARCADE_DEPTH + 0.3;
+    for (let u = 0; u < units.n; u++) {
+      const h = hash3(b.id, e, u);
+      if (h % 4 === 0) continue;
+      const t = (u + 0.5) / units.n, x = ax + dx * t - nx * back, z = az + dz * t - nz * back;
+      out.push(x, ctx.height.sample(ox + x, oz + z) + 2.6, z, 9, 0.6 + 0.4 * ((h >>> 8) % 256) / 255, LIGHT_KIND.shop);
+    }
+  }
+}
+
+/**
  * One merged wall mesh and one merged roof mesh per chunk, generated from the mapped footprints. A generator: it
  * yields between buildings so that ChunkManager can spread a heavy chunk over several frames (V8.2).
  */
@@ -320,6 +344,8 @@ export function* buildBuildings(data: ChunkData, ctx: BuildContext): Generator<v
   const typed = typedBuildings(data);
   const arch = new GeoBuf(true);
   const herit = new GeoBuf(true);
+  // N3-M3: a light at each lit shop of a shophouse row, under its five-foot way (near chunks only)
+  const shops: number[] | null = nightLightEnabled() && ctx.detail === 'high' ? [] : null;
   for (const b of data.buildings) {
     yield;
     if (ctx.landmarks.replacesBuilding(b.id)) continue;
@@ -331,6 +357,7 @@ export function* buildBuildings(data: ChunkData, ctx: BuildContext): Generator<v
     // Shopfronts only where the building's architectural class allows them (never on a temple,
     // mosque, museum ... even if the streetscape data were to mark frontage edges on it).
     const row = !!b.a?.f.length && mayHaveShopfront(b);
+    if (row && shops) addShopLights(b, ox, oz, ctx, shops);
     if (row && isDistrictRow(b, ox, oz)) {
       const hr = addHeritageRow(b, ox, oz, ctx, herit);
       if (addHeritageRoof(b, hr, roofs, herit)) continue;
@@ -360,6 +387,7 @@ export function* buildBuildings(data: ChunkData, ctx: BuildContext): Generator<v
     else addTypedBuilding(t, b.r.map((r) => r.map((v) => v / QUANT)), ox, oz, ctx, walls, roofs);
   }
   const out: THREE.Object3D[] = [];
+  if (shops?.length) { const o = new THREE.Object3D(); o.name = 'shop-lights'; o.userData.lights = shops; out.push(o); }
   yield;
   const ag = arch.build();
   if (ag) {
