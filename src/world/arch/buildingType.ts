@@ -10,6 +10,7 @@
 import type { ArchClass, BuildingData, ChunkData } from '../types.ts';
 import { AREA_KINDS, ARCH_CLASSES, BUILDING_KINDS, ROAD_TYPES } from '../types.ts';
 import { QUANT } from '../config.ts';
+import { placesEnabled } from '../district/places3.ts';
 
 export const BUILDING_TYPES = [
   'kampung', 'house', 'terrace', 'shophouse', 'colonial', 'midrise', 'mall', 'warehouse', 'school', 'worship', 'shed', 'open_roof',
@@ -193,10 +194,21 @@ export function massing(type: BuildingType, hash: number, area: number, height: 
 
 // ---- chunk context ---------------------------------------------------------------------------------------------
 
-const KAMPUNG_NAME = /\b(kampung|kampong|kpg)\b/i;
+export const KAMPUNG_NAME = /\b(kampung|kampong|kpg)\b/i;
 const LANDUSE: ReadonlySet<AreaKind> = new Set<AreaKind>(['residential', 'commercial', 'industrial', 'school']);
-const MAJOR = new Set<number>(['motorway', 'trunk', 'primary', 'secondary', 'tertiary'].map((t) => ROAD_TYPES.indexOf(t as never)));
-const DRIVE = new Set<number>([...MAJOR, ROAD_TYPES.indexOf('residential'), ROAD_TYPES.indexOf('service')]);
+export const MAJOR = new Set<number>(['motorway', 'trunk', 'primary', 'secondary', 'tertiary'].map((t) => ROAD_TYPES.indexOf(t as never)));
+export const DRIVE = new Set<number>([...MAJOR, ROAD_TYPES.indexOf('residential'), ROAD_TYPES.indexOf('service')]);
+/**
+ * N3-M2 (`?places=1`): a building is in a kampung when a road named "Kampung ..." runs within this many metres of it,
+ * in its own chunk or the next one. Night 1's rule (any such road anywhere in the same chunk) flipped whole rows of
+ * houses to and fro at chunk borders.
+ */
+export const KAMPUNG_R = 160;
+/**
+ * N3-M2: how far beyond its edges a chunk's EdgeContext reaches, in metres: the largest distance each rule compares
+ * with (90 m main road and river, 30 m street, KAMPUNG_R) plus 10 m.
+ */
+export const EDGE_MARGIN = { major: 100, drive: 40, shore: 100, kampung: KAMPUNG_R + 10 };
 
 export interface TypedBuilding extends TypeResult, Massing { fp: Footprint; hash: number }
 
@@ -222,20 +234,33 @@ function inRing(x: number, z: number, r: number[]): boolean {
 
 const cache = new WeakMap<ChunkData, Map<number, TypedBuilding>>();
 
-/** Type and massing of every building of a chunk (cached per chunk; chunk-local evidence only). */
+/**
+ * Type and massing of every building of a chunk (cached per chunk). Night 1 looked at chunk-local evidence only; with
+ * `?places=1` (N3-M2) the roads and river bank just beyond the chunk's edges count too (`data.ctx`), and "in a kampung"
+ * is a distance (KAMPUNG_R), so a row of houses no longer changes type where it crosses a chunk border.
+ */
 export function typedBuildings(data: ChunkData): Map<number, TypedBuilding> {
   let out = cache.get(data);
   if (out) return out;
   out = new Map();
   cache.set(data, out);
+  const edge = placesEnabled();
   // All in chunk-file units (cm): distances are divided once at the end.
-  const major: number[][] = [], drive: number[][] = [];
+  const major: number[][] = [], drive: number[][] = [], village: number[][] = [];
   for (const r of data.roads) {
+    if (r.n !== undefined && KAMPUNG_NAME.test(data.names[r.n] ?? '')) village.push(r.p);
     if (r.f & 2) continue; // tunnels and covered ways are not a street front
     if (MAJOR.has(r.t)) major.push(r.p);
     if (DRIVE.has(r.t)) drive.push(r.p);
   }
-  const kampung = data.roads.some((r) => r.n !== undefined && KAMPUNG_NAME.test(data.names[r.n] ?? ''));
+  const cm = (lines: number[][]) => lines.map((l) => l.map((v) => v * QUANT)); // the context is stored in whole metres
+  const shore = edge && data.ctx ? [...data.shore, ...cm(data.ctx.s)] : data.shore;
+  if (edge && data.ctx) {
+    const m = cm(data.ctx.m);
+    major.push(...m);
+    drive.push(...m, ...cm(data.ctx.d));
+    village.push(...cm(data.ctx.k));
+  }
   const landuse = data.areas.filter((a) => LANDUSE.has(AREA_KINDS[a.k]));
   for (const b of data.buildings) {
     const ring = b.r[0];
@@ -250,7 +275,8 @@ export function typedBuildings(data: ChunkData): Map<number, TypedBuilding> {
     const res = classifyBuildingType({
       kind: BUILDING_KINDS[b.k], arch: ARCH_CLASSES[b.ac ?? 0], ml: !!b.s, area: fp.area, long: fp.long, short: fp.short, rect: fp.rect,
       height, heightKnown, landuse: use ? AREA_KINDS[use.k] : undefined, name: b.n !== undefined ? data.names[b.n] : undefined,
-      kampung, waterDist: lineDist(cx, cz, data.shore) / QUANT, majorDist: lineDist(cx, cz, major) / QUANT, roadDist: lineDist(cx, cz, drive) / QUANT,
+      kampung: edge ? lineDist(cx, cz, village) / QUANT <= KAMPUNG_R : village.length > 0,
+      waterDist: lineDist(cx, cz, shore) / QUANT, majorDist: lineDist(cx, cz, major) / QUANT, roadDist: lineDist(cx, cz, drive) / QUANT,
     });
     out.set(b.id, { ...res, ...massing(res.type, hash, fp.area, height, heightKnown), fp, hash });
   }

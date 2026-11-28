@@ -12,7 +12,7 @@ Baseline: the production build of night 2's last commit, measured in N3-M0 with 
 |---|---|---|---|---|---|
 | N3-M0 | Baseline of night 2's end | Sonnet Medium | TODO | | |
 | N3-M1 | People where the player looks | Fable High | TODO | | |
-| N3-M2 | The weakest places | Fable High | TODO | | |
+| N3-M2 | The weakest places | Opus 5.5 (out of order, parallel) | DONE | (this commit) | `?places=1`: Satok halls with shell roofs + 88 weekend stalls + lattice pylons, The Spring frontage, mosque forecourt cleared (3 ML footprints), chunk-border context (flips across a border 24.1 % -> 15.5 %, = inside 15.8 %; 0 in tour), V5 threshold walls; views 08/09/10 = 4.5/4.5/4 (mean 4.2); phone p95 A/C/E -26.5 %/-11.4 %/0 %, ready -1.5 %; worst chunk +9.7 %; parking bays moved after E1 |
 | N3-M3 | Night and rain done properly | Fable High | TODO | | |
 | N3-M4 | Feel: collisions, reactions, a second job | Fable High | TODO | | |
 | N3-M5 | Docs and night-3 report | Sonnet Medium | TODO | | |
@@ -39,7 +39,8 @@ Baseline: the production build of night 2's last commit, measured in N3-M0 with 
 ### N3-M2: The weakest places (Jalan China method, `kuching-district`)
 - Satok: the weekend market (stall rows, canopies, the suspension bridge if a licensed photograph exists).
 - The Spring: a real frontage and entrance facing the tour camera (view 10 scores 3).
-- Parking bays from `amenity=parking`, with parked vehicles; rule-parked cars must not stand on footpaths (seen at Satok).
+- ~~Parking bays from `amenity=parking`, with parked vehicles; rule-parked cars must not stand on footpaths (seen at Satok).~~
+  **Moved to after economy milestone E1** (it changes the parked-vehicle pool, `src/play/parked.ts`); see the decision log.
 - City Mosque: two machine-detected Overture footprints stand in front of the entrance as small houses; widen the landmark's
   protection area so its forecourt is clear.
 - Building type must not flip at a chunk border: the `kampung`, main-road and river distances look only inside the chunk
@@ -75,3 +76,22 @@ Baseline: the production build of night 2's last commit, measured in N3-M0 with 
 (one line each: date-time, milestone, decision, reason)
 - 2026-11-26 plan: these milestones were night 2's M1-M4; moved to night 3 so they are built on corrected roads. Traffic signals
   moved to night 2 (roads).
+- 2026-11-28 N3-M2: ran out of order (before N3-M0 and N3-M1), in parallel with the economy track (E0/E1) and N3-M3, on its own
+  branch `night/n3-m2-weak-places` from night 2's end (`1ce6b8e`), baseline `n2-m3-final` (checked identical to a fresh `eb521e8`
+  build: 976 files, only the build stamp differs). Flag `places`.
+- 2026-11-28 N3-M2: "Parking bays from `amenity=parking`, with parked vehicles" (and the rule-parked cars on Satok's footpaths) moved
+  to after economy milestone E1, which changes the parked-vehicle pool (`src/play/parked.ts`). The stalls only add collision boxes, so
+  parked-car placement already keeps off them.
+- 2026-11-28 N3-M2: the chunk-border margin is data, not runtime lookups: `tools/generate-world/build-context.ts` (new, last step of
+  `data:streetscape`) writes each chunk's neighbouring major roads, streets, shoreline and "Kampung" roads within 100 / 40 / 100 /
+  170 m (`ChunkData.ctx`, whole metres; +8.2 % raw chunk JSON, +0.91 KiB per chunk on average). Only the chunk files and the manifest hash
+  change; no chunk was regenerated and `jobs.json`, the drive graph and the places are untouched. "In a kampung" became a distance
+  (160 m to a Kampung road) instead of "anywhere in the chunk", the only way to have no border at all.
+- 2026-11-28 N3-M2: the City Mosque's protection is a clear margin of 16 m round its mapped outline for machine-detected footprints
+  only (`LANDMARK_CLEAR`), marked in the data (`BuildingData.cl`) because the two houses lie in the next chunk; three are cleared
+  (the two in front of the entrance and one 2.7 m from the north-west wall).
+- 2026-11-28 N3-M2: Satok's halls and The Spring are chunk landmark models on the shared landmark material (one draw call each, no
+  new shader program); the stalls ride in the Satok model, capped at 44 per chunk to keep `-11_1` under the +12 % guide (64 gave +14 %).
+- 2026-11-28 N3-M2: of the hand-built shopfronts, only V5 rows N2 (whole lot) and N3 (end lot) could be walked into; Jalan China,
+  Carpenter east, Main Bazaar, India Street, Gambier and Padungan were already closed at the threshold. Every lod-0 V5 row now gets
+  the shopfront and pier walls the N1-M5 rows had.

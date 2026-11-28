@@ -1,0 +1,470 @@
+
+> kuching-3d@0.1.0 test
+> node --test "tests/unit/*.test.ts"
+
+✔ sunDirection: unit vector, overhead at noon when the declination equals the latitude (2.7721ms)
+✔ sunDirection: noon altitude is 90 degrees minus the gap between latitude and declination (0.3941ms)
+✔ sunDirection: east in the morning, west in the evening, on the horizon about 06:00 and 18:00 (0.408ms)
+✔ solarDeclination: solstices and equinoxes (0.1576ms)
+✔ Haze: density and reach are carried by the fog near / far that three.js hands to the shaders (0.2777ms)
+✔ footprint: fitted rectangle of a rotated rectangle and of an L (1.8372ms)
+✔ tags on the structure win over size and surroundings (1.1184ms)
+✔ houses: kampung only with village evidence, terrace only for long rows (0.2533ms)
+✔ untagged footprints: size, shape, land use and roads decide (0.3537ms)
+✔ a tenant never changes the building: the classifier has no shop or amenity input (1.0155ms)
+✔ massing: mapped heights are kept, defaults become plausible and varied (1.5362ms)
+✔ atlas rows: every row has its own band, the blank spot is inside the plain row (0.3588ms)
+✔ real data: every building of the old-town and of a suburb chunk gets a type; machine footprints are no longer one class (25.8586ms)
+✔ flag off: c1 switch is off and the V8.6 tables are untouched (2.6045ms)
+✔ budget: chunk 0_0 grows by at most +16,487 tris (< 12 % of the 137,397 V8.6 baseline) (0.4971ms)
+✔ budget: each corner wrap is at most 1,300 tris (gross and net) (0.2754ms)
+✔ draw calls: the V5 group and chunk 0_0 make the same calls flag on and off; no new material (0.2591ms)
+✔ Pinggai Cafe sign, rule output (rowFrame + lotSpecs, no special case): UW row (Upper China face), lot 0; NOT a verified lot (0.4592ms)
+✔ row facing: UW, UE and UX frames face RowDef.face, out of their block (guards the distToStreet probe flip) (0.3959ms)
+✔ corner wraps: rise matches the neighbour floor (5 mm), piers at most 4.2 m apart (0.276ms)
+✔ lot design: plants only removed on the nine lots; varied neighbours, windows, shopfronts and roofs (0.5618ms)
+✔ Nyan Shin (Option 1): full OSM name on two lines on UE lot 1, from the record; the note filter is unchanged for every other place (5727.5459ms)
+✔ C1a rows: UW/UE/UX ends are mapped frontage edges of the current chunk rings, and the added block is the 236495235 ring (4.9309ms)
+# S2#0: 374 samples, 41 return floors, max |feet - paving| = 0.0030 m (u=9.70 v=0.12)
+# UE#0: 376 samples, 42 return floors, max |feet - paving| = 0.0061 m (u=6.40 v=-0.1)
+✔ corner wraps: the player walks on the return five-foot way, not below it (feet within 2 cm of the drawn paving) (33.9369ms)
+✔ corner wraps: V5Scene.build registers the return floors, and they stay on the return (nothing outside the return strip, its kerb and the corner sliver) (1.2527ms)
+✔ G2.1 the picker offers exactly the six approved characters, in order, with the short names and heights (3.4782ms)
+✔ G2.2 the retired Rocketbox characters and the dev/default profiles are not selectable, not in the cycle, not restorable (3.7438ms)
+✔ G2.3 every picker card has its v2 portrait (1x and @2x) in public/ui/portraits (56.8999ms)
+✔ G2.4 the saved choice: a selectable id restores, anything else is first launch (the picker); no flag never reads it (0.7785ms)
+✔ G2.5 a strict swap that fails reports the error, keeps the player, persists nothing and does NOT fall back to the default (11.1713ms)
+✔ G2.6 without strict the old behaviour stays: a failed model falls back to the default (CHAR-P4) (0.7474ms)
+✔ G2.7 a first-launch strict swap that fails leaves the stand-in humanoid (usingFallback) and lets Try again work (0.842ms)
+✔ G2.8 abort() drops a swap still loading: nothing is installed or persisted and the loaded model is disposed (0.9219ms)
+✔ G2.9 only the six approved characters carry a picker card (0.2622ms)
+✔ G2.10 withStallTimeout: a load with no activity is rejected after stallMs, and a late result is discarded (170.464ms)
+✔ G2.11 withStallTimeout: activity re-arms it (a slow but moving load is never cut off), the total may be many times stallMs (495.4786ms)
+✔ G2.12 withStallTimeout: after "download complete" the parse gets 3x the stall time; no timeout (0) leaves the load alone (559.7918ms)
+✔ G2.13 registry with stallMs: a hung GLB makes create() reject (LoadStalledError), is not cached, Try again fetches again, the late file is disposed (128.0172ms)
+✔ G2.14 a stalled GLB is a strict-swap error: the player keeps the model, nothing persisted, Try again works (81.9ms)
+✔ G2.15 (B3) a strict swap that waited on a stalled warm-up reports the error at once: one stall timer, not two; Try again then loads (71.5183ms)
+✔ G2.16 (B3) a warm-up that failed before Confirm is not held against it (Confirm loads afresh); a non-strict swap still retries (168.0587ms)
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+✔ U1.1 casual-character.glb: creasedNormalsFast equals three's toCreasedNormals (same attributes, count and normals to 1e-6) (235.0157ms)
+✔ U1.1 adult-man.glb: creasedNormalsFast equals three's toCreasedNormals (same attributes, count and normals to 1e-6) (181.1258ms)
+✔ U1.1 adult-woman.glb: creasedNormalsFast equals three's toCreasedNormals (same attributes, count and normals to 1e-6) (153.7433ms)
+✔ U1.1 man.glb: creasedNormalsFast equals three's toCreasedNormals (same attributes, count and normals to 1e-6) (196.2982ms)
+✔ U1.1 woman.glb: creasedNormalsFast equals three's toCreasedNormals (same attributes, count and normals to 1e-6) (223.263ms)
+✔ U1.1 teen-boy.glb: creasedNormalsFast equals three's toCreasedNormals (same attributes, count and normals to 1e-6) (121.2331ms)
+✔ U1.1 teen-girl.glb: creasedNormalsFast equals three's toCreasedNormals (same attributes, count and normals to 1e-6) (111.2624ms)
+✔ U1.1 young-boy.glb: creasedNormalsFast equals three's toCreasedNormals (same attributes, count and normals to 1e-6) (120.8187ms)
+✔ U1.1 young-girl.glb: creasedNormalsFast equals three's toCreasedNormals (same attributes, count and normals to 1e-6) (113.1289ms)
+✔ U1.1 the stepped crease yields between chunks and gives the same result as the one-go version (56.561ms)
+✔ U1.1 a non-indexed geometry falls back to three (same result, no crash) (1.8716ms)
+✔ U1.2 man: a lean build skins only the indexed geometry (box and sole candidates), never the 5x de-indexed one (123.9193ms)
+✔ U1.2 woman: a lean build skins only the indexed geometry (box and sole candidates), never the 5x de-indexed one (120.9772ms)
+✔ U1.2 teen-boy: a lean build skins only the indexed geometry (box and sole candidates), never the 5x de-indexed one (114.6521ms)
+✔ U1.2 teen-girl: a lean build skins only the indexed geometry (box and sole candidates), never the 5x de-indexed one (86.5305ms)
+✔ U1.2 young-boy: a lean build skins only the indexed geometry (box and sole candidates), never the 5x de-indexed one (162.9233ms)
+✔ U1.2 young-girl: a lean build skins only the indexed geometry (box and sole candidates), never the 5x de-indexed one (80.8564ms)
+✔ U1.3 default: the lean build and the classic build give the same character (height, gait, sole lift per frame, bone poses) (141.3744ms)
+✔ U1.3 man: the lean build and the classic build give the same character (height, gait, sole lift per frame, bone poses) (529.6841ms)
+✔ U1.3 woman: the lean build and the classic build give the same character (height, gait, sole lift per frame, bone poses) (520.4107ms)
+✔ U1.3 teen-boy: the lean build and the classic build give the same character (height, gait, sole lift per frame, bone poses) (555.8135ms)
+✔ U1.3 teen-girl: the lean build and the classic build give the same character (height, gait, sole lift per frame, bone poses) (507.3844ms)
+✔ U1.3 young-boy: the lean build and the classic build give the same character (height, gait, sole lift per frame, bone poses) (519.5662ms)
+✔ U1.3 young-girl: the lean build and the classic build give the same character (height, gait, sole lift per frame, bone poses) (478.3227ms)
+✔ U1.4 a swap with yieldToMain runs in steps (>= 3 yields before the install) and installs in one synchronous block (37.3833ms)
+✔ U1.4 a real lean build is split into steps: >= 8 yields, each stage reported, longest stretch small (164.3922ms)
+✔ U1.4 a swap superseded during a yield is dropped without side effects (1.2168ms)
+✔ U1.5 after warm(next) the swap needs no fetch, no build and installs without another yield (1.6845ms)
+✔ U1.6 every staged load draws the model hidden BEFORE the install (cold swap, tap before the warm finished); a direct swap and a dropped warm do not (2.0227ms)
+✔ U1.5 warm does nothing for the model on screen or an unknown id, and a direct (no-flag) swap ignores the slot (9.4013ms)
+✔ U3.3 a warm model nobody takes is disposed: when another swap goes elsewhere, on dropWarm, and when dropped while building (27.1161ms)
+✔ U3.4 cancelPendingWarm (the game resumed): a warm still being built stops at its next step and builds no further stage; a finished warm is kept (130.5138ms)
+✔ U3.1 evicting a cached file closes its decoded images exactly once and leaves a kept one alone (41.0744ms)
+✔ U3.1 a source being cloned is not evicted under the clone (the clone shares its images) (42.8512ms)
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+  [U2.3 man] sweep worst 0.000 mm, random-blend worst 0.000 mm, set 24 of 3524; depth up to 74.8 mm, non-zero in 383/400 blends
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+  [U2.3 woman] sweep worst 0.000 mm, random-blend worst 0.000 mm, set 27 of 3223; depth up to 66.1 mm, non-zero in 388/400 blends
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+  [U2.3 teen-boy] sweep worst 0.000 mm, random-blend worst 0.000 mm, set 27 of 3341; depth up to 72.0 mm, non-zero in 383/400 blends
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+  [U2.3 teen-girl] sweep worst 0.000 mm, random-blend worst 0.000 mm, set 27 of 3282; depth up to 66.4 mm, non-zero in 393/400 blends
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+  [U2.3 young-boy] sweep worst 0.000 mm, random-blend worst 0.000 mm, set 26 of 3107; depth up to 56.1 mm, non-zero in 385/400 blends
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+  [U2.3 young-girl] sweep worst 0.000 mm, random-blend worst 0.000 mm, set 31 of 3296; depth up to 53.8 mm, non-zero in 395/400 blends
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+✔ U3.2 108 cycle-order swaps: cache bytes stay within the budget, <= 3 files, <= 2 live, fetched capped, fetchCount exact (979.4317ms)
+✔ U3.2 the budget policy: a repeat of a cached model does not fetch, and the least recently used file is the one evicted (2.3301ms)
+✔ step 0: the timing recorder keeps stages per swap in order and caps its size (1.5492ms)
+✔ U2.1 man: an airborne update skins only the reduced sole set (<= 160 vertices, <= 1/10 of the classic set), and lifts within 1 mm of the full scan (341.0948ms)
+✔ U2.1 woman: an airborne update skins only the reduced sole set (<= 160 vertices, <= 1/10 of the classic set), and lifts within 1 mm of the full scan (224.8083ms)
+✔ U2.1 teen-boy: an airborne update skins only the reduced sole set (<= 160 vertices, <= 1/10 of the classic set), and lifts within 1 mm of the full scan (205.1401ms)
+✔ U2.1 teen-girl: an airborne update skins only the reduced sole set (<= 160 vertices, <= 1/10 of the classic set), and lifts within 1 mm of the full scan (305.3645ms)
+✔ U2.1 young-boy: an airborne update skins only the reduced sole set (<= 160 vertices, <= 1/10 of the classic set), and lifts within 1 mm of the full scan (282.6145ms)
+✔ U2.1 young-girl: an airborne update skins only the reduced sole set (<= 160 vertices, <= 1/10 of the classic set), and lifts within 1 mm of the full scan (217.7051ms)
+✔ U2.2 at the apex plateau the unchanged pose is not scanned again (20 settled frames skin <= 2x the set in total) (35.7309ms)
+✔ U2.3 man: the sole depth of the reduced set matches the full set at every sweep pose (every action, 120 times) and at 400 random blends, within 1 mm (936.9406ms)
+✔ U2.3 woman: the sole depth of the reduced set matches the full set at every sweep pose (every action, 120 times) and at 400 random blends, within 1 mm (965.6001ms)
+✔ U2.3 teen-boy: the sole depth of the reduced set matches the full set at every sweep pose (every action, 120 times) and at 400 random blends, within 1 mm (881.7301ms)
+✔ U2.3 teen-girl: the sole depth of the reduced set matches the full set at every sweep pose (every action, 120 times) and at 400 random blends, within 1 mm (866.9568ms)
+✔ U2.3 young-boy: the sole depth of the reduced set matches the full set at every sweep pose (every action, 120 times) and at 400 random blends, within 1 mm (838.6185ms)
+✔ U2.3 young-girl: the sole depth of the reduced set matches the full set at every sweep pose (every action, 120 times) and at 400 random blends, within 1 mm (939.9438ms)
+✔ registry.create with yieldToMain and mark builds the real lean character and reports the stages (47.9883ms)
+✔ every profile has a unique id, a url, a positive height and camera heights below the head (4.2483ms)
+✔ the default profile reproduces the pre-CHAR camera exactly (pivot 1.52, eye 1.62 at 1.72 m) (0.2938ms)
+✔ other profiles scale the camera heights with their height (0.1775ms)
+✔ dev-only profiles are reachable by id but not offered by the cycle (0.4868ms)
+✔ resolveStartCharacter: no flag is dormant, the flag selects, invalid ids fall back (1.7918ms)
+✔ character storage uses the k3d.* try/catch pattern (0.6051ms)
+✔ bodyVisible truth table (0.2909ms)
+✔ registry: one parse per url, independent instances, failures are not cached (9.3091ms)
+✔ registry.trim drops cached files nobody uses and keeps live ones (1.148ms)
+✔ swapper: installs, disposes the old model, applies camera + body rule and persists on request (2.1079ms)
+✔ swapper: a broken profile warns once and restores the default (0.9865ms)
+✔ swapper: unknown id and a failing default never leave the player without a model (41.9037ms)
+✔ swapper: a stale swap is thrown away and disposed (26.8844ms)
+✔ swapper: compile:false skips prepare (the no-flag path stays as before) (1.2104ms)
+✔ swapper: a prepare failure disposes the new model and falls back (1.2047ms)
+✔ regression: a model that finishes loading while driving (or flying) stays hidden (2.6654ms)
+✔ GlbCharacter: the one-argument constructor (pedestrians) still yields the 1.72 m default (289.1081ms)
+✔ GlbCharacter: opts.height normalises to the profile height with the feet on the ground (110.8595ms)
+✔ findClipByName matches exact names; GlbCharacter falls back to the word search for a missing name (150.7242ms)
+✔ cloneSource keeps one skeleton per glTF skin (not one per mesh) and its own materials (111.4423ms)
+✔ adult-man: the shipped GLB has the profile's clips, its foot bones and cut-out hair; the MIT notice ships beside it (6.6459ms)
+✔ adult-woman: the shipped GLB has the profile's clips, its foot bones and cut-out hair; the MIT notice ships beside it (5.2106ms)
+✔ CHAR-P4: the six MPFB profiles exist, in the cycle, with their own file, height and the Jump clip as the airborne pose (0.3944ms)
+✔ man: the shipped GLB has the profile's clips (incl. Jump), foot_l/foot_r, one skin, two materials (cut-out hair) and two textures (2.6357ms)
+✔ woman: the shipped GLB has the profile's clips (incl. Jump), foot_l/foot_r, one skin, two materials (cut-out hair) and two textures (7.8115ms)
+✔ teen-boy: the shipped GLB has the profile's clips (incl. Jump), foot_l/foot_r, one skin, two materials (cut-out hair) and two textures (11.055ms)
+✔ teen-girl: the shipped GLB has the profile's clips (incl. Jump), foot_l/foot_r, one skin, two materials (cut-out hair) and two textures (8.0306ms)
+✔ young-boy: the shipped GLB has the profile's clips (incl. Jump), foot_l/foot_r, one skin, two materials (cut-out hair) and two textures (21.4788ms)
+✔ young-girl: the shipped GLB has the profile's clips (incl. Jump), foot_l/foot_r, one skin, two materials (cut-out hair) and two textures (42.8266ms)
+✔ F1: setVisual keeps the rendered facing for every heading (no mirrored yaw past 90 degrees) (6.8307ms)
+✔ F2: the direct (no-flag) path loads with loadDirect only: no parse cache, no clone (1.3744ms)
+✔ F2: the swapper uses the direct path only when asked (no-flag start) and installs through the usual step (1.3935ms)
+✔ F3: an unknown id while a swap is loading does not cancel it, and loading is clear at the end (1.0567ms)
+✔ F3: asking for the model already on screen drops a pending swap and clears loading at once (1.4012ms)
+✔ F3: loading stays true until the newest of two overlapping swaps finishes (1.0808ms)
+✔ F4: a superseded failure does not load or prepare the default fallback (0.9717ms)
+✔ F8: a failing default says so (no "falling back to default" for the default itself) (0.6962ms)
+✔ F5: the parsed cache keeps the default and the last two profiles; revisits do not fetch again (2.1181ms)
+✔ F5: a file that falls out of the default + last-two set is released (registry level) (0.6877ms)
+✔ findClip prefers exact names and ignores jump variants for run (1.7015ms)
+✔ stripRootMotion removes net drift but keeps the bob (2.4084ms)
+✔ shipped character model normalises to a 1.72 m figure standing on the origin, facing +Z (330.1515ms)
+✔ a model without the required clips is rejected (16.7353ms)
+✔ follow: trails a steadily moving target by velocity / rate at any step size (1.6452ms)
+✔ the chase camera ends up in the same place at 20, 60 and 144 fps (74.5599ms)
+✔ behind the car at speed, a steady boom (no creeping or jitter) (4.7849ms)
+✔ a wall behind the car: the camera never passes it, not even on the frame it first cuts the boom (34.3219ms)
+✔ a parked car under the boom: the camera rises over it instead of entering it (8.833ms)
+✔ reversing: a short shunt keeps the view ahead; a long reverse pans round to look back, no faster than maxSwing (4.6781ms)
+✔ V cycles the chase distance through the presets (1.2684ms)
+✔ lamp state: brake lamps with the brake or handbrake, reversing lamps in reverse (1.5418ms)
+✔ phaseAt: the frozen Day setting is the untouched daylight (every factor exactly 1, no night) (4.0679ms)
+✔ phaseAt: night is dark with lamps and stars; dusk and dawn pass through it continuously (31.3677ms)
+✔ phaseAt: lamps come on through sunset and are fully lit before the sky is dark (0.4368ms)
+✔ lightAt: the sun by day, a moon by night, and the light is dark whenever they change over (11.3166ms)
+✔ advanceHour: a day of play takes 13 min 25 s (daylight 9 min 45 s, night 3 min 40 s) and wraps (2.6533ms)
+✔ withWeather: rain closes the sky, dims the sun, thickens the haze and brings the lamps on (0.503ms)
+✔ stepWeather: a shower builds, soaks the ground, stops, and the ground dries more slowly (0.8665ms)
+✔ Showers: occasional, repeatable for a seed, never before three minutes (6.9348ms)
+✔ startModes: address beats the saved choice beats the default; an automated browser gets a frozen dry day (13.0682ms)
+✔ house numbers run consecutively across the Main Bazaar frontages (6.5943ms)
+✔ every pinned business resolves to a lot on a known frontage (0.7523ms)
+✔ lot plans are deterministic and sized to the fitted lot count (1.8077ms)
+✔ goods in a five-foot way always leave a walkable corridor (4.6553ms)
+✔ the median exists along most of the street and stays between the carriageways (3.1809ms)
+✔ drive graph holds only carriageway classes a car may use (3.084ms)
+✔ regression: no drive edge runs along a pedestrian-only way (121.6708ms)
+✔ routes avoid the Darul Hana footbridge and pedestrian lanes such as Indian Mosque Lane (14.7656ms)
+✔ one-way edges are only travelled from node a to node b (42.3696ms)
+✔ synthetic: one-way forces a detour, disconnected pieces never join, crossing ways without a node do not connect (1.0647ms)
+✔ real data: a disconnected drive component is never routed to from the main network (2.1243ms)
+✔ GPS destinations: all five reachable from the car spawn, ending on a public uncovered road (12.3444ms)
+✔ heading preference: a moving car is not sent into a U-turn when the road ahead also leads there (1.9133ms)
+✔ truth table: parseFlags (default on) (2.8102ms)
+✔ parseFlags with defaultOn=false (no location): everything off unless a value is given (0.3976ms)
+✔ the result is frozen; getFlags reads location once; no location means all off (0.4645ms)
+✔ v9Enabled, ux1Enabled and charEnabled follow the registry (19.7217ms)
+✔ a business tag never decides the architectural class of a building (1.5976ms)
+✔ religious, civic and monument forms come from the footprint's own tags (0.5649ms)
+✔ uncertain evidence gives a conservative default, and the registry outranks tags (1.3984ms)
+✔ every registry entry is complete, coordinate-free and has its model files (90.0083ms)
+✔ each landmark has exactly one protected building record, classified from the registry (14.7493ms)
+✔ the temple is not a shophouse, the food court is not a shoplot, the opera stage is its own structure (3.7188ms)
+✔ no generic building remains beneath a landmark model, and no landmark is drawn twice (139.4888ms)
+✔ landmark positions, orientation and scale follow the mapped features (250.9788ms)
+✔ collision comes from the model, once: solid halls, open forecourt and dining floor (0.8284ms)
+✔ a protected landmark passed to a generic renderer fails loudly (0.8426ms)
+✔ every generic building generator is behind the guard (10.1398ms)
+✔ the carved host blocks stay ordinary shophouse rows with their business signs (5.7494ms)
+✔ no building anywhere combines a non-shop architectural class with shopfront geometry (1455.0551ms)
+✔ Jalan Carpenter runs through the Harmony Arch and midway between its blocks, junctions unmoved (260.4997ms)
+✔ flag: on with ?m5=1; off without a location, where no M5 row, block, lot table or road cut exists (492.5373ms)
+✔ Carpenter Street rows are mapped frontage edges of the current chunk rings, and the two added blocks are those rings (0.8798ms)
+✔ rows face the street, the corner lot of the Bishopgate row is the Carpenter Street corner, and lot tables fit (0.8485ms)
+✔ generic boards carry a trade word only: no name, no number (0.2664ms)
+✔ the carriageway line lies midway between the mapped frontages, which stand 7.5 to 9.2 m apart (0.6253ms)
+✔ the chunk road and street furniture leave the new stretch to the section (0.4508ms)
+✔ no street lamp stands beside a parked car, and the north row keeps to its own block at the Jalan China end (0.6879ms)
+✔ flag off: the chunk data, the lot styles and the lists are untouched (34.7086ms)
+✔ the frontage lines are the mapped block edges (12.4843ms)
+✔ patch: the north block becomes seven stepped two-storey pieces and every block fronts India Street (4.1537ms)
+✔ street frame: 10 to 15 m between the frontages, columns on the middle line, stalls clear of them (5.8758ms)
+✔ lot styles: bright paint on India Street; Jalan Gambier keeps its paint and gains blinds (0.7664ms)
+✔ Jalan Gambier: parked cars stand at the kerb of their own street, clear of every other carriageway and building (8.5297ms)
+✔ boards: only mapped businesses get one, on the nearest lot of the street frontage (7.5458ms)
+✔ flag off: no graves (33.1695ms)
+✔ graves: inside a mapped cemetery, off every road and path, clear of buildings, lying across the direction of Mecca (30.1908ms)
+✔ City Mosque: the mapped outline has the round projection the entrance is built on; verified counts are pinned (2.0583ms)
+✔ floating mosque: one minaret, taller than the dome; the building is mapped in chunk -1_-2 (1.4172ms)
+✔ flag off: no fronts, no gate, no obstacles, no keep-out, the mapped outline stays a wall (6.4598ms)
+✔ the frontage table is what the map says: every listed edge is a mapped shophouse frontage within 12 m of Jalan Padungan (19.6691ms)
+✔ the Cat Column stands on the mapped node, on the island between the three carriageways (16.862ms)
+✔ the paifang is open: four piers beside the two carriageways that pass under it, and the Great Cat on the island in front (21.2946ms)
+✔ kapcai stand off the carriageways and in front of a Padungan lot (7.8245ms)
+✔ flag off: no entrance, no obstacles, no sign (6.7674ms)
+✔ Plaza Merdeka: the entrance stands on a mapped face of the mall, is where the mapped footway arrives, and carries the mapped name (48.3762ms)
+✔ verified forms are pinned: a corner turret and three bays on the Square Tower, six columns under the clock tower (0.2374ms)
+✔ promenade walk: paved runs follow the railing, stay on land and off the carriageways (25.22ms)
+✔ offsetRing grows a ring by its distance whichever way it is wound (1.7709ms)
+✔ waterfront props: festoons, palms, bins and kapcai exist only with the flag, block as they should, and festoons span lamp to lamp (10.4459ms)
+✔ promenade walk: the landward edge runs forward everywhere, also at the jetty jog near the Square Tower (26ms)
+✔ withDataVersion appends ?v= or &v= only when a non-empty hash is supplied (1.2461ms)
+✔ bakeStandInWalker builds a valid VAT with top, bottom, skin and hair parts at Low, Medium and High cells (115.3472ms)
+✔ Credits carries the verbatim Microsoft Rocketbox MIT notice, every shipped reference photo author, and index.html drops "plain grey" (5.4928ms)
+✔ M5 procedural landmarks build real low-detail meshes (< 35 % of high tris) and City Mosque high stays > 3000 tris (192.5034ms)
+✔ chunks -1_-1 and -2_-1 stay within +12 % of ?m5=0 at low detail (2725.4451ms)
+✔ V5Scene street-block split adds at most 6 draw calls and produces sub-corridor bounding boxes (1789.1067ms)
+✔ overrides & widths: ?roads=0 keeps Night 1 widths; ?roads=1 applies lanes * 3.3 m, overrides and Satok Bridge (4.9788ms)
+✔ false footWet bridge decks removed across Jalan Main Bazaar and Jalan Gambier (3.0852ms)
+✔ bridge & overpass clearances >= 5.3 m above crossed carriageways (4.484ms)
+✔ roundabouts, splitters, give-way lines, medians, twin-arm lamps and Bulatan Engleham / Kipali rules (1692.5316ms)
+✔ budgets: chunk JSON stays within +35 % and per-chunk triangles stay within +15 % (?roads=1 vs ?roads=0) (2813.5224ms)
+✔ signals.json covers mapped & inferred junctions with multi-approach poles encoded in chunks (1593.419ms)
+✔ crossing roads never share a green: skewed crossroads get two phases, one-corridor crossings one (2436.3995ms)
+✔ all nodes of a split dual-carriageway signal junction cycle synchronously on one timer; ?inferredSignals=0 disables inferred ones (71.1761ms)
+✔ roundabout priority: entry vehicle gives way to circulating vehicle regardless of road class, and multi-lane one-ways keep left (3.6004ms)
+✔ a junction box stops traffic at its first node on red, even where that node only splits the road, and never inside it (1.1208ms)
+✔ drive-graph marks real Kuching roundabouts with EDGE_ROUNDABOUT | EDGE_ONEWAY and GPS routes traverse them clockwise (4.591ms)
+✔ flag: ?places=0 turns it off, on by default with a location, off under node (2.2258ms)
+✔ edge context: every chunk carries its neighbours' lines in whole metres, within the margins (1404.357ms)
+✔ flag off: the context is ignored, types are night 2's (29.4531ms)
+✔ chunk borders: two near-identical neighbours across a border differ in type no more often than inside a chunk (4010.6286ms)
+✔ kampung is a distance: a house 100 m from a Kampung road is in the village, one 250 m away is not (1.6244ms)
+✔ City Mosque forecourt: three machine-detected footprints by the mosque are marked, dropped at load with the flag only (666.4662ms)
+✔ Satok: stalls only on the car parks inside the mapped marketplace, clear of roads and buildings, capped per chunk (15.5531ms)
+✔ Satok: the market's name faces the tour camera of view 09 (2.1732ms)
+✔ The Spring: face 5 looks out to the tour camera of view 10, the entrance and boards stay on the face (2.689ms)
+✔ overture ids are safe integers above every OSM id and never negative (1.2834ms)
+✔ simplification keeps a subset of vertices within the tolerance (1.5616ms)
+✔ conflation keeps free footprints and drops duplicates, road, water and tiny ones (8.332ms)
+✔ pins hold four OSM and seven Overture businesses; every pin resolves to a lot (5.7973ms)
+✔ No. 42 is pinned to the verified OSM record; its Overture duplicate is hidden, not pinned (2.7921ms)
+✔ pin signs behaviour (child node with --experimental-transform-types) (919.6396ms)
+✔ fares grow with the road distance; a taxi fare is more than a delivery; money is in ten sen (1.8596ms)
+✔ a job has two stages; the clock starts at the pick-up; the payout is fare plus tip (0.9093ms)
+✔ the tip falls with lateness and with collisions, and never goes below nothing (0.4087ms)
+✔ arrival: near the stopping point or the place, and nearly at rest (0.2535ms)
+✔ job places: the file holds only job groups, in whole metres, every one near a public road; no names (6.1119ms)
+✔ a place is described by its kind and street, never by a business name (0.9479ms)
+✔ offers from the car in Jalan China: up to three, each drivable on the real road graph, nearest first (44.5864ms)
+✔ save and load round trip; nothing saved reads as null (0.7791ms)
+✔ a damaged, foreign or hostile saved value is refused, never trusted and never thrown on (1.8222ms)
+✔ storage that throws or is missing: load gives null, save gives false, nothing escapes (0.6023ms)
+✔ boxOverlap: apart, touching end on, side by side and at an angle; the push takes the first box clear (0.8633ms)
+✔ closing speed counts both vehicles; damage starts above a touch; a wreck keeps 40 % power; repair has a price (0.4632ms)
+✔ shove: the body moves clear and loses its speed toward the other vehicle; not into a wall (1.3642ms)
+✔ four kinds: sizes agree between physics, traffic and model; each drives, and they feel different (82.9104ms)
+✔ models: the pickup has a load bed and no rear glasshouse; the taxi a roof sign; the parked kapcai no rider (17.9409ms)
+✔ parking places: beside service roads and residential edges only, clear of the carriageway, fixed for a chunk (78.7194ms)
+✔ settle: only clear places are kept, none overlap, and the three starters stand a short walk from the car (16.5633ms)
+✔ all six kinds drive in the traffic; a bumped vehicle stands, hoots once, then drives on (87.8624ms)
+✔ the horn: a driver held up by the player within 30 m ahead edges past; one behind or far away does not (46.1269ms)
+✔ walkers ahead of a horn stop for a moment (0.556ms)
+worst relative distance error: 1.93e-7
+✔ origin maps to (0,0) (5.2073ms)
+✔ round trip geo -> local -> geo is sub-millimetre (0.8478ms)
+✔ local distances match WGS84 geodesic distances (< 5 mm per km) (3.0342ms)
+✔ axes: north is -Z, east is +X (0.3502ms)
+✔ 1 degree-fraction scale sanity (0.001 deg lat ~ 110.57 m at the equator) (0.2111ms)
+✔ flag is on by default (N1-M1): only ?ux1=0 turns it off (1.4364ms)
+✔ touch guide has no keyboard wording; keyboard guide names the keys (0.4108ms)
+✔ car direction and distance: +z is south, +x is east (0.4878ms)
+✔ no-car text: keyboard says Esc, touch says Pause, in both the car and no-car cases (0.415ms)
+✔ P hint only over the open map, never in OP (fly) mode or on foot (2.536ms)
+✔ E hint is suppressed in admin mode, and only on foot; G and R only on foot (1.9711ms)
+✔ hints repeat no more than once per cooldown (0.7546ms)
+✔ graph is non-trivial and inside the manifest area (4.7834ms)
+✔ waterfront spawn -> Fort Margherita crosses the river on Darul Hana Bridge (26.7167ms)
+✔ route length >= straight-line distance, endpoints exact, deterministic (68.9258ms)
+✔ no non-bridge edge of the graph has a segment midpoint in water (1281.8667ms)
+✔ routes to every landmark stay off the water; unreachable ones return null (190.3434ms)
+✔ a main road gets a kerb, a paved footpath and a drain on both sides, inside the painted concrete strip (6.6685ms)
+✔ a residential street has the drain at the road edge and no raised footpath (1.3686ms)
+✔ nothing is laid across another carriageway, and a building at the road edge narrows the layout away (0.5216ms)
+✔ one half of a dual road gets a median kerb on its right and the footpath on its left only (4.5166ms)
+✔ the Low preset keeps kerb, footpath and drain but drops service-road kerbs and uses fewer triangles (1.35ms)
+✔ lane lines follow road class and width (1.6464ms)
+✔ a stop line covers the approach half only (traffic keeps left) and none faces traffic leaving a one-way (0.6567ms)
+✔ chunk files carry the mapped crossings and bus stops, box junctions and only known sign boards (1661.99ms)
+✔ insetEdges moves only the frontage edge, for either winding (2.8345ms)
+✔ insetEdges mitres a corner between two frontage edges and keeps vertex count (0.5085ms)
+✔ edgeOutward points away from the polygon (0.4807ms)
+✔ procedural styling is deterministic and lot widths stay in the shophouse range (0.71ms)
+✔ associate: inside, unambiguous adjacent, ambiguous and far points (0.9686ms)
+✔ normName folds case, punctuation and filler words (1.9907ms)
+✔ sign categories and the Google Maps link (0.9188ms)
+✔ heritage rows: frontage edges are valid, arcade inset stays inside the outline (2156.2906ms)
+✔ places: ids are unique, signs only on verified places with a valid wall edge (1492.2032ms)
+✔ traffic keeps to streets that lead on: no service road, no covered way, no dead end (48.1948ms)
+✔ vehicles appear in the ring round the player, on the left of two-way streets, and never against a one-way (298.8719ms)
+✔ vehicles do not drive into each other (no signals) (643.0916ms)
+✔ vehicles do not drive into each other (a signal at every junction) (558.7563ms)
+✔ a queue behind a stopped vehicle stays a queue: nobody drives through the one in front (135.9585ms)
+✔ a vehicle stops for a walker in its path and drives on when the way is clear (12.8486ms)
+✔ vehicles wait at a red signal and cross on green (263.0607ms)
+✔ the same seed gives the same traffic (74.9986ms)
+✔ v9flag: false when location is undefined, true only for ?v9=1, read once (3.1361ms)
+✔ v9FacadePaint: same hue as the facade, more saturated by V9_PAINT_SAT and darker by V9_PAINT_DARK (HSL); greys stay grey (1.2872ms)
+✔ v9 arcade geometry (child node with --experimental-transform-types) (8906.5973ms)
+✔ accelerates smoothly from rest and tops out at the limit (47.515ms)
+✔ S brakes to a stop, then reverses up to the reverse limit; W brakes a reversing car (11.9441ms)
+✔ coasting slows gently, the handbrake stops the car much sooner (50.4848ms)
+✔ A steers left, D steers right, and steering is eased in and returns to centre (3.4027ms)
+✔ lateral acceleration stays within tyre grip at speed (no instant spin), and a tight turn is possible when slow (7.5303ms)
+✔ the handbrake lets the tail slide in a turn (3.6183ms)
+✔ off the carriageway the car is slowed, back on it full speed returns (6.2741ms)
+✔ water, unloaded chunks and the map edge stop the car where it is (34.0365ms)
+✔ a deck without a mapped carriageway (footbridge, pier) is refused (7.0871ms)
+✔ ride height, pitch and roll follow the ground under the wheels (9.9921ms)
+✔ boxContact: clear, touching and overlapping boxes (24.1683ms)
+✔ a head-on hit stops the car at the wall; it never ends up inside the building (25.0726ms)
+✔ a glancing hit slides along the wall and turns the nose away (33.7257ms)
+✔ V8.1: the same driving gives the same path at 30, 60 and 144 fps and through 100 ms stalls (48.5021ms)
+✔ a 2.7 m gap between two obstacles is passable, a 1.6 m gap is not (24.674ms)
+✔ the parked car blocks walking but not itself (2.2221ms)
+✔ R returns the car to the last pose it held on the carriageway (8.1056ms)
+✔ V8.2 R: in a narrow lane off the mapped centre line, the car is put in the lane, not on the line (2.6876ms)
+✔ V8.2 R: poses remembered while driving the lane are verified, and the newest is used (25.9074ms)
+✔ V8.2 R: a remembered pose that is now blocked, inside a building or off the drawn map is skipped (3.549ms)
+✔ V8.2 R: with no safe place the car is not moved, and the reason says whether the ground is still loading (12.0954ms)
+✔ V8.2 R: the car is put on the carriageway with its whole body, on gentle ground, away from water (3.6731ms)
+✔ V8.2 R: a one-way street keeps its direction; the search follows the nearest carriageway at a junction (10.901ms)
+✔ the car waits on Jalan China, in the free lane between the frontages, facing the direction of the one-way street (6.3317ms)
+✔ playable area: every mapped carriageway within 300 m of Jalan China is wide enough for the car (62.1304ms)
+✔ playable area: Jalan China connects to the surrounding streets (a real block can be driven round) (27.5539ms)
+✔ walkers at Jalan Padungan: near the player, never inside a wall or the water, off the carriageway (273.13ms)
+✔ walkers at a suburb: near the player, never inside a wall or the water, off the carriageway (249.7ms)
+✔ a walker waits rather than walk into the player, and walks on afterwards (19.3582ms)
+✔ walkers leave with the chunk they stand on (26.7084ms)
+✔ flag `life`: on by default in a browser, ?life=0 turns the traffic and the walkers off, off under node (0.4828ms)
+ℹ tests 341
+ℹ suites 0
+ℹ pass 341
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 14565.7196

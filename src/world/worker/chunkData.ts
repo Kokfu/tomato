@@ -6,6 +6,7 @@ import { QUANT } from '../config.ts';
 import type { ChunkData } from '../types.ts';
 import { ROAD_WIDTHS } from '../district/mainBazaar.ts';
 import { patchHeroData } from '../district/indiaStreet.ts';
+import { patchPlacesData } from '../district/places3.ts';
 
 /** Every correction to a downloaded chunk, in order. Add new ones here, not in ChunkManager.fetchChunk. */
 export function patchChunkData(data: ChunkData): void {
@@ -13,6 +14,8 @@ export function patchChunkData(data: ChunkData): void {
   for (const r of data.roads) if (ROAD_WIDTHS[r.id]) r.w = r.rw = Math.round(ROAD_WIDTHS[r.id] * QUANT);
   // N1-M5: India Street's rows get their street frontage (district/indiaStreet.ts; nothing happens with ?m5=0).
   patchHeroData(data);
+  // N3-M2: machine-detected footprints in a landmark's forecourt are dropped (district/places3.ts; not with ?places=0).
+  patchPlacesData(data);
 }
 
 /** A cheap summary of a patched chunk (counts, ids, widths, heights) that differs when the corrections differ. */

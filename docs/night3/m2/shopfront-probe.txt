@@ -1,0 +1,17 @@
+# tools/dev/shopfront-probe.mts on the dev server, row ends skipped (final version)
+## ?places=0
+china {"tests":414,"walkable":0,"open":{}}
+main-bazaar {"tests":961,"walkable":0,"open":{}}
+india {"tests":667,"walkable":3,"open":{"row:233689135":{"n":153,"open":2,"worst":4.85,"at":[-106.5,-201.9]},"row:233689193":{"n":36,"open":1,"worst":4.49,"at":[-210.7,-147.6]}}}
+gambier {"tests":510,"walkable":3,"open":{"row:233689135":{"n":153,"open":2,"worst":4.85,"at":[-106.5,-201.9]},"row:233689193":{"n":36,"open":1,"worst":4.49,"at":[-210.7,-147.6]}}}
+padungan {"tests":260,"walkable":0,"open":{}}
+## ?places=1
+china {"tests":414,"walkable":0,"open":{}}
+main-bazaar {"tests":961,"walkable":0,"open":{}}
+india {"tests":667,"walkable":3,"open":{"row:233689135":{"n":153,"open":2,"worst":4.85,"at":[-106.5,-201.9]},"row:233689193":{"n":36,"open":1,"worst":4.49,"at":[-210.7,-147.6]}}}
+gambier {"tests":510,"walkable":3,"open":{"row:233689135":{"n":153,"open":2,"worst":4.85,"at":[-106.5,-201.9]},"row:233689193":{"n":36,"open":1,"worst":4.49,"at":[-210.7,-147.6]}}}
+padungan {"tests":260,"walkable":0,"open":{}}
+## earlier run with row ends included (V5 rows every metre from 1 m): ?places=0 then ?places=1
+china {"tests":450,"walkable":10,"open":{"v5:S2":2,"v5:N2":"3 of 3 (the whole lot)","v5:N3":1,"v5:UE":2,"v5:CB":2}}
+china {"tests":450,"walkable":6,"open":{"v5:S2":2,"v5:UE":2,"v5:CB":2}}  (S2/UE/CB: the walk turns into the side lane at the row end)
+India/Gambier: the 3 remaining walk-ins are Indian Mosque Lane (way 196047762, covered footway through the block) and the covered India Street mall (way 69928034).

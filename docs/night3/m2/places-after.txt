@@ -1,0 +1,8 @@
+satok-overview {"fps":60,"calls":123,"tris":267601,"geo":261,"tex":63,"chunks":34,"pos":[-2560,3.7,420]}
+satok-stalls {"fps":60,"calls":150,"tris":229535,"geo":291,"tex":68,"chunks":36,"pos":[-2575,1.9,492]}
+satok-halls {"fps":60,"calls":194,"tris":239306,"geo":291,"tex":68,"chunks":36,"pos":[-2600,2.4,470]}
+satok-bridge {"fps":60,"calls":161,"tris":216424,"geo":322,"tex":74,"chunks":43,"pos":[-2280,1.8,420]}
+spring-oblique {"fps":60,"calls":87,"tris":171117,"geo":166,"tex":50,"chunks":22,"pos":[1622.9,20.1,2536.8]}
+spring-road {"fps":60,"calls":103,"tris":189806,"geo":166,"tex":50,"chunks":22,"pos":[1650,19,2560]}
+mosque-forecourt-top {"fps":60,"calls":142,"tris":369899,"geo":303,"tex":67,"chunks":37,"pos":[-430,3.9,0]}
+border-flip-kampung {"fps":60,"calls":142,"tris":248049,"geo":324,"tex":74,"chunks":44,"pos":[-1257.9,1.8,-1236.1]}

@@ -13,6 +13,7 @@ import { plazaObstacles } from './district/plazaMerdeka.ts';
 import { isOpenGate, padunganObstacles } from './district/padungan.ts';
 import { iconsEnabled } from './icons/iconsFlag.ts';
 import { crocObstacles } from './icons/places.ts';
+import { satokObstacles } from './district/satok.ts';
 import type { LandmarkSite } from './landmarks/LandmarkModels.ts';
 
 interface Wall {
@@ -153,8 +154,9 @@ export class CollisionWorld {
     }
     // N1-M5 place 3: canopy columns and stalls of India Street, parked cars of Jalan Gambier.
     // Icons Q1: the bronze crocodiles' plinths.
+    // N3-M2: the Satok weekend-market stalls (district/satok.ts, `?places=1`).
     const icons = iconsEnabled() ? crocObstacles(chunkKey(data.cx, data.cz)) : [];
-    for (const o of [...heroObstacles(data), ...plazaObstacles(data), ...padunganObstacles(data), ...icons]) {
+    for (const o of [...heroObstacles(data), ...plazaObstacles(data), ...padunganObstacles(data), ...satokObstacles(data), ...icons]) {
       const ring = Float32Array.from(o.ring);
       walls.push({ ...bbox(ring), rings: [ring], top: this.height.sample(ring[0], ring[1]) + o.h });
     }
