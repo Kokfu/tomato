@@ -71,6 +71,13 @@ export class NightLights {
   setLow(low: boolean): void {
     this.max = low ? LOW_LIGHTS : NL_MAX;
     this.maxHeads = low ? 1 : 2;
+    // (merge, diagnostic: `?nlfix=` fixed and `?nlheads=` headlight slots on Low, to measure what each costs the phone)
+    if (low) {
+      const q = typeof location === 'undefined' ? null : new URLSearchParams(location.search);
+      const fix = q?.get('nlfix'), heads = q?.get('nlheads');
+      if (heads !== null && heads !== undefined) this.maxHeads = Math.max(0, Math.min(2, +heads || 0));
+      if (fix !== null && fix !== undefined) this.max = this.maxHeads + Math.max(0, Math.min(NL_MAX - 2, +fix || 0));
+    }
   }
 
   /** `dark`: darkness of the hour 0..1 (no rain share). */
