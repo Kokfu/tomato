@@ -1,0 +1,17 @@
+
+Running 12 tests using 1 worker
+
+  ok  1 [desktop-1920] › tests\e2e\character-p5.spec.ts:67:1 › E1.1 desktop: 12 swaps in cycle order after warm-up, worst frame from tap to 1 s after <= 50 ms (29.9s)
+  ok  2 [desktop-1920] › tests\e2e\character-p5.spec.ts:79:1 › E1.1 4x CPU throttle (emulation, not a phone): worst frame <= 100 ms (35.0s)
+  ok  3 [desktop-1920] › tests\e2e\character-p5.spec.ts:88:1 › E1.2 stage timings: present, in order, and no build step longer than 25 ms (2.3s)
+  ok  4 [desktop-1920] › tests\e2e\character-p5.spec.ts:113:1 › E2.1 landing and the airborne update cost, all six characters (26.3s)
+  ok  5 [desktop-1920] › tests\e2e\character-p5.spec.ts:159:1 › E3.1 18 laps = 108 switches with the pause-menu flow (swap, then warm the next): renderer counts flat, no model piles up (11.1s)
+  ok  6 [desktop-1920] › tests\e2e\character-p5.spec.ts:196:1 › E4.1 N9 (?char): entering OP fly mode in mid-air settles the hidden body to the rest pose once, and again on a second entry (1.9s)
+  ok  7 [desktop-1920] › tests\e2e\character-p5.spec.ts:211:1 › E4.2 N9 without ?char: no settle call on entering OP mode (the no-flag game is unchanged) (2.3s)
+  ok  8 [desktop-1920] › tests\e2e\character-p5.spec.ts:222:1 › E5.1 G2: the picker warms the selected card, Confirm installs it and resumes; no warm stage runs after the game resumed (4.3s)
+  ok  9 [desktop-1920] › tests\e2e\character-p5.spec.ts:247:1 › E6.1 G1c: the first draw of a model happens hidden before it is installed (cold hook swap), and the pause menu does not start the next warm in the frames after a swap (4.0s)
+  ok 10 [desktop-1920] › tests\e2e\icons.spec.ts:20:3 › Kuching icons Q1-Q3 › Q1: the bronze crocodiles stand on the waterfront, block a walker, and spout water only during the show (5.2s)
+  ok 11 [desktop-1920] › tests\e2e\icons.spec.ts:45:3 › Kuching icons Q1-Q3 › Q2: the fritter cart opens 13:00-15:00 with a vendor and a queue, and shuts outside those hours and in heavy rain (4.0s)
+  ok 12 [desktop-1920] › tests\e2e\icons.spec.ts:65:3 › Kuching icons Q1-Q3 › Q3: the Great Cat wears the outfit of the date, and lights at Deepavali; ?icons=0 is the plain cat and the old cart (17.7s)
+
+  12 passed (2.5m)
