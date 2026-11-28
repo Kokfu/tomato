@@ -13,6 +13,7 @@ import { CLOCK, clockListeners } from '../env.ts';
 import { CROC, CROC_KEY, crocodiles } from '../icons/places.ts';
 import { pageCalendar, showOn } from '../icons/calendar.ts';
 import { Model, col, type V3 } from './kit.ts';
+import { adopt, adopter } from '../worker/adopt.ts';
 
 const BRONZE = col(0x7a5930), BRONZE_DARK = col(0x553d22), BRONZE_HI = col(0xa47c45), TEETH = col(0xc8a66a), EYE = col(0x241a10);
 const GRANITE = col(0x8b8882), GRANITE_TOP = col(0xa29e96), JET = col(0x8cc8ff);
@@ -21,6 +22,13 @@ const GRANITE = col(0x8b8882), GRANITE_TOP = col(0xa29e96), JET = col(0x8cc8ff);
 const jets = new Set<THREE.Mesh>();
 const showJets = (hour: number) => { const on = showOn(hour, pageCalendar().day); for (const j of jets) j.visible = on; };
 clockListeners.push((hour) => showJets(hour));
+// (the chunk worker builds this model: the main thread keeps the jets it rebuilds, src/world/worker/adopt.ts)
+adopter('croc-jets', (o) => {
+  const m = o as THREE.Mesh;
+  jets.add(m);
+  m.geometry.addEventListener('dispose', () => jets.delete(m));
+  m.visible = showOn(CLOCK.hour, pageCalendar().day);
+});
 
 /** Body spine of one crocodile above its plinth top: [along, up, radius]. Tail on the plinth, head raised. */
 const SPINE: [number, number, number][] = [
@@ -109,9 +117,7 @@ export const buildCrocodiles: LandmarkBuilder = ({ data, ctx }) => {
     spray.material = ctx.mats.lampGlow;
     spray.castShadow = spray.receiveShadow = false;
     delete spray.userData.landmark;
-    jets.add(spray);
-    spray.geometry.addEventListener('dispose', () => jets.delete(spray));
-    spray.visible = showOn(CLOCK.hour, pageCalendar().day);
+    adopt(spray, 'croc-jets');
     group.add(spray);
   }
   return group;

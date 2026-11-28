@@ -5,6 +5,7 @@
 // typed arrays (moved, not copied, with `postMessage(..., transfer)`), and rebuilt on the main thread with the real
 // shared materials. Nothing in this file touches the GPU.
 import * as THREE from 'three';
+import { adoptRebuilt } from './adopt.ts';
 
 /** A material reference: the name of a shared `Materials` entry ("roads.2", "wallsTextured", ...), or a terrain material with its texture. */
 export type SMat = string | { key: 'terrain' | 'labels'; tex: STex };
@@ -245,6 +246,7 @@ export function deserializeObjects(b: SBuild, src: MaterialSource): THREE.Object
     o.visible = n.visible; o.renderOrder = n.renderOrder; o.castShadow = n.castShadow; o.receiveShadow = n.receiveShadow; o.frustumCulled = n.frustumCulled;
     Object.assign(o.userData, n.userData);
     for (const c of n.children) o.add(node(c));
+    adoptRebuilt(o);
     return o;
   };
   return b.nodes.map(node);
