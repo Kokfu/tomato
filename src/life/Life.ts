@@ -87,6 +87,11 @@ export class Life {
   extraObstacles: readonly Obstacle[] = [];
   /** N1-M7: no parked vehicles are drawn (`?m7=0`). */
   noParked = false;
+  /**
+   * P3 (adaptive quality): the share of the preset's vehicles and walkers the streets are filled up to. Those already
+   * there are not removed: they thin out as they drive and walk away.
+   */
+  crowd = 1;
 
   constructor(host: LifeHost, quality: Quality) { this.host = host; this.quality = quality.name; }
 
@@ -233,8 +238,8 @@ export class Life {
       if (Math.hypot(fx - this.last.x, fz - this.last.y) > 60) this.fresh = 4; // moved somewhere else: fill from close by
       this.fresh = Math.max(0, this.fresh - dt);
       this.last.set(fx, fz);
-      const fill: FillOptions = { want: Math.round(b.vehicles * (1 - 0.45 * night)), rMin: b.vMin, rMax: b.vMax, far: b.vFar, kinds: b.kinds, tints: PAINTS.length };
-      const walk: WalkOptions = { want: Math.round(b.walkers * (1 - 0.5 * night) * (1 - 0.6 * rain)), rMin: b.wMin, rMax: b.wMax, far: b.wFar };
+      const fill: FillOptions = { want: Math.round(b.vehicles * (1 - 0.45 * night) * this.crowd), rMin: b.vMin, rMax: b.vMax, far: b.vFar, kinds: b.kinds, tints: PAINTS.length };
+      const walk: WalkOptions = { want: Math.round(b.walkers * (1 - 0.5 * night) * (1 - 0.6 * rain) * this.crowd), rMin: b.wMin, rMax: b.wMax, far: b.wFar };
       // what the traffic brakes for: the player (the car as two circles) and every walker
       const obs = this.obstacles;
       let n = 0;

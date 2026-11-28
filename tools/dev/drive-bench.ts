@@ -53,6 +53,12 @@ const ADB = opt('adb', '');
 const COOL = +opt('cool', '0');
 /** --cool-cpu=40 (with --cool): also wait until the big CPU cluster is at or below this temperature. */
 const COOL_CPU = +opt('cool-cpu', '999');
+/** --adapt (P3): leave adaptive quality on (`?adapt=1`); each frame records the pixel ratio and detail step, each
+ *  scenario the controller's changes. Without it the bench switches adaptation off, as before. */
+const ADAPT = process.argv.includes('--adapt');
+/** --settle=60 (P3, with --adapt): before each scenario, wait (at most this many seconds) at its start until the
+ *  controller has made no change for 15 s. */
+const SETTLE = +opt('settle', '0');
 
 /** Battery level and temperatures of the phone from `dumpsys` (no settings are read or changed). */
 function thermal(): Record<string, number | string> | null {
@@ -179,6 +185,7 @@ function instrument(): void {
         calls: info.render.calls, tris: info.render.triangles, progs: info.programs?.length ?? 0,
         geo: info.memory.geometries, tex: info.memory.textures, heap: mem ? Math.round(mem.usedJSHeapSize / 1e5) / 10 : 0,
         built: ch.stats.built, disposed: ch.stats.disposed, fetched: ch.stats.fetched, chunks: ch.loadedCount, cam: camSample(),
+        pr: +k.renderer.getPixelRatio().toFixed(4), step: k.adaptive?.detailStep ?? 0,
         ...Object.fromEntries(Object.entries(P.acc).map(([key, v]) => [key, +(v as number).toFixed(2)])),
         ...(Object.keys(P.gc).length ? { gc: P.gc } : {}),
         ...(P.ng?.length ? { ng: P.ng.splice(0).slice(0, 12) } : {}),
@@ -426,7 +433,7 @@ async function run(page: Page, name: string, fn: () => Promise<any>) {
   for (const w of s.worst.slice(0, 5)) console.log('  worst', JSON.stringify(w));
   for (const b of s.worstBuilds) console.log('  build', JSON.stringify(b));
   for (const c of s.compiles) console.log('  compile', JSON.stringify({ ...c, keys: undefined }));
-  return { name, ...s, collision, frameTimes: frames.map((f: any) => [Math.round(f.t), f.dt, f.sp, f.heap, +(f.physics ?? 0).toFixed(1), +(f.pipeline ?? f.render ?? 0).toFixed(1), +(f.other ?? 0).toFixed(1), f.built, f.disposed, f.geo, f.tex, +(f.build ?? 0).toFixed(1)]) };
+  return { name, ...s, collision, frameTimes: frames.map((f: any) => [Math.round(f.t), f.dt, f.sp, f.heap, +(f.physics ?? 0).toFixed(1), +(f.pipeline ?? f.render ?? 0).toFixed(1), +(f.other ?? 0).toFixed(1), f.built, f.disposed, f.geo, f.tex, +(f.build ?? 0).toFixed(1), f.pr, f.step]) };
 }
 
 async function toCar(page: Page) {
@@ -488,12 +495,13 @@ try {
   page.on('console', (m) => { if (m.type() === 'error' || m.text().startsWith('bench')) console.log('[page]', m.text()); });
   const thermalAtStart = thermal();
   const tLoad = Date.now();
-  await page.goto(`http://localhost:${PORT}/${QUERY ? `?${QUERY}` : ''}`);
+  const query = [QUERY, ADAPT ? 'adapt=1' : ''].filter(Boolean).join('&');
+  await page.goto(`http://localhost:${PORT}/${query ? `?${query}` : ''}`);
   await page.waitForFunction(() => (window as any).__k3d?.ready, null, { timeout: CDP ? 300_000 : 120_000 });
   const loadMs = Date.now() - tLoad;
   const programsAtReady = await page.evaluate(() => (window as any).__k3d.renderer.info.programs.length);
   await page.evaluate(() => (document.getElementById('btn-start') as HTMLElement).click());
-  await page.evaluate(() => { const el = document.getElementById('opt-adaptive') as HTMLInputElement | null; if (el?.checked) { el.checked = false; el.dispatchEvent(new Event('change')); } });
+  if (!ADAPT) await page.evaluate(() => { const el = document.getElementById('opt-adaptive') as HTMLInputElement | null; if (el?.checked) { el.checked = false; el.dispatchEvent(new Event('change')); } });
   await page.waitForFunction(() => (window as any).__k3d.driving.placed, null, { timeout: CDP ? 180_000 : 60_000 });
   // P0 GPU split: every pixel ratio the game sets is scaled by RES (applyResolution runs on resize; the adaptive
   // resolution is off for the bench, so nothing else changes it).
@@ -535,6 +543,17 @@ try {
         if (ok !== 'ok') console.log('bench: GPS', ok);
       }
       await page.waitForTimeout(1500);
+      let settledS = 0;
+      if (ADAPT && SETTLE) {
+        const from = Date.now();
+        let n = -1, since = Date.now();
+        while (Date.now() - from < SETTLE * 1000 && Date.now() - since < 15_000) {
+          const now = await page.evaluate(() => (window as any).__k3d.adaptive?.log.length ?? 0);
+          if (now !== n) { n = now; since = Date.now(); }
+          await page.waitForTimeout(1000);
+        }
+        settledS = Math.round((Date.now() - from) / 1000);
+      }
       const tracing = TRACE && runNo === 1 && sc === SCEN[0];
       if (tracing) await browser.startTracing(page, { path: TRACE, categories: TRACE_LIGHT ? ['devtools.timeline', 'toplevel', 'v8', 'disabled-by-default-v8.gc', 'gpu', 'gpu.service', 'viz', 'blink.user_timing'] : ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'toplevel', 'v8', 'disabled-by-default-v8.gc', 'gpu', 'gpu.angle', 'disabled-by-default-gpu.angle', 'gpu.service', 'gpu.decoder', 'cc', 'viz', 'blink.user_timing', 'disabled-by-default-v8.cpu_profiler', 'disabled-by-default-devtools.timeline.frame', 'loading'] });
       if (sc === 'A') results.push(await run(page, `A stationary ${tag}`, async () => { await page.waitForTimeout(10_000); return { stationary: true }; }));
@@ -544,6 +563,8 @@ try {
       if (sc === 'E') results.push(await run(page, `E central loop ${tag}`, () => driveRoute(page, cc, { speed: 15, cornerSpeed: 5.5, realTime: true, maxSeconds: 320, tolerance: 7 })));
       if (sc === 'F') results.push(await run(page, `F fast trunk ${tag}`, () => driveRoute(page, fr, { speed: 22.2, cornerSpeed: 12, realTime: true, maxSeconds: 200, tolerance: 8 })));
       if (tracing) await browser.stopTracing();
+      const adapt = await page.evaluate(() => { const a = (window as any).__k3d.adaptive; return a ? { enabled: a.enabled, scale: a.scale, detail: a.detailStep, meanMs: +a.meanMs.toFixed(1), windows: a.windows, log: a.log.slice() } : null; });
+      if (adapt) { results[results.length - 1].adapt = { settledS, ...adapt }; console.log('  adapt', JSON.stringify({ settledS, ...adapt })); }
       if (ADB) { results[results.length - 1].thermal = { before: thermalBefore, after: thermal() }; console.log('  thermal', JSON.stringify(results[results.length - 1].thermal)); }
       if (GPS) {
         const g = await page.evaluate(() => { const m = (window as any).__k3d.minimap; return m ? { routes: m.routeCount, lastRouteMs: m.lastRouteMs } : null; });

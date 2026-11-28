@@ -1,0 +1,8 @@
+
+Running 2 tests using 1 worker
+
+  ok 1 [laptop-1366] › tests\e2e\production.spec.ts:37:3 › production › static build boots from a sub-path and is playable (5.8s)
+first-visit download (gzip): app 2.31 MB (107 files, charGlbs=models/characters/man.glb), map data 0.57 MB
+  ok 2 [laptop-1366] › tests\e2e\production.spec.ts:76:3 › production › initial download stays within the size targets (measured on what a first visit actually downloads) (3.5s)
+
+  2 passed (14.9s)

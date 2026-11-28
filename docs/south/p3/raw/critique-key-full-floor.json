@@ -1,0 +1,58 @@
+{
+ "01-waterfront.jpg": {
+  "LEFT": "full",
+  "RIGHT": "floor"
+ },
+ "02-main-bazaar.jpg": {
+  "LEFT": "floor",
+  "RIGHT": "full"
+ },
+ "03-carpenter-street.jpg": {
+  "LEFT": "full",
+  "RIGHT": "floor"
+ },
+ "04-india-street.jpg": {
+  "LEFT": "floor",
+  "RIGHT": "full"
+ },
+ "05-jalan-gambier.jpg": {
+  "LEFT": "full",
+  "RIGHT": "floor"
+ },
+ "06-plaza-merdeka.jpg": {
+  "LEFT": "floor",
+  "RIGHT": "full"
+ },
+ "07-padungan-cat-statue.jpg": {
+  "LEFT": "full",
+  "RIGHT": "floor"
+ },
+ "08-kuching-mosque.jpg": {
+  "LEFT": "floor",
+  "RIGHT": "full"
+ },
+ "09-satok.jpg": {
+  "LEFT": "floor",
+  "RIGHT": "full"
+ },
+ "10-the-spring.jpg": {
+  "LEFT": "full",
+  "RIGHT": "floor"
+ },
+ "11-residential-overture.jpg": {
+  "LEFT": "full",
+  "RIGHT": "floor"
+ },
+ "12-trunk-road-openg.jpg": {
+  "LEFT": "floor",
+  "RIGHT": "full"
+ },
+ "13-river-to-dun.jpg": {
+  "LEFT": "full",
+  "RIGHT": "floor"
+ },
+ "14-jalan-china-control.jpg": {
+  "LEFT": "floor",
+  "RIGHT": "full"
+ }
+}

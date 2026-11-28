@@ -1,0 +1,1706 @@
+{
+ "p2": {
+  "A": [
+   {
+    "file": "phone-base-res1-1.json",
+    "p95": 38.9,
+    "median": 29.3,
+    "meanMs": 29.6,
+    "over33": 0.26,
+    "pixelRatio": [
+     {
+      "v": 1.25,
+      "share": 1
+     }
+    ],
+    "detail": [
+     {
+      "v": 0,
+      "share": 1
+     }
+    ],
+    "minPixelRatio": 1.25,
+    "end": null,
+    "log": []
+   },
+   {
+    "file": "phone-base-res1-2.json",
+    "p95": 38.5,
+    "median": 29.3,
+    "meanMs": 29.3,
+    "over33": 0.256,
+    "pixelRatio": [
+     {
+      "v": 1.25,
+      "share": 1
+     }
+    ],
+    "detail": [
+     {
+      "v": 0,
+      "share": 1
+     }
+    ],
+    "minPixelRatio": 1.25,
+    "end": null,
+    "log": []
+   },
+   {
+    "file": "phone-base-res1-3.json",
+    "p95": 40.5,
+    "median": 29.5,
+    "meanMs": 29.7,
+    "over33": 0.266,
+    "pixelRatio": [
+     {
+      "v": 1.25,
+      "share": 1
+     }
+    ],
+    "detail": [
+     {
+      "v": 0,
+      "share": 1
+     }
+    ],
+    "minPixelRatio": 1.25,
+    "end": null,
+    "log": []
+   }
+  ],
+  "C": [
+   {
+    "file": "phone-base-res1-1.json",
+    "p95": 38,
+    "median": 26.6,
+    "meanMs": 26.4,
+    "over33": 0.165,
+    "pixelRatio": [
+     {
+      "v": 1.25,
+      "share": 1
+     }
+    ],
+    "detail": [
+     {
+      "v": 0,
+      "share": 1
+     }
+    ],
+    "minPixelRatio": 1.25,
+    "end": null,
+    "log": []
+   },
+   {
+    "file": "phone-base-res1-2.json",
+    "p95": 37.6,
+    "median": 26.6,
+    "meanMs": 26.4,
+    "over33": 0.168,
+    "pixelRatio": [
+     {
+      "v": 1.25,
+      "share": 1
+     }
+    ],
+    "detail": [
+     {
+      "v": 0,
+      "share": 1
+     }
+    ],
+    "minPixelRatio": 1.25,
+    "end": null,
+    "log": []
+   },
+   {
+    "file": "phone-base-res1-3.json",
+    "p95": 37.5,
+    "median": 26.8,
+    "meanMs": 26.4,
+    "over33": 0.163,
+    "pixelRatio": [
+     {
+      "v": 1.25,
+      "share": 1
+     }
+    ],
+    "detail": [
+     {
+      "v": 0,
+      "share": 1
+     }
+    ],
+    "minPixelRatio": 1.25,
+    "end": null,
+    "log": []
+   }
+  ],
+  "E": [
+   {
+    "file": "phone-base-res1-1.json",
+    "p95": 33.4,
+    "median": 21.1,
+    "meanMs": 22.9,
+    "over33": 0.056,
+    "pixelRatio": [
+     {
+      "v": 1.25,
+      "share": 1
+     }
+    ],
+    "detail": [
+     {
+      "v": 0,
+      "share": 1
+     }
+    ],
+    "minPixelRatio": 1.25,
+    "end": null,
+    "log": []
+   },
+   {
+    "file": "phone-base-res1-2.json",
+    "p95": 33.3,
+    "median": 21.2,
+    "meanMs": 22.9,
+    "over33": 0.055,
+    "pixelRatio": [
+     {
+      "v": 1.25,
+      "share": 1
+     }
+    ],
+    "detail": [
+     {
+      "v": 0,
+      "share": 1
+     }
+    ],
+    "minPixelRatio": 1.25,
+    "end": null,
+    "log": []
+   },
+   {
+    "file": "phone-base-res1-3.json",
+    "p95": 34.7,
+    "median": 22,
+    "meanMs": 23.7,
+    "over33": 0.081,
+    "pixelRatio": [
+     {
+      "v": 1.25,
+      "share": 1
+     }
+    ],
+    "detail": [
+     {
+      "v": 0,
+      "share": 1
+     }
+    ],
+    "minPixelRatio": 1.25,
+    "end": null,
+    "log": []
+   }
+  ],
+  "F": [
+   {
+    "file": "phone-base-res1-1.json",
+    "p95": 35.4,
+    "median": 24.3,
+    "meanMs": 25,
+    "over33": 0.103,
+    "pixelRatio": [
+     {
+      "v": 1.25,
+      "share": 1
+     }
+    ],
+    "detail": [
+     {
+      "v": 0,
+      "share": 1
+     }
+    ],
+    "minPixelRatio": 1.25,
+    "end": null,
+    "log": []
+   },
+   {
+    "file": "phone-base-res1-2.json",
+    "p95": 35.2,
+    "median": 24,
+    "meanMs": 24.8,
+    "over33": 0.095,
+    "pixelRatio": [
+     {
+      "v": 1.25,
+      "share": 1
+     }
+    ],
+    "detail": [
+     {
+      "v": 0,
+      "share": 1
+     }
+    ],
+    "minPixelRatio": 1.25,
+    "end": null,
+    "log": []
+   },
+   {
+    "file": "phone-base-res1-3.json",
+    "p95": 34.1,
+    "median": 22.2,
+    "meanMs": 23.6,
+    "over33": 0.066,
+    "pixelRatio": [
+     {
+      "v": 1.25,
+      "share": 1
+     }
+    ],
+    "detail": [
+     {
+      "v": 0,
+      "share": 1
+     }
+    ],
+    "minPixelRatio": 1.25,
+    "end": null,
+    "log": []
+   }
+  ]
+ },
+ "p3": {
+  "A": [
+   {
+    "file": "phone-res1-1.json",
+    "p95": 33.3,
+    "median": 22.2,
+    "meanMs": 24,
+    "over33": 0.056,
+    "pixelRatio": [
+     {
+      "v": 0.9375,
+      "share": 1
+     }
+    ],
+    "detail": [
+     {
+      "v": 1,
+      "share": 1
+     }
+    ],
+    "minPixelRatio": 0.9375,
+    "settledS": 43,
+    "end": {
+     "scale": 0.75,
+     "detail": 1
+    },
+    "log": [
+     {
+      "t": 7.1,
+      "scale": 0.95,
+      "detail": 0,
+      "meanMs": 28.7,
+      "why": "over"
+     },
+     {
+      "t": 11.2,
+      "scale": 0.9,
+      "detail": 0,
+      "meanMs": 28.5,
+      "why": "over"
+     },
+     {
+      "t": 15.2,
+      "scale": 0.85,
+      "detail": 0,
+      "meanMs": 26.7,
+      "why": "over"
+     },
+     {
+      "t": 19.2,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 24.7,
+      "why": "over"
+     },
+     {
+      "t": 23.3,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 24.4,
+      "why": "over"
+     },
+     {
+      "t": 30.3,
+      "scale": 0.75,
+      "detail": 1,
+      "meanMs": 23.3,
+      "why": "over"
+     }
+    ]
+   },
+   {
+    "file": "phone-res1-2.json",
+    "p95": 33.3,
+    "median": 21.9,
+    "meanMs": 23.3,
+    "over33": 0.056,
+    "pixelRatio": [
+     {
+      "v": 0.9375,
+      "share": 1
+     }
+    ],
+    "detail": [
+     {
+      "v": 1,
+      "share": 1
+     }
+    ],
+    "minPixelRatio": 0.9375,
+    "settledS": 43,
+    "end": {
+     "scale": 0.75,
+     "detail": 1
+    },
+    "log": [
+     {
+      "t": 7.1,
+      "scale": 0.95,
+      "detail": 0,
+      "meanMs": 28.4,
+      "why": "over"
+     },
+     {
+      "t": 11.2,
+      "scale": 0.9,
+      "detail": 0,
+      "meanMs": 27.2,
+      "why": "over"
+     },
+     {
+      "t": 15.2,
+      "scale": 0.85,
+      "detail": 0,
+      "meanMs": 25.7,
+      "why": "over"
+     },
+     {
+      "t": 19.3,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 25,
+      "why": "over"
+     },
+     {
+      "t": 23.3,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 24.1,
+      "why": "over"
+     },
+     {
+      "t": 30.3,
+      "scale": 0.75,
+      "detail": 1,
+      "meanMs": 23.4,
+      "why": "over"
+     }
+    ]
+   },
+   {
+    "file": "phone-res1-3.json",
+    "p95": 32.8,
+    "median": 21.9,
+    "meanMs": 23.2,
+    "over33": 0.04,
+    "pixelRatio": [
+     {
+      "v": 0.9375,
+      "share": 1
+     }
+    ],
+    "detail": [
+     {
+      "v": 1,
+      "share": 1
+     }
+    ],
+    "minPixelRatio": 0.9375,
+    "settledS": 43,
+    "end": {
+     "scale": 0.75,
+     "detail": 1
+    },
+    "log": [
+     {
+      "t": 6.9,
+      "scale": 0.95,
+      "detail": 0,
+      "meanMs": 28.5,
+      "why": "over"
+     },
+     {
+      "t": 10.9,
+      "scale": 0.9,
+      "detail": 0,
+      "meanMs": 27.4,
+      "why": "over"
+     },
+     {
+      "t": 14.9,
+      "scale": 0.85,
+      "detail": 0,
+      "meanMs": 26.3,
+      "why": "over"
+     },
+     {
+      "t": 19,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 25.1,
+      "why": "over"
+     },
+     {
+      "t": 23,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 24,
+      "why": "over"
+     },
+     {
+      "t": 30,
+      "scale": 0.75,
+      "detail": 1,
+      "meanMs": 23.2,
+      "why": "over"
+     }
+    ]
+   }
+  ],
+  "C": [
+   {
+    "file": "phone-res1-1.json",
+    "p95": 31.7,
+    "median": 19.8,
+    "meanMs": 21.8,
+    "over33": 0.028,
+    "pixelRatio": [
+     {
+      "v": 0.9375,
+      "share": 1
+     }
+    ],
+    "detail": [
+     {
+      "v": 1,
+      "share": 1
+     }
+    ],
+    "minPixelRatio": 0.9375,
+    "settledS": 15,
+    "end": {
+     "scale": 0.75,
+     "detail": 1
+    },
+    "log": [
+     {
+      "t": 7.1,
+      "scale": 0.95,
+      "detail": 0,
+      "meanMs": 28.7,
+      "why": "over"
+     },
+     {
+      "t": 11.2,
+      "scale": 0.9,
+      "detail": 0,
+      "meanMs": 28.5,
+      "why": "over"
+     },
+     {
+      "t": 15.2,
+      "scale": 0.85,
+      "detail": 0,
+      "meanMs": 26.7,
+      "why": "over"
+     },
+     {
+      "t": 19.2,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 24.7,
+      "why": "over"
+     },
+     {
+      "t": 23.3,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 24.4,
+      "why": "over"
+     },
+     {
+      "t": 30.3,
+      "scale": 0.75,
+      "detail": 1,
+      "meanMs": 23.3,
+      "why": "over"
+     }
+    ]
+   },
+   {
+    "file": "phone-res1-2.json",
+    "p95": 31.7,
+    "median": 19.8,
+    "meanMs": 21.8,
+    "over33": 0.023,
+    "pixelRatio": [
+     {
+      "v": 0.9375,
+      "share": 1
+     }
+    ],
+    "detail": [
+     {
+      "v": 1,
+      "share": 1
+     }
+    ],
+    "minPixelRatio": 0.9375,
+    "settledS": 15,
+    "end": {
+     "scale": 0.75,
+     "detail": 1
+    },
+    "log": [
+     {
+      "t": 7.1,
+      "scale": 0.95,
+      "detail": 0,
+      "meanMs": 28.4,
+      "why": "over"
+     },
+     {
+      "t": 11.2,
+      "scale": 0.9,
+      "detail": 0,
+      "meanMs": 27.2,
+      "why": "over"
+     },
+     {
+      "t": 15.2,
+      "scale": 0.85,
+      "detail": 0,
+      "meanMs": 25.7,
+      "why": "over"
+     },
+     {
+      "t": 19.3,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 25,
+      "why": "over"
+     },
+     {
+      "t": 23.3,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 24.1,
+      "why": "over"
+     },
+     {
+      "t": 30.3,
+      "scale": 0.75,
+      "detail": 1,
+      "meanMs": 23.4,
+      "why": "over"
+     }
+    ]
+   },
+   {
+    "file": "phone-res1-3.json",
+    "p95": 31.6,
+    "median": 19.8,
+    "meanMs": 21.8,
+    "over33": 0.028,
+    "pixelRatio": [
+     {
+      "v": 0.9375,
+      "share": 1
+     }
+    ],
+    "detail": [
+     {
+      "v": 1,
+      "share": 1
+     }
+    ],
+    "minPixelRatio": 0.9375,
+    "settledS": 15,
+    "end": {
+     "scale": 0.75,
+     "detail": 1
+    },
+    "log": [
+     {
+      "t": 6.9,
+      "scale": 0.95,
+      "detail": 0,
+      "meanMs": 28.5,
+      "why": "over"
+     },
+     {
+      "t": 10.9,
+      "scale": 0.9,
+      "detail": 0,
+      "meanMs": 27.4,
+      "why": "over"
+     },
+     {
+      "t": 14.9,
+      "scale": 0.85,
+      "detail": 0,
+      "meanMs": 26.3,
+      "why": "over"
+     },
+     {
+      "t": 19,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 25.1,
+      "why": "over"
+     },
+     {
+      "t": 23,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 24,
+      "why": "over"
+     },
+     {
+      "t": 30,
+      "scale": 0.75,
+      "detail": 1,
+      "meanMs": 23.2,
+      "why": "over"
+     }
+    ]
+   }
+  ],
+  "E": [
+   {
+    "file": "phone-res1-1.json",
+    "p95": 29.7,
+    "median": 18.1,
+    "meanMs": 19.8,
+    "over33": 0.015,
+    "pixelRatio": [
+     {
+      "v": 1.0625,
+      "share": 0.1
+     },
+     {
+      "v": 1,
+      "share": 0.31
+     },
+     {
+      "v": 0.9375,
+      "share": 0.59
+     }
+    ],
+    "detail": [
+     {
+      "v": 1,
+      "share": 0.31
+     },
+     {
+      "v": 0,
+      "share": 0.69
+     }
+    ],
+    "minPixelRatio": 0.9375,
+    "settledS": 44,
+    "end": {
+     "scale": 0.8,
+     "detail": 0
+    },
+    "log": [
+     {
+      "t": 7.1,
+      "scale": 0.95,
+      "detail": 0,
+      "meanMs": 28.7,
+      "why": "over"
+     },
+     {
+      "t": 11.2,
+      "scale": 0.9,
+      "detail": 0,
+      "meanMs": 28.5,
+      "why": "over"
+     },
+     {
+      "t": 15.2,
+      "scale": 0.85,
+      "detail": 0,
+      "meanMs": 26.7,
+      "why": "over"
+     },
+     {
+      "t": 19.2,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 24.7,
+      "why": "over"
+     },
+     {
+      "t": 23.3,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 24.4,
+      "why": "over"
+     },
+     {
+      "t": 30.3,
+      "scale": 0.75,
+      "detail": 1,
+      "meanMs": 23.3,
+      "why": "over"
+     },
+     {
+      "t": 170.2,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 16.9,
+      "why": "headroom"
+     },
+     {
+      "t": 180.3,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 16.6,
+      "why": "headroom"
+     },
+     {
+      "t": 190.3,
+      "scale": 0.85,
+      "detail": 0,
+      "meanMs": 17.1,
+      "why": "headroom"
+     },
+     {
+      "t": 233.4,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 24.6,
+      "why": "over"
+     },
+     {
+      "t": 249.5,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 23,
+      "why": "over"
+     },
+     {
+      "t": 268.6,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 18.2,
+      "why": "headroom"
+     },
+     {
+      "t": 272.6,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 23,
+      "why": "over"
+     },
+     {
+      "t": 294.7,
+      "scale": 0.75,
+      "detail": 1,
+      "meanMs": 24.2,
+      "why": "over"
+     },
+     {
+      "t": 379.9,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 17.5,
+      "why": "headroom"
+     },
+     {
+      "t": 414.1,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 17.7,
+      "why": "headroom"
+     }
+    ]
+   },
+   {
+    "file": "phone-res1-2.json",
+    "p95": 29.8,
+    "median": 18.2,
+    "meanMs": 19.9,
+    "over33": 0.014,
+    "pixelRatio": [
+     {
+      "v": 1.0625,
+      "share": 0.12
+     },
+     {
+      "v": 1,
+      "share": 0.45
+     },
+     {
+      "v": 0.9375,
+      "share": 0.43
+     }
+    ],
+    "detail": [
+     {
+      "v": 1,
+      "share": 0.21
+     },
+     {
+      "v": 0,
+      "share": 0.79
+     }
+    ],
+    "minPixelRatio": 0.9375,
+    "settledS": 44,
+    "end": {
+     "scale": 0.8,
+     "detail": 0
+    },
+    "log": [
+     {
+      "t": 7.1,
+      "scale": 0.95,
+      "detail": 0,
+      "meanMs": 28.4,
+      "why": "over"
+     },
+     {
+      "t": 11.2,
+      "scale": 0.9,
+      "detail": 0,
+      "meanMs": 27.2,
+      "why": "over"
+     },
+     {
+      "t": 15.2,
+      "scale": 0.85,
+      "detail": 0,
+      "meanMs": 25.7,
+      "why": "over"
+     },
+     {
+      "t": 19.3,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 25,
+      "why": "over"
+     },
+     {
+      "t": 23.3,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 24.1,
+      "why": "over"
+     },
+     {
+      "t": 30.3,
+      "scale": 0.75,
+      "detail": 1,
+      "meanMs": 23.4,
+      "why": "over"
+     },
+     {
+      "t": 172.3,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 16.8,
+      "why": "headroom"
+     },
+     {
+      "t": 182.3,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 16.8,
+      "why": "headroom"
+     },
+     {
+      "t": 192.4,
+      "scale": 0.85,
+      "detail": 0,
+      "meanMs": 16.9,
+      "why": "headroom"
+     },
+     {
+      "t": 244.6,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 24.4,
+      "why": "over"
+     },
+     {
+      "t": 260.7,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 23.6,
+      "why": "over"
+     },
+     {
+      "t": 267.7,
+      "scale": 0.75,
+      "detail": 1,
+      "meanMs": 22.8,
+      "why": "over"
+     },
+     {
+      "t": 277.7,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 18,
+      "why": "headroom"
+     },
+     {
+      "t": 308.8,
+      "scale": 0.75,
+      "detail": 1,
+      "meanMs": 25,
+      "why": "over"
+     },
+     {
+      "t": 361,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 18.2,
+      "why": "headroom"
+     },
+     {
+      "t": 383.1,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 18.2,
+      "why": "headroom"
+     }
+    ]
+   },
+   {
+    "file": "phone-res1-3.json",
+    "p95": 30.2,
+    "median": 18.4,
+    "meanMs": 20.2,
+    "over33": 0.016,
+    "pixelRatio": [
+     {
+      "v": 1.1875,
+      "share": 0.07
+     },
+     {
+      "v": 1.125,
+      "share": 0.24
+     },
+     {
+      "v": 1.0625,
+      "share": 0.16
+     },
+     {
+      "v": 1,
+      "share": 0.09
+     },
+     {
+      "v": 0.9375,
+      "share": 0.43
+     }
+    ],
+    "detail": [
+     {
+      "v": 1,
+      "share": 0.2
+     },
+     {
+      "v": 0,
+      "share": 0.8
+     }
+    ],
+    "minPixelRatio": 0.9375,
+    "settledS": 60,
+    "end": {
+     "scale": 0.9,
+     "detail": 0
+    },
+    "log": [
+     {
+      "t": 6.9,
+      "scale": 0.95,
+      "detail": 0,
+      "meanMs": 28.5,
+      "why": "over"
+     },
+     {
+      "t": 10.9,
+      "scale": 0.9,
+      "detail": 0,
+      "meanMs": 27.4,
+      "why": "over"
+     },
+     {
+      "t": 14.9,
+      "scale": 0.85,
+      "detail": 0,
+      "meanMs": 26.3,
+      "why": "over"
+     },
+     {
+      "t": 19,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 25.1,
+      "why": "over"
+     },
+     {
+      "t": 23,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 24,
+      "why": "over"
+     },
+     {
+      "t": 30,
+      "scale": 0.75,
+      "detail": 1,
+      "meanMs": 23.2,
+      "why": "over"
+     },
+     {
+      "t": 169.9,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 17.1,
+      "why": "headroom"
+     },
+     {
+      "t": 179.9,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 16.8,
+      "why": "headroom"
+     },
+     {
+      "t": 190,
+      "scale": 0.85,
+      "detail": 0,
+      "meanMs": 17.1,
+      "why": "headroom"
+     },
+     {
+      "t": 200,
+      "scale": 0.9,
+      "detail": 0,
+      "meanMs": 17.1,
+      "why": "headroom"
+     },
+     {
+      "t": 210.1,
+      "scale": 0.95,
+      "detail": 0,
+      "meanMs": 17.3,
+      "why": "headroom"
+     },
+     {
+      "t": 247.2,
+      "scale": 0.9,
+      "detail": 0,
+      "meanMs": 22.6,
+      "why": "over"
+     },
+     {
+      "t": 263.3,
+      "scale": 0.85,
+      "detail": 0,
+      "meanMs": 22.8,
+      "why": "over"
+     },
+     {
+      "t": 282.4,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 22.9,
+      "why": "over"
+     },
+     {
+      "t": 301.5,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 22.9,
+      "why": "over"
+     },
+     {
+      "t": 314.6,
+      "scale": 0.75,
+      "detail": 1,
+      "meanMs": 22.8,
+      "why": "over"
+     },
+     {
+      "t": 333.6,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 17.9,
+      "why": "headroom"
+     },
+     {
+      "t": 382.8,
+      "scale": 0.75,
+      "detail": 1,
+      "meanMs": 24.8,
+      "why": "over"
+     },
+     {
+      "t": 435,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 17.9,
+      "why": "headroom"
+     },
+     {
+      "t": 454.1,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 18.1,
+      "why": "headroom"
+     },
+     {
+      "t": 467.1,
+      "scale": 0.85,
+      "detail": 0,
+      "meanMs": 17.9,
+      "why": "headroom"
+     },
+     {
+      "t": 504.3,
+      "scale": 0.9,
+      "detail": 0,
+      "meanMs": 18,
+      "why": "headroom"
+     }
+    ]
+   }
+  ],
+  "F": [
+   {
+    "file": "phone-res1-1.json",
+    "p95": 29.6,
+    "median": 17.6,
+    "meanMs": 19,
+    "over33": 0.011,
+    "pixelRatio": [
+     {
+      "v": 1.125,
+      "share": 0.04
+     },
+     {
+      "v": 1.0625,
+      "share": 0.63
+     },
+     {
+      "v": 1,
+      "share": 0.33
+     }
+    ],
+    "detail": [
+     {
+      "v": 0,
+      "share": 1
+     }
+    ],
+    "minPixelRatio": 1,
+    "settledS": 15,
+    "end": {
+     "scale": 0.9,
+     "detail": 0
+    },
+    "log": [
+     {
+      "t": 7.1,
+      "scale": 0.95,
+      "detail": 0,
+      "meanMs": 28.7,
+      "why": "over"
+     },
+     {
+      "t": 11.2,
+      "scale": 0.9,
+      "detail": 0,
+      "meanMs": 28.5,
+      "why": "over"
+     },
+     {
+      "t": 15.2,
+      "scale": 0.85,
+      "detail": 0,
+      "meanMs": 26.7,
+      "why": "over"
+     },
+     {
+      "t": 19.2,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 24.7,
+      "why": "over"
+     },
+     {
+      "t": 23.3,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 24.4,
+      "why": "over"
+     },
+     {
+      "t": 30.3,
+      "scale": 0.75,
+      "detail": 1,
+      "meanMs": 23.3,
+      "why": "over"
+     },
+     {
+      "t": 170.2,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 16.9,
+      "why": "headroom"
+     },
+     {
+      "t": 180.3,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 16.6,
+      "why": "headroom"
+     },
+     {
+      "t": 190.3,
+      "scale": 0.85,
+      "detail": 0,
+      "meanMs": 17.1,
+      "why": "headroom"
+     },
+     {
+      "t": 233.4,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 24.6,
+      "why": "over"
+     },
+     {
+      "t": 249.5,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 23,
+      "why": "over"
+     },
+     {
+      "t": 268.6,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 18.2,
+      "why": "headroom"
+     },
+     {
+      "t": 272.6,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 23,
+      "why": "over"
+     },
+     {
+      "t": 294.7,
+      "scale": 0.75,
+      "detail": 1,
+      "meanMs": 24.2,
+      "why": "over"
+     },
+     {
+      "t": 379.9,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 17.5,
+      "why": "headroom"
+     },
+     {
+      "t": 414.1,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 17.7,
+      "why": "headroom"
+     },
+     {
+      "t": 543.8,
+      "scale": 0.85,
+      "detail": 0,
+      "meanMs": 17.9,
+      "why": "headroom"
+     },
+     {
+      "t": 632.1,
+      "scale": 0.9,
+      "detail": 0,
+      "meanMs": 17.7,
+      "why": "headroom"
+     }
+    ]
+   },
+   {
+    "file": "phone-res1-2.json",
+    "p95": 30.1,
+    "median": 17.8,
+    "meanMs": 19.3,
+    "over33": 0.015,
+    "pixelRatio": [
+     {
+      "v": 1.0625,
+      "share": 0.7
+     },
+     {
+      "v": 1,
+      "share": 0.3
+     }
+    ],
+    "detail": [
+     {
+      "v": 0,
+      "share": 1
+     }
+    ],
+    "minPixelRatio": 1,
+    "settledS": 15,
+    "end": {
+     "scale": 0.85,
+     "detail": 0
+    },
+    "log": [
+     {
+      "t": 7.1,
+      "scale": 0.95,
+      "detail": 0,
+      "meanMs": 28.4,
+      "why": "over"
+     },
+     {
+      "t": 11.2,
+      "scale": 0.9,
+      "detail": 0,
+      "meanMs": 27.2,
+      "why": "over"
+     },
+     {
+      "t": 15.2,
+      "scale": 0.85,
+      "detail": 0,
+      "meanMs": 25.7,
+      "why": "over"
+     },
+     {
+      "t": 19.3,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 25,
+      "why": "over"
+     },
+     {
+      "t": 23.3,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 24.1,
+      "why": "over"
+     },
+     {
+      "t": 30.3,
+      "scale": 0.75,
+      "detail": 1,
+      "meanMs": 23.4,
+      "why": "over"
+     },
+     {
+      "t": 172.3,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 16.8,
+      "why": "headroom"
+     },
+     {
+      "t": 182.3,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 16.8,
+      "why": "headroom"
+     },
+     {
+      "t": 192.4,
+      "scale": 0.85,
+      "detail": 0,
+      "meanMs": 16.9,
+      "why": "headroom"
+     },
+     {
+      "t": 244.6,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 24.4,
+      "why": "over"
+     },
+     {
+      "t": 260.7,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 23.6,
+      "why": "over"
+     },
+     {
+      "t": 267.7,
+      "scale": 0.75,
+      "detail": 1,
+      "meanMs": 22.8,
+      "why": "over"
+     },
+     {
+      "t": 277.7,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 18,
+      "why": "headroom"
+     },
+     {
+      "t": 308.8,
+      "scale": 0.75,
+      "detail": 1,
+      "meanMs": 25,
+      "why": "over"
+     },
+     {
+      "t": 361,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 18.2,
+      "why": "headroom"
+     },
+     {
+      "t": 383.1,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 18.2,
+      "why": "headroom"
+     },
+     {
+      "t": 540.6,
+      "scale": 0.85,
+      "detail": 0,
+      "meanMs": 18.5,
+      "why": "headroom"
+     }
+    ]
+   },
+   {
+    "file": "phone-res1-3.json",
+    "p95": 30.2,
+    "median": 18.8,
+    "meanMs": 20.4,
+    "over33": 0.018,
+    "pixelRatio": [
+     {
+      "v": 1.125,
+      "share": 0.53
+     },
+     {
+      "v": 1.0625,
+      "share": 0.47
+     }
+    ],
+    "detail": [
+     {
+      "v": 0,
+      "share": 1
+     }
+    ],
+    "minPixelRatio": 1.0625,
+    "settledS": 15,
+    "end": {
+     "scale": 0.85,
+     "detail": 0
+    },
+    "log": [
+     {
+      "t": 6.9,
+      "scale": 0.95,
+      "detail": 0,
+      "meanMs": 28.5,
+      "why": "over"
+     },
+     {
+      "t": 10.9,
+      "scale": 0.9,
+      "detail": 0,
+      "meanMs": 27.4,
+      "why": "over"
+     },
+     {
+      "t": 14.9,
+      "scale": 0.85,
+      "detail": 0,
+      "meanMs": 26.3,
+      "why": "over"
+     },
+     {
+      "t": 19,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 25.1,
+      "why": "over"
+     },
+     {
+      "t": 23,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 24,
+      "why": "over"
+     },
+     {
+      "t": 30,
+      "scale": 0.75,
+      "detail": 1,
+      "meanMs": 23.2,
+      "why": "over"
+     },
+     {
+      "t": 169.9,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 17.1,
+      "why": "headroom"
+     },
+     {
+      "t": 179.9,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 16.8,
+      "why": "headroom"
+     },
+     {
+      "t": 190,
+      "scale": 0.85,
+      "detail": 0,
+      "meanMs": 17.1,
+      "why": "headroom"
+     },
+     {
+      "t": 200,
+      "scale": 0.9,
+      "detail": 0,
+      "meanMs": 17.1,
+      "why": "headroom"
+     },
+     {
+      "t": 210.1,
+      "scale": 0.95,
+      "detail": 0,
+      "meanMs": 17.3,
+      "why": "headroom"
+     },
+     {
+      "t": 247.2,
+      "scale": 0.9,
+      "detail": 0,
+      "meanMs": 22.6,
+      "why": "over"
+     },
+     {
+      "t": 263.3,
+      "scale": 0.85,
+      "detail": 0,
+      "meanMs": 22.8,
+      "why": "over"
+     },
+     {
+      "t": 282.4,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 22.9,
+      "why": "over"
+     },
+     {
+      "t": 301.5,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 22.9,
+      "why": "over"
+     },
+     {
+      "t": 314.6,
+      "scale": 0.75,
+      "detail": 1,
+      "meanMs": 22.8,
+      "why": "over"
+     },
+     {
+      "t": 333.6,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 17.9,
+      "why": "headroom"
+     },
+     {
+      "t": 382.8,
+      "scale": 0.75,
+      "detail": 1,
+      "meanMs": 24.8,
+      "why": "over"
+     },
+     {
+      "t": 435,
+      "scale": 0.75,
+      "detail": 0,
+      "meanMs": 17.9,
+      "why": "headroom"
+     },
+     {
+      "t": 454.1,
+      "scale": 0.8,
+      "detail": 0,
+      "meanMs": 18.1,
+      "why": "headroom"
+     },
+     {
+      "t": 467.1,
+      "scale": 0.85,
+      "detail": 0,
+      "meanMs": 17.9,
+      "why": "headroom"
+     },
+     {
+      "t": 504.3,
+      "scale": 0.9,
+      "detail": 0,
+      "meanMs": 18,
+      "why": "headroom"
+     },
+     {
+      "t": 670.6,
+      "scale": 0.85,
+      "detail": 0,
+      "meanMs": 23.9,
+      "why": "over"
+     }
+    ]
+   }
+  ]
+ }
+}

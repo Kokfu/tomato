@@ -25,6 +25,7 @@ const setSky = (time: string | number | undefined, rain: string | number | undef
   if (t !== undefined && t !== '') k.setTime(Number.isFinite(Number(t)) ? Number(t) : t);
   if (r !== undefined && r !== '') k.setRain(Number(r) > 0 ? 'on' : 'off', Number(r));
 }, [time, rain] as const);
+const settleS = +opt('settle', '0');
 const fpsOut: Record<string, any> = {};
 const views = JSON.parse(viewsJson);
 mkdirSync(outDir, { recursive: true });
@@ -73,6 +74,18 @@ for (const v of views) {
     t.time += (((at - t.time) % cycle) + cycle) % cycle; // forward only: the traffic's own timers compare against this clock
   }, v);
   await page.waitForTimeout(v.wait ?? 700);
+  // P3: `--settle=60` (with `?adapt=1` in --url): wait, at most that many seconds, until the adaptive quality has made no
+  // change for 15 s, then shoot at what it settled on.
+  if (settleS) {
+    const from = Date.now();
+    let n = -1, since = Date.now();
+    while (Date.now() - from < settleS * 1000 && Date.now() - since < 15_000) {
+      const now = await page.evaluate(() => (window as any).__k3d.adaptive?.log.length ?? 0);
+      if (now !== n) { n = now; since = Date.now(); }
+      await page.waitForTimeout(1000);
+    }
+    console.log('  adapt', JSON.stringify(await page.evaluate(() => { const k = (window as any).__k3d, a = k.adaptive; return a ? { scale: a.scale, detail: a.detailStep, meanMs: +a.meanMs.toFixed(1), pixelRatio: +k.renderer.getPixelRatio().toFixed(4), changes: a.log.length } : null; })), `${Math.round((Date.now() - from) / 1000)} s`);
+  }
   // `until: 'yield'` (with `probe`): after `wait`, keep the clock running up to `untilMs` (default 60 s) until a vehicle
   // within the probe radius stands still for that reason, then shoot (ambient traffic is random, so a fixed wait may miss it).
   if (v.until && v.probe) {

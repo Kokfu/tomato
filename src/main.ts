@@ -20,7 +20,9 @@ import { GameMenu } from './ui/GameMenu.ts';
 import { Minimap } from './ui/Minimap.ts';
 import { GpsPanel } from './ui/GpsPanel.ts';
 import { MobileControls } from './ui/MobileControls.ts';
-import { QUALITY, defaultQuality, isTouchDevice, AdaptiveResolution } from './ui/GraphicsSettings.ts';
+import { QUALITY, defaultQuality, isTouchDevice } from './ui/GraphicsSettings.ts';
+import { startAdaptive, applyDetail, setAdaptive } from './ui/adaptiveApply.ts';
+import { LowCar } from './vehicle/lowCar.ts';
 import type { QualityName } from './ui/GraphicsSettings.ts';
 import { PlacePanel } from './ui/PlacePanel.ts';
 import { Footsteps } from './player/Footsteps.ts';
@@ -58,7 +60,7 @@ async function boot(): Promise<void> {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   // Counted per frame (not per render call) so multi-pass rendering reports true totals.
   renderer.info.autoReset = false;
-  const adaptive = new AdaptiveResolution();
+  const adaptive = startAdaptive(); // P3: render scale, then fewer vehicles and walkers (src/ui/AdaptiveQuality.ts)
   const camera = new THREE.PerspectiveCamera(60, 1, 0.3, 2000);
   // The reference comparison panel (OP mode) can take the right half of the window.
   let splitView = false;
@@ -141,11 +143,13 @@ async function boot(): Promise<void> {
       onQuality: (q) => {
         qualityName = q;
         quality = QUALITY[q];
-        adaptive.scale = 1;
+        adaptive.reset();
         const v5on = !!v5?.usesPipeline;
         if (v5on) v5!.pipeline.disable();
         world.applyQuality(quality);
         life?.setQuality(quality);
+        applyDetail(adaptive, life);
+        lowCar.update(driving.model.root, q === 'low', world.scene); // (before the new preset's programs are compiled)
         v5?.setTier(q);
         if (v5on) v5!.pipeline.enable();
         camera.far = world.viewDistance;
@@ -160,11 +164,9 @@ async function boot(): Promise<void> {
           .then(() => { if (token === prepareToken) holdDraw = false; });
       },
       onAdaptive: (on) => {
-        adaptive.enabled = on;
-        if (!on) {
-          adaptive.scale = 1;
-          applyResolution();
-        }
+        // (the box can be changed while the map is still loading, before `life` exists)
+        setAdaptive(adaptive, on, world ? life : null);
+        applyResolution();
       },
       onSensitivity: (v) => (input.mouseSensitivity = 0.0024 * v),
       onToggleView: () => toggleView(),
@@ -375,6 +377,7 @@ async function boot(): Promise<void> {
   // along (hidden), so the map, the location read-out and the streaming keep following `player.position`.
   const driving = new Driving(world, camera, { toast: (t) => menu.toast(t, 2) });
   world.scene.add(driving.mount);
+  const lowCar = new LowCar(); // P3: on Low the player's car is drawn merged, with a Lambert material
   // N1-M6: while it is driven at night the car lights the road ahead (the lamp-pool material: additive, not drawn by day).
   const headlights = new THREE.Mesh(headlightGeometry(), world.materials.pools);
   headlights.renderOrder = 7;
@@ -434,6 +437,7 @@ async function boot(): Promise<void> {
   // N1-M6: ambient traffic and walkers. Loaded and compiled after `ready`, so they add nothing to start-up.
   const life = getFlags().life ? new Life({ world, baseUrl: import.meta.env.BASE_URL, prepare: (o) => whenCompiled(renderer, prepareObject(o)) }, quality) : null;
   if (life) life.noParked = !getFlags().m7;
+  applyDetail(adaptive, life); // (P3: only a forced step changes anything here)
   const applyInitialMode = () => {
     const done = () => { startHold = false; world.chunks.holdWarm = false; world.chunks.onBuilt = null; renderReady = true; menu.setLoading(1, 'Ready', true); void life?.start(); };
     // (N1-M6: this rendering draws from the first frame, so only what is not drawn by day, the rain and the pools of
@@ -829,6 +833,7 @@ async function boot(): Promise<void> {
       }
     }
 
+    lowCar.update(driving.model.root, quality.name === 'low', world.scene);
     renderer.info.reset();
     renderer.toneMappingExposure = world.exposure;
     // After a preset change the previous frame stays on screen until the new program variants have compiled.
@@ -854,7 +859,11 @@ async function boot(): Promise<void> {
       fpsAcc = 0;
       fpsFrames = 0;
     }
-    if (started && !paused && adaptive.tick(rawDt)) applyResolution();
+    const playing = started && !paused && spawnReady && !holdDraw && !startHold;
+    if (adaptive.tick(rawDt, playing, player.position.x, player.position.z)) {
+      applyResolution();
+      applyDetail(adaptive, life);
+    }
   }
   frame();
 
@@ -894,7 +903,7 @@ async function boot(): Promise<void> {
 
   // Debug / automated-test hook.
   (window as any).__k3d = {
-    world, player, camera, tpc, input, renderer, minimap, gps, menu, placePanel, steps, v5, fly, refPanel, driving, mobile, life, play,
+    world, player, camera, tpc, input, renderer, minimap, gps, menu, placePanel, steps, v5, fly, refPanel, driving, mobile, life, play, adaptive,
     geoToWorld, worldToGeo,
     /** Protected landmarks that reached a generic building generator (must stay empty). */
     landmarkGuard: guardViolations,
