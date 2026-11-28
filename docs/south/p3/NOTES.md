@@ -6,6 +6,7 @@ Branch `claude/perf-south-p3-7188e7`, cut from P2's commit `3d10b61`. Phone: the
 **Status: DONE, with two gaps.** (1) p95 ≤ 33 ms holds in C, E and F; scene A (standing in Jalan China) is 33.3 ms,
 one vsync step, 0.3 ms over. (2) The targeted e2e is not all green: one driving test fails, as it does on P2's
 untouched commit (and three further life tests); see "Verification".
+**The owner accepted the 33.3 ms in scene A on 2026-11-28: S2 may start.**
 
 | Phone, Low, 3 cold runs each, alternating | A | C | E | F |
 |---|---|---|---|---|
