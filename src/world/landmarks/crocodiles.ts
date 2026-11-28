@@ -5,10 +5,11 @@
 //
 // VERIFIED FORM (the owner's three photographs; a Mapillary sequence; looked at only): wide grey concrete steps
 // straight down into the water with no railing; a square concrete plinth at the terrace edge; on it a cast-bronze
-// crocodile with a blue-green verdigris, a straight body rising from the tail on the plinth to the raised head,
-// propped on short clawed front legs at the plinth's river edge, the jaws wide open over the water (a long upper jaw
-// raised steeply, the lower one near level, teeth), curled spiral knobs on the skull and the snout, fish-scale plates
-// with bronze-brown showing at their edges, a low serrated ridge along the back and tail. APPROXIMATE: every
+// crocodile with a dull blue-green verdigris, a low heavy body with the belly just above the plinth, lifting to the
+// head held out over the water, short bent legs with the elbows out and flat clawed feet, long jaws reaching forward
+// and open (the upper lifted about 30 degrees, the lower about 15 down, teeth along both), curled spiral knobs on the
+// skull and the snout, fish-scale plates with bronze-brown at their edges and on the worn parts (snout, feet, the
+// tops of the low serrated ridge along the back and tail). APPROXIMATE: every
 // dimension and angle, the number of steps, the second crocodile, the scale pattern. Nothing was copied or traced.
 import type * as THREE from 'three';
 import type { LandmarkBuilder } from '../LandmarkManager.ts';
@@ -17,7 +18,9 @@ import { CROC_KEY, PLINTH, TERRACE, crocodiles, terraceTop, terraceTreads, tread
 import { Model, col, type V3 } from './kit.ts';
 
 const CONCRETE = col(0xa6a49e), RISER = col(0x8d8c86), WET = col(0x6c6a61), PLINTH_TOP = col(0xaaa8a1), PLINTH_SIDE = col(0x8f8d86);
-const VERD = col(0x3e7766), VERD_DARK = col(0x30614f), BRONZE = col(0x6f4a32), BRONZE_DARK = col(0x4e3526), MOUTH = col(0x5a3a2c), TOOTH = col(0xb9a27a);
+// dull teal verdigris in three shades, warm bronze-brown at plate edges and worn parts, a dark bronze underside
+const VERD = col(0x31534c), VERD_2 = col(0x27443e), VERD_3 = col(0x3a5d55), EDGE = col(0x573f2f), BRONZE = col(0x6a4a33), BRONZE_DARK = col(0x33251c);
+const MOUTH = col(0x38251c), TOOTH = col(0x9a8865);
 
 /** The steps (chunk-local frame): treads, risers, and the two side ends down to the river bed. */
 function steps(m: Model, ox: number, oz: number, top: number): void {
@@ -48,24 +51,45 @@ function plinth(m: Model, g: number): void {
   m.box(a0, a1, -hb, hb, WATER_LEVEL - 1.2, g + top, PLINTH_SIDE, PLINTH_TOP);
 }
 
-/** Body sections along the straight axis from the tail tip: [distance, half width, half height]. */
-const BODY: [number, number, number][] = [
+/** Body profile keys along the axis from the tail tip: [distance, half width, half height]; sampled finer below. */
+const KEYS: [number, number, number][] = [
   [0, 0.02, 0.03], [0.3, 0.05, 0.06], [0.65, 0.08, 0.085], [1.0, 0.115, 0.11], [1.35, 0.155, 0.13], [1.7, 0.2, 0.15],
   [2.0, 0.215, 0.155], [2.25, 0.2, 0.145], [2.45, 0.16, 0.12], [2.62, 0.15, 0.115],
 ];
-/** The axis rises at THETA (rad, about 8 degrees) from the tail tip near the plinth's back towards the river. */
-const THETA = 0.14, CT = Math.cos(THETA), ST = Math.sin(THETA);
+const LEN = KEYS[KEYS.length - 1][0];
+function profile(s: number): [number, number] {
+  let i = 1;
+  while (i < KEYS.length - 1 && KEYS[i][0] < s) i++;
+  const [s0, w0, h0] = KEYS[i - 1], [s1, w1, h1] = KEYS[i], t = Math.min(1, Math.max(0, (s - s0) / (s1 - s0)));
+  return [w0 + (w1 - w0) * t, h0 + (h1 - h0) * t];
+}
+/**
+ * The axis: low and nearly level over the plinth (belly just above it, 3 degrees), lifting to about 20 degrees from the
+ * front legs forward so that the head is held up over the water.
+ */
+const angle = (s: number): number => 0.05 + 0.3 * Math.min(1, Math.max(0, (s - 1.45) / 0.7)) ** 2;
+/** Axis point and unit direction at s (a river-ward from the bank line, y above the plinth top). */
+function axis(s: number): { a: number; y: number; da: number; dy: number } {
+  let a = PLINTH.a0 + 0.13, y = 0;
+  const n = Math.max(1, Math.ceil(s / 0.05)), ds = s / n;
+  for (let j = 0; j < n; j++) { const u = angle((j + 0.5) * ds); a += Math.cos(u) * ds; y += Math.sin(u) * ds; }
+  return { a, y, da: Math.cos(angle(s)), dy: Math.sin(angle(s)) };
+}
 
-/** Fish-scale plates: verdigris in staggered rows, bronze-brown at some plate edges, a darker bronze underside. */
-function scale(i: number, k: number, n: number): THREE.Color {
-  if (Math.sin(((k + 0.5) / n) * Math.PI * 2) < -0.45) return BRONZE_DARK;
-  if ((i * 7 + k * 3) % 9 === 0) return BRONZE;
-  return (k + (i % 2)) % 2 ? VERD : VERD_DARK;
+const hash = (i: number, k: number): number => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+/**
+ * Fish-scale plates: each quad of the loft is two triangles, a verdigris face and a darker (or bronze-brown) edge, in
+ * staggered rows, so the plates read as overlapping scales; the underside is dark bronze.
+ */
+function scale(i: number, k: number, n: number): [THREE.Color, THREE.Color] {
+  if (Math.sin(((k + 0.5) / n) * Math.PI * 2) < -0.5) return [BRONZE_DARK, BRONZE_DARK];
+  const r = hash(i, k), face = r < 0.4 ? VERD : r < 0.75 ? VERD_2 : VERD_3;
+  return [face, (i + k) % 2 === 0 && hash(k, i) < 0.55 ? EDGE : VERD_2];
 }
 
 interface Ring { a: number; y: number; da: number; dy: number; w: number; h: number }
 /** A loft of elliptical rings perpendicular to their axis (da, dy) in the a-y plane: half width w, half height h. */
-function loft(m: Model, rings: Ring[], n: number, colour: (i: number, k: number) => THREE.Color): void {
+function loft(m: Model, rings: Ring[], n: number, colour: (i: number, k: number) => [THREE.Color, THREE.Color], tip?: THREE.Color): void {
   const pts = rings.map((r) => {
     const out: V3[] = [];
     for (let k = 0; k < n; k++) { const u = (k / n) * Math.PI * 2, c = Math.cos(u), s = Math.sin(u); out.push([r.a - r.dy * s * r.h, r.y + r.da * s * r.h, c * r.w]); }
@@ -73,70 +97,77 @@ function loft(m: Model, rings: Ring[], n: number, colour: (i: number, k: number)
   });
   for (let i = 1; i < pts.length; i++) {
     const ref: V3 = [(rings[i].a + rings[i - 1].a) / 2, (rings[i].y + rings[i - 1].y) / 2, 0];
-    for (let k = 0; k < n; k++) m.poly([pts[i - 1][k], pts[i][k], pts[i][(k + 1) % n], pts[i - 1][(k + 1) % n]], colour(i, k), ref);
+    for (let k = 0; k < n; k++) {
+      const [c0, c1] = colour(i, k), p00 = pts[i - 1][k], p10 = pts[i][k], p11 = pts[i][(k + 1) % n], p01 = pts[i - 1][(k + 1) % n];
+      m.poly([p00, p10, p11], c0, ref);
+      m.poly([p00, p11, p01], c1, ref);
+    }
   }
-  const last = pts[pts.length - 1], e = rings[rings.length - 1], tip: V3 = [e.a + e.da * 0.03, e.y + e.dy * 0.03, 0];
-  for (let k = 0; k < n; k++) m.poly([last[k], last[(k + 1) % n], tip], colour(pts.length, k), [e.a - e.da, e.y - e.dy, 0]);
+  const last = pts[pts.length - 1], e = rings[rings.length - 1], end: V3 = [e.a + e.da * 0.03, e.y + e.dy * 0.03, 0];
+  for (let k = 0; k < n; k++) m.poly([last[k], last[(k + 1) % n], end], tip ?? colour(pts.length, k)[0], [e.a - e.da, e.y - e.dy, 0]);
 }
 
-/** A curled spiral knob winding inwards in the a-y plane, its base at p. */
+/** A curled spiral knob winding inwards in the a-y plane, its base at p (verdigris, the worn outer turn bronze). */
 function knob(m: Model, p: V3, r: number, turns: number): void {
   const steps = Math.round(turns * 8);
   let prev: V3 = [p[0], p[1], p[2]];
   for (let j = 1; j <= steps; j++) {
     const t = j / steps, u = t * turns * Math.PI * 2, rr = r * (1 - 0.7 * t);
     const q: V3 = [p[0] + Math.sin(u) * rr, p[1] + r - Math.cos(u) * rr, p[2]];
-    m.tube(prev, q, 0.022 - 0.01 * t, 0.022 - 0.01 * t, 4, VERD, j === steps);
+    m.tube(prev, q, 0.02 - 0.009 * t, 0.02 - 0.009 * t, 4, t > 0.2 && t < 0.55 ? BRONZE : VERD_3, j === steps);
     prev = q;
   }
 }
 
-/** A bronze crocodile: tail on the plinth, straight body rising to the head held out over the water, jaws open. */
+/** A short bent leg: from the body's side out to an elbow and down to a flat clawed foot on the plinth. */
+function leg(m: Model, sh: V3, el: V3, ft: V3, r: number, sb: number, claws: boolean): void {
+  m.tube(sh, el, r, r * 0.85, 6, VERD_2, true);
+  m.tube(el, ft, r * 0.85, r * 0.7, 6, VERD, true);
+  m.box(ft[0] - 0.05, ft[0] + 0.07, ft[2] - 0.045, ft[2] + 0.045, ft[1] - 0.025, ft[1] + 0.01, BRONZE);
+  if (claws) for (const c of [-1, 0, 1]) m.tube([ft[0] + 0.06, ft[1] - 0.005, ft[2] + c * 0.03], [ft[0] + 0.12, ft[1] - 0.02, ft[2] + c * 0.042 + sb * 0.01], 0.014, 0.005, 3, BRONZE, true);
+}
+
+/** A bronze crocodile: tail on the plinth, low heavy body lifting to the head held out over the water, jaws open. */
 function crocodile(m: Model, g: number, high: boolean): void {
-  const y0 = g + PLINTH.top, n = high ? 10 : 6;
-  const at = (s: number): [number, number] => [PLINTH.a0 + 0.13 + s * CT, y0 + 0.03 + s * ST];
-  const body = high ? BODY : BODY.filter((_, i) => i % 2 === 0 || i === BODY.length - 1);
-  loft(m, body.map(([s, w, h]) => { const [a, y] = at(s); return { a, y: y + h * 0.9, da: CT, dy: ST, w, h }; }), n, (i, k) => scale(i, k, n));
-  // the open jaws from the skull: the upper one raised steeply, the lower one near level
-  const [ha, hy0] = at(2.62), hy = hy0 + 0.115 * 0.9;
+  const y0 = g + PLINTH.top, n = high ? 14 : 6;
+  const ss = high ? Array.from({ length: Math.round(LEN / 0.12) + 1 }, (_, j) => (j * LEN) / Math.round(LEN / 0.12)) : KEYS.map((k) => k[0]);
+  const ring = (s: number): Ring => { const p = axis(s), [w, h] = profile(s); return { a: p.a, y: y0 + p.y + h * 0.97, da: p.da, dy: p.dy, w, h }; };
+  loft(m, ss.map(ring), n, (i, k) => scale(i, k, n));
+  // the open jaws reaching forward from the skull: the upper one lifted about 30 degrees, the lower one about 15 down
+  const hd = ring(LEN), ha = hd.a, hy = hd.y;
   const jaw = (ang: number, len: number, w0: number, h0: number, dy0: number, inner: number): void => {
     const da = Math.cos(ang), dy = Math.sin(ang);
-    const rings = [0, 0.35, 0.7, 1].map((t) => ({ a: ha + da * len * t, y: hy + dy0 + dy * len * t, da, dy, w: w0 * (1 - 0.6 * t), h: h0 * (1 - 0.5 * t) }));
-    loft(m, rings, n, (i, k) => (Math.sin(((k + 0.5) / n) * Math.PI * 2) * inner > 0.3 ? MOUTH : scale(i + 3, k, n)));
+    const rings = [0, 0.3, 0.6, 0.85, 1].map((t) => ({ a: ha + da * len * t, y: hy + dy0 + dy * len * t, da, dy, w: w0 * (1 - 0.62 * t), h: h0 * (1 - 0.5 * t) }));
+    loft(m, rings, n, (i, k) => (Math.sin(((k + 0.5) / n) * Math.PI * 2) * inner > 0.3 ? [MOUTH, MOUTH] : i >= 4 ? [BRONZE, BRONZE] : scale(i + 30, k, n)), BRONZE);
     if (!high) return;
-    for (let t = 0.2; t < 0.95; t += 0.13) for (const sb of [-1, 1]) {
-      const a = ha + da * len * t, y = hy + dy0 + dy * len * t, w = w0 * (1 - 0.6 * t) * 0.8, hh = h0 * (1 - 0.5 * t);
-      const ea = -dy * hh * inner, ey = da * hh * inner, ta = -dy * 0.05 * inner, ty = da * 0.05 * inner;
-      m.poly([[a + ea - da * 0.02, y + ey - dy * 0.02, sb * w], [a + ea + da * 0.02, y + ey + dy * 0.02, sb * w], [a + ea + ta, y + ey + ty, sb * w * 0.95]], TOOTH, [a, y, 0]);
+    for (let t = 0.15; t < 0.92; t += 0.11) for (const sb of [-1, 1]) {
+      const a = ha + da * len * t, y = hy + dy0 + dy * len * t, w = w0 * (1 - 0.62 * t) * 0.8, hh = h0 * (1 - 0.5 * t);
+      const ea = -dy * hh * inner, ey = da * hh * inner, ta = -dy * 0.04 * inner, ty = da * 0.04 * inner;
+      m.poly([[a + ea - da * 0.018, y + ey - dy * 0.018, sb * w], [a + ea + da * 0.018, y + ey + dy * 0.018, sb * w], [a + ea + ta, y + ey + ty, sb * w * 0.95]], TOOTH, [a, y, 0]);
     }
   };
-  jaw(0.85, 0.5, 0.15, 0.095, 0.03, -1); // upper jaw, about 50 degrees up, teeth on its underside
-  jaw(-0.08, 0.52, 0.14, 0.07, -0.08, 1); // lower jaw, about level, teeth on top
-  // short front legs with clawed feet at the plinth's river edge; hind legs tucked beside the tail
+  jaw(0.52, 0.62, 0.12, 0.07, 0.025, -1);
+  jaw(-0.26, 0.6, 0.11, 0.055, -0.06, 1);
+  // short bent legs, elbows out, flat clawed feet on the plinth beside the body
   for (const sb of [-1, 1]) {
-    const [fa, fy] = at(1.5), elbow: V3 = [fa + 0.07, y0 + 0.17, sb * 0.31], foot: V3 = [fa + 0.03, y0 + 0.03, sb * 0.3];
-    m.tube([fa, fy + 0.07, sb * 0.14], elbow, 0.07, 0.055, 6, VERD_DARK, true);
-    m.tube(elbow, foot, 0.055, 0.045, 6, VERD, true);
-    const [ka, ky] = at(0.8);
-    m.tube([ka, ky + 0.05, sb * 0.1], [ka + 0.05, y0 + 0.03, sb * 0.24], 0.055, 0.04, 5, VERD_DARK, true);
-    if (!high) continue;
-    for (const c of [-1, 0, 1]) m.tube(foot, [foot[0] + 0.09, foot[1] - 0.01, foot[2] + sb * 0.03 + c * 0.045], 0.02, 0.006, 3, BRONZE, true);
-    m.tube([ha - 0.02, hy + 0.1, sb * 0.07], [ha + 0.06, hy + 0.13, sb * 0.08], 0.035, 0.025, 5, BRONZE_DARK, true); // eye ridge
+    const f = ring(1.5), fw = f.w, fy = f.y - f.h * 0.25;
+    leg(m, [f.a, fy, sb * fw * 0.8], [f.a - 0.03, y0 + 0.14, sb * (fw + 0.17)], [f.a + 0.07, y0 + 0.025, sb * (fw + 0.11)], 0.06, sb, high);
+    const k = ring(0.75), kw = k.w, ky = k.y - k.h * 0.25;
+    leg(m, [k.a, ky, sb * kw * 0.8], [k.a - 0.08, y0 + 0.11, sb * (kw + 0.15)], [k.a - 0.02, y0 + 0.025, sb * (kw + 0.1)], 0.05, sb, high);
+    if (high) m.tube([ha - 0.03, hy + hd.h * 0.85, sb * 0.07], [ha + 0.05, hy + hd.h * 1.1, sb * 0.08], 0.033, 0.024, 5, BRONZE_DARK, true); // eye ridge
   }
   if (!high) return;
-  // curled spiral knobs on the skull and at the tip of the upper jaw
-  knob(m, [ha - 0.06, hy + 0.1, 0.05], 0.06, 1.3);
-  knob(m, [ha - 0.06, hy + 0.1, -0.05], 0.06, 1.3);
-  knob(m, [ha + Math.cos(0.85) * 0.46, hy + 0.07 + Math.sin(0.85) * 0.46, 0], 0.05, 1.3);
-  // a low serrated ridge along the back and the tail
-  for (let s = 0.12; s < 2.5; s += 0.1) {
-    let i = 1;
-    while (i < BODY.length - 1 && BODY[i][0] < s) i++;
-    const [s0, , h0] = BODY[i - 1], [s1, , h1] = BODY[i], h = h0 + ((h1 - h0) * (s - s0)) / (s1 - s0), [a, y] = at(s), cy = y + h * 0.9;
-    const base = (d: number): V3 => [a + d * CT - ST * h, cy + d * ST + CT * h, 0];
-    const peak: V3 = [a + 0.02 * CT - ST * (h + 0.04), cy + 0.02 * ST + CT * (h + 0.04), 0];
-    m.poly([base(-0.045), base(0.045), peak], BRONZE, [a, cy, 0.3]);
-    m.poly([base(-0.045), base(0.045), peak], BRONZE, [a, cy, -0.3]);
+  // curled spiral knobs on top of the skull and at the tip of the upper jaw
+  knob(m, [ha - 0.06, hy + hd.h * 0.9, 0.05], 0.055, 1.3);
+  knob(m, [ha - 0.06, hy + hd.h * 0.9, -0.05], 0.055, 1.3);
+  knob(m, [ha + Math.cos(0.52) * 0.56, hy + 0.06 + Math.sin(0.52) * 0.56, 0], 0.045, 1.3);
+  // a low serrated ridge along the back and the tail, the worn tops bronze
+  for (let s = 0.12; s < LEN - 0.12; s += 0.09) {
+    const r = ring(s), nx = -r.dy, ny = r.da;
+    const base = (d: number): V3 => [r.a + d * r.da + nx * r.h, r.y + d * r.dy + ny * r.h, 0];
+    const peak: V3 = [r.a + 0.015 * r.da + nx * (r.h + 0.035), r.y + 0.015 * r.dy + ny * (r.h + 0.035), 0];
+    m.poly([base(-0.04), base(0.04), peak], BRONZE, [r.a, r.y, 0.3]);
+    m.poly([base(-0.04), base(0.04), peak], BRONZE, [r.a, r.y, -0.3]);
   }
 }
 
