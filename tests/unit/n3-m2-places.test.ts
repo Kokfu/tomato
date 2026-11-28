@@ -28,15 +28,35 @@ test('flag: ?places=0 turns it off, on by default with a location, off under nod
 });
 
 test('edge context: every chunk carries its neighbours\' lines in whole metres, within the margins', () => {
+  // S2: the grown map has chunks with no road or shore anywhere near (the airport's runway field, empty land in the
+  // south-east); build-context writes no `ctx` there. Such a chunk must have no road or shore line of its own or of
+  // a neighbour within the smallest margin (EDGE_MARGIN.drive); every other chunk must carry one.
+  let without = 0;
   for (const k of keys) {
     const d = chunk(k);
-    assert.ok(d.ctx, `chunk ${k} has a context`);
+    if (!d.ctx) {
+      without++;
+      const lim0 = Math.min(EDGE_MARGIN.major, EDGE_MARGIN.drive, EDGE_MARGIN.shore, EDGE_MARGIN.kampung) * QUANT, S = CHUNK_SIZE * QUANT;
+      for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+        if (!keys.includes(`${d.cx + dx}_${d.cz + dz}`)) continue;
+        const n = chunk(`${d.cx + dx}_${d.cz + dz}`);
+        for (const line of [...n.roads.map((r) => r.p), ...n.shore]) for (let i = 2; i < line.length; i += 2) {
+          for (let q = 0; q <= 20; q++) {
+            const x = line[i - 2] + ((line[i] - line[i - 2]) * q) / 20 + dx * S, z = line[i - 1] + ((line[i + 1] - line[i - 1]) * q) / 20 + dz * S;
+            const out = Math.hypot(Math.max(0, -x, x - S), Math.max(0, -z, z - S));
+            assert.ok(out > lim0, `chunk ${k} has no context but a line of ${d.cx + dx}_${d.cz + dz} comes within ${(out / QUANT).toFixed(1)} m`);
+          }
+        }
+      }
+      continue;
+    }
     const lim = Math.max(EDGE_MARGIN.major, EDGE_MARGIN.drive, EDGE_MARGIN.shore, EDGE_MARGIN.kampung) + 300;
     for (const lines of [d.ctx.m, d.ctx.d, d.ctx.s, d.ctx.k]) for (const l of lines) {
       assert.ok(l.length >= 4 && l.length % 2 === 0);
       for (const v of l) assert.ok(Number.isInteger(v) && v > -lim && v < CHUNK_SIZE + lim, `${k}: ${v} is not whole metres near the chunk`);
     }
   }
+  assert.ok(without <= 0.01 * keys.length, `${without} of ${keys.length} chunks without a context`);
 });
 
 test('flag off: the context is ignored, types are night 2\'s', () => {

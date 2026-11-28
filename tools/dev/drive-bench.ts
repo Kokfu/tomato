@@ -22,6 +22,7 @@ import { driveRoute, waysNamed, placeCar } from '../../tests/e2e/driving-helpers
 import { chainOfWays, DATA } from '../../tests/e2e/helpers.ts';
 import { RouteGraph, isStoppingEdge } from '../../src/ui/Router.ts';
 import { CHINA } from '../../src/v5/geo.ts';
+import { geoToWorld } from '../../src/world/GeoProjection.ts';
 
 const opt = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
 const DIST = opt('dist', 'dist'), PORT = +opt('port', '4181'), OUT = opt('out', 'test-results/drive-bench.json');
@@ -113,6 +114,33 @@ function fastRoute(): [number, number][] {
   const { pts } = chainOfWays(waysNamed('Jalan Tun Ahmad Zaidi Adruce'), [-723, 610]);
   // stop 80 m short of the data edge (z 2560)
   return pts.filter((p) => p[1] < 2480);
+}
+
+/**
+ * S2 Scenario G: the airport trip on the grown map. From the Waterfront (Jalan Main Bazaar west, E's second waypoint)
+ * to the departure kerb of Kuching International Airport's terminal, routed on the drive graph (as the GPS would),
+ * at road speeds: trunk 80, primary 60, secondary and tertiary 50, unclassified 40, residential 30, service 20 km/h.
+ * About 10 km; it crosses the old map's south edge (z 2560) and streams the new chunks all the way.
+ */
+export const G_FROM: [number, number] = [165, -101];
+/** The terminal's departure kerb: the middle of OSM way 232514898 "Departure Hall" (one-way, unclassified). */
+export const G_TO: [number, number] = geoToWorld(1.4885, 110.3428) as [number, number];
+const G_SPEED: Record<string, number> = { trunk: 22.2, motorway: 22.2, primary: 16.7, secondary: 13.9, tertiary: 13.9, unclassified: 11.1, residential: 8.3, service: 5.6 };
+function airportRoute(): { pts: [number, number][]; speeds: number[] } {
+  const g = new RouteGraph(JSON.parse(readFileSync(`${DATA}/drive-graph.json`, 'utf8')));
+  // End on the Departure Hall viaduct itself (the Arrival Hall road runs alongside, below it).
+  const dep = g.names.indexOf('Departure Hall');
+  const r = g.route(G_FROM[0], G_FROM[1], G_TO[0], G_TO[1], { endEdge: (e) => (dep >= 0 ? g.ename[e] === dep : isStoppingEdge(g, e)) });
+  if (!r) throw new Error('Scenario G: no route from the Waterfront to the airport');
+  const pts: [number, number][] = [], speeds: number[] = [];
+  // Skip the off-network connectors at both ends so every point lies on the road spine.
+  for (let k = 1; k < r.points.length / 2 - 1; k++) {
+    const p: [number, number] = [r.points[k * 2], r.points[k * 2 + 1]];
+    if (pts.length && Math.hypot(p[0] - pts[pts.length - 1][0], p[1] - pts[pts.length - 1][1]) <= 0.5) continue;
+    const e = r.segEdge[k - 1];
+    pts.push(p); speeds.push(e >= 0 ? (G_SPEED[g.typeOf(e)] ?? 11.1) : 8.3);
+  }
+  return { pts, speeds };
 }
 
 function centralCityRoute(): [number, number][] {
@@ -515,13 +543,14 @@ try {
   const hs = SCEN.includes('D') ? highSpeedRoute() : [];
   const cc = SCEN.includes('E') ? centralCityRoute() : [];
   const fr = SCEN.includes('F') ? fastRoute() : [];
+  const ap = SCEN.includes('G') ? airportRoute() : { pts: [], speeds: [] };
   for (let runNo = 1; runNo <= RUNS; runNo++) {
     const tag = runNo === 1 ? 'cold' : `warm${runNo - 1}`;
     for (const sc of SCEN) {
       // Every scenario starts from a settled world at its starting place.
       await leaveCar(page);
-      if (sc === 'D' || sc === 'E' || sc === 'F') {
-        const route = sc === 'D' ? hs : sc === 'E' ? cc : fr;
+      if (sc === 'D' || sc === 'E' || sc === 'F' || sc === 'G') {
+        const route = sc === 'D' ? hs : sc === 'E' ? cc : sc === 'F' ? fr : ap.pts;
         const h0 = Math.atan2(route[1][0] - route[0][0], route[1][1] - route[0][1]);
         await page.evaluate(([x, z]) => (window as any).__k3d.player.teleport(x, z), route[0]);
         await waitChunks(page);
@@ -562,6 +591,7 @@ try {
       if (sc === 'D') results.push(await run(page, `D high-speed 2 km ${tag}`, () => driveRoute(page, hs, { speed: 27, cornerSpeed: 9, realTime: true, maxSeconds: 300, tolerance: 8 })));
       if (sc === 'E') results.push(await run(page, `E central loop ${tag}`, () => driveRoute(page, cc, { speed: 15, cornerSpeed: 5.5, realTime: true, maxSeconds: 320, tolerance: 7 })));
       if (sc === 'F') results.push(await run(page, `F fast trunk ${tag}`, () => driveRoute(page, fr, { speed: 22.2, cornerSpeed: 12, realTime: true, maxSeconds: 200, tolerance: 8 })));
+      if (sc === 'G') results.push(await run(page, `G airport ${tag}`, () => driveRoute(page, ap.pts, { speed: 22.2, speeds: ap.speeds, cornerSpeed: 7, realTime: true, maxSeconds: 1500, tolerance: 8 })));
       if (tracing) await browser.stopTracing();
       const adapt = await page.evaluate(() => { const a = (window as any).__k3d.adaptive; return a ? { enabled: a.enabled, scale: a.scale, detail: a.detailStep, meanMs: +a.meanMs.toFixed(1), windows: a.windows, log: a.log.slice() } : null; });
       if (adapt) { results[results.length - 1].adapt = { settledS, ...adapt }; console.log('  adapt', JSON.stringify({ settledS, ...adapt })); }

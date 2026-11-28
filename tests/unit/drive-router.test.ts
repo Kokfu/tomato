@@ -79,14 +79,19 @@ test('regression: no drive edge runs along a pedestrian-only way', () => {
       const s = graph.snap((ax + bx) / 2, (az + bz) / 2, 0.3);
       // Ignore a midpoint that merely sits on a road crossing it: the drive edge there must be parallel to count.
       for (const c of s) {
-        const p = graph.epts[c.edge];
-        let best = 0;
+        // S2: judge the edge's segment nearest the midpoint (the one the snap found), not every segment of the edge:
+        // a footbridge over the airport road (way 1238764206) crosses a long trunk edge at right angles, and a bend of
+        // that edge 52 m away happens to be parallel to it.
+        const p = graph.epts[c.edge], mx = (ax + bx) / 2, mz = (az + bz) / 2;
+        const ux = (bx - ax) / Math.hypot(bx - ax, bz - az), uz = (bz - az) / Math.hypot(bx - ax, bz - az);
+        let near = Infinity, cos = 0;
         for (let k = 2; k < p.length; k += 2) {
           const vx = p[k] - p[k - 2], vz = p[k + 1] - p[k - 1], l = Math.hypot(vx, vz) || 1;
-          const ux = (bx - ax) / Math.hypot(bx - ax, bz - az), uz = (bz - az) / Math.hypot(bx - ax, bz - az);
-          best = Math.max(best, Math.abs((vx * ux + vz * uz) / l));
+          const t = Math.max(0, Math.min(1, ((mx - p[k - 2]) * vx + (mz - p[k - 1]) * vz) / (l * l)));
+          const d = Math.hypot(p[k - 2] + vx * t - mx, p[k - 1] + vz * t - mz);
+          if (d < near) { near = d; cos = Math.abs((vx * ux + vz * uz) / l); }
         }
-        if (best > 0.95) along.push(`${w.type} ${w.name ?? ''} way ${w.id}`);
+        if (cos > 0.95) along.push(`${w.type} ${w.name ?? ''} way ${w.id}`);
       }
     }
   }

@@ -1,0 +1,55 @@
+== base-day-res1-1 20:44:19
+=== A stationary cold
+  median 22.3 p95 33.2 p99 37.1 worst 45.8 >50 0 >100 0
+  adapt {"settledS":43,"enabled":true,"scale":0.75,"detail":1,"meanMs":23.6,"windows":15,"log":[{"t":7.1,"scale":0.95,"detail":0,"meanMs":29.2,"why":"over"},{"t":11.2,"scale":0.9,"detail":0,"meanMs":2
+  thermal {"before":{"at":"2026-11-28T12:44:28.602Z","battery":32,"level":100,"gpu":43,"cluster0":42,"shell_frame":32.064,"cluster1":43,"thermalStatus":0},"after":{"at":"2026-11-28T12:45:23.432Z","bat
+=== C block loop cold
+  median 19.9 p95 32 p99 35.8 worst 102.3 >50 6 >100 1
+  adapt {"settledS":15,"enabled":true,"scale":0.75,"detail":1,"meanMs":23.7,"windows":48,"log":[{"t":7.1,"scale":0.95,"detail":0,"meanMs":29.2,"why":"over"},{"t":11.2,"scale":0.9,"detail":0,"meanMs":2
+  thermal {"before":{"at":"2026-11-28T12:45:24.174Z","battery":33,"level":100,"gpu":57,"cluster0":51,"shell_frame":34.037,"cluster1":54,"thermalStatus":0},"after":{"at":"2026-11-28T12:47:04.577Z","bat
+=== E central loop cold
+  median 17.7 p95 29.6 p99 33.7 worst 94.8 >50 21 >100 0
+  adapt {"settledS":60,"enabled":true,"scale":1,"detail":0,"meanMs":20.6,"windows":168,"log":[{"t":7.1,"scale":0.95,"detail":0,"meanMs":29.2,"why":"over"},{"t":11.2,"scale":0.9,"detail":0,"meanMs":27.
+  thermal {"before":{"at":"2026-11-28T12:47:06.681Z","battery":35,"level":100,"gpu":59,"cluster0":55,"shell_frame":36.541,"cluster1":57,"thermalStatus":0},"after":{"at":"2026-11-28T12:53:36.247Z","bat
+=== F fast trunk cold
+  median 18.9 p95 30.8 p99 35.7 worst 62.5 >50 6 >100 0
+  adapt {"settledS":15,"enabled":true,"scale":0.9,"detail":0,"meanMs":20.5,"windows":211,"log":[{"t":7.1,"scale":0.95,"detail":0,"meanMs":29.2,"why":"over"},{"t":11.2,"scale":0.9,"detail":0,"meanMs":2
+  thermal {"before":{"at":"2026-11-28T12:53:38.639Z","battery":39,"level":100,"gpu":65,"cluster0":59,"shell_frame":39.9,"cluster1":62,"thermalStatus":0},"after":{"at":"2026-11-28T12:55:55.422Z","batte
+meta {"loadMs":5529,"programsAtReady":67,"quality":"low","pixelRatio":1.125,"mode":"c","gl":"ANGLE (ARM, Mali-G51, OpenGL ES 3.2)","css":[360,700],"dpr":3,"buffer":[405,787],"ua":"Mozilla/5.0 (Linux; 
+== base-day-res1-2 20:55:56
+=== A stationary cold
+  median 22.4 p95 33.2 p99 36.3 worst 46.7 >50 0 >100 0
+  adapt {"settledS":43,"enabled":true,"scale":0.75,"detail":1,"meanMs":23.5,"windows":15,"log":[{"t":7.1,"scale":0.95,"detail":0,"meanMs":28.2,"why":"over"},{"t":11.1,"scale":0.9,"detail":0,"meanMs":2
+  thermal {"before":{"at":"2026-11-28T12:59:54.623Z","battery":36,"level":100,"gpu":49,"cluster0":47,"shell_frame":35.825,"cluster1":49,"thermalStatus":0},"after":{"at":"2026-11-28T13:00:49.515Z","bat
+=== C block loop cold
+  median 19.9 p95 32.1 p99 36.4 worst 83.9 >50 9 >100 0
+  adapt {"settledS":15,"enabled":true,"scale":0.75,"detail":1,"meanMs":23.6,"windows":48,"log":[{"t":7.1,"scale":0.95,"detail":0,"meanMs":28.2,"why":"over"},{"t":11.1,"scale":0.9,"detail":0,"meanMs":2
+  thermal {"before":{"at":"2026-11-28T13:00:50.298Z","battery":36,"level":100,"gpu":61,"cluster0":56,"shell_frame":37.746,"cluster1":58,"thermalStatus":0},"after":{"at":"2026-11-28T13:02:30.853Z","bat
+=== E central loop cold
+  median 18.3 p95 30.2 p99 33.9 worst 83.2 >50 17 >100 0
+  adapt {"settledS":60,"enabled":true,"scale":0.85,"detail":0,"meanMs":20.8,"windows":180,"log":[{"t":7.1,"scale":0.95,"detail":0,"meanMs":28.2,"why":"over"},{"t":11.1,"scale":0.9,"detail":0,"meanMs":
+  thermal {"before":{"at":"2026-11-28T13:02:33.012Z","battery":39,"level":100,"gpu":63,"cluster0":59,"shell_frame":39.559,"cluster1":61,"thermalStatus":0},"after":{"at":"2026-11-28T13:09:32.018Z","bat
+=== F fast trunk cold
+  median 18.3 p95 30.2 p99 33.7 worst 65.6 >50 9 >100 0
+  adapt {"settledS":15,"enabled":true,"scale":0.85,"detail":0,"meanMs":19.2,"windows":233,"log":[{"t":7.1,"scale":0.95,"detail":0,"meanMs":28.2,"why":"over"},{"t":11.1,"scale":0.9,"detail":0,"meanMs":
+  thermal {"before":{"at":"2026-11-28T13:09:34.410Z","battery":40,"level":100,"gpu":61,"cluster0":57,"shell_frame":40.571,"cluster1":59,"thermalStatus":0},"after":{"at":"2026-11-28T13:12:18.539Z","bat
+meta {"loadMs":6359,"programsAtReady":67,"quality":"low","pixelRatio":1.0625,"mode":"c","gl":"ANGLE (ARM, Mali-G51, OpenGL ES 3.2)","css":[360,700],"dpr":3,"buffer":[382,743],"ua":"Mozilla/5.0 (Linux;
+== base-day-res1-3 21:12:19
+=== A stationary cold
+  median 22.1 p95 33 p99 35 worst 42.7 >50 0 >100 0
+  adapt {"settledS":43,"enabled":true,"scale":0.75,"detail":1,"meanMs":23.6,"windows":15,"log":[{"t":7.1,"scale":0.95,"detail":0,"meanMs":29,"why":"over"},{"t":11.2,"scale":0.9,"detail":0,"meanMs":27,
+  thermal {"before":{"at":"2026-11-28T13:17:34.506Z","battery":36,"level":100,"gpu":50,"cluster0":47,"shell_frame":36.154,"cluster1":49,"thermalStatus":0},"after":{"at":"2026-11-28T13:18:29.446Z","bat
+=== C block loop cold
+  median 19.9 p95 32 p99 36.1 worst 79.8 >50 8 >100 0
+  adapt {"settledS":15,"enabled":true,"scale":0.75,"detail":1,"meanMs":23,"windows":48,"log":[{"t":7.1,"scale":0.95,"detail":0,"meanMs":29,"why":"over"},{"t":11.2,"scale":0.9,"detail":0,"meanMs":27,"w
+  thermal {"before":{"at":"2026-11-28T13:18:30.180Z","battery":38,"level":100,"gpu":62,"cluster0":56,"shell_frame":37.928,"cluster1":59,"thermalStatus":0},"after":{"at":"2026-11-28T13:20:10.734Z","bat
+=== E central loop cold
+  median 18 p95 29.8 p99 33.1 worst 88.3 >50 15 >100 0
+  adapt {"settledS":45,"enabled":true,"scale":0.8,"detail":0,"meanMs":19.8,"windows":169,"log":[{"t":7.1,"scale":0.95,"detail":0,"meanMs":29,"why":"over"},{"t":11.2,"scale":0.9,"detail":0,"meanMs":27,
+  thermal {"before":{"at":"2026-11-28T13:20:12.817Z","battery":38,"level":100,"gpu":63,"cluster0":59,"shell_frame":39.765,"cluster1":61,"thermalStatus":0},"after":{"at":"2026-11-28T13:26:37.517Z","bat
+=== F fast trunk cold
+  median 17.7 p95 30.2 p99 33.4 worst 64.4 >50 3 >100 0
+  adapt {"settledS":15,"enabled":true,"scale":0.8,"detail":0,"meanMs":18.2,"windows":217,"log":[{"t":7.1,"scale":0.95,"detail":0,"meanMs":29,"why":"over"},{"t":11.2,"scale":0.9,"detail":0,"meanMs":27,
+  thermal {"before":{"at":"2026-11-28T13:26:39.879Z","battery":40,"level":100,"gpu":61,"cluster0":57,"shell_frame":40.555,"cluster1":59,"thermalStatus":0},"after":{"at":"2026-11-28T13:29:10.374Z","bat
+meta {"loadMs":6492,"programsAtReady":67,"quality":"low","pixelRatio":1,"mode":"c","gl":"ANGLE (ARM, Mali-G51, OpenGL ES 3.2)","css":[360,700],"dpr":3,"buffer":[360,700],"ua":"Mozilla/5.0 (Linux; Andr
+== done 21:29:10

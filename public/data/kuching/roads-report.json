@@ -1,28 +1,49 @@
 {
-  "generatedAt": "2026-11-27T10:57:47.984Z",
-  "elapsedS": 5.24,
-  "roundaboutGroups": 39,
-  "roundaboutIslands": 41,
-  "roundaboutIslandChunkPieces": 53,
-  "splitterIslands": 47,
-  "splitterChunkPieces": 49,
-  "giveWayLines": 138,
-  "medianPolygons": 299,
-  "medianChunkPieces": 495,
-  "medianTwinLamps": 936,
-  "tunnelPortals": 16,
+  "generatedAt": "2026-11-28T13:30:29.952Z",
+  "elapsedS": 3.58,
+  "roundaboutGroups": 64,
+  "roundaboutIslands": 65,
+  "roundaboutIslandChunkPieces": 84,
+  "splitterIslands": 72,
+  "splitterChunkPieces": 78,
+  "giveWayLines": 222,
+  "medianPolygons": 542,
+  "medianChunkPieces": 956,
+  "medianTwinLamps": 1998,
+  "tunnelPortals": 22,
   "chunkBytes": {
-    "total": 5853360,
-    "avgKiB": 11.14,
+    "total": 12011170,
+    "avgKiB": 9.44,
     "maxKiB": 31.43
   },
   "mainRoadsUsingClassDefaults": [
     {
       "name": "(unnamed)",
       "type": "tertiary",
-      "km": 8.11,
+      "km": 15.16,
       "oneway": true,
-      "ways": 82
+      "ways": 162
+    },
+    {
+      "name": "(unnamed)",
+      "type": "secondary",
+      "km": 8.09,
+      "oneway": true,
+      "ways": 71
+    },
+    {
+      "name": "Jalan Stutong",
+      "type": "primary",
+      "km": 5.68,
+      "oneway": true,
+      "ways": 12
+    },
+    {
+      "name": "Jalan Song",
+      "type": "secondary",
+      "km": 5.1,
+      "oneway": true,
+      "ways": 24
     },
     {
       "name": "Jalan Astana",
@@ -37,6 +58,41 @@
       "km": 4.79,
       "oneway": true,
       "ways": 21
+    },
+    {
+      "name": "Jalan Sherip Masahor",
+      "type": "trunk",
+      "km": 4.28,
+      "oneway": true,
+      "ways": 11
+    },
+    {
+      "name": "Jalan Bako",
+      "type": "trunk",
+      "km": 4.15,
+      "oneway": true,
+      "ways": 2
+    },
+    {
+      "name": "Jalan Rock",
+      "type": "primary",
+      "km": 3.83,
+      "oneway": true,
+      "ways": 16
+    },
+    {
+      "name": "Jalan Tun Jugah",
+      "type": "trunk",
+      "km": 3.31,
+      "oneway": true,
+      "ways": 9
+    },
+    {
+      "name": "Jln Sg Tapang",
+      "type": "tertiary",
+      "km": 3.23,
+      "oneway": false,
+      "ways": 1
     },
     {
       "name": "Jalan Tun Salahuddin",
@@ -60,6 +116,20 @@
       "ways": 4
     },
     {
+      "name": "Jalan Laksamana Cheng Ho",
+      "type": "secondary",
+      "km": 2.8,
+      "oneway": true,
+      "ways": 15
+    },
+    {
+      "name": "Kpg Sg Tapang Road",
+      "type": "tertiary",
+      "km": 2.74,
+      "oneway": false,
+      "ways": 1
+    },
+    {
       "name": "Jalan Padungan",
       "type": "primary",
       "km": 2.7,
@@ -72,6 +142,13 @@
       "km": 2.62,
       "oneway": true,
       "ways": 9
+    },
+    {
+      "name": "Jalan Datu Bandar Mustapha",
+      "type": "trunk",
+      "km": 2.59,
+      "oneway": true,
+      "ways": 6
     },
     {
       "name": "Jalan Foochow 1",
@@ -88,11 +165,25 @@
       "ways": 1
     },
     {
+      "name": "Jalan Stapok",
+      "type": "primary",
+      "km": 2.12,
+      "oneway": true,
+      "ways": 7
+    },
+    {
       "name": "Jalan Batu Lintang",
       "type": "secondary",
-      "km": 2.01,
+      "km": 2.04,
       "oneway": true,
-      "ways": 4
+      "ways": 6
+    },
+    {
+      "name": "Jalan Stadium",
+      "type": "secondary",
+      "km": 1.9,
+      "oneway": true,
+      "ways": 2
     },
     {
       "name": "Jalan Sekama",
@@ -102,6 +193,13 @@
       "ways": 14
     },
     {
+      "name": "Jalan Stampin",
+      "type": "tertiary",
+      "km": 1.7,
+      "oneway": false,
+      "ways": 5
+    },
+    {
       "name": "Jalan Mendu",
       "type": "secondary",
       "km": 1.65,
@@ -109,11 +207,11 @@
       "ways": 2
     },
     {
-      "name": "(unnamed)",
-      "type": "secondary",
-      "km": 1.58,
+      "name": "Jalan Tan Sri Abang Ikhwan Zaini",
+      "type": "primary",
+      "km": 1.65,
       "oneway": true,
-      "ways": 34
+      "ways": 1
     },
     {
       "name": "Jalan Ban Hock",
@@ -121,13 +219,6 @@
       "km": 1.56,
       "oneway": true,
       "ways": 8
-    },
-    {
-      "name": "Jalan Stapok",
-      "type": "primary",
-      "km": 1.53,
-      "oneway": true,
-      "ways": 4
     },
     {
       "name": "Jalan Muhibbah",
@@ -158,11 +249,32 @@
       "ways": 8
     },
     {
+      "name": "(unnamed)",
+      "type": "trunk",
+      "km": 1.47,
+      "oneway": true,
+      "ways": 15
+    },
+    {
+      "name": "Jalan Stapok Utama",
+      "type": "primary",
+      "km": 1.47,
+      "oneway": true,
+      "ways": 4
+    },
+    {
       "name": "Jalan Tan Sri Datuk Ong Kee Hui",
       "type": "secondary",
       "km": 1.47,
       "oneway": true,
       "ways": 5
+    },
+    {
+      "name": "Jalan Siol Kanan",
+      "type": "tertiary",
+      "km": 1.47,
+      "oneway": false,
+      "ways": 1
     },
     {
       "name": "Jalan Bampfylde",
@@ -207,11 +319,32 @@
       "ways": 3
     },
     {
+      "name": "Jalan Kedandi",
+      "type": "tertiary",
+      "km": 1.3,
+      "oneway": false,
+      "ways": 19
+    },
+    {
+      "name": "Jalan Urat Mata",
+      "type": "tertiary",
+      "km": 1.29,
+      "oneway": true,
+      "ways": 8
+    },
+    {
       "name": "Jalan Padungan",
       "type": "secondary",
       "km": 1.26,
       "oneway": true,
       "ways": 2
+    },
+    {
+      "name": "Jalan Tabuan Dayak",
+      "type": "tertiary",
+      "km": 1.21,
+      "oneway": false,
+      "ways": 3
     },
     {
       "name": "Jalan Pisang Barat",
@@ -226,6 +359,20 @@
       "km": 1.19,
       "oneway": true,
       "ways": 5
+    },
+    {
+      "name": "Jalan Kempas",
+      "type": "tertiary",
+      "km": 1.18,
+      "oneway": true,
+      "ways": 4
+    },
+    {
+      "name": "Jalan Stampin Timur",
+      "type": "tertiary",
+      "km": 1.18,
+      "oneway": false,
+      "ways": 1
     },
     {
       "name": "Jalan Petanak",
@@ -284,6 +431,20 @@
       "ways": 7
     },
     {
+      "name": "Jalan Stampin Barat",
+      "type": "tertiary",
+      "km": 0.79,
+      "oneway": false,
+      "ways": 3
+    },
+    {
+      "name": "Jalan Chawan",
+      "type": "tertiary",
+      "km": 0.79,
+      "oneway": true,
+      "ways": 4
+    },
+    {
       "name": "Jalan Nanas",
       "type": "secondary",
       "km": 0.79,
@@ -298,11 +459,25 @@
       "ways": 2
     },
     {
+      "name": "Lorong Lapangan Terbang 4",
+      "type": "tertiary",
+      "km": 0.76,
+      "oneway": false,
+      "ways": 3
+    },
+    {
       "name": "Jalan Pisang",
       "type": "tertiary",
       "km": 0.76,
       "oneway": true,
       "ways": 7
+    },
+    {
+      "name": "BDC Lorong B",
+      "type": "tertiary",
+      "km": 0.71,
+      "oneway": false,
+      "ways": 1
     },
     {
       "name": "Jalan Rubber Barat",
@@ -319,11 +494,53 @@
       "ways": 3
     },
     {
+      "name": "Jalan Saradise",
+      "type": "tertiary",
+      "km": 0.69,
+      "oneway": false,
+      "ways": 2
+    },
+    {
+      "name": "Batu Tiga Underpass",
+      "type": "primary",
+      "km": 0.65,
+      "oneway": true,
+      "ways": 2
+    },
+    {
       "name": "Jalan Rengas",
       "type": "tertiary",
       "km": 0.64,
       "oneway": true,
       "ways": 6
+    },
+    {
+      "name": "Lorong Song 3",
+      "type": "tertiary",
+      "km": 0.62,
+      "oneway": true,
+      "ways": 5
+    },
+    {
+      "name": "(unnamed)",
+      "type": "primary",
+      "km": 0.6,
+      "oneway": true,
+      "ways": 17
+    },
+    {
+      "name": "Jalan Datuk Tawi Sli",
+      "type": "trunk",
+      "km": 0.59,
+      "oneway": true,
+      "ways": 2
+    },
+    {
+      "name": "Jalan Kumpang",
+      "type": "tertiary",
+      "km": 0.59,
+      "oneway": false,
+      "ways": 1
     },
     {
       "name": "Jalan Gersik",
@@ -340,6 +557,13 @@
       "ways": 10
     },
     {
+      "name": "Lorong Stutong Baru 4",
+      "type": "tertiary",
+      "km": 0.52,
+      "oneway": false,
+      "ways": 6
+    },
+    {
       "name": "Lorong Pisang Barat 11",
       "type": "tertiary",
       "km": 0.52,
@@ -350,6 +574,20 @@
       "name": "Jalan Jambu",
       "type": "tertiary",
       "km": 0.51,
+      "oneway": false,
+      "ways": 1
+    },
+    {
+      "name": "Jalan Saradise",
+      "type": "secondary",
+      "km": 0.5,
+      "oneway": true,
+      "ways": 4
+    },
+    {
+      "name": "Lorong Urat Mata 7",
+      "type": "tertiary",
+      "km": 0.5,
       "oneway": false,
       "ways": 1
     },
@@ -375,11 +613,53 @@
       "ways": 1
     },
     {
+      "name": "Access Road to JKR MRCU 4",
+      "type": "tertiary",
+      "km": 0.46,
+      "oneway": false,
+      "ways": 1
+    },
+    {
+      "name": "Persiaran Spring",
+      "type": "tertiary",
+      "km": 0.46,
+      "oneway": false,
+      "ways": 4
+    },
+    {
       "name": "Jalan Hospital",
       "type": "tertiary",
       "km": 0.46,
       "oneway": true,
       "ways": 11
+    },
+    {
+      "name": "Jalan Keranji",
+      "type": "tertiary",
+      "km": 0.45,
+      "oneway": false,
+      "ways": 5
+    },
+    {
+      "name": "Lorong Wan Alwi 5",
+      "type": "tertiary",
+      "km": 0.44,
+      "oneway": true,
+      "ways": 8
+    },
+    {
+      "name": "Lorong Lapangan Terbang 1",
+      "type": "tertiary",
+      "km": 0.43,
+      "oneway": false,
+      "ways": 1
+    },
+    {
+      "name": "Laman Bong Chin",
+      "type": "tertiary",
+      "km": 0.4,
+      "oneway": false,
+      "ways": 2
     },
     {
       "name": "Lorong Park",
@@ -389,11 +669,11 @@
       "ways": 1
     },
     {
-      "name": "Persiaran Spring",
+      "name": "Jalan Chong Ted Tsiung",
       "type": "tertiary",
-      "km": 0.4,
-      "oneway": false,
-      "ways": 2
+      "km": 0.39,
+      "oneway": true,
+      "ways": 3
     },
     {
       "name": "Jalan Deshon",
@@ -403,25 +683,25 @@
       "ways": 1
     },
     {
-      "name": "Jalan Chawan",
+      "name": "Jalan Ong Tiang Swee",
+      "type": "secondary",
+      "km": 0.36,
+      "oneway": true,
+      "ways": 4
+    },
+    {
+      "name": "Lorong Song 4",
       "type": "tertiary",
-      "km": 0.39,
-      "oneway": true,
-      "ways": 2
+      "km": 0.34,
+      "oneway": false,
+      "ways": 1
     },
     {
-      "name": "(unnamed)",
-      "type": "primary",
-      "km": 0.35,
-      "oneway": true,
-      "ways": 15
-    },
-    {
-      "name": "Jalan Rock",
-      "type": "primary",
-      "km": 0.32,
-      "oneway": true,
-      "ways": 2
+      "name": "Stamping Ammo Depot Road",
+      "type": "tertiary",
+      "km": 0.31,
+      "oneway": false,
+      "ways": 1
     },
     {
       "name": "Jalan Padungan Utara",
@@ -429,6 +709,13 @@
       "km": 0.31,
       "oneway": true,
       "ways": 9
+    },
+    {
+      "name": "Lorong 4 Saradise",
+      "type": "tertiary",
+      "km": 0.3,
+      "oneway": false,
+      "ways": 1
     },
     {
       "name": "Lorong Central Timur 3",
@@ -452,11 +739,32 @@
       "ways": 1
     },
     {
+      "name": "Lorong Saradise 1",
+      "type": "tertiary",
+      "km": 0.28,
+      "oneway": false,
+      "ways": 1
+    },
+    {
+      "name": "Jalan Nyatoh",
+      "type": "tertiary",
+      "km": 0.28,
+      "oneway": false,
+      "ways": 2
+    },
+    {
       "name": "Jalan Kulas",
       "type": "trunk",
       "km": 0.28,
       "oneway": true,
       "ways": 1
+    },
+    {
+      "name": "Lorong Kedandi 11",
+      "type": "tertiary",
+      "km": 0.27,
+      "oneway": false,
+      "ways": 2
     },
     {
       "name": "Jalan Lumba Kuda",
@@ -469,6 +777,13 @@
       "name": "Jalan Perbadanan",
       "type": "tertiary",
       "km": 0.27,
+      "oneway": false,
+      "ways": 1
+    },
+    {
+      "name": "Lorong Saradise 6",
+      "type": "tertiary",
+      "km": 0.25,
       "oneway": false,
       "ways": 1
     },
@@ -501,11 +816,32 @@
       "ways": 1
     },
     {
+      "name": "Lorong Stutong Baru 2A",
+      "type": "tertiary",
+      "km": 0.21,
+      "oneway": false,
+      "ways": 2
+    },
+    {
       "name": "Jalan Satok-Kulas Interchange",
       "type": "secondary",
       "km": 0.21,
       "oneway": false,
       "ways": 3
+    },
+    {
+      "name": "Jalan Kuching Ranger Depot",
+      "type": "tertiary",
+      "km": 0.2,
+      "oneway": true,
+      "ways": 2
+    },
+    {
+      "name": "Lorong Kedandi 12",
+      "type": "tertiary",
+      "km": 0.19,
+      "oneway": false,
+      "ways": 1
     },
     {
       "name": "Lorong Datuk Temenggong Tan Meng Chong 8F",
@@ -529,11 +865,25 @@
       "ways": 2
     },
     {
-      "name": "(unnamed)",
-      "type": "trunk",
-      "km": 0.19,
-      "oneway": true,
-      "ways": 4
+      "name": "Lorong Stutong 2C",
+      "type": "tertiary",
+      "km": 0.18,
+      "oneway": false,
+      "ways": 1
+    },
+    {
+      "name": "Lorong Stutong 14B2",
+      "type": "tertiary",
+      "km": 0.18,
+      "oneway": false,
+      "ways": 1
+    },
+    {
+      "name": "Lorong Stutong 14",
+      "type": "tertiary",
+      "km": 0.17,
+      "oneway": false,
+      "ways": 3
     },
     {
       "name": "Jalan Kueh Siak Hong",
@@ -543,9 +893,30 @@
       "ways": 1
     },
     {
+      "name": "Lorong Setia Raja 4",
+      "type": "tertiary",
+      "km": 0.16,
+      "oneway": true,
+      "ways": 4
+    },
+    {
       "name": "Jalan Haji Mataim",
       "type": "tertiary",
       "km": 0.16,
+      "oneway": false,
+      "ways": 1
+    },
+    {
+      "name": "Lorong Stutong 2",
+      "type": "tertiary",
+      "km": 0.15,
+      "oneway": false,
+      "ways": 2
+    },
+    {
+      "name": "Lorong Keranji 4",
+      "type": "tertiary",
+      "km": 0.14,
       "oneway": false,
       "ways": 1
     },
@@ -557,11 +928,32 @@
       "ways": 1
     },
     {
+      "name": "Jalan Lee Ling Height",
+      "type": "tertiary",
+      "km": 0.12,
+      "oneway": false,
+      "ways": 1
+    },
+    {
+      "name": "Lorong Stampin Baru 4G",
+      "type": "tertiary",
+      "km": 0.12,
+      "oneway": false,
+      "ways": 1
+    },
+    {
       "name": "Jalan Kulas",
       "type": "secondary",
       "km": 0.12,
       "oneway": true,
       "ways": 1
+    },
+    {
+      "name": "Jalan Market",
+      "type": "primary",
+      "km": 0.12,
+      "oneway": true,
+      "ways": 2
     },
     {
       "name": "Jalan P. Ramlee",
@@ -578,18 +970,11 @@
       "ways": 1
     },
     {
-      "name": "Jalan Market",
-      "type": "primary",
-      "km": 0.12,
-      "oneway": true,
+      "name": "Jalan Stampin Baru 4",
+      "type": "tertiary",
+      "km": 0.11,
+      "oneway": false,
       "ways": 2
-    },
-    {
-      "name": "Jalan Bukit Mata",
-      "type": "secondary",
-      "km": 0.1,
-      "oneway": true,
-      "ways": 1
     },
     {
       "name": "Jalan Gartak",
@@ -599,11 +984,53 @@
       "ways": 1
     },
     {
+      "name": "Jalan Bukit Mata",
+      "type": "secondary",
+      "km": 0.1,
+      "oneway": true,
+      "ways": 1
+    },
+    {
+      "name": "Lorong Stutong Baru 2",
+      "type": "tertiary",
+      "km": 0.09,
+      "oneway": false,
+      "ways": 1
+    },
+    {
+      "name": "Jalan Stampin Baru",
+      "type": "tertiary",
+      "km": 0.07,
+      "oneway": true,
+      "ways": 2
+    },
+    {
+      "name": "Jalan Datuk Temenggong Tan Meng Chong",
+      "type": "primary",
+      "km": 0.06,
+      "oneway": false,
+      "ways": 1
+    },
+    {
       "name": "Jalan Tan Sri Datuk Amar Sim Kheng Hong",
       "type": "tertiary",
       "km": 0.06,
       "oneway": true,
       "ways": 2
+    },
+    {
+      "name": "Jalan Stampin Tengah",
+      "type": "tertiary",
+      "km": 0.05,
+      "oneway": false,
+      "ways": 2
+    },
+    {
+      "name": "Jalan Tun Ahmad Zaidi Adruce",
+      "type": "trunk",
+      "km": 0.04,
+      "oneway": true,
+      "ways": 1
     },
     {
       "name": "Jalan Tunku Abdul Rahman",
@@ -620,6 +1047,13 @@
       "ways": 2
     },
     {
+      "name": "BDC Lorong C",
+      "type": "secondary",
+      "km": 0.02,
+      "oneway": true,
+      "ways": 2
+    },
+    {
       "name": "Jalan Satok",
       "type": "trunk",
       "km": 0.02,
@@ -631,6 +1065,13 @@
       "type": "tertiary",
       "km": 0.02,
       "oneway": true,
+      "ways": 1
+    },
+    {
+      "name": "Lorong Stutong 12",
+      "type": "tertiary",
+      "km": 0.01,
+      "oneway": false,
       "ways": 1
     },
     {

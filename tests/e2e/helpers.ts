@@ -2,7 +2,8 @@ import { expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 
-export const DATA = 'public/data/kuching';
+/** S2: K3D_DATA points tools (the drive bench) at another generated data set, e.g. a pre-S2 copy for a baseline build. */
+export const DATA = process.env.K3D_DATA ?? 'public/data/kuching';
 export const manifest = JSON.parse(readFileSync(`${DATA}/manifest.json`, 'utf8'));
 export const CHUNK = manifest.chunkSize as number;
 export const Q = manifest.quant as number;
