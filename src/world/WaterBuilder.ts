@@ -52,6 +52,10 @@ export function buildWater(data: ChunkData, ctx: BuildContext): THREE.Mesh | nul
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('bank', new THREE.Float32BufferAttribute(bank, 1));
+  // The water is flat, so every normal points up. The water shader makes its own, but the ambient-occlusion pass of the
+  // High preset (v5/pipeline.ts, GTAOPass) draws each mesh's normals with its own material: without this attribute the
+  // river read as fully occluded and turned black.
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(pos.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
   geo.setIndex(idx);
   geo.computeBoundingSphere();
   return new THREE.Mesh(geo, ctx.mats.water);
