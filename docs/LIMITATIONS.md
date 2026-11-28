@@ -4,8 +4,8 @@ This list is deliberately explicit. Nothing here is hidden by decoration in the 
 
 ## Geography and data
 
-- **Most buildings are machine-detected, not mapped.** OSM maps about 3,600 buildings in the
-  prepared 33.6 km2, mainly in the city centre. The other 25,990 footprints (88 %) come from
+- **Most buildings are machine-detected, not mapped.** OSM maps about 9,900 buildings in the
+  prepared 81.4 km2, mainly in the city centre. The other 53,361 footprints (84 %) come from
   Overture Maps (Microsoft ML Buildings, Google Open Buildings): outlines detected automatically
   in aerial / satellite imagery. Expect regularised or rounded outlines, merged neighbours, offsets
   of a few metres, occasional false positives (canopies, containers, bright ground), buildings that
@@ -51,8 +51,11 @@ This list is deliberately explicit. Nothing here is hidden by decoration in the 
 - **Bridge deck heights and ramp profiles are inferred**; OSM has no elevations. Spiral ramps,
   stairs and lifts at bridge ends are represented only as far as their centre lines are mapped.
 - **Water level is fixed**; the tidal range of the Sarawak River is not modelled.
-- **Data edge**: the prepared area ends at 1.535-1.580 N, 110.315-110.380 E. Pending, Tabuan Jaya,
-  BDC, Third Mile and most of Petra Jaya are outside it (see the roadmap).
+- **Data edge**: the prepared area ends at 1.476-1.584 N, 110.315-110.380 E (since S2 it reaches south to the
+  airport). Pending, Tabuan Jaya, Kota Samarahan, Batu Kawa west of 110.315 E and most of Petra Jaya are outside it.
+- **The airport, Vivacity Megamall and Saradise are ordinary generated city until S3**: the terminal and hangars are
+  plain buildings, the runway, taxiways and aprons are not drawn (their OSM ways are in the cache, see
+  `docs/south/s2/NOTES.md`).
 - OSM positional accuracy (typically a few metres for imagery-traced features) is inherited. The
   validation report measures only our own transformation error (max 7 mm; up to 0.3 m for the
   deliberately simplified machine-detected outlines), not the accuracy of OSM or of the detections.

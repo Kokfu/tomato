@@ -1,0 +1,230 @@
+{
+  "desktop-1-trunk.jpg": {
+    "left": 2.0,
+    "right": 2.5,
+    "sameStyle": true,
+    "better": "right",
+    "broken": "none (left: one huge soft canopy shadow blankets the whole near carriageway and reads as a dark stain, not tree shade)",
+    "worst": {
+      "left": [
+        "Left third of frame is an empty, golf-course-flat mown lawn with three lone trees: a south Kuching trunk road edge would have scrubby lalang, a fenced lot, a petrol station or a row of shops. Add roadside frontage or rough vegetation there",
+        "Near carriageway (bottom centre) is one uniform dark shadow blob with no lane wear, patching or oil stains; break up the canopy shadow and add asphalt variation",
+        "Road furniture is thin: no yellow-black kerb paint, no blue direction gantry, no bus stop, no motorbikes in the traffic in the middle distance; add at least a JKR direction sign and kapcai traffic"
+      ],
+      "right": [
+        "Large 6-storey block on the left (top-left to centre) is a flat repeated window grid with no aircon units, no signboards above the ground floor, no stains; add per-floor clutter and signage",
+        "Median on the right is a vast flat green plane with no texture or trees, and the black rectangles on the median kerb (right foreground) read as holes; replace with painted kerb blocks or proper drain grates",
+        "Asphalt (foreground) is perfectly clean pale grey with crisp lane dashes; add tyre wear, patches and a faint wet sheen typical of humid Kuching roads"
+      ]
+    }
+  },
+  "desktop-2-residential.jpg": {
+    "left": 2.5,
+    "right": 2.0,
+    "sameStyle": true,
+    "better": "left",
+    "broken": "right: the minimap shows a dense grid of terrace-house footprints around the camera, but the frame's right half is an empty lawn to the horizon; buildings appear missing or culled",
+    "worst": {
+      "left": [
+        "Houses (right of the road) are free-standing on bare lawn with no car porch, no front gate, no fence or grille; Kuching taman houses all have a walled front yard with a gate and porch roof. Add boundary walls and porches",
+        "The grey box sheds (centre-left and far right) look like garden sheds or containers, not Malaysian buildings; replace them with link houses or kampung timber houses",
+        "No household clutter: no parked cars or motorbikes in yards, no potted plants, no washing lines, no satellite dishes"
+      ],
+      "right": [
+        "Right half of the frame is an open green field where the minimap says houses should be; restore the terrace rows",
+        "Shophouse corner (left) has no five-foot way columns and no projecting upper floor; it is a flat wall over roller shutters",
+        "Open drain on the right foreground is a perfectly clean black trench with a flat bottom, no water, no algae, no slab covers at driveways; add drain detail and crossings"
+      ]
+    }
+  },
+  "desktop-3-shoprow.jpg": {
+    "left": 2.5,
+    "right": 2.5,
+    "sameStyle": true,
+    "better": "same",
+    "broken": "none",
+    "worst": {
+      "left": [
+        "Teal shophouse row (right of centre) sits behind a wide lawn instead of fronting the street with a covered five-foot way; move the frontage to the kerb with an arcade",
+        "Huge tree trunk (centre-right foreground) grows out of a mown lawn plot between road and shops; Kuching shop rows have paved apron and parking bays, not grass",
+        "Shop signage is a thin red band with no Chinese and Malay lettering, no hanging signboards; add proper signboards per bay"
+      ],
+      "right": [
+        "Pedestrian in the right foreground is very blocky and oversized; at this distance the low-poly people break the illusion more than anything else",
+        "Shops (right edge) have roller shutters but no five-foot way columns or ceiling; add arcade columns and a covered walkway",
+        "Junction (centre) is bare asphalt with no road markings, no stop line, no parked cars or motorbikes in front of the shops"
+      ]
+    }
+  },
+  "desktop-4-roundabout.jpg": {
+    "left": 2.0,
+    "right": 1.5,
+    "sameStyle": true,
+    "better": "left",
+    "broken": "right: large dark shadow blob in the bottom-right foreground cast by something off-screen onto the road",
+    "worst": {
+      "left": [
+        "Roundabout island (centre) is a park-like forest of blob trees and palms; real Kuching roundabouts have a low landscaped bed, a feature or sculpture and black-white chevron signs. Thin the trees and add a centrepiece",
+        "No roundabout furniture: no chevron boards, no give-way markings, no black-white painted kerb on the island edge (centre line of frame)",
+        "Zebra marks (bottom-left) sit in the middle of plain asphalt with no lane lines leading to them"
+      ],
+      "right": [
+        "Frame is 60 percent grass and tree trunks: the island is an endless lawn with dozens of identical palms reaching the horizon; reduce planting and give the island an edge and a feature",
+        "Island kerb (centre) has sparse black dashes that read as gaps or holes rather than painted kerb; use continuous alternating black-white kerb paint",
+        "Dark shadow blob (bottom-right) on the road with no visible caster"
+      ]
+    }
+  },
+  "desktop-5-signals.jpg": {
+    "left": 2.5,
+    "right": 3.0,
+    "sameStyle": true,
+    "better": "right",
+    "broken": "left: median kerb (right foreground) is a row of separate black and white slabs with a strip of grass texture between the road edge line and the kerb, so it reads as broken blocks rather than a continuous kerb",
+    "worst": {
+      "left": [
+        "Median kerb in the right foreground: make it one continuous kerb with painted black-white bands, and remove the grass strip between the edge line and the kerb",
+        "Median (right half) is a flat untextured green plane; add turf texture, a planted bed or rain trees",
+        "Only one small signal head is visible (left of centre); Malaysian junctions have overhead cantilever signals plus pedestrian heads on each corner"
+      ],
+      "right": [
+        "Signal on the left is a short pole at a tiny scale; add the overhead arm signal typical of Kuching junctions",
+        "No yellow box or stop line at the junction ahead (centre); add markings",
+        "Shophouse row (right background) is a long uniform block with identical bays; vary colour and signboards per lot"
+      ]
+    }
+  },
+  "desktop-6-airport-road.jpg": {
+    "left": 2.5,
+    "right": 2.5,
+    "sameStyle": true,
+    "better": "same",
+    "broken": "left: the lamp-post base in the median (right of centre) is an oversized grey box sitting on the grass",
+    "worst": {
+      "left": [
+        "Lamp-post base on the median (right of centre) is a huge grey block; make it a slim flange or small concrete plinth",
+        "Median (right) is a flat bright green plane with jagged black kerb blocks along its left edge; same median kerb fix as the signal view",
+        "Houses on the left are gable boxes on open lawn with no fences or porches, and the near carriageway is one big dark shadow"
+      ],
+      "right": [
+        "Blue glass office block (left) is a generic curtain-wall box with no podium, no signage, no car park; airport-road buildings in Kuching are lower, tile-and-paint blocks. Add a podium and sign or swap the facade",
+        "Right verge is bare lawn to the horizon with lone rain trees; add the airport-road landscaping, fences and directional signage to the airport",
+        "No airport cues anywhere: no blue directional gantry, no aircraft-symbol sign, no taxi stand"
+      ]
+    }
+  },
+  "phone-1-trunk.jpg": {
+    "left": 2.0,
+    "right": 2.0,
+    "sameStyle": true,
+    "better": "same",
+    "broken": "none",
+    "worst": {
+      "left": [
+        "Road fills the lower two thirds as one flat grey plane with no texture detail at Low; add a cheap wear or patch decal",
+        "Roadside left is empty lawn; no frontage, signs or traffic",
+        "No vehicles or motorbikes on a trunk road; it reads as deserted"
+      ],
+      "right": [
+        "Same flat grey road filling most of the frame with no texture or traffic",
+        "Median (right) is a flat bright green slab with a single dark kerb line; add kerb paint",
+        "Distant buildings (centre) are grey boxes with no colour or signage at Low"
+      ]
+    }
+  },
+  "phone-2-residential.jpg": {
+    "left": 2.5,
+    "right": 1.5,
+    "sameStyle": true,
+    "better": "left",
+    "broken": "right: minimap shows terrace-house rows on both sides, but the frame shows open grass to the horizon on the right (houses missing or not loaded at Low)",
+    "worst": {
+      "left": [
+        "Houses at the end of the street (centre-right) are bare boxes on lawn with no gates, fences or porches",
+        "Road (foreground) is flat grey with no texture; drains on both sides are the only detail",
+        "Shophouse on the left edge has no five-foot way and a grey shed in front of it"
+      ],
+      "right": [
+        "Right half of the frame is an empty field where the minimap shows houses; restore the taman rows",
+        "Open drain on the right foreground is a crisp black trench with no water, slab crossings or texture",
+        "Lone figures standing on grass with nowhere to go; the street reads as a road through a field, not a residential estate"
+      ]
+    }
+  },
+  "phone-3-shoprow.jpg": {
+    "left": 2.5,
+    "right": 2.5,
+    "sameStyle": true,
+    "better": "same",
+    "broken": "right: kerb corner at the right edge (mid-height) shows a dark jagged notch where the drain meets the corner paving",
+    "worst": {
+      "left": [
+        "Shop rows (left and centre background) sit behind lawn with no five-foot way or parking apron",
+        "Road (foreground) is a flat featureless grey plane",
+        "Sidewalk (right) runs past an empty lawn rather than shopfronts"
+      ],
+      "right": [
+        "Kerb and drain corner at the right edge has a dark jagged notch; fix the corner geometry",
+        "Tree trunk (centre-left) dominates the frame from a lawn strip; shophouse streets in Kuching are paved to the building line",
+        "Buildings (background) are plain boxes with no signboards visible at Low"
+      ]
+    }
+  },
+  "phone-4-roundabout.jpg": {
+    "left": 1.5,
+    "right": 2.0,
+    "sameStyle": true,
+    "better": "right",
+    "broken": "none",
+    "worst": {
+      "left": [
+        "Frame is half bright flat lawn and half road with a forest of identical palms on the island; thin the planting and add a centrepiece",
+        "Island kerb (centre) is a thin pale strip; add black-white painted kerb and chevron signs",
+        "No traffic and no roundabout markings anywhere"
+      ],
+      "right": [
+        "Island is again a flat lawn with a palm in the foreground; add a feature and edge",
+        "Kerb along the island edge (middle) is a dark line only; add painted kerb",
+        "Grey box hut (right edge) next to the island looks like a shed; give it a proper pump-house or kiosk look or remove it"
+      ]
+    }
+  },
+  "phone-5-signals.jpg": {
+    "left": 2.5,
+    "right": 2.5,
+    "sameStyle": true,
+    "better": "same",
+    "broken": "none",
+    "worst": {
+      "left": [
+        "Median (right) is a flat bright green slab with a grey kerb whose end block (bottom-right) sticks out as a separate piece",
+        "No traffic signal is clearly visible in a signals view; add overhead arm signals",
+        "Road (left) is flat grey with no stop line or texture"
+      ],
+      "right": [
+        "Junction (centre) has faint yellow marks but no visible signal heads at phone resolution",
+        "Median (left) is a flat green wedge with a pale kerb, no paint",
+        "Buildings (left background) are plain boxes with no signage"
+      ]
+    }
+  },
+  "phone-6-airport-road.jpg": {
+    "left": 2.5,
+    "right": 2.5,
+    "sameStyle": true,
+    "better": "same",
+    "broken": "none",
+    "worst": {
+      "left": [
+        "Glass office blocks (left edge) are generic blue boxes; add podium and signage",
+        "Right verge is bare lawn with a black drain trench; add landscaping and airport signs",
+        "No airport-road cues: no directional gantry, no traffic"
+      ],
+      "right": [
+        "Median (right) is a flat bright green slab with a thin kerb; add paint and planting",
+        "Shophouses at the end (centre) are washed out and featureless at Low",
+        "Road (foreground) is one flat grey plane with no traffic"
+      ]
+    }
+  }
+}

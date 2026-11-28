@@ -1,0 +1,123 @@
+[
+ {
+  "name": "s1-trunk-tun-jugah",
+  "x": 949.7,
+  "z": 4708.9,
+  "yaw": -0.177,
+  "pitch": 0.05,
+  "fp": true,
+  "wait": 3000,
+  "road": "Jalan Tun Jugah",
+  "snapM": 47.9
+ },
+ {
+  "name": "s2-residential-lapangan-terbang-5h",
+  "x": 1278,
+  "z": 6743.2,
+  "yaw": -0.3,
+  "pitch": 0.05,
+  "fp": true,
+  "wait": 3000,
+  "road": "Lorong Lapangan Terbang 5H",
+  "snapM": 25.4
+ },
+ {
+  "name": "s2b-residential-lapangan-terbang-5l",
+  "x": 932.6,
+  "z": 7090.6,
+  "yaw": 2.335,
+  "pitch": 0.05,
+  "fp": true,
+  "wait": 3000,
+  "road": "Lorong Lapangan Terbang 5L",
+  "snapM": 0.4
+ },
+ {
+  "name": "s3-shoprow-jalan-stampin",
+  "x": 482,
+  "z": 4696.1,
+  "yaw": -2.829,
+  "pitch": 0.05,
+  "fp": true,
+  "wait": 3000,
+  "road": "Jalan Stampin",
+  "snapM": 14.9
+ },
+ {
+  "name": "c3-shoprow-sungai-maong-tengah",
+  "x": -1878.2,
+  "z": 1980.5,
+  "yaw": 1.364,
+  "pitch": 0.05,
+  "fp": true,
+  "wait": 3000,
+  "road": "Jalan Sungai Maong Tengah",
+  "snapM": 18.1
+ },
+ {
+  "name": "s4-roundabout-taman-hui-sing",
+  "x": -82.4,
+  "z": 5157.5,
+  "yaw": 0.164,
+  "pitch": 0.02,
+  "fp": true,
+  "wait": 3000,
+  "road": "Jalan Sherip Masahor",
+  "snapM": 19.3
+ },
+ {
+  "name": "c4-roundabout-jalan-demak",
+  "x": 1315.2,
+  "z": -901.6,
+  "yaw": -3.136,
+  "pitch": 0.02,
+  "fp": true,
+  "wait": 3000,
+  "road": "Jalan Demak",
+  "snapM": 1.7
+ },
+ {
+  "name": "s5-signals-song-x-urat-mata",
+  "x": 2533.4,
+  "z": 4658.3,
+  "yaw": 1.061,
+  "pitch": 0.05,
+  "fp": true,
+  "wait": 3000,
+  "road": "Jalan Song",
+  "snapM": 20
+ },
+ {
+  "name": "c5-signals-simpang-tiga-x-tabuan",
+  "x": 1200.1,
+  "z": 1890.8,
+  "yaw": 0.413,
+  "pitch": 0.05,
+  "fp": true,
+  "wait": 3000,
+  "road": "Jalan Simpang Tiga",
+  "snapM": 19.7
+ },
+ {
+  "name": "s6-airport-road",
+  "x": -471.8,
+  "z": 7625.9,
+  "yaw": -1.168,
+  "pitch": 0.05,
+  "fp": true,
+  "wait": 3000,
+  "road": "Jalan Masuk ke Lapangan Terbang Kuching",
+  "snapM": 6.9
+ },
+ {
+  "name": "c6-trunk-tun-ahmad-zaidi-adruce",
+  "x": -784.5,
+  "z": 1798.9,
+  "yaw": 3.095,
+  "pitch": 0.05,
+  "fp": true,
+  "wait": 3000,
+  "road": "Jalan Tun Ahmad Zaidi Adruce",
+  "snapM": 22.1
+ }
+]

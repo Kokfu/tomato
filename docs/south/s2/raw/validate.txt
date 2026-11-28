@@ -1,0 +1,17 @@
+
+> kuching-3d@0.1.0 data:validate
+> node tools/validate-geography/validate.ts
+
+PASS  projection round-trip: max 3.81e-3 mm over 441 grid points
+PASS  road vertices preserved: 14763 ways, 79708 source vertices; 0 unmatched (>5 cm), max error 7.04 mm, rms 4.08 mm
+PASS  road ways present: 0 of 14763 source highway ways (>=2 vertices in area) missing from output
+PASS  building footprints preserved: 9889 buildings, 50615 vertices, max error 7.05 mm, rms 4.07 mm; 19 source buildings near the area edge not emitted; 3 footprints subdivided by landmark sites (17 vertices checked against the pieces' outlines)
+PASS  overture footprints match source: 53361 machine-detected footprints (Microsoft 33542, Google 19819) vs Overture 2026-10-21.0; 0 not found in source, 0 with wrong source label, 0 id clashes with OSM; emitted vertices: 258591, max 7.06 mm from a source vertex (limit 7.5 mm); source outline vertices: 259455, max 30.4 cm, rms 1.0 cm from the emitted outline (limit 31.5 cm = 0.3 m simplification + quantisation)
+PASS  overture footprints clear of OSM buildings: 0 of 53361 machine-detected footprints have their centroid inside an OSM building footprint
+PASS  water outline preserved: 2237 source water vertices, max boundary error 6.52 mm
+PASS  landmark positions: 34/34 landmarks lie within their mapped OSM feature
+PASS  Darul Hana Bridge spans the river: 5 mapped bridge ways, 34 vertices (26 over water), 2 landings 226.7 m apart, both landings on land: true, 9 elevated walkable pieces in output
+PASS  bridge collision decks emitted: 1601 traversable deck segments across all chunks
+PASS  spawn on dry open ground: spawn 1.5600418, 110.346162 -> chunk 0,-1, in water: false, in building: false
+
+11/11 checks passed. Report: docs/validation-report.json

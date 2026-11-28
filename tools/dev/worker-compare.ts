@@ -15,6 +15,9 @@ const QA = opt('a', 'worker=0'), QB = opt('b', '');
 const OUT = opt('out', '');
 // Scenario E's waypoints and the old town: the heavy hero chunks, the river and the waterfront.
 const SPOTS: [number, number][] = [[120, 0], [1065, 248], [415, 55], [-175, -1], [-396, 43], [-225, -152], [600, -500]];
+// S2: --extra-spots="x,z;x,z" visits more places after these (e.g. the new south: Jalan Tun Jugah, Bulatan Taman Hui Sing,
+// the airport road), so the default run stays comparable with earlier ones.
+for (const s of opt('extra-spots', '').split(';').filter(Boolean)) SPOTS.push(s.split(',').map(Number) as [number, number]);
 
 const MIME: Record<string, string> = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.glb': 'model/gltf-binary', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.bin': 'application/octet-stream' };
 function serve(dist: string, port: number) {
