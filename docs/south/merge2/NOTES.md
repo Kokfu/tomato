@@ -1,7 +1,7 @@
 # Merge 2: icons rounds 2–5 into perf-south (after S2, before S3a)
 
 The owner, 2026-11-29: **"Merge, then S3a."** Branch `claude/perf-south-merge2-3c1148`, from S2's commit `20cee68`
-(P0–P3, night 3, icons Q1–Q3, the map grown south to the airport). **Status: see the end of this file.**
+(P0–P3, night 3, icons Q1–Q3, the map grown south to the airport). **Status: DONE; S3a may start** (details at the end).
 
 One real merge commit, `b3edccc`: `night/city-realism-2` **at exactly `2037aba`** (nothing after it). Six commits on top
 of `43128c0` (the icons tip the first merge took):
@@ -109,4 +109,71 @@ None of the three tour cameras shows the terrace (about 250 m from view 13's cam
 complaints (both sides): parked kapcai drawn as a lump, blank shutters and thin five-foot ways, lawns and toy trees, a clean
 road without patches or drains, crisp air, sparse kampung houses on the far bank.
 
-PHONE_PLACEHOLDER
+## The owner's phone (Huawei Y9 Prime 2019, Low, `tools/dev/phone-bench.sh`, adaptation on, `--settle=60`)
+
+Build `C:/Kuching3D-night-builds/merge2a` (`b3edccc`), 3 cold runs of A, C, E, F, G, time pinned
+(`--query=time=day&rain=off`, 09:40, dry), battery gate 36 °C, exactly as S2 ran its day series. Logs in `raw/day/` and
+`raw/day-series.txt`; the drive-bench JSON files are kept out of git in `C:/Kuching3D-night-builds/merge2-bench-raw/`.
+
+### By day
+
+| p95 ms (each run) | A | C | E | F | G |
+|---|---|---|---|---|---|
+| **Merge 2** | **32.6** (32.6, 32.2, 32.7) | **31.9** (31.9, 32.2, 31.8) | **29.5** (29.5, 29.6, 29.2) | **29.2** (29.4, 29.2, 29.2) | **29.8** (29.8, 29.9, 29.8) |
+| S2 (its notes) | 33.0 | 32.0 | 29.9 | 30.1 | 30.1 |
+| Median frame, merge 2 | 22.3 | 20.0 | 17.8 | 18.1 | 18.2 |
+
+**Budget held: every scene within 0.5 ms of S2, and none slower** (A −0.4, C −0.1, E −0.4, F −0.9, G −0.3; differences
+of this size are run-to-run noise, the merge adds nothing to these frames). As in S2, A and C sit at the render-scale floor
+(0.75) with the crowd step on; E, F, G at 0.95–1.0. Start-up (`loadMs`) 6.60, 6.43, 6.46 s (S2: 5.58, 6.65, 6.26).
+
+**Frames over 100 ms while driving:** E 108 ms and G 113 ms, both in run 1; none in runs 2 and 3, none in A, C, F. Both are
+"other" frames: 12–14 ms of the game's own code, the rest outside it, **no chunk built, no new geometry, program or
+texture in the frame** (the class P1 traced to GPU-process stalls; S2 had three of them by day). **None comes from
+building or uploads.** G reached the Departure Hall kerb in all three runs with 0 unbuilt frames and 0 impacts; C, E and F
+reached their ends with 0 unbuilt frames as well.
+
+### Smoke haze on Low (`raw/smoke-series.txt`, `raw/smoke/`)
+
+The same build, `?smokeHaze=1` against `?smokeHaze=0` (both `time=day&rain=off`, adaptation on, `--settle=60`), 2
+alternating cold pairs of A and C, the old town's heaviest pixels, straight after the day series:
+
+| | A p95 (each run) | A mean of 3 s windows | C p95 (each run) | `life` ms / frame |
+|---|---|---|---|---|
+| `smokeHaze=0` | 33.0, 32.3 | 23.5, 23.0 | 31.8, 32.1 | 0.26–0.30 |
+| `smokeHaze=1` | 33.6, 32.4 | 23.5, 23.4 | 31.7, 31.6 | 0.23–0.26 |
+
+**No measurable cost:** A +0.35 ms and C −0.3 ms on average, inside the run-to-run spread; the same draw calls (A 114,
+C 102) and triangles, and no new program. That is expected: the haze changes uniform values only (sky, clouds, fog density
+and colour, sun), the fog term runs on every pixel with or without it, and it thins the walkers (55 %) and traffic (25 %),
+which is why `life` costs a little less. **No Low path was needed**, and the look is unchanged on Low.
+
+## Pitfalls for S3
+
+- **A new worktree has no `node_modules`.** `npx tsc` then silently resolves the main checkout's packages (typecheck
+  passes), but unit tests that import `node_modules/three/...` by path fail. `npm ci` takes 4 s. Copy the `data-src`
+  caches (`dem`, `osm`, `overture`, `found.txt`) from S2's worktree, as its notes say.
+- **The game's date on the phone is the real date** (`navigator.webdriver` is false there): the Great Cat's outfit and the
+  smoke haze follow it. From 1 Dec the cat wears its Christmas outfit, and from 15 Aug to 30 Sep the haze is on (fewer
+  walkers and cars). A bench that must compare with earlier numbers should pin the date too:
+  `--query=time=day&rain=off&date=2026-11-28` (the automated browsers' fixed date). Tonight (29 Nov) has neither.
+- **The bench does not record its page query.** To vary the query between a build and its BASE, put `--query=` in
+  `EXTRA` / `BASE_EXTRA` and leave `QUERY` empty (`phone-bench.sh` passes the first `--query=` it gets).
+- **Stopping a background `vite preview` shell leaves its node child listening** (port 4310 here). Find it by command line
+  (`Get-CimInstance Win32_Process`) and stop that PID.
+- **`worker-compare`'s border differences move between runs** (the neighbour race depends on streaming order). To judge one
+  chunk, re-run, or run with the feature's flag off on both sides (`--a="worker=0&icons=0" --b="icons=0"`).
+- **`character-p5` E1.1 fails whenever the laptop is busy** (it did in the first merge, in S2 and here); re-run the file
+  alone before reading anything into it.
+- **The crocodiles moved to chunk `0_-1`** (`CROC_KEY`); `1_-1` (OSM node 12778741083) is some other sculpture. `adopt.ts`
+  now has no user. A new landmark builder that keeps a reference to what it built, or listens to the clock or the weather,
+  must still use `adopt(o, name)` + `adopter(name, …)`.
+- On High, Edge logs three `GL_INVALID_VALUE: glGetProgramiv` warnings (also in N3-M3's logs): not new.
+
+## Status
+
+**DONE; S3a may start.** The merge holds every phone budget by day (A/C/E/F/G 32.6/31.9/29.5/29.2/29.8 ms, all within 0.5
+ms of S2 and none slower), no frame over 100 ms from building or uploads, the smoke haze costs nothing measurable on Low,
+all 179 e2e and 390 unit tests pass, `worker-compare` shows no new difference, and each icon shows as the icons session
+shot it. Night was not re-measured: the merge adds nothing that runs at night except the steps' and crocodiles' geometry
+(shared landmark material, already lit) and the always-on water normal, which N3-M3 already set by default.
