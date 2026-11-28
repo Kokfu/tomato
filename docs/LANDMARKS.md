@@ -187,7 +187,8 @@ crocodiles is inferred, and no licensed photograph was found; form from a writte
 sources: `docs/night2/icons/NOTES.md`.
 
 The Great Cat (`padungan.ts`) also changed under `icons`: electric-blue eyes and a festival outfit by date (lanterns
-on its frame for CNY, a lamp-glow mesh of bulbs for Deepavali and Christmas).
+on its frame for CNY, a sari plus a lamp-glow mesh of bulbs for Deepavali, bulbs for Christmas); round 2 added the
+sari and the smoke-haze weather (`docs/night2/icons2/NOTES.md`).
 
 ## Registered landmark models (V4)
 

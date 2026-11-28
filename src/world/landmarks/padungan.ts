@@ -215,6 +215,7 @@ export const buildPaifang: LandmarkBuilder = ({ data, ctx }) => {
 // follow the descriptions. Sources: docs/night2/icons/NOTES.md.
 
 const RED = col(0xc0161d), GOLD_2 = col(0xe0b43c), GREEN = col(0x1d7a3c), BLACK = col(0x1b1b1d), FUR = col(0xf6f4ef);
+const MAROON = col(0x6e1a2a), SAFFRON = col(0xf08a12), MARIGOLD = [col(0xf59a12), col(0xe86a0c)];
 const BEADS = [col(0xe8b923), col(0xb3261e), col(0xf2efe6), col(0x1fa3a3)], FEATHER = [col(0x161616), col(0xf2f0ea)];
 const BULBS = [col(0xffc23a), col(0xff5a2a), col(0x3ad07a), col(0x4aa8ff), col(0xff4fa8)];
 /** The Great Cat's body profile (radius, height) in cat heights, as `cat()` draws it. */
@@ -240,7 +241,7 @@ function dress(m: Model, y: number, h: number, o: Outfit): void {
     m.tube(P(0.18, 0.03, 0.09), P(0.14, 0.45, 0.09), 0.072 * h, 0.068 * h, 6, c);
     m.tube(P(0.11, 0.45, -0.1), P(0.2, 0.545, -0.1), 0.07 * h, 0.066 * h, 6, c, true);
   };
-  if (o !== 'none' && o !== 'deepavali') sleeves(o === 'raya' ? GREEN : o === 'gawai' ? BLACK : RED);
+  if (o !== 'none') sleeves(o === 'raya' ? GREEN : o === 'gawai' ? BLACK : o === 'deepavali' ? MAROON : RED);
   if (o === 'cny') {
     robe(m, y, h, 0.03, 0.62, RED);
     robe(m, y, h, 0.03, 0.08, GOLD_2, 0.03);
@@ -257,6 +258,22 @@ function dress(m: Model, y: number, h: number, o: Outfit): void {
     robe(m, y, h, 0.57, 0.63, BEADS[0], 0.03);
     head([[0.15, 0.83], [0.152, 0.87], [0.13, 0.875]], BEADS[3]); // beaded headband
     for (let k = -1; k <= 1; k++) m.tube(P(-0.1, 0.87, k * 0.05), P(-0.16, 1.18 - Math.abs(k) * 0.05, k * 0.09), 0.018 * h, 0.006 * h, 4, FEATHER[(k + 2) % 2], true);
+  } else if (o === 'deepavali') {
+    // Round 2: a sari as well as the lights (Borneo Post 9 Oct 2025 and its photographs, looked at only): a maroon top,
+    // a saffron skirt with a gold border, the draped end over the left shoulder, marigold garlands, a gold head ornament.
+    robe(m, y, h, 0.03, 0.42, SAFFRON, 0.03);
+    robe(m, y, h, 0.03, 0.08, GOLD_2, 0.045);
+    robe(m, y, h, 0.4, 0.62, MAROON);
+    m.tube(P(0.1, 0.24, 0.2), P(0.16, 0.6, -0.12), 0.05 * h, 0.04 * h, 6, SAFFRON); // the pallu, across the body
+    for (const [yy, r0, n] of [[0.6, 0.165, 18], [0.5, 0.215, 22]] as const) {
+      for (let k = 0; k < n; k++) {
+        const u = (k / n) * Math.PI * 2, a = -0.04 + Math.cos(u) * r0, b = Math.sin(u) * r0, d = 0.022;
+        if (Math.cos(u) < -0.5 && yy < 0.55) continue; // (the long garland hangs in front only)
+        m.box((a - d) * h, (a + d) * h, (b - d) * h, (b + d) * h, y + (yy - d) * h, y + (yy + d) * h, MARIGOLD[k % 2]);
+      }
+    }
+    head([[0.158, 0.855], [0.16, 0.875], [0.14, 0.88]], GOLD_2); // head band
+    m.lathe(0.172 * h, 0, [[0.001, y + 0.85 * h], [0.022 * h, y + 0.865 * h], [0.001, y + 0.885 * h]], 6, GOLD_2); // forehead ornament
   } else if (o === 'christmas') {
     robe(m, y, h, 0.03, 0.62, RED);
     robe(m, y, h, 0.03, 0.1, FUR, 0.04);

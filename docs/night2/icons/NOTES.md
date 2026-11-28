@@ -14,7 +14,8 @@ rendering and the "before" of every shot here). `?date=YYYY-MM-DD` sets the game
   cart stands covered with a cloth.
 - **Q3** The Great Cat's eyes are electric blue. It wears the outfit of the date: red robe and lanterns (CNY), green
   baju with a gold-banded sampin and a songkok (Hari Raya), black top with beadwork bands, beaded headband and hornbill
-  feathers (Gawai), Santa suit and hat with warm lights (Christmas), coloured lights on the frame (Deepavali). Its LEFT
+  feathers (Gawai), Santa suit and hat with warm lights (Christmas), coloured lights on the frame (Deepavali; round 2
+  added the sari and moved two windows, see `docs/night2/icons2/NOTES.md`). Its LEFT
   forepaw was already raised (checked against the gate photograph; unchanged). The Cat Column's top was checked against
   its photograph: a blue crenellated block over red hibiscus, **no rafflesia**, so it was not changed.
 

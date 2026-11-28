@@ -1,5 +1,5 @@
 // Kuching icons Q1-Q3 (node --test): the calendar and show schedule, the fritter cart's hours, where the crocodiles
-// and the cart stand, and the `icons` flag.
+// and the cart stand, and the `icons` flag. Round 2: the event table, the outfit-window fixes, the smoke haze.
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { parseFlags } from '../../src/flags.ts';
@@ -8,6 +8,8 @@ import { FIXED_DATE, OUTFIT_WINDOWS, gameDate, kuchingToday, outfitFor, outfitOn
 import { CROC_FACING, CROC_KEY, CROC_NODE, crocKeepOut, crocObstacles, crocodiles, FRITTER, fritterOpen, fritterPeople, templePoint } from '../../src/world/icons/places.ts';
 import { geoToWorld } from '../../src/world/GeoProjection.ts';
 import { CHUNK_SIZE } from '../../src/world/config.ts';
+import { EVENTS, SMOKE_SEASON, activeEvents, eventOnDate, eventsOn, smokeFor } from '../../src/world/icons/calendar.ts';
+import { phaseAt, withSmoke, withWeather } from '../../src/world/dayCycle.ts';
 
 test('the icons flag: on by default in a browser, ?icons=0 turns it off, off without a location', () => {
   assert.equal(parseFlags('').icons, true);
@@ -116,4 +118,88 @@ test('the crocodiles: a pair near the sculpture node, on land by the river, faci
   assert.equal(crocObstacles(CROC_KEY).length, 2);
   assert.equal(crocObstacles('0_0').length, 0);
   assert.ok(!crocKeepOut(CROC_NODE.x - 40, CROC_NODE.z));
+});
+
+// ---- Round 2 (reports/Kuching viral sights and river life.md) --------------------------------------------------------
+
+test('round 2 outfit fixes: Deepavali 2025 from 9 Oct, Gawai 2026 through the 20 Jun parade', () => {
+  assert.equal(outfitOn('2025-10-08'), 'none');
+  assert.equal(outfitOn('2025-10-09'), 'deepavali', 'dressed in a sari on 9 Oct 2025 (Borneo Post)');
+  assert.equal(outfitOn('2025-10-20'), 'deepavali');
+  assert.equal(outfitOn('2026-06-20'), 'gawai', 'Gawai Niti Daun parade day');
+  assert.equal(outfitOn('2026-06-21'), 'gawai');
+  assert.equal(outfitOn('2026-06-22'), 'none');
+  assert.equal(outfitOn('2027-06-16'), 'none', 'other years keep 15 Jun');
+  assert.equal(outfitOn('2026-10-28'), 'deepavali', 'the same 11-day lead as 2025');
+});
+
+test('the event table: well formed, unique ids, valid dates and hours', () => {
+  const ids = new Set<string>();
+  for (const e of EVENTS) {
+    assert.ok(!ids.has(e.id), e.id);
+    ids.add(e.id);
+    assert.ok(['V', 'S', 'U', 'I'].includes(e.conf), e.id);
+    assert.ok(e.place.length > 0, e.id);
+    if (e.hours) assert.ok(e.hours[0] >= 0 && e.hours[0] < e.hours[1] && e.hours[1] <= 30, e.id);
+    if (e.when.kind === 'dates') for (const [a, b] of e.when.ranges) assert.ok(validDate(a) && validDate(b) && a <= b, `${e.id} ${a}..${b}`);
+  }
+  assert.ok(EVENTS.length >= 30);
+});
+
+test('activeEvents on the fixed test date (Saturday 2026-11-28): cruises, durian season, nothing else by day', () => {
+  const at = (h: number) => activeEvents(FIXED_DATE, h).map((e) => e.id).sort();
+  assert.deepEqual(at(10), ['durian-season']);
+  assert.deepEqual(at(17.5), ['durian-season', 'sunset-cruise']);
+  assert.deepEqual(at(20), ['durian-season', 'night-cruise'], 'Saturday night cruise');
+  assert.deepEqual(eventsOn(FIXED_DATE).map((e) => e.id).sort(), ['durian-season', 'night-cruise', 'sunset-cruise']);
+  assert.ok(!activeEvents('2026-11-26', 20).some((e) => e.id === 'night-cruise'), 'not on a Thursday');
+});
+
+test('activeEvents: dated events, weekday rules, and the countdown running past midnight', () => {
+  const has = (d: string, h: number, id: string) => activeEvents(d, h).some((e) => e.id === id);
+  assert.ok(has('2026-01-22', 14, 'siang-ti-procession'));
+  assert.ok(!has('2026-01-22', 11, 'siang-ti-procession'));
+  assert.ok(has('2026-06-20', 15, 'gawai-niti-daun'));
+  assert.ok(has('2026-08-01', 19, 'food-fair'));
+  assert.ok(has('2026-08-06', 14, 'kuan-ti-kong'));
+  assert.ok(has('2025-09-27', 20, 'cat-parade'));
+  assert.ok(!eventOnDate(EVENTS.find((e) => e.id === 'cat-festival')!, '2026-10-03'), 'the old 2-4 Oct listing is not used');
+  // Car Free Morning: 1st and 3rd Sundays (6 and 20 Dec 2026), not the 2nd (13 Dec)
+  assert.ok(has('2026-12-06', 7, 'car-free-morning'));
+  assert.ok(has('2026-12-20', 7, 'car-free-morning'));
+  assert.ok(!has('2026-12-13', 7, 'car-free-morning'));
+  // Kuching Marathon: the last Sunday of September (27 Sep 2026)
+  assert.ok(has('2026-09-27', 6, 'kuching-marathon'));
+  assert.ok(!has('2026-09-20', 6, 'kuching-marathon'));
+  // Christmas parade: the first Saturday of December (6 Dec 2025, 5 Dec 2026)
+  assert.ok(has('2025-12-06', 19, 'christmas-parade'));
+  assert.ok(has('2026-12-05', 19, 'christmas-parade'));
+  assert.ok(!has('2026-12-12', 19, 'christmas-parade'));
+  // the countdown: roads closed from 16:00 on 31 Dec, the show runs to 02:00 on 1 Jan
+  assert.ok(!has('2026-12-31', 15, 'new-year-countdown'));
+  assert.ok(has('2026-12-31', 23.9, 'new-year-countdown'));
+  assert.ok(has('2027-01-01', 1.5, 'new-year-countdown'));
+  assert.ok(!has('2027-01-01', 2.5, 'new-year-countdown'));
+  const nyd = EVENTS.find((e) => e.id === 'new-year-countdown')!;
+  assert.ok(nyd.closes.includes('Jalan Gambier'));
+  assert.ok(!has('2027-06-01', 12, 'tua-pek-kong-procession'), 'undated events never run');
+});
+
+test('smoke haze: mid-August to September by date, ?smokeHaze= forces it; the light is unchanged without it', () => {
+  assert.deepEqual(SMOKE_SEASON, ['08-15', '09-30']);
+  assert.equal(smokeFor('', FIXED_DATE), 0, 'the test date has no haze');
+  assert.equal(smokeFor('', '2026-08-22'), 1);
+  assert.equal(smokeFor('', '2026-09-30'), 1);
+  assert.equal(smokeFor('', '2026-10-01'), 0);
+  assert.equal(smokeFor('?smokeHaze=1', FIXED_DATE), 1);
+  assert.equal(smokeFor('?smokeHaze=0', '2026-08-22'), 0);
+  for (const h of [6.2, 9 + 40 / 60, 14, 18, 22]) {
+    const p = withWeather(phaseAt(h), 0.3);
+    assert.equal(withSmoke(p, 0), p, 'a normal day is exactly as before');
+  }
+  const day = phaseAt(14), s = withSmoke(day, 1);
+  assert.ok(s.haze > day.haze * 2, 'thicker');
+  assert.ok(s.sunI < day.sunI * 0.6, 'washed-out sun');
+  assert.ok(s.horizon[2] < s.horizon[0] * 0.85, 'yellow-grey, not blue');
+  assert.equal(s.cover, day.cover, 'no rain clouds');
 });

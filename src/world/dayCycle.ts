@@ -100,6 +100,31 @@ export function withWeather(p: Phase, rain: number): Phase {
   };
 }
 
+/** Yellow-grey of transboundary smoke haze (multiplier of the sky's colours, relative to a dry day). */
+const SMOKE: Vec3 = [1.0, 0.9, 0.68];
+
+/**
+ * Icons Q3: the same light under transboundary smoke haze of strength `smoke` (0..1), a separate state from the humid
+ * haze and the rain. The haze thickens (up to 2.6 x), its colour and the sky turn yellow-grey, and the sun is washed out
+ * (weaker, yellower) without the closed grey sky of rain. At `smoke` 0 the phase is returned unchanged, so a normal day
+ * looks exactly as before. Basis: the haze of late August and September 2026 (research notes, section 15).
+ */
+export function withSmoke(p: Phase, smoke: number): Phase {
+  const s = Math.min(1, Math.max(0, smoke));
+  if (s === 0) return p;
+  const tint = (c: Vec3, k: number): Vec3 => [c[0] * lerp(1, SMOKE[0], k), c[1] * lerp(1, SMOKE[1], k), c[2] * lerp(1, SMOKE[2], k)];
+  // the blue of the sky goes: horizon and zenith move towards a dull yellow-grey of the horizon's own brightness
+  const grey = (c: Vec3): Vec3 => { const g = c[0] * 0.3 + c[1] * 0.55 + c[2] * 0.15; return [g * 1.08, g * 0.98, g * 0.78]; };
+  return {
+    ...p,
+    sunTint: tint(p.sunTint, s), sunI: p.sunI * (1 - 0.45 * s),
+    skyTint: tint(p.skyTint, s * 0.7), skyI: p.skyI * (1 + 0.12 * s),
+    horizon: lerp3(p.horizon, grey(p.horizon), s * 0.85), zenith: lerp3(p.zenith, grey(p.zenith), s * 0.7), cloud: tint(p.cloud, s),
+    stars: p.stars * (1 - 0.9 * s), env: p.env * (1 - 0.4 * s),
+    haze: p.haze * (1 + 1.6 * s),
+  };
+}
+
 /** Seconds of play per game hour: daylight (06:00-19:00) takes 9 min 45 s, the night 3 min 40 s. */
 export const SECONDS_PER_HOUR = { day: 45, night: 20 };
 export function advanceHour(hour: number, dt: number): number {

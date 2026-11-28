@@ -24,7 +24,8 @@ Since N1-M1 the merged features (and since N1-M5 the hero places) are **on by de
   and benchmarks are repeatable.
 - Icons (not flags, but address parameters): `?date=YYYY-MM-DD` sets the game's date (default: today in Kuching, UTC+8;
   an automated browser uses 2026-11-28, no festival); `?catOutfit=cny|raya|gawai|deepavali|christmas|none` forces the
-  Great Cat's outfit whatever the date.
+  Great Cat's outfit whatever the date. `?smokeHaze=1|0` forces the smoke-haze weather state on or off (by default it
+  follows the date: 15 Aug-30 Sep). Both the haze and the event table (`src/world/icons/calendar.ts`) are under `icons`.
 - Any value other than `0` (or no value) means on. `?char=<id>` is still a developer link for one character.
 - Without a `location` (node unit tests, tools) every flag is off, so the data tables stay at their V8.6 values.
 - `?lab=1` is kept as an alias and changes nothing now.

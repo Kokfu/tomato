@@ -62,7 +62,7 @@ test.describe('Kuching icons Q1-Q3', () => {
     expect(issues.errors).toEqual([]);
   });
 
-  test('Q3: the Great Cat wears the outfit of the date, and lights at Deepavali; ?icons=0 is the plain cat and the old cart', async ({ page }) => {
+  test('Q3: the Great Cat wears the outfit of the date, and a sari and lights at Deepavali; ?icons=0 is the plain cat and the old cart', async ({ page }) => {
     const issues = watch(page);
     const cat = async (query: string) => {
       await open(page, query);
@@ -75,7 +75,7 @@ test.describe('Kuching icons Q1-Q3', () => {
     expect(plain).not.toBeNull();
     expect(raya!.tris).toBeGreaterThan(plain!.tris + 200);
     const lit = await cat('?catOutfit=deepavali');
-    expect(lit!.tris).toBe(plain!.tris);
+    expect(lit!.tris).toBeGreaterThan(plain!.tris + 500); // round 2: the sari
     expect(await probe(page, 'great-cat-lights')).not.toBeNull();
     const off = await cat('?icons=0&date=2026-03-20');
     expect(off!.tris).toBe(plain!.tris);
@@ -83,6 +83,34 @@ test.describe('Kuching icons Q1-Q3', () => {
     await teleport(page, 121, 4);
     await waitChunks(page);
     expect(await probe(page, 'fritter-cart-open')).toBeNull();
+    expect(issues.errors).toEqual([]);
+  });
+
+  test('round 2: smoke haze from the date (thick, yellow-grey fog), off with ?smokeHaze=0; the Deepavali sari by date', async ({ page }) => {
+    const issues = watch(page);
+    const sky = () => page.evaluate(() => {
+      const k = (window as any).__k3d, f = k.world.scene.fog;
+      return { smoke: k.world.smoke, density: f.density, r: f.color.r, b: f.color.b };
+    });
+    await open(page, '?date=2026-08-22');
+    const hazy = await sky();
+    expect(hazy.smoke).toBe(1);
+    expect(hazy.b).toBeLessThan(hazy.r * 0.9); // yellow-grey, not blue-white
+    await page.evaluate(() => (window as any).__k3d.world.setSmoke(0));
+    const clear = await sky();
+    expect(hazy.density).toBeGreaterThan(clear.density * 2);
+    await open(page, '?date=2026-08-22&smokeHaze=0');
+    const forcedOff = await sky();
+    expect(forcedOff.smoke).toBe(0);
+    expect(forcedOff.density).toBeCloseTo(clear.density, 6);
+    await open(page, '');
+    expect((await sky()).smoke).toBe(0); // the fixed test date, 28 Nov
+    await open(page, '?date=2025-10-09');
+    await teleport(page, 1585, 553);
+    await waitChunks(page);
+    const sari = await probe(page, 'padungan-paifang');
+    expect(sari!.tris).toBeGreaterThan(1470 + 500);
+    expect(await probe(page, 'great-cat-lights')).not.toBeNull();
     expect(issues.errors).toEqual([]);
   });
 });
