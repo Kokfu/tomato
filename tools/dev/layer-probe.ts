@@ -23,6 +23,11 @@ const DIST = opt('dist', 'dist'), PORT = +opt('port', '4198'), OUT = opt('out', 
 const MOBILE = flag('mobile'), CPU = +opt('cpu', '1'), QUALITY = opt('quality', 'low'), QUERY = opt('query', '');
 const CDP = opt('cdp', ''), RES = +opt('res', '1');
 const TIMING = flag('timing') ? +(opt('timing', '2500') || 2500) || 2500 : 0;
+// P2: --gpu[=N] times N synchronous draws of the view (render, then a 1-pixel readPixels that waits for the GPU) and N
+// draws back to back with one wait: millisecond resolution where frame times only show vsync steps (16.7 / 33.3 ms).
+/** --layers=v5-kit,sky limits --timing to these layers. */
+const ONLY = opt('layers', '').split(',').filter(Boolean);
+const GPU = flag('gpu') ? +(opt('gpu', '15') || 15) || 15 : 0;
 const tour = JSON.parse(readFileSync('tools/dev/city-tour.json', 'utf8')) as any[];
 const pick = opt('views', '').split(',').filter(Boolean);
 const views = pick.length ? tour.filter((v) => pick.some((p) => v.name.startsWith(p))) : tour;
@@ -142,17 +147,33 @@ function oneFrame(): Promise<any> {
 }
 
 /** In the page: median frame time over `ms` (requestAnimationFrame deltas). */
-function frameMs(ms: number): Promise<{ median: number; p95: number; n: number }> {
+function frameMs(ms: number): Promise<{ median: number; p95: number; n: number; mean: number }> {
   return new Promise((done) => {
     const d: number[] = []; let last = 0; const t0 = performance.now();
     const f = (t: number) => {
       if (last) d.push(t - last);
       last = t;
       if (t - t0 < ms) requestAnimationFrame(f);
-      else { d.sort((a, b) => a - b); done({ median: +d[d.length >> 1].toFixed(1), p95: +d[Math.floor(d.length * 0.95)].toFixed(1), n: d.length }); }
+      else { d.sort((a, b) => a - b); done({ median: +d[d.length >> 1].toFixed(1), p95: +d[Math.floor(d.length * 0.95)].toFixed(1), n: d.length, mean: +(d.reduce((a, b) => a + b, 0) / d.length).toFixed(1) }); }
     };
     requestAnimationFrame(f);
   });
+}
+
+/** In the page (P2): the view drawn `n` times with a GPU wait after each (sync), and `n` times with one wait (batch). */
+function gpuMs(n: number): { sync: number; syncMin: number; batch: number; js: number } {
+  const k = (window as any).__k3d, r = k.renderer, gl: WebGL2RenderingContext = r.getContext(), px = new Uint8Array(4);
+  const draw = () => { r.info.reset(); if (k.v5?.usesPipeline) k.v5.pipeline.render(); else r.render(k.world.scene, k.camera); };
+  const wait = () => gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+  draw(); wait(); draw(); wait();
+  const sync: number[] = [], js: number[] = [];
+  for (let i = 0; i < n; i++) { const t0 = performance.now(); draw(); const t1 = performance.now(); wait(); sync.push(performance.now() - t0); js.push(t1 - t0); }
+  const t0 = performance.now();
+  for (let i = 0; i < n; i++) draw();
+  wait();
+  const batch = (performance.now() - t0) / n;
+  const med = (a: number[]) => [...a].sort((x, y) => x - y)[a.length >> 1];
+  return { sync: +med(sync).toFixed(2), syncMin: +Math.min(...sync).toFixed(2), batch: +batch.toFixed(2), js: +med(js).toFixed(2) };
 }
 
 /** In the page: hide (or show again) every object of one layer. The V5 section's own group is shown and hidden by the
@@ -223,20 +244,28 @@ try {
     console.log(`\n${v.name}: drawn ${rec.drawn.calls} calls ${(rec.drawn.tris / 1000).toFixed(0)}k tris; renderer.info at world.update ${f.infoAtWorldUpdate?.calls} / ${(f.infoAtWorldUpdate?.tris / 1000).toFixed(0)}k; renders ${f.renders.join(', ')}`);
     for (const [L, d] of Object.entries(rec.draws as Record<string, any>)) console.log(`  ${L.padEnd(16)} ${String(d.calls).padStart(4)} calls ${String((d.tris / 1000).toFixed(1)).padStart(7)}k tris`);
     for (const [P, d] of Object.entries(f.v5parts as Record<string, any>)) console.log(`    v5 ${P.padEnd(40)} ${String(d.calls).padStart(4)} calls ${String((d.tris / 1000).toFixed(1)).padStart(7)}k tris`);
+    if (GPU) {
+      const g: any[] = [];
+      for (let i = 0; i < 3; i++) { g.push(await page.evaluate(gpuMs, GPU)); await page.waitForTimeout(300); }
+      g.sort((a, b) => a.sync - b.sync);
+      rec.gpu = { ...g[1], runs: g };
+      console.log(`  gpu: sync ${rec.gpu.sync} ms (min ${rec.gpu.syncMin}), batch ${rec.gpu.batch} ms/draw, js ${rec.gpu.js} ms  [runs ${g.map((x) => x.sync).join(' / ')}]`);
+    }
     if (TIMING) {
       const base = await page.evaluate(frameMs, TIMING);
       rec.timing = { base, without: {} as Record<string, any> };
       for (const L of Object.keys(rec.draws)) {
         if (L === 'shadow' || L.startsWith('other:')) continue;
+        if (ONLY.length && !ONLY.includes(L)) continue;
         const n = await page.evaluate(hideLayer, [L, true] as [string, boolean]);
         await page.waitForTimeout(400);
         const t = await page.evaluate(frameMs, TIMING);
         await page.evaluate(hideLayer, [L, false] as [string, boolean]);
-        rec.timing.without[L] = { ...t, objects: n, savedMs: +(base.median - t.median).toFixed(1) };
-        console.log(`  without ${L.padEnd(14)} median ${t.median} ms (saves ${(base.median - t.median).toFixed(1)}), p95 ${t.p95}, ${n} objects`);
+        rec.timing.without[L] = { ...t, objects: n, savedMs: +(base.median - t.median).toFixed(1), savedMeanMs: +(base.mean - t.mean).toFixed(1) };
+        console.log(`  without ${L.padEnd(14)} median ${t.median} ms (saves ${(base.median - t.median).toFixed(1)}), mean ${t.mean} (saves ${(base.mean - t.mean).toFixed(1)}), p95 ${t.p95}, ${n} objects`);
       }
       rec.timing.baseEnd = await page.evaluate(frameMs, TIMING);
-      console.log(`  base ${base.median} ms -> end ${rec.timing.baseEnd.median} ms`);
+      console.log(`  base ${base.median} ms (mean ${base.mean}) -> end ${rec.timing.baseEnd.median} ms (mean ${rec.timing.baseEnd.mean})`);
     }
     out.views.push(rec);
   }

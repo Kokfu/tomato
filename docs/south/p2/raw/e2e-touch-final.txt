@@ -1,0 +1,6 @@
+
+Running 2 tests using 1 worker
+
+[1/2] [mobile-390] › tests\e2e\touch-lowprep.spec.ts:22:1 › Low on a phone: rotation keeps shader variants, pinch zooms, backgrounding pauses and resumes cleanly
+[2/2] [mobile-390] › tests\e2e\touch.spec.ts:11:3 › touch › virtual joystick moves, drag rotates the camera, page never scrolls
+  2 passed (19.2s)

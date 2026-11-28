@@ -1,6 +1,7 @@
 import { guardViolations } from './world/landmarks/protect.ts';
 import * as THREE from 'three';
 import { WorldManager } from './world/WorldManager.ts';
+import { lighterFrames } from './world/lighterFrames.ts';
 import { prepareForDraw, whenCompiled } from './world/prepareDraw.ts';
 import { worldToGeo, geoToWorld } from './world/GeoProjection.ts';
 import { registerLandmarks } from './world/landmarks/index.ts';
@@ -184,6 +185,7 @@ async function boot(): Promise<void> {
   world.setRain(modes.rain, modes.rain === 'on' ? 1 : undefined);
   registerLandmarks(world.landmarks);
   world.chunks.renderer = renderer;
+  lighterFrames(world); // P2: the sky is drawn after the opaque surfaces
   // A streamed landmark model joins the scene only once its programs are compiled (for whichever render path is in
   // use) and its textures are uploaded, so it never stalls the frame it first appears in.
   world.landmarkModels.prepare = (o) => whenCompiled(renderer, prepareObject(o));

@@ -1,0 +1,242 @@
+meta {"gl":"ANGLE (ARM, Mali-G51, OpenGL ES 3.2)","buffer":[450,875],"css":[360,700],"quality":"low","autoReset":false}
+
+01-waterfront: drawn 69 calls 113k tris; renderer.info at world.update 69 / 113k; renders world
+  chunk?worker        4 calls    32.2k tris
+  buildings          13 calls    21.8k tris
+  life                5 calls    20.1k tris
+  structure           7 calls    13.3k tris
+  roads              15 calls     8.9k tris
+  landmarks           6 calls     8.4k tris
+  furniture           4 calls     4.4k tris
+  chunk?wrap          7 calls     2.5k tris
+  water               6 calls     0.8k tris
+  sky                 1 calls     0.5k tris
+  dressing            1 calls     0.1k tris
+
+02-main-bazaar: drawn 78 calls 320k tris; renderer.info at world.update 78 / 320k; renders world
+  v5-kit             19 calls   134.9k tris
+  buildings          15 calls   100.3k tris
+  life                6 calls    23.1k tris
+  chunk?worker        7 calls    16.9k tris
+  structure           4 calls    12.7k tris
+  roads              16 calls    12.4k tris
+  furniture           2 calls    11.0k tris
+  trees               1 calls     5.1k tris
+  chunk?wrap          6 calls     2.8k tris
+  sky                 1 calls     0.5k tris
+  water               1 calls     0.1k tris
+    v5 k5-paint-l                                  1 calls    33.3k tris
+    v5 k5-wire-l                                   1 calls    31.6k tris
+    v5 k5-plaster-l                                1 calls    16.6k tris
+    v5 k5-glow-l                                   1 calls    13.2k tris
+    v5 k5-timber-l                                 1 calls    11.3k tris
+    v5 k5-carpaint-l                               1 calls     8.8k tris
+    v5 k5-concrete-l                               1 calls     8.4k tris
+    v5 k5-gold-l                                   1 calls     3.7k tris
+    v5 k5-glass-l                                  1 calls     2.1k tris
+    v5 k5-fabric-l                                 1 calls     1.2k tris
+    v5 k5-louvre-l                                 1 calls     1.1k tris
+    v5 k5-stone-l                                  1 calls     1.1k tris
+
+03-carpenter-street: drawn 105 calls 429k tris; renderer.info at world.update 105 / 429k; renders world
+  v5-kit             23 calls   198.3k tris
+  buildings          19 calls   105.9k tris
+  chunk?worker       14 calls    50.7k tris
+  life                6 calls    21.2k tris
+  roads              23 calls    19.8k tris
+  structure           6 calls    18.6k tris
+  chunk?              4 calls    10.3k tris
+  chunk?wrap          7 calls     3.5k tris
+  landmarks           1 calls     0.6k tris
+  sky                 1 calls     0.5k tris
+  water               1 calls     0.0k tris
+    v5 k5-paint-l                                  2 calls    69.4k tris
+    v5 k5-plaster-l                                3 calls    43.5k tris
+    v5 k5-wire-l                                   1 calls    31.6k tris
+    v5 k5-glow-l                                   1 calls    13.2k tris
+    v5 k5-timber-l                                 1 calls    11.3k tris
+    v5 k5-carpaint-l                               1 calls     8.8k tris
+    v5 k5-concrete-l                               1 calls     8.4k tris
+    v5 k5-gold-l                                   1 calls     3.7k tris
+    v5 k5-glass-l                                  1 calls     2.1k tris
+    v5 k5-fabric-l                                 1 calls     1.2k tris
+    v5 k5-louvre-l                                 1 calls     1.1k tris
+    v5 k5-stone-l                                  1 calls     1.1k tris
+
+04-india-street: drawn 43 calls 71k tris; renderer.info at world.update 43 / 71k; renders world
+  life                5 calls    24.0k tris
+  buildings          11 calls    23.7k tris
+  structure           4 calls     9.0k tris
+  roads               8 calls     5.3k tris
+  furniture           3 calls     4.3k tris
+  chunk?wrap          5 calls     1.8k tris
+  landmarks           2 calls     1.7k tris
+  sky                 1 calls     0.5k tris
+  water               3 calls     0.4k tris
+  dressing            1 calls     0.1k tris
+
+05-jalan-gambier: drawn 107 calls 157k tris; renderer.info at world.update 107 / 157k; renders world
+  buildings          20 calls    29.8k tris
+  life                5 calls    23.1k tris
+  chunk?worker       11 calls    23.0k tris
+  structure          10 calls    19.8k tris
+  roads              30 calls    18.8k tris
+  furniture           9 calls    17.2k tris
+  v5-kit              2 calls    16.7k tris
+  chunk?wrap         10 calls     4.7k tris
+  landmarks           1 calls     3.1k tris
+  water               6 calls     0.7k tris
+  sky                 1 calls     0.5k tris
+  dressing            2 calls     0.2k tris
+    v5 k5-plaster-l                                1 calls    16.4k tris
+    v5 k5-zinc-l                                   1 calls     0.3k tris
+
+06-plaza-merdeka: drawn 99 calls 320k tris; renderer.info at world.update 99 / 320k; renders world
+  v5-kit             18 calls   133.8k tris
+  buildings          19 calls    65.7k tris
+  chunk?worker       11 calls    46.1k tris
+  life                5 calls    26.0k tris
+  structure           5 calls    14.7k tris
+  roads              19 calls    14.4k tris
+  landmarks           4 calls     8.2k tris
+  furniture           4 calls     5.9k tris
+  chunk?wrap          9 calls     4.0k tris
+  sky                 1 calls     0.5k tris
+  water               3 calls     0.5k tris
+  dressing            1 calls     0.1k tris
+    v5 k5-paint-l                                  1 calls    36.0k tris
+    v5 k5-wire-l                                   1 calls    31.6k tris
+    v5 k5-plaster-l                                1 calls    16.4k tris
+    v5 k5-glow-l                                   1 calls    13.2k tris
+    v5 k5-timber-l                                 1 calls    11.3k tris
+    v5 k5-carpaint-l                               1 calls     8.8k tris
+    v5 k5-concrete-l                               1 calls     8.4k tris
+    v5 k5-glass-l                                  1 calls     2.1k tris
+    v5 k5-fabric-l                                 1 calls     1.2k tris
+    v5 k5-louvre-l                                 1 calls     1.1k tris
+    v5 k5-stone-l                                  1 calls     1.1k tris
+    v5 k5-asphalt-l                                1 calls     0.6k tris
+
+07-padungan-cat-statue: drawn 74 calls 102k tris; renderer.info at world.update 74 / 102k; renders world
+  life                6 calls    27.1k tris
+  buildings          17 calls    26.4k tris
+  furniture           9 calls    14.2k tris
+  roads              19 calls    11.6k tris
+  structure           6 calls    10.7k tris
+  chunk?worker        4 calls     6.2k tris
+  chunk?wrap          6 calls     3.0k tris
+  landmarks           1 calls     1.9k tris
+  sky                 1 calls     0.5k tris
+  dressing            3 calls     0.2k tris
+  water               2 calls     0.1k tris
+
+08-kuching-mosque: drawn 47 calls 70k tris; renderer.info at world.update 47 / 70k; renders world
+  life                6 calls    26.1k tris
+  furniture           3 calls    16.8k tris
+  structure           7 calls     7.0k tris
+  buildings           8 calls     6.0k tris
+  roads              10 calls     4.9k tris
+  landmarks           1 calls     4.1k tris
+  chunk?worker        1 calls     2.5k tris
+  chunk?wrap          5 calls     1.7k tris
+  sky                 1 calls     0.5k tris
+  water               4 calls     0.5k tris
+  dressing            1 calls     0.1k tris
+
+09-satok: drawn 47 calls 67k tris; renderer.info at world.update 47 / 67k; renders world
+  life                5 calls    26.4k tris
+  furniture           6 calls    10.5k tris
+  structure           3 calls     9.1k tris
+  roads              12 calls     8.6k tris
+  buildings          12 calls     8.4k tris
+  chunk?wrap          6 calls     2.8k tris
+  sky                 1 calls     0.5k tris
+  water               1 calls     0.2k tris
+  dressing            1 calls     0.0k tris
+
+10-the-spring: drawn 36 calls 61k tris; renderer.info at world.update 36 / 61k; renders world
+  life                4 calls    19.1k tris
+  furniture           6 calls    17.2k tris
+  buildings           8 calls     7.7k tris
+  structure           2 calls     7.5k tris
+  roads              10 calls     7.1k tris
+  chunk?wrap          4 calls     2.0k tris
+  sky                 1 calls     0.5k tris
+  dressing            1 calls     0.1k tris
+
+11-residential-overture: drawn 56 calls 84k tris; renderer.info at world.update 56 / 84k; renders world
+  life                5 calls    22.1k tris
+  structure           4 calls    15.7k tris
+  buildings          12 calls    15.3k tris
+  roads              13 calls    12.1k tris
+  furniture           9 calls    11.5k tris
+  chunk?worker        4 calls     3.6k tris
+  chunk?wrap          6 calls     3.1k tris
+  sky                 1 calls     0.5k tris
+  dressing            2 calls     0.1k tris
+
+12-trunk-road-openg: drawn 67 calls 94k tris; renderer.info at world.update 67 / 94k; renders world
+  chunk?worker        5 calls    23.3k tris
+  life                5 calls    21.1k tris
+  furniture           6 calls    17.6k tris
+  roads              19 calls    10.5k tris
+  buildings          16 calls     8.7k tris
+  structure           4 calls     8.0k tris
+  chunk?wrap          9 calls     4.6k tris
+  sky                 1 calls     0.5k tris
+  dressing            2 calls     0.0k tris
+
+13-river-to-dun: drawn 84 calls 239k tris; renderer.info at world.update 84 / 239k; renders world
+  buildings          17 calls    93.5k tris
+  chunk?worker        6 calls    38.2k tris
+  v5-kit             12 calls    27.2k tris
+  life                6 calls    24.1k tris
+  furniture           4 calls    14.1k tris
+  structure           6 calls    12.6k tris
+  roads              17 calls     9.6k tris
+  landmarks           2 calls     9.6k tris
+  trees               1 calls     5.1k tris
+  chunk?wrap          8 calls     3.5k tris
+  water               4 calls     0.6k tris
+  sky                 1 calls     0.5k tris
+    v5 k5-timber-l                                 1 calls    11.3k tris
+    v5 k5-concrete-l                               1 calls     8.4k tris
+    v5 k5-glass-l                                  1 calls     2.1k tris
+    v5 k5-fabric-l                                 1 calls     1.2k tris
+    v5 k5-louvre-l                                 1 calls     1.1k tris
+    v5 k5-stone-l                                  1 calls     1.1k tris
+    v5 k5-tile-l                                   1 calls     0.5k tris
+    v5 k5-sign-l                                   1 calls     0.4k tris
+    v5 k5-paving-l                                 1 calls     0.4k tris
+    v5 k5-zinc-l                                   1 calls     0.3k tris
+    v5 ShaderMaterial                              1 calls     0.2k tris
+    v5 k5-shutter-l                                1 calls     0.1k tris
+
+14-jalan-china-control: drawn 112 calls 393k tris; renderer.info at world.update 112 / 393k; renders world
+  v5-kit             26 calls   223.4k tris
+  buildings          15 calls    44.5k tris
+  chunk?worker        5 calls    32.2k tris
+  life                6 calls    23.1k tris
+  furniture           7 calls    22.7k tris
+  landmarks           3 calls    13.3k tris
+  structure           6 calls    12.2k tris
+  roads              16 calls    10.3k tris
+  trees               1 calls     5.1k tris
+  chunk?wrap          8 calls     3.5k tris
+  player             14 calls     1.6k tris
+  water               4 calls     0.6k tris
+  sky                 1 calls     0.5k tris
+    v5 k5-paint-l                                  2 calls    69.8k tris
+    v5 k5-plaster-l                                3 calls    43.5k tris
+    v5 k5-wire-l                                   1 calls    31.6k tris
+    v5 k5-gold-l                                   1 calls    15.4k tris
+    v5 k5-glow-l                                   1 calls    13.2k tris
+    v5 k5-foliage-l                                1 calls    12.8k tris
+    v5 k5-timber-l                                 1 calls    11.3k tris
+    v5 k5-carpaint-l                               1 calls     8.8k tris
+    v5 k5-concrete-l                               1 calls     8.4k tris
+    v5 k5-glass-l                                  1 calls     2.1k tris
+    v5 k5-fabric-l                                 1 calls     1.2k tris
+    v5 k5-louvre-l                                 1 calls     1.1k tris
+
+written docs/south/p2/raw/layers-phone-p1.json

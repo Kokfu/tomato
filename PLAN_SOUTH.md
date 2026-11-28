@@ -14,7 +14,7 @@ main folder and night 3 runs in parallel (N3-M2 and N3-M3 in their own worktrees
 |---|---|---|---|---|---|
 | P0 | Measure the lag on the real phone | Opus 5.5 High | **DONE** 2026-11-28 | (P0 commit, see `git log -- docs/south/p0`) | Phone Low p95 A/C/E 58.8/50.3/33.5 ms (half res 31.8/30.6/25.2). GPU-bound on pixels; V5 PBR materials alone take the old town from 60 to 30 fps. 447–576k triangles are real. Budgets proposed; P1 = Web Worker. `docs/south/p0/NOTES.md` |
 | P1 | No hitches | Opus 5.5 High | **DONE** 2026-11-28 | (P1 commit, see `git log -- docs/south/p1`) | Phone, 3 cold runs of C/E/F each: frames over 100 ms 9 → 4 (worst 162 → 148 ms), none from chunk building or uploads (P0's untimed stalls were major GCs of build garbage). Chunk building (all stages, landmarks, signs) in two Web Workers; main-thread build slices 46–122 → mostly 1–6 ms (11 ms once). p95 A/C/E/F 59.7/50.8/33.8/35.7 → 57.1/51.1/34.8/35.4 ms (E +1 ms). New scenario F. `?worker=0`. `docs/south/p1/NOTES.md` |
-| P2 | Lighter frames | Opus 5.5 High | TODO | | |
+| P2 | Lighter frames | Opus 5.5 High | **DONE (budgets partly met)** 2026-11-28 | (P2 commit, see `git log -- docs/south/p2`) | Phone, 3 cold runs each: p95 A/C/E/F 62.6/50.8/34.6/34.5 → **38.9/37.8/34.6/34.5 ms**, median 35.4/29.8/22.8/23.2 → 29.5/26.8/22.1/23.4. V5 section on Low drawn with Lambert twins of its PBR materials (same shader patch), sky drawn last, Life culled per instance, V5 uploaded ahead, landmark models merged. Calls ≤ 120 in all 14 views (max 110); triangles still over 250k in 02/03/06/14 (V5 kit). p95 ≤ 33 not met: E/F are GPU-side outside the old town; P3's render scale is the lever. Blind tour critique: every view scored the same as P0. `docs/south/p2/NOTES.md` |
 | P3 | Quality that adapts by itself | Sonnet 5.5 High | TODO | | |
 | S2 | Grow the map south | Opus 5.5 High | TODO | | |
 | S3a | The Spring and Vivacity Megamall | Opus 5.5 High | TODO | | |
@@ -260,3 +260,15 @@ must re-check the new southern roundabouts as well.
   ≤ 32 °C, which only ran into its 15-minute limit tonight).
 - 2026-11-28 P1: merging night 3: N3-M2's `patchPlacesData` call in `ChunkManager.fetchChunk` must move into
   `src/world/worker/chunkData.ts` (`patchChunkData`); then run `tools/dev/worker-compare.ts`. Details in the P1 notes.
+- 2026-11-28 P2: the V5 Low tier is a material swap: each PBR material gets a Lambert twin that runs the original
+  `onBeforeCompile` (so night 3's material changes reach Low unchanged) with an analytic sky reflection and sun glint in
+  place of GGX and the environment map; `src/v5/materials.ts` is not touched. Flags `lowmat`, `lowmerge`, `lowwires`,
+  `skylast`, `lifecull`.
+- 2026-11-28 P2: two ideas measured and dropped: opaque draws nearest first (slower on the phone, more program
+  switches) and merging the landmark models into the street's own meshes (+18–20k triangles in tour views). Mesh
+  simplification of the V5 kit gives too little (301k → 262k at 2 cm); a per-block LOD waits for the night-3 merge
+  (`V5Scene.ts`).
+- 2026-11-28 P2: budgets reported as not met, not chased with visible cuts: p95 ≤ 33 ms means 95 % of frames at 60 fps
+  on this vsync-stepped phone; E and F are 1.5 ms over and GPU-bound outside the old town. P3's adaptive render scale is
+  the next lever (P0: half resolution met p95 in A, C, E). The owner may prefer "p95 ≤ 34 ms" (no frame below 30 fps
+  more than 5 % of the time), which E and F nearly meet.

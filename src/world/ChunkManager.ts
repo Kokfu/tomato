@@ -652,6 +652,7 @@ export class ChunkManager {
             if (inst.isInstancedMesh) inst.count = saved[k].count; else m.geometry.setDrawRange(saved[k].start, saved[k].count);
             m.visible = false;
             m.frustumCulled = saved[k].culled;
+            m.userData.uploaded = true; // P2: no warm-up draw needed when it is shown
           });
         }
       }
@@ -674,7 +675,7 @@ export class ChunkManager {
     g.traverse((o) => {
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh) return;
-      mesh.frustumCulled = false;
+      if (!mesh.userData.uploaded) mesh.frustumCulled = false; // (P2: not for buffers preUpload already sent)
       const map = (mesh.material as THREE.MeshLambertMaterial).map;
       if (map && mesh.userData.ownMaterial) this.renderer?.initTexture(map);
     });
@@ -756,7 +757,7 @@ export class ChunkManager {
       o.updateMatrixWorld(true);
       o.matrixAutoUpdate = false;
       const mesh = o as THREE.Mesh;
-      mesh.frustumCulled = false;
+      if (!mesh.userData.uploaded) mesh.frustumCulled = false; // (P2: not for buffers preUpload already sent)
       const map = (mesh.material as THREE.MeshLambertMaterial).map;
       if (map && mesh.userData.ownMaterial) this.renderer?.initTexture(map);
       this.onBuilt?.(o);
