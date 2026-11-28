@@ -1,6 +1,7 @@
 [
   {"name":"c1-photo2-along-steps-from-bridge","x":109.16,"z":-247.31,"eye":1.6,"yaw":-2.05,"pitch":-0.08,"fov":72,"time":17,"rain":0},
   {"name":"c2-photo1-beside-crocodile","x":149.69,"z":-212.33,"eye":1.6,"yaw":-0.949,"pitch":-0.4,"fov":65,"time":17.5,"rain":0},
+  {"name":"c5-photo3-behind-tail-to-pylon","x":154.7,"z":-211.5,"eye":1.0,"yaw":0.513,"pitch":-0.04,"fov":42,"time":10,"rain":0},
   {"name":"c3-mapillary-towards-bridge","x":156.5,"z":-208.5,"eye":1.7,"yaw":0.55,"pitch":-0.12,"fov":62,"time":10,"rain":0},
   {"name":"c4-terrace-aerial","x":136,"z":-226,"eye":30,"yaw":-0.678,"pitch":-1.45,"fov":55,"time":10,"rain":0}
 ]

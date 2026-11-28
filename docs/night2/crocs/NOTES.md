@@ -1,5 +1,8 @@
 # Icons round 3: the riverside steps and the crocodiles, rebuilt from photographs
 
+> **Pose superseded (round 4):** the crocodiles now stand straight on level plinths with open jaws, from the owner's
+> close-up: `docs/night2/crocs4/NOTES.md`. The steps below are unchanged.
+
 The owner's two photographs showed that round 1's crocodiles were wrong in form and place. Flag `icons` (`?icons=0` =
 none of it; it is also the "before" of the shots here, which this stretch looked like before round 3).
 

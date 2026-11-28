@@ -2,15 +2,19 @@
 // builders, the collision world, the walkers and the unit tests read the same numbers.
 //
 // Q1 bronze crocodiles, rebuilt (round 3) from the owner's two photographs and a Mapillary sequence (janvanbekkum,
-// 14 Jan 2020, CC BY-SA 4.0, looked at only): the crocodiles lie head down along the sloping cheek blocks of the
+// 14 Jan 2020, CC BY-SA 4.0, looked at only): the crocodiles stand on square concrete plinths at the edge of the
 // riverside stepped terrace that runs from the Darul Hana Bridge's south landing along the bank past the Square Tower
 // to the small jetty with the white riverside tower. Wide grey steps run straight down into the water; there is no
 // railing. VERIFIED: the terrace, its place between the bridge landing and the jetty (both photographs, the Mapillary
-// images), one crocodile on a cheek block about 44 m along the bank from the bridge end of the straight run (Mapillary
+// images), one crocodile on a plinth about 44 m along the bank from the bridge end of the straight run (Mapillary
 // camera at 1.56031 N 110.34587 E, the crocodile 3-5 m in front of it). APPROXIMATE: the second crocodile (two per the
-// blog Sticky Mango Rice 2023; a dark shape on a cheek block by the bridge landing in the same Mapillary image), the
-// terrace's exact ends, the number and size of the steps (about 0.2 m risers, 0.4 m treads), the cheek blocks'
-// size, and the crocodiles' size. Round 1 placed them at OSM node 12778741083, 270 m east: that node is some other
+// blog Sticky Mango Rice 2023; a dark shape on a block by the bridge landing in the same Mapillary image; round 4's
+// close-up has the bridge pylon right behind a crocodile, so one stands by the landing), the terrace's exact ends,
+// the number and size of the steps (about 0.2 m risers, 0.4 m treads), the plinths' size, and the crocodiles' size.
+// Round 4 (the owner's close-up photograph, a stock photo, looked at only): the body is straight and rises from the
+// tail on the plinth to the raised head, propped on short front legs at the plinth's river edge, the jaws wide open
+// over the water; cast bronze with a blue-green verdigris and fish-scale plates. (So the blog's "propped up on two
+// legs, heads pointed upwards, mouths opened impossibly wide" was right about the pose; its jets are still unconfirmed.) Round 1 placed them at OSM node 12778741083, 270 m east: that node is some other
 // metal sculpture (or misplaced). The water jets are dropped: the only source is the blog, which does not say the
 // author saw them.
 
@@ -20,10 +24,10 @@ export const TERRACE: readonly [number, number][] = [[100.25, -253.76], [117.49,
 export const CROC_KEY = '0_-1';
 /** Steps: riser and tread (metres), and how many treads lie under the water below the last dry one. */
 export const STEP = { rise: 0.2, tread: 0.4, wet: 2 };
-/** Stations (metres along TERRACE from the bridge end) of the cheek blocks with a crocodile. */
+/** Stations (metres along TERRACE from the bridge end) of the plinths with a crocodile. */
 export const CROC_STATIONS = [7, 65.7];
-/** Cheek block: from `a0` (landward, on the promenade) to `a1` (over the steps), half width, height above the promenade. */
-export const CHEEK = { a0: -1.6, a1: 2.5, hb: 0.55, top: 0.75, flat: -0.3 };
+/** Plinth: from `a0` (landward, on the promenade) to `a1` (over the top steps), half width, top above the promenade. */
+export const PLINTH = { a0: -0.75, a1: 1.15, hb: 0.5, top: 0.3 };
 
 const segs = TERRACE.slice(1).map((b, i) => {
   const a = TERRACE[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / l, tz = (b[1] - a[1]) / l;
@@ -95,7 +99,7 @@ export function terraceTreads(top: number, waterLevel: number): { ring: number[]
   return out;
 }
 
-/** The cheek blocks with their crocodiles: origin on the bank line, unit vector towards the river. */
+/** The plinths with their crocodiles: origin on the bank line, unit vector towards the river. */
 export function crocodiles(): { x: number; z: number; ux: number; uz: number }[] {
   return CROC_STATIONS.map((s) => terraceAt(s));
 }
@@ -107,13 +111,13 @@ export function rect(x: number, z: number, ux: number, uz: number, a0: number, a
   return r;
 }
 
-/** The cheek blocks block walkers and the player (with `iconsEnabled()`; the caller checks). */
+/** The plinths block walkers and the player (with `iconsEnabled()`; the caller checks). */
 export function crocObstacles(key: string): { ring: number[]; h: number }[] {
   if (key !== CROC_KEY) return [];
-  return crocodiles().map((c) => ({ ring: rect(c.x, c.z, c.ux, c.uz, CHEEK.a0, CHEEK.a1, CHEEK.hb), h: CHEEK.top + 0.5 }));
+  return crocodiles().map((c) => ({ ring: rect(c.x, c.z, c.ux, c.uz, PLINTH.a0, PLINTH.a1, PLINTH.hb), h: PLINTH.top + 1.0 }));
 }
 
-/** No inferred tree stands on the cheek blocks or the steps. */
+/** No inferred tree stands on the plinths or the steps. */
 export function crocKeepOut(x: number, z: number): boolean {
   if (crocodiles().some((c) => Math.hypot(x - c.x, z - c.z) < 4)) return true;
   const t = terraceStation(x, z);

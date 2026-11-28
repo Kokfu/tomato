@@ -182,10 +182,11 @@ roof data for Kuching):
 the stepped terrace along the mapped bank from the Darul Hana Bridge's south landing to the jetty past the Square Tower
 (`TERRACE` in `src/world/icons/places.ts`, the OSM river-bank vertices), 0.2 m risers and 0.4 m treads from the
 promenade into the water, no railing (`RoadBuilder.buildShore` leaves that stretch open), the dry treads walkable as
-polygon decks. Two sloping cheek blocks across the steps each carry a crocodile in dark grey metal lying head down
-towards the water. One merged mesh. **Approximate**: the terrace's ends, the step sizes, the second crocodile's
-place, every dimension of the blocks and crocodiles. Round 1's stylised pair on plinths 270 m east (at OSM node
-12778741083) and its water jets are gone. Details and sources: `docs/night2/crocs/NOTES.md`.
+polygon decks. Two level concrete plinths at the terrace edge each carry a cast-bronze crocodile with a verdigris
+patina (round 4): a straight body rising from the tail on the plinth, short clawed front legs, the jaws wide open over
+the water, spiral knobs, fish-scale plates, a low serrated ridge. One merged mesh. **Approximate**: the terrace's ends, the step sizes, the second crocodile's
+place, every dimension of the plinths and crocodiles. Round 1's stylised pair on plinths 270 m east (at OSM node
+12778741083) and its water jets are gone. Details and sources: `docs/night2/crocs/NOTES.md`, `docs/night2/crocs4/NOTES.md`.
 
 The Great Cat (`padungan.ts`) also changed under `icons`: electric-blue eyes and a festival outfit by date (lanterns
 on its frame for CNY, a sari plus a lamp-glow mesh of bulbs for Deepavali, bulbs for Christmas); round 2 added the
