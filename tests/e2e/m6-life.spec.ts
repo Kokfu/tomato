@@ -3,6 +3,19 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { watch, start, frames, waitChunks, teleport, seedCharacter } from './helpers.ts';
+import { drawCheck, drawCheckAround } from './life-helpers.ts';
+import type { DrawCheck } from './life-helpers.ts';
+
+/** Everything on screen is drawn, once, with its contact shadow; nothing else is. Night adds the driving ones' headlights. */
+function expectDrawn(d: DrawCheck, night = false): void {
+  expect(d.missing).toEqual([]);
+  expect(d.noMesh).toEqual([]);
+  expect(d.stray).toBe(0);
+  expect(d.shadows).toBe(d.drawn.walkers.length + d.drawn.vehicles.length + d.drawn.parked.length);
+  expect(d.headlights).toBe(night ? d.drawn.vehicles.length : 0);
+}
+/** How many different walkers and driving vehicles the checks saw drawn. */
+const seenIn = (checks: DrawCheck[]) => ({ walkers: new Set(checks.flatMap((d) => d.drawn.walkers)).size, vehicles: new Set(checks.flatMap((d) => d.drawn.vehicles)).size });
 
 const k3d = <T>(page: Page, fn: (k: any) => T): Promise<T> => page.evaluate(`(${fn.toString()})(window.__k3d)`) as Promise<T>;
 const lifeReady = (page: Page) => page.waitForFunction(() => {
@@ -37,9 +50,7 @@ test.describe('N1-M6 traffic and walkers', () => {
     for (const v of a.vehicles) { expect(Math.abs(v.dy)).toBeLessThan(0.35); expect(v.inside).toBe(false); expect(Math.hypot(v.x - a.player[0], v.z - a.player[1])).toBeLessThan(260); }
     for (const w of a.walkers) { expect(Math.abs(w.dy)).toBeLessThan(0.35); expect(w.inside).toBe(false); expect(Math.hypot(w.x - a.player[0], w.z - a.player[1])).toBeLessThan(100); }
     expect(new Set(a.vehicles.map((v) => v.kind)).size).toBeGreaterThanOrEqual(3);
-    expect(a.drawn['life-walkers']).toBe(a.walkers.length);
-    expect(a.drawn['life-shadows']).toBe(a.walkers.length + a.vehicles.length + a.parked);
-    expect(a.drawn['life-headlights']).toBe(0); // not drawn by day
+    expectDrawn(await drawCheck(page)); // (no headlights by day)
 
     // they move
     await frames(page, 240);
@@ -54,9 +65,17 @@ test.describe('N1-M6 traffic and walkers', () => {
     await k3d(page, (k) => k.world.setTime('night'));
     await frames(page, 90);
     const n = await snapshot(page);
-    expect(n.drawn['life-headlights']).toBe(n.vehicles.length);
     expect(n.programs).toBe(a.programs);
+    // looking all round, by night and by day: whatever comes on screen is drawn, and most of the neighbourhood does
+    const dark = await drawCheckAround(page);
+    for (const d of dark) expectDrawn(d, true);
+    expect(seenIn(dark).vehicles).toBeGreaterThanOrEqual(5); // (fewer drive at night)
     await k3d(page, (k) => k.world.setTime('day'));
+    await frames(page, 90);
+    const light = await drawCheckAround(page);
+    for (const d of light) expectDrawn(d);
+    expect(seenIn(light).vehicles).toBeGreaterThanOrEqual(10);
+    expect(seenIn(light).walkers).toBeGreaterThanOrEqual(12);
     expect(issues.errors).toEqual([]);
   });
 
@@ -117,7 +136,10 @@ test.describe('N1-M6 traffic and walkers', () => {
     await lifeReady(page);
     await frames(page, 300);
     const low = await snapshot(page);
-    expect(low.drawn['life-shadows']).toBe(low.walkers.length + low.vehicles.length + low.parked);
+    const around = await drawCheckAround(page);
+    for (const d of around) expectDrawn(d);
+    expect(seenIn(around).vehicles).toBeGreaterThanOrEqual(4);
+    expect(seenIn(around).walkers).toBeGreaterThanOrEqual(5);
     expect(low.vehicles.length).toBeGreaterThanOrEqual(4);
     expect(low.vehicles.length).toBeLessThanOrEqual(10);
     expect(low.walkers.length).toBeLessThanOrEqual(11);

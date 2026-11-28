@@ -284,3 +284,9 @@ must re-check the new southern roundabouts as well.
   commit too (P1's worker look-ahead memory bound; P2's life culling against instance counts); to be decided before S2.
 - 2026-11-28 owner: accepts p95 33.3 ms in scene A (budget 33) and lets S2 start. The four e2e failures are being
   worked on in a separate session ("Fix stale e2e server and four failing tests").
+- 2026-11-28 e2e fixed: each checkout runs e2e on its own port with its own fresh server (`K3D_E2E_PORT` overrides),
+  and worktree dev servers watch their files again. The look-ahead was wrong, not the memory bound: P1's second block
+  from 15 m/s is removed (test drive 185 → 125 chunk downloads, 112 → 96 held, no unbuilt frames, also with every
+  download 3 or 8 s late). The traffic tests now check that everything on screen is drawn. S2: measure before adding a
+  longer look-ahead back for the airport drives. Unit tests that need `data-src/` or a local `node_modules` fail in a
+  worktree.

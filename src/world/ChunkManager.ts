@@ -271,9 +271,10 @@ export class ChunkManager {
       // Look further ahead at vehicle speeds so chunks are downloaded before they are needed.
       const reach = (this.quality.lowRadius + 1 + Math.min(2, sp / 14)) * CHUNK_SIZE;
       // At flying speeds (OP mode) a second block further ahead is downloaded too: about 1.5 s of travel.
-      // P1 (worker path): from 15 m/s (54 km/h, the 60-80 km/h airport drives of S2) a second block two chunks further
-      // on as well, so the data of the next ring has arrived and is in the worker well before it is wanted.
-      const far = sp > 40 ? [reach, reach + sp * 1.5] : sp > 15 && this.worker?.ok ? [reach, reach + 2 * CHUNK_SIZE] : [reach];
+      // (Road speeds need only the one block: it already starts a ring beyond the wanted radius. P1 also took a second
+      // one from 15 m/s; removed after P3: on the 2.2 km test drive it downloaded half as much again, held 16 chunks
+      // more, and the car never reached unbuilt ground without it, not even with every download 8 s late.)
+      const far = sp > 40 ? [reach, reach + sp * 1.5] : [reach];
       for (const ahead of far) {
         const px = Math.floor((x + (vx / sp) * ahead) / CHUNK_SIZE), pz = Math.floor((z + (vz / sp) * ahead) / CHUNK_SIZE);
         for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {

@@ -2,6 +2,8 @@ import { defineConfig, loadEnv } from 'vite';
 import { execSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
+import { relative, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 
 function computeDataHash(commit: string): string {
   const h = createHash('sha256').update(commit);
@@ -33,6 +35,11 @@ function buildInfo(command: string) {
   };
 }
 
+/** This checkout's own `.claude` folder (agent worktrees). Relative to the project root, because a worktree itself lives
+ *  under `.claude/worktrees/` and a `**\/.claude/**` pattern would stop its server from watching any of its files. */
+const projectRoot = fileURLToPath(new URL('.', import.meta.url));
+const isAgentDir = (path: string) => relative(projectRoot, path).split(sep)[0] === '.claude';
+
 // Relative base so the static build can be hosted from any sub-path (e.g. GitHub Pages).
 // Host/port/public-hostname come from .env (see .env.example) so the same config serves
 // localhost, the LAN and the public DuckDNS name (router forwards external :3000 -> this machine :3000).
@@ -59,7 +66,7 @@ export default defineConfig(({ mode, command }) => {
       // HMR websocket goes back through the same public host:port when opened remotely.
       hmr: { host: undefined, clientPort: publicPort },
       // Do not watch agent worktrees, build outputs, docs/screenshots, or the raw data cache.
-      watch: { ignored: ['**/.claude/**', '**/data-src/**', '**/test-results/**', '**/dist/**', '**/docs/**'] },
+      watch: { ignored: [isAgentDir, '**/data-src/**', '**/test-results/**', '**/dist/**', '**/docs/**'] },
     },
     preview: common,
     // Pre-bundle the lazily imported three.js add-ons, so the dev server never re-optimises and reloads the page mid-session.

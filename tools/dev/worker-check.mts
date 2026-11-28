@@ -1,9 +1,9 @@
 // P1: is the chunk worker running on a page? Opens the URL in Edge, waits for the game, starts it, moves the player
 // once, and prints the worker's state, its per-stage time and the main thread's largest build slice.
-// Usage: node tools/dev/worker-check.mts <url>   (for example the e2e dev server, http://localhost:5174/)
+// Usage: node tools/dev/worker-check.mts <url>   (a running dev server, by default `npm run dev` on port 3000)
 import { chromium } from '@playwright/test';
 
-const url = process.argv[2] ?? 'http://localhost:5174/';
+const url = process.argv[2] ?? 'http://localhost:3000/';
 const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 page.on('console', (m) => { if (m.type() !== 'log' && m.type() !== 'debug') console.log(`[${m.type()}]`, m.text().slice(0, 300)); });
