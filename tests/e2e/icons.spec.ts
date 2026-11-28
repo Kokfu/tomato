@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { watch, start, teleport, waitChunks, seedCharacter, frames } from './helpers.ts';
+import { watch, start, teleport, waitChunks, seedCharacter, frames, walk } from './helpers.ts';
 
-// Kuching icons Q1-Q3 in the default game (flag `icons`): the bronze crocodiles on the waterfront with their show-time
-// water jets, the banana fritter cart on Carpenter Street that opens 13:00-15:00 and shuts in heavy rain, and the
+// Kuching icons Q1-Q3 in the default game (flag `icons`): the riverside stepped terrace with the two metal crocodiles on
+// its cheek blocks (round 3), the banana fritter cart on Carpenter Street that opens 13:00-15:00 and shuts in heavy rain, and the
 // Great Cat's festival outfits. An automated browser's date is 2026-11-28 (no festival); `?catOutfit=` forces one.
 
 /** Find an object by name in the loaded chunks or the street section. */
@@ -17,28 +17,29 @@ const probe = (page: Page, name: string) => page.evaluate((name) => {
 const open = async (page: Page, query: string) => { await seedCharacter(page); await page.goto(`./${query}`); await start(page, { navigate: false }); };
 
 test.describe('Kuching icons Q1-Q3', () => {
-  test('Q1: the bronze crocodiles stand on the waterfront, block a walker, and spout water only during the show', async ({ page }) => {
+  test('Q1 (round 3): the stepped terrace by the bridge landing can be walked down to the water; the crocodiles lie on solid cheek blocks', async ({ page }) => {
     const issues = watch(page);
     await start(page);
-    await teleport(page, 300, -40);
+    await teleport(page, 129.86, -226.76); // on the promenade, 3 m back from the bank, 40 m along the terrace
     await waitChunks(page);
-    const day = await probe(page, 'bronze-crocodiles');
-    expect(day).not.toBeNull();
-    expect(day!.tris).toBeGreaterThan(400);
-    const jets = () => probe(page, 'bronze-crocodiles-jets');
-    expect((await jets())!.visible).toBe(false); // 09:40
-    const solid = await page.evaluate(() => {
-      const c = (window as any).__k3d.world.collision, at = (x: number, z: number) => c.insideBuilding(x, z, c.groundAt(x, z, 1e6).h + 0.5);
-      return { plinth: at(305.19, -52.92), walk: at(306.8, -47) };
+    const model = await probe(page, 'bronze-crocodiles');
+    expect(model).not.toBeNull();
+    expect(model!.tris).toBeGreaterThan(1000);
+    expect(await probe(page, 'bronze-crocodiles-jets')).toBeNull(); // the jets are gone (unconfirmed)
+    const r = await walk(page, [[133.37, -231.13]], { speedup: 4, maxSeconds: 40, tolerance: 0.3 }); // down to the seventh step
+    expect(r.reached).toBe(true);
+    expect(r.y).toBeLessThan(0.8);
+    expect(r.everInWaterOffDeck).toBe(false);
+    const c = await page.evaluate(() => {
+      const w = (window as any).__k3d.world.collision, g = (x: number, z: number) => w.groundAt(x, z, 1e6);
+      const at = (x: number, z: number) => w.insideBuilding(x, z, g(x, z).h + 0.3);
+      return { tread: g(132.37, -229.88), wet: { water: w.inWater(134.0, -231.9), deck: g(134.0, -231.9).deck }, block: at(152.38, -213.76), beside: at(153.9, -211.7) };
     });
-    expect(solid.plinth).toBe(true);
-    expect(solid.walk).toBe(false);
-    await page.evaluate(() => (window as any).__k3d.setTime(20.6));
-    await frames(page, 3);
-    expect((await jets())!.visible).toBe(true);
-    await page.evaluate(() => (window as any).__k3d.setTime(20.8));
-    await frames(page, 3);
-    expect((await jets())!.visible).toBe(false);
+    expect(c.tread.deck).toBe(true);
+    expect(c.tread.h).toBeCloseTo(1.8 - 0.2 * 3, 1); // the third tread
+    expect(c.wet).toEqual({ water: true, deck: false }); // the treads under water are not walked on
+    expect(c.block).toBe(true);
+    expect(c.beside).toBe(false);
     expect(issues.errors).toEqual([]);
   });
 

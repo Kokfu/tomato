@@ -1,4 +1,4 @@
-import { CHUNK_SIZE, QUANT, chunkKey } from './config.ts';
+import { CHUNK_SIZE, QUANT, WATER_LEVEL, chunkKey } from './config.ts';
 import type { ChunkData } from './types.ts';
 import { BUILDING_KINDS } from './types.ts';
 import { typedBuildings } from './arch/buildingType.ts';
@@ -12,7 +12,7 @@ import { heroObstacles } from './district/indiaStreet.ts';
 import { plazaObstacles } from './district/plazaMerdeka.ts';
 import { isOpenGate, padunganObstacles } from './district/padungan.ts';
 import { iconsEnabled } from './icons/iconsFlag.ts';
-import { crocObstacles } from './icons/places.ts';
+import { CROC_KEY, crocObstacles, terraceTop, terraceTreads } from './icons/places.ts';
 import type { LandmarkSite } from './landmarks/LandmarkModels.ts';
 
 interface Wall {
@@ -34,6 +34,11 @@ interface ChunkCollision {
   floors: { ring: Float32Array; h: number; minX: number; maxX: number; minZ: number; maxZ: number; of?: number }[];
   /** 5 floats per mapped building passage segment: ax, az, bx, bz, halfWidth. */
   pass: Float32Array;
+  /**
+   * Icons Q1 (round 3): treads of the riverside steps. Inside one, it is the ground even below the terrain height (the
+   * height map runs level over the river there), and it counts as a deck (walkable over the water).
+   */
+  steps: { ring: Float32Array; h: number; minX: number; maxX: number; minZ: number; maxZ: number }[];
 }
 
 export interface Ground { h: number; deck: boolean }
@@ -182,6 +187,15 @@ export class CollisionWorld {
       const ring = toWorld(d.r, ox, oz);
       return { ring, h: d.h / QUANT, ...bbox(ring) };
     });
+    // Icons Q1 (round 3): the dry treads of the riverside stepped terrace (walkable down to the water).
+    const steps: ChunkCollision['steps'] = [];
+    if (iconsEnabled() && chunkKey(data.cx, data.cz) === CROC_KEY) {
+      for (const t of terraceTreads(terraceTop((x, z) => this.height.sample(x, z)), WATER_LEVEL)) {
+        if (!t.dry) continue;
+        const ring = Float32Array.from(t.ring);
+        steps.push({ ring, h: t.h, ...bbox(ring) });
+      }
+    }
     const src = data.pass ?? [];
     const pass = new Float32Array(src.length);
     for (let i = 0; i < src.length; i += 5) {
@@ -191,7 +205,7 @@ export class CollisionWorld {
       pass[i + 3] = oz + src[i + 3] / QUANT;
       pass[i + 4] = src[i + 4] / QUANT;
     }
-    this.chunks.set(chunkKey(data.cx, data.cz), { walls, water, decks, pdecks, pass, floors });
+    this.chunks.set(chunkKey(data.cx, data.cz), { walls, water, decks, pdecks, pass, floors, steps });
   }
 
   removeChunk(cx: number, cz: number): void {
@@ -221,6 +235,10 @@ export class CollisionWorld {
     }
     const c = this.at(x, z);
     if (!c) return { h, deck };
+    for (const p of c.steps) {
+      if (x < p.minX || x > p.maxX || z < p.minZ || z > p.maxZ) continue;
+      if (p.h <= lim && pointInRing(x, z, p.ring)) { h = p.h; deck = true; break; }
+    }
     const d = c.decks;
     for (let i = 0; i < d.length; i += 7) {
       const ax = d[i], az = d[i + 1], bx = d[i + 3], bz = d[i + 4], hw = d[i + 6];

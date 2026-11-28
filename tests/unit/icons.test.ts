@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { parseFlags } from '../../src/flags.ts';
 import { iconsEnabled, setIcons } from '../../src/world/icons/iconsFlag.ts';
 import { FIXED_DATE, OUTFIT_WINDOWS, gameDate, kuchingToday, outfitFor, outfitOn, showOn, showStarts, validDate, weekday } from '../../src/world/icons/calendar.ts';
-import { CROC_FACING, CROC_KEY, CROC_NODE, crocKeepOut, crocObstacles, crocodiles, FRITTER, fritterOpen, fritterPeople, templePoint } from '../../src/world/icons/places.ts';
+import { CROC_KEY, STEP, TERRACE, TERRACE_LENGTH, crocKeepOut, crocObstacles, crocodiles, onTerrace, terraceAt, terraceStation, terraceTop, terraceTreads, FRITTER, fritterOpen, fritterPeople, templePoint } from '../../src/world/icons/places.ts';
 import { geoToWorld } from '../../src/world/GeoProjection.ts';
 import { CHUNK_SIZE } from '../../src/world/config.ts';
 import { EVENTS, SMOKE_SEASON, activeEvents, eventOnDate, eventsOn, smokeFor } from '../../src/world/icons/calendar.ts';
@@ -99,25 +99,36 @@ test('the cart stands at the mapped node; the vendor and the queue face it', () 
   }
 });
 
-test('the crocodiles: a pair near the sculpture node, on land by the river, facing the river, in their chunk', () => {
-  const [nx, nz] = geoToWorld(1.5588538, 110.3471738); // OSM node 12778741083
-  assert.ok(Math.hypot(nx - CROC_NODE.x, nz - CROC_NODE.z) < 0.2);
-  const pair = crocodiles();
-  assert.equal(pair.length, 2);
-  assert.ok(Math.abs(Math.hypot(pair[0].x - pair[1].x, pair[0].z - pair[1].z) - 4) < 1e-3);
-  for (const c of pair) {
-    const d = Math.hypot(c.x - CROC_NODE.x, c.z - CROC_NODE.z);
-    assert.ok(d > 10 && d < 20, `distance from the node ${d}`);
+test('round 3: the stepped terrace by the bridge landing, steps into the water, two crocodiles on cheek blocks', () => {
+  // the terrace follows the mapped bank from the bridge's south landing (way 634697570 ends at (99.1, -239.7)) past
+  // the Square Tower (way 817868530, centre about (113, -192)) to the small jetty (172, -198)
+  assert.ok(Math.hypot(TERRACE[0][0] - 99.1, TERRACE[0][1] + 239.7) < 16, 'starts at the bridge landing');
+  assert.ok(TERRACE_LENGTH > 80 && TERRACE_LENGTH < 100, `length ${TERRACE_LENGTH}`);
+  for (const c of crocodiles()) {
     assert.equal(`${Math.floor(c.x / CHUNK_SIZE)}_${Math.floor(c.z / CHUNK_SIZE)}`, CROC_KEY);
+    assert.ok(c.uz < -0.7, 'facing the river (north)');
     assert.ok(crocKeepOut(c.x, c.z));
   }
-  // facing north-ish, towards the fountain across the river (OSM node 6874457285)
-  const [fx, fz] = geoToWorld(1.560971, 110.3470282);
-  const mx = (pair[0].x + pair[1].x) / 2, mz = (pair[0].z + pair[1].z) / 2, l = Math.hypot(fx - mx, fz - mz);
-  assert.ok((CROC_FACING.ux * (fx - mx) + CROC_FACING.uz * (fz - mz)) / l > 0.7, 'roughly: they face straight out from the bank');
+  // the Mapillary camera (1.56031 N 110.34587 E) has the first crocodile a few metres in front of it
+  const [mx, mz] = geoToWorld(1.5603139722, 110.3458689722);
+  const near = crocodiles().map((c) => Math.hypot(c.x - mx, c.z - mz)).sort((p, q) => p - q)[0];
+  assert.ok(near < 15, `nearest crocodile ${near.toFixed(1)} m from the camera`);
+  // stations and the railing gap
+  const p = terraceAt(40);
+  assert.ok(Math.abs(terraceStation(p.x, p.z)!.s - 40) < 1e-6);
+  assert.ok(onTerrace(p.x, p.z));
+  assert.ok(!onTerrace(p.x - p.ux * 4, p.z - p.uz * 4), 'not 4 m inland');
+  assert.ok(!onTerrace(TERRACE[0][0] - 10, TERRACE[0][1]), 'not beyond its end');
+  // the treads step down 0.2 m each from the promenade into the water, the last two under it
+  const top = terraceTop(() => 2.6), treads = terraceTreads(top, 0), segs = TERRACE.length - 1;
+  const ks = [...new Set(treads.map((t) => t.k))];
+  assert.equal(treads.length, ks.length * segs);
+  assert.equal(treads.filter((t) => !t.dry).length, STEP.wet * segs);
+  for (const t of treads) assert.ok(Math.abs(t.h - (top - (t.k + 1) * STEP.rise)) < 1e-9);
+  assert.ok(treads.filter((t) => t.dry).every((t) => t.h > 0.05));
   assert.equal(crocObstacles(CROC_KEY).length, 2);
-  assert.equal(crocObstacles('0_0').length, 0);
-  assert.ok(!crocKeepOut(CROC_NODE.x - 40, CROC_NODE.z));
+  assert.equal(crocObstacles('1_-1').length, 0);
+  assert.ok(!crocKeepOut(300, -40), 'nothing left at the round-1 spot');
 });
 
 // ---- Round 2 (reports/Kuching viral sights and river life.md) --------------------------------------------------------

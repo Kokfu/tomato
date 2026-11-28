@@ -26,7 +26,7 @@ export const envListeners: ((night: number, wet: number) => void)[] = [];
 
 /**
  * The game clock and the rain as last applied (solar hour 0..24, rain 0..1), for things that appear or open at certain
- * hours: the banana fritter cart, the crocodiles' water jets (src/world/icons/). A model built later reads it here.
+ * hours: the banana fritter cart (src/world/icons/). A model built later reads it here.
  */
 export const CLOCK = { hour: 9 + 40 / 60, rain: 0 };
 /** Called with (hour, rain) whenever either changes. Register once per module, not once per built object. */

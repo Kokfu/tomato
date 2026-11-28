@@ -1,5 +1,6 @@
 // The calendar of the Kuching icons (Q1, Q3): which festival outfit the Great Cat wears on a date, and when the
-// Darul Hana musical fountain show runs (the bronze crocodiles spout water during it). Pure: no three.js, no DOM.
+// Darul Hana musical fountain show runs (kept as data; the crocodiles' jets were dropped in round 3 as unconfirmed),
+// the timed-event table and the smoke-haze season. Pure: no three.js, no DOM.
 //
 // The game has an hour of the day but no calendar. The date is today's date in Kuching (UTC+8), or `?date=YYYY-MM-DD`.
 // An automated browser (`navigator.webdriver`) uses FIXED_DATE instead, like the frozen 09:40 of N1-M6, so that tests and
