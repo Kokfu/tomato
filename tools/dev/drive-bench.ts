@@ -3,7 +3,7 @@
 // (tests/e2e/driving-helpers.ts driveRoute, real time) and records every frame.
 //
 // Usage: node tools/dev/drive-bench.ts [--dist=dist] [--port=4181] [--out=test-results/drive-bench.json]
-//        [--scenarios=A,B,C,D,E] [--quality=medium] [--runs=2]
+//        [--scenarios=A,B,C,D,E,F,G] [--quality=medium] [--runs=2]
 // Scenarios: A stationary at Jalan China, B the 88 m Jalan China lane, C the block loop (Carpenter, Bishopgate,
 // Main Bazaar), D the 2 km high-speed run on Jalan Tun Abang Haji Openg (crosses many chunk borders),
 // E the central-city loop (Main Bazaar -> India Street south edge -> City Mosque -> Jalan Gambier -> Main Bazaar -> Padungan),

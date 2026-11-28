@@ -1,0 +1,1084 @@
+{
+ "milestone": "S2",
+ "build": "C:/Kuching3D-night-builds/s2a (8d6bd4d)",
+ "baseline": "C:/Kuching3D-night-builds/merge7 (4d42c50 = 7a984af code)",
+ "phone": "Huawei Y9 Prime 2019 (Mali-G51), Low, adaptation on, --settle=60, 3 cold runs",
+ "map": {
+  "chunks": {
+   "before": 513,
+   "s2": 1242
+  },
+  "areaKm2": {
+   "before": 33.6,
+   "s2": 81.4
+  },
+  "bbox": {
+   "before": "1.535-1.580 N",
+   "s2": "1.476-1.584 N, 110.315-110.380 E"
+  }
+ },
+ "p95Ms": {
+  "day": {
+   "merge": {
+    "A": [
+     33.2,
+     33.2,
+     33
+    ],
+    "C": [
+     32,
+     32.1,
+     32
+    ],
+    "E": [
+     29.6,
+     30.2,
+     29.8
+    ],
+    "F": [
+     30.8,
+     30.2,
+     30.2
+    ]
+   },
+   "s2": {
+    "A": [
+     32.7,
+     33,
+     33
+    ],
+    "C": [
+     31.7,
+     32,
+     32.2
+    ],
+    "E": [
+     29.6,
+     29.9,
+     30.1
+    ],
+    "F": [
+     30.5,
+     30.1,
+     30.1
+    ],
+    "G": [
+     30.1,
+     30,
+     30.3
+    ]
+   }
+  },
+  "night": {
+   "s2": {
+    "E": [
+     31.2,
+     30.9,
+     30.6
+    ],
+    "F": [
+     31.5,
+     31.5,
+     31.2
+    ],
+    "G": [
+     31.3,
+     31.3,
+     31.3
+    ],
+    "G_glcalls": [
+     30.9,
+     30.8
+    ]
+   }
+  }
+ },
+ "over100": {
+  "day": {
+   "merge": {
+    "C": [
+     102.3
+    ]
+   },
+   "s2": {
+    "E": [
+     114.3,
+     117.6
+    ],
+    "G": [
+     113.9
+    ]
+   }
+  },
+  "night": {
+   "s2": {
+    "G": [
+     118.4,
+     116.6
+    ]
+   }
+  },
+  "note": "all other (GPU-side); none with a chunk built or new geometry; night G 118.4 ms had one new texture, untraced"
+ },
+ "startupMs": {
+  "merge": [
+   5529,
+   6359,
+   6492
+  ],
+  "s2": [
+   5581,
+   6645,
+   6258
+  ]
+ },
+ "downloadBytes": {
+  "wholeMap": {
+   "before": 1590000,
+   "s2": 3360000,
+   "gzipBefore": 600000,
+   "gzipS2": 1320000
+  },
+  "chunks": {
+   "before": 6336830,
+   "s2": 13020366,
+   "gzipBefore": 2327347,
+   "gzipS2": 4864163
+  },
+  "places": {
+   "before": 977270,
+   "s2": 1974152
+  }
+ },
+ "worstChunkTris": {
+  "merge": 106456,
+  "s2": 106524,
+  "s2NewAreaWorst": 56186,
+  "s2NewAreaMedian": 20983,
+  "oldAreaMedian": 21667
+ },
+ "G": {
+  "routeM": 9380,
+  "seconds": 571,
+  "reachedAllRuns": true,
+  "unbuiltFrames": 0,
+  "impacts": 0,
+  "maxHeightErrorM": 0.6
+ },
+ "summary": {
+  "merge-day": {
+   "A": {
+    "runs": [
+     {
+      "file": "base-day-res1-1.json",
+      "median": 22.3,
+      "p95": 33.2,
+      "worst": 45.8,
+      "over50": 0,
+      "over100": 0,
+      "frames": 421,
+      "tris": 424,
+      "calls": 114,
+      "buildMax": 0,
+      "decorMax": 0,
+      "slow": [],
+      "thermal": {
+       "before": 43,
+       "after": 54,
+       "battery": 32
+      }
+     },
+     {
+      "file": "base-day-res1-2.json",
+      "median": 22.4,
+      "p95": 33.2,
+      "worst": 46.7,
+      "over50": 0,
+      "over100": 0,
+      "frames": 423,
+      "tris": 424,
+      "calls": 114,
+      "buildMax": 0,
+      "decorMax": 0,
+      "slow": [],
+      "thermal": {
+       "before": 49,
+       "after": 58,
+       "battery": 36
+      }
+     },
+     {
+      "file": "base-day-res1-3.json",
+      "median": 22.1,
+      "p95": 33,
+      "worst": 42.7,
+      "over50": 0,
+      "over100": 0,
+      "frames": 423,
+      "tris": 424,
+      "calls": 115,
+      "buildMax": 0,
+      "decorMax": 0,
+      "slow": [],
+      "thermal": {
+       "before": 49,
+       "after": 58,
+       "battery": 36
+      }
+     }
+    ],
+    "median": 22.3,
+    "p95": 33.2,
+    "worst": 45.8,
+    "causes": {}
+   },
+   "C": {
+    "runs": [
+     {
+      "file": "base-day-res1-1.json",
+      "median": 19.9,
+      "p95": 32,
+      "worst": 102.3,
+      "over50": 6,
+      "over100": 1,
+      "frames": 3740,
+      "tris": 474,
+      "calls": 140,
+      "buildMax": 2.9,
+      "decorMax": 2.4,
+      "slow": [
+       {
+        "dt": 102.3,
+        "cause": "unknown (no --gl-calls)"
+       }
+      ],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 33,
+      "thermal": {
+       "before": 54,
+       "after": 56,
+       "battery": 33
+      }
+     },
+     {
+      "file": "base-day-res1-2.json",
+      "median": 19.9,
+      "p95": 32.1,
+      "worst": 83.9,
+      "over50": 9,
+      "over100": 0,
+      "frames": 3732,
+      "tris": 474,
+      "calls": 140,
+      "buildMax": 2.6,
+      "decorMax": 2,
+      "slow": [],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 33,
+      "thermal": {
+       "before": 58,
+       "after": 59,
+       "battery": 36
+      }
+     },
+     {
+      "file": "base-day-res1-3.json",
+      "median": 19.9,
+      "p95": 32,
+      "worst": 79.8,
+      "over50": 8,
+      "over100": 0,
+      "frames": 3751,
+      "tris": 475,
+      "calls": 139,
+      "buildMax": 2.8,
+      "decorMax": 2.5,
+      "slow": [],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 33,
+      "thermal": {
+       "before": 59,
+       "after": 60,
+       "battery": 38
+      }
+     }
+    ],
+    "median": 19.9,
+    "p95": 32,
+    "worst": 83.9,
+    "causes": {
+     "unknown": 1
+    }
+   },
+   "E": {
+    "runs": [
+     {
+      "file": "base-day-res1-1.json",
+      "median": 17.7,
+      "p95": 29.6,
+      "worst": 94.8,
+      "over50": 21,
+      "over100": 0,
+      "frames": 16693,
+      "tris": 549,
+      "calls": 154,
+      "buildMax": 2.6,
+      "decorMax": 7.8,
+      "slow": [],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 53,
+      "thermal": {
+       "before": 57,
+       "after": 60,
+       "battery": 35
+      }
+     },
+     {
+      "file": "base-day-res1-2.json",
+      "median": 18.3,
+      "p95": 30.2,
+      "worst": 83.2,
+      "over50": 17,
+      "over100": 0,
+      "frames": 17385,
+      "tris": 551,
+      "calls": 154,
+      "buildMax": 1.9,
+      "decorMax": 3.9,
+      "slow": [],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 53,
+      "thermal": {
+       "before": 61,
+       "after": 57,
+       "battery": 39
+      }
+     },
+     {
+      "file": "base-day-res1-3.json",
+      "median": 18,
+      "p95": 29.8,
+      "worst": 88.3,
+      "over50": 15,
+      "over100": 0,
+      "frames": 16773,
+      "tris": 550,
+      "calls": 154,
+      "buildMax": 3.2,
+      "decorMax": 6.1,
+      "slow": [],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 54,
+      "thermal": {
+       "before": 61,
+       "after": 57,
+       "battery": 38
+      }
+     }
+    ],
+    "median": 18,
+    "p95": 29.8,
+    "worst": 88.3,
+    "causes": {}
+   },
+   "F": {
+    "runs": [
+     {
+      "file": "base-day-res1-1.json",
+      "median": 18.9,
+      "p95": 30.8,
+      "worst": 62.5,
+      "over50": 6,
+      "over100": 0,
+      "frames": 5638,
+      "tris": 116,
+      "calls": 93,
+      "buildMax": 2.6,
+      "decorMax": 1.8,
+      "slow": [],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 78,
+      "thermal": {
+       "before": 62,
+       "after": 56,
+       "battery": 39
+      }
+     },
+     {
+      "file": "base-day-res1-2.json",
+      "median": 18.3,
+      "p95": 30.2,
+      "worst": 65.6,
+      "over50": 9,
+      "over100": 0,
+      "frames": 7147,
+      "tris": 115,
+      "calls": 94,
+      "buildMax": 3.9,
+      "decorMax": 1.8,
+      "slow": [],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 78,
+      "thermal": {
+       "before": 59,
+       "after": 57,
+       "battery": 40
+      }
+     },
+     {
+      "file": "base-day-res1-3.json",
+      "median": 17.7,
+      "p95": 30.2,
+      "worst": 64.4,
+      "over50": 3,
+      "over100": 0,
+      "frames": 6760,
+      "tris": 117,
+      "calls": 94,
+      "buildMax": 3.5,
+      "decorMax": 2.5,
+      "slow": [],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 78,
+      "thermal": {
+       "before": 59,
+       "after": 57,
+       "battery": 40
+      }
+     }
+    ],
+    "median": 18.3,
+    "p95": 30.2,
+    "worst": 64.4,
+    "causes": {}
+   }
+  },
+  "s2-day": {
+   "A": {
+    "runs": [
+     {
+      "file": "s2-day-res1-1.json",
+      "median": 22.3,
+      "p95": 32.7,
+      "worst": 34.9,
+      "over50": 0,
+      "over100": 0,
+      "frames": 425,
+      "tris": 423,
+      "calls": 115,
+      "buildMax": 0,
+      "decorMax": 0,
+      "slow": [],
+      "thermal": {
+       "before": 50,
+       "after": 56,
+       "battery": 35
+      }
+     },
+     {
+      "file": "s2-day-res1-2.json",
+      "median": 22.4,
+      "p95": 33,
+      "worst": 41.5,
+      "over50": 0,
+      "over100": 0,
+      "frames": 423,
+      "tris": 424,
+      "calls": 114,
+      "buildMax": 0,
+      "decorMax": 0,
+      "slow": [],
+      "thermal": {
+       "before": 49,
+       "after": 58,
+       "battery": 36
+      }
+     },
+     {
+      "file": "s2-day-res1-3.json",
+      "median": 22,
+      "p95": 33,
+      "worst": 39.2,
+      "over50": 0,
+      "over100": 0,
+      "frames": 423,
+      "tris": 423,
+      "calls": 114,
+      "buildMax": 0,
+      "decorMax": 0,
+      "slow": [],
+      "thermal": {
+       "before": 49,
+       "after": 58,
+       "battery": 36
+      }
+     }
+    ],
+    "median": 22.3,
+    "p95": 33,
+    "worst": 39.2,
+    "causes": {}
+   },
+   "C": {
+    "runs": [
+     {
+      "file": "s2-day-res1-1.json",
+      "median": 19.9,
+      "p95": 31.7,
+      "worst": 75.6,
+      "over50": 10,
+      "over100": 0,
+      "frames": 3775,
+      "tris": 473,
+      "calls": 140,
+      "buildMax": 3.2,
+      "decorMax": 2.9,
+      "slow": [],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 33,
+      "thermal": {
+       "before": 57,
+       "after": 58,
+       "battery": 35
+      }
+     },
+     {
+      "file": "s2-day-res1-2.json",
+      "median": 19.9,
+      "p95": 32,
+      "worst": 76.5,
+      "over50": 7,
+      "over100": 0,
+      "frames": 3750,
+      "tris": 474,
+      "calls": 140,
+      "buildMax": 4.6,
+      "decorMax": 2.2,
+      "slow": [],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 33,
+      "thermal": {
+       "before": 58,
+       "after": 61,
+       "battery": 37
+      }
+     },
+     {
+      "file": "s2-day-res1-3.json",
+      "median": 19.9,
+      "p95": 32.2,
+      "worst": 68.9,
+      "over50": 6,
+      "over100": 0,
+      "frames": 3726,
+      "tris": 473,
+      "calls": 139,
+      "buildMax": 4.9,
+      "decorMax": 2.1,
+      "slow": [],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 33,
+      "thermal": {
+       "before": 58,
+       "after": 60,
+       "battery": 37
+      }
+     }
+    ],
+    "median": 19.9,
+    "p95": 32,
+    "worst": 75.6,
+    "causes": {}
+   },
+   "E": {
+    "runs": [
+     {
+      "file": "s2-day-res1-1.json",
+      "median": 17.7,
+      "p95": 29.6,
+      "worst": 99.9,
+      "over50": 21,
+      "over100": 0,
+      "frames": 16252,
+      "tris": 550,
+      "calls": 152,
+      "buildMax": 4.5,
+      "decorMax": 14.1,
+      "slow": [],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 54,
+      "thermal": {
+       "before": 59,
+       "after": 57,
+       "battery": 37
+      }
+     },
+     {
+      "file": "s2-day-res1-2.json",
+      "median": 18,
+      "p95": 29.9,
+      "worst": 114.3,
+      "over50": 16,
+      "over100": 1,
+      "frames": 15209,
+      "tris": 547,
+      "calls": 152,
+      "buildMax": 2.1,
+      "decorMax": 5.3,
+      "slow": [
+       {
+        "dt": 114.3,
+        "cause": "unknown (no --gl-calls)"
+       }
+      ],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 53,
+      "thermal": {
+       "before": 61,
+       "after": 57,
+       "battery": 39
+      }
+     },
+     {
+      "file": "s2-day-res1-3.json",
+      "median": 18.1,
+      "p95": 30.1,
+      "worst": 117.6,
+      "over50": 12,
+      "over100": 1,
+      "frames": 13446,
+      "tris": 547,
+      "calls": 153,
+      "buildMax": 5.4,
+      "decorMax": 4.8,
+      "slow": [
+       {
+        "dt": 117.6,
+        "cause": "unknown (no --gl-calls)"
+       }
+      ],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 54,
+      "thermal": {
+       "before": 61,
+       "after": 57,
+       "battery": 38
+      }
+     }
+    ],
+    "median": 18,
+    "p95": 29.9,
+    "worst": 114.3,
+    "causes": {
+     "unknown": 2
+    }
+   },
+   "F": {
+    "runs": [
+     {
+      "file": "s2-day-res1-1.json",
+      "median": 18.4,
+      "p95": 30.5,
+      "worst": 97,
+      "over50": 11,
+      "over100": 0,
+      "frames": 5412,
+      "tris": 129,
+      "calls": 98,
+      "buildMax": 4,
+      "decorMax": 5,
+      "slow": [],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 78,
+      "thermal": {
+       "before": 58,
+       "after": 62,
+       "battery": 39
+      }
+     },
+     {
+      "file": "s2-day-res1-2.json",
+      "median": 18.3,
+      "p95": 30.1,
+      "worst": 68.7,
+      "over50": 7,
+      "over100": 0,
+      "frames": 6084,
+      "tris": 118,
+      "calls": 102,
+      "buildMax": 5.3,
+      "decorMax": 2.5,
+      "slow": [],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 78,
+      "thermal": {
+       "before": 59,
+       "after": 57,
+       "battery": 40
+      }
+     },
+     {
+      "file": "s2-day-res1-3.json",
+      "median": 18.4,
+      "p95": 30.1,
+      "worst": 76.2,
+      "over50": 8,
+      "over100": 0,
+      "frames": 8218,
+      "tris": 118,
+      "calls": 104,
+      "buildMax": 5.4,
+      "decorMax": 2.3,
+      "slow": [],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 78,
+      "thermal": {
+       "before": 59,
+       "after": 57,
+       "battery": 40
+      }
+     }
+    ],
+    "median": 18.4,
+    "p95": 30.1,
+    "worst": 76.2,
+    "causes": {}
+   },
+   "G": {
+    "runs": [
+     {
+      "file": "s2-day-res1-1.json",
+      "median": 17.6,
+      "p95": 30.1,
+      "worst": 69.9,
+      "over50": 29,
+      "over100": 0,
+      "frames": 29573,
+      "tris": 297,
+      "calls": 101,
+      "buildMax": 9.6,
+      "decorMax": 3.6,
+      "slow": [],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 78,
+      "thermal": {
+       "before": 65,
+       "after": 57,
+       "battery": 40
+      }
+     },
+     {
+      "file": "s2-day-res1-2.json",
+      "median": 17.7,
+      "p95": 30,
+      "worst": 113.9,
+      "over50": 26,
+      "over100": 1,
+      "frames": 29534,
+      "tris": 299,
+      "calls": 101,
+      "buildMax": 3.8,
+      "decorMax": 7.1,
+      "slow": [
+       {
+        "dt": 113.9,
+        "cause": "unknown (no --gl-calls)"
+       }
+      ],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 78,
+      "thermal": {
+       "before": 60,
+       "after": 58,
+       "battery": 40
+      }
+     },
+     {
+      "file": "s2-day-res1-3.json",
+      "median": 18.4,
+      "p95": 30.3,
+      "worst": 86.3,
+      "over50": 39,
+      "over100": 0,
+      "frames": 28267,
+      "tris": 299,
+      "calls": 100,
+      "buildMax": 5.1,
+      "decorMax": 6.3,
+      "slow": [],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 78,
+      "thermal": {
+       "before": 60,
+       "after": 57,
+       "battery": 40
+      }
+     }
+    ],
+    "median": 17.7,
+    "p95": 30.1,
+    "worst": 86.3,
+    "causes": {
+     "unknown": 1
+    }
+   }
+  },
+  "s2-night": {
+   "E": {
+    "runs": [
+     {
+      "file": "s2-night-res1-1.json",
+      "median": 19.2,
+      "p95": 31.2,
+      "worst": 93.2,
+      "over50": 18,
+      "over100": 0,
+      "frames": 13845,
+      "tris": 551,
+      "calls": 160,
+      "buildMax": 1.7,
+      "decorMax": 5,
+      "slow": [],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 54,
+      "thermal": {
+       "before": 53,
+       "after": 56,
+       "battery": 36
+      }
+     },
+     {
+      "file": "s2-night-res1-2.json",
+      "median": 19.2,
+      "p95": 30.9,
+      "worst": 98.1,
+      "over50": 19,
+      "over100": 0,
+      "frames": 13536,
+      "tris": 547,
+      "calls": 161,
+      "buildMax": 3.5,
+      "decorMax": 3.6,
+      "slow": [],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 54,
+      "thermal": {
+       "before": 52,
+       "after": 57,
+       "battery": 36
+      }
+     },
+     {
+      "file": "s2-night-res1-3.json",
+      "median": 18.8,
+      "p95": 30.6,
+      "worst": 76.3,
+      "over50": 18,
+      "over100": 0,
+      "frames": 14046,
+      "tris": 548,
+      "calls": 160,
+      "buildMax": 5.7,
+      "decorMax": 3.9,
+      "slow": [],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 54,
+      "thermal": {
+       "before": 53,
+       "after": 56,
+       "battery": 36
+      }
+     }
+    ],
+    "median": 19.2,
+    "p95": 30.9,
+    "worst": 93.2,
+    "causes": {}
+   },
+   "F": {
+    "runs": [
+     {
+      "file": "s2-night-res1-1.json",
+      "median": 19.8,
+      "p95": 31.5,
+      "worst": 69.9,
+      "over50": 14,
+      "over100": 0,
+      "frames": 4729,
+      "tris": 124,
+      "calls": 111,
+      "buildMax": 1.6,
+      "decorMax": 2,
+      "slow": [],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 78,
+      "thermal": {
+       "before": 58,
+       "after": 56,
+       "battery": 39
+      }
+     },
+     {
+      "file": "s2-night-res1-2.json",
+      "median": 19.8,
+      "p95": 31.5,
+      "worst": 59.8,
+      "over50": 6,
+      "over100": 0,
+      "frames": 5236,
+      "tris": 124,
+      "calls": 106,
+      "buildMax": 7.5,
+      "decorMax": 2.9,
+      "slow": [],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 78,
+      "thermal": {
+       "before": 58,
+       "after": 56,
+       "battery": 39
+      }
+     },
+     {
+      "file": "s2-night-res1-3.json",
+      "median": 19.8,
+      "p95": 31.2,
+      "worst": 69.4,
+      "over50": 9,
+      "over100": 0,
+      "frames": 4850,
+      "tris": 132,
+      "calls": 112,
+      "buildMax": 3.5,
+      "decorMax": 2.9,
+      "slow": [],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 78,
+      "thermal": {
+       "before": 58,
+       "after": 56,
+       "battery": 39
+      }
+     }
+    ],
+    "median": 19.8,
+    "p95": 31.5,
+    "worst": 69.4,
+    "causes": {}
+   },
+   "G": {
+    "runs": [
+     {
+      "file": "s2-night-res1-1.json",
+      "median": 19.4,
+      "p95": 31.3,
+      "worst": 85.2,
+      "over50": 49,
+      "over100": 0,
+      "frames": 26812,
+      "tris": 297,
+      "calls": 107,
+      "buildMax": 7.7,
+      "decorMax": 4.8,
+      "slow": [],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 78,
+      "thermal": {
+       "before": 59,
+       "after": 57,
+       "battery": 39
+      }
+     },
+     {
+      "file": "s2-night-res1-2.json",
+      "median": 19.5,
+      "p95": 31.3,
+      "worst": 118.4,
+      "over50": 57,
+      "over100": 1,
+      "frames": 26673,
+      "tris": 300,
+      "calls": 106,
+      "buildMax": 4.1,
+      "decorMax": 6.3,
+      "slow": [
+       {
+        "dt": 118.4,
+        "cause": "unknown (no --gl-calls)"
+       }
+      ],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 78,
+      "thermal": {
+       "before": 59,
+       "after": 56,
+       "battery": 39
+      }
+     },
+     {
+      "file": "s2-night-res1-3.json",
+      "median": 19.5,
+      "p95": 31.3,
+      "worst": 116.6,
+      "over50": 46,
+      "over100": 1,
+      "frames": 26657,
+      "tris": 298,
+      "calls": 107,
+      "buildMax": 4.4,
+      "decorMax": 4.4,
+      "slow": [
+       {
+        "dt": 116.6,
+        "cause": "unknown (no --gl-calls)"
+       }
+      ],
+      "unbuilt": 0,
+      "reached": true,
+      "maxKmh": 78,
+      "thermal": {
+       "before": 59,
+       "after": 56,
+       "battery": 40
+      }
+     }
+    ],
+    "median": 19.5,
+    "p95": 31.3,
+    "worst": 116.6,
+    "causes": {
+     "unknown": 2
+    }
+   }
+  }
+ }
+}

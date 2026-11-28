@@ -1,6 +1,6 @@
 # S2: Grow the map south
 
-Branch `claude/perf-south-s2-dde55c`, from the merge tip `7a984af` (P0–P3, night 3, the icons). **Status: in progress.**
+Branch `claude/perf-south-s2-dde55c`, from the merge tip `7a984af` (P0–P3, night 3, the icons). **Status: DONE** (2026-11-29); the numbers, checks and what is left are below.
 
 ## The new area
 
@@ -91,6 +91,178 @@ rule planted there is gone (21.6 % of the pixels differ; every other tour view �
   road. It crosses a trunk edge at right angles (cos 0.075 at 0.18 m); the test compared its direction with *every*
   segment of that long edge, and one bend 52 m away is parallel. It now judges the segment the snap found (what its
   comment says); still not vacuous (finds > 300 footways in the walking graph).
+
+## Performance on the owner's phone (Huawei Y9 Prime 2019, Low, adaptation on, `--settle=60`, 3 cold runs each)
+
+Build `C:/Kuching3D-night-builds/s2a` (`8d6bd4d`, the S2 data) against the merge's final build `merge7` (`4d42c50`, the same
+code as `7a984af`), the same evening, time pinned (`--query=time=day&rain=off` / `time=night&rain=off`). The merge build ran
+first (3 runs, routes read from a pre-S2 copy of the data via the new `K3D_DATA`), then S2's 3 runs. Logs in `raw/day-base/`,
+`raw/day/`, `raw/night/`; the drive-bench JSON files (3–9 MB a run) are kept out of git in
+`C:/Kuching3D-night-builds/s2-bench-raw/`.
+
+### Scenario G: the airport trip
+`tools/dev/drive-bench.ts --scenarios=G`: from the Waterfront (Jalan Main Bazaar west, E's waypoint) to the middle of the
+Departure Hall viaduct (OSM way 232514898), routed on the drive graph as the GPS would: **9.4 km**, 4.9 km trunk and 4.2 km
+primary, via Jalan Tun Abang Haji Openg, Jalan McDougall, Jalan Tabuan, Bulatan Engleham, Jalan Simpang Tiga, the
+Uplands Flyover, Jalan Tun Jugah, Bulatan Kenyalang and Jalan Masuk ke Lapangan Terbang Kuching. Driven at road speeds
+(`driveRoute`'s new per-point `speeds`: trunk 80, primary 60, secondary/tertiary 50, unclassified 40, residential 30,
+service 20 km/h, slowing in time for a lower limit ahead), corners at 25 km/h. It crosses the old map's edge at z 2,560
+and streams the new chunks all the way. The route ends on the Departure Hall edges by name (the Arrival Hall road runs
+alongside, below the viaduct, and a plain nearest-edge snap ends there).
+
+**Drive check (desktop, Low, `raw/desktop-g.txt`):** reached the kerb, 9,387 m in 614 s (55 km/h mean, 78 km/h top),
+**0 frames on unbuilt ground**, 0 impacts, never inside a building or water, 1 reverse recovery, 239 frames (4 s) with a
+wheel off the asphalt (roundabouts). On the phone G reached the kerb in all six runs (day and night) with 0 unbuilt frames.
+
+### By day (`raw/day-base-series.txt`, `raw/day-series.txt`)
+
+| p95 ms (each run) | A | C | E | F | G |
+|---|---|---|---|---|---|
+| Merge build, today | **33.2** (33.2, 33.2, 33.0) | **32.0** (32.0, 32.1, 32.0) | **29.8** (29.6, 30.2, 29.8) | **30.2** (30.8, 30.2, 30.2) | – |
+| **S2** | **33.0** (32.7, 33.0, 33.0) | **32.0** (31.7, 32.0, 32.2) | **29.9** (29.6, 29.9, 30.1) | **30.1** (30.5, 30.1, 30.1) | **30.1** (30.1, 30.0, 30.3) |
+| Merge's own numbers | 33.0 | 32.4 | 30.0 | 30.2 | – |
+| Median S2 | 22.3 | 19.9 | 18.0 | 18.4 | 17.7 |
+
+**Budget held:** A/C/E/F within 0.5 ms of the merge (and of the merge build the same evening), **G 30.1 ms ≤ 33**.
+Frames over 100 ms: S2 E 114 and 118 ms (runs 2, 3), G 114 ms (run 2); the merge build had one tonight (C 102 ms, run 1;
+the merge's own runs: C 2, E 1). All three are "other" frames: 4–6 ms in the game's timed code, the rest outside it, with no chunk built, no
+new geometry, program or texture in the frame (the class P1 traced to GPU-process stalls). None comes from building or
+uploads.
+
+### By night (21:00, dry; `raw/night-series.txt`)
+
+| p95 ms (each run) | E | F | G |
+|---|---|---|---|
+| **S2** | **30.9** (31.2, 30.9, 30.6) | **31.5** (31.5, 31.5, 31.2) | **31.3** (31.3, 31.3, 31.3) |
+| Merge's final code (its notes, 2 runs) | 30.8, 30.9 | 31.8, 31.4 | – |
+| Median S2 | 19.2 | 19.8 | 19.5 |
+
+**Budget held: E, F, G ≤ 33 ms at night.** The render scale sat at the floor (0.75) at the end of every night run, as
+the merge saw in A and C; G's p99 is 37.6–38.2 ms. G reached the kerb in all three runs with 0 unbuilt frames and 0
+impacts (as did E and F). A and C at night were not run: the owner accepted about 36 / 35 ms there on 2026-11-29 ("Accept 36 ms at night", the
+merge's open item, now **accepted**, not open), and S2 does not touch the old town. Frames over 100 ms: G 118 ms (run 2) and 117 ms (run 3), none in E or F. The 117 ms frame is
+"other" with nothing built or new. The 118 ms frame had 6.6 ms of chunk work and one new texture (a chunk's sign
+boards) in it, with 101 ms outside the timed code, so it could not be ruled out as an upload stall from the frame record
+alone. **Two more night runs of G with `--gl-calls --who-geo`** (`raw/night-gl-series.txt`): p95 30.9 and 30.8 ms, no
+frame over 100 ms; their slowest frames (90 and 79 ms) carried only about 5 kB of per-frame buffer updates
+(`bufferSubData`), no texture or geometry upload, and 70–75 ms outside the timed code: GPU-side, like every traced slow
+frame since P1. So over 5 night runs of G: 2 frames over 100 ms, one clearly not from building or uploads, one (118 ms)
+**probably not but not proven**: an untraced frame with one sign-board texture created in it. Recorded as such.
+
+### Start-up (time from page load to `ready`, the bench's cold loads on the phone, files served `no-store`)
+
+| | run 1 | run 2 | run 3 | median |
+|---|---|---|---|---|
+| Merge build | 5.53 s | 6.36 s | 6.49 s | 6.36 s |
+| S2 | 5.58 s | 6.65 s | 6.26 s | 6.26 s |
+
+**No measurable change** (budget ≤ +20 %). `ready` waits for the manifest (5.6 → 11.3 kB), `height.bin` (264 → 638 kB) and the
+spawn chunks; the drive graph (traffic) loads after `ready`, and the walking graph and overview only when the map or the GPS
+first needs them. So **the whole-map files were not split by region**: their growth does not reach start-up.
+
+### Data download
+
+| File | Before | S2 | gzip before → S2 |
+|---|---|---|---|
+| `drive-graph.json` | 474 kB | 1,002 kB | 164 → 339 kB |
+| `graph.json` (walking) | 506 kB | 1,050 kB | 172 → 349 kB |
+| `height.bin` | 264 kB | 638 kB | 165 → 425 kB |
+| `overview.json` | 268 kB | 542 kB | 89 → 178 kB |
+| `signals.json`, `jobs.json`, `manifest.json`, `places/index.json` | 63 kB | 109 kB | 17 → 30 kB |
+| **Whole-map files** | **1.59 MB** | **3.36 MB** | **0.60 → 1.32 MB** |
+| Chunk files (1 per chunk, fetched near the player) | 6.34 MB (513) | 13.02 MB (1,242) | 2.33 → 4.86 MB |
+| Place files | 0.98 MB | 1.97 MB | |
+| `data/` in the build | 11 MB | 23 MB | |
+
+A session downloads the whole-map files it uses (1.0–3.4 MB) plus the chunks it visits (about 9 kB each, 30 kB at most).
+
+### Worst chunk triangles (`tools/dev/s2-chunk-tris.mts`, desktop Medium, every chunk at full detail)
+Merge build: 513 chunks, worst **106,456** (`1_0`); S2: 1,242 chunks, worst **106,524** (`1_0`, +0.06 %; budget +15 %).
+Worst in the new area 56,186 (`-6_32`), median 20,983 (old area 21,667). Old chunks change by −1,852 to +590 triangles
+(median 0), from the new landuse polygons. `raw/chunk-tris-merge.json`, `raw/chunk-tris-s2.json`.
+
+### Not done, because the budgets held
+- **P2's deferred item 4** (an outer-ring merged, simplified mesh per chunk): the brief allows it only if G or the existing
+  scenes miss their budgets; by day none does. (Night: below.) The JavaScript draw-cost profile that was to come first was
+  therefore not needed: S2 adds no meshes per chunk.
+- **Regional split of the whole-map files**: start-up did not grow.
+- **A longer look-ahead for fast drives** (the e2e fix removed P1's second block): G at up to 80 km/h had 0 unbuilt frames in
+  every run, so none was added.
+
+## Quality (details in `CRITIQUE.md`)
+
+Six new south views (trunk road, residential street, shop-house row, roundabout, junction with signals, airport road)
+each next to a comparable old-map view from the same build, on desktop Medium and the phone, critiqued blind with the
+sides shuffled (`kuching-city-tour` rubric, fresh reviewer subagents). **Every pair was judged the same city and the same
+visual style.** Round 1: 11 of 12 south views within 0.5 of their comparable (five higher); the phone residential view
+failed (1.5 against 2.5) because it was placed at a taman's edge looking at land with no mapped building; re-placed inside
+the estate it scores 2.5 / 2 (desktop) and 2 / 2 (phone) against 2 / 2. The 14 frozen tour views do not drop: all but two
+are pixel-identical apart from walkers and traffic, and view 10 (The Spring, now on mapped `landuse=retail` paving) scored
+higher than the merge on both devices. The full map (`map-full.jpg`) shows the whole grown area; the minimap needed no
+change (it reads the overview's bounds).
+
+## Pitfalls met here
+
+- **Overpass mirrors can be months stale.** Three of 60 tiles came back from a mirror with OSM data of July 2026 (older than
+  the cache being replaced) and would have silently rolled the old city back. `fetch-osm.ts` now refuses an answer whose
+  `timestamp_osm_base` is older than 3 days (`--min-base=` to set it) and records the oldest tile's base in the meta file.
+  overpass-api.de was at capacity (502) all evening; `maps.mail.ru` was current and fast.
+- **Old 3 × 2 OSM parts had the same file names** as the new tiles would have had (`roads_0_0.json`); the tiles are now
+  named by their own bbox and reused only with `--resume`.
+- **Chunk files are not byte-stable across data refreshes:** the name table follows the OSM extract's element order and
+  signal junctions are renumbered, so most "differences" are indices. Compare with `tools/dev/s2-chunk-diff.mts` (order-free
+  form), and attribute changes with `--osm-old/--osm-new`.
+- **Tests pinned to the old map** (counts, digests, "every chunk has a context") were checked on the pre-S2 data before
+  re-pinning, by swapping `public/data/kuching` with a copy; do the same next time the data grows.
+- **The drive-graph end snap picks the nearest stopping edge in 2D:** at the terminal, the Arrival Hall road below the
+  Departure Hall viaduct wins. G ends on the Departure Hall edges by name.
+- **A view placed by a rule can still be unfair:** check the minimap orientation (north-up) and a top-down shot before
+  blaming the city for an empty frame.
+- **The bench's routes are read from `public/data/kuching`** in the folder it runs from; a baseline build with older data
+  needs `K3D_DATA=<copy of its data>`.
+- The phone bench and frame-time e2e specs must not share the laptop; shots on the laptop while the phone runs are fine.
+- In G, the car's largest gap to the surface under it is 0.6 m (0.15 m in C/E, 0.09 m in F): probably on a flyover or
+  viaduct ramp (Uplands Flyover, the Departure Hall viaduct). Not traced; worth a look when S3c builds the kerb.
+
+## Checks
+
+- **Typecheck** clean. **Unit tests** 385/385 (`npm test`; five re-pinned or corrected, above).
+- **`npm run data:validate`** 11/11 (`raw/validate.txt`, `docs/validation-report.json`): road vertices max 7.04 mm over
+  79,708, no road way missing; OSM footprints max 7.05 mm; machine footprints within the 0.3 m simplification; water
+  6.52 mm; all 34 landmarks inside their mapped features; Darul Hana Bridge spans the river; spawn on dry ground.
+- **`worker-compare`** (`raw/compare-low.*`, Low, the seven usual places plus five in the south with the new
+  `--extra-spots`): 186 chunks, **124 identical, 56 differ only in the sign texture's `flipY`, 6 in kerbs and roads at a
+  chunk border** (the known neighbour race; 2 of them in the south, `-3_29` and `2_27`); no "could not build" warning.
+- **e2e, full suite on a fresh server** (`raw/e2e-full.txt`, 41 min, port from the
+  per-checkout scheme, `reuseExistingServer: false`): **168 passed, 2 failed, 8 did not run.**
+  - `gameplay.spec.ts` "chunks stream in ahead of the player and old ones are released": the test walks the longest major
+    road inside the map; on the grown map that is 2,740 m (was 1,686 m), more than the walk's 400 game-seconds cover, so
+    `reached` was false by construction (no unloaded chunk, no edge, 52 fetched, 122 released). The test now walks the
+    road's first 1,700 m, the length it was timed for; re-run passes (`raw/e2e-rerun-gameplay.txt`).
+  - `character-p5.spec.ts` E1.1 (worst frame over 12 character swaps), the frame-time test that also failed once in the
+    merge's run; its 8 serial siblings did not run after it. The whole file re-run: **9/9**
+    (`raw/e2e-rerun-character-p5.txt`).
+  - So **all 178 tests pass** on the final code (168 in the full run + the two re-runs). The layout specs' rewritten
+    `docs/screenshots/*.png` were restored.
+- **Drive from the Waterfront to the airport gate:** scenario G reached the Departure Hall kerb in all 3 day and 5 night
+  runs on the phone and on the desktop, 0 frames on unbuilt ground, 0 impacts.
+
+## Files
+
+New: `tools/dev/s2-chunk-diff.mts` (order-free chunk diff with OSM attribution), `tools/dev/s2-chunk-tris.mts` (every
+chunk's full-detail triangles), `tools/dev/s2-views.mts` + `s2-views.spec.json` / `s2-views.json` (views placed by rule).
+Changed: `src/world/config.ts` (`DATA_BBOX`), `src/ui/Credits.ts` (map data date), `tools/extract-map-data/fetch-osm.ts`
+(bbox-named tiles, `--resume`, stale-mirror refusal, aeroway, mail.ru mirror), `fetch-pois.ts` / `fetch-street.ts` (mirror),
+`tools/dev/drive-bench.ts` (scenario G), `tests/e2e/driving-helpers.ts` (`speeds`), `tests/e2e/helpers.ts` (`K3D_DATA`),
+`tools/dev/worker-compare.ts` (`--extra-spots`), five unit tests, all of `public/data/kuching/`, `docs/DATA_COVERAGE.md`,
+`docs/GEOGRAPHIC_SOURCES.md`, `docs/LIMITATIONS.md`. `docs/FLAGS.md`: no new flag (S2 adds data, not features; there is no
+`?flag=0` for the old map, whose data is in git at `7a984af`).
+
+## What is left (for S3 and later)
+- S3a–c build the four places on this data (notes above). The airport's runway, taxiways and aprons need drawing as
+  surfaces; the terminal and hangars are ordinary buildings today.
+- The 0.6 m car-to-surface gap somewhere on G (pitfalls) is not traced.
+- The reviewer's common complaints (lawns, five-foot ways, roundabout islands, signs) apply to the old city equally.
 
 ## For S3: how OpenStreetMap maps the four places (data of 2026-11-28)
 

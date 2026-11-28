@@ -1,0 +1,122 @@
+{
+  "desktop-2b-residential.jpg": {
+    "left": 2,
+    "right": 2.5,
+    "better": "right",
+    "differ": "Left is a very wide, open junction with big empty lawns either side, a lone tin shed box and a shophouse row far back; right is a narrower street with houses close on both sides, pedestrians on the footways, a tree and a parked car at the end, so it feels like a lived-in taman. Both use the same houses, terracotta roofs, open drain slots and lamp posts.",
+    "sameStyle": true,
+    "broken": "No holes or missing ground. Left: dark blurred smudge at the far right edge (x~1270, y~560-600), probably a grass or bush card clipped by the camera. Right: the foreground lamp post (x~2215) shows only a bare grey cylinder on a square base, with its head out of frame, so it reads as a headless concrete column. Both: drain slots stop abruptly with flat ends and no grating or kerb return.",
+    "worst": {
+      "left": [
+        "Huge empty lawns on both sides of the road (bottom-left and bottom-right thirds) look like a new-town plan, not Kuching: add low fences or gates, porches, potted plants, parked kapcai and cars in front yards, or pull the house lots up to the road",
+        "Every house is the same two-storey box with a terracotta hip roof and white-frame windows (right half): mix in zinc roofs, single-storey terraces with car porches, and raised timber kampung houses on stilts",
+        "No street clutter (whole frame): add overhead power and telephone lines on concrete poles, Malaysian road signs, a bus stop, and make the drain slots into proper open concrete monsoon drains with visible depth and slab crossings at driveways"
+      ],
+      "right": [
+        "Bare headless lamp column in the right foreground (x~2215) dominates the frame: show the head and arm, or move the camera so the post is not cut",
+        "Houses are identical gable boxes with identical brown doors and windows (left and right walls): vary colours (pastel greens, yellows), add grilles on windows, porches with car ports, and zinc roofs",
+        "Grass verge on the right (bottom right) is a flat green-to-dirt blend with no kerb, no fence and no plants: add pagar fencing, hedges, a gate and a few rain trees or banana plants"
+      ]
+    }
+  },
+  "phone-2b-residential.jpg": {
+    "left": 2,
+    "right": 2,
+    "better": "same",
+    "differ": "Left looks down a long straight road with a shophouse block on the left, palms and a lamp post, and red cars far away; right has a big blob tree on the left, a palm close on the right and two pedestrians on the footway. On both, about 60% of the frame is plain grey asphalt.",
+    "sameStyle": true,
+    "broken": "None obvious. Right: the close palm (x~720-880, y~230-500) is flat fan-shaped cards and reads as paper. Left: the shophouse block at the left edge (y~330-500) sits with no visible footway or five-foot way under it.",
+    "worst": {
+      "left": [
+        "The bottom 60% of the frame is a flat featureless asphalt road: add lane markings, patched asphalt, manhole covers, oil stains and a parked kapcai or car at the kerb",
+        "Shophouse block at the left edge (y~330-500) is a flat beige box with no five-foot way columns, signboards or awnings: add the arcade and shop signs",
+        "Distance (centre, y~400-460) is a row of identical palms and houses with no wires or signs: add overhead cables on poles, road signs and some rain trees instead of only palms"
+      ],
+      "right": [
+        "Close palm on the right (x~720-880, y~230-500) is a few flat green planes with a hard alpha edge: use more fronds with drooping curvature, or a better LOD at close range",
+        "Blob tree on the left (x~500-600, y~380-450) is a smooth green lump: give it a broken rain-tree canopy with visible branches",
+        "Footway on the right (y~480-700) is a bare strip beside an empty grass verge: add fences, gates, house frontages closer to the road and parked motorbikes"
+      ]
+    }
+  },
+  "tour-desktop-10.jpg": {
+    "left": 2,
+    "right": 2.5,
+    "better": "right",
+    "differ": "Left has a grass patch painted over the front of the mall plaza and a low-poly tree whose crown pushes into the mall's canopy; right has the plaza fully paved with no tree, and the TOYS\"R\"US and WATSONS signs are fully visible. In the left, the bottom half of the minimap is a dark navy area; in the right, the minimap is fully drawn.",
+    "sameStyle": true,
+    "broken": "Left: the tree crown (x~720-1060, y~100-290) clips through the mall's entrance canopy and covers the TOYS\"R\"US sign; the minimap's bottom half is dark (missing tiles); grass overlays the plaza paving with a soft blurred edge (bottom left). Right: none obvious.",
+    "worst": {
+      "left": [
+        "Tree crown clips through the entrance canopy (x~720-1060, y~100-290): move the tree out of the building footprint, or drop tree sites that overlap building or canopy volumes",
+        "Grass painted over the paved plaza (bottom-left quarter) with a blurry blend into the paving: keep landuse grass off hardscape at the mall entrance, or clip it to the polygon with a kerb",
+        "Glass frontage (y~160-400) is a flat dark navy wall with one darker rectangle and no doors, shop interiors or reflections: add glass doors, lit shop interiors or reflections, and banners"
+      ],
+      "right": [
+        "Glass frontage (y~200-400) is a flat dark navy wall with a blank darker panel in the middle: add entrance doors, interior shopfronts and some reflectivity",
+        "Plaza paving (bottom half) is one flat beige surface with blotchy noise: add a tile grid, bollards, a taxi or Grab drop-off and parked motorbikes",
+        "Planters (left and right, y~380-520) are plain boxes with a flat green top: add shrubs with real silhouettes, and a few palms or rain trees placed clear of the canopy"
+      ]
+    }
+  },
+  "tour-desktop-08.jpg": {
+    "left": 2.5,
+    "right": 2.5,
+    "better": "same",
+    "differ": "Same mosque, cemetery and road. Right has more people: two walkers on the verges, a parked red motorbike, more distant figures, and a large blocky pedestrian in the right foreground. Left has one pedestrian.",
+    "sameStyle": true,
+    "broken": "Both: the approach road (centre) runs straight into the mosque's wall at its base, with no gate, forecourt or turning area; a black upright slab stands beside the white shelter on the left (x~245, y~370-410 left side), with no clear purpose. Right: the close walker (x~2290-2430) is crude low-poly and holds a floating black box at the hip.",
+    "worst": {
+      "left": [
+        "Road ends at the mosque wall (centre, y~400): add a gated forecourt, parking area or turning circle and a fence line around the mosque compound",
+        "Mosque walls (x~320-960) are flat pink with stripy texture noise, and the domes are coarse faceted gold: add arched window detail, cornice mouldings, and smoother domes with finials",
+        "Graves on the lawn (both sides, y~400-470) are stark white slabs and boxes on bare grass: add Muslim grave markers (nisan) of varied height, frangipani trees and a perimeter wall"
+      ],
+      "right": [
+        "Large foreground pedestrian (x~2290-2430, y~370-670) has blocky limbs and a black box floating at the hip: improve the close LOD or keep spawns away from the near camera",
+        "Road ends at the mosque wall (centre): add a forecourt or gate and compound fencing",
+        "Same flat pink walls, faceted domes and white box graves as left: add surface detail, smoother domes and proper grave markers"
+      ]
+    }
+  },
+  "tour-phone-10.jpg": {
+    "left": 1.5,
+    "right": 1,
+    "better": "left",
+    "differ": "Same framing, very close to the mall facade. Left shows paved plaza in the foreground. Right shows a bright green grass patch painted over the plaza (bottom 40%) and a minimap whose lower half is dark navy.",
+    "sameStyle": true,
+    "broken": "Right: grass patch overlays the paved plaza in front of the mall entrance; the minimap's bottom half is dark (missing tiles). Both: the camera is jammed against the facade, so the view is a blank wall.",
+    "worst": {
+      "left": [
+        "The whole frame is a flat facade at point-blank range: move the tour camera back or raise it so the mall, entrance and street are readable",
+        "Glass shopfront (y~290-500) is flat grey-teal panels with a blank rectangle: add doors, shop interiors, signage at eye level and reflections",
+        "Plaza (bottom half) is a flat beige surface with noise: add a tile grid, kerb edges, bollards and some people or motorbikes"
+      ],
+      "right": [
+        "Grass painted over the plaza paving (bottom 40%, y~580-900): keep landuse grass off the mall's hardscape",
+        "Minimap lower half is dark navy (top right): fix the missing or unloaded minimap tiles at this location",
+        "Camera jammed against a blank facade (whole frame): move the tour camera back so the place is recognisable"
+      ]
+    }
+  },
+  "tour-phone-09.jpg": {
+    "left": 2,
+    "right": 2,
+    "better": "same",
+    "differ": "Same view of the waterfront market plaza. Left has a walker in the right-centre foreground; right has that walker cropped at the right edge and another figure in a red shirt in the mid-distance, with a dark green car further back. Static scene identical.",
+    "sameStyle": true,
+    "broken": "Both: thin white vertical sticks stand on the plaza (left side, x~10-60, y~470-540) with nothing attached, like poles missing their canopies or signs; small coloured cubes scattered in the distance (x~0-260, y~450-470) look like floating debris rather than stalls or chairs; a dark red-brown structure is cut off at the right edge (x~380-460, y~310-450).",
+    "worst": {
+      "left": [
+        "Huge empty grey plaza (bottom two thirds): add stalls, plastic tables and chairs, motorbikes, trees with shade, paving joints and puddles",
+        "Thin white poles with nothing on them (left, y~470-540): give them their canopy, sign or flag, or remove them",
+        "Market tents (y~390-450) are clean white and blue cones with no stalls under them: add tables, goods, hanging tarps and people underneath"
+      ],
+      "right": [
+        "Huge empty grey plaza (bottom two thirds): add stalls, chairs, motorbikes and shade trees",
+        "Thin white poles with nothing on them (left, y~470-540): add what they carry or remove them",
+        "Small coloured cubes in the distance (x~0-260, y~450-470) read as floating debris: replace them with recognisable stools, tables or crates sitting on the ground"
+      ]
+    }
+  }
+}
