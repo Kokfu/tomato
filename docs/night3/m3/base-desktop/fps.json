@@ -1,0 +1,170 @@
+{
+ "night-01-waterfront": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 50
+ },
+ "night-02-main-bazaar": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 50
+ },
+ "night-03-carpenter-street": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 50
+ },
+ "night-04-india-street": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 50
+ },
+ "night-05-jalan-gambier": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 50
+ },
+ "night-07-padungan-cat-statue": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 50
+ },
+ "night-08-kuching-mosque": {
+  "median": 60,
+  "min": 60,
+  "max": 60.1,
+  "n": 50
+ },
+ "night-09-satok": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 50
+ },
+ "night-11-residential-overture": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 50
+ },
+ "night-12-trunk-road-openg": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 50
+ },
+ "night-13-river-to-dun": {
+  "median": 60,
+  "min": 59.9,
+  "max": 60,
+  "n": 50
+ },
+ "night-14-jalan-china-control": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 50
+ },
+ "rain-02-main-bazaar": {
+  "median": 60,
+  "min": 59.1,
+  "max": 60.9,
+  "n": 50
+ },
+ "rain-04-india-street": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 50
+ },
+ "rain-05-jalan-gambier": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 50
+ },
+ "rain-09-satok": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 50
+ },
+ "rain-12-trunk-road-openg": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 50
+ },
+ "rain-13-river-to-dun": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 50
+ },
+ "rain-14-jalan-china-control": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 50
+ },
+ "nightrain-02-main-bazaar": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 50
+ },
+ "nightrain-04-india-street": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 50
+ },
+ "nightrain-07-padungan-cat-statue": {
+  "median": 60,
+  "min": 59.9,
+  "max": 60.1,
+  "n": 50
+ },
+ "nightrain-12-trunk-road-openg": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 50
+ },
+ "nightrain-14-jalan-china-control": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 50
+ },
+ "x-seam-rain": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 50
+ },
+ "x-car-rain-day": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 50
+ },
+ "x-car-night": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 50
+ },
+ "x-river-rain-high": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 50
+ }
+}

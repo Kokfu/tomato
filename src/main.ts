@@ -42,6 +42,8 @@ import { headlightGeometry } from './world/StreetFurniture.ts';
 import { Life } from './life/Life.ts';
 import { Play } from './play/Play.ts';
 import { getFlags } from './flags.ts';
+import { RoofMask } from './world/RoofMask.ts';
+import { nightLightEnabled, noRoof } from './world/nightRain.ts';
 
 /** Rendering at start: V7 Jalan China (its detailed section, the normal geographic rendering elsewhere). The legacy
  *  comparison modes stay available in Settings > Developer settings, by keys 1-4 and by ?render=v4|a|b|c. */
@@ -385,6 +387,17 @@ async function boot(): Promise<void> {
   headlights.userData.noAO = true;
   driving.attach(headlights);
   driving.prepare = (o) => { prepareObject(o); };
+  // N3-M3: the roof mask that keeps rain off under roofs (null with ?nightlight=0). The player, the car and the
+  // traffic are not roofs: the ground under them stays wet.
+  const roofMask = nightLightEnabled() ? new RoofMask(quality.name === 'low') : null;
+  const keepOutOfRoofMask = () => {
+    // (what has left the scene is forgotten: a rebuilt traffic renderer or a swapped character)
+    for (const o of noRoof.objects) if (!o.parent) noRoof.objects.delete(o);
+    noRoof.objects.add(player.visual.root);
+    noRoof.objects.add(driving.mount);
+    if (life?.render) noRoof.objects.add(life.render.group);
+    if (v5?.peds) noRoof.objects.add(v5.peds.group);
+  };
   /** Teleports and resets act on the walking character: the car is left where it stands. */
   const leaveCar = () => {
     if (!driving.active) return;
@@ -442,7 +455,7 @@ async function boot(): Promise<void> {
     const done = () => { startHold = false; world.chunks.holdWarm = false; world.chunks.onBuilt = null; renderReady = true; menu.setLoading(1, 'Ready', true); void life?.start(); };
     // (N1-M6: this rendering draws from the first frame, so only what is not drawn by day, the rain and the pools of
     // lamp light, is still to compile: now, not on the frame night falls or rain starts)
-    if (initialMode === 'v4') { prepareObject(world.scene); return done(); }
+    if (initialMode === 'v4') { prepareObject(world.scene); roofMask?.prewarm(renderer, world.scene, player.position); return done(); }
     menu.setLoading(0.97, 'Preparing the Jalan China street section…', false);
     void modeSet.then(async () => {
       const programs = prepareObject(world.scene);
@@ -493,6 +506,8 @@ async function boot(): Promise<void> {
         world.scene.add(shadowWarm);
         for (const m of prepareObject(shadowWarm)) programs.add(m);
       }
+      // N3-M3: the roof mask's few depth programs, now rather than at the first shower
+      if (roofMask) { keepOutOfRoofMask(); roofMask.prewarm(renderer, world.scene, player.position); }
       await Promise.race([whenCompiled(renderer, programs), new Promise((r) => window.setTimeout(r, 15000))]);
       // The first frames upload every chunk's buffers and compile the shadow-pass programs: still behind the screen.
       startHold = false;
@@ -803,6 +818,15 @@ async function boot(): Promise<void> {
     headlights.visible = driving.active;
     life?.update(dt * stepsPerFrame, focus.x, focus.z, { x: player.position.x, z: player.position.z, vx: player.velocity.x, vz: player.velocity.z, driving: driving.active, car: driving.placed ? driving.car : null },
       started && !paused && spawnReady, world.weather.rain);
+    // N3-M3: headlights that light what is in front of them (the player's car first)
+    if (world.nightLights) {
+      const h = world.nightLights.heads;
+      h.length = 0;
+      if (driving.active) h.push(driving.car.x, driving.car.y, driving.car.z, driving.car.heading, 1);
+      if (world.dark > 0.02) for (const v of life?.traffic?.vehicles ?? []) h.push(v.x, v.y, v.z, v.heading, 0);
+      // (after the camera, the car and the traffic have moved this frame)
+      world.nightLights.update(dt, camera, world.dark);
+    }
     blob.visible = quality.shadowMap === 0 && !tpc.firstPerson && !driving.active;
     if (blob.visible) blob.position.set(player.position.x, world.collision.groundAt(player.position.x, player.position.z, player.position.y).h + 0.08, player.position.z);
 
@@ -834,6 +858,11 @@ async function boot(): Promise<void> {
     }
 
     lowCar.update(driving.model.root, quality.name === 'low', world.scene);
+    if (roofMask && !holdDraw && !startHold) {
+      roofMask.setLow(quality.name === 'low');
+      keepOutOfRoofMask();
+      roofMask.update(renderer, world.scene, camera.position, dt, world.weather.rain > 0.005 || world.weather.wet > 0.005);
+    }
     renderer.info.reset();
     renderer.toneMappingExposure = world.exposure;
     // After a preset change the previous frame stays on screen until the new program variants have compiled.
@@ -903,7 +932,7 @@ async function boot(): Promise<void> {
 
   // Debug / automated-test hook.
   (window as any).__k3d = {
-    world, player, camera, tpc, input, renderer, minimap, gps, menu, placePanel, steps, v5, fly, refPanel, driving, mobile, life, play, adaptive,
+    world, player, camera, tpc, input, renderer, minimap, gps, menu, placePanel, steps, v5, fly, refPanel, driving, mobile, life, play, adaptive, roofMask,
     geoToWorld, worldToGeo,
     /** Protected landmarks that reached a generic building generator (must stay empty). */
     landmarkGuard: guardViolations,

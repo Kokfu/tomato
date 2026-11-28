@@ -6,6 +6,7 @@
 //   N1-M6: `life` (ambient traffic and walkers citywide) likewise.
 //   N1-M7: `m7` (the play loop: vehicles to take, jobs, money, the phone, collisions with the traffic) likewise.
 //   Icons Q1-Q3: `icons` (bronze crocodiles, the real banana fritter cart, the Great Cat's blue eyes and festival outfits) likewise.
+//   N3-M3: `nightlight` (lamp, shop and headlight light on walls and people, rain stopped by roofs, wet-road glints) likewise.
 //   - ?v9=0 / ?ux1=0 / ?c1=0 / ?char=0 / ?m5=0 / ?life=0 / ?m7=0 -> that feature off (the previous accepted build); any other value (or none) = on
 //   - no `location` (node unit tests, tools) -> everything off, so the tables stay at their V8.6 values
 //   - ?lab=1 is kept as a harmless alias (it no longer changes anything)
@@ -24,11 +25,12 @@ export interface Flags {
   readonly inferredSignals: boolean;
   readonly icons: boolean;
   readonly places: boolean;
+  readonly nightlight: boolean;
   readonly lab: boolean;
 }
 
 /** Flags that ?lab=1 switches on. Add a name here only when the owner approves it for the preview. */
-export const LAB_FLAGS = ['v9', 'ux1', 'c1', 'char', 'm5', 'life', 'm7', 'roads', 'signals', 'inferredSignals', 'icons', 'places'] as const;
+export const LAB_FLAGS = ['v9', 'ux1', 'c1', 'char', 'm5', 'life', 'm7', 'roads', 'signals', 'inferredSignals', 'icons', 'places', 'nightlight'] as const;
 
 /** Pure: parse a query string such as "?v9=0". `defaultOn` is what a flag without a parameter means. */
 export function parseFlags(search: string, defaultOn = true): Flags {
@@ -47,6 +49,7 @@ export function parseFlags(search: string, defaultOn = true): Flags {
     inferredSignals: resolve('inferredSignals'),
     icons: resolve('icons'),
     places: resolve('places'), // N3-M2 the weakest places (Satok, The Spring, City Mosque forecourt, chunk-border types, shopfront lines)
+    nightlight: resolve('nightlight'),
     lab: q.get('lab') === '1',
   });
 }

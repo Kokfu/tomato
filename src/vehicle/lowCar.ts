@@ -5,6 +5,7 @@
 // same kind of analytic sky reflection and sun glint as the V5 section's Low tier (src/v5/lowTier.ts).
 // The original meshes are hidden, not changed; another preset shows them again. `?lowcar=0` keeps them on Low.
 import * as THREE from 'three';
+import { litAtNight } from '../world/nightRain.ts';
 
 export function lowCarEnabled(): boolean {
   try { return new URLSearchParams(location.search).get('lowcar') !== '0'; } catch { return true; }
@@ -60,7 +61,8 @@ function carMaterial(colours: THREE.Color[]): THREE.MeshLambertMaterial {
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${SPEC}`);
   };
   m.customProgramCacheKey = () => 'low-car';
-  return m;
+  // N3-M3 (merge): the near lamps, shops and headlights fall on the merged car too, as on CarModel's own materials
+  return litAtNight(m, 'low-car-nl');
 }
 
 /**

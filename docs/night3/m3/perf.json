@@ -1,0 +1,3152 @@
+{
+ "base": "C:/Kuching3D-night-builds/n2-m3-final",
+ "cand": "C:/Kuching3D-night-builds/n3-m3",
+ "command": "node tools/dev/drive-bench.ts --dist=<dist> --mobile --quality=low --cpu=4 --scenarios=A,C,E --port=5177 [--query=time=21&rain=on[&nightlight=0]]",
+ "runs": {
+  "base-1": {
+   "when": "2026-11-27T20:46:50.977Z",
+   "results": [
+    {
+     "name": "A stationary cold",
+     "p95Ms": 44.3,
+     "medianMs": 25,
+     "p99Ms": 57.5,
+     "worstMs": 66.5,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 123,
+     "maxTrisK": 444,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.31,
+      "chunks.update": 0.1,
+      "build": 0.03,
+      "lmModels": 0.02,
+      "v5.update": 0.52,
+      "physics": 1.89,
+      "camera": 0.82,
+      "minimap": 0.37,
+      "render": 16.25,
+      "pipeline": 16.27
+     }
+    },
+    {
+     "name": "C block loop cold",
+     "p95Ms": 73.6,
+     "medianMs": 24,
+     "p99Ms": 162.2,
+     "worstMs": 372.7,
+     "over100": 84,
+     "over200": 10,
+     "maxCalls": 160,
+     "maxTrisK": 487,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 1.17,
+      "chunks.update": 0.99,
+      "build": 0.65,
+      "dispose": 0.01,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.1,
+      "col.remove": 0,
+      "json.parse": 0.01,
+      "lmModels": 0.02,
+      "v5.update": 0.41,
+      "physics": 2.23,
+      "camera": 0.82,
+      "minimap": 0.53,
+      "render": 17.8,
+      "pipeline": 17.83
+     }
+    },
+    {
+     "name": "E central loop cold",
+     "p95Ms": 31.5,
+     "medianMs": 17.1,
+     "p99Ms": 45.3,
+     "worstMs": 644.5,
+     "over100": 10,
+     "over200": 5,
+     "maxCalls": 176,
+     "maxTrisK": 574,
+     "programs": [
+      66,
+      66
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.71,
+      "chunks.update": 0.56,
+      "build": 0.35,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.04,
+      "col.remove": 0,
+      "json.parse": 0.01,
+      "lmModels": 0.02,
+      "v5.update": 0.37,
+      "physics": 0.93,
+      "camera": 0.44,
+      "minimap": 0.22,
+      "render": 9.73,
+      "pipeline": 9.75
+     }
+    },
+    {
+     "name": "A stationary warm1",
+     "p95Ms": 42.1,
+     "medianMs": 24.1,
+     "p99Ms": 63.1,
+     "worstMs": 97.7,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 145,
+     "maxTrisK": 469,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.29,
+      "chunks.update": 0.13,
+      "build": 0.03,
+      "lmModels": 0.02,
+      "v5.update": 0.37,
+      "physics": 1.6,
+      "camera": 0.66,
+      "minimap": 0.36,
+      "render": 16.58,
+      "pipeline": 16.6
+     }
+    },
+    {
+     "name": "C block loop warm1",
+     "p95Ms": 34.6,
+     "medianMs": 18.9,
+     "p99Ms": 47.1,
+     "worstMs": 76.4,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 165,
+     "maxTrisK": 488,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.49,
+      "chunks.update": 0.38,
+      "build": 0.19,
+      "dispose": 0.01,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.03,
+      "col.remove": 0,
+      "json.parse": 0.01,
+      "lmModels": 0.02,
+      "v5.update": 0.32,
+      "physics": 1.12,
+      "camera": 0.53,
+      "minimap": 0.23,
+      "render": 12.25,
+      "pipeline": 12.27
+     }
+    },
+    {
+     "name": "E central loop warm1",
+     "p95Ms": 22.5,
+     "medianMs": 16.7,
+     "p99Ms": 31.4,
+     "worstMs": 393.2,
+     "over100": 5,
+     "over200": 3,
+     "maxCalls": 176,
+     "maxTrisK": 576,
+     "programs": [
+      66,
+      66
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.45,
+      "chunks.update": 0.33,
+      "build": 0.19,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.02,
+      "v5.update": 0.3,
+      "physics": 0.62,
+      "camera": 0.26,
+      "minimap": 0.14,
+      "render": 6.37,
+      "pipeline": 6.38
+     }
+    }
+   ]
+  },
+  "base-2": {
+   "when": "2026-11-27T21:16:14.434Z",
+   "results": [
+    {
+     "name": "A stationary cold",
+     "p95Ms": 44.7,
+     "medianMs": 25.5,
+     "p99Ms": 54.7,
+     "worstMs": 72.8,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 123,
+     "maxTrisK": 446,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.36,
+      "chunks.update": 0.13,
+      "build": 0.04,
+      "lmModels": 0.03,
+      "v5.update": 0.45,
+      "physics": 1.91,
+      "camera": 0.84,
+      "minimap": 0.38,
+      "render": 16.22,
+      "pipeline": 16.26
+     }
+    },
+    {
+     "name": "C block loop cold",
+     "p95Ms": 40.6,
+     "medianMs": 21.1,
+     "p99Ms": 58.3,
+     "worstMs": 294.4,
+     "over100": 5,
+     "over200": 2,
+     "maxCalls": 161,
+     "maxTrisK": 485,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.77,
+      "chunks.update": 0.6,
+      "build": 0.36,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.06,
+      "col.remove": 0,
+      "json.parse": 0.01,
+      "lmModels": 0.02,
+      "v5.update": 0.36,
+      "physics": 1.39,
+      "camera": 0.62,
+      "minimap": 0.3,
+      "render": 13.43,
+      "pipeline": 13.46
+     }
+    },
+    {
+     "name": "E central loop cold",
+     "p95Ms": 30.1,
+     "medianMs": 17,
+     "p99Ms": 42.1,
+     "worstMs": 211.3,
+     "over100": 2,
+     "over200": 1,
+     "maxCalls": 177,
+     "maxTrisK": 574,
+     "programs": [
+      66,
+      66
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.64,
+      "chunks.update": 0.48,
+      "build": 0.27,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.03,
+      "col.remove": 0,
+      "json.parse": 0.01,
+      "lmModels": 0.02,
+      "v5.update": 0.38,
+      "physics": 0.88,
+      "camera": 0.4,
+      "minimap": 0.2,
+      "render": 9.45,
+      "pipeline": 9.47
+     }
+    },
+    {
+     "name": "A stationary warm1",
+     "p95Ms": 30.3,
+     "medianMs": 19.2,
+     "p99Ms": 40.1,
+     "worstMs": 58.5,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 145,
+     "maxTrisK": 468,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.25,
+      "chunks.update": 0.11,
+      "build": 0.02,
+      "lmModels": 0.02,
+      "v5.update": 0.33,
+      "physics": 1.24,
+      "camera": 0.53,
+      "minimap": 0.23,
+      "render": 13.16,
+      "pipeline": 13.18
+     }
+    },
+    {
+     "name": "C block loop warm1",
+     "p95Ms": 34.2,
+     "medianMs": 19.2,
+     "p99Ms": 47.2,
+     "worstMs": 162.3,
+     "over100": 1,
+     "over200": 0,
+     "maxCalls": 165,
+     "maxTrisK": 486,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.53,
+      "chunks.update": 0.4,
+      "build": 0.22,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.04,
+      "col.remove": 0,
+      "json.parse": 0.01,
+      "lmModels": 0.01,
+      "v5.update": 0.31,
+      "physics": 1.1,
+      "camera": 0.51,
+      "minimap": 0.24,
+      "render": 12.49,
+      "pipeline": 12.51
+     }
+    },
+    {
+     "name": "E central loop warm1",
+     "p95Ms": 25.4,
+     "medianMs": 16.7,
+     "p99Ms": 38.5,
+     "worstMs": 613.9,
+     "over100": 24,
+     "over200": 12,
+     "maxCalls": 177,
+     "maxTrisK": 573,
+     "programs": [
+      66,
+      66
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.49,
+      "chunks.update": 0.37,
+      "build": 0.22,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.02,
+      "v5.update": 0.3,
+      "physics": 0.73,
+      "camera": 0.31,
+      "minimap": 0.16,
+      "render": 7.17,
+      "pipeline": 7.18
+     }
+    }
+   ]
+  },
+  "base-3": {
+   "when": "2026-11-27T21:44:29.445Z",
+   "results": [
+    {
+     "name": "A stationary cold",
+     "p95Ms": 33.9,
+     "medianMs": 18.9,
+     "p99Ms": 46.1,
+     "worstMs": 67.9,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 123,
+     "maxTrisK": 444,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.4,
+      "chunks.update": 0.2,
+      "build": 0.03,
+      "lmModels": 0.02,
+      "v5.update": 0.36,
+      "physics": 1.32,
+      "camera": 0.63,
+      "minimap": 0.29,
+      "render": 12.23,
+      "pipeline": 12.26
+     }
+    },
+    {
+     "name": "C block loop cold",
+     "p95Ms": 28.1,
+     "medianMs": 16.8,
+     "p99Ms": 41.4,
+     "worstMs": 94.8,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 161,
+     "maxTrisK": 487,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.48,
+      "chunks.update": 0.34,
+      "build": 0.16,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.03,
+      "json.parse": 0.01,
+      "lmModels": 0.01,
+      "v5.update": 0.29,
+      "physics": 0.87,
+      "camera": 0.42,
+      "minimap": 0.19,
+      "render": 8.4,
+      "pipeline": 8.42
+     }
+    },
+    {
+     "name": "E central loop cold",
+     "p95Ms": 17.7,
+     "medianMs": 16.7,
+     "p99Ms": 20.3,
+     "worstMs": 97,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 176,
+     "maxTrisK": 575,
+     "programs": [
+      66,
+      66
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.41,
+      "chunks.update": 0.29,
+      "build": 0.16,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.01,
+      "v5.update": 0.27,
+      "physics": 0.51,
+      "camera": 0.22,
+      "minimap": 0.12,
+      "render": 4.85,
+      "pipeline": 4.87
+     }
+    },
+    {
+     "name": "A stationary warm1",
+     "p95Ms": 17.5,
+     "medianMs": 16.7,
+     "p99Ms": 21.5,
+     "worstMs": 73.5,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 145,
+     "maxTrisK": 466,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.16,
+      "chunks.update": 0.07,
+      "build": 0.02,
+      "lmModels": 0.01,
+      "v5.update": 0.24,
+      "physics": 0.7,
+      "camera": 0.25,
+      "minimap": 0.11,
+      "render": 6.17,
+      "pipeline": 6.18
+     }
+    },
+    {
+     "name": "C block loop warm1",
+     "p95Ms": 17.7,
+     "medianMs": 16.7,
+     "p99Ms": 20.8,
+     "worstMs": 40.4,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 165,
+     "maxTrisK": 487,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.31,
+      "chunks.update": 0.21,
+      "build": 0.1,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.01,
+      "v5.update": 0.25,
+      "physics": 0.61,
+      "camera": 0.26,
+      "minimap": 0.12,
+      "render": 5.78,
+      "pipeline": 5.79
+     }
+    },
+    {
+     "name": "E central loop warm1",
+     "p95Ms": 19.6,
+     "medianMs": 16.7,
+     "p99Ms": 27.6,
+     "worstMs": 362.9,
+     "over100": 5,
+     "over200": 4,
+     "maxCalls": 177,
+     "maxTrisK": 575,
+     "programs": [
+      66,
+      66
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.4,
+      "chunks.update": 0.29,
+      "build": 0.15,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.01,
+      "v5.update": 0.29,
+      "physics": 0.59,
+      "camera": 0.26,
+      "minimap": 0.15,
+      "render": 5.84,
+      "pipeline": 5.86
+     }
+    }
+   ]
+  },
+  "base-night-2": {
+   "when": "2026-11-27T23:56:46.526Z",
+   "results": [
+    {
+     "name": "A stationary cold",
+     "p95Ms": 31.8,
+     "medianMs": 17.2,
+     "p99Ms": 41,
+     "worstMs": 67,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 129,
+     "maxTrisK": 435,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.32,
+      "chunks.update": 0.12,
+      "build": 0.04,
+      "lmModels": 0.03,
+      "v5.update": 0.39,
+      "physics": 1.29,
+      "camera": 0.59,
+      "minimap": 0.24,
+      "render": 11.71,
+      "pipeline": 11.73
+     }
+    },
+    {
+     "name": "C block loop cold",
+     "p95Ms": 53.4,
+     "medianMs": 22.1,
+     "p99Ms": 77.5,
+     "worstMs": 361.5,
+     "over100": 8,
+     "over200": 4,
+     "maxCalls": 170,
+     "maxTrisK": 478,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.88,
+      "chunks.update": 0.68,
+      "build": 0.35,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.11,
+      "col.remove": 0,
+      "json.parse": 0.01,
+      "lmModels": 0.02,
+      "v5.update": 0.39,
+      "physics": 1.58,
+      "camera": 0.68,
+      "minimap": 0.35,
+      "render": 14.94,
+      "pipeline": 14.96
+     }
+    },
+    {
+     "name": "E central loop cold",
+     "p95Ms": 47.6,
+     "medianMs": 18.9,
+     "p99Ms": 73.3,
+     "worstMs": 628.2,
+     "over100": 45,
+     "over200": 20,
+     "maxCalls": 185,
+     "maxTrisK": 566,
+     "programs": [
+      66,
+      66
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.99,
+      "chunks.update": 0.82,
+      "build": 0.57,
+      "dispose": 0.01,
+      "unload": 0,
+      "recompute": 0.01,
+      "col.add": 0.07,
+      "col.remove": 0,
+      "json.parse": 0.01,
+      "lmModels": 0.02,
+      "v5.update": 0.37,
+      "physics": 1.15,
+      "camera": 0.56,
+      "minimap": 0.32,
+      "render": 12.61,
+      "pipeline": 12.64
+     }
+    },
+    {
+     "name": "A stationary warm1",
+     "p95Ms": 61.2,
+     "medianMs": 33.8,
+     "p99Ms": 74.1,
+     "worstMs": 80.5,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 152,
+     "maxTrisK": 458,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.38,
+      "chunks.update": 0.19,
+      "build": 0.04,
+      "lmModels": 0.02,
+      "v5.update": 0.45,
+      "physics": 2.81,
+      "camera": 1.01,
+      "minimap": 0.47,
+      "render": 22.34,
+      "pipeline": 22.37
+     }
+    },
+    {
+     "name": "C block loop warm1",
+     "p95Ms": 54.7,
+     "medianMs": 23.3,
+     "p99Ms": 80,
+     "worstMs": 460.3,
+     "over100": 10,
+     "over200": 4,
+     "maxCalls": 174,
+     "maxTrisK": 478,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 1,
+      "chunks.update": 0.84,
+      "build": 0.55,
+      "dispose": 0.01,
+      "unload": 0,
+      "recompute": 0.01,
+      "col.add": 0.07,
+      "col.remove": 0,
+      "json.parse": 0.01,
+      "lmModels": 0.02,
+      "v5.update": 0.36,
+      "physics": 1.65,
+      "camera": 0.7,
+      "minimap": 0.36,
+      "render": 15.31,
+      "pipeline": 15.33
+     }
+    },
+    {
+     "name": "E central loop warm1",
+     "p95Ms": 53.6,
+     "medianMs": 21.4,
+     "p99Ms": 78,
+     "worstMs": 511.7,
+     "over100": 36,
+     "over200": 10,
+     "maxCalls": 186,
+     "maxTrisK": 567,
+     "programs": [
+      66,
+      66
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 1.01,
+      "chunks.update": 0.85,
+      "build": 0.58,
+      "dispose": 0.01,
+      "unload": 0,
+      "recompute": 0.01,
+      "col.add": 0.07,
+      "col.remove": 0,
+      "json.parse": 0.01,
+      "lmModels": 0.02,
+      "v5.update": 0.38,
+      "physics": 1.36,
+      "camera": 0.6,
+      "minimap": 0.34,
+      "render": 13.71,
+      "pipeline": 13.73
+     }
+    }
+   ]
+  },
+  "base-night": {
+   "when": "2026-11-27T22:12:38.442Z",
+   "results": [
+    {
+     "name": "A stationary cold",
+     "p95Ms": 18.1,
+     "medianMs": 16.7,
+     "p99Ms": 19.7,
+     "worstMs": 40.2,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 129,
+     "maxTrisK": 435,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.2,
+      "chunks.update": 0.07,
+      "build": 0.02,
+      "lmModels": 0.01,
+      "v5.update": 0.28,
+      "physics": 0.62,
+      "camera": 0.3,
+      "minimap": 0.14,
+      "render": 6.42,
+      "pipeline": 6.43
+     }
+    },
+    {
+     "name": "C block loop cold",
+     "p95Ms": 17.7,
+     "medianMs": 16.7,
+     "p99Ms": 21.4,
+     "worstMs": 36.8,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 170,
+     "maxTrisK": 478,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.38,
+      "chunks.update": 0.25,
+      "build": 0.12,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.02,
+      "v5.update": 0.27,
+      "physics": 0.6,
+      "camera": 0.28,
+      "minimap": 0.12,
+      "render": 5.7,
+      "pipeline": 5.71
+     }
+    },
+    {
+     "name": "E central loop cold",
+     "p95Ms": 17.8,
+     "medianMs": 16.7,
+     "p99Ms": 21.1,
+     "worstMs": 123.4,
+     "over100": 1,
+     "over200": 0,
+     "maxCalls": 186,
+     "maxTrisK": 566,
+     "programs": [
+      66,
+      66
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.44,
+      "chunks.update": 0.32,
+      "build": 0.18,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.01,
+      "v5.update": 0.27,
+      "physics": 0.51,
+      "camera": 0.21,
+      "minimap": 0.12,
+      "render": 5.18,
+      "pipeline": 5.19
+     }
+    },
+    {
+     "name": "A stationary warm1",
+     "p95Ms": 17.6,
+     "medianMs": 16.7,
+     "p99Ms": 18.6,
+     "worstMs": 70.7,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 152,
+     "maxTrisK": 456,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.19,
+      "chunks.update": 0.08,
+      "build": 0.01,
+      "lmModels": 0.01,
+      "v5.update": 0.27,
+      "physics": 0.63,
+      "camera": 0.27,
+      "minimap": 0.13,
+      "render": 6.36,
+      "pipeline": 6.37
+     }
+    },
+    {
+     "name": "C block loop warm1",
+     "p95Ms": 18.4,
+     "medianMs": 16.7,
+     "p99Ms": 24.8,
+     "worstMs": 62,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 174,
+     "maxTrisK": 478,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.34,
+      "chunks.update": 0.23,
+      "build": 0.11,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.01,
+      "v5.update": 0.26,
+      "physics": 0.64,
+      "camera": 0.29,
+      "minimap": 0.13,
+      "render": 6.34,
+      "pipeline": 6.35
+     }
+    },
+    {
+     "name": "E central loop warm1",
+     "p95Ms": 22.8,
+     "medianMs": 16.7,
+     "p99Ms": 32.5,
+     "worstMs": 335.6,
+     "over100": 13,
+     "over200": 3,
+     "maxCalls": 187,
+     "maxTrisK": 567,
+     "programs": [
+      66,
+      66
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.43,
+      "chunks.update": 0.31,
+      "build": 0.17,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.02,
+      "v5.update": 0.28,
+      "physics": 0.62,
+      "camera": 0.27,
+      "minimap": 0.14,
+      "render": 6.53,
+      "pipeline": 6.54
+     }
+    }
+   ]
+  },
+  "cand-1": {
+   "when": "2026-11-27T21:01:13.714Z",
+   "results": [
+    {
+     "name": "A stationary cold",
+     "p95Ms": 33.6,
+     "medianMs": 16.9,
+     "p99Ms": 45,
+     "worstMs": 184.6,
+     "over100": 2,
+     "over200": 0,
+     "maxCalls": 123,
+     "maxTrisK": 446,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.27,
+      "chunks.update": 0.1,
+      "build": 0.03,
+      "lmModels": 0.01,
+      "v5.update": 0.36,
+      "physics": 1.07,
+      "camera": 0.45,
+      "minimap": 0.21,
+      "render": 10.75,
+      "pipeline": 10.76
+     }
+    },
+    {
+     "name": "C block loop cold",
+     "p95Ms": 19.8,
+     "medianMs": 16.7,
+     "p99Ms": 29.6,
+     "worstMs": 67.7,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 161,
+     "maxTrisK": 488,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.39,
+      "chunks.update": 0.27,
+      "build": 0.13,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.01,
+      "v5.update": 0.27,
+      "physics": 0.65,
+      "camera": 0.3,
+      "minimap": 0.14,
+      "render": 6.46,
+      "pipeline": 6.48
+     }
+    },
+    {
+     "name": "E central loop cold",
+     "p95Ms": 17.9,
+     "medianMs": 16.7,
+     "p99Ms": 20.6,
+     "worstMs": 104.5,
+     "over100": 1,
+     "over200": 0,
+     "maxCalls": 176,
+     "maxTrisK": 572,
+     "programs": [
+      69,
+      69
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.42,
+      "chunks.update": 0.3,
+      "build": 0.16,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.01,
+      "v5.update": 0.28,
+      "physics": 0.49,
+      "camera": 0.22,
+      "minimap": 0.12,
+      "render": 5.17,
+      "pipeline": 5.19
+     }
+    },
+    {
+     "name": "A stationary warm1",
+     "p95Ms": 17.9,
+     "medianMs": 16.7,
+     "p99Ms": 21.1,
+     "worstMs": 33.2,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 145,
+     "maxTrisK": 466,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.17,
+      "chunks.update": 0.07,
+      "build": 0.02,
+      "lmModels": 0.01,
+      "v5.update": 0.22,
+      "physics": 0.5,
+      "camera": 0.24,
+      "minimap": 0.11,
+      "render": 6.86,
+      "pipeline": 6.87
+     }
+    },
+    {
+     "name": "C block loop warm1",
+     "p95Ms": 20.3,
+     "medianMs": 16.7,
+     "p99Ms": 34.1,
+     "worstMs": 459.1,
+     "over100": 2,
+     "over200": 1,
+     "maxCalls": 165,
+     "maxTrisK": 486,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.34,
+      "chunks.update": 0.23,
+      "build": 0.11,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.01,
+      "v5.update": 0.27,
+      "physics": 0.61,
+      "camera": 0.28,
+      "minimap": 0.14,
+      "render": 6.84,
+      "pipeline": 6.86
+     }
+    },
+    {
+     "name": "E central loop warm1",
+     "p95Ms": 34.3,
+     "medianMs": 17,
+     "p99Ms": 49.8,
+     "worstMs": 520.6,
+     "over100": 22,
+     "over200": 11,
+     "maxCalls": 176,
+     "maxTrisK": 576,
+     "programs": [
+      69,
+      69
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.56,
+      "chunks.update": 0.43,
+      "build": 0.25,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.03,
+      "col.remove": 0,
+      "json.parse": 0.01,
+      "lmModels": 0.02,
+      "v5.update": 0.33,
+      "physics": 0.89,
+      "camera": 0.39,
+      "minimap": 0.21,
+      "render": 9.51,
+      "pipeline": 9.53
+     }
+    }
+   ]
+  },
+  "cand-2": {
+   "when": "2026-11-27T21:30:08.181Z",
+   "results": [
+    {
+     "name": "A stationary cold",
+     "p95Ms": 52.3,
+     "medianMs": 26.6,
+     "p99Ms": 140.1,
+     "worstMs": 385.9,
+     "over100": 5,
+     "over200": 1,
+     "maxCalls": 123,
+     "maxTrisK": 445,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.32,
+      "chunks.update": 0.11,
+      "build": 0.03,
+      "lmModels": 0.02,
+      "v5.update": 0.42,
+      "physics": 2.18,
+      "camera": 0.82,
+      "minimap": 0.42,
+      "render": 20.36,
+      "pipeline": 20.38
+     }
+    },
+    {
+     "name": "C block loop cold",
+     "p95Ms": 30.8,
+     "medianMs": 16.8,
+     "p99Ms": 48,
+     "worstMs": 593.5,
+     "over100": 8,
+     "over200": 6,
+     "maxCalls": 161,
+     "maxTrisK": 487,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.55,
+      "chunks.update": 0.41,
+      "build": 0.24,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.03,
+      "col.remove": 0,
+      "json.parse": 0.01,
+      "lmModels": 0.02,
+      "v5.update": 0.3,
+      "physics": 0.86,
+      "camera": 0.4,
+      "minimap": 0.18,
+      "render": 9.11,
+      "pipeline": 9.13
+     }
+    },
+    {
+     "name": "E central loop cold",
+     "p95Ms": 31.6,
+     "medianMs": 16.9,
+     "p99Ms": 46.3,
+     "worstMs": 600,
+     "over100": 18,
+     "over200": 10,
+     "maxCalls": 176,
+     "maxTrisK": 572,
+     "programs": [
+      69,
+      69
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.64,
+      "chunks.update": 0.5,
+      "build": 0.31,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.04,
+      "col.remove": 0,
+      "json.parse": 0.01,
+      "lmModels": 0.02,
+      "v5.update": 0.33,
+      "physics": 0.85,
+      "camera": 0.41,
+      "minimap": 0.2,
+      "render": 9.6,
+      "pipeline": 9.62
+     }
+    },
+    {
+     "name": "A stationary warm1",
+     "p95Ms": 36.2,
+     "medianMs": 20.7,
+     "p99Ms": 54.8,
+     "worstMs": 61.4,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 145,
+     "maxTrisK": 467,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.24,
+      "chunks.update": 0.11,
+      "build": 0.02,
+      "lmModels": 0.01,
+      "v5.update": 0.33,
+      "physics": 1.47,
+      "camera": 0.6,
+      "minimap": 0.26,
+      "render": 14.96,
+      "pipeline": 14.98
+     }
+    },
+    {
+     "name": "C block loop warm1",
+     "p95Ms": 39.1,
+     "medianMs": 20.8,
+     "p99Ms": 57.9,
+     "worstMs": 294.9,
+     "over100": 4,
+     "over200": 2,
+     "maxCalls": 165,
+     "maxTrisK": 488,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.6,
+      "chunks.update": 0.46,
+      "build": 0.26,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.05,
+      "col.remove": 0,
+      "json.parse": 0.01,
+      "lmModels": 0.02,
+      "v5.update": 0.32,
+      "physics": 1.3,
+      "camera": 0.65,
+      "minimap": 0.26,
+      "render": 13.8,
+      "pipeline": 13.82
+     }
+    },
+    {
+     "name": "E central loop warm1",
+     "p95Ms": 30.6,
+     "medianMs": 16.9,
+     "p99Ms": 43.3,
+     "worstMs": 136.3,
+     "over100": 1,
+     "over200": 0,
+     "maxCalls": 176,
+     "maxTrisK": 574,
+     "programs": [
+      69,
+      69
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.64,
+      "chunks.update": 0.48,
+      "build": 0.27,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.04,
+      "col.remove": 0,
+      "json.parse": 0.01,
+      "lmModels": 0.02,
+      "v5.update": 0.38,
+      "physics": 0.93,
+      "camera": 0.4,
+      "minimap": 0.19,
+      "render": 9.42,
+      "pipeline": 9.44
+     }
+    }
+   ]
+  },
+  "cand-3": {
+   "when": "2026-11-27T21:59:18.416Z",
+   "results": [
+    {
+     "name": "A stationary cold",
+     "p95Ms": 31.7,
+     "medianMs": 18.4,
+     "p99Ms": 61.6,
+     "worstMs": 89.7,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 123,
+     "maxTrisK": 447,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.26,
+      "chunks.update": 0.09,
+      "build": 0.03,
+      "lmModels": 0.02,
+      "v5.update": 0.35,
+      "physics": 1.29,
+      "camera": 0.58,
+      "minimap": 0.23,
+      "render": 12.82,
+      "pipeline": 12.84
+     }
+    },
+    {
+     "name": "C block loop cold",
+     "p95Ms": 43.2,
+     "medianMs": 21.7,
+     "p99Ms": 62.6,
+     "worstMs": 92.1,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 161,
+     "maxTrisK": 487,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.72,
+      "chunks.update": 0.57,
+      "build": 0.3,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.07,
+      "col.remove": 0,
+      "json.parse": 0.01,
+      "lmModels": 0.02,
+      "v5.update": 0.36,
+      "physics": 1.37,
+      "camera": 0.63,
+      "minimap": 0.3,
+      "render": 14.26,
+      "pipeline": 14.28
+     }
+    },
+    {
+     "name": "E central loop cold",
+     "p95Ms": 30.5,
+     "medianMs": 17.2,
+     "p99Ms": 42.9,
+     "worstMs": 163.7,
+     "over100": 3,
+     "over200": 0,
+     "maxCalls": 176,
+     "maxTrisK": 573,
+     "programs": [
+      69,
+      69
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.62,
+      "chunks.update": 0.48,
+      "build": 0.28,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.03,
+      "col.remove": 0,
+      "json.parse": 0.01,
+      "lmModels": 0.02,
+      "v5.update": 0.36,
+      "physics": 0.88,
+      "camera": 0.41,
+      "minimap": 0.2,
+      "render": 9.92,
+      "pipeline": 9.94
+     }
+    },
+    {
+     "name": "A stationary warm1",
+     "p95Ms": 32.1,
+     "medianMs": 20.3,
+     "p99Ms": 48.4,
+     "worstMs": 93.5,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 145,
+     "maxTrisK": 466,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.21,
+      "chunks.update": 0.1,
+      "build": 0.02,
+      "lmModels": 0.01,
+      "v5.update": 0.32,
+      "physics": 1.32,
+      "camera": 0.53,
+      "minimap": 0.21,
+      "render": 13.94,
+      "pipeline": 13.95
+     }
+    },
+    {
+     "name": "C block loop warm1",
+     "p95Ms": 32.6,
+     "medianMs": 19.3,
+     "p99Ms": 45.9,
+     "worstMs": 85.9,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 165,
+     "maxTrisK": 486,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.48,
+      "chunks.update": 0.36,
+      "build": 0.19,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.03,
+      "col.remove": 0,
+      "json.parse": 0.01,
+      "lmModels": 0.01,
+      "v5.update": 0.31,
+      "physics": 1.06,
+      "camera": 0.48,
+      "minimap": 0.21,
+      "render": 12.19,
+      "pipeline": 12.21
+     }
+    },
+    {
+     "name": "E central loop warm1",
+     "p95Ms": 21.1,
+     "medianMs": 16.7,
+     "p99Ms": 35.3,
+     "worstMs": 197.2,
+     "over100": 4,
+     "over200": 0,
+     "maxCalls": 176,
+     "maxTrisK": 575,
+     "programs": [
+      69,
+      69
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.44,
+      "chunks.update": 0.33,
+      "build": 0.19,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.02,
+      "v5.update": 0.29,
+      "physics": 0.62,
+      "camera": 0.26,
+      "minimap": 0.14,
+      "render": 6.19,
+      "pipeline": 6.2
+     }
+    }
+   ]
+  },
+  "cand-night-2": {
+   "when": "2026-11-28T00:09:50.957Z",
+   "results": [
+    {
+     "name": "A stationary cold",
+     "p95Ms": 19.7,
+     "medianMs": 16.7,
+     "p99Ms": 23.6,
+     "worstMs": 31.8,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 129,
+     "maxTrisK": 435,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.25,
+      "chunks.update": 0.09,
+      "build": 0.03,
+      "lmModels": 0.01,
+      "v5.update": 0.28,
+      "physics": 0.71,
+      "camera": 0.31,
+      "minimap": 0.15,
+      "render": 7.22,
+      "pipeline": 7.23
+     }
+    },
+    {
+     "name": "C block loop cold",
+     "p95Ms": 17.8,
+     "medianMs": 16.7,
+     "p99Ms": 22.5,
+     "worstMs": 35,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 170,
+     "maxTrisK": 478,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.36,
+      "chunks.update": 0.24,
+      "build": 0.11,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "json.parse": 0,
+      "lmModels": 0.01,
+      "v5.update": 0.26,
+      "physics": 0.62,
+      "camera": 0.28,
+      "minimap": 0.12,
+      "render": 6.09,
+      "pipeline": 6.09
+     }
+    },
+    {
+     "name": "E central loop cold",
+     "p95Ms": 17.9,
+     "medianMs": 16.7,
+     "p99Ms": 21.1,
+     "worstMs": 91.1,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 186,
+     "maxTrisK": 565,
+     "programs": [
+      69,
+      69
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.44,
+      "chunks.update": 0.31,
+      "build": 0.18,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.01,
+      "v5.update": 0.27,
+      "physics": 0.51,
+      "camera": 0.22,
+      "minimap": 0.12,
+      "render": 5.36,
+      "pipeline": 5.35
+     }
+    },
+    {
+     "name": "A stationary warm1",
+     "p95Ms": 17.5,
+     "medianMs": 16.7,
+     "p99Ms": 21.1,
+     "worstMs": 28.2,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 152,
+     "maxTrisK": 458,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.2,
+      "chunks.update": 0.08,
+      "build": 0.02,
+      "lmModels": 0.01,
+      "v5.update": 0.27,
+      "physics": 0.69,
+      "camera": 0.26,
+      "minimap": 0.13,
+      "render": 7.01,
+      "pipeline": 7.01
+     }
+    },
+    {
+     "name": "C block loop warm1",
+     "p95Ms": 18.1,
+     "medianMs": 16.7,
+     "p99Ms": 23.2,
+     "worstMs": 37.6,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 174,
+     "maxTrisK": 479,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.33,
+      "chunks.update": 0.22,
+      "build": 0.1,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "json.parse": 0,
+      "lmModels": 0.01,
+      "v5.update": 0.25,
+      "physics": 0.6,
+      "camera": 0.27,
+      "minimap": 0.12,
+      "render": 6.57,
+      "pipeline": 6.57
+     }
+    },
+    {
+     "name": "E central loop warm1",
+     "p95Ms": 18,
+     "medianMs": 16.7,
+     "p99Ms": 23.1,
+     "worstMs": 88.8,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 186,
+     "maxTrisK": 568,
+     "programs": [
+      69,
+      69
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.38,
+      "chunks.update": 0.27,
+      "build": 0.15,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.01,
+      "v5.update": 0.25,
+      "physics": 0.51,
+      "camera": 0.22,
+      "minimap": 0.12,
+      "render": 5.75,
+      "pipeline": 5.75
+     }
+    }
+   ]
+  },
+  "cand-night": {
+   "when": "2026-11-27T22:27:25.793Z",
+   "results": [
+    {
+     "name": "A stationary cold",
+     "p95Ms": 17.6,
+     "medianMs": 16.7,
+     "p99Ms": 20.6,
+     "worstMs": 42,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 129,
+     "maxTrisK": 435,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.23,
+      "chunks.update": 0.07,
+      "build": 0.03,
+      "lmModels": 0.01,
+      "v5.update": 0.31,
+      "physics": 0.74,
+      "camera": 0.28,
+      "minimap": 0.13,
+      "render": 6.34,
+      "pipeline": 6.34
+     }
+    },
+    {
+     "name": "C block loop cold",
+     "p95Ms": 36.1,
+     "medianMs": 16.8,
+     "p99Ms": 68.8,
+     "worstMs": 607.9,
+     "over100": 19,
+     "over200": 3,
+     "maxCalls": 170,
+     "maxTrisK": 478,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.55,
+      "chunks.update": 0.4,
+      "build": 0.23,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.04,
+      "col.remove": 0,
+      "json.parse": 0.01,
+      "lmModels": 0.02,
+      "v5.update": 0.31,
+      "physics": 0.94,
+      "camera": 0.44,
+      "minimap": 0.21,
+      "render": 10.21,
+      "pipeline": 10.2
+     }
+    },
+    {
+     "name": "E central loop cold",
+     "p95Ms": 34,
+     "medianMs": 18.4,
+     "p99Ms": 49.9,
+     "worstMs": 138.9,
+     "over100": 6,
+     "over200": 0,
+     "maxCalls": 186,
+     "maxTrisK": 567,
+     "programs": [
+      69,
+      69
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.67,
+      "chunks.update": 0.52,
+      "build": 0.33,
+      "dispose": 0.01,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.04,
+      "col.remove": 0,
+      "json.parse": 0.01,
+      "lmModels": 0.02,
+      "v5.update": 0.34,
+      "physics": 1,
+      "camera": 0.46,
+      "minimap": 0.21,
+      "render": 11.23,
+      "pipeline": 11.21
+     }
+    },
+    {
+     "name": "A stationary warm1",
+     "p95Ms": 34.7,
+     "medianMs": 21.7,
+     "p99Ms": 52.1,
+     "worstMs": 61.2,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 152,
+     "maxTrisK": 458,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.22,
+      "chunks.update": 0.1,
+      "build": 0.03,
+      "lmModels": 0.01,
+      "v5.update": 0.29,
+      "physics": 1.34,
+      "camera": 0.56,
+      "minimap": 0.21,
+      "render": 15.23,
+      "pipeline": 15.23
+     }
+    },
+    {
+     "name": "C block loop warm1",
+     "p95Ms": 39.9,
+     "medianMs": 22.4,
+     "p99Ms": 59.3,
+     "worstMs": 426.9,
+     "over100": 5,
+     "over200": 5,
+     "maxCalls": 174,
+     "maxTrisK": 479,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.74,
+      "chunks.update": 0.48,
+      "build": 0.28,
+      "dispose": 0.01,
+      "unload": 0,
+      "recompute": 0.01,
+      "col.add": 0.04,
+      "col.remove": 0,
+      "json.parse": 0.01,
+      "lmModels": 0.02,
+      "v5.update": 0.33,
+      "physics": 1.43,
+      "camera": 0.61,
+      "minimap": 0.28,
+      "render": 14.69,
+      "pipeline": 14.67
+     }
+    },
+    {
+     "name": "E central loop warm1",
+     "p95Ms": 31.7,
+     "medianMs": 17.1,
+     "p99Ms": 43.9,
+     "worstMs": 251.6,
+     "over100": 2,
+     "over200": 1,
+     "maxCalls": 186,
+     "maxTrisK": 566,
+     "programs": [
+      69,
+      69
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.57,
+      "chunks.update": 0.43,
+      "build": 0.25,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.03,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.02,
+      "v5.update": 0.33,
+      "physics": 0.9,
+      "camera": 0.41,
+      "minimap": 0.19,
+      "render": 10.19,
+      "pipeline": 10.17
+     }
+    }
+   ]
+  },
+  "off-night-1": {
+   "when": "2026-11-27T23:02:24.955Z",
+   "results": [
+    {
+     "name": "A stationary cold",
+     "p95Ms": 18.9,
+     "medianMs": 16.7,
+     "p99Ms": 26.7,
+     "worstMs": 38.1,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 129,
+     "maxTrisK": 435,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.23,
+      "chunks.update": 0.07,
+      "build": 0.02,
+      "lmModels": 0.01,
+      "v5.update": 0.3,
+      "physics": 0.73,
+      "camera": 0.33,
+      "minimap": 0.16,
+      "render": 7.29,
+      "pipeline": 7.3
+     }
+    },
+    {
+     "name": "C block loop cold",
+     "p95Ms": 18.4,
+     "medianMs": 16.7,
+     "p99Ms": 23.9,
+     "worstMs": 45,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 170,
+     "maxTrisK": 478,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.39,
+      "chunks.update": 0.25,
+      "build": 0.12,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.01,
+      "v5.update": 0.27,
+      "physics": 0.63,
+      "camera": 0.3,
+      "minimap": 0.13,
+      "render": 6.08,
+      "pipeline": 6.09
+     }
+    },
+    {
+     "name": "E central loop cold",
+     "p95Ms": 18.4,
+     "medianMs": 16.7,
+     "p99Ms": 24.5,
+     "worstMs": 557,
+     "over100": 7,
+     "over200": 4,
+     "maxCalls": 186,
+     "maxTrisK": 565,
+     "programs": [
+      66,
+      66
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.45,
+      "chunks.update": 0.32,
+      "build": 0.18,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.02,
+      "v5.update": 0.28,
+      "physics": 0.55,
+      "camera": 0.24,
+      "minimap": 0.13,
+      "render": 5.66,
+      "pipeline": 5.67
+     }
+    },
+    {
+     "name": "A stationary warm1",
+     "p95Ms": 17.6,
+     "medianMs": 16.7,
+     "p99Ms": 20.2,
+     "worstMs": 28.1,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 152,
+     "maxTrisK": 457,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.21,
+      "chunks.update": 0.09,
+      "build": 0.02,
+      "lmModels": 0.01,
+      "v5.update": 0.25,
+      "physics": 0.72,
+      "camera": 0.27,
+      "minimap": 0.11,
+      "render": 6.71,
+      "pipeline": 6.72
+     }
+    },
+    {
+     "name": "C block loop warm1",
+     "p95Ms": 26.5,
+     "medianMs": 16.7,
+     "p99Ms": 38.6,
+     "worstMs": 502.6,
+     "over100": 8,
+     "over200": 5,
+     "maxCalls": 174,
+     "maxTrisK": 479,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.38,
+      "chunks.update": 0.26,
+      "build": 0.13,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.01,
+      "v5.update": 0.3,
+      "physics": 0.77,
+      "camera": 0.35,
+      "minimap": 0.15,
+      "render": 8.17,
+      "pipeline": 8.19
+     }
+    },
+    {
+     "name": "E central loop warm1",
+     "p95Ms": 17.9,
+     "medianMs": 16.7,
+     "p99Ms": 21.2,
+     "worstMs": 93.3,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 186,
+     "maxTrisK": 567,
+     "programs": [
+      66,
+      66
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.41,
+      "chunks.update": 0.29,
+      "build": 0.16,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.02,
+      "v5.update": 0.27,
+      "physics": 0.54,
+      "camera": 0.23,
+      "minimap": 0.13,
+      "render": 5.27,
+      "pipeline": 5.29
+     }
+    }
+   ]
+  },
+  "off-night-2": {
+   "when": "2026-11-27T23:29:21.407Z",
+   "results": [
+    {
+     "name": "A stationary cold",
+     "p95Ms": 19.3,
+     "medianMs": 16.7,
+     "p99Ms": 24.9,
+     "worstMs": 37.4,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 129,
+     "maxTrisK": 435,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.24,
+      "chunks.update": 0.09,
+      "build": 0.03,
+      "lmModels": 0.01,
+      "v5.update": 0.32,
+      "physics": 0.79,
+      "camera": 0.33,
+      "minimap": 0.17,
+      "render": 6.92,
+      "pipeline": 6.94
+     }
+    },
+    {
+     "name": "C block loop cold",
+     "p95Ms": 21.6,
+     "medianMs": 16.7,
+     "p99Ms": 30.7,
+     "worstMs": 518.1,
+     "over100": 3,
+     "over200": 3,
+     "maxCalls": 170,
+     "maxTrisK": 478,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.42,
+      "chunks.update": 0.28,
+      "build": 0.14,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.03,
+      "json.parse": 0,
+      "lmModels": 0.01,
+      "v5.update": 0.28,
+      "physics": 0.68,
+      "camera": 0.32,
+      "minimap": 0.14,
+      "render": 6.7,
+      "pipeline": 6.71
+     }
+    },
+    {
+     "name": "E central loop cold",
+     "p95Ms": 17.8,
+     "medianMs": 16.7,
+     "p99Ms": 21.3,
+     "worstMs": 245.5,
+     "over100": 4,
+     "over200": 1,
+     "maxCalls": 187,
+     "maxTrisK": 567,
+     "programs": [
+      66,
+      66
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.41,
+      "chunks.update": 0.29,
+      "build": 0.16,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.01,
+      "v5.update": 0.27,
+      "physics": 0.54,
+      "camera": 0.23,
+      "minimap": 0.12,
+      "render": 5.13,
+      "pipeline": 5.14
+     }
+    },
+    {
+     "name": "A stationary warm1",
+     "p95Ms": 17.7,
+     "medianMs": 16.6,
+     "p99Ms": 21.4,
+     "worstMs": 67.5,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 152,
+     "maxTrisK": 459,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.2,
+      "chunks.update": 0.08,
+      "build": 0.01,
+      "lmModels": 0.01,
+      "v5.update": 0.24,
+      "physics": 0.69,
+      "camera": 0.26,
+      "minimap": 0.12,
+      "render": 6.61,
+      "pipeline": 6.62
+     }
+    },
+    {
+     "name": "C block loop warm1",
+     "p95Ms": 22.7,
+     "medianMs": 16.7,
+     "p99Ms": 50.8,
+     "worstMs": 132.7,
+     "over100": 2,
+     "over200": 0,
+     "maxCalls": 174,
+     "maxTrisK": 479,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.37,
+      "chunks.update": 0.25,
+      "build": 0.12,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.01,
+      "v5.update": 0.26,
+      "physics": 0.8,
+      "camera": 0.33,
+      "minimap": 0.14,
+      "render": 7.3,
+      "pipeline": 7.31
+     }
+    },
+    {
+     "name": "E central loop warm1",
+     "p95Ms": 32.2,
+     "medianMs": 16.9,
+     "p99Ms": 46.5,
+     "worstMs": 643.1,
+     "over100": 18,
+     "over200": 9,
+     "maxCalls": 186,
+     "maxTrisK": 566,
+     "programs": [
+      66,
+      66
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.66,
+      "chunks.update": 0.52,
+      "build": 0.32,
+      "dispose": 0.01,
+      "unload": 0,
+      "recompute": 0.01,
+      "col.add": 0.04,
+      "col.remove": 0,
+      "json.parse": 0.01,
+      "lmModels": 0.02,
+      "v5.update": 0.34,
+      "physics": 0.85,
+      "camera": 0.4,
+      "minimap": 0.2,
+      "render": 9.31,
+      "pipeline": 9.33
+     }
+    }
+   ]
+  },
+  "off-night-3": {
+   "when": "2026-11-28T00:38:24.145Z",
+   "results": [
+    {
+     "name": "A stationary cold",
+     "p95Ms": 18.2,
+     "medianMs": 16.7,
+     "p99Ms": 20.4,
+     "worstMs": 43.3,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 129,
+     "maxTrisK": 435,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.24,
+      "chunks.update": 0.08,
+      "build": 0.02,
+      "lmModels": 0.01,
+      "v5.update": 0.27,
+      "physics": 0.76,
+      "camera": 0.34,
+      "minimap": 0.15,
+      "render": 6.57,
+      "pipeline": 6.58
+     }
+    },
+    {
+     "name": "C block loop cold",
+     "p95Ms": 18.1,
+     "medianMs": 16.7,
+     "p99Ms": 21.8,
+     "worstMs": 36.8,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 170,
+     "maxTrisK": 478,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.39,
+      "chunks.update": 0.25,
+      "build": 0.11,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "json.parse": 0,
+      "lmModels": 0.01,
+      "v5.update": 0.27,
+      "physics": 0.63,
+      "camera": 0.28,
+      "minimap": 0.13,
+      "render": 5.92,
+      "pipeline": 5.94
+     }
+    },
+    {
+     "name": "E central loop cold",
+     "p95Ms": 17.9,
+     "medianMs": 16.7,
+     "p99Ms": 21.1,
+     "worstMs": 94.2,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 186,
+     "maxTrisK": 567,
+     "programs": [
+      66,
+      66
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.44,
+      "chunks.update": 0.31,
+      "build": 0.16,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.02,
+      "v5.update": 0.29,
+      "physics": 0.55,
+      "camera": 0.23,
+      "minimap": 0.12,
+      "render": 5.16,
+      "pipeline": 5.17
+     }
+    },
+    {
+     "name": "A stationary warm1",
+     "p95Ms": 17.9,
+     "medianMs": 16.7,
+     "p99Ms": 20.4,
+     "worstMs": 25,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 152,
+     "maxTrisK": 458,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.16,
+      "chunks.update": 0.06,
+      "build": 0.01,
+      "lmModels": 0.01,
+      "v5.update": 0.24,
+      "physics": 0.64,
+      "camera": 0.25,
+      "minimap": 0.12,
+      "render": 6.64,
+      "pipeline": 6.65
+     }
+    },
+    {
+     "name": "C block loop warm1",
+     "p95Ms": 18,
+     "medianMs": 16.7,
+     "p99Ms": 22.9,
+     "worstMs": 38.7,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 174,
+     "maxTrisK": 479,
+     "programs": [
+      67,
+      67
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.34,
+      "chunks.update": 0.22,
+      "build": 0.1,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "json.parse": 0,
+      "lmModels": 0.01,
+      "v5.update": 0.26,
+      "physics": 0.67,
+      "camera": 0.28,
+      "minimap": 0.12,
+      "render": 6.17,
+      "pipeline": 6.19
+     }
+    },
+    {
+     "name": "E central loop warm1",
+     "p95Ms": 18.5,
+     "medianMs": 16.7,
+     "p99Ms": 25.2,
+     "worstMs": 270.1,
+     "over100": 5,
+     "over200": 2,
+     "maxCalls": 186,
+     "maxTrisK": 567,
+     "programs": [
+      66,
+      66
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.42,
+      "chunks.update": 0.3,
+      "build": 0.16,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.02,
+      "v5.update": 0.27,
+      "physics": 0.58,
+      "camera": 0.24,
+      "minimap": 0.13,
+      "render": 5.44,
+      "pipeline": 5.45
+     }
+    }
+   ]
+  },
+  "on-night-1": {
+   "when": "2026-11-27T23:15:51.958Z",
+   "results": [
+    {
+     "name": "A stationary cold",
+     "p95Ms": 17.6,
+     "medianMs": 16.7,
+     "p99Ms": 20.8,
+     "worstMs": 46,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 129,
+     "maxTrisK": 435,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.21,
+      "chunks.update": 0.07,
+      "build": 0.01,
+      "lmModels": 0.01,
+      "v5.update": 0.31,
+      "physics": 0.68,
+      "camera": 0.29,
+      "minimap": 0.13,
+      "render": 6.42,
+      "pipeline": 6.43
+     }
+    },
+    {
+     "name": "C block loop cold",
+     "p95Ms": 17.8,
+     "medianMs": 16.7,
+     "p99Ms": 21.9,
+     "worstMs": 34.3,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 170,
+     "maxTrisK": 478,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.37,
+      "chunks.update": 0.24,
+      "build": 0.12,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.02,
+      "v5.update": 0.26,
+      "physics": 0.61,
+      "camera": 0.28,
+      "minimap": 0.12,
+      "render": 6.05,
+      "pipeline": 6.05
+     }
+    },
+    {
+     "name": "E central loop cold",
+     "p95Ms": 18.1,
+     "medianMs": 16.7,
+     "p99Ms": 24.7,
+     "worstMs": 255.1,
+     "over100": 2,
+     "over200": 1,
+     "maxCalls": 186,
+     "maxTrisK": 567,
+     "programs": [
+      69,
+      69
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.41,
+      "chunks.update": 0.29,
+      "build": 0.16,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.01,
+      "v5.update": 0.27,
+      "physics": 0.56,
+      "camera": 0.24,
+      "minimap": 0.12,
+      "render": 5.58,
+      "pipeline": 5.58
+     }
+    },
+    {
+     "name": "A stationary warm1",
+     "p95Ms": 17.7,
+     "medianMs": 16.7,
+     "p99Ms": 21,
+     "worstMs": 25.9,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 152,
+     "maxTrisK": 457,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.17,
+      "chunks.update": 0.07,
+      "build": 0.01,
+      "lmModels": 0.01,
+      "v5.update": 0.24,
+      "physics": 0.72,
+      "camera": 0.31,
+      "minimap": 0.12,
+      "render": 7.1,
+      "pipeline": 7.11
+     }
+    },
+    {
+     "name": "C block loop warm1",
+     "p95Ms": 18.1,
+     "medianMs": 16.7,
+     "p99Ms": 22.6,
+     "worstMs": 33.7,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 174,
+     "maxTrisK": 478,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.31,
+      "chunks.update": 0.21,
+      "build": 0.1,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.01,
+      "v5.update": 0.25,
+      "physics": 0.67,
+      "camera": 0.3,
+      "minimap": 0.12,
+      "render": 6.4,
+      "pipeline": 6.4
+     }
+    },
+    {
+     "name": "E central loop warm1",
+     "p95Ms": 18.2,
+     "medianMs": 16.7,
+     "p99Ms": 22.9,
+     "worstMs": 505.3,
+     "over100": 4,
+     "over200": 3,
+     "maxCalls": 186,
+     "maxTrisK": 567,
+     "programs": [
+      69,
+      69
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.39,
+      "chunks.update": 0.28,
+      "build": 0.15,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.02,
+      "v5.update": 0.26,
+      "physics": 0.57,
+      "camera": 0.24,
+      "minimap": 0.13,
+      "render": 5.83,
+      "pipeline": 5.82
+     }
+    }
+   ]
+  },
+  "on-night-2": {
+   "when": "2026-11-27T23:43:40.621Z",
+   "results": [
+    {
+     "name": "A stationary cold",
+     "p95Ms": 37.4,
+     "medianMs": 22.2,
+     "p99Ms": 53.4,
+     "worstMs": 81.6,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 129,
+     "maxTrisK": 435,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.33,
+      "chunks.update": 0.1,
+      "build": 0.03,
+      "lmModels": 0.02,
+      "v5.update": 0.41,
+      "physics": 1.43,
+      "camera": 0.65,
+      "minimap": 0.26,
+      "render": 15.59,
+      "pipeline": 15.6
+     }
+    },
+    {
+     "name": "C block loop cold",
+     "p95Ms": 43.4,
+     "medianMs": 21.6,
+     "p99Ms": 58.3,
+     "worstMs": 388.6,
+     "over100": 4,
+     "over200": 3,
+     "maxCalls": 170,
+     "maxTrisK": 478,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.79,
+      "chunks.update": 0.63,
+      "build": 0.37,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.07,
+      "col.remove": 0,
+      "json.parse": 0.01,
+      "lmModels": 0.02,
+      "v5.update": 0.35,
+      "physics": 1.29,
+      "camera": 0.61,
+      "minimap": 0.3,
+      "render": 14.88,
+      "pipeline": 14.87
+     }
+    },
+    {
+     "name": "E central loop cold",
+     "p95Ms": 35,
+     "medianMs": 17.8,
+     "p99Ms": 52,
+     "worstMs": 486.7,
+     "over100": 16,
+     "over200": 4,
+     "maxCalls": 186,
+     "maxTrisK": 568,
+     "programs": [
+      69,
+      69
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.75,
+      "chunks.update": 0.58,
+      "build": 0.36,
+      "dispose": 0.01,
+      "unload": 0,
+      "recompute": 0.01,
+      "col.add": 0.04,
+      "col.remove": 0,
+      "json.parse": 0.01,
+      "lmModels": 0.02,
+      "v5.update": 0.36,
+      "physics": 0.95,
+      "camera": 0.43,
+      "minimap": 0.22,
+      "render": 11.15,
+      "pipeline": 11.13
+     }
+    },
+    {
+     "name": "A stationary warm1",
+     "p95Ms": 30.9,
+     "medianMs": 19.4,
+     "p99Ms": 43.7,
+     "worstMs": 56.7,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 152,
+     "maxTrisK": 458,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.24,
+      "chunks.update": 0.11,
+      "build": 0.03,
+      "lmModels": 0.01,
+      "v5.update": 0.32,
+      "physics": 1.2,
+      "camera": 0.53,
+      "minimap": 0.21,
+      "render": 13.51,
+      "pipeline": 13.49
+     }
+    },
+    {
+     "name": "C block loop warm1",
+     "p95Ms": 33.3,
+     "medianMs": 19.5,
+     "p99Ms": 47.6,
+     "worstMs": 71.5,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 174,
+     "maxTrisK": 480,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.5,
+      "chunks.update": 0.37,
+      "build": 0.2,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.04,
+      "col.remove": 0,
+      "json.parse": 0.01,
+      "lmModels": 0.02,
+      "v5.update": 0.31,
+      "physics": 1.06,
+      "camera": 0.51,
+      "minimap": 0.23,
+      "render": 12.73,
+      "pipeline": 12.73
+     }
+    },
+    {
+     "name": "E central loop warm1",
+     "p95Ms": 31.9,
+     "medianMs": 17.1,
+     "p99Ms": 46.4,
+     "worstMs": 659.2,
+     "over100": 23,
+     "over200": 11,
+     "maxCalls": 186,
+     "maxTrisK": 565,
+     "programs": [
+      69,
+      69
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.59,
+      "chunks.update": 0.45,
+      "build": 0.28,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.03,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.02,
+      "v5.update": 0.33,
+      "physics": 0.87,
+      "camera": 0.39,
+      "minimap": 0.2,
+      "render": 10,
+      "pipeline": 9.99
+     }
+    }
+   ]
+  },
+  "on-night-3": {
+   "when": "2026-11-28T00:25:34.505Z",
+   "results": [
+    {
+     "name": "A stationary cold",
+     "p95Ms": 17.7,
+     "medianMs": 16.7,
+     "p99Ms": 21.9,
+     "worstMs": 41.1,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 129,
+     "maxTrisK": 435,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.21,
+      "chunks.update": 0.07,
+      "build": 0.03,
+      "lmModels": 0.02,
+      "v5.update": 0.29,
+      "physics": 0.69,
+      "camera": 0.3,
+      "minimap": 0.11,
+      "render": 6.55,
+      "pipeline": 6.55
+     }
+    },
+    {
+     "name": "C block loop cold",
+     "p95Ms": 18.7,
+     "medianMs": 16.7,
+     "p99Ms": 24.8,
+     "worstMs": 43.3,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 170,
+     "maxTrisK": 478,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.38,
+      "chunks.update": 0.26,
+      "build": 0.12,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "json.parse": 0,
+      "lmModels": 0.01,
+      "v5.update": 0.27,
+      "physics": 0.62,
+      "camera": 0.29,
+      "minimap": 0.13,
+      "render": 6.48,
+      "pipeline": 6.48
+     }
+    },
+    {
+     "name": "E central loop cold",
+     "p95Ms": 17.8,
+     "medianMs": 16.7,
+     "p99Ms": 21,
+     "worstMs": 104.3,
+     "over100": 1,
+     "over200": 0,
+     "maxCalls": 187,
+     "maxTrisK": 567,
+     "programs": [
+      69,
+      69
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.38,
+      "chunks.update": 0.26,
+      "build": 0.14,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.01,
+      "v5.update": 0.26,
+      "physics": 0.49,
+      "camera": 0.22,
+      "minimap": 0.12,
+      "render": 5.63,
+      "pipeline": 5.63
+     }
+    },
+    {
+     "name": "A stationary warm1",
+     "p95Ms": 18,
+     "medianMs": 16.7,
+     "p99Ms": 22.3,
+     "worstMs": 26.4,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 160,
+     "maxTrisK": 466,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 0,
+     "msPerFrame": {
+      "world.update": 0.19,
+      "chunks.update": 0.08,
+      "build": 0.02,
+      "lmModels": 0.01,
+      "v5.update": 0.26,
+      "physics": 0.6,
+      "camera": 0.32,
+      "minimap": 0.11,
+      "render": 7.6,
+      "pipeline": 7.61
+     }
+    },
+    {
+     "name": "C block loop warm1",
+     "p95Ms": 17.8,
+     "medianMs": 16.7,
+     "p99Ms": 21.6,
+     "worstMs": 36.3,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 174,
+     "maxTrisK": 480,
+     "programs": [
+      70,
+      70
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.31,
+      "chunks.update": 0.2,
+      "build": 0.09,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.01,
+      "v5.update": 0.25,
+      "physics": 0.57,
+      "camera": 0.27,
+      "minimap": 0.12,
+      "render": 6.53,
+      "pipeline": 6.53
+     }
+    },
+    {
+     "name": "E central loop warm1",
+     "p95Ms": 17.8,
+     "medianMs": 16.7,
+     "p99Ms": 20.7,
+     "worstMs": 88.1,
+     "over100": 0,
+     "over200": 0,
+     "maxCalls": 186,
+     "maxTrisK": 568,
+     "programs": [
+      69,
+      69
+     ],
+     "compiles": 1,
+     "msPerFrame": {
+      "world.update": 0.39,
+      "chunks.update": 0.27,
+      "build": 0.15,
+      "dispose": 0,
+      "unload": 0,
+      "recompute": 0,
+      "col.add": 0.02,
+      "col.remove": 0,
+      "json.parse": 0,
+      "lmModels": 0.01,
+      "v5.update": 0.26,
+      "physics": 0.52,
+      "camera": 0.22,
+      "minimap": 0.12,
+      "render": 5.46,
+      "pipeline": 5.45
+     }
+    }
+   ]
+  }
+ }
+}

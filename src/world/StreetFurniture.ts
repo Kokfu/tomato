@@ -10,6 +10,7 @@ import { signUv } from './arch/SignAtlas.ts';
 import { PAINT_WHITE, PAINT_YELLOW } from './StreetEdges.ts';
 import { roadsEnabled } from './roadsFlag.ts';
 import { decodeSignalExtra, inferredSignalsEnabled, signalsEnabled } from './signalsFlag.ts';
+import { LIGHT_KIND, nightLightEnabled } from './nightRain.ts';
 
 class GlowBuf extends GeoBuf {
   sig: number[] = [];
@@ -57,8 +58,11 @@ const POOL = new THREE.Color(), BLACK = new THREE.Color(0, 0, 0);
  * N1-M6: the light a lamp throws on the ground, as a fan that is bright in the middle and black at its rim. It is drawn
  * additively, and only at night (Materials.pools). `ground` gives the height at a point; `low`: a coarser fan.
  */
-export function lightPool(buf: GeoBuf, ground: (x: number, z: number) => number, x: number, z: number, radius: number, low: boolean, strength = 1): void {
+export function lightPool(buf: GeoBuf, ground: (x: number, z: number) => number, x: number, z: number, radius: number, low: boolean, strength = 1, kind: number = LIGHT_KIND.lamp): void {
   const n = low ? 6 : 10, lift = 0.17;
+  // N3-M3: the lamp itself, above its pool, for the light that falls on walls and people (NightLights.ts). Its height
+  // follows the size of the pool: a 9 m column on the main roads, 6 m elsewhere, 3.5 m globe lamps and festoon wires.
+  if (nightLightEnabled()) (buf.lights ??= []).push(x, ground(x, z) + (radius >= 10 ? 8.6 : radius >= 7.5 ? 5.9 : 3.5), z, radius * 1.4, strength, kind);
   const centre = buf.vert(x, ground(x, z) + lift, z, 0, 1, 0, POOL.setScalar(strength));
   const ring = (r: number, c: THREE.Color) => {
     const first = buf.count;
@@ -88,6 +92,13 @@ export function lightPool(buf: GeoBuf, ground: (x: number, z: number) => number,
  */
 export function headlightGeometry(): THREE.BufferGeometry {
   const buf = new GeoBuf(), y = 0.16;
+  if (nightLightEnabled()) {
+    // N3-M3: a softer patch: fading out to the sides as well as ahead (night 2's had hard edges and a white nose)
+    const rows: [number, number, number][] = [[1.9, 0.9, 1.0], [7, 2.3, 0.62], [17, 3.8, 0]];
+    const v = rows.map(([z, w, k]) => [buf.vert(-w, y, z, 0, 1, 0, BLACK), buf.vert(-w * 0.45, y, z, 0, 1, 0, POOL.setScalar(k)), buf.vert(w * 0.45, y, z, 0, 1, 0, POOL), buf.vert(w, y, z, 0, 1, 0, BLACK)]);
+    for (let i = 0; i + 1 < v.length; i++) for (let j = 0; j < 3; j++) { buf.triUp(v[i][j], v[i][j + 1], v[i + 1][j + 1]); buf.triUp(v[i][j], v[i + 1][j + 1], v[i + 1][j]); }
+    return buf.build()!;
+  }
   const rows: [number, number, number][] = [[1.9, 0.75, 1.5], [7, 2.1, 0.75], [17, 3.6, 0]]; // z ahead, half width, brightness
   const v = rows.map(([z, w, k]) => [buf.vert(w, y, z, 0, 1, 0, POOL.setScalar(k)), buf.vert(-w, y, z, 0, 1, 0, POOL)]);
   for (let i = 0; i + 1 < v.length; i++) { buf.triUp(v[i][0], v[i][1], v[i + 1][1]); buf.triUp(v[i][0], v[i + 1][1], v[i + 1][0]); }
@@ -285,7 +296,7 @@ export function buildFurniture(data: ChunkData, ctx: BuildContext): THREE.Object
   const gg = glow.build();
   if (gg) out.push(new THREE.Mesh(gg, ctx.mats.lampGlow));
   const lg = pools.build();
-  if (lg) { const m = new THREE.Mesh(lg, ctx.mats.pools); m.renderOrder = 7; m.userData.noAO = true; out.push(m); }
+  if (lg) { const m = new THREE.Mesh(lg, ctx.mats.pools); m.renderOrder = 7; m.userData.noAO = true; if (pools.lights) m.userData.lights = pools.lights; out.push(m); }
   const pg = paint.build();
   if (pg) { const m = new THREE.Mesh(pg, ctx.mats.marks); m.renderOrder = 6; out.push(m); }
   const sp = plates.build();

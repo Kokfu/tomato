@@ -3,6 +3,7 @@ import { facadeAtlas } from './arch/FacadeAtlas.ts';
 import { heritageAtlas } from './arch/HeritageAtlas.ts';
 import { cityAtlas, cityGlow } from './arch/CityAtlas.ts';
 import { ENV, ENV_PARS } from './env.ts';
+import { NL, ROOF, WET_PARS, fadeInHaze, litAtNight, markNoRoof, nightLightEnabled, wetGround } from './nightRain.ts';
 import { signAtlas } from './arch/SignAtlas.ts';
 import { flatGroundTextures, GROUND_MEAN } from './GroundTextures.ts';
 import type { GroundTextures } from './GroundTextures.ts';
@@ -14,6 +15,8 @@ export class GeoBuf {
   col: number[] = [];
   uv: number[] = [];
   idx: number[] = [];
+  /** N3-M3: light sources recorded alongside (nightRain.ts LIGHT_STRIDE floats each), or null. */
+  lights: number[] | null = null;
   private useUv: boolean;
 
   constructor(useUv = false) {
@@ -242,14 +245,30 @@ const WET = /* glsl */ `
       totalEmissiveRadiance += uSkyRefl * (uWet * (0.03 + 0.55 * pow(1.0 - max(kv.y, 0.0), 5.0)) * (0.3 + 0.7 * pud) * shine);
     }`;
 const WET_KEYS = new Set<string>(['asphalt', 'paving', 'concrete']);
+/**
+ * N3-M3: wet ground on the terrain (land-use colours): everything darkens, and the hard part (paving, forecourts, brick,
+ * bare earth: not grass, `gW` of the ground snippet) shines with the sky at a grazing angle like a road, a little less.
+ */
+const GROUND_WET = /* glsl */ `
+    float nrG = uWet * (1.0 - nrCover(p));
+    col *= mix(1.0, 0.78, nrG);
+    if (nrG > 0.003 && n.y > 0.6) {
+      float nrHard = (1.0 - gW) * smoothstep(0.3, 0.85, nrG), pud = smoothstep(0.5, 0.68, nrN(p.xz * 0.17 + 3.7) * 0.72 + nrN(p.xz * 0.61 + 11.0) * 0.28);
+      col *= 1.0 - 0.25 * nrHard * (0.4 + 0.6 * pud);
+      totalEmissiveRadiance += uSkyRefl * (nrHard * (0.02 + 0.4 * pow(1.0 - max(normalize(cameraPosition - p).y, 0.0), 5.0)) * (0.3 + 0.7 * pud));
+    }`;
 
 /** The ground photographs as shader uniforms (shared by every material that uses one). */
 type PhotoUniforms = Record<'uGrass' | 'uEarth' | 'uConc' | 'uAsphalt', { value: THREE.Texture }>;
 
 /** Add world-space surface detail to a Lambert material. `low`: the cheaper variant of the Low preset. */
 function detail<T extends THREE.Material>(mat: T, key: keyof typeof DETAIL, photos: PhotoUniforms, low = false): T {
+  // N3-M3 (`nightlight`): wet ground shared with the Jalan China section, kept dry under roofs (nightRain.ts)
+  const n3 = nightLightEnabled();
+  const wet = WET_KEYS.has(key) ? (n3 ? `\nvec3 nrAlb = col;${wetGround(low)}\ncol = nrAlb;` : WET) : key === 'ground' ? (n3 ? GROUND_WET : '\ncol *= mix(1.0, 0.78, uWet);') : '';
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, photos, ENV);
+    if (n3) Object.assign(shader.uniforms, NL, ROOF);
     shader.vertexShader = shader.vertexShader
       .replace('#include <common>', '#include <common>\nvarying vec3 vWp;\nvarying vec3 vWn;')
       .replace('#include <project_vertex>', `#include <project_vertex>
@@ -259,8 +278,8 @@ function detail<T extends THREE.Material>(mat: T, key: keyof typeof DETAIL, phot
         #endif
         vWp = (modelMatrix * k3w).xyz; vWn = normalize(mat3(modelMatrix) * k3d); }`);
     shader.fragmentShader = shader.fragmentShader
-      .replace('#include <common>', `#include <common>\n${low ? '#define K3_LOW 1\n' : ''}${NOISE_GLSL}${ENV_PARS}`)
-      .replace('#include <color_fragment>', `#include <color_fragment>\n{ vec3 p = vWp; vec3 n = normalize(vWn); vec3 col = diffuseColor.rgb; float dist = length(cameraPosition - p); float fade = clamp(1.0 - dist / 140.0, 0.0, 1.0);\n${DETAIL[key]}${WET_KEYS.has(key) ? WET : key === 'ground' ? '\ncol *= mix(1.0, 0.78, uWet);' : ''}\ndiffuseColor.rgb = col; }`);
+      .replace('#include <common>', `#include <common>\n${low ? '#define K3_LOW 1\n' : ''}${NOISE_GLSL}${ENV_PARS}${n3 ? WET_PARS : ''}`)
+      .replace('#include <color_fragment>', `#include <color_fragment>\n{ vec3 p = vWp; vec3 n = normalize(vWn); vec3 col = diffuseColor.rgb; float dist = length(cameraPosition - p); float fade = clamp(1.0 - dist / 140.0, 0.0, 1.0);\n${DETAIL[key]}${wet}\ndiffuseColor.rgb = col; }`);
   };
   mat.customProgramCacheKey = () => `k3d-${key}${low ? '-l' : ''}`;
   return mat;
@@ -333,6 +352,8 @@ export class Materials {
     this.roads = [0, 1, 2, 3].map((g) =>
       detail(new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -(g + 1), polygonOffsetUnits: -(g + 1) * 4 }), g === 1 ? 'paving' : g === 0 ? 'concrete' : 'asphalt', photos, smallTextures),
     );
+    // N3-M3: lit shops light the five-foot ways and the kerb (lamps and headlights already have their pool on the ground)
+    this.roads.forEach((m) => litAtNight(m, `${m.customProgramCacheKey()}-nl`));
     this.marks = new THREE.MeshBasicMaterial({ color: 0xd9d9d0, vertexColors: true, polygonOffset: true, polygonOffsetFactor: -6, polygonOffsetUnits: -24 });
     // Typed buildings (arch/TypedBuilding.ts): the city atlas, whose alpha says where the building's own colour applies.
     // N1-M6: the emissive map is the atlas's night layer (windows in red, signs and shop interiors in green). Which
@@ -416,6 +437,17 @@ export class Materials {
     });
     this.pools = new THREE.MeshBasicMaterial({ color: 0x000000, vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -7, polygonOffsetUnits: -28 });
     this.pools.visible = false;
+    // N3-M3: the pools fade into the haze like everything else (night 2 drew them at full strength to the horizon,
+    // where on a wide road such as Jalan Tun Abang Haji Openg they piled up into a beige wash)
+    if (nightLightEnabled()) fadeInHaze(this.pools, 'k3d-pools-haze');
+    // N3-M3: lamps, lit shops and headlights fall on walls, rows, trees, street furniture and landmarks
+    litAtNight(this.wallsTextured, 'k3d-citywalls-nl');
+    litAtNight(this.arch, 'k3d-arch-nl');
+    litAtNight(this.structure, 'k3d-concrete-nl');
+    litAtNight(this.landmark, 'k3d-landmark-nl');
+    litAtNight(this.furniture, 'k3d-furniture-nl');
+    litAtNight(this.trunk, 'k3d-trunk-nl');
+    for (const m of [this.crown, this.frond, this.foliage]) litAtNight(m, 'k3d-foliage-nl');
     this.water = new THREE.ShaderMaterial({
       vertexShader: WATER_VERT,
       fragmentShader: WATER_FRAG,
@@ -432,6 +464,8 @@ export class Materials {
       side: THREE.DoubleSide, // the bank ribbon (WaterBuilder.ts) is not wound consistently
     });
     void scene;
+    // What rain falls through, for the roof mask (RoofMask.ts): the ground itself, paint, light, water and trees.
+    if (nightLightEnabled()) for (const m of [...this.roads, this.marks, this.pools, this.lampGlow, this.water, this.trunk, this.crown, this.frond, this.foliage]) markNoRoof(m);
   }
 
   get heritage(): THREE.MeshLambertMaterial {
@@ -440,19 +474,22 @@ export class Materials {
         // lit at night: the three shop interiors and the goods on show (tiles 6, 7, 8, 13) and all glass
         shader.fragmentShader = shader.fragmentShader.replace('#include <emissivemap_fragment>', tileGlow('(k3tile >= 6.0 && k3tile <= 8.0) || k3tile == 13.0'));
       });
+      litAtNight(this.heritageMat, 'k3d-heritage-nl');
     }
     return this.heritageMat;
   }
 
   /** Road sign plates (arch/SignAtlas.ts). Created on first use: the Low preset draws none. */
   get signs(): THREE.MeshLambertMaterial {
-    if (!this.signMat) this.signMat = new THREE.MeshLambertMaterial({ map: signAtlas(), alphaTest: 0.5 });
+    if (!this.signMat) this.signMat = litAtNight(new THREE.MeshLambertMaterial({ map: signAtlas(), alphaTest: 0.5 }), 'k3d-signs-nl');
     return this.signMat;
   }
 
   /** Terrain material (one per chunk because each chunk owns its land-use texture). */
   terrain(map: THREE.Texture): THREE.MeshLambertMaterial {
-    return detail(new THREE.MeshLambertMaterial({ map, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }), 'ground', this.photos, this.smallTextures);
+    const m = detail(new THREE.MeshLambertMaterial({ map, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }), 'ground', this.photos, this.smallTextures);
+    if (nightLightEnabled()) markNoRoof(m);
+    return m;
   }
 
   update(time: number): void {

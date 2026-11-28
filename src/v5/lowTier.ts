@@ -13,6 +13,7 @@
 // `?lowmat=0` keeps the PBR materials on Low (for comparison).
 import * as THREE from 'three';
 import type { KuchingMaterials } from './materials.ts';
+import { markNoRoof, noRoof } from '../world/nightRain.ts';
 
 /** `?lowmat=0` turns the Low-tier twins off. */
 export function lowMatEnabled(): boolean {
@@ -192,6 +193,8 @@ function twin(std: THREE.MeshStandardMaterial): THREE.MeshLambertMaterial {
   };
   const key = std.customProgramCacheKey();
   m.customProgramCacheKey = () => `${key}-lam`;
+  // N3-M3 (merge): what rain falls through (street, floors, trees, lanterns, wires) stays out of the roof mask on Low too
+  if (noRoof.materials.has(std)) markNoRoof(m);
   return m;
 }
 

@@ -1,0 +1,7 @@
+
+Running 2 tests using 1 worker
+
+  ok 1 [mobile-390] › tests\e2e\m7-play-touch.spec.ts:32:3 › N1-M7 play loop by touch › a new player on a phone finishes a food delivery; the phone, the wallet and the horn fit the screen (1.6m)
+  ok 2 [mobile-390] › tests\e2e\touch-lowprep.spec.ts:22:1 › Low on a phone: rotation keeps shader variants, pinch zooms, backgrounding pauses and resumes cleanly (10.8s)
+
+  2 passed (1.9m)

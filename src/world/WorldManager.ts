@@ -16,6 +16,8 @@ import { DAY_HOUR, Showers, TIME_HOURS, advanceHour, lightAt, phaseAt, stepWeath
 import type { RainMode, TimeMode, Weather } from './dayCycle.ts';
 import { CLOCK, ENV, SIGN_GLOW, clockListeners, envListeners } from './env.ts';
 import { Rain } from './Rain.ts';
+import { NL, nightLightEnabled, noRoof } from './nightRain.ts';
+import { NightLights } from './NightLights.ts';
 import { loadGroundTextures } from './GroundTextures.ts';
 import type { GroundTextures } from './GroundTextures.ts';
 
@@ -131,6 +133,10 @@ export class WorldManager {
   private look: Look = DAY_LOOK;
   private showers = new Showers((Date.now() & 0xffff) + 1);
   private rain: Rain;
+  /** N3-M3: the lamps, shops and headlights that light the scene this frame (null with ?nightlight=0). */
+  readonly nightLights: NightLights | null;
+  /** Darkness of the hour, 0..1 (night 2's `night` with ?nightlight=0, which rain raises). */
+  dark = 0;
   private lit = '';
   private readonly cA = new THREE.Color();
   private readonly cB = new THREE.Color();
@@ -198,8 +204,11 @@ export class WorldManager {
     this.sky.renderOrder = -10;
     this.scene.add(this.sky);
     // N1-M6: rain streaks (one draw call, drawn only while it rains) and the lights the river mirrors at night.
-    this.rain = new Rain(1500);
+    this.rain = new Rain(1500, nightLightEnabled());
     this.scene.add(this.rain.mesh);
+    // N3-M3: the near lights handed to the shaders (null with ?nightlight=0); rain, sky and the river are no roof
+    this.nightLights = nightLightEnabled() ? new NightLights(this.chunks.group) : null;
+    if (this.nightLights) for (const o of [this.rain.mesh, this.sky]) noRoof.objects.add(o);
     const wl = this.materials.water.uniforms.uLights.value as THREE.Vector4[], wc = this.materials.water.uniforms.uLightCol.value as THREE.Vector3[];
     RIVER_LIGHTS.forEach(([id, y, r, g, b, k], i) => {
       const l = landmarks.find((m) => m.id === id);
@@ -294,8 +303,17 @@ export class WorldManager {
     (w.uSky.value as THREE.Color).setHex(0xa9c4d6).multiply(b.setRGB(...p.horizon)).lerp(horizon, p.cover);
     w.uNight.value = p.night;
     m.lampGlow.color.setHex(0x9a9a96).lerp(b.setRGB(1.7, 1.42, 0.98), p.night);
-    m.pools.visible = p.night > 0.02;
-    m.pools.color.setRGB(1, 0.8, 0.5).multiplyScalar(p.night * 0.36 * (1 + 0.2 * this.weather.wet));
+    // N3-M3: light on the ground, on walls and from headlights follows the darkness of the hour only. Rain switches
+    // the lamps on (their heads, signs and windows glow), but by day their light is lost in the daylight: night 2 drew
+    // beige pools and headlight patches in daytime rain.
+    const dark = this.nightLights ? phaseAt(this.hour).night : p.night;
+    this.dark = dark;
+    NL.uDark.value = this.nightLights ? dark : 0;
+    m.pools.visible = dark > 0.02;
+    // (N3-M3: dimmer and more sodium-orange, now that walls and people carry lamp light too, and weaker on a darkened
+    // wet road, not stronger: overlapping on a wide road they made a beige wash)
+    if (this.nightLights) m.pools.color.setRGB(1, 0.72, 0.4).multiplyScalar(dark * 0.26 * (1 - 0.3 * this.weather.wet));
+    else m.pools.color.setRGB(1, 0.8, 0.5).multiplyScalar(dark * 0.36 * (1 + 0.2 * this.weather.wet));
     SIGN_GLOW.setScalar(p.night * 0.85);
     ENV.uNight.value = p.night;
     ENV.uWet.value = this.weather.wet;
@@ -331,6 +349,7 @@ export class WorldManager {
       s.radius = 2.5;
     }
     this.rain.setDensity(q.name === 'low' ? 1 / 3 : 1);
+    this.nightLights?.setLow(q.name === 'low');
     this.landmarkModels.viewDistance = this.viewDistance;
     if (this.chunks.quality !== q) this.chunks.setQuality(q);
   }
