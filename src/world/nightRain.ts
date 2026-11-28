@@ -52,12 +52,49 @@ export const ROOF = {
   uRoofY: { value: new THREE.Vector3(0, 1, 1) },
 };
 
+/**
+ * Merge (phone budget, docs/south/merge/NOTES.md): what the shaders read. The same lights as `NL`, as flat arrays (three.js
+ * uploads a Float32Array as it is; an array of Vector4 it first copies element by element, on every material switch),
+ * plus each light's position and beam direction in view space, worked out once a frame here instead of once per pixel
+ * per light. `syncShaderLights` fills them from `NL` after NightLights.update. The picture is the same on every preset.
+ */
+export const NLS = {
+  uNLPos: { value: new Float32Array(NL_MAX * 4) },
+  uNLCol: { value: new Float32Array(NL_MAX * 4) },
+  uNLDir: { value: new Float32Array(NL_MAX * 4) },
+  /** View-space position and range (w = 0: empty). */
+  uNLV: { value: new Float32Array(NL_MAX * 4) },
+  /** View-space beam direction (unit) and the cosine of its edge (w < -1.5: all round). */
+  uNLDV: { value: new Float32Array(NL_MAX * 4) },
+  uDark: NL.uDark,
+};
+
+/** Copy `NL` into the shaders' flat arrays, with view-space positions and directions for this frame's `view` matrix. */
+export function syncShaderLights(view: THREE.Matrix4): void {
+  const e = view.elements, P = NLS.uNLPos.value, C = NLS.uNLCol.value, D = NLS.uNLDir.value, V = NLS.uNLV.value, DV = NLS.uNLDV.value;
+  for (let i = 0, o = 0; i < NL_MAX; i++, o += 4) {
+    const p = NL.uNLPos.value[i], c = NL.uNLCol.value[i], d = NL.uNLDir.value[i];
+    P[o] = p.x; P[o + 1] = p.y; P[o + 2] = p.z; P[o + 3] = p.w;
+    C[o] = c.x; C[o + 1] = c.y; C[o + 2] = c.z; C[o + 3] = c.w;
+    D[o] = d.x; D[o + 1] = d.y; D[o + 2] = d.z; D[o + 3] = d.w;
+    V[o] = e[0] * p.x + e[4] * p.y + e[8] * p.z + e[12];
+    V[o + 1] = e[1] * p.x + e[5] * p.y + e[9] * p.z + e[13];
+    V[o + 2] = e[2] * p.x + e[6] * p.y + e[10] * p.z + e[14];
+    V[o + 3] = p.w;
+    const x = e[0] * d.x + e[4] * d.y + e[8] * d.z, y = e[1] * d.x + e[5] * d.y + e[9] * d.z, z = e[2] * d.x + e[6] * d.y + e[10] * d.z;
+    const l = Math.hypot(x, y, z) || 1;
+    DV[o] = x / l; DV[o + 1] = y / l; DV[o + 2] = z / l; DV[o + 3] = d.w;
+  }
+}
+
 /** GLSL: the light uniforms. */
 export const NL_PARS = /* glsl */ `
 #define NL_MAX ${NL_MAX}
 uniform vec4 uNLPos[NL_MAX];
 uniform vec4 uNLCol[NL_MAX];
 uniform vec4 uNLDir[NL_MAX];
+uniform vec4 uNLV[NL_MAX];
+uniform vec4 uNLDV[NL_MAX];
 uniform float uDark;
 `;
 
@@ -66,17 +103,20 @@ const NL_APPLY = /* glsl */ `
   {
     float nlGround = smoothstep(0.55, 0.85, dot(normal, viewMatrix[1].xyz));
     for (int i = 0; i < NL_MAX; i++) {
-      vec4 P = uNLPos[i];
+      vec4 P = uNLV[i];
       if (P.w <= 0.0) break;
-      vec3 d = (viewMatrix * vec4(P.xyz, 1.0)).xyz - geometryPosition;
+      vec4 C = uNLCol[i];
+      // (merge: a lamp or headlight adds nothing to level ground, whose pool is drawn already: skip it there at once)
+      if (C.w <= 0.0 && nlGround >= 1.0) continue;
+      vec3 d = P.xyz - geometryPosition;
       float dd = dot(d, d), r2 = P.w * P.w;
       if (dd >= r2) continue;
       vec3 l = d * inversesqrt(max(dd, 1e-4));
-      vec4 C = uNLCol[i], S = uNLDir[i];
+      vec4 S = uNLDV[i];
       // (a soft window rather than the inverse square, and softer still within a metre or so of the lamp itself: the
       // wall beside a shop or a lamp head is not burnt white, the kerb opposite still gets some)
       float a = (1.0 - dd / r2) * min(1.0, 0.25 + dd * 0.5) * mix(1.0, C.w, nlGround);
-      if (S.w > -1.5) a *= smoothstep(S.w, mix(S.w, 1.0, 0.3), dot(-l, normalize(mat3(viewMatrix) * S.xyz)));
+      if (S.w > -1.5) a *= smoothstep(S.w, mix(S.w, 1.0, 0.3), dot(-l, S.xyz));
       // (a little wrap: people, trunks and car bodies are lit round their sides too)
       reflectedLight.directDiffuse += C.rgb * (a * max(dot(normal, l) * 0.8 + 0.2, 0.0)) * BRDF_Lambert(material.diffuseColor);
     }
@@ -84,7 +124,8 @@ const NL_APPLY = /* glsl */ `
 
 /** Add the near lights to a built-in lit shader (Lambert, Phong or Standard) inside an onBeforeCompile. */
 export function injectNightLight(shader: THREE.WebGLProgramParametersWithUniforms): void {
-  Object.assign(shader.uniforms, NL);
+  // (the flat arrays replace the Vector4 ones a material's own onBeforeCompile may have put there: V5 and Materials.ts)
+  Object.assign(shader.uniforms, NLS);
   // (a wet road declares the light uniforms already: WET_PARS)
   if (!shader.fragmentShader.includes('uniform vec4 uNLPos')) shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\n${NL_PARS}`);
   shader.fragmentShader = shader.fragmentShader.replace('#include <lights_fragment_end>', `#include <lights_fragment_end>\n${NL_APPLY}`);

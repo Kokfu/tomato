@@ -4,7 +4,7 @@
 // slot has already faded to nothing (its weight falls to 0 as its distance reaches the first one left out), so lights
 // never pop on or off as the player moves.
 import * as THREE from 'three';
-import { LIGHT_KIND, LIGHT_STRIDE, LOW_LIGHTS, NL, NL_MAX } from './nightRain.ts';
+import { LIGHT_KIND, LIGHT_STRIDE, LOW_LIGHTS, NL, NL_MAX, syncShaderLights } from './nightRain.ts';
 
 /** Colour and strength by kind (multiplied by the darkness of the hour). */
 const KIND_LIGHT: Record<number, { col: [number, number, number]; ground: number }> = {
@@ -77,7 +77,7 @@ export class NightLights {
   update(dt: number, camera: THREE.Camera, dark: number): void {
     const pos = NL.uNLPos.value, col = NL.uNLCol.value, dir = NL.uNLDir.value;
     if (dark < 0.02) {
-      if (!this.empty) { for (const p of pos) p.w = 0; this.empty = true; }
+      if (!this.empty) { for (const p of pos) p.w = 0; this.empty = true; syncShaderLights(camera.matrixWorldInverse); }
       this.gatherIn = 0;
       return;
     }
@@ -143,6 +143,8 @@ export class NightLights {
       slot++;
     }
     for (let i = slot; i < NL_MAX; i++) pos[i].w = 0;
+    // (merge: the shaders' flat, view-space copy; getWorldPosition above refreshed the camera's matrices)
+    syncShaderLights(camera.matrixWorldInverse);
   }
 
   /** Collect the fixed lights within reach from the chunk meshes (world position = chunk group + local). */
