@@ -13,7 +13,7 @@ for (let i = 0; i < 60; i++) { try { await fetch(`http://localhost:${port}/`); b
 const PLACES: [string, number, number, string[]][] = [
   ['satok', -2597.8, 390.8, ['satok-market']],
   ['the-spring', 1519.7, 2528.3, ['the-spring']],
-  ['waterfront-crocs', 300, -40, ['bronze-crocodiles', 'bronze-crocodiles-jets']],
+  ['waterfront-crocs', 136, -226, ['bronze-crocodiles']], // (icons round 3: the steps by the Darul Hana Bridge, chunk 0_-1; no jets),
   ['india-street', -134.1, -110.1, []],
   ['main-bazaar', 285.5, -8.9, []],
 ];

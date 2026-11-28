@@ -1,0 +1,7 @@
+[
+  {"name":"haze-waterfront-1400","x":302.65,"z":-46.1,"eye":2.6,"yaw":-0.635,"pitch":0.0,"fov":65,"time":14,"rain":0},
+  {"name":"haze-waterfront-1800","x":302.65,"z":-46.1,"eye":2.6,"yaw":-0.635,"pitch":0.0,"fov":65,"time":18,"rain":0},
+  {"name":"haze-padungan-1400","x":1330,"z":385,"eye":1.7,"yaw":-2.278,"pitch":0.08,"fov":70,"time":14,"rain":0},
+  {"name":"haze-carpenter-1000","x":128.15,"z":4.34,"eye":2.0,"yaw":2.599,"pitch":-0.08,"fov":70,"time":10,"rain":0},
+  {"name":"haze-cat-column-1000","x":1094,"z":252,"eye":1.7,"yaw":-0.883,"pitch":0.3,"fov":70,"time":10,"rain":0}
+]

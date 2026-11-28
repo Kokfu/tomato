@@ -6,7 +6,6 @@ import * as THREE from 'three';
 import { serializeObjects, deserializeObjects } from '../../src/world/worker/serialize.ts';
 import type { MaterialSource } from '../../src/world/worker/serialize.ts';
 import { adopt, adopter } from '../../src/world/worker/adopt.ts';
-import { CROC_KEY } from '../../src/world/icons/places.ts';
 import '../../src/world/landmarks/crocodiles.ts';
 
 test('a tagged chunk object reaches its adopter on the thread that built it and again on the main thread', () => {
@@ -25,11 +24,11 @@ test('a tagged chunk object reaches its adopter on the thread that built it and 
   assert.equal(back.children[0].userData.k3dAdopt, 'test-thing');
 });
 
-test('the crocodiles module registers the adopter for its jets (main thread)', () => {
-  assert.ok(CROC_KEY);
+test('an object tagged with a name no module registered is left as it was built', () => {
+  // (the crocodiles' jets, the first user of adopt(), were dropped in icons round 3: no module registers 'croc-jets' now)
   const o = new THREE.Mesh(new THREE.BufferGeometry());
   o.visible = true;
-  // 09:40, the clock's start: no fountain show, so an adopted jet is hidden
   adopt(o, 'croc-jets');
-  assert.equal(o.visible, false);
+  assert.equal(o.visible, true);
+  assert.equal(o.userData.k3dAdopt, 'croc-jets');
 });

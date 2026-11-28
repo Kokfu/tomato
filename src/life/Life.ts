@@ -239,8 +239,10 @@ export class Life {
       if (Math.hypot(fx - this.last.x, fz - this.last.y) > 60) this.fresh = 4; // moved somewhere else: fill from close by
       this.fresh = Math.max(0, this.fresh - dt);
       this.last.set(fx, fz);
-      const fill: FillOptions = { want: Math.round(b.vehicles * (1 - 0.45 * night) * this.crowd), rMin: b.vMin, rMax: b.vMax, far: b.vFar, kinds: b.kinds, tints: PAINTS.length };
-      const walk: WalkOptions = { want: Math.round(b.walkers * (1 - 0.5 * night) * (1 - 0.6 * rain) * this.crowd), rMin: b.wMin, rMax: b.wMax, far: b.wFar };
+      // icons Q3 (round 2): smoke haze keeps people indoors (fewer walkers) and thins the traffic a little
+      const smoke = this.host.world.smoke;
+      const fill: FillOptions = { want: Math.round(b.vehicles * (1 - 0.45 * night) * (1 - 0.25 * smoke) * this.crowd), rMin: b.vMin, rMax: b.vMax, far: b.vFar, kinds: b.kinds, tints: PAINTS.length };
+      const walk: WalkOptions = { want: Math.round(b.walkers * (1 - 0.5 * night) * (1 - 0.6 * rain) * (1 - 0.55 * smoke) * this.crowd), rMin: b.wMin, rMax: b.wMax, far: b.wFar };
       // what the traffic brakes for: the player (the car as two circles) and every walker
       const obs = this.obstacles;
       let n = 0;

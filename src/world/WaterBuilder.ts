@@ -3,7 +3,6 @@ import { QUANT, WATER_LEVEL } from './config.ts';
 import type { ChunkData } from './types.ts';
 import { toVec2 } from './RoadBuilder.ts';
 import type { BuildContext } from './ChunkManager.ts';
-import { nightLightEnabled } from './nightRain.ts';
 
 /** Width in metres of the shallow band along a mapped bank (each side of the shoreline). */
 const BANK_BAND = 3.2;
@@ -53,9 +52,10 @@ export function buildWater(data: ChunkData, ctx: BuildContext): THREE.Mesh | nul
   const geo = new THREE.BufferGeometry();
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   geo.setAttribute('bank', new THREE.Float32BufferAttribute(bank, 1));
-  // N3-M3: the High preset's ambient-occlusion pass draws every mesh with a normal material: without a normal the
-  // river came out black there (it was reported in rain, but it was so in any weather on High).
-  if (nightLightEnabled()) geo.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(pos.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
+  // The water is flat, so every normal points up. The water shader makes its own, but the ambient-occlusion pass of the
+  // High preset (v5/pipeline.ts, GTAOPass) draws each mesh's normals with its own material: without this attribute the
+  // river read as fully occluded and turned black.
+  geo.setAttribute('normal', new THREE.Float32BufferAttribute(new Float32Array(pos.length).map((_, i) => (i % 3 === 1 ? 1 : 0)), 3));
   geo.setIndex(idx);
   geo.computeBoundingSphere();
   return new THREE.Mesh(geo, ctx.mats.water);

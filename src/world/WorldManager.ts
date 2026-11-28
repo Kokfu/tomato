@@ -12,7 +12,9 @@ import { PlaceIndex } from './places/PlaceIndex.ts';
 import { LandmarkModels } from './landmarks/LandmarkModels.ts';
 import type { LandmarkSite } from './landmarks/LandmarkModels.ts';
 import { Haze } from './atmosphere.ts';
-import { DAY_HOUR, Showers, TIME_HOURS, advanceHour, lightAt, phaseAt, stepWeather, withWeather, wrapHour } from './dayCycle.ts';
+import { DAY_HOUR, Showers, TIME_HOURS, advanceHour, lightAt, phaseAt, stepWeather, withSmoke, withWeather, wrapHour } from './dayCycle.ts';
+import { iconsEnabled } from './icons/iconsFlag.ts';
+import { pageCalendar } from './icons/calendar.ts';
 import type { RainMode, TimeMode, Weather } from './dayCycle.ts';
 import { CLOCK, ENV, SIGN_GLOW, clockListeners, envListeners } from './env.ts';
 import { Rain } from './Rain.ts';
@@ -129,6 +131,11 @@ export class WorldManager {
   /** False while the game is paused or not started: the clock and the weather wait. */
   clockRunning = true;
   readonly weather: Weather = { rain: 0, wet: 0 };
+  /**
+   * Icons Q3 (round 2): transboundary smoke haze, 0..1, separate from the humid haze and the rain. From the game's date
+   * (mid-August to September) or `?smokeHaze=`; 0 with `?icons=0`. `setSmoke` changes it (tests, tools).
+   */
+  smoke = iconsEnabled() ? pageCalendar().smoke : 0;
   /** The daylight being scaled by the hour: the geographic rendering's, or the one a render pipeline put in place. */
   private look: Look = DAY_LOOK;
   private showers = new Showers((Date.now() & 0xffff) + 1);
@@ -235,6 +242,11 @@ export class WorldManager {
     this.applyLight();
   }
 
+  setSmoke(s: number): void {
+    this.smoke = Math.min(1, Math.max(0, s));
+    this.applyLight();
+  }
+
   /** A render pipeline's own daylight (null: back to the geographic rendering's). */
   setLook(look: Look | null): void {
     this.look = look ?? DAY_LOOK;
@@ -244,12 +256,14 @@ export class WorldManager {
 
   /** Run `fn` under the sky of a dry day at DAY_HOUR (a reflection map is baked from it), then put the hour and weather back. */
   inDaylight(fn: () => void): void {
-    const h = this.hour, { rain, wet } = this.weather;
+    const h = this.hour, { rain, wet } = this.weather, smoke = this.smoke;
     this.hour = DAY_HOUR;
     this.weather.rain = this.weather.wet = 0;
+    this.smoke = 0;
     this.applyLight();
     try { fn(); } finally {
       this.hour = h;
+      this.smoke = smoke;
       this.weather.rain = rain;
       this.weather.wet = wet;
       this.applyLight();
@@ -258,10 +272,10 @@ export class WorldManager {
 
   /** Lights, sky, haze, water and the shared night / wet uniforms for the hour, the weather and the look. */
   private applyLight(): void {
-    const key = `${this.hour.toFixed(4)}|${this.weather.rain.toFixed(3)}|${this.weather.wet.toFixed(3)}`;
+    const key = `${this.hour.toFixed(4)}|${this.weather.rain.toFixed(3)}|${this.weather.wet.toFixed(3)}|${this.smoke.toFixed(3)}`;
     if (key === this.lit) return;
     this.lit = key;
-    const L = this.look, p = withWeather(phaseAt(this.hour), this.weather.rain), at = lightAt(this.hour), a = this.cA, b = this.cB;
+    const L = this.look, p = withSmoke(withWeather(phaseAt(this.hour), this.weather.rain), this.smoke), at = lightAt(this.hour), a = this.cA, b = this.cB;
     this.sunDir.set(...at.light).normalize();
     this.sun.color.setHex(L.sun).multiply(a.setRGB(...p.sunTint));
     this.sun.intensity = L.sunI * p.sunI;
@@ -278,6 +292,14 @@ export class WorldManager {
     zenith.lerp(a, p.cover * 0.9);
     horizon.lerp(a, p.cover * 0.6);
     (u.uCloud.value as THREE.Color).setRGB(...p.cloud).lerp(a.multiplyScalar(0.8), p.cover);
+    // Icons Q3 (round 2): smoke haze turns the whole dome and its clouds a milky yellow-grey (and so the fog, below).
+    if (this.smoke > 0) {
+      const s = this.smoke, gy = horizon.r * 0.3 + horizon.g * 0.55 + horizon.b * 0.15;
+      a.setRGB(gy * 1.04, gy * 0.97, gy * 0.74);
+      horizon.lerp(a, 0.85 * s);
+      zenith.lerp(a.multiplyScalar(0.92), 0.75 * s);
+      (u.uCloud.value as THREE.Color).lerp(a, 0.6 * s);
+    }
     u.uStars.value = p.stars;
     u.uCover.value = p.cover;
     // The disc in the sky: the sun, or a pale moon.

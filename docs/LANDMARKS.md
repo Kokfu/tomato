@@ -176,18 +176,21 @@ roof data for Kuching):
   per chunk. The extract contains no `building=shophouse` tags, so the "narrow shophouse unit"
   ridge rule in the code is currently unused.
 
-## Bronze crocodiles (icons Q1, flag `icons`)
+## Riverside steps and the metal crocodiles (icons Q1, flag `icons`)
 
-`crocodiles.ts`, registered for chunk `1_-1` like the Padungan statues (a sculpture mapped as a point, so its position
-is a world-metre constant in `src/world/icons/places.ts`, derived from OSM node 12778741083 and the mapped river bank).
-Two stylised bronze crocodiles on granite plinths behind the promenade railing, jaws raised towards the river, plus a
-second mesh of water jets drawn with the lamp-glow material and shown only during the Darul Hana fountain show
-(`src/world/icons/calendar.ts`). The plinths block walkers. **Position APPROXIMATE**: the node's identity as the
-crocodiles is inferred, and no licensed photograph was found; form from a written description only. Details and
-sources: `docs/night2/icons/NOTES.md`.
+`crocodiles.ts`, registered for chunk `0_-1`. Rebuilt in round 3 from the owner's photographs and a Mapillary sequence:
+the stepped terrace along the mapped bank from the Darul Hana Bridge's south landing to the jetty past the Square Tower
+(`TERRACE` in `src/world/icons/places.ts`, the OSM river-bank vertices), 0.2 m risers and 0.4 m treads from the
+promenade into the water, no railing (`RoadBuilder.buildShore` leaves that stretch open), the dry treads walkable as
+polygon decks. Two level concrete plinths at the terrace edge each carry a cast-bronze crocodile with a verdigris
+patina (round 4): a straight body rising from the tail on the plinth, short clawed front legs, the jaws wide open over
+the water, spiral knobs, fish-scale plates, a low serrated ridge. One merged mesh. **Approximate**: the terrace's ends, the step sizes, the second crocodile's
+place, every dimension of the plinths and crocodiles. Round 1's stylised pair on plinths 270 m east (at OSM node
+12778741083) and its water jets are gone. Details and sources: `docs/night2/crocs/NOTES.md`, `docs/night2/crocs4/NOTES.md`.
 
 The Great Cat (`padungan.ts`) also changed under `icons`: electric-blue eyes and a festival outfit by date (lanterns
-on its frame for CNY, a lamp-glow mesh of bulbs for Deepavali and Christmas).
+on its frame for CNY, a sari plus a lamp-glow mesh of bulbs for Deepavali, bulbs for Christmas); round 2 added the
+sari and the smoke-haze weather (`docs/night2/icons2/NOTES.md`).
 
 ## Registered landmark models (V4)
 

@@ -16,6 +16,8 @@ import { buildIndiaStreet } from './district/IndiaStreetMesh.ts';
 import { buildPlazaEntrance } from './district/PlazaMesh.ts';
 import { buildPadungan } from './district/PadunganMesh.ts';
 import { buildGraves } from './district/GravesMesh.ts';
+import { iconsEnabled } from './icons/iconsFlag.ts';
+import { onTerrace } from './icons/places.ts';
 
 const UP = [0, 1, 0] as const;
 const tmpColor = new THREE.Color();
@@ -670,6 +672,19 @@ export function toVec2(flat: number[]): THREE.Vector2[] {
   return out;
 }
 
+/** A railing line (chunk units) cut where it runs along the riverside terrace: the runs that remain. */
+function openAt(line: number[], ox: number, oz: number): number[][] {
+  const out: number[][] = [];
+  let run: number[] = [];
+  for (let i = 2; i < line.length; i += 2) {
+    if (onTerrace(ox + (line[i - 2] + line[i]) / 2 / QUANT, oz + (line[i - 1] + line[i + 1]) / 2 / QUANT)) { if (run.length > 2) out.push(run); run = []; continue; }
+    if (!run.length) run.push(line[i - 2], line[i - 1]);
+    run.push(line[i], line[i + 1]);
+  }
+  if (run.length > 2) out.push(run);
+  return out;
+}
+
 /** Vertical quay walls along the mapped river bank. */
 export function buildShore(data: ChunkData, ctx: BuildContext, structure: GeoBuf): void {
   const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE;
@@ -683,7 +698,9 @@ export function buildShore(data: ChunkData, ctx: BuildContext, structure: GeoBuf
   // Promenade railing on the stretches of river bank flagged by the streetscape pass.
   // N1-M5: within reach of Main Bazaar the bank carries the Waterfront's ring-panel railing instead.
   const lines: number[][] = [];
-  for (const line of data.rail ?? []) {
+  // Icons Q1 (round 3): no railing along the riverside stepped terrace by the Darul Hana Bridge (steps go into the water).
+  const rails = iconsEnabled() ? (data.rail ?? []).flatMap((l) => openAt(l, ox, oz)) : data.rail ?? [];
+  for (const line of rails) {
     if (!(m5Enabled() && stationOfChunk(data))) { lines.push(line); continue; }
     let run: number[] = [], kind = false;
     for (let i = 2; i < line.length; i += 2) {

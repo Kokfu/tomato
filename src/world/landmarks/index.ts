@@ -43,7 +43,7 @@ export function registerLandmarks(manager: LandmarkManager): void {
     manager.register({ buildingIds: [PAIFANG_ID], build: buildPaifang });
     manager.register({ buildingIds: [CITY_MOSQUE_BUILDING], landmarkId: 'kuching-mosque', build: buildCityMosque });
   }
-  // Icons Q1: the bronze crocodiles on the waterfront (a sculpture mapped as a point), with `?icons=0` left out.
+  // Icons Q1: the riverside steps and the two crocodiles by the Darul Hana Bridge (not mapped), with `?icons=0` left out.
   if (iconsEnabled()) manager.register({ buildingIds: [], chunks: [CROC_KEY], build: buildCrocodiles });
   // N3-M2 the weakest places: Medan Niaga Satok's halls and weekend market, The Spring's frontage (`?places=0` = night 2).
   if (placesEnabled()) {

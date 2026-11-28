@@ -1,124 +1,187 @@
-// Icons Q1: the pair of bronze crocodiles on the Kuching Waterfront that spout water during the Darul Hana musical
-// fountain show. Procedural model; positions and their basis in src/world/icons/places.ts, sources and labels in
-// docs/night2/icons/NOTES.md. Registered only with the `icons` flag (landmarks/index.ts).
+// Icons Q1 (rounds 3-4): the Kuching Waterfront's riverside stepped terrace between the Darul Hana Bridge's south
+// landing and the small jetty past the Square Tower, and the two bronze crocodiles on square plinths at its edge.
+// Procedural model; positions and their basis in src/world/icons/places.ts, sources and labels in
+// docs/night2/crocs/NOTES.md. Registered only with the `icons` flag (landmarks/index.ts).
 //
-// VERIFIED FORM (from the written description only; Sticky Mango Rice 2023, stock-photo captions): two bronze,
-// stylised, ornate crocodiles, propped up on two legs with their heads raised and their jaws wide open, with long
-// bodies like lantaka cannons, shooting long jets of water from their mouths during the show. APPROXIMATE: everything
-// else (size, the cannon rings, the scutes, the plinths, the jets' arc). No photograph was copied or traced.
-import * as THREE from 'three';
+// VERIFIED FORM (the owner's three photographs; a Mapillary sequence; looked at only): wide grey concrete steps
+// straight down into the water with no railing; a square concrete plinth at the terrace edge; on it a cast-bronze
+// crocodile with a dull blue-green verdigris, a low heavy body with the belly just above the plinth, lifting to the
+// head held out over the water, short bent legs with the elbows out and flat clawed feet, long jaws reaching forward
+// and open (the upper lifted about 30 degrees, the lower about 15 down, teeth along both), curled spiral knobs on the
+// skull and the snout, fish-scale plates with bronze-brown at their edges and on the worn parts (snout, feet, the
+// tops of the low serrated ridge along the back and tail). APPROXIMATE: every
+// dimension and angle, the number of steps, the second crocodile, the scale pattern. Nothing was copied or traced.
+import type * as THREE from 'three';
 import type { LandmarkBuilder } from '../LandmarkManager.ts';
 import { CHUNK_SIZE, WATER_LEVEL } from '../config.ts';
-import { CLOCK, clockListeners } from '../env.ts';
-import { CROC, CROC_KEY, crocodiles } from '../icons/places.ts';
-import { pageCalendar, showOn } from '../icons/calendar.ts';
+import { CROC_KEY, PLINTH, TERRACE, crocodiles, terraceTop, terraceTreads, treadHeight } from '../icons/places.ts';
 import { Model, col, type V3 } from './kit.ts';
-import { adopt, adopter } from '../worker/adopt.ts';
 
-const BRONZE = col(0x7a5930), BRONZE_DARK = col(0x553d22), BRONZE_HI = col(0xa47c45), TEETH = col(0xc8a66a), EYE = col(0x241a10);
-const GRANITE = col(0x8b8882), GRANITE_TOP = col(0xa29e96), JET = col(0x8cc8ff);
+const CONCRETE = col(0xa6a49e), RISER = col(0x8d8c86), WET = col(0x6c6a61), PLINTH_TOP = col(0xaaa8a1), PLINTH_SIDE = col(0x8f8d86);
+// dull teal verdigris in three shades, warm bronze-brown at plate edges and worn parts, a dark bronze underside
+const VERD = col(0x31534c), VERD_2 = col(0x27443e), VERD_3 = col(0x3a5d55), EDGE = col(0x573f2f), BRONZE = col(0x6a4a33), BRONZE_DARK = col(0x33251c);
+const MOUTH = col(0x38251c), TOOTH = col(0x9a8865);
 
-/** The water jets of every built pair, shown while a fountain show runs (one listener for all of them). */
-const jets = new Set<THREE.Mesh>();
-const showJets = (hour: number) => { const on = showOn(hour, pageCalendar().day); for (const j of jets) j.visible = on; };
-clockListeners.push((hour) => showJets(hour));
-// (the chunk worker builds this model: the main thread keeps the jets it rebuilds, src/world/worker/adopt.ts)
-adopter('croc-jets', (o) => {
-  const m = o as THREE.Mesh;
-  jets.add(m);
-  m.geometry.addEventListener('dispose', () => jets.delete(m));
-  m.visible = showOn(CLOCK.hour, pageCalendar().day);
-});
+/** The steps (chunk-local frame): treads, risers, and the two side ends down to the river bed. */
+function steps(m: Model, ox: number, oz: number, top: number): void {
+  const treads = terraceTreads(top, WATER_LEVEL), bed = WATER_LEVEL - 1.2;
+  const L = (r: number[], i: number): V3 => [r[i * 2] - ox, 0, r[i * 2 + 1] - oz];
+  const at = (p: V3, y: number): V3 => [p[0], y, p[2]];
+  const nseg = TERRACE.length - 1;
+  treads.forEach((t, ti) => {
+    const [a, b, c, d] = [0, 1, 2, 3].map((i) => L(t.ring, i)), up = t.k === 0 ? top : treadHeight(top, t.k - 1);
+    const below: V3 = [(a[0] + c[0]) / 2, t.h - 5, (a[2] + c[2]) / 2], land: V3 = [(a[0] + b[0]) / 2 - (d[0] - a[0]) * 4, t.h, (a[2] + b[2]) / 2 - (d[2] - a[2]) * 4];
+    m.poly([at(a, t.h), at(b, t.h), at(c, t.h), at(d, t.h)], t.dry ? CONCRETE : WET, below);
+    m.poly([at(a, t.h), at(b, t.h), at(b, up), at(a, up)], t.dry ? RISER : WET, land);
+    // ends of the flight: the first segment's start and the last segment's end
+    const seg = ti % nseg;
+    if (seg === 0) m.poly([at(a, bed), at(d, bed), at(d, t.h), at(a, t.h)], RISER, at(b, t.h));
+    if (seg === nseg - 1) m.poly([at(b, bed), at(c, bed), at(c, t.h), at(b, t.h)], RISER, at(a, t.h));
+  });
+  // the front of the last tread, down to the bed
+  for (const t of treads.slice(-nseg)) {
+    const a = L(t.ring, 0), c = L(t.ring, 2), d = L(t.ring, 3);
+    m.poly([at(d, bed), at(c, bed), at(c, t.h), at(d, t.h)], WET, [(c[0] + d[0]) / 2 - (d[0] - a[0]) * 4, t.h, (c[2] + d[2]) / 2 - (d[2] - a[2]) * 4]);
+  }
+}
 
-/** Body spine of one crocodile above its plinth top: [along, up, radius]. Tail on the plinth, head raised. */
-const SPINE: [number, number, number][] = [
-  [-2.1, 0.06, 0.035], [-1.5, 0.12, 0.09], [-0.9, 0.25, 0.17], [-0.35, 0.43, 0.25], [0.2, 0.66, 0.28], [0.62, 0.9, 0.24], [0.92, 1.08, 0.19],
+/** One plinth in the croc's frame (a river-ward from the bank line, b across, y absolute): a level block. */
+function plinth(m: Model, g: number): void {
+  const { a0, a1, hb, top } = PLINTH;
+  m.box(a0, a1, -hb, hb, WATER_LEVEL - 1.2, g + top, PLINTH_SIDE, PLINTH_TOP);
+}
+
+/** Body profile keys along the axis from the tail tip: [distance, half width, half height]; sampled finer below. */
+const KEYS: [number, number, number][] = [
+  [0, 0.02, 0.03], [0.3, 0.05, 0.06], [0.65, 0.08, 0.085], [1.0, 0.115, 0.11], [1.35, 0.155, 0.13], [1.7, 0.2, 0.15],
+  [2.0, 0.215, 0.155], [2.25, 0.2, 0.145], [2.45, 0.16, 0.12], [2.62, 0.15, 0.115],
 ];
-/** Mouth: the point between the open jaws the jet leaves from (along, up). */
-const MOUTH: [number, number] = [1.36, 1.36];
+const LEN = KEYS[KEYS.length - 1][0];
+function profile(s: number): [number, number] {
+  let i = 1;
+  while (i < KEYS.length - 1 && KEYS[i][0] < s) i++;
+  const [s0, w0, h0] = KEYS[i - 1], [s1, w1, h1] = KEYS[i], t = Math.min(1, Math.max(0, (s - s0) / (s1 - s0)));
+  return [w0 + (w1 - w0) * t, h0 + (h1 - h0) * t];
+}
+/**
+ * The axis: low and nearly level over the plinth (belly just above it, 3 degrees), lifting to about 20 degrees from the
+ * front legs forward so that the head is held up over the water.
+ */
+const angle = (s: number): number => 0.05 + 0.3 * Math.min(1, Math.max(0, (s - 1.45) / 0.7)) ** 2;
+/** Axis point and unit direction at s (a river-ward from the bank line, y above the plinth top). */
+function axis(s: number): { a: number; y: number; da: number; dy: number } {
+  let a = PLINTH.a0 + 0.13, y = 0;
+  const n = Math.max(1, Math.ceil(s / 0.05)), ds = s / n;
+  for (let j = 0; j < n; j++) { const u = angle((j + 0.5) * ds); a += Math.cos(u) * ds; y += Math.sin(u) * ds; }
+  return { a, y, da: Math.cos(angle(s)), dy: Math.sin(angle(s)) };
+}
 
-function crocodile(m: Model, y0: number, high: boolean): void {
-  const P = (a: number, y: number, b = 0): V3 => [a, y0 + y, b];
-  const seg = high ? 8 : 5;
-  for (let i = 1; i < SPINE.length; i++) {
-    const [a0, y1, r0] = SPINE[i - 1], [a1, y2, r1] = SPINE[i];
-    m.tube(P(a0, y1), P(a1, y2), r0, r1, seg, i % 2 ? BRONZE : BRONZE_DARK, i === 1);
-  }
-  // jaws, wide open: the upper one raised steeply, the lower one a little
-  m.tube(P(0.9, 1.12), P(1.42, 1.78), 0.17, 0.06, seg, BRONZE, true);
-  m.tube(P(0.92, 1.0), P(1.66, 1.2), 0.13, 0.05, seg, BRONZE_DARK, true);
-  // front legs propping the body up, and the feet
-  for (const s of [-1, 1]) {
-    m.tube(P(0.5, 0.78, s * 0.18), P(0.8, 0.02, s * 0.4), 0.085, 0.06, seg - 2, BRONZE_DARK, true);
-    m.box(0.74, 0.98, s * 0.4 - 0.09, s * 0.4 + 0.09, y0, y0 + 0.05, BRONZE);
-  }
-  if (!high) return;
-  // the cannon-like rings round the body
-  for (const t of [1.35, 2.5, 3.5, 4.55]) {
-    const i = Math.floor(t), f = t - i, [a0, y1, r0] = SPINE[i], [a1, y2, r1] = SPINE[i + 1];
-    const a = a0 + (a1 - a0) * f, y = y1 + (y2 - y1) * f, r = r0 + (r1 - r0) * f, da = (a1 - a0) * 0.06, dy = (y2 - y1) * 0.06;
-    m.tube(P(a - da, y - dy), P(a + da, y + dy), r + 0.035, r + 0.035, 10, BRONZE_HI, true);
-  }
-  // a row of scutes along the back
-  for (let a = -1.75; a <= 0.6; a += 0.24) {
-    let i = 1;
-    while (i < SPINE.length - 1 && SPINE[i][0] < a) i++;
-    const [a0, y1, r0] = SPINE[i - 1], [a1, y2, r1] = SPINE[i], f = (a - a0) / (a1 - a0), y = y1 + (y2 - y1) * f + (r0 + (r1 - r0) * f) * 0.92;
-    m.poly([P(a - 0.08, y), P(a + 0.08, y + (y2 - y1) / (a1 - a0) * 0.16), P(a + 0.01, y + 0.1)], BRONZE_HI, P(a, y - 1, 0.5));
-    m.poly([P(a - 0.08, y), P(a + 0.08, y + (y2 - y1) / (a1 - a0) * 0.16), P(a + 0.01, y + 0.1)], BRONZE_HI, P(a, y - 1, -0.5));
-  }
-  // tucked hind legs, eyes on the raised head, teeth along both jaws
-  for (const s of [-1, 1]) {
-    m.tube(P(-0.45, 0.36, s * 0.2), P(-0.25, 0.04, s * 0.36), 0.07, 0.05, 5, BRONZE_DARK, true);
-    m.tube(P(1.02, 1.36, s * 0.1), P(1.08, 1.43, s * 0.12), 0.05, 0.035, 6, EYE, true);
-  }
-  for (let k = 0; k < 5; k++) {
-    const t = 0.25 + k * 0.17;
-    for (const s of [-1, 1]) {
-      const ua = 0.9 + (1.42 - 0.9) * t, uy = 1.12 + (1.78 - 1.12) * t, ur = 0.17 + (0.06 - 0.17) * t;
-      m.poly([P(ua - 0.03, uy - ur * 0.7, s * ur * 0.55), P(ua + 0.03, uy - ur * 0.6, s * ur * 0.55), P(ua + 0.04, uy - ur * 0.7 - 0.07, s * ur * 0.55)], TEETH, P(ua, uy, 0));
-      const la = 0.92 + (1.66 - 0.92) * t, ly = 1.0 + (1.2 - 1.0) * t, lr = 0.13 + (0.05 - 0.13) * t;
-      m.poly([P(la - 0.03, ly + lr * 0.7, s * lr * 0.55), P(la + 0.03, ly + lr * 0.6, s * lr * 0.55), P(la + 0.02, ly + lr * 0.7 + 0.06, s * lr * 0.55)], TEETH, P(la, ly, 0));
+const hash = (i: number, k: number): number => { const v = Math.sin(i * 12.9898 + k * 78.233) * 43758.5453; return v - Math.floor(v); };
+/**
+ * Fish-scale plates: each quad of the loft is two triangles, a verdigris face and a darker (or bronze-brown) edge, in
+ * staggered rows, so the plates read as overlapping scales; the underside is dark bronze.
+ */
+function scale(i: number, k: number, n: number): [THREE.Color, THREE.Color] {
+  if (Math.sin(((k + 0.5) / n) * Math.PI * 2) < -0.5) return [BRONZE_DARK, BRONZE_DARK];
+  const r = hash(i, k), face = r < 0.4 ? VERD : r < 0.75 ? VERD_2 : VERD_3;
+  return [face, (i + k) % 2 === 0 && hash(k, i) < 0.55 ? EDGE : VERD_2];
+}
+
+interface Ring { a: number; y: number; da: number; dy: number; w: number; h: number }
+/** A loft of elliptical rings perpendicular to their axis (da, dy) in the a-y plane: half width w, half height h. */
+function loft(m: Model, rings: Ring[], n: number, colour: (i: number, k: number) => [THREE.Color, THREE.Color], tip?: THREE.Color): void {
+  const pts = rings.map((r) => {
+    const out: V3[] = [];
+    for (let k = 0; k < n; k++) { const u = (k / n) * Math.PI * 2, c = Math.cos(u), s = Math.sin(u); out.push([r.a - r.dy * s * r.h, r.y + r.da * s * r.h, c * r.w]); }
+    return out;
+  });
+  for (let i = 1; i < pts.length; i++) {
+    const ref: V3 = [(rings[i].a + rings[i - 1].a) / 2, (rings[i].y + rings[i - 1].y) / 2, 0];
+    for (let k = 0; k < n; k++) {
+      const [c0, c1] = colour(i, k), p00 = pts[i - 1][k], p10 = pts[i][k], p11 = pts[i][(k + 1) % n], p01 = pts[i - 1][(k + 1) % n];
+      m.poly([p00, p10, p11], c0, ref);
+      m.poly([p00, p11, p01], c1, ref);
     }
   }
+  const last = pts[pts.length - 1], e = rings[rings.length - 1], end: V3 = [e.a + e.da * 0.03, e.y + e.dy * 0.03, 0];
+  for (let k = 0; k < n; k++) m.poly([last[k], last[(k + 1) % n], end], tip ?? colour(pts.length, k)[0], [e.a - e.da, e.y - e.dy, 0]);
 }
 
-/** A jet of water from the mouth over the railing into the river (lit by the show: the lamp-glow material). */
-function jet(m: Model, y0: number): void {
-  const vx = 5.6, vy = 3.9, g = 9.8, pts: V3[] = [];
-  for (let t = 0; t < 2.5; t += 0.07) {
-    const a = MOUTH[0] + vx * t, y = y0 + MOUTH[1] + vy * t - 0.5 * g * t * t;
-    pts.push([a, y, 0]);
-    if (y < WATER_LEVEL + 0.05) break;
+/** A curled spiral knob winding inwards in the a-y plane, its base at p (verdigris, the worn outer turn bronze). */
+function knob(m: Model, p: V3, r: number, turns: number): void {
+  const steps = Math.round(turns * 8);
+  let prev: V3 = [p[0], p[1], p[2]];
+  for (let j = 1; j <= steps; j++) {
+    const t = j / steps, u = t * turns * Math.PI * 2, rr = r * (1 - 0.7 * t);
+    const q: V3 = [p[0] + Math.sin(u) * rr, p[1] + r - Math.cos(u) * rr, p[2]];
+    m.tube(prev, q, 0.02 - 0.009 * t, 0.02 - 0.009 * t, 4, t > 0.2 && t < 0.55 ? BRONZE : VERD_3, j === steps);
+    prev = q;
   }
-  for (let i = 1; i < pts.length; i++) m.tube(pts[i - 1], pts[i], 0.045 + 0.004 * i, 0.049 + 0.004 * i, 5, JET);
 }
 
-/** The pair on the promenade behind the railing (chunk 1_-1). */
+/** A short bent leg: from the body's side out to an elbow and down to a flat clawed foot on the plinth. */
+function leg(m: Model, sh: V3, el: V3, ft: V3, r: number, sb: number, claws: boolean): void {
+  m.tube(sh, el, r, r * 0.85, 6, VERD_2, true);
+  m.tube(el, ft, r * 0.85, r * 0.7, 6, VERD, true);
+  m.box(ft[0] - 0.05, ft[0] + 0.07, ft[2] - 0.045, ft[2] + 0.045, ft[1] - 0.025, ft[1] + 0.01, BRONZE);
+  if (claws) for (const c of [-1, 0, 1]) m.tube([ft[0] + 0.06, ft[1] - 0.005, ft[2] + c * 0.03], [ft[0] + 0.12, ft[1] - 0.02, ft[2] + c * 0.042 + sb * 0.01], 0.014, 0.005, 3, BRONZE, true);
+}
+
+/** A bronze crocodile: tail on the plinth, low heavy body lifting to the head held out over the water, jaws open. */
+function crocodile(m: Model, g: number, high: boolean): void {
+  const y0 = g + PLINTH.top, n = high ? 14 : 6;
+  const ss = high ? Array.from({ length: Math.round(LEN / 0.12) + 1 }, (_, j) => (j * LEN) / Math.round(LEN / 0.12)) : KEYS.map((k) => k[0]);
+  const ring = (s: number): Ring => { const p = axis(s), [w, h] = profile(s); return { a: p.a, y: y0 + p.y + h * 0.97, da: p.da, dy: p.dy, w, h }; };
+  loft(m, ss.map(ring), n, (i, k) => scale(i, k, n));
+  // the open jaws reaching forward from the skull: the upper one lifted about 30 degrees, the lower one about 15 down
+  const hd = ring(LEN), ha = hd.a, hy = hd.y;
+  const jaw = (ang: number, len: number, w0: number, h0: number, dy0: number, inner: number): void => {
+    const da = Math.cos(ang), dy = Math.sin(ang);
+    const rings = [0, 0.3, 0.6, 0.85, 1].map((t) => ({ a: ha + da * len * t, y: hy + dy0 + dy * len * t, da, dy, w: w0 * (1 - 0.62 * t), h: h0 * (1 - 0.5 * t) }));
+    loft(m, rings, n, (i, k) => (Math.sin(((k + 0.5) / n) * Math.PI * 2) * inner > 0.3 ? [MOUTH, MOUTH] : i >= 4 ? [BRONZE, BRONZE] : scale(i + 30, k, n)), BRONZE);
+    if (!high) return;
+    for (let t = 0.15; t < 0.92; t += 0.11) for (const sb of [-1, 1]) {
+      const a = ha + da * len * t, y = hy + dy0 + dy * len * t, w = w0 * (1 - 0.62 * t) * 0.8, hh = h0 * (1 - 0.5 * t);
+      const ea = -dy * hh * inner, ey = da * hh * inner, ta = -dy * 0.04 * inner, ty = da * 0.04 * inner;
+      m.poly([[a + ea - da * 0.018, y + ey - dy * 0.018, sb * w], [a + ea + da * 0.018, y + ey + dy * 0.018, sb * w], [a + ea + ta, y + ey + ty, sb * w * 0.95]], TOOTH, [a, y, 0]);
+    }
+  };
+  jaw(0.52, 0.62, 0.12, 0.07, 0.025, -1);
+  jaw(-0.26, 0.6, 0.11, 0.055, -0.06, 1);
+  // short bent legs, elbows out, flat clawed feet on the plinth beside the body
+  for (const sb of [-1, 1]) {
+    const f = ring(1.5), fw = f.w, fy = f.y - f.h * 0.25;
+    leg(m, [f.a, fy, sb * fw * 0.8], [f.a - 0.03, y0 + 0.14, sb * (fw + 0.17)], [f.a + 0.07, y0 + 0.025, sb * (fw + 0.11)], 0.06, sb, high);
+    const k = ring(0.75), kw = k.w, ky = k.y - k.h * 0.25;
+    leg(m, [k.a, ky, sb * kw * 0.8], [k.a - 0.08, y0 + 0.11, sb * (kw + 0.15)], [k.a - 0.02, y0 + 0.025, sb * (kw + 0.1)], 0.05, sb, high);
+    if (high) m.tube([ha - 0.03, hy + hd.h * 0.85, sb * 0.07], [ha + 0.05, hy + hd.h * 1.1, sb * 0.08], 0.033, 0.024, 5, BRONZE_DARK, true); // eye ridge
+  }
+  if (!high) return;
+  // curled spiral knobs on top of the skull and at the tip of the upper jaw
+  knob(m, [ha - 0.06, hy + hd.h * 0.9, 0.05], 0.055, 1.3);
+  knob(m, [ha - 0.06, hy + hd.h * 0.9, -0.05], 0.055, 1.3);
+  knob(m, [ha + Math.cos(0.52) * 0.56, hy + 0.06 + Math.sin(0.52) * 0.56, 0], 0.045, 1.3);
+  // a low serrated ridge along the back and the tail, the worn tops bronze
+  for (let s = 0.12; s < LEN - 0.12; s += 0.09) {
+    const r = ring(s), nx = -r.dy, ny = r.da;
+    const base = (d: number): V3 => [r.a + d * r.da + nx * r.h, r.y + d * r.dy + ny * r.h, 0];
+    const peak: V3 = [r.a + 0.015 * r.da + nx * (r.h + 0.035), r.y + 0.015 * r.dy + ny * (r.h + 0.035), 0];
+    m.poly([base(-0.04), base(0.04), peak], BRONZE, [r.a, r.y, 0.3]);
+    m.poly([base(-0.04), base(0.04), peak], BRONZE, [r.a, r.y, -0.3]);
+  }
+}
+
+/** The terrace and the two crocodiles on their plinths (chunk 0_-1). */
 export const buildCrocodiles: LandmarkBuilder = ({ data, ctx }) => {
   if (`${data.cx}_${data.cz}` !== CROC_KEY) return null;
   const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE, high = ctx.detail === 'high';
-  const body = new Model(), water = new Model();
+  const top = terraceTop((x, z) => ctx.height.sample(x, z));
+  const m = new Model().world();
+  steps(m, ox, oz, top);
   for (const c of crocodiles()) {
-    const g = ctx.height.sample(c.x, c.z), f = { cx: c.x - ox, cz: c.z - oz, ux: c.ux, uz: c.uz };
-    body.frame(f);
-    body.box(CROC.plinthA0, CROC.plinthA1, -CROC.plinthB, CROC.plinthB, g - 0.25, g + CROC.plinthH, GRANITE, GRANITE_TOP);
-    crocodile(body, g + CROC.plinthH, high);
-    if (high) { water.frame(f); jet(water, g + CROC.plinthH); }
+    m.frame({ cx: c.x - ox, cz: c.z - oz, ux: c.ux, uz: c.uz });
+    plinth(m, top);
+    crocodile(m, top, high);
   }
-  const mesh = body.mesh(ctx, 'bronze-crocodiles');
-  if (!mesh) return null;
-  if (!high) return mesh;
-  const group = new THREE.Group();
-  group.name = 'bronze-crocodiles-pair';
-  group.add(mesh);
-  const spray = water.mesh(ctx, 'bronze-crocodiles-jets');
-  if (spray) {
-    spray.material = ctx.mats.lampGlow;
-    spray.castShadow = spray.receiveShadow = false;
-    delete spray.userData.landmark;
-    adopt(spray, 'croc-jets');
-    group.add(spray);
-  }
-  return group;
+  return m.mesh(ctx, 'bronze-crocodiles');
 };

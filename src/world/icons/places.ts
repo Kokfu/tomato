@@ -1,41 +1,107 @@
 // Where the Kuching icons Q1-Q2 stand (world metres: x = east, z = -north). Pure geometry, no three.js: the mesh
 // builders, the collision world, the walkers and the unit tests read the same numbers.
 //
-// Q1 bronze crocodiles. The only mapped candidate is OSM node 12778741083 (tourism=artwork, artwork_type=sculpture,
-// material=metal, no name) at 1.55885 N 110.34717 E = (297.5, -39.1), 18 m from the river. Matching it to the
-// crocodiles is an inference (APPROXIMATE): it is the only metal sculpture on the south bank, it stands directly across
-// the river from the musical fountain (OSM node 6874457285, (281.3, -273.2), at the State Assembly's bank) as the
-// sources describe ("on the waterfront opposite the State Legislative Assembly", Sticky Mango Rice 2023; "near the
-// iconic crocodile sculpture", a fountain-watching spot, Borneo Post 26 Nov 2026), and Commons photographs of the
-// show (Cerevisae, CC BY-SA 4.0, 2019) were taken from this stretch of the bank. No photograph of the crocodiles with
-// a licence for this project was found (Commons: none; Mapillary 2024 sequences along the railing here: not in view).
-// The pair is therefore placed on the promenade just behind the railing where the node meets the bank, facing the
-// river, 4 m apart. Their size and spacing are APPROXIMATE (the blog gives no dimensions).
-//
-// Q2 banana fritter cart. OSM node 6169950885 "Banana Fritter - pushcart in front of temple" (1.55843 N 110.34557 E)
-// lies at the west corner of the Hiang Thian Siang Ti temple's forecourt, at the street edge: (119.0, 8.0), which is
-// (u, v) = (+5.95, -0.84) in the temple anchor's frame (u along the street, v towards the street). Until now the game
-// drew a generic cart with an umbrella at the forecourt's east corner (u = -6.6). VERIFIED: the corner (OSM, a single
-// mapper in 2018, a few metres of error); APPROXIMATE: the exact spot and the way the cart stands.
+// Q1 bronze crocodiles, rebuilt (round 3) from the owner's two photographs and a Mapillary sequence (janvanbekkum,
+// 14 Jan 2020, CC BY-SA 4.0, looked at only): the crocodiles stand on square concrete plinths at the edge of the
+// riverside stepped terrace that runs from the Darul Hana Bridge's south landing along the bank past the Square Tower
+// to the small jetty with the white riverside tower. Wide grey steps run straight down into the water; there is no
+// railing. VERIFIED: the terrace, its place between the bridge landing and the jetty (both photographs, the Mapillary
+// images), one crocodile on a plinth about 44 m along the bank from the bridge end of the straight run (Mapillary
+// camera at 1.56031 N 110.34587 E, the crocodile 3-5 m in front of it). APPROXIMATE: the second crocodile (two per the
+// blog Sticky Mango Rice 2023; a dark shape on a block by the bridge landing in the same Mapillary image; round 4's
+// close-up has the bridge pylon right behind a crocodile, so one stands by the landing), the terrace's exact ends,
+// the number and size of the steps (about 0.2 m risers, 0.4 m treads), the plinths' size, and the crocodiles' size.
+// Round 4 (the owner's close-up photograph, a stock photo, looked at only): the body is straight and rises from the
+// tail on the plinth to the raised head, propped on short front legs at the plinth's river edge, the jaws wide open
+// over the water; cast bronze with a blue-green verdigris and fish-scale plates. (So the blog's "propped up on two
+// legs, heads pointed upwards, mouths opened impossibly wide" was right about the pose; its jets are still unconfirmed.) Round 1 placed them at OSM node 12778741083, 270 m east: that node is some other
+// metal sculpture (or misplaced). The water jets are dropped: the only source is the blog, which does not say the
+// author saw them.
 
-/** OSM node 12778741083 (the metal sculpture), world metres. */
-export const CROC_NODE = { x: 297.5, z: -39.1 };
-/** The river bank edge nearest to the node (OSM river area relation 4422752, segment (298.00, -61.19)-(313.18, -50.00)). */
-const BANK = { x: 298.0, z: -61.19, tx: 0.8049, tz: 0.5934 };
-/** Unit vector from the bank towards the river (and the fountain beyond). */
-export const CROC_FACING = { ux: BANK.tz, uz: -BANK.tx };
-/** Chunk that holds the pair. */
-export const CROC_KEY = '1_-1';
-/** Distance of the pair's centre behind the bank edge, and half the distance between the two. */
-export const CROC_BACK = 2.4, CROC_HALF_GAP = 2.0;
-/** One crocodile: plinth (along the body, across, height) and the length behind / ahead of the model's origin. */
-export const CROC = { plinthA0: -2.25, plinthA1: 1.3, plinthB: 0.62, plinthH: 0.32, tail: 2.1, head: 1.95 };
+/** The bank where the terrace is (OSM river area relation 4422752, vertices in world metres), bridge end first. */
+export const TERRACE: readonly [number, number][] = [[100.25, -253.76], [117.49, -240.57], [154.5, -210.77], [172.19, -198.54]];
+/** Chunk that holds the terrace and the crocodiles. */
+export const CROC_KEY = '0_-1';
+/** Steps: riser and tread (metres), and how many treads lie under the water below the last dry one. */
+export const STEP = { rise: 0.2, tread: 0.4, wet: 2 };
+/** Stations (metres along TERRACE from the bridge end) of the plinths with a crocodile. */
+export const CROC_STATIONS = [7, 65.7];
+/** Plinth: from `a0` (landward, on the promenade) to `a1` (over the top steps), half width, top above the promenade. */
+export const PLINTH = { a0: -0.75, a1: 1.15, hb: 0.5, top: 0.3 };
 
-/** The two crocodiles: model origin (on the ground) and the unit vector they face. */
+const segs = TERRACE.slice(1).map((b, i) => {
+  const a = TERRACE[i], l = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / l, tz = (b[1] - a[1]) / l;
+  return { a, l, tx, tz, nx: tz, nz: -tx }; // (nx, nz): towards the river (north side of a west-to-east bank)
+});
+export const TERRACE_LENGTH = segs.reduce((s, g) => s + g.l, 0);
+
+/** Point and river-ward unit normal at station `s` along the terrace. */
+export function terraceAt(s: number): { x: number; z: number; ux: number; uz: number } {
+  let d = Math.max(0, Math.min(TERRACE_LENGTH, s));
+  for (const g of segs) {
+    if (d <= g.l || g === segs[segs.length - 1]) return { x: g.a[0] + g.tx * d, z: g.a[1] + g.tz * d, ux: g.nx, uz: g.nz };
+    d -= g.l;
+  }
+  throw new Error('unreachable');
+}
+
+/** Distance from the terrace's bank line (and the station there), or null beyond its ends. */
+export function terraceStation(x: number, z: number): { s: number; d: number } | null {
+  let best: { s: number; d: number } | null = null, s0 = 0;
+  for (const g of segs) {
+    const t = (x - g.a[0]) * g.tx + (z - g.a[1]) * g.tz;
+    if (t >= -0.01 && t <= g.l + 0.01) {
+      const d = Math.abs((x - g.a[0]) * g.nx + (z - g.a[1]) * g.nz);
+      if (!best || d < best.d) best = { s: s0 + Math.max(0, Math.min(g.l, t)), d };
+    }
+    s0 += g.l;
+  }
+  return best;
+}
+
+/** True on the terrace's bank line (where the promenade railing is left out). */
+export function onTerrace(x: number, z: number): boolean {
+  const t = terraceStation(x, z);
+  return !!t && t.d < 1.5;
+}
+
+/** Promenade height at the terrace: the terrain at its bank vertices, averaged (the steps are level along it). */
+export function terraceTop(sample: (x: number, z: number) => number): number {
+  return TERRACE.reduce((s, [x, z]) => s + sample(x, z), 0) / TERRACE.length;
+}
+
+/** Height of tread k (0 = the first step below the promenade at height `top`). */
+export const treadHeight = (top: number, k: number): number => top - (k + 1) * STEP.rise;
+
+/**
+ * The treads, river-ward of the bank line: one quad per segment and tread (mitred at the bends), with its height.
+ * `top` is the promenade height at the bank. Treads under water have `dry` false (drawn, not walked on).
+ */
+export function terraceTreads(top: number, waterLevel: number): { ring: number[]; h: number; k: number; dry: boolean }[] {
+  const n = Math.max(1, Math.floor((top - waterLevel - 0.05) / STEP.rise)) + STEP.wet;
+  // mitred river-ward offsets at each vertex
+  const mit = TERRACE.map((_, i) => {
+    const g0 = segs[Math.max(0, i - 1)], g1 = segs[Math.min(segs.length - 1, i)];
+    let mx = g0.nx + g1.nx, mz = g0.nz + g1.nz;
+    const l = Math.hypot(mx, mz);
+    mx /= l; mz /= l;
+    const k = 1 / (mx * g1.nx + mz * g1.nz);
+    return [mx * k, mz * k];
+  });
+  const out: { ring: number[]; h: number; k: number; dry: boolean }[] = [];
+  for (let k = 0; k < n; k++) {
+    const d0 = k * STEP.tread, d1 = (k + 1) * STEP.tread, h = treadHeight(top, k);
+    for (let i = 0; i < segs.length; i++) {
+      const [ax, az] = TERRACE[i], [bx, bz] = TERRACE[i + 1], [ma, mb] = mit[i], [na, nb] = mit[i + 1];
+      out.push({ ring: [ax + ma * d0, az + mb * d0, bx + na * d0, bz + nb * d0, bx + na * d1, bz + nb * d1, ax + ma * d1, az + mb * d1], h, k, dry: h > waterLevel + 0.05 });
+    }
+  }
+  return out;
+}
+
+/** The plinths with their crocodiles: origin on the bank line, unit vector towards the river. */
 export function crocodiles(): { x: number; z: number; ux: number; uz: number }[] {
-  const along = (CROC_NODE.x - BANK.x) * BANK.tx + (CROC_NODE.z - BANK.z) * BANK.tz;
-  const px = BANK.x + BANK.tx * along - CROC_FACING.ux * CROC_BACK, pz = BANK.z + BANK.tz * along - CROC_FACING.uz * CROC_BACK;
-  return [-1, 1].map((s) => ({ x: px + BANK.tx * CROC_HALF_GAP * s, z: pz + BANK.tz * CROC_HALF_GAP * s, ux: CROC_FACING.ux, uz: CROC_FACING.uz }));
+  return CROC_STATIONS.map((s) => terraceAt(s));
 }
 
 /** A rectangle round (x, z): `a0..a1` along (ux, uz), `-hb..hb` across, as a flat ring [x, z, ...]. */
@@ -45,16 +111,24 @@ export function rect(x: number, z: number, ux: number, uz: number, a0: number, a
   return r;
 }
 
-/** The crocodiles' plinths block walkers and the player (with `iconsEnabled()`; the caller checks). */
+/** The plinths block walkers and the player (with `iconsEnabled()`; the caller checks). */
 export function crocObstacles(key: string): { ring: number[]; h: number }[] {
   if (key !== CROC_KEY) return [];
-  return crocodiles().map((c) => ({ ring: rect(c.x, c.z, c.ux, c.uz, CROC.plinthA0, CROC.plinthA1, CROC.plinthB), h: 1.6 }));
+  return crocodiles().map((c) => ({ ring: rect(c.x, c.z, c.ux, c.uz, PLINTH.a0, PLINTH.a1, PLINTH.hb), h: PLINTH.top + 1.0 }));
 }
 
-/** No inferred tree stands on the crocodiles. */
+/** No inferred tree stands on the plinths or the steps. */
 export function crocKeepOut(x: number, z: number): boolean {
-  return crocodiles().some((c) => Math.hypot(x - c.x, z - c.z) < 5);
+  if (crocodiles().some((c) => Math.hypot(x - c.x, z - c.z) < 4)) return true;
+  const t = terraceStation(x, z);
+  return !!t && t.d < 4;
 }
+
+// Q2 banana fritter cart. OSM node 6169950885 "Banana Fritter - pushcart in front of temple" (1.55843 N 110.34557 E)
+// lies at the west corner of the Hiang Thian Siang Ti temple's forecourt, at the street edge: (119.0, 8.0), which is
+// (u, v) = (+5.95, -0.84) in the temple anchor's frame (u along the street, v towards the street). Until now the game
+// drew a generic cart with an umbrella at the forecourt's east corner (u = -6.6). VERIFIED: the corner (OSM, a single
+// mapper in 2018, a few metres of error); APPROXIMATE: the exact spot and the way the cart stands.
 
 /** The cart in the frame of the temple's site anchor: along the street (u), towards the street (v), turn. */
 export const FRITTER = { u: 5.6, v: 0.45, ry: 0 };
