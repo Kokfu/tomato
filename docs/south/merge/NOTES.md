@@ -93,3 +93,102 @@ name on the main thread. Unit test `tests/unit/merge-adopt.test.ts`. No other bu
   the Lambert twins show N3-M3's wet road, puddles, warm tint, lamp light on the facades and the dry five-foot ways as the
   PBR materials do. The one visible difference is flatter, darker parked-car paint on the twins: P2's known half-vector
   issue (`lowTier.ts` `kL - kVv`, see P3's notes), not from the merge.
+
+## The owner's phone (Huawei Y9 Prime 2019, Low, `tools/dev/phone-bench.sh`, adaptation on, `--settle=60`)
+
+The bench passes no time of day, and on the phone (`navigator.webdriver` false) the game then runs its own clock with
+random showers. Every run here pins it: `--query=time=day&rain=off` (09:40) or `time=night&rain=off` (21:00).
+The drive-bench JSON files (about 3.5 MB a run) are kept out of git in `C:/Kuching3D-night-builds/merge-bench-raw/<series>/`;
+the `.txt` logs and the summaries are in `raw/`. Builds: `C:/Kuching3D-night-builds/merge` (`103d603`), `merge2` (`b250c61`),
+`merge3` (`cdfabe0`), `merge4` (`7736f96`), `merge5`/`merge6` (diagnostic), `merge7` (`4d42c50`, the final code).
+
+### By day: the merge against P3's build, 3 alternating cold pairs (`raw/day/`, `raw/day-summary.md`, `raw/day-adapt.md`)
+
+| p95 ms (each run) | A | C | E | F |
+|---|---|---|---|---|
+| P3's build (`p3-final`), today | **32.6** (33.1, 32.6, 32.3) | **31.6** (31.5, 31.7, 31.6) | **29.9** (28.8, 30.1, 29.9) | **30.3** (30.3, 30.3, 30.1) |
+| Merge (`merge`, `103d603`) | **33.0** (33.0, 32.8, 34.1) | **32.4** (32.0, 32.4, 32.5) | **30.0** (30.6, 30.0, 29.9) | **30.2** (30.1, 30.3, 30.2) |
+| P3's own numbers | 33.3 | 31.7 | 29.8 | 30.1 |
+| Mean frame, P3 build → merge | 23.2 → 23.8 | 21.7 → 22.1 | 19.7 → 19.9 | 19.4 → 19.6 |
+
+- **Within budget by day** (A ≤ 33.3 as accepted; C, E, F ≤ 33). The merge costs about 0.5 ms of A's mean frame and 0.4 ms of
+  C's (both held at the scale floor 0.75 all run), nothing measurable in E and F.
+- **The e2e fix's look-ahead change (F):** p95 30.2 against P3's 30.1 (and P3's build today 30.3), worst frame 59–68 ms against
+  56–69, no frame over 100 ms in F in any run. No cost seen.
+- **Frames over 100 ms:** merge C 2 (159, 107 ms), E 1 (108 ms); P3's build C 2, E 1. All seven are "other": no chunk build,
+  no new program or texture, new geometry in one (one buffer). These runs were without `--gl-calls`, so upload bytes were
+  not counted; by the frames' own records none is from building, and the class matches P1's traced GPU-process stalls.
+
+### By night (21:00, dry): N3-M3's lights put the Low old town over budget
+
+Same build, `?nightlight=0` (night 2's night) against the default, alternating cold runs, adaptation on.
+
+| p95 ms | A | C | E | F |
+|---|---|---|---|---|
+| Merge `103d603`, `nightlight=0` / on (1 pair, `raw/night/`) | 32.7 / **36.8** | 32.1 / **35.8** | 30.9 / 33.2 | 30.6 / 33.0 |
+| + view-space lights, flat uniforms, ground skip `cdfabe0` (`raw/night-fix/`, A and C only: the USB link dropped) | 33.3 / **35.8** | 32.1 / **34.6** | – | – |
+| + one packed array, sphere test `7736f96`, 2 pairs (`raw/night-fix2/`) | 33.4, 33.5 / **36.2, 36.1** | 32.0, 31.8 / **35.0, 34.7** | – | – |
+| Final code `4d42c50` (same shaders as `7736f96`), 2 pairs (`raw/night-final/`) | – | – | 30.1, 30.2 / **30.8, 30.9** | 31.1, 30.7 / **31.8, 31.4** |
+
+- **E and F hold the budget at night** (≤ 31.8 ms). **A and C do not: about +2.7 ms p95 (36 / 35 ms)**, both at the scale floor
+  0.75 all run, so adaptation has nothing left to give. Note that A is already at 33.3–33.5 at night with the lights off.
+- **Where the cost is** (mean frame buckets, A): JavaScript draw time +1.5 ms and GPU/other +2.3 ms at first. The JS part was
+  three.js re-sending the light arrays on every material switch (it does not cache uniform arrays): flat `Float32Array`s and
+  then one packed array cut it to +0.9 and +0.6 ms. The GPU part did not move.
+- **Diagnostic, scene A at full Low resolution (no adaptation), mean frame** (`raw/night-diag*/`, `?nlfix=` / `?nlheads=`,
+  2 runs each): lights off 28.7; lit shaders with every slot empty 29.1; 1 lamp + 1 headlight 32.8; 3 lamps 32.8; Low's
+  default 3 lamps + 1 headlight 34.3 ms. The same light term **unrolled** (constant indices, no loop): 34.2 against 34.5
+  with the loop, i.e. no gain, so it was not kept. **The cost is the light maths on the pixels the lights reach** (the shop
+  lights and headlights cover most of the near street in Jalan China), not the loop or the uniforms. It cannot be cut further
+  without lighting fewer pixels, i.e. without changing the look.
+- **What was kept** (`cdfabe0`, `7736f96`, all presets, the same picture; desktop Medium and Low night shots without traffic
+  differ by at most 9 of 255 levels, `nightRain.ts` + one call in `NightLights.update`): the light uniforms in one flat,
+  packed array with view-space positions and beam directions worked out once a frame (`syncShaderLights`); a lamp or
+  headlight slot skipped at once on level ground (it added exactly 0 there: its pool is drawn already); one view-space
+  sphere round all lit slots, outside which the loop is skipped. New unit test `merge-nightlights.test.ts`.
+- **Fewer lights does not fix it:** Low with 2 lamps + 1 headlight (`?nlfix=2`, adaptation on, 2 runs, `raw/night-option/`):
+  A 35.6, 36.2 and C 34.5, 34.5 ms, against 36.1–36.2 and 34.7–35.0 with Low's 3 + 1. The diagnostic above agrees: the first
+  lights cost most, since together they light nearly every near pixel.
+- **Not done, and why:** a Medium- or High-visible change was ruled out; a Low-only cut that keeps the look does not exist
+  on this evidence (fewer lights save ≤ 0.6 ms of p95, and the term itself is the cost). What would meet 33 ms in A and C at
+  night is visibly cheaper: (a) no light term on the Low old town at night (A and C would return to 33.3–33.5, the
+  lights-off level), (b) a lower render-scale floor at night only (0.75 → about 0.65 on Low; P3 measured the floor's
+  softness by day), or (c) accepting about 36 / 35 ms at night in the old town on Low (no frame slower than 30 fps more
+  often than by day: 0 frames over 50 ms in A, 10–11 in C, as with the lights off). **This is the owner's call**; nothing
+  was changed for it here.
+
+## What S2 must know
+
+- **S2 regenerates every chunk.** N3-M2's data changes are in the generator, so they come back by themselves if S2 runs the
+  whole chain: `tools/generate-world/build-context.ts` is the last step of `npm run data:streetscape` (part of
+  `data:build`). It writes each chunk's `ctx` (neighbouring major roads, streets, shoreline and Kampung roads within
+  100 / 40 / 100 / 170 m) and `BuildingData.cl` (machine-detected footprints within 16 m of the City Mosque,
+  `LANDMARK_CLEAR`, building `233622270`). If S2 regenerates chunks some other way, run it afterwards (idempotent); without
+  it building types flip at chunk borders again and the mosque forecourt's three footprints come back.
+- **Ids the hand-built places depend on:** The Spring `SPRING_ID = 166091377` (OSM way), Satok's halls `SATOK_HALLS` (OSM ways,
+  `district/satok.ts`) and their chunks `SATOK_CHUNKS = ['-10_1', '-11_1']`, the crocodiles `CROC_KEY` (the chunk of OSM node
+  12778741083). Chunk keys stay right as long as the origin stays (PLAN_SOUTH keeps it). **The Spring becomes whole in S2**
+  (today the map's south edge cuts it): its footprint changes, so `theSpring.ts` fits the frontage to the new outline
+  (`springFace`); check view 10 after S2 and before S3a builds on it.
+- **New landmark code runs in the chunk worker.** A builder that keeps a reference to what it built (to switch it later, as
+  the crocodiles' jets do) must tag it with `adopt(o, name)` and register an `adopter(name, …)`
+  (`src/world/worker/adopt.ts`); one that makes its own material needs `MODULE_MATERIALS` (P1). Chunk-data corrections go in
+  `patchChunkData` (`worker/chunkData.ts`), never inline in `ChunkManager.fetchChunk`.
+- **Night on Low** is over budget in the old town (above). S2's new south is light-street country (like E and F, which hold
+  at night), but S2's new bench drive to the airport should be measured by day and by night.
+
+## Pitfalls met here
+
+- **A leftover preview server on the probe's port served an old build** (port 4199): the first night-light probe measured
+  code without N3-M3. Check what listens on a port before trusting a tool that spawns `vite preview` with `--strictPort` off
+  or polls an existing server. Several P1/P2 `vite preview` processes of earlier sessions are still running on this laptop.
+- **Stopping `phone-bench.sh` from its parent does not stop it:** the inner `bash` and `drive-bench` keep going (one started
+  the next run and held port 4196). Find them by command line and kill those PIDs; then close the game tabs they left on the
+  phone. `curl /json/close` did not close them on this Chrome; Playwright's browser CDP session `Target.closeTarget` did. A
+  stale game tab makes every later run time out at "ready" after 5 min with an empty output file.
+- **The phone's screen was off** (swipe lock, no PIN) during one series: every run timed out. `adb shell input keyevent
+  KEYCODE_WAKEUP` and `wm dismiss-keyguard`, then bring Chrome to the front. Check `dumpsys power | grep "Display Power"`
+  before a series.
+- **The USB link dropped once** mid-run (`adb: device not found`); the series then raced through its remaining runs.
+- **The phone's own clock and showers:** the bench passes no time; always pin `--query=time=…&rain=off` on the phone.
+- The full e2e takes 41 min here; the layout specs rewrite `docs/screenshots/*.png` (restore them).

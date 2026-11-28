@@ -1,0 +1,12 @@
+night-01-waterfront {"fps":60,"calls":125,"tris":320028,"geo":304,"tex":53,"chunks":21,"pos":[-188.9,1.8,-202]}
+night-04-india-street {"fps":60,"calls":93,"tris":112200,"geo":304,"tex":53,"chunks":21,"pos":[-134.1,5.4,-110.1]}
+night-07-padungan-cat-statue {"fps":60,"calls":98,"tris":89073,"geo":318,"tex":57,"chunks":24,"pos":[1074.8,6,239.2]}
+night-12-trunk-road-openg {"fps":60,"calls":98,"tris":110217,"geo":263,"tex":54,"chunks":21,"pos":[-321,10.9,1290]}
+night-14-jalan-china-control {"fps":60,"calls":128,"tris":475739,"geo":339,"tex":57,"chunks":24,"pos":[156.6,8,17.2]}
+rain-02-main-bazaar {"fps":60,"calls":145,"tris":463185,"geo":372,"tex":61,"chunks":27,"pos":[285.5,2.1,-8.9]}
+rain-04-india-street {"fps":60,"calls":99,"tris":122923,"geo":367,"tex":62,"chunks":27,"pos":[-134.1,5.4,-110.1]}
+rain-12-trunk-road-openg {"fps":60,"calls":92,"tris":111015,"geo":286,"tex":59,"chunks":24,"pos":[-321,10.9,1290]}
+nightrain-12-trunk-road-openg {"fps":60,"calls":99,"tris":112167,"geo":286,"tex":59,"chunks":24,"pos":[-321,10.9,1290]}
+nightrain-14-jalan-china-control {"fps":60,"calls":131,"tris":478303,"geo":349,"tex":59,"chunks":24,"pos":[156.6,8,17.2]}
+x-seam-rain {"fps":60,"calls":142,"tris":533292,"geo":350,"tex":59,"chunks":24,"pos":[152,8.1,24]}
+x-car-rain-day {"fps":60,"calls":98,"tris":103245,"geo":297,"tex":59,"chunks":24,"pos":[-321,11,1290]}
