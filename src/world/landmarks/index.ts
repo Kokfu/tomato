@@ -12,6 +12,9 @@ import { buildCatColumn, buildPaifang } from './padungan.ts';
 import { buildCityMosque, CITY_MOSQUE_BUILDING } from './cityMosque.ts';
 import { CAT_COLUMN, PAIFANG_ID } from '../district/padungan.ts';
 import { m5Enabled } from '../district/m5.ts';
+import { iconsEnabled } from '../icons/iconsFlag.ts';
+import { CROC_KEY } from '../icons/places.ts';
+import { buildCrocodiles } from './crocodiles.ts';
 
 /**
  * Register custom landmark models (overrides for generic generated buildings).
@@ -35,4 +38,6 @@ export function registerLandmarks(manager: LandmarkManager): void {
     manager.register({ buildingIds: [PAIFANG_ID], build: buildPaifang });
     manager.register({ buildingIds: [CITY_MOSQUE_BUILDING], landmarkId: 'kuching-mosque', build: buildCityMosque });
   }
+  // Icons Q1: the bronze crocodiles on the waterfront (a sculpture mapped as a point), with `?icons=0` left out.
+  if (iconsEnabled()) manager.register({ buildingIds: [], chunks: [CROC_KEY], build: buildCrocodiles });
 }

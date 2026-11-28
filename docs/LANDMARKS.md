@@ -176,6 +176,19 @@ roof data for Kuching):
   per chunk. The extract contains no `building=shophouse` tags, so the "narrow shophouse unit"
   ridge rule in the code is currently unused.
 
+## Bronze crocodiles (icons Q1, flag `icons`)
+
+`crocodiles.ts`, registered for chunk `1_-1` like the Padungan statues (a sculpture mapped as a point, so its position
+is a world-metre constant in `src/world/icons/places.ts`, derived from OSM node 12778741083 and the mapped river bank).
+Two stylised bronze crocodiles on granite plinths behind the promenade railing, jaws raised towards the river, plus a
+second mesh of water jets drawn with the lamp-glow material and shown only during the Darul Hana fountain show
+(`src/world/icons/calendar.ts`). The plinths block walkers. **Position APPROXIMATE**: the node's identity as the
+crocodiles is inferred, and no licensed photograph was found; form from a written description only. Details and
+sources: `docs/night2/icons/NOTES.md`.
+
+The Great Cat (`padungan.ts`) also changed under `icons`: electric-blue eyes and a festival outfit by date (lanterns
+on its frame for CNY, a lamp-glow mesh of bulbs for Deepavali and Christmas).
+
 ## Registered landmark models (V4)
 
 Hiang Thian Siang Ti Temple, Lau Ya Keng Food Court and the Yang Choon Tai opera stage are drawn by dedicated glTF models through the landmark registry (`src/world/landmarks/registry.ts`), not by the builders described above. See [LANDMARK_RECONSTRUCTION.md](LANDMARK_RECONSTRUCTION.md) and [LANDMARK_AUDIT.md](LANDMARK_AUDIT.md).

@@ -2,13 +2,19 @@
 // Procedural models. What is real, what is a verified form and what is approximate: src/world/district/padungan.ts
 // and docs/night/m5-padungan-cat-statue.md. Registered only when the m5 flag is on (landmarks/index.ts), so `?m5=0`
 // keeps the N1-M4 rendering (the gate as a generic block, no statues).
-import type * as THREE from 'three';
+// Icons Q3 (flag `icons`): the Great Cat's eyes are electric blue (repainted in early 2025, Borneo Post 4 Apr 2025)
+// and it wears the festival outfit of the game's date (src/world/icons/calendar.ts). It raises its LEFT forepaw
+// (360tour; the gate photograph): `cat(..., paw = true)` raises the cat's own left (-b) paw, checked and unchanged.
+import * as THREE from 'three';
 import type { LandmarkBuilder } from '../LandmarkManager.ts';
+import type { BuildContext } from '../ChunkManager.ts';
 import { CHUNK_SIZE } from '../config.ts';
 import { CAT, CAT_COLUMN, COLUMN, GATE, GREAT_CAT, paifang } from '../district/padungan.ts';
+import { iconsEnabled } from '../icons/iconsFlag.ts';
+import { pageCalendar, type Outfit } from '../icons/calendar.ts';
 import { Model, col, type V3 } from './kit.ts';
 
-const WHITE = col(0xf4f2ec), WHITE_2 = col(0xdedbd2), EYE = col(0x2a2d33);
+const WHITE = col(0xf4f2ec), WHITE_2 = col(0xdedbd2), EYE = col(0x2a2d33), EYE_BLUE = col(0x1f6dff);
 const PLINTH = col(0x5b6068), DRUM = col(0x8b9198), SHAFT = col(0x9aa0a8), SHAFT_2 = col(0x8a9099);
 const LEAF = col(0x1f7a4d), FLOWER = col(0xc8202a), GOLD = col(0xd9b23a), BLUE = col(0x24418f);
 const PIER = col(0xdba892), PIER_2 = col(0xc98f7c), BASE = col(0x8e3b35), BEAM = col(0xc8504a), CREAM = col(0xeee3c2);
@@ -17,7 +23,7 @@ const SHRUB = [col(0x3f7a3d), col(0x4f8f45), col(0x356b38)], BED = col(0x58823f)
 const KERB = [col(0xf0efe9), col(0x1d1e20)];
 
 /** A cat sitting upright, `h` metres tall, at the origin of the model's current frame, facing +a. */
-function cat(m: Model, y: number, h: number, paw: boolean): void {
+function cat(m: Model, y: number, h: number, paw: boolean, eye = EYE): void {
   const P = (a: number, yy: number, b: number): V3 => [a * h, y + yy * h, b * h];
   const L = (a: number, b: number, prof: [number, number][], n: number, c: THREE.Color) => m.lathe(a * h, b * h, prof.map(([r, yy]) => [r * h, y + yy * h]), n, c);
   L(-0.04, 0, [[0.2, 0], [0.27, 0.1], [0.26, 0.28], [0.2, 0.46], [0.14, 0.6], [0.1, 0.66]], 10, WHITE);
@@ -25,7 +31,7 @@ function cat(m: Model, y: number, h: number, paw: boolean): void {
   L(0.02, 0, [[0.07, 0.645], [0.13, 0.7], [0.155, 0.78], [0.13, 0.86], [0.07, 0.915], [0, 0.93]], 8, WHITE);
   for (const s of [-1, 1]) m.tube(P(0.02, 0.88, s * 0.085), P(0.02, 1.0, s * 0.115), 0.05 * h, 0, 4, WHITE_2);
   m.tube(P(0.12, 0.76, 0), P(0.19, 0.75, 0), 0.06 * h, 0.035 * h, 6, WHITE_2, true);
-  for (const s of [-1, 1]) m.poly([P(0.158, 0.79, s * 0.05 - 0.016), P(0.158, 0.79, s * 0.05 + 0.016), P(0.15, 0.825, s * 0.05 + 0.016), P(0.15, 0.825, s * 0.05 - 0.016)], EYE, P(0, 0.8, 0));
+  for (const s of [-1, 1]) m.poly([P(0.158, 0.79, s * 0.05 - 0.016), P(0.158, 0.79, s * 0.05 + 0.016), P(0.15, 0.825, s * 0.05 + 0.016), P(0.15, 0.825, s * 0.05 - 0.016)], eye, P(0, 0.8, 0));
   m.tube(P(0.17, 0, 0.09), P(0.13, 0.44, 0.09), 0.06 * h, 0.055 * h, 6, WHITE);
   if (paw) m.tube(P(0.12, 0.46, -0.1), P(0.27, 0.62, -0.1), 0.055 * h, 0.05 * h, 6, WHITE, true);
   else m.tube(P(0.17, 0, -0.09), P(0.13, 0.44, -0.09), 0.06 * h, 0.055 * h, 6, WHITE);
@@ -189,7 +195,110 @@ export const buildPaifang: LandmarkBuilder = ({ data, ctx }) => {
   const F = 2.3, fy = cg + 3.1;
   for (const [a, b] of [[-F, -F], [F, -F], [F, F], [-F, F]]) m.tube([cx + a, cg + 0.18, cz + b], [cx + a, fy, cz + b], 0.045, 0.045, 4, FRAME);
   for (const [a0, b0, a1, b1] of [[-F, -F, F, -F], [F, -F, F, F], [F, F, -F, F], [-F, F, -F, -F]]) m.tube([cx + a0, fy, cz + b0], [cx + a1, fy, cz + b1], 0.04, 0.04, 4, FRAME);
+  // Icons Q3: the festival outfit of the day (lanterns or lights on the red frame, clothes on the cat)
+  const outfit: Outfit = iconsEnabled() ? pageCalendar().outfit : 'none';
+  const glow = new Model().world();
+  if (outfit === 'cny') for (const [a, b] of [[-F, 0], [F, 0], [0, -F], [0, F]]) lantern(m, cx + a, cz + b, fy - 0.05);
+  if (outfit === 'deepavali' || outfit === 'christmas') frameLights(glow, cx, cz, cg + 0.18, fy, F, outfit === 'christmas');
   m.frame({ cx, cz, ux: p.fx, uz: p.fz });
-  cat(m, cg + 0.18 + CAT.plinthH, CAT.height, true);
-  return m.mesh(ctx, 'padungan-paifang');
+  const cy = cg + 0.18 + CAT.plinthH;
+  cat(m, cy, CAT.height, true, iconsEnabled() ? EYE_BLUE : EYE);
+  dress(m, cy, CAT.height, outfit);
+  return withGlow(m.mesh(ctx, 'padungan-paifang'), glow, ctx);
 };
+
+// ---- Icons Q3: the Great Cat's festival outfits ------------------------------------------------------------------
+// Described: red for Chinese New Year (2026: recycled tyres and community lanterns; here a red robe with gold trim and
+// red lanterns on the frame), green songket for Hari Raya 2026 (a green baju and a sampin with gold bands, a black
+// songkok), Orang Ulu dress for Gawai 2025 (a black top with bands of beadwork, a beaded headband with hornbill
+// feathers), Santa clothes at Christmas, lights for Deepavali. The shapes are the game's own (APPROXIMATE); the colours
+// follow the descriptions. Sources: docs/night2/icons/NOTES.md.
+
+const RED = col(0xc0161d), GOLD_2 = col(0xe0b43c), GREEN = col(0x1d7a3c), BLACK = col(0x1b1b1d), FUR = col(0xf6f4ef);
+const BEADS = [col(0xe8b923), col(0xb3261e), col(0xf2efe6), col(0x1fa3a3)], FEATHER = [col(0x161616), col(0xf2f0ea)];
+const BULBS = [col(0xffc23a), col(0xff5a2a), col(0x3ad07a), col(0x4aa8ff), col(0xff4fa8)];
+/** The Great Cat's body profile (radius, height) in cat heights, as `cat()` draws it. */
+const BODY: [number, number][] = [[0.2, 0], [0.27, 0.1], [0.26, 0.28], [0.2, 0.46], [0.14, 0.6], [0.1, 0.66]];
+
+/** A garment round the body from `y0` to `y1` (cat heights), just outside its surface; `c` may vary per ring. */
+function robe(m: Model, y: number, h: number, y0: number, y1: number, c: THREE.Color | ((ring: number) => THREE.Color), out = 0.018): void {
+  const r = (yy: number) => {
+    for (let i = 1; i < BODY.length; i++) if (yy <= BODY[i][1]) { const [r0, a] = BODY[i - 1], [r1, b] = BODY[i]; return r0 + ((r1 - r0) * (yy - a)) / (b - a); }
+    return 0.1;
+  };
+  const prof: [number, number][] = [];
+  // (flared at the hem, over the haunches)
+  for (let k = 0; k <= 6; k++) { const yy = y0 + ((y1 - y0) * k) / 6; prof.push([(r(yy) + out + Math.max(0, 0.22 - yy) * 0.3) * h, y + yy * h]); }
+  m.lathe(-0.04 * h, 0, prof, 12, c);
+}
+
+function dress(m: Model, y: number, h: number, o: Outfit): void {
+  const P = (a: number, yy: number, b: number): V3 => [a * h, y + yy * h, b * h];
+  const head = (ring: [number, number][], c: THREE.Color) => m.lathe(0.02 * h, 0, ring.map(([r, yy]) => [r * h, y + yy * h]), 12, c);
+  // sleeves over the standing foreleg and the root of the raised (left) paw, in the garment's colour
+  const sleeves = (c: THREE.Color) => {
+    m.tube(P(0.18, 0.03, 0.09), P(0.14, 0.45, 0.09), 0.072 * h, 0.068 * h, 6, c);
+    m.tube(P(0.11, 0.45, -0.1), P(0.2, 0.545, -0.1), 0.07 * h, 0.066 * h, 6, c, true);
+  };
+  if (o !== 'none' && o !== 'deepavali') sleeves(o === 'raya' ? GREEN : o === 'gawai' ? BLACK : RED);
+  if (o === 'cny') {
+    robe(m, y, h, 0.03, 0.62, RED);
+    robe(m, y, h, 0.03, 0.08, GOLD_2, 0.03);
+    robe(m, y, h, 0.57, 0.63, GOLD_2, 0.03);
+    for (let k = 0; k < 4; k++) m.tube(P(0.22, 0.48 - k * 0.09, -0.04), P(0.23, 0.48 - k * 0.09, 0.04), 0.012 * h, 0.012 * h, 4, GOLD_2, true);
+  } else if (o === 'raya') {
+    robe(m, y, h, 0.28, 0.62, GREEN);
+    robe(m, y, h, 0.03, 0.3, (k) => (k % 2 ? GOLD_2 : GREEN), 0.035); // the songket sampin: gold bands in green
+    robe(m, y, h, 0.57, 0.63, GOLD_2, 0.03);
+    head([[0.118, 0.85], [0.12, 0.95], [0.1, 0.965], [0, 0.97]], BLACK); // songkok
+  } else if (o === 'gawai') {
+    robe(m, y, h, 0.05, 0.62, (k) => (k === 2 || k === 4 ? BEADS[k / 2] : BLACK));
+    robe(m, y, h, 0.05, 0.09, BEADS[1], 0.03);
+    robe(m, y, h, 0.57, 0.63, BEADS[0], 0.03);
+    head([[0.15, 0.83], [0.152, 0.87], [0.13, 0.875]], BEADS[3]); // beaded headband
+    for (let k = -1; k <= 1; k++) m.tube(P(-0.1, 0.87, k * 0.05), P(-0.16, 1.18 - Math.abs(k) * 0.05, k * 0.09), 0.018 * h, 0.006 * h, 4, FEATHER[(k + 2) % 2], true);
+  } else if (o === 'christmas') {
+    robe(m, y, h, 0.03, 0.62, RED);
+    robe(m, y, h, 0.03, 0.1, FUR, 0.04);
+    robe(m, y, h, 0.56, 0.63, FUR, 0.04);
+    robe(m, y, h, 0.29, 0.335, BLACK, 0.03);
+    m.box(0.24 * h, 0.28 * h, -0.035 * h, 0.035 * h, y + 0.29 * h, y + 0.335 * h, GOLD_2);
+    head([[0.16, 0.83], [0.165, 0.87], [0.15, 0.88]], FUR); // hat brim
+    m.tube(P(0.0, 0.87, 0), P(-0.05, 1.08, 0.06), 0.14 * h, 0.07 * h, 8, RED);
+    m.tube(P(-0.05, 1.08, 0.06), P(-0.17, 1.12, 0.17), 0.07 * h, 0.03 * h, 6, RED, true);
+    m.lathe(-0.17 * h, 0.17 * h, [[0.001, y + 1.08 * h], [0.045 * h, y + 1.12 * h], [0.001, y + 1.165 * h]], 6, FUR);
+  }
+}
+
+/** A red paper lantern hanging from the frame at (x, z), its cord's top at y (world frame). */
+function lantern(m: Model, x: number, z: number, y: number): void {
+  m.tube([x, y, z], [x, y - 0.38, z], 0.01, 0.01, 3, GOLD_2);
+  m.lathe(x, z, [[0.05, y - 0.38], [0.2, y - 0.48], [0.24, y - 0.62], [0.2, y - 0.76], [0.05, y - 0.86]], 10, RED, 0, true, true);
+  m.tube([x, y - 0.86, z], [x, y - 1.1, z], 0.025, 0.004, 4, GOLD_2);
+}
+
+/** Strings of coloured bulbs along the red frame's posts and top (Deepavali; warm white and red at Christmas). */
+function frameLights(g: Model, cx: number, cz: number, y0: number, y1: number, F: number, christmas: boolean): void {
+  const XMAS = [BULBS[0], BULBS[1], BULBS[2]];
+  const bulb = (x: number, y: number, z: number, k: number) => g.box(x - 0.035, x + 0.035, z - 0.035, z + 0.035, y - 0.035, y + 0.035, christmas ? XMAS[k % 3] : BULBS[k % 5]);
+  let k = 0;
+  const corners: [number, number][] = [[-F, -F], [F, -F], [F, F], [-F, F]];
+  for (let i = 0; i < 4; i++) {
+    const [a0, b0] = corners[i], [a1, b1] = corners[(i + 1) % 4];
+    for (let t = 0; t < 1; t += 0.06) bulb(cx + a0 + (a1 - a0) * t, y1 + 0.06 - Math.sin(t * Math.PI) * 0.22, cz + b0 + (b1 - b0) * t, k++);
+    for (let yy = y0 + 0.3; yy < y1; yy += 0.28) bulb(cx + a0 * 1.02, yy, cz + b0 * 1.02, k++);
+  }
+}
+
+/** The model, plus the bulbs (if any) drawn with the lamp-glow material, which lights up at night. */
+function withGlow(mesh: THREE.Mesh | null, glow: Model, ctx: BuildContext): THREE.Object3D | null {
+  const bulbs = glow.mesh(ctx, 'great-cat-lights');
+  if (!mesh || !bulbs) return mesh;
+  bulbs.material = ctx.mats.lampGlow;
+  bulbs.castShadow = false;
+  delete bulbs.userData.landmark;
+  const g = new THREE.Group();
+  g.name = 'padungan-paifang-lit';
+  g.add(mesh, bulbs);
+  return g;
+}

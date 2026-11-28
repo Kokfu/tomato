@@ -24,6 +24,14 @@ export const SIGN_GLOW = new THREE.Color(0, 0, 0);
 /** Called with (night, wet) when either changes: for the few materials that are not reached by a shared uniform. */
 export const envListeners: ((night: number, wet: number) => void)[] = [];
 
+/**
+ * The game clock and the rain as last applied (solar hour 0..24, rain 0..1), for things that appear or open at certain
+ * hours: the banana fritter cart, the crocodiles' water jets (src/world/icons/). A model built later reads it here.
+ */
+export const CLOCK = { hour: 9 + 40 / 60, rain: 0 };
+/** Called with (hour, rain) whenever either changes. Register once per module, not once per built object. */
+export const clockListeners: ((hour: number, rain: number) => void)[] = [];
+
 /** GLSL declarations of the shared uniforms (fragment shaders). */
 export const ENV_PARS = /* glsl */ `
 uniform float uNight;
