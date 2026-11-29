@@ -1,0 +1,52 @@
+
+Running 26 tests using 1 worker
+
+[1/26] [desktop-1920] › tests\e2e\econ-e0.spec.ts:9:3 › E0 economy core › a night-2 save is carried over; a fare shows in the Wallet; the walking place survives a reload
+[2/26] [desktop-1920] › tests\e2e\econ-e0.spec.ts:95:3 › E0 economy core › ?econ=0 plays and saves as night 2 did, and leaves the new save alone
+[3/26] [desktop-1920] › tests\e2e\econ-e1a.spec.ts:10:3 › E1a places to spend on › Find the nearest petrol station routes the GPS to a mapped one; its icon shows on the minimap
+[4/26] [desktop-1920] › tests\e2e\econ-e1a.spec.ts:69:3 › E1a places to spend on › ?econ=0 and ?services=0: no place data, no icons, no Find the nearest
+[5/26] [desktop-1920] › tests\e2e\econ-e1b.spec.ts:12:3 › E1b hire and own › the starter kapcai is hired for the fee; the meter runs while ridden and stops off it; the own hatch is free
+[6/26] [desktop-1920] › tests\e2e\econ-e1b.spec.ts:90:3 › E1b hire and own › a hire in progress and the hatch left behind survive a reload; the meter does not charge twice
+[7/26] [desktop-1920] › tests\e2e\econ-e1b.spec.ts:129:3 › E1b hire and own › an empty wallet cannot hire: the vehicle stays put and the player is told the price
+[8/26] [desktop-1920] › tests\e2e\econ-e1b.spec.ts:143:5 › E1b hire and own › econ=0: any parked vehicle is taken for free, as in night 2
+[9/26] [desktop-1920] › tests\e2e\econ-e1b.spec.ts:143:5 › E1b hire and own › hire=0: any parked vehicle is taken for free, as in night 2
+[10/26] [desktop-1920] › tests\e2e\m7-play.spec.ts:56:3 › N1-M7 play loop › any parked vehicle can be taken: car, kapcai, taxi and pickup; horn, collision, damage and repair
+  1) [desktop-1920] › tests\e2e\m7-play.spec.ts:56:3 › N1-M7 play loop › any parked vehicle can be taken: car, kapcai, taxi and pickup; horn, collision, damage and repair 
+
+    Error: expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      198 |     }));
+      199 |     expect(bumped, 'an ambient vehicle with room behind it').not.toBeNull();
+    > 200 |     expect(bumped!.halt).toBeGreaterThan(0);
+          |                          ^
+      201 |     expect(bumped!.honks).toBeGreaterThanOrEqual(1);
+      202 |
+      203 |     // --- the garage: a repair costs money, and there is none yet
+        at C:\New Project Kuching\.claude\worktrees\econ-e1b-8a15d8\tests\e2e\m7-play.spec.ts:200:26
+
+    Error Context: test-results\m7-play-N1-M7-play-loop-an-ca222-collision-damage-and-repair-desktop-1920\error-context.md
+
+
+[11/26] [desktop-1920] › tests\e2e\m7-play.spec.ts:230:3 › N1-M7 play loop › a new player finishes a food delivery: phone, GPS to the pick-up and the drop-off, money, save and load
+[12/26] [desktop-1920] › tests\e2e\m7-play.spec.ts:342:3 › N1-M7 play loop › taxi fares are driven in the taxi: the way to one, the passenger rule, the fare paid at the drop-off
+[13/26] [mobile-390] › tests\e2e\econ-e0-touch.spec.ts:12:3 › E0 economy core by touch › a night-2 save is carried over; a taxi fare by touch shows in the Wallet; the walking place survives a reload
+[14/26] [mobile-390] › tests\e2e\econ-e0-touch.spec.ts:96:3 › E0 economy core by touch › ?econ=0: the night-2 phone, and the new save is left alone
+[15/26] [mobile-390] › tests\e2e\econ-e1a-touch.spec.ts:13:3 › E1a places to spend on, by touch › Find the nearest petrol station by taps; the list fits; its icon shows; nothing overlaps the HUD
+[16/26] [mobile-390] › tests\e2e\econ-e1a-touch.spec.ts:65:3 › E1a places to spend on, by touch › ?econ=0: no place data, no icons, no Find the nearest
+[17/26] [mobile-390] › tests\e2e\econ-e1b-touch.spec.ts:30:3 › E1b hire and own by touch › hire the starter kapcai by taps: the fee, the meter while ridden, stopped at EXIT; the own hatch is free
+[18/26] [mobile-390] › tests\e2e\econ-e1b-touch.spec.ts:83:3 › E1b hire and own by touch › ?econ=0: the kapcai is taken for free by a tap
+[19/26] [mobile-390] › tests\e2e\m7-play-touch.spec.ts:32:3 › N1-M7 play loop by touch › a new player on a phone finishes a food delivery; the phone, the wallet and the horn fit the screen
+[20/26] [mobile-360] › tests\e2e\econ-e0-touch.spec.ts:12:3 › E0 economy core by touch › a night-2 save is carried over; a taxi fare by touch shows in the Wallet; the walking place survives a reload
+[21/26] [mobile-360] › tests\e2e\econ-e0-touch.spec.ts:96:3 › E0 economy core by touch › ?econ=0: the night-2 phone, and the new save is left alone
+[22/26] [mobile-360] › tests\e2e\econ-e1a-touch.spec.ts:13:3 › E1a places to spend on, by touch › Find the nearest petrol station by taps; the list fits; its icon shows; nothing overlaps the HUD
+[23/26] [mobile-360] › tests\e2e\econ-e1a-touch.spec.ts:65:3 › E1a places to spend on, by touch › ?econ=0: no place data, no icons, no Find the nearest
+[24/26] [mobile-360] › tests\e2e\econ-e1b-touch.spec.ts:30:3 › E1b hire and own by touch › hire the starter kapcai by taps: the fee, the meter while ridden, stopped at EXIT; the own hatch is free
+[25/26] [mobile-360] › tests\e2e\econ-e1b-touch.spec.ts:83:3 › E1b hire and own by touch › ?econ=0: the kapcai is taken for free by a tap
+[26/26] [mobile-360] › tests\e2e\m7-play-touch.spec.ts:32:3 › N1-M7 play loop by touch › a new player on a phone finishes a food delivery; the phone, the wallet and the horn fit the screen
+  1 failed
+    [desktop-1920] › tests\e2e\m7-play.spec.ts:56:3 › N1-M7 play loop › any parked vehicle can be taken: car, kapcai, taxi and pickup; horn, collision, damage and repair 
+  25 passed (26.9m)
+EXIT 1

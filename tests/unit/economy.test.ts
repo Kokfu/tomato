@@ -142,7 +142,9 @@ test('nothing in a stored version 2 value is trusted: unknown fields are dropped
   assert.deepEqual(Object.keys(s), Object.keys(freshSave2()));
   assert.deepEqual([s.money, s.jobs.delivery, s.jobs.taxi, s.rating, s.day], [7.3, 2, 0, tuning('rating').start, 3]);
   assert.deepEqual(s.owned, [{ id: 'a', kind: 'kapcai', paint: 255, damage: 0.5, fuel: 1, upgrades: { engine: 0, brakes: 2, tyres: 0 }, at: null }]);
-  assert.deepEqual([s.using, s.hire, s.home, s.walker], [null, null, null, null], 'a hire with no place, a home of no kind and an impossible walker are dropped');
+  assert.deepEqual([s.hire, s.home, s.walker], [null, null, null], 'a hire with no place, a home of no kind and an impossible walker are dropped');
+  // (E1b: with no hire and no readable vehicle in use, the player is at the wheel of their first own one)
+  assert.equal(s.using, 'a');
   assert.deepEqual([s.photos, s.trials, s.outfit], [['cat-statue'], { padang: 61.5 }, { shirt: 255 }]);
   assert.deepEqual(s.fines, [{ kind: 'redLight', amount: 15, day: 2 }]);
 });

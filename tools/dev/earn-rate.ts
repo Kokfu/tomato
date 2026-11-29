@@ -2,7 +2,7 @@
 // phone makes them (src/play/missions.ts on the car routing graph), and works out what a simulated player earns: a
 // careful driver at 8 m/s with 25 s a job for stops and menus, who does the unpaid approach and the trip of each offer.
 // No browser: the same offers come out of the same data and tuning file, so two builds can be compared exactly.
-// tests/unit/economy-sim.test.ts holds the result to the plan's curve.
+// tests/unit/economy-sim.test.ts holds the result to the plan's curve; E1b adds the rates on hire (play-hire.test.ts).
 // Usage: node tools/dev/earn-rate.ts [out.json]
 import { readFileSync, writeFileSync } from 'node:fs';
 import { RouteGraph, isStoppingEdge } from '../../src/ui/Router.ts';
@@ -13,6 +13,7 @@ import type { JobKind, Offer } from '../../src/play/missions.ts';
 import { isPublicLandmark, sitesOf } from '../../src/play/sites.ts';
 import type { JobsFile, Site } from '../../src/play/sites.ts';
 import { rng } from '../../src/life/traffic.ts';
+import { hiredRate } from '../../src/play/hire.ts';
 
 /** What is assumed about the player (test settings, not prices). */
 export const PLAYER = { speed: 8, stopSeconds: 25, crashEvery: 5, crashSpeed: 6 };
@@ -80,7 +81,11 @@ export function earningRate(offers: Offer[]): Rate {
 
 if (process.argv[1]?.replaceAll('\\', '/').endsWith('tools/dev/earn-rate.ts')) {
   const offers = sampleOffers();
-  const result = { player: PLAYER, from: FROM_PLACES, delivery: earningRate(offers.delivery), taxi: earningRate(offers.taxi) };
+  const delivery = earningRate(offers.delivery), taxi = earningRate(offers.taxi);
+  // E1b: the same work on hire for an hour (the meter running throughout, one unlock fee): deliveries on a hired
+  // kapcai, fares in a hired taxi. In the player's own car the rates above are unchanged.
+  const hired = { minutes: 60, kapcaiDelivery: hiredRate(delivery.perMinute, 'kapcai', 60), taxi: hiredRate(taxi.perMinute, 'taxi', 60) };
+  const result = { player: PLAYER, from: FROM_PLACES, delivery, taxi, hired };
   console.log(JSON.stringify(result, null, 1));
   if (process.argv[2]) writeFileSync(process.argv[2], `${JSON.stringify(result, null, 1)}\n`);
 }

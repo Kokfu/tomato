@@ -5,6 +5,7 @@
 // own, so that the later apps still fit a small phone; without it (`?econ=0`) it is the one list of N1-M7.
 // E1a (`places`): the Map app has "Find the nearest...", a grid of the kinds of place; a tap routes the GPS to the
 // nearest of that kind by road.
+// E1b (`hire`): a vehicle on hire shows its meter on the home screen and in the Vehicles app.
 // DOM and text only: what the buttons do lives in src/play/Play.ts.
 import type { JobKind } from '../play/missions.ts';
 
@@ -18,7 +19,13 @@ export interface PhoneStatus {
   money: string;
   /** The job in hand: a title ("Food delivery"), what to do now, and where. */
   job: { title: string; step: string; place: string; pay: string } | null;
-  vehicle: { name: string; driving: boolean; damage: number; repair: string | null; canRepair: boolean };
+  vehicle: {
+    name: string; driving: boolean; damage: number; repair: string | null; canRepair: boolean;
+    /** E1b: the meter of a hired vehicle (running while it is driven); null for the player's own or without hire. */
+    hire?: { kind: string; owed: string; time: string; rate: string } | null;
+    /** What the Vehicles app says about taking vehicles. */
+    note?: string;
+  };
   /** Finished jobs, by kind, and everything earned. */
   stats: string;
   /** Why taxi fares cannot be taken now (not in a taxi), or '' when they can. */
@@ -147,6 +154,18 @@ export class Phone {
     return b;
   }
 
+  /** E1b: the hire meter: what it has run up, for how long, and whether it runs now. */
+  private hireCard(st: PhoneStatus): HTMLElement | null {
+    const h = st.vehicle.hire;
+    if (!h) return null;
+    const card = el('div', 'ph-job ph-hire');
+    card.id = 'ph-hire';
+    const meter = el('div', 'ph-place', h.owed);
+    meter.id = 'ph-meter';
+    card.append(el('b', '', `${h.kind} on hire`), meter, el('div', 'ph-sub', `${h.time} at ${h.rate} · ${st.vehicle.driving ? 'the meter is running' : 'stopped while you are out'}`));
+    return card;
+  }
+
   /** The job in hand, with its route and the way to give it up. */
   private jobCard(job: NonNullable<PhoneStatus['job']>): HTMLElement {
     const card = el('div', 'ph-job');
@@ -203,10 +222,12 @@ export class Phone {
       return b;
     };
     if (st.job) this.body.append(this.jobCard(st.job));
+    const hire = this.hireCard(st);
+    if (hire) this.body.append(hire);
     const grid = el('div', 'ph-apps');
     grid.append(
       app('ph-app-jobs', '\u{1F4BC}', 'Jobs', st.job ? 'One in hand' : 'Delivery, taxi', 'jobs'),
-      app('ph-garage', '\u{1F697}', 'Vehicles', this.damageLine(st), 'garage'),
+      app('ph-garage', '\u{1F697}', 'Vehicles', st.vehicle.hire ? `On hire · ${st.vehicle.hire.owed}` : this.damageLine(st), 'garage'),
       app('ph-app-map', '\u{1F5FA}\u{FE0F}', 'Map', this.host.places ? 'Map, GPS, places' : 'Map and GPS', 'map'),
       app('ph-app-wallet', '\u{1F45B}', 'Wallet', st.money, 'wallet'),
     );
@@ -315,14 +336,15 @@ export class Phone {
     }
     if (screen === 'garage') {
       this.title.textContent = this.host.apps ? 'Vehicles' : 'Garage';
-      const v = st.vehicle;
+      const v = st.vehicle, hire = this.hireCard(st);
+      if (hire) body.append(hire);
       body.append(el('div', 'ph-step', v.name), el('div', 'ph-sub', v.damage >= 0.02 ? `Damage ${Math.round(v.damage * 100)}%. A badly damaged vehicle is slow.` : 'No damage.'));
       if (v.repair) {
         const b = this.row(`Repair for ${v.repair}`, v.canRepair ? 'Done on the spot.' : 'Not enough money: finish a job first.', 'ph-repair', () => { this.host.repair(); this.show('garage'); }, true);
         b.disabled = !v.canRepair;
         body.append(b);
       }
-      body.append(el('div', 'ph-note', 'Any parked car, kapcai, taxi or pickup can be taken: walk up to it.'));
+      body.append(el('div', 'ph-note', v.note ?? 'Any parked car, kapcai, taxi or pickup can be taken: walk up to it.'));
       return;
     }
     // job offers

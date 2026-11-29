@@ -169,6 +169,7 @@ input[type='range'] { width: 100%; accent-color: var(--accent); }
 /* Driving (V8) */
 #car-prompt { position: absolute; left: 50%; bottom: calc(76px + var(--safe-b)); transform: translateX(-50%); padding: 9px 16px; font-weight: 600; font-size: 15px; white-space: nowrap; }
 #car-prompt:hover { border-color: var(--accent); }
+#car-prompt .price { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; opacity: 0.85; text-align: center; }
 #car-prompt kbd { display: inline-block; min-width: 22px; padding: 1px 6px; margin-right: 8px; border-radius: 5px; background: var(--accent); color: var(--accent-ink); font: 700 12px/1.5 system-ui, sans-serif; text-align: center; }
 /* E belongs to the car while it is in reach or being driven. */
 #hud.near-car #place-prompt, #hud.driving #place-prompt { display: none !important; }

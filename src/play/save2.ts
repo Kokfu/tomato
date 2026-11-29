@@ -187,7 +187,9 @@ export function parseSave2(text: string | null | undefined): Save2 | null {
   const money = ringgit(r.money), earned = ringgit(r.earned), spent = ringgit(r.spent);
   if (money === null || earned === null || spent === null) return null;
   const mine = owned(r.owned), hired = hire(r.hire), counts = obj(r.jobs) ?? {};
-  const using = !hired && typeof r.using === 'string' && mine.some((o) => o.id === r.using) ? r.using : null;
+  // (with neither a readable hire nor a readable owned vehicle in use, the player is at the wheel of their first own one,
+  // never of a vehicle of nobody's: E1b would otherwise put that first one back beside a second, unowned copy)
+  const using = hired ? null : typeof r.using === 'string' && mine.some((o) => o.id === r.using) ? r.using : mine[0]?.id ?? null;
   const { min, max, start } = tuning('rating');
   const fines: Fine[] = [];
   for (const item of list(r.fines, 100)) {

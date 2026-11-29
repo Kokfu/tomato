@@ -346,13 +346,18 @@ This list is deliberately explicit. Nothing here is hidden by decoration in the 
 - **Saved progress** is one value (`k3d.save2`) in the browser's local storage on this device: money, jobs done, the
   Wallet's totals, the player's vehicle and where it stands, and where the player last stood on foot. It is written when a
   job is paid, a repair is made, "Save game" is tapped, or the page is hidden or closed, and is lost with the site data.
-  The job in hand is not saved. A vehicle taken from the street is not kept as the player's own, and the player's own
-  vehicle left behind for it is not put back after a reload. With two tabs open, the one hidden last is the one saved.
+  The job in hand is not saved. A vehicle taken from the street is hired, not owned (E1b): a hire in progress and its
+  meter are saved, and the player's own vehicle left behind for it is put back after a reload once its street has
+  loaded (with `?hire=0` it is not). With two tabs open, the one hidden last is the one saved.
+- **Hire** (E1b, flag `hire`): every vehicle parked by the rule is for hire from an unnamed hire company, at the same
+  invented price whatever the kind (an unlock fee, then a price a minute while it is driven, the taxi dearer). No real
+  rental firm, rate or contract is claimed. The meter counts real minutes at the wheel and stops while the game is paused or the vehicle is left;
+  with an empty wallet it lets its steps go unpaid (no debt is kept). A hired vehicle is given back when another is taken.
 - **A night-2 save is carried over once** (money, job counts, the vehicle); money already spent shows in the Wallet as
   "Before the Wallet". The old value is never written again, except that `?econ=0` plays night 2's game on it: the two
   saves then move apart.
 - **All prices, fares, tips and repair costs are invented** (`src/play/economy.json`). Most of the table is for later
-  milestones and nothing in the game charges it yet. `?econ=0` reads its fares and repair price from the same file.
+  milestones; the game charges repairs and, since E1b, hire. `?econ=0` reads its fares and repair price from the same file.
 
 ## Characters, quick guide and night-1 merges (N1-M1)
 
