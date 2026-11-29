@@ -4,6 +4,8 @@
 // Flag `m7` (on by default; `?m7=0` = the N1-M6 game: one car, nothing to earn, nothing collides with the traffic).
 // E0, flag `econ` (on by default): progress is saved as version 2 (save2.ts) with a ledger shown by the phone's Wallet,
 // and the player starts where they last stood. `?econ=0` plays and saves as N1-M7 did (save.ts).
+// E1a, flag `services` (off with `?econ=0`): the places to spend on (services.json) as minimap icons near the player,
+// and "Find the nearest..." on the phone, which sets a GPS route to the nearest of a kind by road.
 import * as THREE from 'three';
 import type { WorldManager } from '../world/WorldManager.ts';
 import type { PlayerController } from '../player/PlayerController.ts';
@@ -41,6 +43,8 @@ import type { Save2, Walker } from './save2.ts';
 import { emptyLedger, incomeRows, recordIncome, recordSpending, spendingRows, totalIncome, totalSpending } from './ledger.ts';
 import type { IncomeCategory, LedgerRow, SpendCategory } from './ledger.ts';
 import { getFlags } from '../flags.ts';
+import { FINDABLE, SERVICE_KINDS, ServiceGrid, describeService, nearestByRoad, nearestStraight, parseServices } from './services.ts';
+import type { ServiceGroup, ServicePlace, ServicePlaces } from './services.ts';
 
 /** A vehicle standing parked: one placed by the rule (`key`), or one the player left behind (`owned`: their own). */
 export interface Parked extends ParkedDraw { drive: DriveKind; key: string | null; chunk: string | null; owned?: string | null }
@@ -65,7 +69,13 @@ export interface PlayHost {
   prepare(o: THREE.Object3D): void;
 }
 
-const JOB_ID = 'job-goal', TAXI_ID = 'job-taxi';
+const JOB_ID = 'job-goal', TAXI_ID = 'job-taxi', SERVICE_ID = 'service-goal';
+/** E1a: minimap icons are shown for places within this distance (m), at most NEAR_MAX of them, nearest first. */
+const NEAR_R = 400, NEAR_MAX = 24;
+/** E1a: "Find the nearest..." routes to at most this many of the nearest in a straight line, one a frame. */
+const FIND_ROUTES = 6;
+/** E1a: after services.json fails to load, the minimap's lookup asks for it again only after this many seconds. */
+const SERVICES_RETRY = 30;
 const JOB_TITLE: Record<JobKind, string> = { delivery: 'Food delivery', taxi: 'Taxi fare' };
 /** Parked vehicles become walls for the walking player within this distance; the driven vehicle tests boxes within `HIT`. */
 const WALLS = 6, WALL_RANGE = 14, HIT = 9;
@@ -127,6 +137,19 @@ export class Play {
   private shownMoney = '';
   private shownJob = '';
   private draw: Parked[] = [];
+  private readonly servicesOn = getFlags().services;
+  /** E1a: the places to spend on, once services.json has loaded (null before, and always with the flag off). */
+  services: ServicePlaces | null = null;
+  private serviceGrid: ServiceGrid | null = null;
+  private servicesLoading: Promise<ServicePlaces> | null = null;
+  private serviceAcc = 1;
+  /** When (game time) the place data last failed to load: the 4 Hz lookup asks again only after SERVICES_RETRY s. */
+  private servicesFailed = -Infinity;
+  /** E1a: the places near the player (minimap icons), worked out four times a second. */
+  readonly nearPlaces: ServicePlace[] = [];
+  /** E1a: the place "Find the nearest..." last routed to. */
+  serviceGoal: ServicePlace | null = null;
+  private finding = false;
   private box: Box = { x: 0, z: 0, heading: 0, half: 1, hw: 1 };
   private other: Box = { x: 0, z: 0, heading: 0, half: 1, hw: 1 };
 
@@ -181,6 +204,9 @@ export class Play {
       cancelJob: () => this.cancelJob(),
       showRoute: () => this.route(),
       findTaxi: () => this.findTaxi(),
+      places: this.servicesOn,
+      placeKinds: () => this.placeKinds(),
+      findNearest: (group) => this.findNearest(group as ServiceGroup),
       repair: () => this.repair(),
       save: () => this.save(),
       openGps: () => host.openGps(),
@@ -205,6 +231,7 @@ export class Play {
     // getting out: a place inside a parked vehicle's outline is not free (their walls are down while driving)
     host.driving.spotTaken = (x, z) => this.draw.some((q) => this.reach(q, x, z) < 0.45);
     this.showMoney();
+    if (this.servicesOn) host.minimap.services = { near: this.nearPlaces, goal: null, goalId: SERVICE_ID };
     // (the place the player stands is worth keeping: with the economy, a page that is hidden, left or reloaded saves.
     // Only as it goes out of sight: closing a tab that was already hidden writes nothing, so an old tab cannot put its
     // progress over a newer one's.)
@@ -502,6 +529,81 @@ export class Play {
     return this.loading;
   }
 
+  // ---- places to spend on (E1a) -----------------------------------------------------------------------------------
+
+  /** services.json, fetched once with the build's data hash (it is in `computeDataHash`, vite.config.ts). */
+  private loadServices(): Promise<ServicePlaces> {
+    this.servicesLoading ??= (async () => {
+      const r = await fetch(withDataVersion(`${this.host.baseUrl}${DATA_ROOT}/services.json`));
+      if (!r.ok) throw new Error(`services.json ${r.status}`);
+      const s = parseServices(await r.json());
+      this.services = s;
+      this.serviceGrid = new ServiceGrid(s.places.filter((p) => FINDABLE.includes(p.group)));
+      return s;
+    })();
+    this.servicesLoading.catch((e) => { console.warn('Place data unavailable:', e); this.servicesLoading = null; this.servicesFailed = this.time; });
+    return this.servicesLoading;
+  }
+
+  /** Four times a second: which places stand near the player (the minimap draws their icons). */
+  private lookNear(x: number, z: number): void {
+    if (!this.serviceGrid) {
+      // (a failed fetch is asked again now and then, not four times a second)
+      if (!this.servicesLoading && this.time - this.servicesFailed >= SERVICES_RETRY) void this.loadServices().catch(() => undefined);
+      return;
+    }
+    this.serviceGrid.near(x, z, NEAR_R, this.nearPlaces, NEAR_MAX);
+  }
+
+  /** The phone's list of kinds, each with how far the nearest is in a straight line (once the places are loaded). */
+  private placeKinds(): { group: string; title: string; icon: string; sub: string }[] {
+    const { x, z } = this.host.player.position, s = this.services;
+    if (!s) void this.loadServices().catch(() => undefined);
+    return FINDABLE.map((group) => {
+      const k = SERVICE_KINDS[group], list = s?.byGroup.get(group) ?? [];
+      const near = s ? nearestStraight(list, x, z, 1)[0] : undefined;
+      return { group, title: k.title, icon: k.icon, sub: !s ? '' : near ? `about ${formatDistance(Math.max(10, Math.round(near.d / 10) * 10))}` : 'none mapped' };
+    });
+  }
+
+  /**
+   * "Find the nearest...": of the nearest few of a kind in a straight line, the one nearest by road, and a GPS route
+   * to it. Routes are searched one a frame, only now (a phone action). Resolves to null when routed, else why not.
+   */
+  async findNearest(group: ServiceGroup): Promise<string | null> {
+    if (!this.servicesOn || this.finding) return 'Still looking…';
+    const kind = SERVICE_KINDS[group];
+    this.finding = true;
+    try {
+      let s: ServicePlaces;
+      try { [s] = await Promise.all([this.loadServices(), this.load()]); } catch { return 'Place data could not be loaded.'; }
+      const g = this.graph!, p = this.host.player.position, x0 = p.x, z0 = p.z;
+      const stopping = (e: number) => isStoppingEdge(g, e);
+      const cands = nearestStraight(s.byGroup.get(group) ?? [], x0, z0, FIND_ROUTES);
+      const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
+      let first = true;
+      const found = await nearestByRoad(cands, async (c) => {
+        // (one route a frame: the first now, the rest after the next frames)
+        if (!first) await frame();
+        first = false;
+        return g.route(x0, z0, c.place.x, c.place.z, { maxSnapStart: 250, maxSnap: 160, endEdge: stopping })?.length ?? null;
+      }, FIND_ROUTES);
+      if (!found) return cands.length ? `No ${kind.title.toLowerCase()} can be reached by road from here.` : `No ${kind.title.toLowerCase()} is mapped.`;
+      const place = found.best.place, name = describeService(place);
+      // (the GPS plans its own route to the place: in the next frame)
+      await frame();
+      if (this.host.minimap.services) this.host.minimap.services.goal = place;
+      const nav = await this.host.minimap.routeTo(this.target(SERVICE_ID, name, place.x, place.z));
+      if (!nav) return 'The GPS is busy: try again.';
+      this.serviceGoal = place;
+      // (the GPS starts a drive route only near a road: off it, it says why and points the way)
+      this.host.toast(nav.route ? `GPS: ${name}, ${formatDistance(found.length)} by road.` : `GPS: ${name}. ${nav.reason || 'No road route from here yet.'}`, 4);
+      return null;
+    } finally {
+      this.finding = false;
+    }
+  }
+
   /** The mapped street a place stands on (the name of the nearest public carriageway), worked out when it is shown. */
   private street(s: Site): void {
     if (s.street !== undefined || s.group === 'landmark' || !this.graph) return;
@@ -694,6 +796,8 @@ export class Play {
     this.time += dt;
     const p = player.position;
     if (this.job?.stage === 'dropoff') this.job.time += dt;
+    // E1a: the places near the player, four times a second (a grid lookup; nothing else of the places runs a frame)
+    if (this.servicesOn && (this.serviceAcc += dt) >= 0.25) { this.serviceAcc = 0; this.lookNear(p.x, p.z); }
 
     // the horn
     const want = (this.hornKey || this.hornTouch) && driving.active && inputOn;

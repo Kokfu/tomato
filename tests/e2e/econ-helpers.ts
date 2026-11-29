@@ -69,3 +69,41 @@ export async function walletLine(page: Page, sel: string): Promise<string[]> {
 }
 
 export const rm = (v: number) => `RM ${v.toFixed(2)}`;
+
+/** The HUD elements nothing new may overlap (the `overlaps()` check of m7-play-touch.spec.ts). */
+export const HUD = ['location', 'wallet', 'minimap-wrap', 'topbar', 'minimap-ctl', 'nav-hint', 'speedo', 'gps-btn', 'steer-pad', 'btn-gas', 'btn-brake', 'btn-hb', 'btn-exit', 'btn-cam', 'btn-reset', 'btn-horn', 'joystick', 'btn-run', 'btn-jump', 'car-prompt', 'attribution'];
+export const overlaps = (page: Page) => page.evaluate((ids) => {
+  const vw = innerWidth, vh = innerHeight, out: string[] = [];
+  const els = ids.map((id) => {
+    const el = document.getElementById(id);
+    if (!el) return null;
+    const r = el.getBoundingClientRect(), s = getComputedStyle(el);
+    if (r.width < 1 || r.height < 1 || s.display === 'none' || s.visibility === 'hidden' || +s.opacity === 0) return null;
+    for (let p = el.parentElement; p; p = p.parentElement) if (getComputedStyle(p).display === 'none') return null;
+    return { id, el, r };
+  }).filter(Boolean) as { id: string; el: HTMLElement; r: DOMRect }[];
+  for (const a of els) if (a.r.left < -0.5 || a.r.top < -0.5 || a.r.right > vw + 0.5 || a.r.bottom > vh + 0.5) out.push(`${a.id} off screen`);
+  for (let i = 0; i < els.length; i++) for (let j = i + 1; j < els.length; j++) {
+    const a = els[i], b = els[j];
+    if (a.el.contains(b.el) || b.el.contains(a.el)) continue;
+    const w = Math.min(a.r.right, b.r.right) - Math.max(a.r.left, b.r.left), h = Math.min(a.r.bottom, b.r.bottom) - Math.max(a.r.top, b.r.top);
+    if (w > 1 && h > 1) out.push(`${a.id} x ${b.id} (${w.toFixed(0)}x${h.toFixed(0)})`);
+  }
+  return out;
+}, HUD);
+
+/**
+ * The phone as it is now: inside the screen, nothing wider than it, its screen not needing to scroll (`all`), and every
+ * listed button on top (nothing of the touch controls over it) and big enough for a finger.
+ */
+export async function fits(page: Page, ids: string[]): Promise<void> {
+  const got = await page.evaluate((ids) => {
+    const phone = document.getElementById('phone')!, body = phone.querySelector('.ph-body') as HTMLElement, r = phone.getBoundingClientRect();
+    return {
+      inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight,
+      sideways: body.scrollWidth - body.clientWidth, down: body.scrollHeight - body.clientHeight,
+      buttons: ids.map((id) => { const b = document.getElementById(id)!.getBoundingClientRect(); return [id, document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)?.closest('button')?.id ?? '', Math.min(b.width, b.height) >= 38]; }),
+    };
+  }, ids);
+  expect(got).toEqual({ inside: true, sideways: 0, down: 0, buttons: ids.map((id) => [id, id, true]) });
+}

@@ -7,17 +7,11 @@ import { isStoppingEdge } from '../../src/ui/Router.ts';
 import type { RouteGraph } from '../../src/ui/Router.ts';
 import { normName } from '../../src/world/places/associate.ts';
 
-/** Service groups, in the order stored in services.json. */
-export const SERVICE_GROUPS = [
-  'fuel', 'car_workshop', 'moto_workshop', 'paint', 'car_dealer', 'moto_dealer', 'clothes', 'flats', 'terrace', 'cargo', 'courier', 'jetty',
-] as const;
-export type ServiceGroup = (typeof SERVICE_GROUPS)[number];
-
-/**
- * services.json: `sites` holds [x, z, group index, street index] per place (whole metres; street index into
- * `streets`, -1 when no named public road is near).
- */
-export interface ServicesFile { v: 1; groups: readonly string[]; streets: string[]; sites: number[] }
+// (E1a: the group list and the file's type are shared with the game, in src/play/services.ts)
+import { SERVICE_GROUPS } from '../../src/play/services.ts';
+import type { ServiceGroup, ServicesFile } from '../../src/play/services.ts';
+export { SERVICE_GROUPS };
+export type { ServiceGroup, ServicesFile };
 
 /** Overture confidence below which a place is not used (the same limit as the place files, build-places.ts). */
 export const MIN_CONFIDENCE = 0.75;

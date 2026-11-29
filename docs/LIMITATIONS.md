@@ -324,6 +324,15 @@ This list is deliberately explicit. Nothing here is hidden by decoration in the 
   mapped names (not the malls, the market and the food court among them: a job never names a business). The label is the group's, so a café, a kopitiam and a food court are all "a restaurant", and a pharmacy
   is "a clinic or hospital". **The customers, the passengers, the orders, the fares and the tips are invented**: nobody
   is drawn at the pick-up or the drop-off (a marker stands there), and nothing is carried.
+- **Places to spend on (E1a) are mapped places, shown by kind and street only** ("a petrol station, Jalan Tun Razak"):
+  913 places in `public/data/kuching/services.json`, from the OpenStreetMap and Overture place data within 60 m of a
+  public road, de-duplicated between the two sources. A place without a named public road within 80 m is shown by its
+  kind alone. Some are missing: unnamed OpenStreetMap shop nodes are not fetched, Overture places below 0.75 confidence
+  are left out, and places reached only by a service road (two petrol stations, eight blocks of flats, five jetties) fail
+  the road test. Kinds are broad: "Hardware, market, freight" mixes hardware shops, markets and freight yards. The
+  terrace streets in the file are inferred from building shapes and are not shown. Nothing can be bought at them yet.
+- **"Find the nearest..." compares at most the six nearest in a straight line**, by the length of a road route from
+  where the player stands; the GPS then plans its own route to the roadside nearest the place.
 - **Fares are a formula** (a flag-fall plus a rate per road kilometre; a tip for arriving inside a par time, less for
   every collision), not Kuching's taxi or delivery rates. Money buys repairs only.
 - **A job's place is "reached" at the roadside**: the point on a public road where the GPS route ends (or the nearest

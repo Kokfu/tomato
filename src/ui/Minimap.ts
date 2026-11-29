@@ -10,6 +10,8 @@ import { MAP_COLORS, Overview, drawChunks, drawLabel, drawMarker, drawPlayer, dr
 import type { OverviewFile } from './MapDraw.ts';
 import { compassPoint, describeManeuver, formatDistance, formatDuration, isStoppingEdge, loadRouteGraph, progressOnRoute, trimEndConnector, TURN_GLYPH, WALK_SPEED } from './Router.ts';
 import type { Route, RouteGraph } from './Router.ts';
+import { serviceSprite } from './ServiceIcons.ts';
+import type { ServicePlace } from '../play/services.ts';
 
 export interface MinimapDeps {
   world: WorldManager;
@@ -144,6 +146,13 @@ export class Minimap {
   routeCount = 0;
   /** Duration of the last route computation (ms). */
   lastRouteMs = 0;
+  /**
+   * E1a: places to spend on near the player (the play loop refreshes `near` four times a second) and the one "Find the
+   * nearest..." routed to (drawn while the GPS target has `goalId`). Null: no icons (`?econ=0`).
+   */
+  services: { near: readonly ServicePlace[]; goal: ServicePlace | null; goalId: string } | null = null;
+  /** E1a: the place icons the last minimap frame drew (tests). */
+  readonly servicesDrawn: ServicePlace[] = [];
   /** Called after every route change (GPS panel refresh). */
   onNavChange: (() => void) | null = null;
   private navEl!: HTMLElement;
@@ -502,6 +511,22 @@ export class Minimap {
     const nav = this.nav;
     if (nav?.route) drawRoute(g, nav.route, toScreen, 4 * dpr, (i) => nav.connectorOk[i] === true, this.routeColor(nav));
     if (nav?.stop) { const [sx, sy] = toScreen(nav.stop.x, nav.stop.z); drawStop(g, sx, sy, 5 * dpr); }
+
+    // E1a: places to spend on near the player, under the landmarks; the GPS's goal larger, with a ring
+    const svc = this.services, drawn = this.servicesDrawn;
+    drawn.length = 0;
+    if (svc) {
+      const goal = nav && nav.target.id === svc.goalId ? svc.goal : null;
+      const one = (p: ServicePlace, size: number, ring: boolean) => {
+        const [x, y] = toScreen(p.x, p.z);
+        if (Math.hypot(x - R, y - R) > R - size * 0.35) return;
+        const img = serviceSprite(p.group, size, ring);
+        g.drawImage(img, Math.round(x - img.width / 2), Math.round(y - img.height / 2));
+        drawn.push(p);
+      };
+      for (const p of svc.near) if (p !== goal) one(p, 14 * dpr, false);
+      if (goal) one(goal, 20 * dpr, true);
+    }
 
     // Landmarks
     g.font = `600 ${10 * dpr}px system-ui, sans-serif`;

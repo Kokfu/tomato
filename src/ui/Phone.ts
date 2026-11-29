@@ -3,6 +3,8 @@
 // button of the HUD; while it is open the game runs on but the controls are let go, as with the full map.
 // E0: with the economy (`apps`), the home screen is a grid of apps (Jobs, Vehicles, Map, Wallet), each a screen of its
 // own, so that the later apps still fit a small phone; without it (`?econ=0`) it is the one list of N1-M7.
+// E1a (`places`): the Map app has "Find the nearest...", a grid of the kinds of place; a tap routes the GPS to the
+// nearest of that kind by road.
 // DOM and text only: what the buttons do lives in src/play/Play.ts.
 import type { JobKind } from '../play/missions.ts';
 
@@ -36,6 +38,12 @@ export interface PhoneHost {
   cancelJob(): void;
   showRoute(): void;
   findTaxi(): void;
+  /** E1a: "Find the nearest..." is on the Map app. */
+  places: boolean;
+  /** E1a: the kinds of place, with how far the nearest is ('' while the places load). */
+  placeKinds(): { group: string; title: string; icon: string; sub: string }[];
+  /** E1a: route the GPS to the nearest of a kind; resolves to null when routed, else why not. */
+  findNearest(group: string): Promise<string | null>;
   repair(): void;
   /** Returns false when the progress could not be stored. */
   save(): boolean;
@@ -51,7 +59,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
   return e;
 }
 
-type Screen = 'home' | JobKind | 'garage' | 'jobs' | 'map' | 'wallet';
+type Screen = 'home' | JobKind | 'garage' | 'jobs' | 'map' | 'wallet' | 'find';
 
 export class Phone {
   open = false;
@@ -64,6 +72,8 @@ export class Phone {
   private screen: Screen = 'home';
   private note = '';
   private token = 0;
+  /** E1a: how many times the find screen has redrawn itself while the places load. */
+  private findWaits = 0;
   readonly button: HTMLButtonElement;
 
   constructor(host: PhoneHost) {
@@ -84,7 +94,7 @@ export class Phone {
     this.back = el('button', 'ph-back', '‹');
     this.back.type = 'button';
     this.back.setAttribute('aria-label', 'Back');
-    this.back.addEventListener('click', () => this.show(this.host.apps && (this.screen === 'delivery' || this.screen === 'taxi') ? 'jobs' : 'home'));
+    this.back.addEventListener('click', () => this.show(this.host.apps && (this.screen === 'delivery' || this.screen === 'taxi') ? 'jobs' : this.screen === 'find' ? 'map' : 'home'));
     this.title = el('b', 'ph-title', 'Phone');
     this.money = el('span', 'ph-money');
     this.money.id = 'ph-money';
@@ -123,7 +133,8 @@ export class Phone {
 
   /** Redraw what is on screen (the job changed, money came in). */
   refresh(): void {
-    if (this.open) this.show(this.screen);
+    // (not the find screen: a search may be under way on it, and nothing on it shows money or the job)
+    if (this.open && this.screen !== 'find') this.show(this.screen);
   }
 
   private row(label: string, sub: string, id: string, fn: () => void, primary = false): HTMLButtonElement {
@@ -196,7 +207,7 @@ export class Phone {
     grid.append(
       app('ph-app-jobs', '\u{1F4BC}', 'Jobs', st.job ? 'One in hand' : 'Delivery, taxi', 'jobs'),
       app('ph-garage', '\u{1F697}', 'Vehicles', this.damageLine(st), 'garage'),
-      app('ph-app-map', '\u{1F5FA}\u{FE0F}', 'Map', 'Map and GPS', 'map'),
+      app('ph-app-map', '\u{1F5FA}\u{FE0F}', 'Map', this.host.places ? 'Map, GPS, places' : 'Map and GPS', 'map'),
       app('ph-app-wallet', '\u{1F45B}', 'Wallet', st.money, 'wallet'),
     );
     const foot = el('div', 'ph-btns');
@@ -222,6 +233,38 @@ export class Phone {
       if (!side.rows.length) { const td = el('td', 'ph-sub', none); td.colSpan = 3; const tr = el('tr'); tr.append(td); table.append(tr); }
     }
     this.body.append(table);
+  }
+
+  /** E1a: the kinds of place; a tap looks for the nearest by road and routes the GPS there. */
+  private findScreen(token: number): void {
+    const grid = el('div', 'ph-kinds');
+    grid.id = 'ph-kinds';
+    const kinds = this.host.placeKinds();
+    const note = el('div', 'ph-note', this.note || 'The GPS takes you to the nearest one by road.');
+    note.id = 'ph-note';
+    let busy = false;
+    for (const k of kinds) {
+      const b = this.row(k.title, k.sub, `ph-find-${k.group}`, () => {
+        if (busy) return;
+        busy = true;
+        note.textContent = this.note = `Looking for the nearest ${k.title.toLowerCase()} by road…`;
+        void this.host.findNearest(k.group).then((why) => {
+          busy = false;
+          if (token !== this.token || !this.open) return;
+          if (why === null) { this.note = ''; this.toggle(false); return; }
+          note.textContent = this.note = why;
+        });
+      });
+      b.className = 'ph-kind';
+      b.dataset.group = k.group;
+      const i = el('span', 'ph-icon', k.icon);
+      i.setAttribute('aria-hidden', 'true');
+      b.prepend(i);
+      grid.append(b);
+    }
+    this.body.append(grid, note);
+    // (the distances are filled in once the places have loaded)
+    if (kinds.length && !kinds[0].sub && this.findWaits++ < 20) setTimeout(() => { if (token === this.token && this.open && !busy) this.show('find'); }, 400);
   }
 
   private show(screen: Screen): void {
@@ -257,6 +300,12 @@ export class Phone {
     if (screen === 'map') {
       this.title.textContent = 'Map';
       body.append(this.mapRow('Open the map'), this.gpsRow(st));
+      if (this.host.places) body.append(this.row('Find the nearest…', 'Petrol, workshops, dealers and more, by road', 'ph-find', () => { this.note = ''; this.findWaits = 0; this.show('find'); }, true));
+      return;
+    }
+    if (screen === 'find') {
+      this.title.textContent = 'Find the nearest…';
+      this.findScreen(token);
       return;
     }
     if (screen === 'wallet') {
