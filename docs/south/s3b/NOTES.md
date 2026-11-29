@@ -1,11 +1,13 @@
 # S3b: Saradise
 
 Branch `claude/perf-south-s3b-34c984`, from `6683cf6` (S3a's tip: P0–P3, night 3, S2's grown map, icons rounds 2–5, both
-malls). **Status: STOPPED** (2026-11-29) by the brief's quality rule: both new views score below 3 in the blind
-critique (17: 2 desktop, 2.5 phone; 18: 2 desktop, 2.5 phone), each within 0.5 of its old-city comparable (07 Padungan,
-05 Jalan Gambier: 2.5 / 2.5). Scene E's day p95 is 30.2 ms, 0.7 over S3a's 29.5 (a paired run shows S3a's own build at
-the same 30 ms today: not Saradise, but over the budget as written). Saradise's own scene is 27.5 ms. The work is
-committed locally for the owner to decide. Flag `saradise` (`?saradise=0` = S2's rendering).
+malls). **Status: STOPPED** (2026-11-29). The first close-out (`48e1dec`) stopped by the quality rule: both new views
+scored 2 on desktop and 2.5 on the phone. The owner said "Improve parked car": the shared parked car was rebuilt
+(section "The parked-car round") and a fresh blind review scored **both new views 3 on desktop and 2.5 on the phone**,
+at or above their old-city comparables (07 Padungan 2.5 / 2.5, 05 Jalan Gambier 2.5 / 2). The phone views are still
+below 3, so it stays STOPPED by the brief's rule. The phone holds its budget on the final build: A/C/E/F/G
+**33.0/32.1/29.7/29.8/30.0 ms**, all within 0.5 of S3a, Saradise standing **27.4 ms**. Flag `saradise` (`?saradise=0` =
+S2's rendering).
 
 ## References
 
@@ -136,12 +138,15 @@ Also from the review: lamp posts kept clear of parked cars; hidden shelves behin
 Left as found: about 20 **mapped street lamps stand in empty bays** (the bay rule does not read the chunk's
 furniture), and boards are not filtered by category (an OSM "studio" gets one).
 
-**worker-compare found one more:** chunk 5_22 built differently in the worker and on the main thread with the flag on
-(identical with `?saradise=0`). The street edges, road junctions and trees ask the collision world `insideBuilding`, and
-on the main thread that included Saradise's parked cars in the neighbouring chunks, which the worker may not have
-loaded yet. Saradise's obstacles are now marked `prop`, and the three chunk builders ask `insideStructure`, which
-ignores props (driving, walkers, the camera still collide with the cars). After the fix 5_22 differs only by the known
-sign-texture flipY.
+**Props and the chunk builders:** chunk 5_22 built differently in the worker and on the main thread in the first two
+`worker-compare` runs, and once was identical with `?saradise=0`, so Saradise's parked cars were suspected: the street
+edges, road junctions and trees ask the collision world `insideBuilding`, and on the main thread that included the cars
+of neighbouring chunks, which the worker may not have loaded. Saradise's obstacles are now marked `prop`, and the three
+chunk builders ask `insideStructure`, which ignores props (driving, walkers and the camera still collide with the cars).
+**But that was not 5_22's cause:** two later runs with `?saradise=0` on the final build show 5_22 (and 6_22) differing
+the same way (`raw/compare-low-off-*`). It is the known border race; 5_22 lies at the edge of the area the extra spots
+load. The `prop` change stays because the mechanism is real (a chunk's edges should not depend on a neighbour's parked
+cars), but it fixed nothing that was measured.
 
 ## Phone (Huawei Y9 Prime 2019, Low, adaptation on, `--settle=60`, `time=day&rain=off&date=2026-11-28`, 3 cold runs)
 Build `C:/Kuching3D-night-builds/s3b-r2` (all review fixes in; the later `insideStructure` change only alters which
@@ -191,10 +196,11 @@ touches the old town). `phone-bench.sh` with `COOL=36`; log `raw/day-series.txt`
     the laptop was serving the phone bench. S3a passed it only on a quiet laptop.
   - The layout and ui specs' screenshots in `docs/screenshots/` were restored after the run.
 - Production build clean (`raw/build.txt`).
-- `worker-compare` (Low, worker off vs on, extra spots at the plaza, the west blocks and both tour views; final build
-  `s3b-r3`, `raw/compare-low.*`): 83 identical, 35 different: 31 only the known sign-texture flipY (all six Saradise
-  chunks among them), 4 old-town chunks of the known border race (-1_0, 2_-2, 3_0, 4_0). No errors, nothing "could not
-  build". With `?saradise=0` (`raw/compare-low-off.*`) 5_22 was identical, which is how the prop bug above was found.
+- `worker-compare` (Low, worker off vs on, extra spots at the plaza, the west blocks and both tour views): on `s3b-r3`
+  83 identical, 35 different: 31 only the known sign-texture flipY (all six Saradise chunks among them), 4 old-town
+  chunks of the border race (-1_0, 2_-2, 3_0, 4_0). On the final build `s3b-r4` (`raw/compare-low.*`): 83 identical, 32
+  flipY only, -1_0, 2_-2 and 5_22 by the race. With `?saradise=0` on `s3b-r4`, twice (`raw/compare-low-off-*`): 5_22 and
+  6_22 differ too, so they are the race, not Saradise. No errors, nothing "could not build".
 
 ## Pitfalls for S3c
 - **Copernicus is a surface model.** Under big mapped buildings the ground rises by metres (the buildings are in it).
@@ -202,12 +208,13 @@ touches the old town). `phone-bench.sh` with `COOL=36`; log `raw/day-series.txt`
   height leaves the player walking metres above or below it. Step storeys with the ground lot by lot (or per face) and
   give the collision world floors where the drawn floor is not the terrain. The airport terminal and its kerb will
   meet this.
-- **Props in the collision world change neighbouring chunks' road edges** on the main thread but not in the worker (the
-  neighbour may not be loaded there): mark static props `prop` and let chunk builders use `insideStructure`.
-  `worker-compare` with and without the flag tells a real difference from the border race.
-- **The generic parked car is the weakest thing in any frame full of cars.** Both new views were marked down first for
-  the box cars; a car park view will be too. Frame the airport views with the cars further off, or improve the shared
-  car first (it would lift Jalan Gambier, Jalan China and The Spring too).
+- **Props in the collision world can change neighbouring chunks' road edges** on the main thread but not in the worker
+  (the neighbour may not be loaded there): mark static props `prop` and let chunk builders use `insideStructure`.
+- **One `worker-compare` run proves nothing about a border chunk:** 5_22 was identical once with the flag off and once
+  with it on, and differed in four other runs either way. Run each side at least twice before blaming a change.
+- **The parked car was the weakest thing in any frame full of cars.** It is better now (the parked-car round below:
+  desktop 2 → 3 for both views), but the reviewer still names "octagonal wheels" and "every car the same shape" on the
+  phone. Frame the airport views with cars further off, or give the car more wheel segments and shapes.
 - **Stopping a bench task does not stop the bench.** `TaskStop` on a background `phone-bench.sh` left its loop running
   (it launched the next run on the old build), and killed drive-bench processes leave **their game tabs open on the
   phone**, each still rendering: three stale tabs heated the phone to 41 °C, took its memory, and A read 47.8 ms. After
@@ -231,17 +238,51 @@ touches the old town). `phone-bench.sh` with `COOL=36`; log `raw/day-series.txt`
 - Watch E: re-run the paired E check (`BASE=` in `phone-bench.sh`) before reading a small change in the old town's
   numbers as real.
 
+## The parked-car round (owner: "Improve parked car")
+- **What changed:** the shared parked car (`district/IndiaStreetMesh.ts` `car`, used by Jalan Gambier, India Street,
+  The Spring's car parks and Saradise) was two stacked boxes with a window band and a full-width red stripe. It is now
+  a chamfered lower body and a raked cabin (windscreen and rear glass, side glass with painted A and C pillars and a
+  B pillar, a painted roof, slightly narrower at the top), four wheels (an octagon tyre and a hexagon hub, proud of the
+  body), head lights, a grille, tail lights at the corners and number plates. Three body types by hash: hatchback (half),
+  saloon (a third), MPV (a sixth). The paint list leans further to white and silver. About 110 triangles a car (was about
+  40), same footprint, so every user's collision box still fits. Generic shapes; no make or badge.
+- **Phone, final build `s3b-r4`** (3 cold runs, the same settings; log `raw/car-series.txt`, summary
+  `raw/car-summary.txt`, JSON in `s3b-bench-raw/phone-car/`):
+
+  | Scene | p95 ms (runs) | S3a day | Δ | frames > 100 ms | max tris (k) |
+  |---|---|---|---|---|---|
+  | A | **33.0** (32.6, 33.3, 33.0) | 33.2 | −0.2 | 0/0/0 | 422 |
+  | C | **32.1** (32.0, 32.2, 32.1) | 32.1 | 0 | 0/0/0 | 473 |
+  | E | **29.7** (29.4, 29.7, 29.8) | 29.5 | +0.2 | 0/0/0 | 555 |
+  | F | **29.8** (29.8, 29.9, 29.8) | 30.0 | −0.2 | 0/0/0 | 123 |
+  | G | **30.0** (30.4, 30.0, 30.0) | 30.2 | −0.2 | 0/0/0 | 298 |
+  | **S** Saradise standing | **27.4** (27.6, 27.1, 27.4) | – (≤ 33) | | 0/0/0 | 204 |
+
+  Every scene is within 0.5 ms of S3a and no frame went over 100 ms. The phone was cooler for this series (32 °C at the
+  start, no stale tabs), which is probably most of why E is back at 29.7: the car adds triangles, it does not remove any.
+- **Checks:** typecheck clean, unit 404/404, e2e `district`, `landmarks`, `m5-india` 11/11 (`raw/e2e-car.txt`),
+  `worker-compare` as above.
+- **Fresh blind review** (new shots of 05, 07, 17, 18 from the final code, sides reshuffled, a fresh reviewer with the
+  same prompt and no hint of what changed; `critique/car-*-pair*.jpg`, `raw/critique-car-*.json`):
+
+  | View | Desktop | Phone | Comparable (desktop / phone) |
+  |---|---|---|---|
+  | 17 Saradise D1 / plaza | **3** (was 2) | **2.5** (was 2.5) | 07 Padungan 2.5 / 2.5 |
+  | 18 Saradise A2 front | **3** (was 2) | **2.5** (was 2.5) | 05 Jalan Gambier 2.5 / 2 |
+
+  The cars are no longer the first complaint on desktop for view 17; on the phone they still come up ("blocky", "octagonal
+  wheels", "every car the same"), with the long uniform facade and the plain road.
+
 ## Result and what the owner decides
-- **STOPPED**, not PARTIAL: the new views score 2 (desktop) and 2.5 (phone), below the brief's floor of 3; each is within
-  0.5 of its old-city comparable, which scored 2.5 / 2.5 in the same review (`CRITIQUE.md`). Scored once, not re-rolled;
-  the cameras were not moved after the review.
-- The phone holds Saradise easily (27.5 ms standing in it) and A/C/F/G are within 0.5 ms of S3a; E is 0.7 over S3a's
-  recorded figure, which a paired run puts down to the phone, not this change.
+- **STOPPED**, not PARTIAL: after the parked-car round both new views score **3 on desktop** (at or above their
+  comparables' 2.5) but **2.5 on the phone**, below the brief's floor of 3 (the comparables: 2.5 and 2). Each review was
+  run once per round, not re-rolled; the cameras were never moved after a review.
+- **The phone budget holds** on the final build: A/C/E/F/G within 0.5 ms of S3a, Saradise standing 27.4 ms. (The first
+  series had E 0.7 over; a paired run showed S3a's own build at the same 30 ms then.)
 - Options, cheapest first:
-  1. **Accept** Saradise as it is (it reads as the same city: "same style" in all four pairs).
-  2. **Improve the shared parked car** (the reviewer's first complaint in every pair, the old city's as well), then
-     re-review both views.
-  3. **Reframe** the two views with fewer cars near the camera (e.g. along a five-foot way) and re-review.
-  4. Bigger boards, varied paint lot by lot and deeper arcade shade on the blocks (no photograph says what they look
+  1. **Accept** Saradise as it is (desktop 3, phone 2.5, never below its comparables; "same style" in all eight pairs).
+  2. **The car once more:** round the wheels (12 sides) and add a fourth body shape; the phone reviewer still names them.
+  3. **The facades:** bigger boards, paint varied lot by lot, deeper arcade shade (no photograph says what they look
      like; this stays generic).
+  4. **Reframe** the two views with fewer cars near the camera and re-review.
 - `?saradise=0` turns it all off.

@@ -57,3 +57,29 @@ scored 2.5 here too, lower than S3a's comparables scored (Plaza Merdeka and Sato
 The portrait frames, chosen for the phone first, held the row of shops down the frame as intended; the phone scores
 (2.5, equal to the comparables) are half a point above the desktop's. On desktop the wider frame shows more of the car
 rows close up.
+
+## Round 2: after the parked-car rebuild (owner: "Improve parked car")
+
+The shared parked car was rebuilt (NOTES.md, "The parked-car round"). New shots of the same four views from the final
+code (desktop on the dev server at Medium; phone on `s3b-r4` at Low, `?adapt=0`), sides reshuffled, a fresh reviewer for
+each platform with the same prompt and no hint of what changed. Scored once.
+
+| Pair | Platform | Left / right as scored | Unblinded |
+|---|---|---|---|
+| 1 | desktop (`critique/car-desktop-pair1.jpg`) | A 2.5 / B 3 | 07 Padungan 2.5, **17 Saradise 3** |
+| 2 | desktop (`critique/car-desktop-pair2.jpg`) | A 2.5 / B 3 | 05 Jalan Gambier 2.5, **18 Saradise 3** |
+| 1 | phone (`critique/car-phone-pair1.jpg`) | A 2.5 / B 2.5 | 07 Padungan 2.5, **17 Saradise 2.5** |
+| 2 | phone (`critique/car-phone-pair2.jpg`) | A 2 / B 2.5 | 05 Jalan Gambier 2, **18 Saradise 2.5** |
+
+| View | Desktop | Phone | Comparable (desktop / phone) | Bar |
+|---|---|---|---|---|
+| 17 Saradise D1 / plaza | **3** | **2.5** | 07 Padungan 2.5 / 2.5 | phone below 3: still stops |
+| 18 Saradise A2 front | **3** | **2.5** | 05 Jalan Gambier 2.5 / 2 | phone below 3: still stops |
+
+What the reviewers named now:
+- Desktop: the cars are better but "octagonal wheels" and "every car the same shape"; the four-storey facade "repeats one
+  module" with dark glass and few ground-floor signs; clean road and bays, no wear, no haze.
+- Phone: the long uniform facade with no signboards first (view 17), the regular row of blocky cars (view 18), the
+  plain road, the flat lawn and lollipop trees on the right (view 18).
+- Jalan Gambier, which has the same car, now loses most for it on the phone ("octagonal low-poly wheels … at the
+  camera", 2).

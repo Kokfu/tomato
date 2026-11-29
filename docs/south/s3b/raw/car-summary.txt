@@ -1,0 +1,7 @@
+3 runs: car-res1-1.json, car-res1-2.json, car-res1-3.json
+A: p95 33 (32.6, 33.3, 33) median 22.5 >100ms 0/0/0 worst 39/47/38 maxTrisK 423/422/421 scale 0.75/0.75/0.75
+C: p95 32.1 (32, 32.2, 32.1) median 20 >100ms 0/0/0 worst 93/82/79 maxTrisK 473/470/473 scale 0.75/0.75/0.75
+E: p95 29.7 (29.4, 29.7, 29.8) median 17.7 >100ms 0/0/0 worst 88/96/95 maxTrisK 555/555/551 scale 1/0.8/0.8
+F: p95 29.8 (29.8, 29.9, 29.8) median 17.9 >100ms 0/0/0 worst 79/80/58 maxTrisK 120/123/125 scale 0.95/0.8/0.8
+G: p95 30 (30.4, 30, 30) median 17.8 >100ms 0/0/0 worst 94/74/88 maxTrisK 297/302/298 scale 0.8/0.8/0.8
+S: p95 27.4 (27.6, 27.1, 27.4) median 17.8 >100ms 0/0/0 worst 33/33/33 maxTrisK 201/205/204 scale 0.8/0.8/0.8

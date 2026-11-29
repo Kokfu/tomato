@@ -21,7 +21,8 @@ const UP: [number, number, number] = [0, 1, 0];
 // Paving tints (multiplied by the paving photograph and its joints in the shader).
 const CREAM = 0xd9cfb6, GREY = 0xa39e94, DARK = 0x6b675f;
 const STEEL = 0xe9e9e4, CLOTH = [0xe2574c, 0x3d7fc9, 0xf2c53d, 0x4fae6d, 0xe98ab0, 0xf4f1e8, 0x7b58b0, 0xef8f3a, 0x2f9f9c, 0x243a6b];
-const CAR_PAINT = [0xe8e8e4, 0xb9bcc0, 0x6d7176, 0x2a2c30, 0xa3262a, 0x2c4f8a, 0xc9b99a, 0xe8e8e4, 0x8d9499, 0x3f5d48];
+/** Car paint, weighted as Kuching's car parks are: white and silver most, then grey and black, a few colours. */
+const CAR_PAINT = [0xe8e8e4, 0xb9bcc0, 0x6d7176, 0x2a2c30, 0xa3262a, 0x2c4f8a, 0xc9b99a, 0xe8e8e4, 0x8d9499, 0x3f5d48, 0xeeeeea, 0xc4c7ca, 0xe4e3de];
 const KAPCAI_PAINT = [0xb3262b, 0x1f3f8f, 0x202226, 0xe8e6df, 0x1d6b4a];
 
 export function isIndiaChunk(data: { cx: number; cz: number }): boolean { return m5Enabled() && `${data.cx}_${data.cz}` === INDIA_KEY; }
@@ -223,26 +224,90 @@ function frontDressing(buf: GeoBuf, data: ChunkData, ox: number, oz: number, ctx
   }
 }
 
+/**
+ * Body shapes of the parked car (side profile, u along the car from -1 rear to 1 front, heights above the ground):
+ * the lower body's top line, and the cabin as front-bottom, front-top, rear-top and rear-bottom points. A small hatchback
+ * (the most common car in Kuching), a saloon with a boot, and a taller MPV. Generic shapes, no make or badge.
+ */
+const CAR_SHAPES = [
+  { belt: 0.84, nose: 0.62, tail: 0.66, cab: [[0.55, 0.85], [0.15, 1.42], [-0.6, 1.46], [-0.97, 0.86]], hw: 0.8, top: 0.68 }, // hatchback
+  { belt: 0.82, nose: 0.6, tail: 0.68, cab: [[0.5, 0.83], [0.18, 1.38], [-0.33, 1.4], [-0.62, 0.84]], hw: 0.8, top: 0.68 }, // saloon
+  { belt: 0.96, nose: 0.66, tail: 0.72, cab: [[0.62, 0.97], [0.3, 1.62], [-0.88, 1.66], [-0.99, 0.97]], hw: 0.82, top: 0.74 }, // MPV
+];
+const CAR_SHAPE_PICK = [0, 0, 0, 1, 1, 2]; // hatchbacks most, then saloons, then MPVs
+const GLASS = 0x34444c, TYRE = 0x151617, HUB = 0x8e9296, HEAD = 0xf2efe0, TAIL = 0xb0201f, GRILLE = 0x2a2b2d, PLATE = 0xf1f1ec;
+const car3 = new THREE.Vector3(), carN = new THREE.Vector3();
+
+/**
+ * A parked car (Jalan Gambier, India Street, the mall car parks, Saradise): a chamfered lower body, a raked cabin with
+ * tinted glass all round, four wheels with hubs, head and tail lights, a grille and number plates. About 100 triangles
+ * (about 110 with the pillars) in the structure mesh's vertex colours; the footprint (about 4 x 1.7 m) is what the collision boxes of its users assume.
+ */
 export function car(buf: GeoBuf, p: Parked, ox: number, oz: number, ctx: BuildContext): void {
-  const y = ctx.height.sample(p.x, p.z) + 0.09, x = p.x - ox, z = p.z - oz, { tx, tz } = p;
-  const at = (a: number, b: number): [number, number] => [x + tx * a - tz * b, z + tz * a + tx * b];
-  const paint = CAR_PAINT[p.h % CAR_PAINT.length], long = 1.95 + ((p.h >>> 8) % 4) * 0.07;
-  c.setHex(paint); box(buf, x, z, tx, tz, long, 0.84, y + 0.26, y + 0.88);
-  const [cx, cz] = at(-0.18, 0);
-  c.setHex(paint).multiplyScalar(0.96); box(buf, cx, cz, tx, tz, 1.28, 0.78, y + 0.88, y + 1.5);
-  // window band: four dark panes a hair proud of the cabin
-  c.setHex(0x1c262c);
-  for (const [a, b, ha, hb] of [[0, 0.785, 1.1, 0], [0, -0.785, 1.1, 0], [1.285, 0, 0, 0.66], [-1.285, 0, 0, 0.66]]) {
-    const [wx, wz] = at(-0.18 + a, b), p = (k: number, yy: number) => [wx + tx * ha * k - tz * hb * k, yy, wz + tz * ha * k + tx * hb * k];
-    quad(buf, p(-1, y + 0.98), p(1, y + 0.98), p(1, y + 1.4), p(-1, y + 1.4), ha ? [-tz * Math.sign(b), 0, tx * Math.sign(b)] : [tx * Math.sign(a), 0, tz * Math.sign(a)]);
+  const g = ctx.height.sample(p.x, p.z) + 0.02, x = p.x - ox, z = p.z - oz, { tx, tz } = p;
+  const S = CAR_SHAPES[CAR_SHAPE_PICK[(p.h >>> 4) % CAR_SHAPE_PICK.length]];
+  const paint = CAR_PAINT[p.h % CAR_PAINT.length], hl = 1.95 + ((p.h >>> 8) % 4) * 0.07 + (S === CAR_SHAPES[2] ? 0.1 : 0), hb = 0.84;
+  /** A point of the car: u along (-1 rear .. 1 front, times the half length), b across (metres, left positive), height. */
+  const P = (u: number, b: number, h: number): number[] => [x + tx * u * hl - tz * b, g + h, z + tz * u * hl + tx * b];
+  const mid = [x, g + 0.8, z];
+  /** A flat polygon (convex, in order), lit by its own normal turned away from the car's middle. */
+  const face = (pts: number[][], hex: number, k = 1): void => {
+    c.setHex(hex).multiplyScalar(k);
+    carN.set(0, 0, 0);
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i], b = pts[(i + 1) % pts.length];
+      carN.x += (a[1] - b[1]) * (a[2] + b[2]); carN.y += (a[2] - b[2]) * (a[0] + b[0]); carN.z += (a[0] - b[0]) * (a[1] + b[1]);
+    }
+    carN.normalize();
+    car3.set(0, 0, 0);
+    for (const q of pts) { car3.x += q[0]; car3.y += q[1]; car3.z += q[2]; }
+    car3.multiplyScalar(1 / pts.length);
+    if ((car3.x - mid[0]) * carN.x + (car3.y - mid[1]) * carN.y + (car3.z - mid[2]) * carN.z < 0) carN.negate();
+    const i0 = buf.count;
+    for (const q of pts) buf.vert(q[0], q[1], q[2], carN.x, carN.y, carN.z, c);
+    for (let i = 1; i < pts.length - 1; i++) buf.tri(i0, i0 + i, i0 + i + 1);
+  };
+  // the lower body: a side profile with chamfered nose and tail, extruded across the car
+  const low: [number, number][] = [[-1, 0.32], [1, 0.32], [1, S.nose], [0.93, S.belt], [-0.95, S.belt + 0.02], [-1, S.tail]];
+  for (const s of [-1, 1]) face(low.map(([u, h]) => P(u, s * hb, h)), paint, 0.97);
+  for (let i = 0; i < low.length; i++) {
+    const [u0, h0] = low[i], [u1, h1] = low[(i + 1) % low.length];
+    if (i === 0) continue; // the underside is not seen
+    face([P(u0, -hb, h0), P(u1, -hb, h1), P(u1, hb, h1), P(u0, hb, h0)], paint, h0 > 0.7 && h1 > 0.7 ? 1.04 : 1);
   }
-  c.setHex(0x17181a);
-  for (const [a, b] of [[1.25, 0.8], [1.25, -0.8], [-1.25, 0.8], [-1.25, -0.8]]) {
-    const [wx, wz] = at(a, b);
-    quad(buf, [wx - tx * 0.3, y, wz - tz * 0.3], [wx + tx * 0.3, y, wz + tz * 0.3], [wx + tx * 0.3, y + 0.6, wz + tz * 0.3], [wx - tx * 0.3, y + 0.6, wz - tz * 0.3], [-tz * Math.sign(b), 0, tx * Math.sign(b)]);
+  // the cabin: raked windscreen and rear glass, side glass, a painted roof, slightly narrower at the top
+  const [[uf, hf], [ut, ht], [ur, hr], [ub, hbk]] = S.cab, w0 = S.hw, w1 = S.top;
+  face([P(uf, -w0, hf), P(uf, w0, hf), P(ut, w1, ht), P(ut, -w1, ht)], GLASS);
+  face([P(ub, -w0, hbk), P(ub, w0, hbk), P(ur, w1, hr), P(ur, -w1, hr)], GLASS);
+  face([P(ut, -w1, ht), P(ut, w1, ht), P(ur, w1, hr), P(ur, -w1, hr)], paint, 1.04);
+  for (const s of [-1, 1]) {
+    face([P(uf, s * w0, hf), P(ub, s * w0, hbk), P(ur, s * w1, hr), P(ut, s * w1, ht)], GLASS, 1.25);
+    // A and C pillars along the side glass's front and rear edges, painted
+    const o = s * 0.012, d = 0.07;
+    face([P(uf, s * w0 + o, hf), P(uf - d, s * w0 + o, hf), P(ut - d, s * w1 + o, ht), P(ut, s * w1 + o, ht)], paint, 0.92);
+    face([P(ub, s * w0 + o, hbk), P(ub + d, s * w0 + o, hbk), P(ur + d, s * w1 + o, hr), P(ur, s * w1 + o, hr)], paint, 0.92);
+    // the pillar between the doors, painted
+    const um = (uf + ub) / 2 + 0.05, ut2 = (ut + ur) / 2 + 0.05;
+    face([P(um - 0.025, s * (w0 + 0.01), hf + 0.02), P(um + 0.025, s * (w0 + 0.01), hf + 0.02), P(ut2 + 0.025, s * (w1 + 0.01), ht - 0.02), P(ut2 - 0.025, s * (w1 + 0.01), ht - 0.02)], paint, 0.9);
   }
-  { const [lx, lz] = at(long + 0.01, 0); c.setHex(0xf0edd6); quad(buf, [lx + tz * 0.65, y + 0.56, lz - tx * 0.65], [lx - tz * 0.65, y + 0.56, lz + tx * 0.65], [lx - tz * 0.65, y + 0.68, lz + tx * 0.65], [lx + tz * 0.65, y + 0.68, lz - tx * 0.65], [tx, 0, tz]); }
-  { const [lx, lz] = at(-long - 0.01, 0); c.setHex(0xa31d1d); quad(buf, [lx - tz * 0.65, y + 0.58, lz + tx * 0.65], [lx + tz * 0.65, y + 0.58, lz - tx * 0.65], [lx + tz * 0.65, y + 0.7, lz - tx * 0.65], [lx - tz * 0.65, y + 0.7, lz + tx * 0.65], [-tx, 0, -tz]); }
+  // front: head lights, grille, plate; rear: tail lights and plate (a hair proud of the body)
+  const f = 1 + 0.006, r = -1 - 0.006;
+  for (const s of [-1, 1]) {
+    face([P(f, s * 0.46, S.nose - 0.12), P(f, s * 0.76, S.nose - 0.12), P(f, s * 0.76, S.nose - 0.03), P(f, s * 0.46, S.nose - 0.03)], HEAD);
+    face([P(r, s * 0.5, S.tail - 0.1), P(r, s * 0.78, S.tail - 0.1), P(r, s * 0.78, S.tail), P(r, s * 0.5, S.tail)], TAIL);
+  }
+  face([P(f, -0.4, 0.42), P(f, 0.4, 0.42), P(f, 0.4, S.nose - 0.14), P(f, -0.4, S.nose - 0.14)], GRILLE);
+  face([P(f + 0.002, -0.24, 0.36), P(f + 0.002, 0.24, 0.36), P(f + 0.002, 0.24, 0.47), P(f + 0.002, -0.24, 0.47)], PLATE);
+  face([P(r - 0.002, -0.24, 0.42), P(r - 0.002, 0.24, 0.42), P(r - 0.002, 0.24, 0.53), P(r - 0.002, -0.24, 0.53)], PLATE);
+  // wheels: a tyre (octagon) and a hub on each side, proud of the body so they read in the arch
+  for (const u of [0.66, -0.64]) for (const s of [-1, 1]) {
+    const ring = (rad: number, n: number, off: number) => [...Array(n).keys()].map((k) => {
+      const t = (k / n) * Math.PI * 2 + Math.PI / n;
+      return P(u + (Math.cos(t) * rad) / hl, s * (hb + off), 0.31 + Math.sin(t) * rad);
+    });
+    face(ring(0.31, 8, 0.012), TYRE);
+    face(ring(0.13, 6, 0.022), HUB);
+  }
 }
 
 /** Three kapcai (underbone motorbikes) nose to the kerb. */
