@@ -294,17 +294,47 @@ group and street index only, no names, like `jobs.json`; ~20-30 kB, fetched with
 
 | # | Milestone | Model | Status | Commit | Result |
 |---|---|---|---|---|---|
-| E0 | Core: tuning file, ledger, save v2 with migration, flags, baseline | Sonnet Medium | DONE | | `economy.json`, ledger, `k3d.save2` with v1 migration, `?econ=0`, phone apps and Wallet. Baseline RM 1.68 (delivery) and 1.98 (taxi) a minute. Unit 350/350, E0 e2e 6/6, regression 19/20 (flake also on `eb521e8`); phone at 60 fps as night 2, no new shader compiles (`docs/economy/e0/`) |
-| E1 | Places to spend on the map, and hire and own | Fable High | TODO | | |
-| E2 | Fuel, workshops, upgrades and paint | Fable High | TODO | | |
-| E3 | E-hailing with surge, and the star rating | Fable High | TODO | | |
-| E4 | Kapcai express and pickup cargo | Fable High | TODO | | |
-| E5 | The dealer and a home | Fable High | TODO | | |
-| E6 | Courier rounds, photo hunt and tour guide | Fable High | TODO | | |
-| E7 | Time trials on closed courses | Fable High | TODO | | |
-| E8 | Fines, and the balance pass | Sonnet Medium | TODO | | |
-| E9 | Tambang river ferry | Fable High | TODO | | |
-| E10 | Docs and report | Sonnet Medium | TODO | | |
+| E0 | Core: tuning file, ledger, save v2 with migration, flags, baseline | Sonnet Medium | DONE | `82bc3cc` | `economy.json`, ledger, `k3d.save2` with v1 migration, `?econ=0`, phone apps and Wallet. Baseline RM 1.68 (delivery) and 1.98 (taxi) a minute. Unit 350/350, E0 e2e 6/6, regression 19/20 (flake also on `eb521e8`); phone at 60 fps as night 2, no new shader compiles (`docs/economy/e0/`) |
+| EM | Merge the south line (S2 + icons rounds 2-5, `3d33197`) before E1; bring in the `services.json` generator and regenerate it on the big map | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | DONE | `5e8324e` (merge), `0f4e1ee` (services) | Merged as one commit; E0's reserved economy flag `places` renamed `services` (N3-M2's `places` is a world flag). `services.json` 913 places, 23.6 kB (was 429). Unit 417/417, full e2e 185/185 (econ-* 6/6, m7-play with `?econ=0` 3/3); desktop bench A against `3d33197`: p95 median 24.55 vs 24.75 ms, no cost. Phone check deferred to EP (`docs/economy/em/`) |
+| E1 | Places to spend on the map, and hire and own | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E1a | *proposed split:* `services.json` in the game (shared types in `src/play/`, versioned fetch), minimap icons by kind, "Find the nearest..." with GPS | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E1b | *proposed split:* hire and own: the rule-parked vehicles hired (unlock fee, meter), the Jalan China hatch owned | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E2 | Fuel, workshops, upgrades and paint | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E2a | *proposed split:* fuel: a tank per vehicle, the empty-tank limp, filling at a forecourt, the can by phone | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E2b | *proposed split:* workshops (repair at the formula, the mobile mechanic), upgrades as `VEHICLE_SPECS` multipliers, paint | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E3 | E-hailing with surge, and the star rating (+ e-hail hot spots, skill levels and streaks: IDEAS_ROUND2 ideas 4-6) | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E3a | *proposed split:* rides and surge: the `ride` kind, surge from rain, hour and hotels and malls (short rain rides capped at x1.4), the long-trip taper above 5 km for every kind, `earn-rate.ts` at road-class speeds | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E3b | *proposed split:* the star rating and how it shapes offers; skill levels per kind (+4 % a level, at most +20 %) and streaks, counted in `economy-sim.test.ts` | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E3c | *proposed split:* hot spots: people at mapped bus stops in a downpour, mall closing bursts at 22:00 (bursts in real seconds, never a standing surge) | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E4 | Kapcai express and pickup cargo | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E4a | *proposed split:* kapcai express: old-town sites, the kapcai route profile with service roads and alleys, the short par | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E4b | *proposed split:* pickup cargo: load units, handling by load, the load's condition, the dawn market run | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E5 | The dealer and a home | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E5a | *proposed split:* the dealer: saloon and SUV as drivable kinds, buying, owned vehicles on the phone, "bring it home" | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E5b | *proposed split:* a home: rent a room or a terrace house, rent per game day, sleeping, starting at home, buying the house | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E11 | Airport and Kuching Sentral (IDEAS_ROUND2 ideas 1-3) | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E11a | *proposed split:* the airport: the Arrival Hall queue with fixed zone fares and the arrivals board; deadline transfers in real seconds (the Departure Hall, the sunset cruise, the fountain show) | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E11b | *proposed split:* Kuching Sentral: bus-arrival bursts to taman homes on the meter, x1.2 at dawn, the airport shuttle fare, bus-parcel counters as a courier source | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E6 | Courier rounds, photo hunt and tour guide (+ food-court stack and tapau runner if there is time) | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E6a | *proposed split:* courier rounds: the several-stop job, legs routed one at a time, the round bonus (+ the food-court stack and the tapau runner if there is time) | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E6b | *proposed split:* the photo hunt: the phone camera, the distance and line-of-sight test, sets | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E6c | *proposed split:* the tour guide: a hotel, three public landmarks, a stop in view of each | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E13 | Regulars (IDEAS_ROUND2 idea 9): regular customers and contracts | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E7 | Time trials on closed courses | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E12 | The city's calendar (IDEAS_ROUND2 ideas 11-12): event surges, closures and event jobs, durian runs | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E12a | *proposed split:* events: the event surge at the event's place, its closed streets out of routes and traffic (E7's exclusion), Food Fair deliveries and crowd rides home | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E12b | *proposed split:* durian season runs on top of E4b's cargo (hotels refuse them) | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E8 | Fines, and the balance pass (+ rental income, balance with everything) | Sonnet Medium | TODO |  |  |
+| E8a | *proposed split:* fines: red-light and one-way summons, paying, doubling when late, blocking a purchase | Sonnet Medium | TODO |  |  |
+| E8b | *proposed split:* renting out an owned vehicle; the balance pass over every job kind, retuning `economy.json` only | Sonnet Medium | TODO |  |  |
+| E9 | Tambang river ferry | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E10 | Docs and report | Sonnet Medium | TODO |  |  |
+| EM2 | Merge S3a-S4 (the rest of the south line), at the first milestone boundary after the south line reports S4 DONE | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| EP | One phone check of the whole economy line, after the south chain is finished | Sonnet 5.5 Medium | TODO |  |  |
+
+Rows are in run order (section 5). A *proposed split* row replaces its parent when the coordinator starts it: each
+sub-milestone is its own session, chained on the previous branch, with its own section in the parent's `NOTES.md`; the
+parent is DONE when its last sub-milestone is. A milestone without split rows runs as one session.
 
 Every "Done when" is an e2e test that runs on `desktop-1920` and on `mobile-390` (by touch, with the HUD overlap check); a
 drive to a far place is done once per milestone with the route driver, and the rest of a test stands the vehicle at the goal
@@ -374,12 +404,45 @@ the kit, the nine jetties as stops, passengers who pay per crossing (people from
 **Done when:** the player boards a tambang at a jetty, crosses to the opposite bank's jetty and is paid; the boat cannot leave
 the water; on the emulated phone it is steered by the touch pedals; the phone budget holds at the Waterfront (scenario E).
 
+**E11. Airport and Kuching Sentral.** (IDEAS_ROUND2 ideas 1-3; after E5, because it needs a car with a boot.) A queue at the
+Arrival Hall kerb, an arrivals board on the phone ("a flight from Kuala Lumpur lands in 1:40": place names only, never an
+airline), a passenger with luggage for the car at the front, fares fixed by zone (A up to 4 km, B 4-7 km, C 7-10.5 km), back
+to the head of the queue after a zone-A fare; deadline transfers to the Departure Hall, the 17:30 sunset cruise and the 20:30
+fountain show, counted down in real seconds; Kuching Sentral bus bursts ("the bus from Sibu") to taman homes on the meter,
+x1.2 from 05:00 to 08:00 game time, and bus-parcel counters as courier sources. **Done when:** in a car with a boot at the
+Arrival Hall kerb the queue takes the player and a landed flight gives a fare at its zone's fixed price, and a kapcai is
+refused; a transfer reached inside its real-second deadline pays the on-time bonus, a late one pays without it and costs 0.1
+star (no fail screen); a Sentral burst offers 2-3 fares to taman homes on the meter; no airline or bus company name appears.
+
+**E12. The city's calendar.** (IDEAS_ROUND2 ideas 11-12; after E7, whose "keep traffic off these edges" it reuses.) While a
+calendar event runs (on the real date; `?date=` is for tests only), rides to and from its place pay x1.25 inside the x2 cap,
+its closed streets are taken out of routes and traffic, and event work is offered (Food Fair deliveries, crowd rides home
+after a parade). In durian season pickup cargo has a second source: durian loads from fruit sellers to homes and restaurants,
+never to hotels. **Done when:** with `?date=` on a Food Fair day, at its hours, rides there show the event surge and Food Fair
+deliveries are offered; the event's closed streets are in no route and no ambient vehicle drives them; on the automated
+browser's date (no event) the offers are as before; a durian load is never offered to a hotel, and a knock lowers its pay by
+the condition lost.
+
+**E13. Regulars.** (IDEAS_ROUND2 idea 9; after E6, using its courier sites, and E5's game-day counter.) After three
+deliveries to the same mapped place, it may offer a contract: one job at the start of each game day for five game days, done
+before the next day starts, at the normal fare x1.1, and a RM 10 retainer when all five are done; a missed day ends it with
+nothing charged; at most two at once; saved in v2. **Done when:** a third delivery to one place offers a contract; its job
+appears at the start of the next game day; five days done pay the retainer once; a missed day ends the contract without a
+charge; an open contract survives a reload.
+
 **E10. Docs and report.** README (how to earn and spend), LIMITATIONS (invented prices and fares, category labels, the
 inferred items), `docs/FLAGS.md`, `docs/economy/REPORT.md` with the measured curve and the perf table; full e2e in the background.
 
 **Owner, not agent:** play it on a real phone and say whether money comes too slow or too fast; answer the open questions.
 
 ## 5. Sequencing
+
+**Run order (2026-11-29; the owner: "follow your recommendations").** EM -> E1 -> E2 -> E3 (+ e-hail hot spots, skill
+levels and streaks) -> E4 -> E5 -> E11 -> E6 (+ food-court stack and tapau runner if there is time) -> E13 -> E7 -> E12 -> E8
+(+ rental income, balance with everything) -> E9 -> E10. **EM2** (merge S3a-S4) goes in at the first milestone boundary after
+the south line reports S4 DONE, wherever in this order that falls. **EP** (one phone check of the whole line) comes last,
+after the south chain is finished. The cut line moves: E0-E5 + E11 is "the economy on the whole map"; E6 onwards can move or
+drop one at a time. The rest of this section is the plan's first reasoning (2026-11-26) for running after night 2.
 
 Run after night 2, on `night/economy-1` from night 2's last commit. **Why not earlier:**
 - **N2-M2 regenerates the chunk data and the drive graph** (roundabouts, dual carriageways, widths). Every fare is a road
@@ -398,6 +461,21 @@ Run after night 2, on `night/economy-1` from night 2's last commit. **Why not ea
 When this plan's milestones are DONE, mark those items in `PLAN_N3.md` as "done in `PLAN_ECONOMY.md` E<k>" so nothing is built
 twice. Everything else in night 3 is untouched; its "a person at every job pick-up and drop-off" works for every job kind here
 because all of them stop at the same kind of `Site`. If night 3 runs first instead, E2 and E4 shrink to what N3-M4 left.
+
+## How the work runs (the owner's rules, 2026-11-29)
+
+a. **One new session per milestone**, never carried on into the next. A milestone with clearly separate parts is split into
+   sub-milestones (E3a, E3b, ...), each a new session chained on the previous branch, each with its own section in the
+   NOTES. About one day's work for one coherent change per session.
+b. **Every session watches its own context.** At about 60 % it stops starting new work, commits what is safe, writes
+   `NOTES.md` with exactly what is done, what is left and the pitfalls, and reports "context handoff". The coordinator then
+   starts a fresh session for the rest from the same branch. Never run until the context is compacted in the middle of a task.
+c. **Sonnet 5.5** for pure test runs, benches, re-pinning tests, docs and status updates. Wide code searches and file sweeps
+   go to Explore subagents, so the session's own context keeps only the conclusions.
+d. **Sharing the PC with the south chain.** Never use the phone (no adb, no `phone-bench.sh`, no port 4196): the phone cost
+   is checked once, in EP. Desktop benches are compared against a baseline run back to back on the same host, and 1 ms of
+   p95 or less is noise. Kill only the vite and Playwright processes your own session started. Never touch the south
+   worktrees or branches, `night/city-realism-2` or `main`.
 
 ## 6. Risks
 
@@ -462,3 +540,25 @@ lights and one-way streets only. The questions are kept below for the record.
 - 2026-11-28 E0: `m7-play.spec.ts` now runs with `?econ=0` (night 2's phone); the economy's specs are `econ-*`, and the touch
   play spec runs with the economy on. On the touch layout the exit button is `#btn-exit`, not `#speedo-exit`.
 - 2026-11-28 E0: no city tour (nothing in the world looks different); phone screens are in `docs/economy/e0/shots`.
+- 2026-11-29 owner: follow your recommendations (IDEAS_ROUND2 question 1): merge the south line before E1. Its S2 + icons
+  tip is merged now (EM); S3a-S4 come later as EM2, at the first milestone boundary after the south line reports S4 DONE.
+- 2026-11-29 owner: follow your recommendations (question 2): keep the clock (45 s a game hour by day); flights, buses and
+  deadlines use real-second timers.
+- 2026-11-29 owner: follow your recommendations (question 3): boards may name places ("a flight from Kuala Lumpur", "the bus
+  from Sibu"); no airline or bus company names.
+- 2026-11-29 owner: follow your recommendations (question 4): above 5 km the per-km rate falls to two thirds for every job
+  kind; `earn-rate.ts` measures at road-class speeds.
+- 2026-11-29 owner: follow your recommendations (question 5): renting out an owned vehicle is allowed (folded into E8); the
+  night-market pitch stays out for now.
+- 2026-11-29 owner: follow your recommendations (question 6): events follow the real date; `?date=` stays for testing only.
+- 2026-11-29 owner: follow your recommendations (question 7): short rain rides are capped at x1.4, under the 1.5x rule.
+- 2026-11-29 owner: new milestones E11 (airport and Kuching Sentral), E12 (the city's calendar) and E13 (regulars), plus
+  EM, EM2 and EP; the run order of section 5; the rules of "How the work runs". Milestones the plan gave to Fable run on
+  Opus 5.5 High, because a coordinator-started session cannot run above Opus.
+- 2026-11-29 EM: E0's reserved economy flag `places` is renamed `services`; reason: N3-M2 (merged from the south line)
+  already uses `?places=` for the weakest places, a world flag that `?econ=0` must not switch off. Nothing read the
+  reserved flag.
+- 2026-11-29 EM: `services.json` is generated once, on the big map (S2's box), from S2's `data-src` caches: 913 places,
+  23.6 kB. The Overture limit stays 0.75 (at 0.5 the file would be 29.5 kB, at the edge of the 30 kB budget).
+- 2026-11-29 EM: the e2e suite uses the south line's per-checkout port (5200-5999, hashed from the checkout's path, a fresh
+  server every run); E0's `PUBLIC_PORT=5174` is gone from `playwright.config.ts`.
