@@ -48,7 +48,10 @@ no price was added to `economy.json`.
   labelled "a petrol station, <its street>", and with the car stood at the route's end its icon is drawn (ringed);
   `?econ=0` (and `?services=0`) fetch no `services.json`, draw no icon and show no "Find the nearest...". No phone
   action compiled a shader program (`renderer.info.programs` unchanged).
-- **Full e2e** in the background: running at this commit; the result follows in the next commit.
+- **Full e2e** (`raw/e2e-full.txt`, every project, one worker, 45 min, the laptop shared with the south chain): **190 passed,
+  1 failed**. The failure was `ui.spec` "the build version is shown": the close-out commit `3ef705d` was made while the suite ran,
+  so the page's build (`8df1be7`) no longer matched HEAD. Re-run alone at `3ef705d`: `ui.spec` 4/4. `character-p5` passed
+  in the full run. The layout specs' rewritten `docs/screenshots/*.png` were restored.
 - Production build clean. Bundle: JS +8.8 kB (+3.1 kB gzipped), CSS +0.7 kB; `services.json` 23.6 kB (8.9 kB gzipped),
   one request once the game runs.
 - Review: one subagent read the diff. It found a retry every 0.25 s when `services.json` fails (now every 30 s), a phone
@@ -70,6 +73,7 @@ shader compiled after ready. Per frame: `play` 0.02-0.07 ms and `minimap` 0.04-0
 Jalan China with about ten places in reach). **Phone check deferred to EP.**
 
 **Pitfalls**
+- **Do not commit while the full e2e runs**: `ui.spec` compares the page's build with `git log -1`.
 - **The world streams round the car while driving.** `player.teleport` does nothing useful at the wheel (the player
   follows the car); to load a far place in a test, `placeCar` there first, wait for the chunks, then `placeCar` again
   on the loaded ground (`iconAtGoal` in `econ-helpers-e1a.ts`). E0's `loadAt` only works for places already near.
