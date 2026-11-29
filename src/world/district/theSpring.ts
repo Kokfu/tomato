@@ -14,6 +14,7 @@
 import { CHUNK_SIZE, QUANT } from '../config.ts';
 import type { ChunkData } from '../types.ts';
 import { placesEnabled } from './places3.ts';
+import { SPRING_WEST_EDGE, SPRING_WEST_SIGNS, ringEdge, springAllRound } from './malls.ts';
 
 export const SPRING_ID = 166091377;
 /** The face the frontage is built on (edge index of the mapped ring) and where along it the entrance stands (0..1). */
@@ -67,9 +68,14 @@ export function springSigns(data: ChunkData): SignSpec[] {
   const P = SPRING_PORTAL, [cx, cz] = [f.x + f.nx * (P.canopyOut + 0.04), f.z + f.nz * (P.canopyOut + 0.04)];
   const out: SignSpec[] = [
     { text: name, style: SPRING_STYLE, x: cx, z: cz, up: P.canopyY + P.fascia / 2, ...dir, maxW: P.half * 2 - 1, h: 0.8 },
-    { text: name, style: SPRING_STYLE, ...xz(at(9, 0.08)), up: 12.4, ...dir, maxW: 15, h: 2.6 },
+    { text: name, style: SPRING_STYLE, ...xz(at(9, 0.08)), up: springAllRound() ? 16.6 : 12.4, ...dir, maxW: 15, h: 2.6 },
   ];
   for (const t of SPRING_TENANTS) out.push({ text: t.text, style: BOARD_STYLE, ...xz(at(t.t, 0.08)), up: t.up, ...dir, maxW: 6.5, h: 1.15 });
+  // S3a: the west face over the premium car park, as the photograph shows it (district/malls.ts)
+  if (springAllRound()) {
+    const w = ringEdge(data, SPRING_ID, SPRING_WEST_EDGE);
+    if (w) for (const s of SPRING_WEST_SIGNS) out.push({ text: s.text, style: s.style, x: w.ax + w.ex * s.t + w.nx * 0.1, z: w.az + w.ez * s.t + w.nz * 0.1, up: s.up, ex: w.ex, ez: w.ez, nx: w.nx, nz: w.nz, maxW: s.maxW, h: s.h });
+  }
   return out;
 }
 const xz = ([x, z]: number[]) => ({ x, z });

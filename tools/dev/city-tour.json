@@ -124,5 +124,23 @@
   "pitch": 0.05,
   "fp": true,
   "wait": 3000
+ },
+ {
+  "name": "15-vivacity",
+  "x": 2600,
+  "z": 3398,
+  "yaw": -2.3,
+  "pitch": -0.12,
+  "fp": true,
+  "wait": 3000
+ },
+ {
+  "name": "16-the-spring-west",
+  "x": 1362,
+  "z": 2483,
+  "yaw": -2.0,
+  "pitch": 0.14,
+  "fp": true,
+  "wait": 3000
  }
 ]

@@ -223,7 +223,7 @@ function frontDressing(buf: GeoBuf, data: ChunkData, ox: number, oz: number, ctx
   }
 }
 
-function car(buf: GeoBuf, p: Parked, ox: number, oz: number, ctx: BuildContext): void {
+export function car(buf: GeoBuf, p: Parked, ox: number, oz: number, ctx: BuildContext): void {
   const y = ctx.height.sample(p.x, p.z) + 0.09, x = p.x - ox, z = p.z - oz, { tx, tz } = p;
   const at = (a: number, b: number): [number, number] => [x + tx * a - tz * b, z + tz * a + tx * b];
   const paint = CAR_PAINT[p.h % CAR_PAINT.length], long = 1.95 + ((p.h >>> 8) % 4) * 0.07;

@@ -6,6 +6,8 @@ import type { LandmarkBuilder } from '../LandmarkManager.ts';
 import { CHUNK_SIZE } from '../config.ts';
 import { Model, col, findBuilding, fitFootprint, type V3 } from './kit.ts';
 import { SPRING_FLOORS, SPRING_ID, SPRING_PORTAL, springFace } from '../district/theSpring.ts';
+import { SPRING_S3A, springAllRound } from '../district/malls.ts';
+import { springAround } from './springAround.ts';
 
 const PANEL = col(0xe7e9ea), PANEL_2 = col(0xd5d8da), RIBBON = col(0x2d343a), GLASS = col(0x58707c), ROOF = col(0xa8aaa8);
 const CANOPY = col(0xf4f4f1), CANOPY_UNDER = col(0xdadcda), FRAME = col(0xf2f2ef), DOOR = col(0x6d8a96), PAVE = col(0xc8c0b0), PAVE_2 = col(0xa69f92);
@@ -18,7 +20,9 @@ export const buildTheSpring: LandmarkBuilder = ({ data, ctx }) => {
   const fp = fitFootprint(b, data, ctx);
   const m = new Model().world();
   const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE;
-  const loc = fp.ring, n = loc.length / 2, g = fp.gMin, g0 = Math.max(g, fp.gMean), top = g0 + fp.h;
+  // S3a: 20.1 m to the parapet with taller storeys (district/malls.ts SPRING_S3A); N3-M2 drew S2's 14.2 m
+  const s3a = springAllRound(), FLOORS = s3a ? SPRING_S3A.floors : SPRING_FLOORS;
+  const loc = fp.ring, n = loc.length / 2, g = fp.gMin, g0 = Math.max(g, fp.gMean), top = g0 + (s3a ? SPRING_S3A.roof : fp.h);
   let a2 = 0;
   for (let i = 0, j = n - 1; i < n; j = i, i++) a2 += loc[j * 2] * loc[i * 2 + 1] - loc[i * 2] * loc[j * 2 + 1];
   const s = a2 > 0 ? -1 : 1;
@@ -38,19 +42,23 @@ export const buildTheSpring: LandmarkBuilder = ({ data, ctx }) => {
     if (e.L < 0.05) continue;
     // ground floor: glazing under a canopy on the long faces, panels elsewhere; panels above; the parapet
     if (main(e) && high) {
-      face(e, 0, e.L, 0, g - 0.6, g0 + SPRING_FLOORS[1] - 0.3, GLASS);
-      face(e, 0, e.L, 0, g0 + SPRING_FLOORS[1] - 0.3, top + 0.9);
+      face(e, 0, e.L, 0, g - 0.6, g0 + FLOORS[1] - 0.3, GLASS);
+      face(e, 0, e.L, 0, g0 + FLOORS[1] - 0.3, top + 0.9);
       const q = (t: number, o: number, y: number): V3 => [e.ax + e.ex * t + e.nx * o, y, e.az + e.ez * t + e.nz * o];
-      const cy = g0 + SPRING_FLOORS[1] - 0.5;
-      m.poly([q(0, 0, cy + 0.3), q(e.L, 0, cy + 0.3), q(e.L, 3, cy + 0.3), q(0, 3, cy + 0.3)], CANOPY);
-      m.poly([q(0, 0, cy), q(e.L, 0, cy), q(e.L, 3, cy), q(0, 3, cy)], CANOPY_UNDER, [e.ax + e.ex * e.L / 2 + e.nx * 1.5, cy + 1, e.az + e.ez * e.L / 2 + e.nz * 1.5]);
-      face(e, 0, e.L, 3, cy, cy + 0.3, CANOPY);
+      const cy = g0 + FLOORS[1] - 0.5;
+      if (!(s3a && e.i === 24)) { // (S3a: the west face's canopy is the photograph's deeper one, springAround)
+        m.poly([q(0, 0, cy + 0.3), q(e.L, 0, cy + 0.3), q(e.L, 3, cy + 0.3), q(0, 3, cy + 0.3)], CANOPY);
+        m.poly([q(0, 0, cy), q(e.L, 0, cy), q(e.L, 3, cy), q(0, 3, cy)], CANOPY_UNDER, [e.ax + e.ex * e.L / 2 + e.nx * 1.5, cy + 1, e.az + e.ez * e.L / 2 + e.nz * 1.5]);
+        face(e, 0, e.L, 3, cy, cy + 0.3, CANOPY);
+      }
     } else face(e, 0, e.L, 0, g - 0.6, top + 0.9);
     // thin dark ribbon windows below each upper floor line, and the panel joints between them
-    for (const f of SPRING_FLOORS.slice(1)) face(e, 0, e.L, 0.04, g0 + f + 1.6, g0 + f + 2.1, RIBBON);
-    if (high && e.L >= 12) for (let t = 3.2; t < e.L - 1; t += 3.2) face(e, t - 0.04, t + 0.04, 0.03, g0 + SPRING_FLOORS[1] + 0.2, top + 0.6, PANEL_2);
+    // (S3a: the photograph's ribbons sit at the floor lines)
+    for (const f of FLOORS.slice(1)) face(e, 0, e.L, 0.04, g0 + f + (s3a ? -0.15 : 1.6), g0 + f + (s3a ? 0.55 : 2.1), RIBBON);
+    if (high && e.L >= 12) for (let t = 3.2; t < e.L - 1; t += 3.2) face(e, t - 0.04, t + 0.04, 0.03, g0 + FLOORS[1] + 0.2, top + 0.6, PANEL_2);
   }
   m.cap(loc, [], top, ROOF);
+  if (s3a) springAround(m, data, ctx, edges, { g, g0, top, high, ox, oz });
   // the entrance on face 5: a projecting glazed portal in a white frame, a deep canopy on two columns, doors, a forecourt
   const f = springFace(data);
   if (f && high) {

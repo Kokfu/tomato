@@ -9,6 +9,7 @@ import { CHUNK_SIZE, QUANT } from '../world/config.ts';
 import type { ChunkData } from '../world/types.ts';
 import { FURN, ROAD_TYPES } from '../world/types.ts';
 import { rnd } from '../v5/kit.ts';
+import { inMallCarPark } from '../world/district/malls.ts';
 import { KIND, SIZE } from '../life/traffic.ts';
 import type { DriveKind } from '../vehicle/VehiclePhysics.ts';
 
@@ -78,6 +79,8 @@ export function parkingSpots(d: ChunkData, tints = 12): Spot[] {
       const nx = dz * side, nz = -dx * side;
       const ex = ox + ax + dx * len * t + nx * hw, ez = oz + az + dz * len * t + nz * hw;
       const size = service ? big : bike, mid = size.hw + (service ? PARK.gap : PARK.kerbGap);
+      // S3a: the mall car parks have their own cars in bays (district/malls.ts): none stands along their aisles
+      if (inMallCarPark(ex + nx * mid, ez + nz * mid)) continue;
       if (posts.length && tooNear(posts, ex + nx * mid, ez + nz * mid, dx, dz, size.half + 0.6, size.hw + 0.5)) continue;
       out.push({ key: `${d.cx}_${d.cz}:${ri}:${n}`, ex, ez, nx, nz, fx: dx * side, fz: dz * side, service, kind, tint: Math.floor(rnd(seed, n, 74) * tints) });
     }

@@ -1,0 +1,16 @@
+01-waterfront {"fps":42.7,"calls":83,"tris":116961,"geo":301,"tex":58,"chunks":26,"pos":[-188.9,1.8,-202]}
+02-main-bazaar {"fps":41.4,"calls":77,"tris":292794,"geo":285,"tex":55,"chunks":25,"pos":[285.5,2.1,-8.9]}
+03-carpenter-street {"fps":32.2,"calls":104,"tris":405048,"geo":331,"tex":62,"chunks":29,"pos":[166.4,8.3,28.4]}
+04-india-street {"fps":49.9,"calls":41,"tris":49325,"geo":321,"tex":60,"chunks":27,"pos":[-134.1,5.4,-110.1]}
+05-jalan-gambier {"fps":43.5,"calls":105,"tris":136096,"geo":321,"tex":60,"chunks":27,"pos":[-45.8,1.8,-222.4]}
+06-plaza-merdeka {"fps":44.3,"calls":100,"tris":293234,"geo":332,"tex":63,"chunks":29,"pos":[-91.4,3,40.5]}
+07-padungan-cat-statue {"fps":42.5,"calls":71,"tris":79120,"geo":262,"tex":57,"chunks":25,"pos":[1074.8,6,239.2]}
+08-kuching-mosque {"fps":47,"calls":45,"tris":47906,"geo":262,"tex":56,"chunks":24,"pos":[-406.2,4.9,26.2]}
+09-satok {"fps":43.9,"calls":50,"tris":55252,"geo":232,"tex":52,"chunks":21,"pos":[-2533.1,1.8,492.1]}
+10-the-spring {"fps":54.5,"calls":63,"tris":96879,"geo":223,"tex":54,"chunks":21,"pos":[1622.9,20.3,2536.8]}
+11-residential-overture {"fps":45.9,"calls":55,"tris":69449,"geo":222,"tex":54,"chunks":21,"pos":[-1610,5.2,1003]}
+12-trunk-road-openg {"fps":43.2,"calls":65,"tris":77146,"geo":229,"tex":56,"chunks":24,"pos":[-321,10.9,1290]}
+13-river-to-dun {"fps":44.8,"calls":80,"tris":214877,"geo":247,"tex":49,"chunks":21,"pos":[274.4,1.8,-38.7]}
+14-jalan-china-control {"fps":34,"calls":104,"tris":365364,"geo":330,"tex":60,"chunks":27,"pos":[156.6,8,17.2]}
+15-vivacity {"fps":49.8,"calls":65,"tris":85273,"geo":230,"tex":52,"chunks":21,"pos":[2600,4.3,3398]}
+16-the-spring-west {"fps":48,"calls":70,"tris":97614,"geo":233,"tex":55,"chunks":22,"pos":[1362,18.7,2483]}

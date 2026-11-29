@@ -1,0 +1,30 @@
+[36mvite v8.3.8 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 190 modules transformed.
+rendering chunks...
+computing gzip size...
+../../../../Kuching3D-night-builds/s3a-final/index.html                                     9.97 kB │ gzip:   3.19 kB
+../../../../Kuching3D-night-builds/s3a-final/assets/chunkWorker-bpEjFC35.js               571.00 kB
+../../../../Kuching3D-night-builds/s3a-final/assets/index-CjiNMz0M.css                     41.77 kB │ gzip:   8.82 kB
+../../../../Kuching3D-night-builds/s3a-final/assets/BufferGeometryUtils-B4qFXMks.js         2.03 kB │ gzip:   0.88 kB
+../../../../Kuching3D-night-builds/s3a-final/assets/SkeletonUtils-DOntbUNq.js               4.01 kB │ gzip:   1.53 kB
+../../../../Kuching3D-night-builds/s3a-final/assets/pedestrians-BL7d5532.js                 5.68 kB │ gzip:   2.55 kB
+../../../../Kuching3D-night-builds/s3a-final/assets/CharacterPicker-5U-6v3bY.js             8.10 kB │ gzip:   2.83 kB
+../../../../Kuching3D-night-builds/s3a-final/assets/GlbCharacter-C9JoEGh9.js               14.42 kB │ gzip:   5.67 kB
+../../../../Kuching3D-night-builds/s3a-final/assets/meshopt_decoder.module-KQ-CQMxv.js     22.40 kB │ gzip:   6.04 kB
+../../../../Kuching3D-night-builds/s3a-final/assets/GLTFLoader-DMrSsgmy.js                 44.56 kB │ gzip:  13.03 kB
+../../../../Kuching3D-night-builds/s3a-final/assets/controller-DO5Y2Nap.js                209.20 kB │ gzip:  71.45 kB
+../../../../Kuching3D-night-builds/s3a-final/assets/index-BcqV5Z_i.js                   1,215.67 kB │ gzip: 389.40 kB
+
+[32m✓ built in 4.75s[39m
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 900 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[33m[33m[PLUGIN_TIMINGS] [0mJavaScript callbacks ran for 4.4s of this 4.7s build (93%).
+The slowest callbacks, timed inside each callback (the wait before a callback starts is excluded, the time it awaits is included):
+  - plugin vite:prepare-out-dir renderStart (85%, 4.0s, 1 call)
+Additional callback time came from callbacks under 1s.
+See https://rolldown.rs/reference/InputOptions.checks#bundlertimings for more details.
+[39m

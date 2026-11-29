@@ -1,3 +1,4 @@
+import { mallObstacles } from './district/malls.ts';
 import { CHUNK_SIZE, QUANT, WATER_LEVEL, chunkKey } from './config.ts';
 import type { ChunkData } from './types.ts';
 import { BUILDING_KINDS } from './types.ts';
@@ -161,7 +162,8 @@ export class CollisionWorld {
     // Icons Q1: the bronze crocodiles' plinths.
     // N3-M2: the Satok weekend-market stalls (district/satok.ts, `?places=1`).
     const icons = iconsEnabled() ? crocObstacles(chunkKey(data.cx, data.cz)) : [];
-    for (const o of [...heroObstacles(data), ...plazaObstacles(data), ...padunganObstacles(data), ...satokObstacles(data), ...icons]) {
+    // S3a: parked cars in The Spring's car parks and the vents along them (district/malls.ts, `?malls=1`).
+    for (const o of [...heroObstacles(data), ...plazaObstacles(data), ...padunganObstacles(data), ...satokObstacles(data), ...icons, ...mallObstacles(data)]) {
       const ring = Float32Array.from(o.ring);
       walls.push({ ...bbox(ring), rings: [ring], top: this.height.sample(ring[0], ring[1]) + o.h });
     }

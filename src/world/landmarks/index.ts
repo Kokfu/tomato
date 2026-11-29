@@ -20,6 +20,9 @@ import { buildSatokMarket } from './satokMarket.ts';
 import { buildTheSpring } from './theSpring.ts';
 import { SATOK_CHUNKS, SATOK_HALL_IDS } from '../district/satok.ts';
 import { SPRING_ID } from '../district/theSpring.ts';
+import { SPRING_PARK_CHUNKS, VIVACITY_ID, mallsEnabled } from '../district/malls.ts';
+import { buildMallCarParks } from './mallCarParks.ts';
+import { buildVivacity } from './vivacity.ts';
 
 /**
  * Register custom landmark models (overrides for generic generated buildings).
@@ -49,5 +52,10 @@ export function registerLandmarks(manager: LandmarkManager): void {
   if (placesEnabled()) {
     manager.register({ buildingIds: SATOK_HALL_IDS, chunks: SATOK_CHUNKS, landmarkId: 'satok-market', build: buildSatokMarket });
     manager.register({ buildingIds: [SPRING_ID], landmarkId: 'the-spring', build: buildTheSpring });
+  }
+  // S3a: The Spring's car parks and Vivacity Megamall (`?malls=0` = S2).
+  if (mallsEnabled()) {
+    manager.register({ buildingIds: [], chunks: SPRING_PARK_CHUNKS, build: buildMallCarParks });
+    manager.register({ buildingIds: [VIVACITY_ID], build: buildVivacity });
   }
 }

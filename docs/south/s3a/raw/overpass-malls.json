@@ -1,0 +1,1474 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.4 2390de5a",
+  "osm3s": {
+    "timestamp_osm_base": "2026-11-29T04:48:33Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 2406872432,
+  "lat": 1.5359751,
+  "lon": 110.3570497,
+  "tags": {
+    "barrier": "lift_gate",
+    "fee": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 2415643782,
+  "lat": 1.5277786,
+  "lon": 110.3678484,
+  "tags": {
+    "highway": "traffic_signals"
+  }
+},
+{
+  "type": "node",
+  "id": 2766920614,
+  "lat": 1.5325990,
+  "lon": 110.3579090,
+  "tags": {
+    "barrier": "gate"
+  }
+},
+{
+  "type": "node",
+  "id": 2771751817,
+  "lat": 1.5342333,
+  "lon": 110.3597057,
+  "tags": {
+    "barrier": "gate"
+  }
+},
+{
+  "type": "node",
+  "id": 2771798147,
+  "lat": 1.5332412,
+  "lon": 110.3583405,
+  "tags": {
+    "access": "private",
+    "barrier": "gate"
+  }
+},
+{
+  "type": "node",
+  "id": 2771798168,
+  "lat": 1.5339136,
+  "lon": 110.3595013,
+  "tags": {
+    "access": "private",
+    "barrier": "gate"
+  }
+},
+{
+  "type": "node",
+  "id": 2771892721,
+  "lat": 1.5350633,
+  "lon": 110.3592258,
+  "tags": {
+    "barrier": "gate"
+  }
+},
+{
+  "type": "node",
+  "id": 2771900711,
+  "lat": 1.5350887,
+  "lon": 110.3589360,
+  "tags": {
+    "amenity": "parking_entrance"
+  }
+},
+{
+  "type": "node",
+  "id": 2771904117,
+  "lat": 1.5351211,
+  "lon": 110.3590016,
+  "tags": {
+    "amenity": "parking_entrance"
+  }
+},
+{
+  "type": "node",
+  "id": 2771919443,
+  "lat": 1.5363696,
+  "lon": 110.3582979,
+  "tags": {
+    "amenity": "parking_entrance"
+  }
+},
+{
+  "type": "node",
+  "id": 3587464516,
+  "lat": 1.5276646,
+  "lon": 110.3678293,
+  "tags": {
+    "highway": "traffic_signals"
+  }
+},
+{
+  "type": "node",
+  "id": 4001924379,
+  "lat": 1.5359878,
+  "lon": 110.3564439,
+  "tags": {
+    "bench": "yes",
+    "bin": "no",
+    "bus": "yes",
+    "highway": "bus_stop",
+    "public_transport": "platform",
+    "shelter": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 4001924380,
+  "lat": 1.5360063,
+  "lon": 110.3564799,
+  "tags": {
+    "bus": "yes",
+    "public_transport": "stop_position"
+  }
+},
+{
+  "type": "node",
+  "id": 4352141866,
+  "lat": 1.5266159,
+  "lon": 110.3674474,
+  "tags": {
+    "amenity": "parking_entrance",
+    "parking": "multi-storey"
+  }
+},
+{
+  "type": "node",
+  "id": 6063537594,
+  "lat": 1.5262629,
+  "lon": 110.3711698,
+  "tags": {
+    "access": "no",
+    "barrier": "gate"
+  }
+},
+{
+  "type": "node",
+  "id": 6076900664,
+  "lat": 1.5348484,
+  "lon": 110.3599698,
+  "tags": {
+    "barrier": "gate"
+  }
+},
+{
+  "type": "node",
+  "id": 6076900668,
+  "lat": 1.5350006,
+  "lon": 110.3596088,
+  "tags": {
+    "barrier": "gate"
+  }
+},
+{
+  "type": "node",
+  "id": 6447213986,
+  "lat": 1.5353942,
+  "lon": 110.3575529,
+  "tags": {
+    "amenity": "cafe",
+    "brand": "Starbucks",
+    "brand:wikidata": "Q37158",
+    "brand:wikipedia": "en:Starbucks",
+    "cuisine": "coffee_shop",
+    "name": "Starbucks",
+    "official_name": "Starbucks Coffee",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6447213987,
+  "lat": 1.5342189,
+  "lon": 110.3569552,
+  "tags": {
+    "brand": "7-Eleven",
+    "brand:wikidata": "Q259340",
+    "brand:wikipedia": "en:7-Eleven",
+    "currency:MYR": "yes",
+    "name": "7-Eleven",
+    "opening_hours": "24/7",
+    "operator": "7-Eleven Malaysia Sdn Bhd",
+    "payment:cash": "yes",
+    "payment:coins": "yes",
+    "payment:touchngo": "yes",
+    "payment:visa": "yes",
+    "phone": "+603-2142 1136",
+    "shop": "convenience",
+    "short_name": "7-11",
+    "survey:date": "2020-10-05",
+    "website": "https://www.7eleven.com.my/"
+  }
+},
+{
+  "type": "node",
+  "id": 6447214585,
+  "lat": 1.5359537,
+  "lon": 110.3574328,
+  "tags": {
+    "amenity": "cinema",
+    "brand": "MBO Cinemas",
+    "brand:wikidata": "Q17053599",
+    "brand:wikipedia": "en:MBO Cinemas",
+    "name": "MBO Cinemas",
+    "short_name": "MBO",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 6447214587,
+  "lat": 1.5355319,
+  "lon": 110.3587841,
+  "tags": {
+    "brand": "Toys R Us",
+    "brand:wikidata": "Q696334",
+    "brand:wikipedia": "en:Toys \"R\" Us",
+    "name": "Toys R Us",
+    "shop": "toys",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 6447214685,
+  "lat": 1.5350961,
+  "lon": 110.3577141,
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "Nando's",
+    "brand:wikidata": "Q3472954",
+    "brand:wikipedia": "en:Nando's",
+    "cuisine": "chicken;portuguese",
+    "name": "Nando's",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 6447214686,
+  "lat": 1.5360456,
+  "lon": 110.3576222,
+  "tags": {
+    "brand": "Uniqlo",
+    "brand:wikidata": "Q26070",
+    "brand:wikipedia": "en:Uniqlo",
+    "name": "Uniqlo",
+    "shop": "clothes",
+    "survey:date": "2020-10-05"
+  }
+},
+{
+  "type": "node",
+  "id": 6447234686,
+  "lat": 1.5358153,
+  "lon": 110.3573215,
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "Secret Recipe",
+    "brand:wikidata": "Q7444079",
+    "brand:wikipedia": "en:Secret Recipe (restaurant)",
+    "cuisine": "cake;malaysian",
+    "name": "Secret Recipe",
+    "survey:date": "2020-10-05",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6447240985,
+  "lat": 1.5357165,
+  "lon": 110.3573675,
+  "tags": {
+    "amenity": "restaurant",
+    "brand": "Pizza Hut",
+    "brand:wikidata": "Q191615",
+    "brand:wikipedia": "en:Pizza Hut",
+    "cuisine": "pizza",
+    "name": "Pizza Hut",
+    "survey:date": "2020-10-05"
+  }
+},
+{
+  "type": "node",
+  "id": 6447241085,
+  "lat": 1.5356084,
+  "lon": 110.3574284,
+  "tags": {
+    "alt_name": "Kentucky Fried Chicken",
+    "amenity": "fast_food",
+    "brand": "KFC",
+    "brand:wikidata": "Q524757",
+    "brand:wikipedia": "en:KFC",
+    "cuisine": "chicken",
+    "name": "KFC",
+    "survey:date": "2020-10-05",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 6447241285,
+  "lat": 1.5358468,
+  "lon": 110.3575887,
+  "tags": {
+    "name": "Ta Kiong",
+    "shop": "supermarket",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 6447269385,
+  "lat": 1.5355114,
+  "lon": 110.3575780,
+  "tags": {
+    "amenity": "cafe",
+    "name": "BIG APPLE DONUTS & COFFEE",
+    "survey:date": "2020-10-05"
+  }
+},
+{
+  "type": "node",
+  "id": 6447269485,
+  "lat": 1.5354861,
+  "lon": 110.3584715,
+  "tags": {
+    "brand": "H&M",
+    "brand:wikidata": "Q188326",
+    "brand:wikipedia": "en:H&M",
+    "name": "H&M",
+    "shop": "clothes",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 6447298485,
+  "lat": 1.5359808,
+  "lon": 110.3574874,
+  "tags": {
+    "name": "PADINI",
+    "shop": "clothes",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 6447388593,
+  "lat": 1.5358448,
+  "lon": 110.3586138,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "sushi",
+    "name": "SUSHI KING",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 6447388594,
+  "lat": 1.5353599,
+  "lon": 110.3587220,
+  "tags": {
+    "amenity": "food_court",
+    "name": "Food Baazar",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 6447389291,
+  "lat": 1.5356192,
+  "lon": 110.3587390,
+  "tags": {
+    "brand": "Watsons",
+    "brand:wikidata": "Q7974785",
+    "brand:wikipedia": "en:Watsons",
+    "name": "Watsons",
+    "shop": "chemist",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 6447524585,
+  "lat": 1.5348938,
+  "lon": 110.3584758,
+  "tags": {
+    "name": "Guardian",
+    "shop": "chemist",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 6455209541,
+  "lat": 1.5340345,
+  "lon": 110.3571249,
+  "tags": {
+    "access": "designated",
+    "barrier": "gate",
+    "foot": "yes",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 6461026115,
+  "lat": 1.5357587,
+  "lon": 110.3565375,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "public_transport": "platform"
+  }
+},
+{
+  "type": "node",
+  "id": 6461026198,
+  "lat": 1.5362893,
+  "lon": 110.3565112,
+  "tags": {
+    "bus": "yes",
+    "highway": "bus_stop",
+    "public_transport": "platform"
+  }
+},
+{
+  "type": "node",
+  "id": 6536251522,
+  "lat": 1.5369134,
+  "lon": 110.3599856,
+  "tags": {
+    "access": "private",
+    "barrier": "gate"
+  }
+},
+{
+  "type": "node",
+  "id": 7288558485,
+  "lat": 1.5348870,
+  "lon": 110.3565648,
+  "tags": {
+    "addr:housenumber": "11",
+    "addr:postcode": "93758",
+    "addr:street": "Jalan Simpang Tiga",
+    "amenity": "bank",
+    "brand": "RHB Bank",
+    "brand:wikidata": "Q4207443",
+    "brand:wikipedia": "en:RHB Bank",
+    "name": "RHB Bank",
+    "opening_hours": "Mo-Fr 09:15-16:15",
+    "phone": "+60392068118",
+    "survey:date": "2020-10-06",
+    "website": "http://www.rhb.com.my"
+  }
+},
+{
+  "type": "node",
+  "id": 7288585785,
+  "lat": 1.5343035,
+  "lon": 110.3565721,
+  "tags": {
+    "addr:housenumber": "lot 10788",
+    "addr:postcode": "93300",
+    "addr:street": "Jalan Simpang Tiga",
+    "amenity": "restaurant",
+    "cuisine": "chinese",
+    "name": "Hon Ang Restaurant",
+    "opening_hours": "Mo-Su 11:00-14:00,18:00-22:00",
+    "phone": "+60162367227"
+  }
+},
+{
+  "type": "node",
+  "id": 7288598185,
+  "lat": 1.5341158,
+  "lon": 110.3569937,
+  "tags": {
+    "addr:postcode": "93300",
+    "addr:street": "Jalan Simpang Tiga",
+    "amenity": "restaurant",
+    "cuisine": "indian",
+    "name": "Nasi Kandar Line Q",
+    "opening_hours": "24/7",
+    "survey:date": "2020-10-05"
+  }
+},
+{
+  "type": "node",
+  "id": 7288747386,
+  "lat": 1.5344608,
+  "lon": 110.3568312,
+  "tags": {
+    "addr:housenumber": "5",
+    "addr:postcode": "93300",
+    "addr:street": "Jalan Simpang Tiga",
+    "amenity": "restaurant",
+    "cuisine": "international",
+    "name": "New Atmosferah - 1",
+    "opening_hours": "24/7",
+    "phone": "+6082230791",
+    "survey:date": "2020-10-05"
+  }
+},
+{
+  "type": "node",
+  "id": 7288759885,
+  "lat": 1.5354848,
+  "lon": 110.3558019,
+  "tags": {
+    "addr:postcode": "93300",
+    "addr:street": "Jalan Simpang Tiga",
+    "amenity": "restaurant",
+    "cuisine": "chicken",
+    "name": "One Stall Cafe",
+    "opening_hours": "Mo-Su 10:30-20:00",
+    "survey:date": "2020-10-05"
+  }
+},
+{
+  "type": "node",
+  "id": 7288790885,
+  "lat": 1.5353117,
+  "lon": 110.3556394,
+  "tags": {
+    "addr:housenumber": "Lot 8654",
+    "addr:postcode": "93350",
+    "addr:street": "Jalan Simpang Tiga",
+    "amenity": "cafe",
+    "cuisine": "chinese",
+    "name": "Food Diary Cafe",
+    "opening_hours": "Mo-Sa 10:00-20:00",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7288920285,
+  "lat": 1.5347033,
+  "lon": 110.3561021,
+  "tags": {
+    "addr:postcode": "93350",
+    "addr:street": "Jalan Simpang Tiga",
+    "name": "24 Hours Express Laundry",
+    "opening_hours": "24/7",
+    "phone": "+60168579668",
+    "shop": "laundry"
+  }
+},
+{
+  "type": "node",
+  "id": 7288989285,
+  "lat": 1.5347160,
+  "lon": 110.3561707,
+  "tags": {
+    "addr:postcode": "93300",
+    "addr:street": "Jalan Simpang Tiga",
+    "name": "Gmart (Easy Mini Mart)",
+    "opening_hours": "Mo-Su 07:30-02:00",
+    "shop": "convenience"
+  }
+},
+{
+  "type": "node",
+  "id": 7289002885,
+  "lat": 1.5343062,
+  "lon": 110.3569183,
+  "tags": {
+    "addr:postcode": "93300",
+    "addr:street": "Jalan Simpang Tiga",
+    "name": "J'Hairtique & Nail Studio",
+    "opening_hours": "Mo-Su 10:00-20:00",
+    "phone": "+60149659139",
+    "shop": "hairdresser"
+  }
+},
+{
+  "type": "node",
+  "id": 7784995417,
+  "lat": 1.5277978,
+  "lon": 110.3677551,
+  "tags": {
+    "highway": "traffic_signals"
+  }
+},
+{
+  "type": "node",
+  "id": 7784995418,
+  "lat": 1.5276895,
+  "lon": 110.3677197,
+  "tags": {
+    "highway": "traffic_signals"
+  }
+},
+{
+  "type": "node",
+  "id": 7785562958,
+  "lat": 1.5292964,
+  "lon": 110.3699968,
+  "tags": {
+    "barrier": "lift_gate"
+  }
+},
+{
+  "type": "node",
+  "id": 7785562959,
+  "lat": 1.5293078,
+  "lon": 110.3699157,
+  "tags": {
+    "barrier": "lift_gate"
+  }
+},
+{
+  "type": "node",
+  "id": 7787978617,
+  "lat": 1.5272641,
+  "lon": 110.3702838,
+  "tags": {
+    "amenity": "parking_entrance",
+    "parking": "underground"
+  }
+},
+{
+  "type": "node",
+  "id": 7814189983,
+  "lat": 1.5349383,
+  "lon": 110.3589201,
+  "tags": {
+    "barrier": "gate"
+  }
+},
+{
+  "type": "node",
+  "id": 7814203774,
+  "lat": 1.5365412,
+  "lon": 110.3576209,
+  "tags": {
+    "barrier": "lift_gate"
+  }
+},
+{
+  "type": "node",
+  "id": 7977800887,
+  "lat": 1.5354889,
+  "lon": 110.3563107,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "chinese",
+    "name": "Spoon Cafe",
+    "survey:date": "2020-10-05"
+  }
+},
+{
+  "type": "node",
+  "id": 7977800889,
+  "lat": 1.5360376,
+  "lon": 110.3561590,
+  "tags": {
+    "amenity": "cafe",
+    "name": "Dot Cafe: Waffles & Desserts",
+    "survey:date": "2020-10-05"
+  }
+},
+{
+  "type": "node",
+  "id": 7977842090,
+  "lat": 1.5358968,
+  "lon": 110.3572778,
+  "tags": {
+    "amenity": "fast_food",
+    "brand": "栄寿司",
+    "brand:en": "Sakae Sushi",
+    "brand:ja": "栄寿司",
+    "brand:wikidata": "Q14955169",
+    "brand:wikipedia": "en:Sakae Sushi",
+    "cuisine": "japanese",
+    "name": "栄寿司",
+    "name:en": "Sakae Sushi",
+    "name:ja": "栄寿司",
+    "survey:date": "2020-10-05",
+    "takeaway": "yes"
+  }
+},
+{
+  "type": "node",
+  "id": 7977897985,
+  "lat": 1.5347917,
+  "lon": 110.3566052,
+  "tags": {
+    "amenity": "atm",
+    "name": "RHB ATM",
+    "network": "RHB",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978200385,
+  "lat": 1.5360018,
+  "lon": 110.3560543,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "pizza",
+    "name": "Dot Pizza",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978200386,
+  "lat": 1.5355420,
+  "lon": 110.3579468,
+  "tags": {
+    "name": "Victoria's Secret",
+    "shop": "perfumery",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978200387,
+  "lat": 1.5359039,
+  "lon": 110.3587229,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "Keeper's Ground",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978200388,
+  "lat": 1.5352381,
+  "lon": 110.3582968,
+  "tags": {
+    "name": "Coach",
+    "shop": "fashion_accessories",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978200389,
+  "lat": 1.5350918,
+  "lon": 110.3586755,
+  "tags": {
+    "name": "Urban Republic",
+    "shop": "mobile_phone",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978200390,
+  "lat": 1.5355830,
+  "lon": 110.3577403,
+  "tags": {
+    "name": "PC Image",
+    "shop": "computer",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978200391,
+  "lat": 1.5359694,
+  "lon": 110.3580070,
+  "tags": {
+    "name": "Hung Cheong Watches and Jewellery",
+    "shop": "watches",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978200485,
+  "lat": 1.5349968,
+  "lon": 110.3584300,
+  "tags": {
+    "brand": "Levi's",
+    "brand:wikidata": "Q127962",
+    "brand:wikipedia": "en:Levi Strauss & Co.",
+    "clothes": "denim;men;women",
+    "name": "Levi's",
+    "shop": "clothes",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978200486,
+  "lat": 1.5350431,
+  "lon": 110.3585055,
+  "tags": {
+    "brand": "Skechers",
+    "brand:wikidata": "Q2945643",
+    "brand:wikipedia": "en:Skechers",
+    "name": "Skechers",
+    "shop": "shoes",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978200487,
+  "lat": 1.5351080,
+  "lon": 110.3584748,
+  "tags": {
+    "brand": "Bata",
+    "brand:wikidata": "Q688082",
+    "brand:wikipedia": "en:Bata Corporation",
+    "name": "Bata",
+    "shop": "shoes",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978200585,
+  "lat": 1.5351909,
+  "lon": 110.3579018,
+  "tags": {
+    "brand": "Aldo",
+    "brand:wikidata": "Q2832297",
+    "brand:wikipedia": "en:Aldo Group",
+    "name": "Aldo",
+    "shop": "shoes",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978200586,
+  "lat": 1.5351968,
+  "lon": 110.3576735,
+  "tags": {
+    "name": "MPH",
+    "shop": "books",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978200587,
+  "lat": 1.5360500,
+  "lon": 110.3579604,
+  "tags": {
+    "name": "Kheil's",
+    "shop": "cosmetics",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978200588,
+  "lat": 1.5352462,
+  "lon": 110.3556702,
+  "tags": {
+    "amenity": "restaurant",
+    "name": "365 Cafe",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978200589,
+  "lat": 1.5361361,
+  "lon": 110.3556399,
+  "tags": {
+    "name": "Smart Plus",
+    "shop": "supermarket",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978200590,
+  "lat": 1.5347786,
+  "lon": 110.3562942,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "chinese",
+    "name": "Joo Him Cafe",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978200685,
+  "lat": 1.5351428,
+  "lon": 110.3578086,
+  "tags": {
+    "brand": "Pandora",
+    "brand:wikidata": "Q2241604",
+    "brand:wikipedia": "en:Pandora (jewelry)",
+    "name": "Pandora",
+    "shop": "jewelry",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978200686,
+  "lat": 1.5356509,
+  "lon": 110.3575053,
+  "tags": {
+    "name": "Boost Juice Bar",
+    "shop": "beverages",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978200690,
+  "lat": 1.5359204,
+  "lon": 110.3577425,
+  "tags": {
+    "name": "Leather Avenue",
+    "shop": "bag",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978200785,
+  "lat": 1.5361285,
+  "lon": 110.3579108,
+  "tags": {
+    "brand": "Parkson",
+    "brand:en": "Parkson",
+    "brand:wikidata": "Q835145",
+    "brand:wikipedia": "en:Parkson",
+    "brand:zh": "百盛",
+    "name": "Parkson",
+    "name:en": "Parkson",
+    "name:zh": "百盛",
+    "shop": "department_store",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978200786,
+  "lat": 1.5353995,
+  "lon": 110.3584339,
+  "tags": {
+    "brand": "Samsung",
+    "brand:wikidata": "Q20718",
+    "brand:wikipedia": "en:Samsung Electronics",
+    "name": "Samsung",
+    "shop": "electronics",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978200787,
+  "lat": 1.5354511,
+  "lon": 110.3577451,
+  "tags": {
+    "shop": "watches",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978200985,
+  "lat": 1.5355054,
+  "lon": 110.3578607,
+  "tags": {
+    "brand": "Bath & Body Works",
+    "brand:wikidata": "Q810773",
+    "brand:wikipedia": "en:Bath & Body Works",
+    "name": "Bath & Body Works",
+    "shop": "cosmetics",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978200986,
+  "lat": 1.5358501,
+  "lon": 110.3580763,
+  "tags": {
+    "name": "Rolex",
+    "shop": "watches",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978200987,
+  "lat": 1.5355563,
+  "lon": 110.3586043,
+  "tags": {
+    "brand": "Cotton On",
+    "brand:wikidata": "Q5175717",
+    "brand:wikipedia": "en:Cotton On Group",
+    "name": "Cotton On",
+    "shop": "clothes",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978201085,
+  "lat": 1.5357273,
+  "lon": 110.3583529,
+  "tags": {
+    "brand": "Sephora",
+    "brand:wikidata": "Q2408041",
+    "brand:wikipedia": "en:Sephora",
+    "name": "Sephora",
+    "shop": "cosmetics",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978201086,
+  "lat": 1.5351282,
+  "lon": 110.3583608,
+  "tags": {
+    "brand": "L'Occitane",
+    "brand:wikidata": "Q1880676",
+    "brand:wikipedia": "en:L'Occitane en Provence",
+    "name": "L'Occitane",
+    "shop": "cosmetics",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978201087,
+  "lat": 1.5353102,
+  "lon": 110.3583707,
+  "tags": {
+    "brand": "Huawei",
+    "brand:wikidata": "Q160120",
+    "brand:wikipedia": "en:Huawei",
+    "brand:zh": "华为",
+    "name": "Huawei",
+    "name:zh": "华为",
+    "shop": "mobile_phone",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978201088,
+  "lat": 1.5353553,
+  "lon": 110.3586030,
+  "tags": {
+    "brand": "Clarks",
+    "brand:wikidata": "Q1095857",
+    "brand:wikipedia": "en:C. & J. Clark",
+    "name": "Clarks",
+    "shop": "shoes",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978201089,
+  "lat": 1.5349936,
+  "lon": 110.3586558,
+  "tags": {
+    "name": "Switch",
+    "shop": "mobile_phone",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978201090,
+  "lat": 1.5351761,
+  "lon": 110.3584366,
+  "tags": {
+    "brand": "Hush Puppies",
+    "brand:wikidata": "Q1828588",
+    "brand:wikipedia": "en:Hush Puppies",
+    "name": "Hush Puppies",
+    "shop": "shoes",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978201091,
+  "lat": 1.5352406,
+  "lon": 110.3584089,
+  "tags": {
+    "name": "Casio",
+    "shop": "watches",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978237885,
+  "lat": 1.5362285,
+  "lon": 110.3556397,
+  "tags": {
+    "amenity": "cafe",
+    "name": "Island's Original",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978237985,
+  "lat": 1.5361901,
+  "lon": 110.3558468,
+  "tags": {
+    "amenity": "internet_cafe",
+    "name": "Cosmos Gaming",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7978268186,
+  "lat": 1.5345316,
+  "lon": 110.3557847,
+  "tags": {
+    "amenity": "bar",
+    "name": "Brick Box",
+    "survey:date": "2020-10-06"
+  }
+},
+{
+  "type": "node",
+  "id": 7979269685,
+  "lat": 1.5357954,
+  "lon": 110.3562958,
+  "tags": {
+    "amenity": "vending_machine",
+    "drink": "beer",
+    "name": "Old Place Vending Machines",
+    "survey:date": "2020-10-06",
+    "vending": "drinks"
+  }
+},
+{
+  "type": "node",
+  "id": 9128689563,
+  "lat": 1.5337688,
+  "lon": 110.3585444,
+  "tags": {
+    "barrier": "gate"
+  }
+},
+{
+  "type": "node",
+  "id": 9128726599,
+  "lat": 1.5347742,
+  "lon": 110.3612032,
+  "tags": {
+    "barrier": "gate"
+  }
+},
+{
+  "type": "node",
+  "id": 9128726600,
+  "lat": 1.5346368,
+  "lon": 110.3602061,
+  "tags": {
+    "barrier": "gate"
+  }
+},
+{
+  "type": "node",
+  "id": 9166358598,
+  "lat": 1.5252417,
+  "lon": 110.3671128,
+  "tags": {
+    "barrier": "gate"
+  }
+},
+{
+  "type": "node",
+  "id": 9189872017,
+  "lat": 1.5266011,
+  "lon": 110.3671845,
+  "tags": {
+    "barrier": "gate"
+  }
+},
+{
+  "type": "node",
+  "id": 9221140968,
+  "lat": 1.5358762,
+  "lon": 110.3569318,
+  "tags": {
+    "barrier": "lift_gate"
+  }
+},
+{
+  "type": "node",
+  "id": 11029976505,
+  "lat": 1.5281689,
+  "lon": 110.3698423,
+  "tags": {
+    "name": "ATTIYA SPA",
+    "shop": "massage"
+  }
+},
+{
+  "type": "node",
+  "id": 11060789102,
+  "lat": 1.5343453,
+  "lon": 110.3568546,
+  "tags": {
+    "addr:city": "Kuching",
+    "addr:postcode": "93300",
+    "name": "Khaimal Borneo",
+    "shop": "travel_agency"
+  }
+},
+{
+  "type": "node",
+  "id": 11060789103,
+  "lat": 1.5341894,
+  "lon": 110.3569602,
+  "tags": {
+    "addr:city": "Kuching",
+    "addr:postcode": "93300",
+    "name": "Alfamy Xpress Mart",
+    "shop": "convenience"
+  }
+},
+{
+  "type": "node",
+  "id": 11060789104,
+  "lat": 1.5341975,
+  "lon": 110.3569176,
+  "tags": {
+    "addr:city": "Kuching",
+    "addr:postcode": "93300",
+    "addr:street": "Jalan Simpang Tiga",
+    "name": "Sayu Travel & Tours",
+    "shop": "travel_agency",
+    "website": "https://sayutravel.com"
+  }
+},
+{
+  "type": "node",
+  "id": 11060866805,
+  "lat": 1.5341500,
+  "lon": 110.3569515,
+  "tags": {
+    "addr:city": "Kuching",
+    "addr:postcode": "93300",
+    "addr:street": "Jalan Simpang Tiga",
+    "name": "Signature Kitchen",
+    "shop": "kitchen"
+  }
+},
+{
+  "type": "node",
+  "id": 11187500543,
+  "lat": 1.5364380,
+  "lon": 110.3586167,
+  "tags": {
+    "barrier": "lift_gate"
+  }
+},
+{
+  "type": "node",
+  "id": 12113946904,
+  "lat": 1.5272047,
+  "lon": 110.3703239,
+  "tags": {
+    "barrier": "lift_gate"
+  }
+},
+{
+  "type": "node",
+  "id": 12265032129,
+  "lat": 1.5366669,
+  "lon": 110.3559242,
+  "tags": {
+    "name": "VB Concept",
+    "shop": "car_repair"
+  }
+},
+{
+  "type": "node",
+  "id": 12265034818,
+  "lat": 1.5341775,
+  "lon": 110.3569825,
+  "tags": {
+    "name": "LS Mart",
+    "shop": "convenience"
+  }
+},
+{
+  "type": "node",
+  "id": 12990985470,
+  "lat": 1.5357789,
+  "lon": 110.3562372,
+  "tags": {
+    "amenity": "restaurant",
+    "cuisine": "asian;malaysian",
+    "diet:halal": "yes",
+    "name": "Claypot Seafood Porridge st3",
+    "phone": "+601137837686",
+    "website": "https://www.facebook.com/profile.php?id=61565338204446"
+  }
+},
+{
+  "type": "node",
+  "id": 13202392838,
+  "lat": 1.5262914,
+  "lon": 110.3682110,
+  "tags": {
+    "access": "no",
+    "barrier": "gate"
+  }
+},
+{
+  "type": "way",
+  "id": 234063968,
+  "center": {
+    "lat": 1.5329912,
+    "lon": 110.3591069
+  },
+  "tags": {
+    "amenity": "public_building",
+    "building": "yes",
+    "name": "Bangunan Sultan Iskandar"
+  }
+},
+{
+  "type": "way",
+  "id": 234064156,
+  "center": {
+    "lat": 1.5364816,
+    "lon": 110.3570417
+  },
+  "tags": {
+    "amenity": "parking",
+    "maxheight": "2",
+    "name": "The Spring Open Car Park",
+    "parking": "surface",
+    "survey:date": "2020-10-05"
+  }
+},
+{
+  "type": "way",
+  "id": 234064168,
+  "center": {
+    "lat": 1.5354102,
+    "lon": 110.3572726
+  },
+  "tags": {
+    "amenity": "parking",
+    "maxheight": "2",
+    "name": "The Spring Premium Car Park",
+    "parking": "surface",
+    "survey:date": "2020-10-05"
+  }
+},
+{
+  "type": "way",
+  "id": 237184425,
+  "center": {
+    "lat": 1.5347861,
+    "lon": 110.3578584
+  },
+  "tags": {
+    "amenity": "place_of_worship",
+    "building": "yes",
+    "denomination": "sunni",
+    "name": "Masjid Darul Ittihaad",
+    "religion": "muslim"
+  }
+},
+{
+  "type": "way",
+  "id": 271750273,
+  "center": {
+    "lat": 1.5324473,
+    "lon": 110.3571625
+  },
+  "tags": {
+    "amenity": "university",
+    "name": "Swinburne University of Technology Sarawak Campus",
+    "survey:date": "2020-10-05",
+    "website": "https://swinburne.edu.my/",
+    "wheelchair": "yes",
+    "wikidata": "Q1568961",
+    "wikipedia": "en:Swinburne University of Technology Sarawak Campus"
+  }
+},
+{
+  "type": "way",
+  "id": 272228006,
+  "center": {
+    "lat": 1.5339071,
+    "lon": 110.3582516
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "Kuching District Police HQ"
+  }
+},
+{
+  "type": "way",
+  "id": 272232974,
+  "center": {
+    "lat": 1.5340848,
+    "lon": 110.3588916
+  },
+  "tags": {
+    "amenity": "police",
+    "building": "yes",
+    "name": "One Stop Centre IPD Kuching"
+  }
+},
+{
+  "type": "way",
+  "id": 352962300,
+  "center": {
+    "lat": 1.5250957,
+    "lon": 110.3665977
+  },
+  "tags": {
+    "amenity": "school",
+    "name": "SK Tabuan Jaya",
+    "source": "local knowledge"
+  }
+},
+{
+  "type": "way",
+  "id": 972934191,
+  "center": {
+    "lat": 1.5284481,
+    "lon": 110.3664022
+  },
+  "tags": {
+    "amenity": "fuel",
+    "brand": "Shell",
+    "brand:wikidata": "Q110716465",
+    "brand:wikipedia": "en:Shell plc",
+    "name": "Shell"
+  }
+}
+
+  ]
+}

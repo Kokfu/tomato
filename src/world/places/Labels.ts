@@ -30,6 +30,15 @@ export const SIGN_STYLES: [string, string, string][] = [
   ['#0f5a3c', '#ffffff', '#ffffff'], // street-name plate (green, white text)
   ['#eceeef', '#c0186a', '#eceeef'], // N3-M2: lettering on a silver panel (The Spring, photograph)
   ['#d64a1f', '#ffffff', '#ee8a3c'], // N3-M2: orange-red board, white capitals (Medan Niaga Satok, photograph)
+  // S3a (district/malls.ts MALL_STYLE): boards as the two mall photographs show them, plain lettering, no logos
+  ['#eceeef', '#c8102e', '#eceeef'], // 10 red lettering on a silver panel
+  ['#d0102a', '#ffffff', '#d0102a'], // 11 red board, white lettering
+  ['#f6c800', '#c8102e', '#f6c800'], // 12 yellow board, red lettering
+  ['#123f8c', '#ffffff', '#123f8c'], // 13 blue board, white lettering
+  ['#7d5c55', '#ffffff', '#7d5c55'], // 14 white lettering on the stone cladding
+  ['#2c8a7c', '#eaf6f1', '#2c8a7c'], // 15 the name band across the cube wall (teal)
+  ['#8c1d1d', '#ffffff', '#8c1d1d'], // 16 dark red board, white lettering
+  ['#eceeef', '#2a2a2c', '#eceeef'], // 17 dark lettering on a silver panel
 ];
 export const STREET_STYLE = 7;
 

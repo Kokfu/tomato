@@ -3,7 +3,7 @@
 // (tests/e2e/driving-helpers.ts driveRoute, real time) and records every frame.
 //
 // Usage: node tools/dev/drive-bench.ts [--dist=dist] [--port=4181] [--out=test-results/drive-bench.json]
-//        [--scenarios=A,B,C,D,E,F,G] [--quality=medium] [--runs=2]
+//        [--scenarios=A,B,C,D,E,F,G,H,V]  (S3a: H, V stand at the mall tour cameras 16 and 15) [--quality=medium] [--runs=2]
 // Scenarios: A stationary at Jalan China, B the 88 m Jalan China lane, C the block loop (Carpenter, Bishopgate,
 // Main Bazaar), D the 2 km high-speed run on Jalan Tun Abang Haji Openg (crosses many chunk borders),
 // E the central-city loop (Main Bazaar -> India Street south edge -> City Mosque -> Jalan Gambier -> Main Bazaar -> Padungan),
@@ -28,6 +28,8 @@ const opt = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--$
 const DIST = opt('dist', 'dist'), PORT = +opt('port', '4181'), OUT = opt('out', 'test-results/drive-bench.json');
 /** --mobile: V8.5 phone emulation (390x844 CSS px, DPR 3, touch, mobile viewport); pair with --quality=low --cpu=4. Emulated, not a real phone. */
 const MOBILE = process.argv.includes('--mobile');
+/** S3a: standing scenes at the mall tour cameras: x, z, yaw, pitch (tools/dev/city-tour.json views 16 and 15). */
+const STAND: Record<string, [number, number, number, number]> = { H: [1362, 2483, -2.0, 0.14], V: [2600, 3398, -2.3, -0.12] };
 const SCEN = opt('scenarios', MOBILE ? 'A,C,E' : 'A,B,C,D,E').split(','), QUALITY = opt('quality', 'medium'), RUNS = +opt('runs', '2');
 /** --dev: run against the Vite dev server (as the e2e suite does) instead of a production build. */
 const DEV = process.argv.includes('--dev');
@@ -549,6 +551,31 @@ try {
     for (const sc of SCEN) {
       // Every scenario starts from a settled world at its starting place.
       await leaveCar(page);
+      // S3a: H and V stand on foot at the tour cameras of The Spring's west face (view 16) and Vivacity (view 15) for 10 s.
+      const stand = STAND[sc];
+      if (stand) {
+        await page.evaluate(([x, z, yaw, pitch]) => { const k = (window as any).__k3d; k.player.teleport(x, z); k.tpc.yaw = yaw; k.tpc.pitch = pitch; k.tpc.firstPerson = true; k.player.visual.root.visible = false; }, stand);
+        await waitChunks(page);
+        await page.waitForTimeout(1500);
+        let settledS = 0;
+        if (ADAPT && SETTLE) {
+          const from = Date.now();
+          let n = -1, since = Date.now();
+          while (Date.now() - from < SETTLE * 1000 && Date.now() - since < 15_000) {
+            const now = await page.evaluate(() => (window as any).__k3d.adaptive?.log.length ?? 0);
+            if (now !== n) { n = now; since = Date.now(); }
+            await page.waitForTimeout(1000);
+          }
+          settledS = Math.round((Date.now() - from) / 1000);
+        }
+        const thermalBefore = thermal();
+        results.push(await run(page, `${sc} ${sc === 'H' ? 'The Spring west' : 'Vivacity'} standing ${tag}`, async () => { await page.waitForTimeout(10_000); return { stationary: true }; }));
+        const adapt = await page.evaluate(() => { const a = (window as any).__k3d.adaptive; return a ? { enabled: a.enabled, scale: a.scale, detail: a.detailStep, meanMs: +a.meanMs.toFixed(1), windows: a.windows, log: a.log.slice() } : null; });
+        if (adapt) { results[results.length - 1].adapt = { settledS, ...adapt }; console.log('  adapt', JSON.stringify({ settledS, ...adapt })); }
+        if (ADB) { results[results.length - 1].thermal = { before: thermalBefore, after: thermal() }; console.log('  thermal', JSON.stringify(results[results.length - 1].thermal)); }
+        await page.evaluate(() => { const k = (window as any).__k3d; k.tpc.firstPerson = false; k.player.visual.root.visible = true; });
+        continue;
+      }
       if (sc === 'D' || sc === 'E' || sc === 'F' || sc === 'G') {
         const route = sc === 'D' ? hs : sc === 'E' ? cc : sc === 'F' ? fr : ap.pts;
         const h0 = Math.atan2(route[1][0] - route[0][0], route[1][1] - route[0][1]);
