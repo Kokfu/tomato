@@ -1,7 +1,7 @@
 # S3b: Saradise
 
 Branch `claude/perf-south-s3b-34c984`, from `6683cf6` (S3a's tip: P0–P3, night 3, S2's grown map, icons rounds 2–5, both
-malls). **Status: STOPPED** (2026-11-29). The first close-out (`48e1dec`) stopped by the quality rule: both new views
+malls). **Status: ACCEPTED by the owner** (2026-11-29, "Accept as is", after the stop below). Was **STOPPED** (2026-11-29). The first close-out (`48e1dec`) stopped by the quality rule: both new views
 scored 2 on desktop and 2.5 on the phone. The owner said "Improve parked car": the shared parked car was rebuilt
 (section "The parked-car round") and a fresh blind review scored **both new views 3 on desktop and 2.5 on the phone**,
 at or above their old-city comparables (07 Padungan 2.5 / 2.5, 05 Jalan Gambier 2.5 / 2). The phone views are still
@@ -273,7 +273,10 @@ touches the old town). `phone-bench.sh` with `COOL=36`; log `raw/day-series.txt`
   The cars are no longer the first complaint on desktop for view 17; on the phone they still come up ("blocky", "octagonal
   wheels", "every car the same"), with the long uniform facade and the plain road.
 
-## Result and what the owner decides
+## Result and what the owner decided
+The owner chose **"Accept as is"** after the parked-car round (2026-11-29). The rest of this section is the state they
+decided on.
+
 - **STOPPED**, not PARTIAL: after the parked-car round both new views score **3 on desktop** (at or above their
   comparables' 2.5) but **2.5 on the phone**, below the brief's floor of 3 (the comparables: 2.5 and 2). Each review was
   run once per round, not re-rolled; the cameras were never moved after a review.
