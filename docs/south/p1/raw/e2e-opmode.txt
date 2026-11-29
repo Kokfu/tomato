@@ -1,0 +1,10 @@
+
+Running 3 tests using 1 worker
+
+[1/3] [desktop-1920] › tests\e2e\opmode.spec.ts:16:3 › OP fly mode › is off by default; P and the button toggle it; walking resumes from the same place
+[2/3] [desktop-1920] › tests\e2e\opmode.spec.ts:93:3 › OP fly mode › travels to landmarks after loading their chunk, and can put the character down there
+[3/3] [desktop-1920] › tests\e2e\opmode.spec.ts:134:3 › OP fly mode › fast flight across chunk borders keeps streaming
+[desktop-1920] › tests\e2e\opmode.spec.ts:134:3 › OP fly mode › fast flight across chunk borders keeps streaming
+fast flight: 1787 m west, chunk under camera built on 100% of frames, max chunk build 14.0 ms
+
+  3 passed (37.4s)

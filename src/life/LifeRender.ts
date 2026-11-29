@@ -18,6 +18,7 @@ import { ProceduralHumanoid } from '../player/CharacterAnimator.ts';
 import { KIND, KINDS, SIZE } from './traffic.ts';
 import type { Vehicle } from './traffic.ts';
 import type { Walker } from './walkers.ts';
+import { fadeInHaze, litAtNight, nightLightEnabled } from '../world/nightRain.ts';
 
 /** Body paints seen on Kuching's roads (plain colours; no make or model is implied). */
 export const PAINTS = [0xf1f1ee, 0xf1f1ee, 0xbfc3c7, 0xbfc3c7, 0x70757b, 0x1b1c1f, 0x9e1f1f, 0x22427a, 0x5c1a22, 0xc7b697, 0x2f5a4a, 0xd8d5cc];
@@ -111,7 +112,8 @@ function vehicleMaterial(): THREE.MeshLambertMaterial {
       .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\ntotalEmissiveRadiance += vGlow;');
   };
   m.customProgramCacheKey = () => 'life-vehicle';
-  return m;
+  // N3-M3: lamps, shops and other cars' headlights fall on the traffic
+  return litAtNight(m, 'life-vehicle-nl');
 }
 
 /** Shadow pass of the kapcai: the same folding of the rider, so a parked bike casts no rider's shadow. */
@@ -371,12 +373,18 @@ if (iAnim.y > 0.5) transformed = vatAt(0);
 else { float f = fract(iAnim.x) * ${WALK_FRAMES}.0; int f0 = int(f) % ${WALK_FRAMES}; transformed = mix(vatAt(1 + f0), vatAt(1 + (f0 + 1) % ${WALK_FRAMES}), fract(f)); }`);
   };
   m.customProgramCacheKey = () => `life-walker-${bake.rows}`;
+  litAtNight(m, `life-walker-${bake.rows}-nl`);
   // (a plain property, so that the shader preparation finds the texture and uploads it before the first walker is drawn)
   Object.assign(m, { vatTexture: bake.texture });
   return m;
 }
 
 // ---- the scene objects ---------------------------------------------------------------------------------------------
+
+/** P2: `?lifecull=0` draws every instance, as before (all of them, in view or not). */
+const LIFE_CULL = (() => { try { return new URLSearchParams(location.search).get('lifecull') !== '0'; } catch { return true; } })();
+/** Metres an instance may be outside the view and still be drawn: its contact shadow and sun shadow (day), its headlight beam (night). */
+const CULL_MARGIN = 5, CULL_MARGIN_NIGHT = 26;
 
 export interface RenderBudget { vehicles: number; walkers: number; kinds: readonly number[]; shadows: boolean; /** N1-M7: parked vehicles drawn besides the traffic. */ parked?: number }
 
@@ -399,6 +407,14 @@ export class LifeRender {
   private p = new THREE.Vector3();
   private s = new THREE.Vector3();
   private c = new THREE.Color();
+  /**
+   * P2: the view of the last frame drawn. Instances wholly outside it (by more than a margin) are left out, so the
+   * instanced meshes no longer draw every vehicle and walker of the neighbourhood (about 22k triangles) in every view.
+   */
+  private view = new THREE.Frustum();
+  private viewSet = false;
+  private ball = new THREE.Sphere();
+  private viewM = new THREE.Matrix4();
   private dressed = 0;
   private sig = new Array<number>(KINDS).fill(0);
   private sent = new Array<number>(KINDS).fill(0);
@@ -436,10 +452,24 @@ export class LifeRender {
     this.blobs.count = 0; this.blobs.frustumCulled = false; this.blobs.renderOrder = 8; this.blobs.userData.noAO = true; this.blobs.name = 'life-shadows';
     this.blobs.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.beamMat = new THREE.MeshBasicMaterial({ color: 0x000000, vertexColors: true, blending: THREE.AdditiveBlending, transparent: true, depthWrite: false, fog: false, polygonOffset: true, polygonOffsetFactor: -7, polygonOffsetUnits: -28 });
+    if (nightLightEnabled()) fadeInHaze(this.beamMat, 'life-beams-haze'); // (N3-M3)
     this.beams = new THREE.InstancedMesh(headlightGeometry(), this.beamMat, this.maxVehicles);
     this.beams.count = 0; this.beams.frustumCulled = false; this.beams.renderOrder = 7; this.beams.userData.noAO = true; this.beams.name = 'life-headlights';
     this.beams.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
     this.group.add(this.blobs, this.beams);
+    // (the contact shadows are drawn in every main pass, culled or not: their draw tells which view the frame had)
+    this.blobs.onBeforeRender = (_r, _s, cam) => {
+      this.view.setFromProjectionMatrix(this.viewM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
+      this.viewSet = true;
+    };
+  }
+
+  /** P2: is a ball at (x, y, z) of radius r (plus the margin) in the last frame's view? */
+  private seen(x: number, y: number, z: number, r: number, margin: number): boolean {
+    if (!LIFE_CULL || !this.viewSet) return true;
+    this.ball.center.set(x, y, z);
+    this.ball.radius = r + margin;
+    return this.view.intersectsSphere(this.ball);
   }
 
   /** Add the walkers' mesh once their model is baked. It stays hidden until the caller has compiled its program. */
@@ -483,13 +513,15 @@ export class LifeRender {
     const sig = this.sig;
     sig.fill(7);
     let drawn = 0;
+    const margin = night ? CULL_MARGIN_NIGHT : CULL_MARGIN;
     for (const v of vehicles) {
       const mesh = this.cars[v.kind];
       if (!mesh || drawn >= this.maxVehicles) continue;
       drawn++;
+      const ahead = v.v * age, vx = v.x + Math.sin(v.heading) * ahead, vz = v.z + Math.cos(v.heading) * ahead;
+      if (!this.seen(vx, v.y + 1, vz, SIZE[v.kind].half + 1, margin)) continue;
       e.set(-v.pitch, v.heading, 0);
       q.setFromEuler(e);
-      const ahead = v.v * age, vx = v.x + Math.sin(v.heading) * ahead, vz = v.z + Math.cos(v.heading) * ahead;
       m.compose(p.set(vx, v.y, vz), q, s.set(1, 1, 1));
       const i = counts[v.kind]++;
       mesh.setMatrixAt(i, m);
@@ -506,6 +538,7 @@ export class LifeRender {
       const mesh = this.cars[v.kind];
       if (!mesh || drawn >= this.maxVehicles) continue;
       drawn++;
+      if (!this.seen(v.x, v.y + 1, v.z, SIZE[v.kind].half + 1, CULL_MARGIN)) continue;
       e.set(-v.pitch, v.heading, 0);
       q.setFromEuler(e);
       m.compose(p.set(v.x, v.y, v.z), q, s.set(1, 1, 1));
@@ -529,11 +562,13 @@ export class LifeRender {
       const a = this.pAttr;
       let n = 0;
       // clothes are sent to the GPU only when the list of walkers changed
-      let sig = walkers.length;
-      for (const w of walkers) sig = (Math.imul(sig, 31) + w.id) | 0;
+      // (P2: of the walkers in view; the first maxWalkers of the list, as before)
+      const shown = walkers.slice(0, this.maxWalkers).filter((w) => this.seen(w.x, w.y + 0.9, w.z, 1.2, CULL_MARGIN));
+      let sig = shown.length;
+      for (const w of shown) sig = (Math.imul(sig, 31) + w.id) | 0;
       const dress = sig !== this.dressed;
       this.dressed = sig;
-      for (const w of walkers) {
+      for (const w of shown) {
         if (n >= this.maxWalkers) break;
         e.set(0, w.heading, 0);
         q.setFromEuler(e);

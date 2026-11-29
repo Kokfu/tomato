@@ -1,4 +1,3 @@
-import { patchHeroData } from './district/indiaStreet.ts';
 import * as THREE from 'three';
 import { CHUNK_SIZE, QUANT, DATA_ROOT, chunkKey } from './config.ts';
 import { withDataVersion } from '../version.ts';
@@ -16,7 +15,44 @@ import { buildVegetation } from './VegetationBuilder.ts';
 import { buildFurniture } from './StreetFurniture.ts';
 import { PlaceIndex, buildChunkLabels } from './places/PlaceIndex.ts';
 import { buildDressing } from './district/Dressing.ts';
-import { ROAD_WIDTHS } from './district/mainBazaar.ts';
+import { ChunkWorkerClient, workerEnabled } from './worker/ChunkWorkerClient.ts';
+import { patchChunkData } from './worker/chunkData.ts';
+import { deserializeObjects } from './worker/serialize.ts';
+
+/** P1: what a worker-built job yields while it waits for the worker (the job runner then gives the frame back). */
+const WAIT = 1;
+/**
+ * P1: what a job yields while its buffers go up to the GPU a slice a frame (preUpload). The job is parked: it takes one
+ * step a frame from then on, and the job runner goes on with the next chunk meanwhile.
+ */
+const SLICE = 2;
+
+/** GPU bytes of a mesh's own buffers (its geometry, unless shared by every chunk, and its instances). */
+function meshBytes(m: THREE.Mesh): number {
+  let n = 0;
+  if (!m.userData.sharedGeometry) {
+    for (const a of Object.values(m.geometry.attributes)) n += (a as THREE.BufferAttribute).array.byteLength;
+    if (m.geometry.index) n += m.geometry.index.array.byteLength;
+  }
+  const inst = m as unknown as THREE.InstancedMesh;
+  if (inst.isInstancedMesh) n += inst.instanceMatrix.array.byteLength + (inst.instanceColor?.array.byteLength ?? 0);
+  return n;
+}
+
+/** Free a chunk mesh's GPU resources (shared tree geometry and shared materials stay). */
+function disposeTree(root: THREE.Object3D): void {
+  root.traverse((o) => {
+    const mesh = o as THREE.Mesh;
+    if (!mesh.isMesh) return;
+    if (!mesh.userData.sharedGeometry) mesh.geometry.dispose();
+    if ((mesh as unknown as THREE.InstancedMesh).isInstancedMesh) (mesh as unknown as THREE.InstancedMesh).dispose();
+    if (mesh.userData.ownMaterial) {
+      const mat = mesh.material as THREE.MeshLambertMaterial;
+      mat.map?.dispose();
+      mat.dispose();
+    }
+  });
+}
 
 export type Detail = 'high' | 'low';
 export interface BuildContext {
@@ -50,7 +86,7 @@ interface Job {
   c: Chunk;
   kind: 'build' | 'decor';
   detail: Detail;
-  it: Generator<void, void>;
+  it: Generator<void | typeof WAIT | typeof SLICE, void>;
   /** Stage the build is in (profiling), main-thread time so far, the most of it spent in one frame, frames used. */
   stage: string;
   ms: number;
@@ -99,6 +135,12 @@ export class ChunkManager {
   readonly places: PlaceIndex;
   /** The chunk mesh under construction, if any: one at a time, nearest first (see runJobs). */
   private job: Job | null = null;
+  /** P1: bytes of new chunk geometry and textures sent to the GPU per frame at most (worker path, see preUpload). */
+  uploadBytesPerFrame = 1_000_000;
+  /** P1: what this frame has sent so far, over all uploading chunks. */
+  private frameUploadBytes = 0;
+  /** P1: jobs whose buffers are going up a slice a frame (preUpload), advanced one step each frame. */
+  private parked: Job[] = [];
   /** Main-thread milliseconds chunk building may take per frame (set from the speed in update). */
   private frameBudgetMs = 8;
   /** Profiling aid (tools/dev/drive-bench.ts): when an array, every finished build is appended to it. */
@@ -112,6 +154,8 @@ export class ChunkManager {
   holdWarm = false;
   /** N1-M3b: called with each finished chunk mesh and each batch of decorations (shader preparation while loading). */
   onBuilt: ((o: THREE.Object3D) => void) | null = null;
+  /** P1: builds chunk geometry off the main thread (null with `?worker=0`, or where workers are unavailable). */
+  readonly worker: ChunkWorkerClient | null;
 
   constructor(manifest: Manifest, height: HeightMap, collision: CollisionWorld, mats: Materials, landmarks: LandmarkManager, places: PlaceIndex, quality: Quality) {
     this.manifest = manifest;
@@ -126,6 +170,7 @@ export class ChunkManager {
     this.quality = quality;
     this.base = `${import.meta.env.BASE_URL}${DATA_ROOT}/chunks/`;
     this.group.name = 'chunks';
+    this.worker = workerEnabled() ? new ChunkWorkerClient(height, collision, landmarks, mats) : null;
   }
 
   /** True when map data exists for this position (inside the prepared area). */
@@ -163,7 +208,8 @@ export class ChunkManager {
 
   setQuality(q: Quality): void {
     this.quality = q;
-    this.job = null;
+    this.dropJob();
+    for (const j of [...this.parked]) this.dropParked(j);
     // Rebuild everything at the new settings (data stays cached).
     for (const c of this.chunks.values()) this.disposeMesh(c);
     this.centre = { cx: 1e9, cz: 1e9 };
@@ -225,7 +271,11 @@ export class ChunkManager {
       // Look further ahead at vehicle speeds so chunks are downloaded before they are needed.
       const reach = (this.quality.lowRadius + 1 + Math.min(2, sp / 14)) * CHUNK_SIZE;
       // At flying speeds (OP mode) a second block further ahead is downloaded too: about 1.5 s of travel.
-      for (const ahead of sp > 40 ? [reach, reach + sp * 1.5] : [reach]) {
+      // (Road speeds need only the one block: it already starts a ring beyond the wanted radius. P1 also took a second
+      // one from 15 m/s; removed after P3: on the 2.2 km test drive it downloaded half as much again, held 16 chunks
+      // more, and the car never reached unbuilt ground without it, not even with every download 8 s late.)
+      const far = sp > 40 ? [reach, reach + sp * 1.5] : [reach];
+      for (const ahead of far) {
         const px = Math.floor((x + (vx / sp) * ahead) / CHUNK_SIZE), pz = Math.floor((z + (vz / sp) * ahead) / CHUNK_SIZE);
         for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
           const k = chunkKey(px + dx, pz + dz);
@@ -294,43 +344,80 @@ export class ChunkManager {
    * goes false during a rebuild. Collision does not wait for any of this: it is registered when the data arrives.
    */
   private runJobs(deadline: number): void {
+    this.askAhead();
+    // P1: the chunks whose buffers are going up take their step of this frame first (the old path never parks a job).
+    this.frameUploadBytes = 0;
+    for (const j of [...this.parked]) {
+      if (this.stale(j)) { this.dropParked(j); continue; }
+      const r = this.step(j);
+      if (r.done) { this.parked.splice(this.parked.indexOf(j), 1); this.finished(j); }
+    }
     do {
       const j = this.job ?? (this.job = this.nextJob());
       if (!j) return;
       // Abandon a build the chunk no longer wants (unloaded, or wanted at another detail level now).
-      if (this.chunks.get(j.c.key) !== j.c || (j.kind === 'build' && this.want.get(j.c.key) !== j.detail)) { this.job = null; continue; }
-      const t = performance.now();
-      const r = j.it.next();
-      const d = performance.now() - t;
-      this.buildProfile[j.stage] = (this.buildProfile[j.stage] ?? 0) + d;
-      j.prof[j.stage] = (j.prof[j.stage] ?? 0) + d;
-      if (j.lastFrame !== this.frame) { j.lastFrame = this.frame; j.frames++; j.frameMs = 0; }
-      j.ms += d;
-      j.frameMs += d;
-      j.maxFrameMs = Math.max(j.maxFrameMs, j.frameMs);
+      if (this.stale(j)) { this.dropJob(); continue; }
+      const r = this.step(j);
+      // P1: the worker is still building this chunk; nothing more to do on this frame.
+      if (!r.done && r.value === WAIT) return;
+      // P1: its buffers are going up, a slice a frame: park it and go on with the next chunk.
+      if (!r.done && r.value === SLICE) { this.parked.push(j); this.job = null; continue; }
       if (r.done) {
         if (this.job === j) this.job = null;
-        this.stats.lastBuildMs = j.ms;
-        this.stats.maxBuildMs = Math.max(this.stats.maxBuildMs, j.maxFrameMs);
-        this.jobLog?.push({ kind: j.kind, key: j.c.key, detail: j.detail, ms: j.ms, maxFrameMs: j.maxFrameMs, frames: j.frames, prof: j.prof });
+        this.finished(j);
       }
     } while (performance.now() < deadline);
+  }
+
+  /** True when a job's chunk is gone, or wanted at another detail level now. */
+  private stale(j: Job): boolean {
+    return this.chunks.get(j.c.key) !== j.c || (j.kind === 'build' && this.want.get(j.c.key) !== j.detail);
+  }
+
+  /** One step of a job, timed (stage profile, main-thread time per frame). */
+  private step(j: Job): IteratorResult<void | typeof WAIT | typeof SLICE, void> {
+    const t = performance.now();
+    const r = j.it.next();
+    const d = performance.now() - t;
+    this.buildProfile[j.stage] = (this.buildProfile[j.stage] ?? 0) + d;
+    j.prof[j.stage] = (j.prof[j.stage] ?? 0) + d;
+    if (j.lastFrame !== this.frame) { j.lastFrame = this.frame; j.frames++; j.frameMs = 0; }
+    j.ms += d;
+    j.frameMs += d;
+    j.maxFrameMs = Math.max(j.maxFrameMs, j.frameMs);
+    return r;
+  }
+
+  private finished(j: Job): void {
+    this.stats.lastBuildMs = j.ms;
+    this.stats.maxBuildMs = Math.max(this.stats.maxBuildMs, j.maxFrameMs);
+    this.jobLog?.push({ kind: j.kind, key: j.c.key, detail: j.detail, ms: j.ms, maxFrameMs: j.maxFrameMs, frames: j.frames, prof: j.prof });
+  }
+
+  /** Stop a parked job (its generator cleans up: an unshown chunk is taken out of the scene and freed). */
+  private dropParked(j: Job): void {
+    const i = this.parked.indexOf(j);
+    if (i >= 0) this.parked.splice(i, 1);
+    j.it.return(undefined);
   }
 
   private nextJob(): Job | null {
     const job = (c: Chunk, kind: Job['kind'], detail: Detail): Job => {
       const j: Job = { c, kind, detail, it: null!, stage: kind === 'build' ? 'terrain' : 'decor', ms: 0, maxFrameMs: 0, frames: 0, frameMs: 0, lastFrame: -1, prof: {} };
-      j.it = kind === 'build' ? this.build(j) : this.decorate(j);
+      const w = this.worker?.ok;
+      j.it = kind === 'build' ? (w ? this.buildInWorker(j) : this.build(j)) : w ? this.decorateInWorker(j) : this.decorate(j);
       return j;
     };
+    // (a chunk with a job parked for its upload is not started again)
+    const parked = (c: Chunk, kind: Job['kind']) => this.parked.some((p) => p.c === c && p.kind === kind);
     for (const k of this.order) {
       const c = this.chunks.get(k);
-      if (c?.decor && c.group) return job(c, 'decor', 'high');
+      if (c?.decor && c.group && !parked(c, 'decor')) return job(c, 'decor', 'high');
     }
     for (const k of this.order) {
       const c = this.chunks.get(k);
       const detail = this.want.get(k)!;
-      if (c && c.state === 'loaded' && c.built !== detail) return job(c, 'build', detail);
+      if (c && c.state === 'loaded' && c.built !== detail && !parked(c, 'build')) return job(c, 'build', detail);
     }
     return null;
   }
@@ -354,12 +441,11 @@ export class ChunkManager {
         this.stats.fetched++;
         if (this.chunks.get(key) !== c) return; // unloaded while in flight
         c.data = JSON.parse(text) as ChunkData;
-        // District carriageway widths estimated from photographs (see district/mainBazaar.ts).
-        for (const r of c.data.roads) if (ROAD_WIDTHS[r.id]) r.w = r.rw = Math.round(ROAD_WIDTHS[r.id] * QUANT);
-        // N1-M5: India Street's rows get their street frontage (district/indiaStreet.ts; nothing happens with ?m5=0).
-        patchHeroData(c.data);
+        // Road widths from photographs, India Street's frontage, ...: one list for this thread and the chunk worker.
+        patchChunkData(c.data);
         c.state = 'loaded';
         this.ctxBase.collision.addChunk(c.data);
+        this.worker?.add(key, text, c.data);
         this.onChunkData?.(c.data);
       })
       .catch((e) => {
@@ -435,6 +521,152 @@ export class ChunkManager {
     for (const o of yield* ctx.landmarks.buildForChunk(data, ctx)) g.add(o);
     yield;
     j.stage = 'upload';
+    this.install(c, detail, g, nearMesh, roads.near);
+  }
+
+  /**
+   * P1: the same build, its geometry made by the worker (ChunkWorkerClient): the main thread only wraps the arrays in
+   * meshes, adds the landmark models (they need the GPU-side materials and canvases) and swaps the chunk in. Falls back
+   * to the main-thread build if the worker cannot build it.
+   */
+  private *buildInWorker(j: Job): Generator<void | typeof WAIT | typeof SLICE, void> {
+    const c = j.c, detail = j.detail, wk = this.worker!;
+    j.stage = 'worker';
+    wk.requestBuild(c.key, detail, this.quality, () => this.places.inChunk(c.key, c.data));
+    let r = wk.takeBuild(c.key, detail);
+    while (r === undefined) { yield WAIT; r = wk.takeBuild(c.key, detail); }
+    if (r === 'failed') { yield* this.build(j); return; }
+    j.stage = 'wrap';
+    const ctx: BuildContext = { ...this.ctxBase, quality: this.quality, detail };
+    const g = new THREE.Group();
+    g.position.set(c.cx * CHUNK_SIZE, 0, c.cz * CHUNK_SIZE);
+    let nearMesh: THREE.Mesh | undefined;
+    for (const o of deserializeObjects(r.build, wk.materials)) {
+      g.add(o);
+      if (o.name === 'hero-near-props') nearMesh = o as THREE.Mesh;
+    }
+    yield;
+    if (!r.landmarks) {
+      j.stage = 'landmarks';
+      for (const o of yield* ctx.landmarks.buildForChunk(c.data!, ctx)) g.add(o);
+      yield;
+    }
+    j.stage = 'upload';
+    let shown = false;
+    try {
+      yield* this.preUpload(this.group, [g]);
+      shown = true;
+    } finally {
+      // abandoned while its buffers were going up: it was never shown, so it goes again
+      if (!shown) { this.group.remove(g); disposeTree(g); }
+    }
+    j.stage = 'show';
+    this.install(c, detail, g, nearMesh, r.near);
+  }
+
+  /**
+   * P1: keep the worker busy: ask it now for the next chunks the job runner will want (nearest first, as nextJob
+   * picks them), up to three builds outstanding, so it builds the next while the main thread wraps the last.
+   */
+  private askAhead(): void {
+    const wk = this.worker;
+    if (!wk?.ok) return;
+    // (builds no longer wanted at their level, e.g. a chunk demoted to the outer ring, free their place)
+    wk.prune((k, d) => this.want.get(k) === d && this.chunks.get(k)?.built !== d);
+    for (const k of this.order) {
+      if (wk.queued >= 3) return;
+      const c = this.chunks.get(k), detail = this.want.get(k)!;
+      if (!c || c.state !== 'loaded' || c.built === detail || wk.has(k, detail)) continue;
+      wk.requestBuild(k, detail, this.quality, () => this.places.inChunk(k, c.data));
+    }
+  }
+
+  /** Stop the job in progress, letting its generator clean up (P1: a chunk being uploaded is taken out again). */
+  private dropJob(): void {
+    const j = this.job;
+    this.job = null;
+    j?.it.return(undefined);
+  }
+
+  /**
+   * P1: send the buffers of a new chunk mesh (or a chunk's new decorations) to the GPU a slice a frame, about
+   * `uploadBytesPerFrame` each, before they are shown (the phone's trace: a whole chunk's buffers in one frame held the
+   * GPU process for tens of milliseconds and stalled the next frame). three.js uploads a mesh's buffers the first time
+   * it is drawn, so each slice is drawn with an empty draw range (an InstancedMesh with no instances) for one frame and
+   * hidden otherwise. The objects are added under `parent` (in the scene) for this; the caller shows them afterwards,
+   * all at once. Skipped behind the loading screen, where smoothness does not matter.
+   */
+  private *preUpload(parent: THREE.Object3D, objs: THREE.Object3D[]): Generator<typeof SLICE, void> {
+    if (this.loadingBoost || this.holdWarm || !this.renderer) return;
+    const budget = this.uploadBytesPerFrame;
+    /** Wait for a frame with room for `bytes` (a frame with nothing sent yet always has room), then count them. */
+    const room = function* (this: ChunkManager, bytes: number): Generator<typeof SLICE, void> {
+      while (this.frameUploadBytes > 0 && this.frameUploadBytes + bytes > budget) yield SLICE;
+      this.frameUploadBytes += bytes;
+    }.bind(this);
+    const meshes: { m: THREE.Mesh; bytes: number; vis: boolean }[] = [];
+    for (const o of objs) o.traverse((x) => { const m = x as THREE.Mesh; if (m.isMesh) meshes.push({ m, bytes: meshBytes(m), vis: m.visible }); });
+    // The chunk's own textures (its ground, its sign boards) go up first.
+    const maps: THREE.Texture[] = [];
+    for (const { m } of meshes) {
+      const map = (m.material as THREE.MeshLambertMaterial).map;
+      if (map && m.userData.ownMaterial) maps.push(map);
+    }
+    if (maps.length) {
+      let bytes = 0;
+      for (const t of maps) { const im = t.image as { width?: number; height?: number } | null; bytes += (im?.width ?? 0) * (im?.height ?? 0) * 5.3; }
+      yield* room(bytes);
+      for (const t of maps) this.renderer.initTexture(t);
+      yield SLICE;
+    }
+    let total = 0;
+    for (const x of meshes) total += x.bytes;
+    // a small chunk goes up when it is shown, in a frame with room for it
+    if (total <= budget) { yield* room(total); return; }
+    for (const x of meshes) x.m.visible = false;
+    for (const o of objs) if (o.parent !== parent) parent.add(o);
+    try {
+      for (let i = 0; i < meshes.length;) {
+        const batch: typeof meshes = [];
+        let bytes = 0;
+        for (; i < meshes.length && (!batch.length || bytes + meshes[i].bytes <= budget); i++) {
+          if (!meshes[i].bytes) continue;
+          bytes += meshes[i].bytes;
+          batch.push(meshes[i]);
+        }
+        if (!batch.length) continue;
+        yield* room(bytes);
+        const saved = batch.map(({ m }) => {
+          const inst = m as unknown as THREE.InstancedMesh, r = m.geometry.drawRange;
+          const keep = { start: r.start, count: inst.isInstancedMesh ? inst.count : r.count, culled: m.frustumCulled };
+          // (an instanced mesh's geometry is shared by every chunk: its instance count is set to none instead)
+          if (inst.isInstancedMesh) inst.count = 0; else m.geometry.setDrawRange(r.start, 0);
+          m.visible = true;
+          m.frustumCulled = false;
+          return keep;
+        });
+        try {
+          yield SLICE; // this frame's render uploads the slice
+        } finally {
+          batch.forEach(({ m }, k) => {
+            const inst = m as unknown as THREE.InstancedMesh;
+            if (inst.isInstancedMesh) inst.count = saved[k].count; else m.geometry.setDrawRange(saved[k].start, saved[k].count);
+            m.visible = false;
+            m.frustumCulled = saved[k].culled;
+            m.userData.uploaded = true; // P2: no warm-up draw needed when it is shown
+          });
+        }
+      }
+    } finally {
+      for (const x of meshes) x.m.visible = x.vis;
+    }
+  }
+
+  /** Swap a finished chunk mesh in (the last step of both builds). */
+  private install(c: Chunk, detail: Detail, g: THREE.Group, nearMesh: THREE.Mesh | undefined, near: { x: number; z: number; maxDist: number } | undefined): void {
+    // P1: decorations still being made for the mesh this one replaces belong to that mesh: they go with it.
+    for (const p of this.parked.filter((x) => x.c === c && x.kind === 'decor')) this.dropParked(p);
+    if (this.job && this.job.c === c && this.job.kind === 'decor') this.dropJob();
     g.updateMatrixWorld(true);
     g.traverse((o) => {
       o.matrixAutoUpdate = false;
@@ -444,7 +676,7 @@ export class ChunkManager {
     g.traverse((o) => {
       const mesh = o as THREE.Mesh;
       if (!mesh.isMesh) return;
-      mesh.frustumCulled = false;
+      if (!mesh.userData.uploaded) mesh.frustumCulled = false; // (P2: not for buffers preUpload already sent)
       const map = (mesh.material as THREE.MeshLambertMaterial).map;
       if (map && mesh.userData.ownMaterial) this.renderer?.initTexture(map);
     });
@@ -453,7 +685,7 @@ export class ChunkManager {
     this.warming.push({ group: g, frame: this.frame });
     c.group = g;
     c.nearMesh = nearMesh;
-    c.nearSpec = roads.near ? { x: roads.near.x, z: roads.near.z, maxDist: roads.near.maxDist } : undefined;
+    c.nearSpec = near ? { x: near.x, z: near.z, maxDist: near.maxDist } : undefined;
     c.built = detail;
     c.decor = detail === 'high';
     this.group.add(g);
@@ -473,6 +705,52 @@ export class ChunkManager {
     yield;
     const labels = buildChunkLabels(data, ctx);
     if (labels) added.push(labels);
+    this.addDecorations(c, added);
+  }
+
+  /** P1: the decorations made by the worker; the labels (canvas text) are still drawn here. */
+  private *decorateInWorker(j: Job): Generator<void | typeof WAIT | typeof SLICE, void> {
+    const c = j.c, wk = this.worker!;
+    j.stage = 'worker';
+    const places = () => this.places.inChunk(c.key, c.data);
+    let r = wk.takeDecor(c.key, this.quality, places);
+    while (r === undefined) { yield WAIT; r = wk.takeDecor(c.key, this.quality, places); }
+    if (r === 'failed') { yield* this.decorate(j); return; }
+    j.stage = 'decor';
+    const added = deserializeObjects(r.build, wk.materials);
+    yield;
+    const labels = r.labels ? null : buildChunkLabels(c.data!, { ...this.ctxBase, quality: this.quality, detail: 'high' });
+    if (labels) {
+      added.push(labels);
+      // The sign board canvas (up to 1024 x 1024) is copied into an ImageBitmap off the main thread: uploading the
+      // canvas itself took up to 27 ms of the main thread on the phone (P1).
+      j.stage = 'labels';
+      const tex = ((labels as THREE.Mesh).material as THREE.MeshLambertMaterial).map;
+      let bmp: ImageBitmap | null = null, failed = !(tex?.image instanceof HTMLCanvasElement);
+      if (tex && !failed) createImageBitmap(tex.image as HTMLCanvasElement, { imageOrientation: 'flipY', premultiplyAlpha: 'none' }).then((b) => { bmp = b; }, () => { failed = true; });
+      while (!bmp && !failed) yield WAIT;
+      if (bmp && tex) {
+        const b: ImageBitmap = bmp;
+        tex.image = b;
+        tex.flipY = false;
+        tex.needsUpdate = true;
+        tex.addEventListener('dispose', () => b.close());
+      }
+    }
+    j.stage = 'upload';
+    let shown = false;
+    try {
+      yield* this.preUpload(c.group!, added);
+      shown = true;
+    } finally {
+      // Abandoned: what is under the chunk's mesh goes with it (disposeMesh); what is not yet must be freed here.
+      if (!shown) for (const o of added) if (!o.parent) disposeTree(o);
+    }
+    j.stage = 'show';
+    this.addDecorations(c, added);
+  }
+
+  private addDecorations(c: Chunk, added: THREE.Object3D[]): void {
     const g = c.group!;
     c.decor = false;
     for (const o of added) {
@@ -480,7 +758,7 @@ export class ChunkManager {
       o.updateMatrixWorld(true);
       o.matrixAutoUpdate = false;
       const mesh = o as THREE.Mesh;
-      mesh.frustumCulled = false;
+      if (!mesh.userData.uploaded) mesh.frustumCulled = false; // (P2: not for buffers preUpload already sent)
       const map = (mesh.material as THREE.MeshLambertMaterial).map;
       if (map && mesh.userData.ownMaterial) this.renderer?.initTexture(map);
       this.onBuilt?.(o);
@@ -490,20 +768,12 @@ export class ChunkManager {
 
   /** Drop a chunk's mesh (and, unless `abortJob` is false, any build of it in progress: its settings are stale). */
   private disposeMesh(c: Chunk, abortJob = true): void {
-    if (abortJob && this.job?.c === c) this.job = null;
+    if (abortJob && this.job?.c === c) this.dropJob();
+    if (abortJob) for (const j of this.parked.filter((p) => p.c === c)) this.dropParked(j);
+    if (abortJob) this.worker?.dropChunk(c.key);
     if (!c.group) return;
     this.group.remove(c.group);
-    c.group.traverse((o) => {
-      const mesh = o as THREE.Mesh;
-      if (!mesh.isMesh) return;
-      if (!mesh.userData.sharedGeometry) mesh.geometry.dispose();
-      if ((mesh as unknown as THREE.InstancedMesh).isInstancedMesh) (mesh as unknown as THREE.InstancedMesh).dispose();
-      if (mesh.userData.ownMaterial) {
-        const mat = mesh.material as THREE.MeshLambertMaterial;
-        mat.map?.dispose();
-        mat.dispose();
-      }
-    });
+    disposeTree(c.group);
     c.group = undefined;
     c.nearMesh = undefined;
     c.nearSpec = undefined;
@@ -516,6 +786,7 @@ export class ChunkManager {
     this.disposeMesh(c);
     if (c.data) {
       this.ctxBase.collision.removeChunk(c.cx, c.cz);
+      this.worker?.remove(c.cx, c.cz);
       this.onChunkRemoved?.(c.cx, c.cz);
     }
     this.places.dropChunk(c.key);

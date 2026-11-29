@@ -1,0 +1,28 @@
+flushes over 25 ms: 5
+
+80.9 ms flush at 295912.07 s
+  by name: CommandBufferStub::OnAsyncFlush x1 80.9 | CommandBufferService:PutChanged x1 80.8
+  longest: CommandBufferStub::OnAsyncFlush 80.9 {"put_offset":87846}
+           CommandBufferService:PutChanged 80.8 {"handler":".WebGL-0x7a0107a600","put_offset":87846}
+
+71.4 ms flush at 295796.83 s
+  by name: CommandBufferStub::OnAsyncFlush x1 71.4 | CommandBufferService:PutChanged x1 71.3
+  longest: CommandBufferStub::OnAsyncFlush 71.4 {"put_offset":183066}
+           CommandBufferService:PutChanged 71.3 {"handler":".WebGL-0x7a0107a600","put_offset":183066}
+
+32.1 ms flush at 295797.44 s
+  by name: CommandBufferStub::OnAsyncFlush x1 32.1 | CommandBufferService:PutChanged x1 32.1
+  longest: CommandBufferStub::OnAsyncFlush 32.1 {"put_offset":254309}
+           CommandBufferService:PutChanged 32.1 {"handler":".WebGL-0x7a0107a600","put_offset":254309}
+
+30.2 ms flush at 295818.61 s
+  by name: CommandBufferStub::OnAsyncFlush x1 30.2 | CommandBufferService:PutChanged x1 30.1
+  longest: CommandBufferStub::OnAsyncFlush 30.2 {"put_offset":181495}
+           CommandBufferService:PutChanged 30.1 {"handler":".WebGL-0x7a0107a600","put_offset":181495}
+
+29.1 ms flush at 295919.03 s
+  by name: CommandBufferStub::OnAsyncFlush x1 29.1 | CommandBufferService:PutChanged x1 29.1 | ShaderTranslateTask::run x2 18.8 | GLES2DecoderPassthroughImpl::DoLinkProgram x1 3.0 | ProgramGL::linkJobImpl x1 2.4
+  longest: CommandBufferStub::OnAsyncFlush 29.1 {"put_offset":35443}
+           CommandBufferService:PutChanged 29.1 {"handler":".WebGL-0x7a0107a600","put_offset":35443}
+           ShaderTranslateTask::run 14.2 {"source":"#version 300 es\n#define varying in\nlayout(location = 0) out highp vec4 pc_fragColor;\n#define gl_FragColor 
+           ShaderTranslateTask::run 4.6 {"source":"#version 300 es\n\n#define attribute in\n#define varying out\n#define texture2D texture\nprecision highp floa

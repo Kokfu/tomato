@@ -1,0 +1,255 @@
+{
+ "baseline": "n2-m3-final (identical to a fresh eb521e8 build)",
+ "candidate": "n3-m2 (working tree before the N3-M2 commit)",
+ "machine": "pair 1 ran while the machine was still busy (both builds 2-3x slower); pairs 2 and 3 were quiet. Medians of 3 alternating pairs.",
+ "phoneColdP95Ms": {
+  "A": {
+   "base": [
+    65.1,
+    24.5,
+    18.3
+   ],
+   "cand": [
+    51.5,
+    18,
+    17.9
+   ],
+   "medianBase": 24.5,
+   "medianCand": 18,
+   "deltaPct": -26.5,
+   "over200": {
+    "base": [
+     1,
+     0,
+     0
+    ],
+    "cand": [
+     1,
+     0,
+     0
+    ]
+   },
+   "maxCalls": {
+    "base": [
+     123,
+     123,
+     123
+    ],
+    "cand": [
+     123,
+     123,
+     123
+    ]
+   },
+   "lateCompiles": {
+    "base": [
+     0,
+     0,
+     0
+    ],
+    "cand": [
+     0,
+     0,
+     0
+    ]
+   }
+  },
+  "C": {
+   "base": [
+    86.6,
+    20.1,
+    18.1
+   ],
+   "cand": [
+    44.8,
+    17.7,
+    17.8
+   ],
+   "medianBase": 20.1,
+   "medianCand": 17.8,
+   "deltaPct": -11.4,
+   "over200": {
+    "base": [
+     15,
+     1,
+     0
+    ],
+    "cand": [
+     6,
+     0,
+     0
+    ]
+   },
+   "maxCalls": {
+    "base": [
+     161,
+     161,
+     161
+    ],
+    "cand": [
+     161,
+     161,
+     161
+    ]
+   },
+   "lateCompiles": {
+    "base": [
+     1,
+     1,
+     1
+    ],
+    "cand": [
+     1,
+     1,
+     1
+    ]
+   }
+  },
+  "E": {
+   "base": [
+    51.3,
+    17.7,
+    17.8
+   ],
+   "cand": [
+    21.6,
+    17.8,
+    17.7
+   ],
+   "medianBase": 17.8,
+   "medianCand": 17.8,
+   "deltaPct": 0,
+   "over200": {
+    "base": [
+     34,
+     0,
+     0
+    ],
+    "cand": [
+     1,
+     0,
+     0
+    ]
+   },
+   "maxCalls": {
+    "base": [
+     176,
+     177,
+     176
+    ],
+    "cand": [
+     177,
+     176,
+     176
+    ]
+   },
+   "lateCompiles": {
+    "base": [
+     1,
+     1,
+     1
+    ],
+    "cand": [
+     1,
+     1,
+     1
+    ]
+   }
+  }
+ },
+ "loadProbe": {
+  "n2-m3-final": {
+   "loadMs": [
+    3031,
+    2827,
+    2762
+   ],
+   "loadMsMedian": 2827,
+   "progsReady": [
+    80,
+    80,
+    80
+   ],
+   "panProgs": [
+    82,
+    82,
+    82
+   ],
+   "panOver200": [
+    0,
+    0,
+    0
+   ]
+  },
+  "n3-m2": {
+   "loadMs": [
+    3001,
+    2776,
+    2785
+   ],
+   "loadMsMedian": 2785,
+   "progsReady": [
+    80,
+    80,
+    80
+   ],
+   "panProgs": [
+    82,
+    82,
+    82
+   ],
+   "panOver200": [
+    0,
+    0,
+    0
+   ]
+  },
+  "deltaPct": -1.5
+ },
+ "chunkTriangles": {
+  "-10_1": [
+   22335,
+   24323
+  ],
+  "-11_1": [
+   14574,
+   15982
+  ],
+  "-9_1": [
+   15944,
+   16328
+  ],
+  "5_9": [
+   36476,
+   36736
+  ],
+  "6_9": [
+   24945,
+   24661
+  ],
+  "-2_-1": [
+   26388,
+   26318
+  ],
+  "-2_0": [
+   37065,
+   37125
+  ]
+ },
+ "chunkJson": {
+  "chunks": 513,
+  "rawAvgKiB": [
+   11.15,
+   12.06
+  ],
+  "rawPct": 8.2,
+  "gzAvgKiB": [
+   3.86,
+   4.27
+  ],
+  "gzPct": 10.6,
+  "maxKiB": 32.67
+ },
+ "desktopTourFps": "median 60 on all 14 views, lowest minimum 59.6 (desktop/fps.json)",
+ "firstVisitDownload": "app 2.15 MB, map data 0.59 MB gzip (e2e-production.txt)"
+}

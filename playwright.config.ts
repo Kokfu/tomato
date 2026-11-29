@@ -1,11 +1,18 @@
 import { defineConfig } from '@playwright/test';
+import { createHash } from 'node:crypto';
+import { fileURLToPath } from 'node:url';
 
 // Browser tests run against the Vite dev server with the system Edge (Chromium) and GPU enabled.
 // Set K3D_CHANNEL=chromium to use Playwright's bundled browser instead (npx playwright install chromium).
 const channel = process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge';
 const launchOptions = { args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] };
-// (PUBLIC_PORT: another port, when something else already serves 5174; Vite's reload socket reads the same variable)
-const PORT = Number(process.env.PUBLIC_PORT) || 5174;
+
+// The suite must test the code of this checkout, so it always starts its own server and never reuses a running one
+// (a server left over from another worktree was once tested without anyone noticing). Each checkout directory gets its
+// own port in 5200-5999, so worktrees can run side by side. If the port is taken the run stops with "is already used";
+// set K3D_E2E_PORT to pick another one.
+const root = fileURLToPath(new URL('.', import.meta.url));
+const PORT = Number(process.env.K3D_E2E_PORT) || 5200 + (createHash('sha256').update(root.toLowerCase()).digest().readUInt16BE(0) % 800);
 
 export default defineConfig({
   testDir: 'tests/e2e',
@@ -18,7 +25,9 @@ export default defineConfig({
   webServer: {
     command: `npx vite --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}/`,
-    reuseExistingServer: true,
+    // The HMR socket must come back to this server, not to whatever listens on the port in .env (usually 3000).
+    env: { PUBLIC_PORT: String(PORT) },
+    reuseExistingServer: false,
     timeout: 60_000,
   },
   projects: [

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { toCreasedNormals } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { CharacterState, CharacterVisual } from './CharacterAnimator.ts';
 import { creasedNormalsSteps } from './character/creasedNormals.ts';
+import { litAtNight } from '../world/nightRain.ts';
 
 /** The parts of a loaded glTF that the character needs (matches three's GLTF result). */
 export interface CharacterSource {
@@ -671,7 +672,8 @@ function toLambert(m: THREE.Material): THREE.Material {
     side: std.side,
   });
   std.dispose();
-  return out;
+  // N3-M3: lamps, lit shops and headlights fall on the player at night
+  return litAtNight(out, 'glb-character-nl');
 }
 
 function disposeMaterial(m: THREE.Material): void {

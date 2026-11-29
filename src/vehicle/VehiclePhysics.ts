@@ -62,6 +62,9 @@ export const CAR: VehicleSpec = {
   maxSubstep: 1 / 120,
 };
 
+/** P1: the most sub-steps one frame runs (6 x 1/120 s = 50 ms; a longer frame stretches its steps instead). */
+const MAX_SUBSTEPS = 6;
+
 /**
  * Where the car waits: at the mouth of Jalan China (OSM way 124545031) just off Jalan Main Bazaar, in the
  * middle of the street between its two mapped frontages (street frame of src/v5/geo.ts: s = 91 m, o = 0),
@@ -284,8 +287,18 @@ export class VehicleBody {
     this.road = this.env.road(this.x, this.z);
     this.onRoad = onRoad(this.road);
     let remaining = Math.min(dt, 0.25);
+    // P1 (PLAN_SOUTH.md, from P0's physics spike): a car standing still with no input takes one sub-step a frame (it
+    // still settles onto ground that streams in), and a long frame is covered by at most MAX_SUBSTEPS longer steps,
+    // so one slow frame cannot make the next one slow too. Ordinary frames up to 50 ms keep their 1/120 s steps.
+    // A car at rest takes one step over the whole frame (up to 50 ms), so it settles and its filters decay at the same
+    // rate as before; nothing moves, so the longer step cannot overshoot. A long frame at speed keeps every step under
+    // 0.4 m of travel (a hitch at 40 m/s: 10 steps), so thin walls and the water edge are not stepped over.
+    const atRest = this.vf === 0 && Math.abs(this.vl) < 1e-3 && this.steer === 0 && controls.throttle === 0 && controls.steer === 0;
+    const steps = atRest ? 1 : Math.min(Math.ceil(remaining / this.spec.maxSubstep - 1e-9), Math.max(MAX_SUBSTEPS, Math.ceil((remaining * Math.hypot(this.vf, this.vl)) / 0.4)));
+    if (atRest) remaining = Math.min(remaining, 0.05);
+    const hMax = Math.max(this.spec.maxSubstep, remaining / Math.max(1, steps));
     while (remaining > 1e-6) {
-      const h = Math.min(remaining, this.spec.maxSubstep);
+      const h = Math.min(remaining, hMax);
       this.step(h, controls);
       remaining -= h;
     }

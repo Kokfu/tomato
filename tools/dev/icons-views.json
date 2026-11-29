@@ -1,0 +1,13 @@
+[
+  {"name":"q1-croc-day","x":311.84,"z":-46.76,"eye":1.7,"yaw":0.795,"pitch":-0.12,"fov":55,"time":10},
+  {"name":"q1-croc-show","x":302.65,"z":-46.1,"eye":2.6,"yaw":-0.635,"pitch":-0.05,"fov":65,"time":20.6},
+  {"name":"q1-croc-show-side","x":313.5,"z":-44.5,"eye":2.0,"yaw":0.3,"pitch":0.02,"fov":70,"time":20.6},
+  {"name":"q2-cart-temple-front","x":128.15,"z":4.34,"eye":2.0,"yaw":2.599,"pitch":-0.08,"fov":70,"time":14,"rain":0},
+  {"name":"q2-cart-open-1400","x":122.5,"z":4.0,"eye":1.7,"yaw":2.45,"pitch":-0.2,"fov":60,"time":14,"rain":0},
+  {"name":"q2-cart-shut-1000","x":122.5,"z":4.0,"eye":1.7,"yaw":2.45,"pitch":-0.2,"fov":60,"time":10,"rain":0},
+  {"name":"q2-cart-shut-rain-1400","x":122.5,"z":4.0,"eye":1.7,"yaw":2.45,"pitch":-0.2,"fov":60,"time":14,"rain":1},
+  {"name":"q3-great-cat-front","x":1586.5,"z":553,"eye":2.2,"yaw":1.317,"pitch":0.08,"fov":60,"time":"day","rain":0},
+  {"name":"q3-great-cat-close","x":1585.0,"z":552.6,"eye":2.6,"yaw":1.317,"pitch":0.04,"fov":40,"time":"day","rain":0},
+  {"name":"q3-great-cat-close-night","x":1585.0,"z":552.6,"eye":2.6,"yaw":1.317,"pitch":0.04,"fov":40,"time":20.2,"rain":0},
+  {"name":"q3-cat-column-top","x":1094,"z":252,"eye":1.7,"yaw":-0.883,"pitch":0.3,"fov":70,"time":"day","rain":0}
+]

@@ -1,0 +1,613 @@
+{
+ "p2": {
+  "A": {
+   "runs": [
+    {
+     "file": "phone-base-res1-1.json",
+     "median": 29.3,
+     "p95": 38.9,
+     "worst": 75.6,
+     "over50": 3,
+     "over100": 0,
+     "frames": 335,
+     "tris": 423,
+     "calls": 122,
+     "buildMax": 0,
+     "decorMax": 0,
+     "slow": [],
+     "thermal": {
+      "before": 48,
+      "after": 52,
+      "battery": 35
+     }
+    },
+    {
+     "file": "phone-base-res1-2.json",
+     "median": 29.3,
+     "p95": 38.5,
+     "worst": 51.6,
+     "over50": 1,
+     "over100": 0,
+     "frames": 336,
+     "tris": 423,
+     "calls": 122,
+     "buildMax": 0,
+     "decorMax": 0,
+     "slow": [],
+     "thermal": {
+      "before": 50,
+      "after": 54,
+      "battery": 36
+     }
+    },
+    {
+     "file": "phone-base-res1-3.json",
+     "median": 29.5,
+     "p95": 40.5,
+     "worst": 50.3,
+     "over50": 1,
+     "over100": 0,
+     "frames": 334,
+     "tris": 423,
+     "calls": 122,
+     "buildMax": 0,
+     "decorMax": 0,
+     "slow": [],
+     "thermal": {
+      "before": 49,
+      "after": 55,
+      "battery": 36
+     }
+    }
+   ],
+   "median": 29.3,
+   "p95": 38.9,
+   "worst": 51.6,
+   "causes": {}
+  },
+  "C": {
+   "runs": [
+    {
+     "file": "phone-base-res1-1.json",
+     "median": 26.6,
+     "p95": 38,
+     "worst": 91.1,
+     "over50": 22,
+     "over100": 0,
+     "frames": 3095,
+     "tris": 476,
+     "calls": 145,
+     "buildMax": 2.2,
+     "decorMax": 2.8,
+     "slow": [],
+     "unbuilt": 0,
+     "reached": true,
+     "maxKmh": 33,
+     "thermal": {
+      "before": 53,
+      "after": 56,
+      "battery": 34
+     }
+    },
+    {
+     "file": "phone-base-res1-2.json",
+     "median": 26.6,
+     "p95": 37.6,
+     "worst": 112.8,
+     "over50": 20,
+     "over100": 1,
+     "frames": 3085,
+     "tris": 476,
+     "calls": 146,
+     "buildMax": 2.3,
+     "decorMax": 2.5,
+     "slow": [
+      {
+       "dt": 112.8,
+       "cause": "other"
+      }
+     ],
+     "unbuilt": 0,
+     "reached": true,
+     "maxKmh": 33,
+     "thermal": {
+      "before": 54,
+      "after": 58,
+      "battery": 36
+     }
+    },
+    {
+     "file": "phone-base-res1-3.json",
+     "median": 26.8,
+     "p95": 37.5,
+     "worst": 110.7,
+     "over50": 16,
+     "over100": 1,
+     "frames": 3090,
+     "tris": 477,
+     "calls": 146,
+     "buildMax": 8.1,
+     "decorMax": 2.6,
+     "slow": [
+      {
+       "dt": 110.7,
+       "cause": "other"
+      }
+     ],
+     "unbuilt": 0,
+     "reached": true,
+     "maxKmh": 33,
+     "thermal": {
+      "before": 54,
+      "after": 57,
+      "battery": 36
+     }
+    }
+   ],
+   "median": 26.6,
+   "p95": 37.6,
+   "worst": 110.7,
+   "causes": {
+    "other": 2
+   }
+  },
+  "E": {
+   "runs": [
+    {
+     "file": "phone-base-res1-1.json",
+     "median": 21.1,
+     "p95": 33.4,
+     "worst": 99.9,
+     "over50": 34,
+     "over100": 0,
+     "frames": 12460,
+     "tris": 549,
+     "calls": 159,
+     "buildMax": 6.6,
+     "decorMax": 4.6,
+     "slow": [],
+     "unbuilt": 0,
+     "reached": true,
+     "maxKmh": 54,
+     "thermal": {
+      "before": 57,
+      "after": 57,
+      "battery": 34
+     }
+    },
+    {
+     "file": "phone-base-res1-2.json",
+     "median": 21.2,
+     "p95": 33.3,
+     "worst": 80.7,
+     "over50": 29,
+     "over100": 0,
+     "frames": 14723,
+     "tris": 552,
+     "calls": 159,
+     "buildMax": 2.7,
+     "decorMax": 3.4,
+     "slow": [],
+     "unbuilt": 0,
+     "reached": true,
+     "maxKmh": 53,
+     "thermal": {
+      "before": 59,
+      "after": 58,
+      "battery": 35
+     }
+    },
+    {
+     "file": "phone-base-res1-3.json",
+     "median": 22,
+     "p95": 34.7,
+     "worst": 112.4,
+     "over50": 37,
+     "over100": 1,
+     "frames": 14295,
+     "tris": 548,
+     "calls": 159,
+     "buildMax": 3.2,
+     "decorMax": 3.8,
+     "slow": [
+      {
+       "dt": 112.4,
+       "cause": "upload 756 KB"
+      }
+     ],
+     "unbuilt": 0,
+     "reached": true,
+     "maxKmh": 54,
+     "thermal": {
+      "before": 59,
+      "after": 59,
+      "battery": 36
+     }
+    }
+   ],
+   "median": 21.2,
+   "p95": 33.4,
+   "worst": 99.9,
+   "causes": {
+    "upload": 1
+   }
+  },
+  "F": {
+   "runs": [
+    {
+     "file": "phone-base-res1-1.json",
+     "median": 24.3,
+     "p95": 35.4,
+     "worst": 82.9,
+     "over50": 17,
+     "over100": 0,
+     "frames": 4615,
+     "tris": 118,
+     "calls": 112,
+     "buildMax": 5.1,
+     "decorMax": 2.7,
+     "slow": [],
+     "unbuilt": 0,
+     "reached": true,
+     "maxKmh": 78,
+     "thermal": {
+      "before": 58,
+      "after": 56,
+      "battery": 36
+     }
+    },
+    {
+     "file": "phone-base-res1-2.json",
+     "median": 24,
+     "p95": 35.2,
+     "worst": 77.6,
+     "over50": 15,
+     "over100": 0,
+     "frames": 4784,
+     "tris": 126,
+     "calls": 112,
+     "buildMax": 2.1,
+     "decorMax": 3.4,
+     "slow": [],
+     "unbuilt": 0,
+     "reached": true,
+     "maxKmh": 78,
+     "thermal": {
+      "before": 59,
+      "after": 57,
+      "battery": 37
+     }
+    },
+    {
+     "file": "phone-base-res1-3.json",
+     "median": 22.2,
+     "p95": 34.1,
+     "worst": 75.9,
+     "over50": 14,
+     "over100": 0,
+     "frames": 4149,
+     "tris": 125,
+     "calls": 108,
+     "buildMax": 2.3,
+     "decorMax": 3.2,
+     "slow": [],
+     "unbuilt": 0,
+     "reached": true,
+     "maxKmh": 78,
+     "thermal": {
+      "before": 59,
+      "after": 57,
+      "battery": 37
+     }
+    }
+   ],
+   "median": 24,
+   "p95": 35.2,
+   "worst": 77.6,
+   "causes": {}
+  }
+ },
+ "p3": {
+  "A": {
+   "runs": [
+    {
+     "file": "phone-res1-1.json",
+     "median": 22.2,
+     "p95": 33.3,
+     "worst": 131.9,
+     "over50": 3,
+     "over100": 1,
+     "frames": 413,
+     "tris": 425,
+     "calls": 115,
+     "buildMax": 0,
+     "decorMax": 0,
+     "slow": [
+      {
+       "dt": 131.9,
+       "cause": "other"
+      }
+     ],
+     "thermal": {
+      "before": 51,
+      "after": 59,
+      "battery": 36
+     }
+    },
+    {
+     "file": "phone-res1-2.json",
+     "median": 21.9,
+     "p95": 33.3,
+     "worst": 37.6,
+     "over50": 0,
+     "over100": 0,
+     "frames": 426,
+     "tris": 427,
+     "calls": 116,
+     "buildMax": 0,
+     "decorMax": 0,
+     "slow": [],
+     "thermal": {
+      "before": 49,
+      "after": 57,
+      "battery": 36
+     }
+    },
+    {
+     "file": "phone-res1-3.json",
+     "median": 21.9,
+     "p95": 32.8,
+     "worst": 36,
+     "over50": 0,
+     "over100": 0,
+     "frames": 427,
+     "tris": 425,
+     "calls": 115,
+     "buildMax": 0,
+     "decorMax": 0,
+     "slow": [],
+     "thermal": {
+      "before": 47,
+      "after": 57,
+      "battery": 36
+     }
+    }
+   ],
+   "median": 21.9,
+   "p95": 33.3,
+   "worst": 37.6,
+   "causes": {
+    "other": 1
+   }
+  },
+  "C": {
+   "runs": [
+    {
+     "file": "phone-res1-1.json",
+     "median": 19.8,
+     "p95": 31.7,
+     "worst": 85.6,
+     "over50": 8,
+     "over100": 0,
+     "frames": 3750,
+     "tris": 473,
+     "calls": 138,
+     "buildMax": 2.5,
+     "decorMax": 2,
+     "slow": [],
+     "unbuilt": 0,
+     "reached": true,
+     "maxKmh": 33,
+     "thermal": {
+      "before": 59,
+      "after": 58,
+      "battery": 36
+     }
+    },
+    {
+     "file": "phone-res1-2.json",
+     "median": 19.8,
+     "p95": 31.7,
+     "worst": 106.6,
+     "over50": 9,
+     "over100": 1,
+     "frames": 3846,
+     "tris": 475,
+     "calls": 139,
+     "buildMax": 2.5,
+     "decorMax": 2.5,
+     "slow": [
+      {
+       "dt": 106.6,
+       "cause": "other"
+      }
+     ],
+     "unbuilt": 0,
+     "reached": true,
+     "maxKmh": 33,
+     "thermal": {
+      "before": 57,
+      "after": 58,
+      "battery": 35
+     }
+    },
+    {
+     "file": "phone-res1-3.json",
+     "median": 19.8,
+     "p95": 31.6,
+     "worst": 90.2,
+     "over50": 7,
+     "over100": 0,
+     "frames": 3751,
+     "tris": 473,
+     "calls": 137,
+     "buildMax": 2.6,
+     "decorMax": 5.4,
+     "slow": [],
+     "unbuilt": 0,
+     "reached": true,
+     "maxKmh": 33,
+     "thermal": {
+      "before": 57,
+      "after": 58,
+      "battery": 35
+     }
+    }
+   ],
+   "median": 19.8,
+   "p95": 31.7,
+   "worst": 90.2,
+   "causes": {
+    "other": 1
+   }
+  },
+  "E": {
+   "runs": [
+    {
+     "file": "phone-res1-1.json",
+     "median": 18.1,
+     "p95": 29.7,
+     "worst": 96.9,
+     "over50": 28,
+     "over100": 0,
+     "frames": 13726,
+     "tris": 551,
+     "calls": 161,
+     "buildMax": 5,
+     "decorMax": 8.3,
+     "slow": [],
+     "unbuilt": 0,
+     "reached": true,
+     "maxKmh": 54,
+     "thermal": {
+      "before": 58,
+      "after": 59,
+      "battery": 36
+     }
+    },
+    {
+     "file": "phone-res1-2.json",
+     "median": 18.2,
+     "p95": 29.8,
+     "worst": 79.8,
+     "over50": 15,
+     "over100": 0,
+     "frames": 14099,
+     "tris": 552,
+     "calls": 160,
+     "buildMax": 5.6,
+     "decorMax": 4.4,
+     "slow": [],
+     "unbuilt": 0,
+     "reached": true,
+     "maxKmh": 54,
+     "thermal": {
+      "before": 59,
+      "after": 59,
+      "battery": 36
+     }
+    },
+    {
+     "file": "phone-res1-3.json",
+     "median": 18.4,
+     "p95": 30.2,
+     "worst": 98,
+     "over50": 20,
+     "over100": 0,
+     "frames": 17404,
+     "tris": 556,
+     "calls": 161,
+     "buildMax": 3.3,
+     "decorMax": 3.9,
+     "slow": [],
+     "unbuilt": 0,
+     "reached": true,
+     "maxKmh": 54,
+     "thermal": {
+      "before": 59,
+      "after": 59,
+      "battery": 36
+     }
+    }
+   ],
+   "median": 18.2,
+   "p95": 29.8,
+   "worst": 96.9,
+   "causes": {}
+  },
+  "F": {
+   "runs": [
+    {
+     "file": "phone-res1-1.json",
+     "median": 17.6,
+     "p95": 29.6,
+     "worst": 60.5,
+     "over50": 5,
+     "over100": 0,
+     "frames": 7293,
+     "tris": 115,
+     "calls": 99,
+     "buildMax": 1.9,
+     "decorMax": 1.8,
+     "slow": [],
+     "unbuilt": 0,
+     "reached": true,
+     "maxKmh": 78,
+     "thermal": {
+      "before": 60,
+      "after": 58,
+      "battery": 37
+     }
+    },
+    {
+     "file": "phone-res1-2.json",
+     "median": 17.8,
+     "p95": 30.1,
+     "worst": 60.9,
+     "over50": 8,
+     "over100": 0,
+     "frames": 4974,
+     "tris": 120,
+     "calls": 100,
+     "buildMax": 2,
+     "decorMax": 2.2,
+     "slow": [],
+     "unbuilt": 0,
+     "reached": true,
+     "maxKmh": 78,
+     "thermal": {
+      "before": 60,
+      "after": 58,
+      "battery": 37
+     }
+    },
+    {
+     "file": "phone-res1-3.json",
+     "median": 18.8,
+     "p95": 30.2,
+     "worst": 66.8,
+     "over50": 4,
+     "over100": 0,
+     "frames": 6892,
+     "tris": 118,
+     "calls": 101,
+     "buildMax": 2.5,
+     "decorMax": 2.8,
+     "slow": [],
+     "unbuilt": 0,
+     "reached": true,
+     "maxKmh": 78,
+     "thermal": {
+      "before": 60,
+      "after": 58,
+      "battery": 37
+     }
+    }
+   ],
+   "median": 17.8,
+   "p95": 30.1,
+   "worst": 60.9,
+   "causes": {}
+  }
+ }
+}

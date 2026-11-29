@@ -2,14 +2,16 @@
 // Usage: node tools/dev/shots.ts <outDir> '<json views>' [--url=http://localhost:3000/] [--size=1280x720] [--mobile]
 //        [--quality=low|medium|high] [--jpeg] [--fps[=ms]]  (--fps: sample __k3d.fps for 5 s per view, writes <outDir>/fps.json)
 //        [--time=<hour 0..24>|day|evening|night] [--rain=<0..1>]  (N1-M6: the clock is stopped there; default a dry day at 09:40)
+//        [--cdp=http://localhost:9222]  (P0: the real phone's Chrome over adb; the viewport is the phone's own)
 // A view: { name, lm?: landmarkId, lat?, lon?, yaw?, pitch?, dist?, fp?: boolean, map?: boolean, wait?: ms, time?, rain?,
+//           car?: heading (N3-M3: drive the player's car from x, z),
 //           signal?: { jct, group, redFor }, probe?: [x, z, r], until?: 'yield'|'signal', untilMs? }  (N2-M3: phase `group` of junction `jct` has been red
 //           `redFor` s at the shot; probe logs the vehicles within r m and why the stopped ones stopped)
 import { chromium } from '@playwright/test';
 import { mkdirSync } from 'node:fs';
 
 const [outDir, viewsJson, ...rest] = process.argv.slice(2);
-const opt = (k: string, d: string) => rest.find((a) => a.startsWith(`--${k}=`))?.split('=')[1] ?? d;
+const opt = (k: string, d: string) => rest.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d; // N3-M2: keep any '=' in the value (a --url with ?flag=0 lost its '=0')
 const url = opt('url', 'http://localhost:3000/');
 const [w, h] = opt('size', '1280x720').split('x').map(Number);
 const mobile = rest.includes('--mobile');
@@ -24,21 +26,26 @@ const setSky = (time: string | number | undefined, rain: string | number | undef
   if (t !== undefined && t !== '') k.setTime(Number.isFinite(Number(t)) ? Number(t) : t);
   if (r !== undefined && r !== '') k.setRain(Number(r) > 0 ? 'on' : 'off', Number(r));
 }, [time, rain] as const);
+const settleS = +opt('settle', '0');
 const fpsOut: Record<string, any> = {};
 const views = JSON.parse(viewsJson);
 mkdirSync(outDir, { recursive: true });
 
-const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
-const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: mobile, isMobile: mobile, deviceScaleFactor: mobile ? 2 : 1 });
-await ctx.addInitScript(() => { try { if (!localStorage.getItem('k3d.character')) localStorage.setItem('k3d.character', 'man'); } catch { /* ignore */ } }); // N1-M1: skip the first-launch character picker
+// P0: --cdp=http://localhost:9222 shoots on an already-running Chrome (the real phone over adb: `adb reverse` for the
+// preview port, `adb forward tcp:9222 localabstract:chrome_devtools_remote`), in a new tab that is closed at the end.
+const cdp = opt('cdp', '');
+const browser = cdp ? await chromium.connectOverCDP(cdp) : await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const ctx = cdp ? browser.contexts()[0] : await browser.newContext({ viewport: { width: w, height: h }, hasTouch: mobile, isMobile: mobile, deviceScaleFactor: mobile ? 2 : 1 });
 const page = await ctx.newPage();
+const host = new URL(url).host;
+await page.addInitScript((host) => { if (location.host !== host) return; try { if (!localStorage.getItem('k3d.character')) localStorage.setItem('k3d.character', 'man'); } catch { /* ignore */ } }, host); // N1-M1: skip the first-launch character picker
 const errors: string[] = [];
 page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`[${m.type()}] ${m.text()}`); });
 page.on('pageerror', (e) => errors.push(`[pageerror] ${e.message}`));
 page.on('requestfailed', (r) => errors.push(`[requestfailed] ${r.url()}`));
 await page.goto(url);
-await page.waitForFunction(() => (window as any).__k3d?.ready, null, { timeout: 60000 });
-await page.click('#btn-start');
+await page.waitForFunction(() => (window as any).__k3d?.ready, null, { timeout: cdp ? 300000 : 60000 });
+await page.evaluate(() => (document.getElementById('btn-start') as HTMLElement).click());
 if (quality) await page.evaluate((q) => (document.querySelector(`#quality-seg [data-q="${q}"]`) as HTMLElement).click(), quality);
 await setSky(timeOpt, rainOpt);
 // N1-M6: the traffic and the walkers are loaded after `ready`
@@ -46,6 +53,7 @@ await page.waitForFunction(() => { const l = (window as any).__k3d.life; return 
 for (const v of views) {
   await page.evaluate((v) => {
     const k = (window as any).__k3d;
+    if (k.driving.active && !v.car) k.driving.exit(k.player, true);
     if (v.lm) { const l = k.world.landmarks.landmarks.find((x: any) => x.id === v.lm); k.player.teleport(l.x + (v.dx ?? 0), l.z + (v.dz ?? 0)); }
     else if (v.lat !== undefined) k.teleportGeo(v.lat, v.lon);
     else if (v.x !== undefined) k.player.teleport(v.x, v.z); // world metres (e.g. taken from chunk data)
@@ -55,6 +63,8 @@ for (const v of views) {
     if (v.heading !== undefined) k.player.heading = v.heading;
     if (v.fp !== undefined) { k.tpc.firstPerson = !!v.fp; k.player.visual.root.visible = !v.fp; }
     if (v.quality) (document.querySelector(`#quality-seg [data-q="${v.quality}"]`) as HTMLElement).click();
+    // N3-M3: `car: <heading>` stands the player's car at (x, z) facing that way and gets in (headlights, chase camera)
+    if (v.car !== undefined && v.x !== undefined) { k.driving.adopt(v.x, v.z, v.car); k.driving.enter(k.player); }
   }, v);
   if (v.time !== undefined || v.rain !== undefined) await setSky(v.time, v.rain);
   await page.waitForFunction(() => (window as any).__k3d.world.chunks.progress() >= 0.999, null, { timeout: 60000 }).catch(() => errors.push('chunk load timeout'));
@@ -68,6 +78,18 @@ for (const v of views) {
     t.time += (((at - t.time) % cycle) + cycle) % cycle; // forward only: the traffic's own timers compare against this clock
   }, v);
   await page.waitForTimeout(v.wait ?? 700);
+  // P3: `--settle=60` (with `?adapt=1` in --url): wait, at most that many seconds, until the adaptive quality has made no
+  // change for 15 s, then shoot at what it settled on.
+  if (settleS) {
+    const from = Date.now();
+    let n = -1, since = Date.now();
+    while (Date.now() - from < settleS * 1000 && Date.now() - since < 15_000) {
+      const now = await page.evaluate(() => (window as any).__k3d.adaptive?.log.length ?? 0);
+      if (now !== n) { n = now; since = Date.now(); }
+      await page.waitForTimeout(1000);
+    }
+    console.log('  adapt', JSON.stringify(await page.evaluate(() => { const k = (window as any).__k3d, a = k.adaptive; return a ? { scale: a.scale, detail: a.detailStep, meanMs: +a.meanMs.toFixed(1), pixelRatio: +k.renderer.getPixelRatio().toFixed(4), changes: a.log.length } : null; })), `${Math.round((Date.now() - from) / 1000)} s`);
+  }
   // `until: 'yield'` (with `probe`): after `wait`, keep the clock running up to `untilMs` (default 60 s) until a vehicle
   // within the probe radius stands still for that reason, then shoot (ambient traffic is random, so a fixed wait may miss it).
   if (v.until && v.probe) {
@@ -107,4 +129,5 @@ for (const v of views) {
 }
 if (fpsMs) { const { writeFileSync } = await import('node:fs'); writeFileSync(`${outDir}/fps.json`, JSON.stringify(fpsOut, null, 1)); console.log('fps', JSON.stringify(fpsOut)); }
 if (errors.length) console.log('CONSOLE:', [...new Set(errors)].slice(0, 20).join('\n'));
+if (cdp) await page.close();
 await browser.close();

@@ -1,0 +1,50 @@
+{
+ "night-01-waterfront.jpg": {
+  "LEFT": "n3m3",
+  "RIGHT": "merge"
+ },
+ "night-04-india-street.jpg": {
+  "LEFT": "merge",
+  "RIGHT": "n3m3"
+ },
+ "night-07-padungan-cat-statue.jpg": {
+  "LEFT": "merge",
+  "RIGHT": "n3m3"
+ },
+ "night-12-trunk-road-openg.jpg": {
+  "LEFT": "n3m3",
+  "RIGHT": "merge"
+ },
+ "night-14-jalan-china-control.jpg": {
+  "LEFT": "merge",
+  "RIGHT": "n3m3"
+ },
+ "nightrain-12-trunk-road-openg.jpg": {
+  "LEFT": "merge",
+  "RIGHT": "n3m3"
+ },
+ "nightrain-14-jalan-china-control.jpg": {
+  "LEFT": "n3m3",
+  "RIGHT": "merge"
+ },
+ "rain-02-main-bazaar.jpg": {
+  "LEFT": "merge",
+  "RIGHT": "n3m3"
+ },
+ "rain-04-india-street.jpg": {
+  "LEFT": "merge",
+  "RIGHT": "n3m3"
+ },
+ "rain-12-trunk-road-openg.jpg": {
+  "LEFT": "merge",
+  "RIGHT": "n3m3"
+ },
+ "x-car-rain-day.jpg": {
+  "LEFT": "n3m3",
+  "RIGHT": "merge"
+ },
+ "x-seam-rain.jpg": {
+  "LEFT": "n3m3",
+  "RIGHT": "merge"
+ }
+}

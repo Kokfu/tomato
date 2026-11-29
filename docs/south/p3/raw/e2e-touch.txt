@@ -1,0 +1,10 @@
+
+Running 4 tests using 1 worker
+
+  ok 1 [mobile-390] › tests\e2e\m7-play-touch.spec.ts:32:3 › N1-M7 play loop by touch › a new player on a phone finishes a food delivery; the phone, the wallet and the horn fit the screen (1.4m)
+[touch-drive mobile-390] latency 16.1 ms; hint before "87 m: Turn left onto Jalan Carpenter | 670 m to Lau Ya Keng Food Court" after "77 m: Turn left onto Jalan Carpenter | 660 m to Lau Ya Keng Food Court"; nav.remaining null
+  ok 2 [mobile-390] › tests\e2e\touch-drive.spec.ts:71:3 › touch driving › pedals, steering, multitouch, release, GPS and layout without a keyboard (14.9s)
+  ok 3 [mobile-390] › tests\e2e\touch-lowprep.spec.ts:22:1 › Low on a phone: rotation keeps shader variants, pinch zooms, backgrounding pauses and resumes cleanly (8.4s)
+  ok 4 [mobile-390] › tests\e2e\touch.spec.ts:11:3 › touch › virtual joystick moves, drag rotates the camera, page never scrolls (5.7s)
+
+  4 passed (2.0m)

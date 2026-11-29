@@ -1,0 +1,28 @@
+  adapt {"scale":1,"detail":0,"meanMs":0,"pixelRatio":1.25,"changes":0} 1 s
+01-waterfront {"fps":51.9,"calls":82,"tris":112399,"geo":299,"tex":56,"chunks":26,"pos":[-188.9,1.8,-202]}
+  adapt {"scale":1,"detail":0,"meanMs":0,"pixelRatio":1.25,"changes":0} 1 s
+02-main-bazaar {"fps":48.4,"calls":78,"tris":297204,"geo":283,"tex":53,"chunks":25,"pos":[285.5,2.1,-8.9]}
+  adapt {"scale":1,"detail":0,"meanMs":0,"pixelRatio":1.25,"changes":0} 1 s
+03-carpenter-street {"fps":38.8,"calls":104,"tris":404210,"geo":329,"tex":60,"chunks":29,"pos":[166.4,8.3,28.4]}
+  adapt {"scale":1,"detail":0,"meanMs":0,"pixelRatio":1.25,"changes":0} 1 s
+04-india-street {"fps":59.9,"calls":40,"tris":49491,"geo":319,"tex":58,"chunks":27,"pos":[-134.1,5.4,-110.1]}
+  adapt {"scale":1,"detail":0,"meanMs":0,"pixelRatio":1.25,"changes":0} 1 s
+05-jalan-gambier {"fps":49.6,"calls":104,"tris":137605,"geo":319,"tex":58,"chunks":27,"pos":[-45.8,1.8,-222.4]}
+  adapt {"scale":1,"detail":0,"meanMs":0,"pixelRatio":1.25,"changes":0} 1 s
+06-plaza-merdeka {"fps":51.6,"calls":99,"tris":291264,"geo":330,"tex":61,"chunks":29,"pos":[-91.4,3,40.5]}
+  adapt {"scale":1,"detail":0,"meanMs":0,"pixelRatio":1.25,"changes":0} 1 s
+07-padungan-cat-statue {"fps":51.2,"calls":71,"tris":80414,"geo":261,"tex":55,"chunks":25,"pos":[1074.8,6,239.2]}
+  adapt {"scale":1,"detail":0,"meanMs":0,"pixelRatio":1.25,"changes":0} 1 s
+08-kuching-mosque {"fps":59.6,"calls":44,"tris":47258,"geo":260,"tex":54,"chunks":24,"pos":[-406.2,4.9,26.2]}
+  adapt {"scale":1,"detail":0,"meanMs":0,"pixelRatio":1.25,"changes":0} 1 s
+09-satok {"fps":53.3,"calls":47,"tris":54654,"geo":229,"tex":50,"chunks":21,"pos":[-2533.1,1.8,492.1]}
+  adapt {"scale":1,"detail":0,"meanMs":0,"pixelRatio":1.25,"changes":0} 1 s
+10-the-spring {"fps":46.4,"calls":34,"tris":44624,"geo":155,"tex":41,"chunks":13,"pos":[1622.9,20.1,2536.8]}
+  adapt {"scale":1,"detail":0,"meanMs":0,"pixelRatio":1.25,"changes":0} 1 s
+11-residential-overture {"fps":51.7,"calls":55,"tris":69431,"geo":221,"tex":52,"chunks":21,"pos":[-1610,5.2,1003]}
+  adapt {"scale":1,"detail":0,"meanMs":0,"pixelRatio":1.25,"changes":0} 1 s
+12-trunk-road-openg {"fps":58.4,"calls":66,"tris":79438,"geo":228,"tex":54,"chunks":24,"pos":[-321,10.9,1290]}
+  adapt {"scale":1,"detail":0,"meanMs":0,"pixelRatio":1.25,"changes":0} 1 s
+13-river-to-dun {"fps":48.6,"calls":80,"tris":216015,"geo":245,"tex":47,"chunks":21,"pos":[274.4,1.8,-38.7]}
+  adapt {"scale":1,"detail":0,"meanMs":0,"pixelRatio":1.25,"changes":0} 1 s
+14-jalan-china-control {"fps":37.7,"calls":105,"tris":366492,"geo":328,"tex":58,"chunks":27,"pos":[156.6,8,17.2]}

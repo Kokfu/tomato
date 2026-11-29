@@ -1,0 +1,15 @@
+
+Running 10 tests using 1 worker
+
+  ok  1 [desktop-1920] › tests\e2e\m6-daynight.spec.ts:22:3 › N1-M6 day/night and rain › night and rain switch on with no new shader program, and day comes back exactly (7.4s)
+  ok  2 [desktop-1920] › tests\e2e\m6-daynight.spec.ts:73:3 › N1-M6 day/night and rain › settings: the day passes, stops at a chosen time and is remembered; the address can set it (8.4s)
+  ok  3 [desktop-1920] › tests\e2e\m6-life.spec.ts:27:3 › N1-M6 traffic and walkers › the streets of a suburb fill with vehicles and walkers; no program is compiled for them later, by day or night (13.6s)
+  ok  4 [desktop-1920] › tests\e2e\m6-life.spec.ts:63:3 › N1-M6 traffic and walkers › a vehicle stops for the player standing in the road and drives on when they step away (21.6s)
+  ok  5 [desktop-1920] › tests\e2e\m6-life.spec.ts:100:3 › N1-M6 traffic and walkers › Low preset: fewer of them, two vehicle kinds; ?life=0: none at all (17.7s)
+  ok  6 [desktop-1920] › tests\e2e\n3-night-rain.spec.ts:21:3 › N3-M3 night and rain › lamps, shops and headlights light the street at night; rain is kept off under roofs; no program is compiled (10.2s)
+  ok  7 [desktop-1920] › tests\e2e\n3-night-rain.spec.ts:95:3 › N3-M3 night and rain › a rainy day: lamps glow but throw no light; ?nightlight=0 is night 2 (pools by day in rain) (5.5s)
+  ok  8 [desktop-1920] › tests\e2e\shader-prep.spec.ts:12:3 › V8.6 shader preparation › Low: shadows stay off across a resize, and a look round at the spawn compiles no new program (5.4s)
+  ok  9 [desktop-1920] › tests\e2e\shader-prep.spec.ts:40:3 › V8.6 shader preparation › Low -> Medium -> Low: shadows follow the preset and drawing resumes after the new programs compile (5.3s)
+  ok 10 [desktop-1920] › tests\e2e\shader-prep.spec.ts:57:3 › V8.6 shader preparation › Medium: walking from spawn to the waterfront compiles zero shadow-pass programs (3.7s)
+
+  10 passed (1.7m)

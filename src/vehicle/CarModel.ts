@@ -10,6 +10,7 @@ import { vehicle, vehicleWheels, wheel, kapcai, kapcaiWheel, KAPCAI_AXLES, KAPCA
 import type { VehicleKind } from '../v5/vehicles.ts';
 import { START_PAINT } from './VehiclePhysics.ts';
 import type { DriveKind, VehicleBody } from './VehiclePhysics.ts';
+import { litAtNight } from '../world/nightRain.ts';
 
 function geometry(b: Buf, from = 0, to = b.idx.length): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
@@ -51,11 +52,12 @@ function lampOverlay(glass: Buf, rows: 'all' | 'lower', lift: number): THREE.Buf
 }
 
 function materials(): Record<string, THREE.MeshStandardMaterial> {
+  // (N3-M3: the near lamps, shops and headlights fall on the player's vehicle too)
   return {
-    carpaint: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.25 }),
-    glass: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.12, metalness: 0.55 }),
-    gold: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.7 }),
-    wire: new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 }),
+    carpaint: litAtNight(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.38, metalness: 0.25 }), 'car-std-nl'),
+    glass: litAtNight(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.12, metalness: 0.55 }), 'car-std-nl'),
+    gold: litAtNight(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.35, metalness: 0.7 }), 'car-std-nl'),
+    wire: litAtNight(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 }), 'car-std-nl'),
   };
 }
 

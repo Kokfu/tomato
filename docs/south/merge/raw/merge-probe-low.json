@@ -1,0 +1,198 @@
+{
+ "worker=0": {
+  "rows": [
+   {
+    "name": "satok",
+    "gathered": 27,
+    "lit": {
+     "total": 3,
+     "heads": 0,
+     "lamps": 3,
+     "shops": 0,
+     "festoons": 0
+    },
+    "lampsShopsFestoons": [
+     269,
+     0,
+     0
+    ],
+    "found": {
+     "satok-market": 2
+    }
+   },
+   {
+    "name": "the-spring",
+    "gathered": 12,
+    "lit": {
+     "total": 0,
+     "heads": 0,
+     "lamps": 0,
+     "shops": 0,
+     "festoons": 0
+    },
+    "lampsShopsFestoons": [
+     216,
+     0,
+     0
+    ],
+    "found": {
+     "the-spring": 1
+    }
+   },
+   {
+    "name": "waterfront-crocs",
+    "gathered": 151,
+    "lit": {
+     "total": 3,
+     "heads": 0,
+     "lamps": 2,
+     "shops": 0,
+     "festoons": 1
+    },
+    "lampsShopsFestoons": [
+     224,
+     210,
+     45
+    ],
+    "found": {
+     "bronze-crocodiles": 1,
+     "bronze-crocodiles-jets": 1
+    }
+   },
+   {
+    "name": "india-street",
+    "gathered": 176,
+    "lit": {
+     "total": 3,
+     "heads": 0,
+     "lamps": 0,
+     "shops": 3,
+     "festoons": 0
+    },
+    "lampsShopsFestoons": [
+     254,
+     441,
+     45
+    ],
+    "found": {}
+   },
+   {
+    "name": "main-bazaar",
+    "gathered": 188,
+    "lit": {
+     "total": 3,
+     "heads": 0,
+     "lamps": 1,
+     "shops": 2,
+     "festoons": 0
+    },
+    "lampsShopsFestoons": [
+     269,
+     403,
+     45
+    ],
+    "found": {}
+   }
+  ],
+  "warns": [],
+  "allWarns": 0
+ },
+ "worker": {
+  "rows": [
+   {
+    "name": "satok",
+    "gathered": 27,
+    "lit": {
+     "total": 3,
+     "heads": 0,
+     "lamps": 3,
+     "shops": 0,
+     "festoons": 0
+    },
+    "lampsShopsFestoons": [
+     269,
+     0,
+     0
+    ],
+    "found": {
+     "satok-market": 2
+    }
+   },
+   {
+    "name": "the-spring",
+    "gathered": 12,
+    "lit": {
+     "total": 0,
+     "heads": 0,
+     "lamps": 0,
+     "shops": 0,
+     "festoons": 0
+    },
+    "lampsShopsFestoons": [
+     216,
+     0,
+     0
+    ],
+    "found": {
+     "the-spring": 1
+    }
+   },
+   {
+    "name": "waterfront-crocs",
+    "gathered": 151,
+    "lit": {
+     "total": 3,
+     "heads": 0,
+     "lamps": 2,
+     "shops": 0,
+     "festoons": 1
+    },
+    "lampsShopsFestoons": [
+     224,
+     210,
+     45
+    ],
+    "found": {
+     "bronze-crocodiles": 1,
+     "bronze-crocodiles-jets": 1
+    }
+   },
+   {
+    "name": "india-street",
+    "gathered": 176,
+    "lit": {
+     "total": 3,
+     "heads": 0,
+     "lamps": 0,
+     "shops": 3,
+     "festoons": 0
+    },
+    "lampsShopsFestoons": [
+     254,
+     441,
+     45
+    ],
+    "found": {}
+   },
+   {
+    "name": "main-bazaar",
+    "gathered": 188,
+    "lit": {
+     "total": 3,
+     "heads": 0,
+     "lamps": 1,
+     "shops": 2,
+     "festoons": 0
+    },
+    "lampsShopsFestoons": [
+     269,
+     403,
+     45
+    ],
+    "found": {}
+   }
+  ],
+  "warns": [],
+  "allWarns": 0
+ }
+}

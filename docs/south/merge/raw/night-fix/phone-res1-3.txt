@@ -1,0 +1,19 @@
+adb.exe: device 'K7ENW19708002130' not found
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+browserType.connectOverCDP: connect ECONNREFUSED ::1:9222
+connect ECONNREFUSED 127.0.0.1:9222
+Call log:
+[2m  - <ws preparing> retrieving websocket url from http://localhost:9222[22m
+
+    at C:\New Project Kuching\.claude\worktrees\perf-south-merge-01ff4c\tools\dev\drive-bench.ts:486:38 {
+  log: [
+    '  - <ws preparing> retrieving websocket url from http://localhost:9222'
+  ],
+  name: 'AggregateError',
+  code: 'ECONNREFUSED'
+}
+
+Node.js v24.16.0

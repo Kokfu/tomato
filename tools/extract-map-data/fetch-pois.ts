@@ -15,7 +15,7 @@ const KEYS = ['shop', 'amenity', 'tourism', 'office', 'craft', 'leisure', 'healt
 const b = DATA_BBOX;
 const bbox = `${b.south},${b.west},${b.north},${b.east}`;
 const query = `[out:json][timeout:180];(${KEYS.map((k) => `nwr["${k}"]["name"](${bbox});`).join('')}node["highway"="traffic_signals"](${bbox});node["highway"="street_lamp"](${bbox});node["amenity"="bench"](${bbox});node["barrier"="bollard"](${bbox});node["highway"="crossing"](${bbox}););out center meta;`;
-const endpoints = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+const endpoints = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 
 let json: any = null;
 for (let attempt = 0; attempt < 6 && !json; attempt++) {

@@ -1,0 +1,93 @@
+[
+ {
+  "name": "s1-trunk-tun-jugah",
+  "road": "Jalan Tun Jugah",
+  "x": 900,
+  "z": 4700,
+  "along": 1
+ },
+ {
+  "name": "s2-residential-lapangan-terbang-5h",
+  "road": "Lorong Lapangan Terbang 5H",
+  "x": 1300,
+  "z": 6750,
+  "along": 1
+ },
+ {
+  "name": "s2b-residential-lapangan-terbang-5l",
+  "road": "Lorong Lapangan Terbang 5L",
+  "x": 934,
+  "z": 7092,
+  "along": 1
+ },
+ {
+  "name": "s3-shoprow-jalan-stampin",
+  "road": "Jalan Stampin",
+  "x": 470,
+  "z": 4700,
+  "along": -1
+ },
+ {
+  "name": "c3-shoprow-sungai-maong-tengah",
+  "road": "Jalan Sungai Maong Tengah",
+  "x": -1875,
+  "z": 1965,
+  "along": 1
+ },
+ {
+  "name": "s4-roundabout-taman-hui-sing",
+  "road": "Jalan Sherip Masahor",
+  "x": -94,
+  "z": 5175,
+  "at": [
+   -94,
+   5103
+  ],
+  "pitch": 0.02
+ },
+ {
+  "name": "c4-roundabout-jalan-demak",
+  "road": "Jalan Demak",
+  "x": 1318,
+  "z": -900,
+  "at": [
+   1318,
+   -831
+  ],
+  "pitch": 0.02
+ },
+ {
+  "name": "s5-signals-song-x-urat-mata",
+  "road": "Jalan Song",
+  "x": 2546,
+  "z": 4645,
+  "at": [
+   2506,
+   4645
+  ]
+ },
+ {
+  "name": "c5-signals-simpang-tiga-x-tabuan",
+  "road": "Jalan Simpang Tiga",
+  "x": 1180,
+  "z": 1900,
+  "at": [
+   1180,
+   1851
+  ]
+ },
+ {
+  "name": "s6-airport-road",
+  "road": "Jalan Masuk ke Lapangan Terbang Kuching",
+  "x": -470,
+  "z": 7630,
+  "along": 1
+ },
+ {
+  "name": "c6-trunk-tun-ahmad-zaidi-adruce",
+  "road": "Jalan Tun Ahmad Zaidi Adruce",
+  "x": -760,
+  "z": 1800,
+  "along": 1
+ }
+]

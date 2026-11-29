@@ -30,8 +30,9 @@ export function mosqueGraves(data: ChunkData): Grave[] {
   const inRing = (x: number, z: number, r: number[]) => { let c = false; for (let i = 0, j = r.length - 2; i < r.length; j = i, i += 2) if (r[i + 1] > z !== r[j + 1] > z && x < ((r[j] - r[i]) * (z - r[i + 1])) / (r[j + 1] - r[i + 1]) + r[i]) c = !c; return c; };
   const roads = data.roads.map((r) => ({ p: world(r.p), m: r.w / QUANT / 2 + 1.6 }));
   // nothing within 3 m of a building's bounding box (the mosque's own entrance canopy reaches 6 m out)
-  const boxes = data.buildings.map((b) => {
-    const r = world(b.r[0]), pad = b.r[0].length > 30 ? 7 : 3;
+  // N3-M2: the cleared forecourt footprints (data.clr, `?places=1`) stay free of graves as well
+  const boxes = [...data.buildings.map((b) => b.r[0]), ...(data.clr ?? [])].map((ring) => {
+    const r = world(ring), pad = ring.length > 30 ? 7 : 3;
     let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
     for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); z0 = Math.min(z0, r[i + 1]); z1 = Math.max(z1, r[i + 1]); }
     return [x0 - pad, x1 + pad, z0 - pad, z1 + pad];

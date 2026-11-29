@@ -1,0 +1,143 @@
+{
+  "01-waterfront.jpg": {
+    "left": 1.5, "right": 1.5, "differ": "none",
+    "difference": "Identical frame: same palm, lamp post, Darul Hana bridge and DUN roof; no visible change in lighting, sharpness or traffic.",
+    "better": "same",
+    "worst": [
+      "bottom 55 % of frame: empty flat grey asphalt with no lane paint, kerb drain or texture - add road markings, a monsoon drain and grime/wet patches",
+      "left 15 % of frame: palm is a low-poly star of flat green blades on a straight brown stick - replace with a textured coconut palm with drooping fronds and a ringed trunk",
+      "middle band (y 280-330): the waterfront is a thin strip of flat lawn and a grey arcade box with no promenade, railings, people or river visible - add the promenade, crowd and the river edge"
+    ]
+  },
+  "02-main-bazaar.jpg": {
+    "left": 2.5, "right": 2.5, "differ": "slight",
+    "difference": "Only the cyclist differs: on the right he is closer and more readable; buildings, lighting and sharpness are the same.",
+    "better": "same",
+    "worst": [
+      "bottom 50 % of frame: blank uniform grey road with no markings, drains or parked kapcai - add painted lines, drain grates and parked motorbikes along the five-foot ways",
+      "both facades: shophouse fronts are flat pale planes with dark rectangles as windows and no zinc/tile roof edge visible - give the upper floors shutters, pilasters and visible clay-tile eaves",
+      "street life: one cyclist in a long heritage street - add pedestrians, shop signage boards and goods spilling onto the five-foot way"
+    ]
+  },
+  "03-carpenter-street.jpg": {
+    "left": 2.0, "right": 2.0, "differ": "none",
+    "difference": "Identical frame; no visible difference in buildings, lighting or people.",
+    "better": "same",
+    "worst": [
+      "left 45 % of frame: camera is pressed against a grey wall with black vertical slats that read as a featureless box - pull the camera back or give the five-foot way pillars and a tiled floor",
+      "top 20 % of frame: underside of the red roof overhang is a flat orange plane with a single brown beam - add tile/rafter detail",
+      "far street (right half): shophouses are low-contrast and hazy with no lanterns, signs or people at street level - add Carpenter Street's red lanterns, temple and shop signs"
+    ]
+  },
+  "04-india-street.jpg": {
+    "left": 2.5, "right": 2.5, "differ": "none",
+    "difference": "Identical frame; no visible difference.",
+    "better": "same",
+    "worst": [
+      "top 15 % of frame: the pedestrian-mall roof is a pale grey translucent sheet with no truss structure - model the actual steel canopy frame",
+      "bottom 45 % of frame: repeating square paving tiles across an empty mall - add shoppers, textile racks and stalls typical of India Street",
+      "centre: magenta shophouse windows are black voids and shutters are flat grey - add window frames, glass reflection and roll-up shutter ribs"
+    ]
+  },
+  "05-jalan-gambier.jpg": {
+    "left": 2.0, "right": 2.0, "differ": "slight",
+    "difference": "The right side has a blue car entering at the right edge; everything else is the same.",
+    "better": "same",
+    "worst": [
+      "left 35 % at mid height: parked vehicle is a black and grey box with no wheels, lights or windows - replace with a proper pickup or van model",
+      "right edge at mid height: dark green box (bin or truck) is an untextured cube - give it detail or remove it",
+      "bottom 40 % of frame: empty flat grey road with no drain, kerb or markings in front of the shophouse - add the monsoon drain and five-foot way step"
+    ]
+  },
+  "06-plaza-merdeka.jpg": {
+    "left": 2.0, "right": 2.0, "differ": "slight",
+    "difference": "The left side has a pedestrian walking by the entrance that the right lacks; buildings and lighting are the same.",
+    "better": "left",
+    "worst": [
+      "top half: the mall facade is a blurry low-resolution texture of repeated window bands - use a sharper or modelled facade",
+      "centre-left: the entrance is a black void under a flat white canopy box - add a lit glass lobby and doors",
+      "bottom 45 % of frame: empty grey forecourt with one parked hatchback - add taxis, kapcai, people and the road markings outside Plaza Merdeka"
+    ]
+  },
+  "07-padungan-cat-statue.jpg": {
+    "left": 2.5, "right": 2.5, "differ": "none",
+    "difference": "Identical frame apart from a pedestrian's position; no visible change in buildings, lighting or sharpness.",
+    "better": "same",
+    "worst": [
+      "centre: the statue is a stacked totem of coloured blocks that does not read as a cat - model the actual cat statue with face and paws",
+      "bottom-left 30 % of frame: a large beige wedge (kerb or island) cuts into the frame with no texture - shrink or texture it",
+      "street: Padungan is empty of traffic and parked cars - add the evening crowd, cars and kapcai"
+    ]
+  },
+  "08-kuching-mosque.jpg": {
+    "left": 2.5, "right": 2.5, "differ": "slight",
+    "difference": "Only the pedestrians differ (positions and outfits); the mosque, lighting and sharpness are the same.",
+    "better": "same",
+    "worst": [
+      "centre: the golden dome is a faceted low-poly onion with flat shading - smooth it and add the dome's ribbing and gloss",
+      "pink walls across 60 % of frame: flat salmon planes with black window holes and paper-like yellow arch hoods - add arched window frames and wall relief",
+      "bottom 45 % of frame: a bare grey path through bare lawn - add the mosque's fencing, palms and the cemetery or parking area around it"
+    ]
+  },
+  "09-satok.jpg": {
+    "left": 1.5, "right": 2.5, "differ": "clear",
+    "difference": "The right side has the market: blue and white tent stalls and an open shed with goods, where the left has an empty lot in front of plain shophouse blocks and a four-storey box.",
+    "better": "right",
+    "worst": [
+      "bottom 60 % of frame: vast empty grey car park with no markings - add parking lines, parked cars and kapcai, vendors' vans",
+      "left side: Satok market is missing entirely (only plain shophouse rows and a box building) - add the stalls and sheds the right side shows",
+      "foreground: the player figure is a blocky low-poly man in flat brown - add proper clothing texture and smoother limbs"
+    ]
+  },
+  "10-the-spring.jpg": {
+    "left": 1.0, "right": 2.0, "differ": "clear",
+    "difference": "The right side faces The Spring's entrance with the pink 'THE Spring' sign, glass frontage and a paved forecourt, while the left shows a blurry blank wall over a lawn with no sign that it is the mall.",
+    "better": "right",
+    "worst": [
+      "left: 100 % of the frame is a blurred blank wall plus lawn - the camera faces the wrong side of the mall; point it at the entrance",
+      "right top 25 %: the sign letters are cut off by the frame and the canopy band is a flat brown strip - frame the shot so the whole sign and canopy show",
+      "right centre: the glass frontage is flat cyan with no shops, people or reflections inside - add lit storefronts and shoppers"
+    ]
+  },
+  "11-residential-overture.jpg": {
+    "left": 2.0, "right": 2.5, "differ": "clear",
+    "difference": "The right side has a pale three-storey building at the left edge and more people and motorbikes along the road, where the left has a grey box shed and fewer people.",
+    "better": "right",
+    "worst": [
+      "bottom 50 % of frame: wide empty grey road with no markings or drains - add the open monsoon drains and centre lines of a taman street",
+      "background houses: the white terrace houses with red roofs are tiny, identical and flat - add porches, gates, grilles and colour variety",
+      "palms: lollipop-shaped low-poly palms on straight poles - use proper coconut palms and add rain trees or mango trees in yards"
+    ]
+  },
+  "12-trunk-road-openg.jpg": {
+    "left": 2.5, "right": 2.5, "differ": "slight",
+    "difference": "The left has a red car in the far distance and the right does not; otherwise identical.",
+    "better": "same",
+    "worst": [
+      "bottom 50 % of frame: a trunk road with no traffic at all - add cars, buses and kapcai in both directions",
+      "trees: canopies are flat umbrella-shaped green discs - give the rain trees lumpy layered crowns and leaf texture",
+      "far background: buildings are low, washed-out boxes - add the Tun Abang Haji Openg road's taller blocks and roadside signage"
+    ]
+  },
+  "13-river-to-dun.jpg": {
+    "left": 2.0, "right": 2.0, "differ": "none",
+    "difference": "Identical frame apart from the pedestrian's pose.",
+    "better": "same",
+    "worst": [
+      "top 40 % of frame: a giant faceted dark-green tree canopy fills the sky - raise the camera or move the tree so the DUN view is not blocked",
+      "middle: the river is not visible at all, only lawn, a fence and the far bank - lower the foreground and show the Sarawak River and the sampan crossing",
+      "bottom 30 % of frame: blank salmon paving and a grey wedge - add the waterfront promenade tiles, benches and railing"
+    ]
+  },
+  "14-jalan-china-control.jpg": {
+    "left": 3.0, "right": 3.0, "differ": "none",
+    "difference": "Identical frame; no visible difference.",
+    "better": "same",
+    "worst": [
+      "bottom-left 40 % of frame: the nearest parked car is a large untextured white box with a flat black window - give it rounded body panels and wheels",
+      "parked cars along both kerbs: all the same white boxy model - vary models and colours and add kapcai",
+      "far street: the DUN roof floats directly behind the shophouses at an implausible scale - check its scale and distance"
+    ]
+  },
+  "overall": "The two builds look almost the same in 10 of 14 views; differences show up only at Satok (the right side has market stalls), The Spring (the right side shows the entrance and sign), the residential street (the right side has more buildings and people), and in where pedestrians and cars happen to be. Throughout, the city reads as an empty low-poly mock-up: blank grey roads, boxy cars, flat facades and almost no traffic, so no view scores above 3."
+}

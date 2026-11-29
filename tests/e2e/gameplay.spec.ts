@@ -254,6 +254,14 @@ test.describe('gameplay', () => {
     const pts: [number, number][] = [];
     for (let i = 0; i < bestRoad.length; i += 2) pts.push([bestRoad[i] / 10, bestRoad[i + 1] / 10]);
     expect(bestLen).toBeGreaterThan(700);
+    // S2: on the grown map the longest such road is 2,740 m, more than the walk's 400 game-seconds cover (about 2,080 m at
+    // running speed). Walk its first 1,700 m, the length this test was timed for (it was 1,686 m before S2).
+    let walked = 0;
+    for (let i = 1; i < pts.length; i++) {
+      const d = Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+      if (walked + d > 1700) { const t = (1700 - walked) / d; pts.splice(i, pts.length - i, [pts[i - 1][0] + (pts[i][0] - pts[i - 1][0]) * t, pts[i - 1][1] + (pts[i][1] - pts[i - 1][1]) * t]); break; }
+      walked += d;
+    }
     await teleport(page, pts[0][0], pts[0][1]);
     await waitChunks(page);
     const before = await page.evaluate(() => ({ ...(window as any).__k3d.world.chunks.stats, loaded: (window as any).__k3d.world.chunks.loadedCount }));

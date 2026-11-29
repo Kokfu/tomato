@@ -15,6 +15,7 @@ import { v5Exclusion, V5_LANDMARK_IDS, STREET } from './geo.ts';
 import { m5Enabled } from '../world/district/m5.ts';
 import { Ambience } from './ambience.ts';
 import type { Pedestrians, PedestrianHost } from './pedestrians.ts';
+import { V5LowTier, uploadAhead, frontToBack, lowSortEnabled } from './lowTier.ts';
 
 export type RenderMode = 'v4' | V5Mode;
 const LABEL: Record<RenderMode, string> = { v4: 'V4 Existing', a: 'V5 Procedural', b: 'V5 Hybrid', c: 'V7 Jalan China' };
@@ -63,6 +64,9 @@ export class V5Controller {
   busy = false;
   readonly scene: V5Scene;
   readonly pipeline: V5Pipeline;
+  /** P2: the Low preset draws the section with cheaper Lambert twins of its materials (lowTier.ts, `?lowmat=0` off). */
+  readonly lowTier: V5LowTier;
+  private tier: 'low' | 'medium' | 'high';
   readonly ambience = new Ambience();
   /**
    * V7.4 pedestrian prototype: OFF by default (the only licensed model at hand is a stylised figure). While off,
@@ -88,7 +92,7 @@ export class V5Controller {
   /** `barHost`: where the comparison buttons go (the Developer settings panel); without it they float at the top of the screen. */
   constructor(world: WorldManager, renderer: THREE.WebGLRenderer, camera: THREE.PerspectiveCamera, tier: 'low' | 'medium' | 'high', barHost?: HTMLElement) {
     const low = tier === 'low';
-    this.world = world; this.renderer = renderer;
+    this.world = world; this.renderer = renderer; this.tier = tier;
     this.scene = new V5Scene({
       height: (x, z) => world.height.sample(x, z),
       sites: world.landmarkModels.sites as never,
@@ -97,6 +101,7 @@ export class V5Controller {
       setFloors: (f) => world.collision.setExtraFloors(f),
       setWalls: (w) => world.collision.setExtraWalls(w),
     });
+    this.lowTier = new V5LowTier(this.scene.materials);
     this.pedsEnabled = new URLSearchParams(location.search).get('peds') === 'on';
     this.pedHost = {
       baseUrl: import.meta.env.BASE_URL, low,
@@ -173,6 +178,10 @@ export class V5Controller {
         this.stopPeds();
       } else {
         await this.scene.build(m);
+        this.applyLowTier();
+        // P2: its buffers go up on the next frame drawn (behind the loading screen at start-up), not on first view
+        const u = this.scene.materials.uniforms;
+        uploadAhead(this.renderer, this.scene.group, [u.uDetail.value, u.uRoadA.value, u.uRoadN.value]);
         v5Exclusion.active = true;
         v5Exclusion.setChina(m === 'c');
         for (const id of V5_LANDMARK_IDS) lm.hidden.add(id);
@@ -230,11 +239,18 @@ export class V5Controller {
     this.scene.realAssets = on;
     if (this.mode !== 'c' || this.busy) return;
     this.busy = true;
-    try { await this.scene.build('c'); } finally { this.busy = false; }
+    try { await this.scene.build('c'); this.applyLowTier(); } finally { this.busy = false; }
   }
 
   /** Follow the app's graphics preset. */
-  setTier(tier: 'low' | 'medium' | 'high'): void { this.pipeline.setOptions(V5_TIERS[tier]); }
+  setTier(tier: 'low' | 'medium' | 'high'): void { this.tier = tier; this.pipeline.setOptions(V5_TIERS[tier]); this.applyLowTier(); }
+
+  private applyLowTier(): void {
+    const low = this.tier === 'low';
+    this.lowTier.apply(this.scene.group, low && this.lowTier.enabled);
+    // (P2: nearest opaque draws first on Low, see frontToBack)
+    this.renderer.setOpaqueSort(low && lowSortEnabled() ? frontToBack as never : null);
+  }
 
   /** True when the V5 post-processing pipeline should draw the frame. */
   get usesPipeline(): boolean { return this.pipeline.active; }
@@ -253,7 +269,7 @@ export class V5Controller {
       const maxDist = (this.world.chunks.quality.lowRadius + 0.25) * 256;
       this.scene.group.visible = Math.hypot(dx, dz) <= maxDist;
     }
-    if (this.scene.group.visible) this.scene.update(this.time);
+    if (this.scene.group.visible) { this.scene.update(this.time); this.lowTier.update(this.world.scene); }
     this.ambience.update(px, pz);
     if (this.peds?.active && this.scene.group.visible) this.peds.update(dt, px, pz);
     this.frameMs.push(rawDt * 1000);

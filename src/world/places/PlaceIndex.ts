@@ -15,6 +15,8 @@ import { geoToWorld } from '../GeoProjection.ts';
 import { heritageFascia } from '../arch/HeritageRow.ts';
 import { indiaSign } from '../district/indiaStreet.ts';
 import { plazaSign } from '../district/plazaMerdeka.ts';
+import { satokSign } from '../district/satok.ts';
+import { springSigns } from '../district/theSpring.ts';
 import { paifangSign } from '../district/padungan.ts';
 import { isDistrictRow, pinPosition, PIN_DUPLICATES } from '../district/mainBazaar.ts';
 
@@ -226,6 +228,11 @@ export function buildChunkLabels(data: ChunkData, ctx: BuildContext): THREE.Obje
   // N1-M5 place 4: the mapped name of Plaza Merdeka over its entrance.
   const plaza = plazaSign(data);
   if (plaza) specs.push({ text: plaza.text, style: 0, x: plaza.x - ox, y: ctx.height.sample(plaza.x, plaza.z) + plaza.up, z: plaza.z - oz, ex: plaza.ex, ez: plaza.ez, nx: plaza.nx, nz: plaza.nz, maxW: plaza.maxW, h: plaza.h });
+
+  // N3-M2: the market's mapped name at Satok, and The Spring's name and two mapped tenants on its east face.
+  const satok = satokSign(data);
+  if (satok) specs.push({ text: satok.text, style: 9, x: satok.x - ox, y: ctx.height.sample(satok.x, satok.z) + satok.up, z: satok.z - oz, ex: satok.ex, ez: satok.ez, nx: satok.nx, nz: satok.nz, maxW: satok.maxW, h: satok.h });
+  for (const s of springSigns(data)) specs.push({ text: s.text, style: s.style, x: s.x - ox, y: ctx.height.sample(s.x, s.z) + s.up, z: s.z - oz, ex: s.ex, ez: s.ez, nx: s.nx, nz: s.nz, maxW: s.maxW, h: s.h });
 
   // N1-M5 place 5: the lintel of the Padungan paifang (the words are legible in the photograph).
   const gate = paifangSign(data);

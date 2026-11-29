@@ -9,8 +9,8 @@ All source coordinates are WGS84 (EPSG:4326). Nothing in the world is positioned
 | Used for | Roads, paths, bridges, building footprints, river and water bodies, land use, parks, trees, piers, landmark positions and names |
 | Official URL | https://www.openstreetmap.org |
 | Access method | Overpass API (https://overpass-api.de), one-time tiled extract cached locally; the browser never contacts it |
-| Dataset version | OSM base timestamp `2026-11-14T16:38:21Z` (recorded in `manifest.json` and `data-src/osm/kuching.meta.json`) |
-| Coverage used | 1.535-1.580 N, 110.315-110.380 E (about 6.9 x 4.9 km of central Kuching) |
+| Dataset version | OSM base timestamps `2026-11-28T12:25Z`-`13:28Z` (S2 refetch in 60 tiles; recorded in `manifest.json` and `data-src/osm/kuching.meta.json`; before S2: `2026-11-14T16:38:21Z`) |
+| Coverage used | 1.476-1.584 N, 110.315-110.380 E (about 6.9 x 11.8 km: central Kuching south to the airport; S2, 2026-11-28; was 1.535-1.580 N) |
 | CRS | EPSG:4326 |
 | Attributes available | highway class, name, oneway, bridge, layer, tunnel/covered, lanes and width (rare), building type, building:levels and height (rare), natural/landuse/leisure classes |
 | Nature of the data | Volunteer-mapped, largely traced from aerial imagery. Positions are mapped, not surveyed; typical positional accuracy of imagery-traced features is a few metres |

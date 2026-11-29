@@ -1,0 +1,10 @@
+
+Running 4 tests using 1 worker
+
+{"road":"Jalan Tun Abang Haji Openg (northbound carriageway)","routeMetres":2119,"drivenMetres":2120,"seconds":95,"maxKmh":92.7,"avgKmh":80.4,"fps":59.9,"maxFrameMs":49,"quality":"medium","chunksFetched":125,"chunksBuilt":103,"chunksDisposed":73,"maxChunkMeshes":55,"chunkMeshesAtEnd":52,"chunkDataAtEnd":96,"chunkBuildMsMax":100.7,"geometries":[228,480],"textures":[51,85],"heapMB":[153,106],"unbuiltFrames":0,"blocked":[],"impacts":0,"maxImpact":0,"impactsAt":[],"recoveries":0,"offRoadFrames":0,"frames":5693,"viewport":{"width":1920,"height":1080}}
+  ok 1 [desktop-1920] › tests\e2e\driving.spec.ts:731:3 › V8 driving prototype › high-speed run: chunks stream ahead of the car, nothing is driven on before it is loaded, memory stays bounded (1.7m)
+  ok 2 [desktop-1920] › tests\e2e\m6-life.spec.ts:27:3 › N1-M6 traffic and walkers › the streets of a suburb fill with vehicles and walkers; no program is compiled for them later, by day or night (15.7s)
+  ok 3 [desktop-1920] › tests\e2e\m6-life.spec.ts:100:3 › N1-M6 traffic and walkers › Low preset: fewer of them, two vehicle kinds; ?life=0: none at all (17.4s)
+  ok 4 [desktop-1920] › tests\e2e\m7-play.spec.ts:54:3 › N1-M7 play loop › any parked vehicle can be taken: car, kapcai, taxi and pickup; horn, collision, damage and repair (25.7s)
+
+  4 passed (2.7m)

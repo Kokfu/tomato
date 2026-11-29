@@ -1,0 +1,43 @@
+== s2-night-res1-1 23:09:37
+=== E central loop cold
+  median 19.2 p95 31.2 p99 35.6 worst 93.2 >50 18 >100 0
+  adapt {"settledS":21,"enabled":true,"scale":0.75,"detail":0,"meanMs":21.7,"windows":102,"log":[{"t":7.7,"scale":0.95,"detail":0,"meanMs":24.3,"why":"over"},{"t":11.7,"scale":0.9,"detail":0,"meanMs":
+  thermal {"before":{"at":"2026-11-28T15:16:26.019Z","battery":36,"level":100,"gpu":56,"cluster0":50,"shell_frame":36.019,"cluster1":53,"thermalStatus":0},"after":{"at":"2026-11-28T15:21:47.085Z","bat
+=== F fast trunk cold
+  median 19.8 p95 31.5 p99 39.3 worst 69.9 >50 14 >100 0
+  adapt {"settledS":15,"enabled":true,"scale":0.75,"detail":0,"meanMs":20.8,"windows":141,"log":[{"t":7.7,"scale":0.95,"detail":0,"meanMs":24.3,"why":"over"},{"t":11.7,"scale":0.9,"detail":0,"meanMs":
+  thermal {"before":{"at":"2026-11-28T15:21:49.779Z","battery":39,"level":100,"gpu":60,"cluster0":56,"shell_frame":39.917,"cluster1":58,"thermalStatus":0},"after":{"at":"2026-11-28T15:23:51.811Z","bat
+=== G airport cold
+  median 19.4 p95 31.3 p99 37.9 worst 85.2 >50 49 >100 0
+  adapt {"settledS":19,"enabled":true,"scale":0.75,"detail":1,"meanMs":20.7,"windows":339,"log":[{"t":7.7,"scale":0.95,"detail":0,"meanMs":24.3,"why":"over"},{"t":11.7,"scale":0.9,"detail":0,"meanMs":
+  thermal {"before":{"at":"2026-11-28T15:23:55.784Z","battery":39,"level":100,"gpu":60,"cluster0":57,"shell_frame":40.081,"cluster1":59,"thermalStatus":0},"after":{"at":"2026-11-28T15:34:03.311Z","bat
+meta {"loadMs":5516,"programsAtReady":67,"quality":"low","pixelRatio":0.9375,"mode":"c","gl":"ANGLE (ARM, Mali-G51, OpenGL ES 3.2)","css":[360,700],"dpr":3,"buffer":[337,656],"ua":"Mozilla/5.0 (Linux;
+== s2-night-res1-2 23:34:03
+=== E central loop cold
+  median 19.2 p95 30.9 p99 35.6 worst 98.1 >50 19 >100 0
+  adapt {"settledS":28,"enabled":true,"scale":0.75,"detail":1,"meanMs":20.9,"windows":103,"log":[{"t":8,"scale":0.95,"detail":0,"meanMs":25.1,"why":"over"},{"t":12,"scale":0.9,"detail":0,"meanMs":23.3
+  thermal {"before":{"at":"2026-11-28T15:40:08.258Z","battery":36,"level":100,"gpu":56,"cluster0":50,"shell_frame":36.131,"cluster1":52,"thermalStatus":0},"after":{"at":"2026-11-28T15:45:29.184Z","bat
+=== F fast trunk cold
+  median 19.8 p95 31.5 p99 40.6 worst 59.8 >50 6 >100 0
+  adapt {"settledS":15,"enabled":true,"scale":0.75,"detail":1,"meanMs":22,"windows":146,"log":[{"t":8,"scale":0.95,"detail":0,"meanMs":25.1,"why":"over"},{"t":12,"scale":0.9,"detail":0,"meanMs":23.3,"
+  thermal {"before":{"at":"2026-11-28T15:45:31.781Z","battery":39,"level":100,"gpu":60,"cluster0":56,"shell_frame":39.9,"cluster1":58,"thermalStatus":0},"after":{"at":"2026-11-28T15:47:44.893Z","batte
+=== G airport cold
+  median 19.5 p95 31.3 p99 37.6 worst 118.4 >50 57 >100 1
+  adapt {"settledS":15,"enabled":true,"scale":0.75,"detail":1,"meanMs":21.5,"windows":342,"log":[{"t":8,"scale":0.95,"detail":0,"meanMs":25.1,"why":"over"},{"t":12,"scale":0.9,"detail":0,"meanMs":23.3
+  thermal {"before":{"at":"2026-11-28T15:47:49.008Z","battery":39,"level":100,"gpu":60,"cluster0":57,"shell_frame":40.202,"cluster1":59,"thermalStatus":0},"after":{"at":"2026-11-28T15:57:48.926Z","bat
+meta {"loadMs":6731,"programsAtReady":67,"quality":"low","pixelRatio":0.9375,"mode":"c","gl":"ANGLE (ARM, Mali-G51, OpenGL ES 3.2)","css":[360,700],"dpr":3,"buffer":[337,656],"ua":"Mozilla/5.0 (Linux;
+== s2-night-res1-3 23:57:49
+=== E central loop cold
+  median 18.8 p95 30.6 p99 35.5 worst 76.3 >50 18 >100 0
+  adapt {"settledS":21,"enabled":true,"scale":0.75,"detail":0,"meanMs":22.1,"windows":101,"log":[{"t":7.9,"scale":0.95,"detail":0,"meanMs":25.5,"why":"over"},{"t":11.9,"scale":0.9,"detail":0,"meanMs":
+  thermal {"before":{"at":"2026-11-28T16:04:39.875Z","battery":36,"level":100,"gpu":57,"cluster0":51,"shell_frame":35.761,"cluster1":53,"thermalStatus":0},"after":{"at":"2026-11-28T16:09:58.299Z","bat
+=== F fast trunk cold
+  median 19.8 p95 31.2 p99 37 worst 69.4 >50 9 >100 0
+  adapt {"settledS":15,"enabled":true,"scale":0.75,"detail":0,"meanMs":22.1,"windows":142,"log":[{"t":7.9,"scale":0.95,"detail":0,"meanMs":25.5,"why":"over"},{"t":11.9,"scale":0.9,"detail":0,"meanMs":
+  thermal {"before":{"at":"2026-11-28T16:10:00.911Z","battery":39,"level":100,"gpu":60,"cluster0":56,"shell_frame":39.895,"cluster1":58,"thermalStatus":0},"after":{"at":"2026-11-28T16:12:05.028Z","bat
+=== G airport cold
+  median 19.5 p95 31.3 p99 38.2 worst 116.6 >50 46 >100 1
+  adapt {"settledS":25,"enabled":true,"scale":0.75,"detail":1,"meanMs":21.7,"windows":341,"log":[{"t":7.9,"scale":0.95,"detail":0,"meanMs":25.5,"why":"over"},{"t":11.9,"scale":0.9,"detail":0,"meanMs":
+  thermal {"before":{"at":"2026-11-28T16:12:09.255Z","battery":40,"level":100,"gpu":61,"cluster0":57,"shell_frame":40.132,"cluster1":59,"thermalStatus":0},"after":{"at":"2026-11-28T16:22:19.080Z","bat
+meta {"loadMs":6673,"programsAtReady":67,"quality":"low","pixelRatio":0.9375,"mode":"c","gl":"ANGLE (ARM, Mali-G51, OpenGL ES 3.2)","css":[360,700],"dpr":3,"buffer":[337,656],"ua":"Mozilla/5.0 (Linux;
+== done 00:22:19

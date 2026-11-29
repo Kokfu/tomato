@@ -63,7 +63,7 @@ export interface DriveResult {
  * keyboard and the touch stick produce), so vehicle physics, collision and the road rules all apply.
  * Pure-pursuit steering; `speed` is the cruising speed in m/s. `realTime` leaves the game clock alone.
  */
-export function driveRoute(page: Page, points: [number, number][], opts: { speed?: number; cornerSpeed?: number; speedup?: number; tolerance?: number; maxSeconds?: number; realTime?: boolean; trace?: boolean } = {}): Promise<DriveResult> {
+export function driveRoute(page: Page, points: [number, number][], opts: { speed?: number; cornerSpeed?: number; speedup?: number; tolerance?: number; maxSeconds?: number; realTime?: boolean; trace?: boolean; speeds?: number[] } = {}): Promise<DriveResult> {
   return page.evaluate(
     ({ points, opts }) =>
       new Promise<any>((resolve) => {
@@ -76,9 +76,12 @@ export function driveRoute(page: Page, points: [number, number][], opts: { speed
         // The route starts where the car stands (it may be parked beside the first way's centre line).
         const raw: [number, number][] = [[car.x, car.z], ...points];
         points = [raw[0]];
+        // S2: `speeds` (one per given point) is the speed limit on the way to that point, e.g. by road class; the
+        // driver keeps to the lower of it and `speed`, and slows in time for a lower limit ahead.
+        const limit: number[] = [cruise];
         for (let j = 1; j < raw.length; j++) {
           const a = raw[j - 1], b = raw[j], n = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 3));
-          for (let q = 1; q <= n; q++) points.push([a[0] + ((b[0] - a[0]) * q) / n, a[1] + ((b[1] - a[1]) * q) / n]);
+          for (let q = 1; q <= n; q++) { points.push([a[0] + ((b[0] - a[0]) * q) / n, a[1] + ((b[1] - a[1]) * q) / n]); limit.push(Math.min(cruise, opts.speeds?.[j - 1] ?? cruise)); }
         }
         // A driver keeps between the walls, not on the surveyor's line: where the mapped centre line runs close
         // to a building or a parked car, the target point moves to the middle of the space that is really free.
@@ -187,12 +190,18 @@ export function driveRoute(page: Page, points: [number, number][], opts: { speed
           const err = wrap(Math.atan2(points[i][0] - car.x, points[i][1] - car.z) - car.heading);
           // Heading increases toward the left; the steer intent is positive toward the right.
           const steer = Math.max(-1, Math.min(1, -err * 1.8));
-          let target = cruise * (1 - 0.65 * Math.min(1, Math.abs(err) / 0.5));
+          const cruiseHere = opts.speeds ? limit[i] : cruise;
+          let target = cruiseHere * (1 - 0.65 * Math.min(1, Math.abs(err) / 0.5));
+          if (opts.speeds) for (let j = i + 1; j < Math.min(points.length, i + 40); j++) {
+            if (limit[j] >= target) continue;
+            const dj = Math.max(0, Math.hypot(points[j][0] - car.x, points[j][1] - car.z) - 5);
+            target = Math.min(target, Math.sqrt(limit[j] * limit[j] + 2 * 2.5 * dj));
+          }
           // Brake in time for the sharp bends ahead (and just behind: the turn is still being made), as a driver would.
           for (let j = Math.max(1, i - 3); j < Math.min(points.length - 1, i + 12); j++) {
             if (turn[j] < 0.3) continue;
             const dj = Math.max(0, Math.hypot(points[j][0] - car.x, points[j][1] - car.z) - 5);
-            const vc = cornerSpeed + (cruise - cornerSpeed) * Math.max(0, 1 - turn[j] / 1.2);
+            const vc = cornerSpeed + (cruiseHere - cornerSpeed) * Math.max(0, 1 - turn[j] / 1.2);
             target = Math.min(target, Math.sqrt(vc * vc + 2 * 2.5 * dj));
           }
           for (let j = Math.max(0, i - 4); j < Math.min(points.length, i + 5); j++) if (tight[j]) { target = Math.min(target, 3.2); break; }

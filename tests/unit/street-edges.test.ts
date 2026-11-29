@@ -115,8 +115,10 @@ test('chunk files carry the mapped crossings and bus stops, box junctions and on
       if (furn[i] === FURN.zebra) assert.ok(furn[i + 4] >= 300 && furn[i + 4] <= 2500, 'zebra width in cm');
     }
   }
-  assert.ok(count[FURN.zebra] >= 15 && count[FURN.zebra] <= 21, `zebras ${count[FURN.zebra]}`); // 21 mapped nodes
-  assert.ok(count[FURN.busStop] >= 25 && count[FURN.busStop] <= 36, `bus stops ${count[FURN.busStop]}`); // 36 mapped nodes
-  assert.ok(count[FURN.box] >= 30 && count[FURN.box] <= 113, `boxes ${count[FURN.box]}`); // at most one per mapped signal
+  // S2 (the map grown south, OSM of 2026-11-28): 46 mapped crossing nodes (was 21, 17 placed), 55 mapped bus stops (was
+  // 36, 32 placed), 179 mapped signal nodes (was 113). The lower bounds keep the old share placed (about 70 %).
+  assert.ok(count[FURN.zebra] >= 32 && count[FURN.zebra] <= 46, `zebras ${count[FURN.zebra]}`); // 46 mapped nodes
+  assert.ok(count[FURN.busStop] >= 38 && count[FURN.busStop] <= 55, `bus stops ${count[FURN.busStop]}`); // 55 mapped nodes
+  assert.ok(count[FURN.box] >= 30 && count[FURN.box] <= 179, `boxes ${count[FURN.box]}`); // at most one per mapped signal
   assert.ok(count[FURN.lamp] > 8000 && count[FURN.board] > 1000);
 });

@@ -1,72 +1,83 @@
 # Geographic data coverage report
 
-Prepared area: **1.535-1.580 N, 110.315-110.380 E**, cut to whole 256 m chunks:
-6.912 km (east-west) x 4.864 km (north-south) = **33.6 km2**, 513 chunks
-(chunk indices x -12..14, z -9..9 around the origin 1.5585 N, 110.3445 E).
+Prepared area (since S2, 2026-11-28): **1.476-1.584 N, 110.315-110.380 E**, cut to whole 256 m chunks:
+6.912 km (east-west) x 11.776 km (north-south) = **81.4 km2**, **1,242 chunks**
+(chunk indices x -12..14, z -11..34 around the origin 1.5585 N, 110.3445 E). Before S2 the area was 1.535-1.580 N:
+4.864 km north-south, 33.6 km2, 513 chunks (z -9..9); the origin, and so every chunk key, did not move.
 
 It contains the Kuching Waterfront, Main Bazaar, Carpenter Street, India Street, Jalan Gambier,
 Jalan Padungan, the Darul Hana Bridge, the Sarawak River reach through the city, Fort Margherita,
 the Astana, the State Legislative Assembly (DUN), Tua Pek Kong Temple, the museum district
-(Borneo Cultures Museum, Sarawak Museum), plus Satok, Padungan and the southern edge of Petra
-Jaya. The whole area is one continuous walkable world; there is no teleporting between streets.
+(Borneo Cultures Museum, Sarawak Museum), Satok, Padungan and the southern edge of Petra Jaya with Bulatan Datuk Amar
+Abang Haji Suleiman whole; and since S2, south of the old edge: The Spring (whole), Batu Tiga, Stampin, Jalan Tun Jugah,
+Vivacity Megamall on Jalan Wan Alwi, Saradise / BDC, Taman Hui Sing, Kuching Sentral and **Kuching International
+Airport** (aerodrome 1.4794-1.4971 N, inside the area). The four S3 places are ordinary generated city in S2
+(machine-detected or mapped footprints, mapped roads); `docs/south/s2/NOTES.md` records how OSM maps each of them.
+The whole area is one continuous walkable and drivable world; there is no teleporting between streets.
 
-Numbers below come from `public/data/kuching/build-report.json` (OSM base timestamp
-2026-11-14T16:38:21Z, Overture Maps release 2026-10-21.0).
+Numbers below come from `public/data/kuching/build-report.json` and `npm run data:validate`
+(`docs/validation-report.json`). Sources: OpenStreetMap fetched 2026-11-28 (60 tiles, OSM base timestamps
+2026-11-28T12:25Z-13:28Z; POIs and bus stops 2026-11-28T13:26Z), Overture Maps release 2026-10-21.0 (the same release as
+before S2, on purpose: the old area's machine-detected footprints are unchanged), Copernicus DEM GLO-30 tile N01 E110.
 
 ## Roads and paths (OpenStreetMap)
 
 | Item | Value | Status |
 |---|---|---|
-| Highway ways used | 7,310 | mapped |
-| Total length | 723 km (all classes, both carriageways counted separately) | mapped |
+| Highway ways used | 14,907 | mapped |
+| Total length | 1,572 km (all classes, both carriageways counted separately) | mapped |
 | Classes present | trunk, primary, secondary, tertiary, residential/unclassified, service, pedestrian, footway, path, steps, cycleway, track | mapped |
-| Ways with an explicit `width` | 6 | mapped; all others inferred from `lanes` or class defaults |
-| Pedestrian network (footway, pedestrian, path, steps) | 25.1 km | mapped, sparse outside the centre |
-| Ways tagged `footway=sidewalk` | 0 | **gap**: sidewalks are not mapped separately here |
-| Pedestrian crossings (`highway=crossing` nodes) | 21 | mapped, not yet rendered |
-| Bridge groups (connected `bridge=*` ways) | 57 | positions mapped; deck heights inferred |
-| Paths over water without a bridge tag (jetties) | 12 | treated as low decks so they stay walkable |
-| Passages through buildings (`tunnel=building_passage`, `covered=yes`) | 32 | mapped; walkable |
-| Road vertex error after generation | max 7.0 mm, RMS 4.1 mm over 39,319 source vertices | verified (`npm run data:validate`) |
+| Ways with an explicit `width` | 21 | mapped; all others inferred from `lanes` or class defaults |
+| Pedestrian network (footway, pedestrian, path, steps) | 34.6 km | mapped, sparse outside the centre |
+| Ways tagged `footway=sidewalk` | 2 | **gap**: sidewalks are essentially not mapped separately here |
+| Pedestrian crossings (`highway=crossing` nodes) | 46 | mapped; 34 drawn as zebras |
+| Bus stops (mapped nodes) | 55 | mapped; 50 placed on their street |
+| Traffic-signal nodes | 179 | mapped; 68 mapped junctions + 14 inferred = 82 signal junctions, 316 poles |
+| Roundabouts | 64 groups, 65 kerbed central islands | mapped rings; islands, splitters and give-way lines generated |
+| Bridge groups (connected `bridge=*` ways) | 163 | positions mapped; deck heights inferred |
+| Paths over water without a bridge tag (jetties) | 21 | treated as low decks so they stay walkable |
+| Passages through buildings (`tunnel=building_passage`, `covered=yes`) | 57 | mapped; walkable |
+| Road vertex error after generation | max 7.04 mm, RMS 4.08 mm over 79,708 source vertices (14,763 ways, none missing) | verified (`npm run data:validate`) |
 
 Lane counts, turn lanes, kerbs, medians, surface types and markings are essentially unmapped.
 
 ## Buildings
 
-The world contains **29,593 building footprints**:
+The world contains **63,263 building footprints**:
 
 | Source | In the world | Status | Height information |
 |---|---|---|---|
-| OpenStreetMap | 3,603 (3,667 mapped in the bbox; the rest straddle the area edge; includes 1 place-of-worship plot used as an approximate footprint) | **mapped** by people | `height` on 3, `building:levels` on 51 |
-| Microsoft ML Buildings (via Overture Maps 2026-10-21.0) | 17,657 | **machine-detected** from imagery | none |
-| Google Open Buildings (via Overture Maps 2026-10-21.0) | 8,333 | **machine-detected** from imagery | none |
+| OpenStreetMap | 9,902 (includes 1 place-of-worship plot used as an approximate footprint; 19 mapped buildings straddling the area edge are not emitted) | **mapped** by people | `height` on 5, `building:levels` on 92 |
+| Microsoft ML Buildings (via Overture Maps 2026-10-21.0) | 33,542 | **machine-detected** from imagery | none |
+| Google Open Buildings (via Overture Maps 2026-10-21.0) | 19,819 | **machine-detected** from imagery | none |
 
-So 12 % of the footprints are human-mapped and 88 % are machine-detected. The machine-detected
+So 16 % of the footprints are human-mapped and 84 % are machine-detected. The machine-detected
 ones fill the residential districts where OSM has roads but no buildings; the historic centre and
 commercial core remain almost entirely OSM. In the chunk files every building carries its source
-(`s`: absent/0 OSM, 1 Microsoft, 2 Google); in the 3D view machine-detected buildings are plain
-grey boxes with flat roofs, and on the map they are a lighter grey than OSM buildings.
+(`s`: absent/0 OSM, 1 Microsoft, 2 Google); in the 3D view machine-detected buildings are drawn by the same building
+classifier and atlas as mapped ones (houses, terraces, shophouses, sheds by footprint, road and land use), and on the map
+they are a lighter grey than OSM buildings.
 
 ### How the Overture footprints were selected
 
-The Overture extract for the bbox has 32,733 features: 3,654 sourced from OSM (skipped, because
-OSM buildings are read from the OSM extract directly), 19,291 Microsoft and 9,788 Google. Of
-those 29,079 machine-detected candidates:
+The Overture extract for the bbox has 69,045 features: 10,335 sourced from OSM (skipped, because
+OSM buildings are read from the OSM extract directly), 36,011 Microsoft and 22,699 Google. Of
+those 58,710 machine-detected candidates:
 
 | Outcome | Count | Rule (`tools/generate-world/overture.ts`) |
 |---|---|---|
-| **Kept** | **25,990** | |
-| Centre outside the prepared chunk area | 2,222 | the download bbox is slightly larger than the whole-chunk area |
-| Too small | 533 | footprint under 12 m2 |
-| Duplicate of another machine-detected footprint | 224 | centroid of one inside the other, or more than 10 % of the area shared; Microsoft is preferred over Google, then the lower UUID |
-| Mostly on a carriageway | 80 | more than 50 % of the footprint within the (mostly inferred) half-width of a mapped road or pedestrian street |
-| In water | 17 | more than 50 % of the footprint inside a mapped water polygon |
-| Crossed by a mapped way | 7 | the centre line of any mapped road or path (tunnels and building passages excepted) runs through the footprint |
-| Duplicate of an OSM building | 6 | centroid inside an OSM footprint, an OSM centroid inside it, or more than 10 % of either area shared. Low because Overture already removes ML footprints that overlap the OSM buildings of its release |
+| **Kept** | **53,361** | |
+| Centre outside the prepared chunk area | 3,457 | the download bbox is slightly larger than the whole-chunk area |
+| Too small | 1,193 | footprint under 12 m2 |
+| Duplicate of another machine-detected footprint | 483 | centroid of one inside the other, or more than 10 % of the area shared; Microsoft is preferred over Google, then the lower UUID |
+| Mostly on a carriageway | 176 | more than 50 % of the footprint within the (mostly inferred) half-width of a mapped road or pedestrian street |
+| In water | 19 | more than 50 % of the footprint inside a mapped water polygon |
+| Crossed by a mapped way | 14 | the centre line of any mapped road or path (tunnels and building passages excepted) runs through the footprint |
+| Duplicate of an OSM building | 7 | centroid inside an OSM footprint, an OSM centroid inside it, or more than 10 % of either area shared. Low because Overture already removes ML footprints that overlap the OSM buildings of its release |
 | Degenerate | 0 | fewer than 3 vertices after cleaning |
 
 OSM buildings are never changed, moved or removed by this step. Kept outlines are simplified with
-a 0.3 m Douglas-Peucker tolerance (machine-detected data only; 134,946 -> 134,562 vertices, so the
+a 0.3 m Douglas-Peucker tolerance (machine-detected data only; 276,124 -> 275,189 vertices, so the
 effect is small). Ids are `2^52 +` the first 48 bits of the Overture (GERS) UUID, which cannot
 collide with an OSM way id or a negated relation id.
 
@@ -77,14 +88,14 @@ Quality of the machine-detected footprints (what to expect in the world):
 - positions can be a few metres off, so a building can touch or partly overlap a road edge (road
   widths here are themselves inferred) or a neighbouring OSM building by up to 10 % of its area;
 - false positives (containers, canopies, vehicles, bright ground) and buildings demolished or
-  built since the imagery date occur; Google's confidence scores in this extract range 0.65-0.90;
+  built since the imagery date occur;
 - there is no type, name, height or level count: all are kind `generic` with a height estimated
   from footprint area only.
 
-Heights in the app: 3 from `height`, 51 from `building:levels` (levels x 3.3 m + 1.0 m),
-29,539 **estimated** (3,549 OSM buildings by type/area and all 25,990 machine-detected ones by area).
-- OSM building types present: `yes` 2,265, `house` 837, `retail` 207, `school` 123, `detached` 50,
-  `semidetached_house` 48, `commercial` 45, `apartments` 22, `roof` 16, `office` 11, `hotel` 8, others.
+Heights in the app: 5 from `height`, 92 from `building:levels` (levels x 3.3 m + 1.0 m),
+63,166 **estimated** (9,805 OSM buildings by type/area and all 53,361 machine-detected ones by area).
+- OSM building types present: `yes` 8,367, `house` 1,132, `retail` 279, `school` 127, `commercial` 62, `apartments` 60,
+  `detached` 50, `semidetached_house` 49, `roof` 36, `office` 11, `hotel` 8, others.
 
 Estimated-height defaults (used only when neither `height` nor `building:levels` exists):
 
@@ -99,36 +110,38 @@ Estimated-height defaults (used only when neither `height` nor `building:levels`
 Each building in the chunk files carries its height provenance (`hs`: 0 tagged, 1 from levels,
 2 estimated) and its footprint source (`s`).
 
-OSM footprint vertex error after generation: max 7.0 mm, RMS 4.1 mm over 19,763 vertices (verified).
-Machine-detected footprints: every emitted vertex is within 7.1 mm of a source vertex (123,761
-vertices) and every source outline vertex is within 30.2 cm (RMS 0.9 cm) of the emitted outline,
-i.e. within the 0.3 m simplification tolerance (verified); none has its centroid inside an OSM
-building (verified).
+OSM footprint vertex error after generation: max 7.05 mm, RMS 4.07 mm over 50,615 vertices of 9,889 buildings
+(verified). Machine-detected footprints: every emitted vertex is within 7.06 mm of a source vertex (258,591
+vertices) and every source outline vertex is within 30.4 cm (RMS 1.0 cm) of the emitted outline, i.e. within the
+0.3 m simplification tolerance (verified); none has its centroid inside an OSM building (verified).
 
 ## River and water
 
 | Item | Value |
 |---|---|
-| Source water polygons (`natural=water`, river banks, basins) | 19, merged into 14 |
+| Source water polygons (`natural=water`, river banks, basins) | 26, merged into 22 (2,305 vertices) |
 | Sarawak River | Mapped as area polygons through the whole prepared area; the land/water edge in the 3D terrain is cut exactly along the mapped bank |
-| Minor waterways (`stream`, `drain`) | 5 lines, drawn as narrow ribbons with class-default widths |
-| Piers / jetties (`man_made=pier`) | 56 (42 as areas, the rest as lines) |
-| Water outline error after generation | max 6.5 mm over 1,903 source vertices (verified) |
+| Minor waterways | 17 `waterway=river`, 15 `drain`, 6 `stream` ways, drawn as narrow ribbons with class-default widths |
+| Piers / jetties (`man_made=pier`) | 53 |
+| Water outline error after generation | max 6.52 mm over 2,237 source vertices (verified) |
 | Not mapped | depth, tidal range, bank type, quay walls (a uniform quay is assumed) |
 
 ## Parks, vegetation, land use
 
 | Item | Count | Note |
 |---|---|---|
-| `landuse=grass` | 54 | |
-| `leisure=pitch` | 54 | |
-| `landuse=residential` | 20 | coarse zones |
-| `natural=wood` / `landuse=forest` | 20 | |
-| `leisure=park` / `garden` | 17 | |
-| `landuse=retail` / `commercial` | 14 | |
-| `landuse=cemetery` | 8 | |
-| Individually mapped trees (`natural=tree`) | 19 | mapped positions |
-| Procedural trees | 12,917 | **inferred**: deterministic positions inside mapped wood (9 m grid) and park (17 m grid) polygons, excluded from roads, buildings and water |
+| `amenity=parking` | 121 | car parks (drawn as land use where mapped as areas) |
+| `landuse=commercial` / `retail` | 110 / 107 | 104 of them mapped after 2026-11-14, mostly in the old centre |
+| `leisure=pitch` | 75 | |
+| `landuse=grass` | 74 | |
+| `natural=wood` / `landuse=forest` | 48 / 13 | |
+| `leisure=park` / `garden` | 38 / 2 | |
+| `landuse=residential` | 36 | coarse zones |
+| `landuse=cemetery` | 12 | |
+| `natural=wetland` | 11 | |
+| Individually mapped trees (`natural=tree`) | 24 | mapped positions |
+| Procedural trees | 41,564 | **inferred**: deterministic positions inside mapped wood (9 m grid) and park (17 m grid) polygons, excluded from roads, buildings and water |
+| Airport (`aeroway=*`) | aerodrome, runway 07/25, 81 taxiways, 6 aprons, 5 terminals, 19 hangars, gates, jet bridges | **in the OSM cache only**: not drawn until S3c (terminals and hangars are drawn as ordinary buildings) |
 
 Land-use mapping is sparse; unmapped ground is drawn in a neutral colour rather than guessed.
 
@@ -137,15 +150,15 @@ Land-use mapping is sparse; unmapped ground is drawn in a neutral colour rather 
 | Item | Value |
 |---|---|
 | Source | Copernicus DEM GLO-30, tile N01 E110, 30 m surface model |
-| Grid in the app | 433 x 305 nodes at 16 m, Int16 centimetres (264 KB) |
+| Grid in the app | 433 x 737 nodes at 16 m, Int16 centimetres (638 KB; was 433 x 305, 264 KB) |
 | Elevation range after processing | 1.8 m (river bank) to 39.4 m |
 | Status | Estimated ground (filtered DSM); see `GEOGRAPHIC_SOURCES.md` |
 
 ## Landmarks
 
-29 of 30 curated landmarks were matched to a mapped OSM feature by name and take their position
-from it (`public/data/kuching/landmarks.json` records the OSM reference for each). Not found in the
-extract: **Satok Bridge** (no feature with that name inside the area).
+All 34 curated landmarks are matched to a mapped OSM feature by name and take their position
+from it (`public/data/kuching/landmarks.json` records the OSM reference for each; every one lies within its mapped
+feature, verified).
 
 | Landmark | OSM feature |
 |---|---|

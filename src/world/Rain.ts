@@ -2,6 +2,7 @@
 // moves them down the wind and wraps them, so nothing is updated on the CPU but four uniforms. Sound: synthesised
 // (filtered noise), no audio file.
 import * as THREE from 'three';
+import { ROOF, ROOF_PARS } from './nightRain.ts';
 
 const VERT = /* glsl */ `
   attribute vec3 seed;
@@ -17,6 +18,10 @@ const VERT = /* glsl */ `
     if (fract(seed.x * 7.31 + seed.z * 3.17) > uAmount) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vA = 0.0; return; }
     vec3 p = seed * BOX + uFall * uT * (0.8 + 0.4 * fract(seed.z * 13.7));
     p = mod(p - uCam, BOX) - 0.5 * BOX;
+    #ifdef ROOFED
+      // N3-M3: no rain under a roof, an arcade or a canopy (the roof mask, RoofMask.ts)
+      { vec3 c = uCam + p; vec2 ruv = nrRoofUv(c.xz); if (nrRoofIn(ruv) > 0.5 && nrRoofH(ruv) > c.y) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); vA = 0.0; return; } }
+    #endif
     vec3 dir = normalize(uFall);
     float len = 0.5 + 0.55 * fract(seed.y * 9.3);
     float d = length(p);
@@ -44,8 +49,8 @@ export class Rain {
 
   private count: number;
 
-  /** `count` streaks (two triangles each). */
-  constructor(count: number) {
+  /** `count` streaks (two triangles each). `roofed` (N3-M3): roofs stop them (the roof mask). */
+  constructor(count: number, roofed = false) {
     this.count = count;
     const seed = new Float32Array(count * 12), corner = new Float32Array(count * 8), idx = new Uint16Array(count * 6);
     let s = 12345;
@@ -64,7 +69,9 @@ export class Rain {
     g.setAttribute('corner', new THREE.BufferAttribute(corner, 2));
     g.setIndex(new THREE.BufferAttribute(idx, 1));
     this.u = { uCam: { value: new THREE.Vector3() }, uFall: { value: new THREE.Vector3(1.6, -11.5, 0.7) }, uT: { value: 0 }, uAmount: { value: 0 }, uColor: { value: new THREE.Color(0.7, 0.75, 0.8) } };
-    const mat = new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: this.u, transparent: true, depthWrite: false, side: THREE.DoubleSide });
+    const mat = roofed
+      ? new THREE.ShaderMaterial({ vertexShader: `#define ROOFED 1\n${ROOF_PARS}\n${VERT}`, fragmentShader: FRAG, uniforms: { ...this.u, ...ROOF }, transparent: true, depthWrite: false, side: THREE.DoubleSide })
+      : new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: FRAG, uniforms: this.u, transparent: true, depthWrite: false, side: THREE.DoubleSide });
     this.mesh = new THREE.Mesh(g, mat);
     this.mesh.frustumCulled = false;
     this.mesh.renderOrder = 20;

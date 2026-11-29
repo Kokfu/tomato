@@ -8,6 +8,11 @@ import type { GeoBuf } from './Materials.ts';
 import { pointInRing } from './CollisionWorld.ts';
 import { inDistrict } from './district/mainBazaar.ts';
 import { statueKeepOut } from './district/padungan.ts';
+import { iconsEnabled } from './icons/iconsFlag.ts';
+import { crocKeepOut } from './icons/places.ts';
+
+/** No inferred tree on a statue or a sculpture (the Padungan cats; icons Q1, the bronze crocodiles). */
+const keepOut = (x: number, z: number): boolean => statueKeepOut(x, z) || (iconsEnabled() && crocKeepOut(x, z));
 import { roadsEnabled, roadWidthCm, ROAD_DEEP_TUNNEL, ROAD_ROUNDABOUT } from './roadsFlag.ts';
 import { v5Exclusion } from '../v5/geo.ts';
 
@@ -164,7 +169,7 @@ export function treeSites(data: ChunkData, ctx: BuildContext): TreeSite[] {
   const free = (x: number, z: number, clear: number): boolean => {
     if (x < 1 || z < 1 || x > CHUNK_SIZE - 1 || z > CHUNK_SIZE - 1) return false;
     const wx = ox + x, wz = oz + z;
-    if (inDistrict(wx, wz) || (v5Exclusion.active && v5Exclusion.inCorridor(wx, wz)) || statueKeepOut(wx, wz)) return false;
+    if (inDistrict(wx, wz) || (v5Exclusion.active && v5Exclusion.inCorridor(wx, wz)) || keepOut(wx, wz)) return false;
     for (const r of roads) {
       const m = r.hw + clear;
       if (x < r.x0 - m || x > r.x1 + m || z < r.z0 - m || z > r.z1 + m) continue;
@@ -216,7 +221,7 @@ export function treeSites(data: ChunkData, ctx: BuildContext): TreeSite[] {
     const clearInIsland = (x: number, z: number, poly: number[][], margin: number): boolean => {
       if (x < 1 || z < 1 || x > CHUNK_SIZE - 1 || z > CHUNK_SIZE - 1) return false;
       const wx = ox + x, wz = oz + z;
-      if (inDistrict(wx, wz) || statueKeepOut(wx, wz) || (v5Exclusion.active && v5Exclusion.inCorridor(wx, wz))) return false;
+      if (inDistrict(wx, wz) || keepOut(wx, wz) || (v5Exclusion.active && v5Exclusion.inCorridor(wx, wz))) return false;
       if (!inPolyLocal(x * QUANT, z * QUANT, poly)) return false;
       for (const ring of poly) if (ringEdgeDist(x, z, ring) < margin) return false;
       return !ctx.collision.insideBuilding(wx, wz, ctx.height.sample(wx, wz) + 1, false) && !ctx.collision.inWater(wx, wz);

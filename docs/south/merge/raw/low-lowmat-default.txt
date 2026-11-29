@@ -1,0 +1,6 @@
+night-02-main-bazaar {"fps":60,"calls":99,"tris":404093,"geo":276,"tex":50,"chunks":21,"pos":[285.5,2.1,-8.9]}
+night-03-carpenter-street {"fps":60,"calls":164,"tris":519893,"geo":351,"tex":61,"chunks":27,"pos":[166.4,8.3,28.4]}
+night-14-jalan-china-control {"fps":60,"calls":162,"tris":503446,"geo":373,"tex":61,"chunks":27,"pos":[156.6,8,17.2]}
+rain-14-jalan-china-control {"fps":60,"calls":156,"tris":506566,"geo":383,"tex":63,"chunks":27,"pos":[156.6,8,17.2]}
+nightrain-14-jalan-china-control {"fps":60,"calls":163,"tris":507574,"geo":383,"tex":63,"chunks":27,"pos":[156.6,8,17.2]}
+x-car-night {"fps":60,"calls":105,"tris":89531,"geo":334,"tex":60,"chunks":24,"pos":[1074.8,6.1,239.2]}

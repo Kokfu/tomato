@@ -34,8 +34,11 @@ const INNER = process.env.V9_INNER === '1';
 // number of atlas repeats more (the bay number that says which windows are lit at night). Positions, normals, colours,
 // indices and the triangle count are unchanged.
 const V86_CHUNK_0_1 = { hash: '4690de4a9d0b435e845a25d9008d182f4ad8500f1461c75e6a4016a875461196', tris: 55667 };
-/** sha256 over (chunk key + chunk hash), keys sorted, of all 503 chunks that contain buildings. */
-const V86_ALL_CHUNKS = '06e1f363be50d495e358d58b6f224039594d0c8ad3db03a4d0399de779eb7119';
+/** sha256 over (chunk key + chunk hash), keys sorted, of every chunk that contains buildings (503 before S2). */
+// S2: re-pinned on the grown map (1,242 chunks, OSM of 2026-11-28). On the pre-S2 data the V8.6 digest
+// '06e1f363be50d495e358d58b6f224039594d0c8ad3db03a4d0399de779eb7119' still holds with this code (checked 2026-11-28):
+// the digest covers every chunk with buildings, so new chunks and new OSM data move it, not the builders.
+const V86_ALL_CHUNKS = '470ac458afb8ccbbb1dd354da318602d6bf50ab4d24bf1fc325c525d448f90fb';
 
 test('v9flag: false when location is undefined, true only for ?v9=1, read once', () => {
   assert.equal(typeof (globalThis as { location?: unknown }).location, 'undefined');
@@ -372,7 +375,7 @@ if (!INNER) {
   const allV9 = (rows: { row: Row; def: { id: number } }[]) => rows.flatMap(({ row, def }) => v9e(def.id).flatMap((e) => [...row.lots.values()].filter((l) => l.edge === e)));
   const N_SEAM = 22, N_V9 = 71 + N_SEAM;
 
-  test('flag off: chunk geometry is byte-identical to V8.6 (chunk 0_-1 and all 503 chunks)', () => {
+  test('flag off: chunk geometry is byte-identical to V8.6 (chunk 0_-1 and every chunk with buildings)', () => {
     setV9(false);
     const c = build('0_-1');
     assert.equal(c.all, V86_CHUNK_0_1.hash);

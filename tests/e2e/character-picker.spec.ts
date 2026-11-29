@@ -626,12 +626,13 @@ test('N3a2 (abort) Escape while a choice is Loading, then resume with NO new cho
   await card(page, 'woman').click();
   await page.locator('#pk-confirm').click();
   await expect(page.locator('#pk-confirm')).toHaveText(/Loading/);
+  // (waited for: "Loading" shows before the request has reached the route, so abandoning at once could check too early)
+  await expect.poll(gate.held, { message: 'the request really was held' }).toBeGreaterThan(0);
   await page.keyboard.press('Escape'); // abandon it while it loads
   await expect(page.locator('#char-picker')).toBeHidden();
   await expect(page.locator('#pause')).toBeVisible();
   await page.keyboard.press('Escape'); // resume the game; no other choice is made
   await expect(page.locator('#pause')).toBeHidden();
-  expect(gate.held(), 'the request really was held').toBeGreaterThan(0);
   gate.release(); // the abandoned file arrives late
   await page.waitForTimeout(5000);
   expect(await hook(page, 'k.character.id'), 'the late woman was dropped').toBe('man');

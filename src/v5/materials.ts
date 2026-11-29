@@ -10,6 +10,7 @@
 // Vertex colours carry paint colour x baked occlusion (see kit.ts).
 import * as THREE from 'three';
 import { ENV, ENV_PARS } from '../world/env.ts';
+import { NL, ROOF, WET_PARS, injectNightLight, markNoRoof, nightLightEnabled, wetGround } from '../world/nightRain.ts';
 
 export const MATERIAL_NAMES = [
   'plaster', 'concrete', 'tile', 'glazed', 'shutter', 'louvre', 'timber', 'paint', 'asphalt', 'paving', 'stone',
@@ -350,8 +351,14 @@ function make(spec: Spec, uniforms: KuchingMaterials['uniforms'], low: boolean, 
   // Kit geometry is open shells (single-sided roofs, walls): both faces must write to the shadow map.
   m.shadowSide = spec.shadowSide ?? THREE.DoubleSide;
   const defs = Object.entries({ ...(spec.defines ?? {}), ...(low ? { K_LOW: '1' } : {}) }).map(([k, v]) => `#define ${k} ${v}`).join('\n');
+  // N3-M3 (`nightlight`): the section's roads and floors get the city's own wet look (one formula, so no seam where
+  // the two meet; night 2's glossy section road showed a hard diagonal edge in rain), dry under the arcades, and every
+  // surface is lit by the near lamps, shops and headlights.
+  const n3 = nightLightEnabled();
+  const wet = !spec.wet ? '' : n3 ? `vec3 nrAlb = kAlb;${wetGround(low)}\nkAlb = nrAlb;` : 'if (uWet > 0.003 && n.y > 0.6) { kAlb *= mix(1.0, 0.62, uWet); kRough = mix(kRough, 0.1, uWet * 0.85); }';
   m.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, uniforms, ENV);
+    if (n3) Object.assign(sh.uniforms, NL, ROOF);
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>\nvarying vec3 vWp;\nvarying vec3 vWn;\nuniform float uTime;`)
       .replace('#include <begin_vertex>', spec.sway
@@ -364,12 +371,12 @@ function make(spec: Spec, uniforms: KuchingMaterials['uniforms'], low: boolean, 
         #endif
         vWp = (modelMatrix * wp4).xyz; vWn = normalize(mat3(modelMatrix) * wn3); }`);
     sh.fragmentShader = sh.fragmentShader
-      .replace('#include <common>', `#include <common>\n${defs}\n${COMMON}${ENV_PARS}`)
+      .replace('#include <common>', `#include <common>\n${defs}\n${COMMON}${ENV_PARS}${n3 ? WET_PARS : ''}`)
       .replace('#include <color_fragment>', `#include <color_fragment>
         vec3 kAlb = diffuseColor.rgb; float kRough = roughness; float kMetal = metalness; float kH = 0.0; vec3 kNw = vec3(0.0);
         { vec3 p = vWp; vec3 n = normalize(vWn); float dist = length(cameraPosition - p); float fade = clamp(1.3 - dist / 42.0, 0.0, 1.0);
         ${SURFACE[spec.surface]}
-        ${spec.wet ? 'if (uWet > 0.003 && n.y > 0.6) { kAlb *= mix(1.0, 0.62, uWet); kRough = mix(kRough, 0.1, uWet * 0.85); }' : ''}
+        ${wet}
         }
         diffuseColor.rgb = kAlb;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = clamp(kRough, 0.045, 1.0);')
@@ -378,9 +385,10 @@ function make(spec: Spec, uniforms: KuchingMaterials['uniforms'], low: boolean, 
       .replace('#include <lights_fragment_maps>', LIGHTS_MAPS)
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>\n${
         spec.glow ? `totalEmissiveRadiance += diffuseColor.rgb * (${spec.glow.toFixed(3)} * ${spec.night === 'lamp' ? '(1.0 + 1.6 * uNight)' : spec.night === 'daylight' ? '(1.0 - 0.92 * uNight)' : '1.0'});` : ''
-      }\n${spec.night ? NIGHT[spec.night] : ''}\n${spec.transparent === undefined ? STREET_WASH : ''}\n${spec.wet ? WET_SHEEN : ''}`);
+      }\n${spec.night ? NIGHT[spec.night] : ''}\n${spec.transparent === undefined ? STREET_WASH : ''}\n${spec.wet && !n3 ? WET_SHEEN : ''}`);
+    if (n3) injectNightLight(sh);
   };
-  m.customProgramCacheKey = () => `k5-${key}-${low ? 'l' : 'h'}`;
+  m.customProgramCacheKey = () => `k5-${key}-${low ? 'l' : 'h'}${n3 ? '-n3' : ''}`;
   return m;
 }
 
@@ -423,6 +431,8 @@ export function createMaterials(opts: { low?: boolean; atlas?: THREE.Texture | n
   };
   const byName = {} as Record<MaterialName, THREE.Material>;
   for (const n of MATERIAL_NAMES) byName[n] = n === 'contact' ? contactMaterial() : make(specs[n], uniforms, low, n);
+  // N3-M3: what rain falls through, for the roof mask (the street and its floors, trees, lanterns, wires, shadows)
+  if (nightLightEnabled()) for (const n of ['asphalt', 'asphaltPhoto', 'paving', 'stone', 'foliage', 'glow', 'wire', 'contact'] as const) markNoRoof(byName[n]);
   return {
     byName, uniforms,
     dispose() { for (const n of MATERIAL_NAMES) byName[n].dispose(); uniforms.uDetail.value.dispose(); uniforms.uRoadA.value?.dispose(); uniforms.uRoadN.value?.dispose(); },

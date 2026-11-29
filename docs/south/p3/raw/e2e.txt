@@ -1,0 +1,134 @@
+
+Running 40 tests using 1 worker
+
+  ok  1 [desktop-1920] › tests\e2e\district.spec.ts:20:3 › Main Bazaar district › the character walks the whole street without leaving the ground or entering a building (20.5s)
+  ok  2 [desktop-1920] › tests\e2e\district.spec.ts:35:3 › Main Bazaar district › the covered five-foot ways of two blocks are walkable end to end between piers and goods (28.5s)
+  ok  3 [desktop-1920] › tests\e2e\district.spec.ts:49:3 › Main Bazaar district › parked cars, piers and shopfronts block the character (8.5s)
+  ok  4 [desktop-1920] › tests\e2e\district.spec.ts:77:3 › Main Bazaar district › pinned verified businesses carry a sign; unverified pinned businesses stay on their lot without one (2.4s)
+  ok  5 [desktop-1920] › tests\e2e\driving.spec.ts:92:3 › V8 driving prototype › default V7: walk to the car, E to get in, drive forward, brake, reverse, stop, E to get out, walk on (25.9s)
+  ok  6 [desktop-1920] › tests\e2e\driving.spec.ts:225:3 › V8 driving prototype › V4: steering, handbrake, off-road note and R back to the road (20.8s)
+  ok  7 [desktop-1920] › tests\e2e\driving.spec.ts:290:3 › V8 driving prototype › V4: collisions: a shophouse wall, a parked car and the river stop the car (15.8s)
+  ok  8 [desktop-1920] › tests\e2e\driving.spec.ts:367:52 › V8 driving prototype › default V7: drives round a real block through four junctions, on the road surface all the way (44.9s)
+  ok  9 [desktop-1920] › tests\e2e\driving.spec.ts:367:52 › V8 driving prototype › V4: drives round a real block through four junctions, on the road surface all the way (35.4s)
+  ok 10 [desktop-1920] › tests\e2e\driving.spec.ts:397:3 › V8 driving prototype › default V7: lane keeping between the two rows of parked cars at 12 km/h (33.9s)
+{"china":{"s":60.13546337818349,"o":0.02023270158818491,"tried":21},"parked":{"from":[61.10918926754327,4.973799150320701e-14],"to":[62.069553054703576,6.394884621840902e-14],"recent":4},"building":{"s":39.98356809392206,"o":-0.27242312371189925,"tried":2},"carpenter":{"x":219.32965172275905,"z":46.82421461223749,"tried":14},"junction":{"x":152.85777210689307,"z":24.38323481528927,"road":"Upper China Street","tried":1},"unloaded":{"first":{"ok":false,"reason":"loading","tried":0},"second":{"ok":true,"pose":{"x":152.85777210689307,"z":24.38323481528927,"heading":-0.5949239578362115},"source":"recent","tried":1}}}
+  ok 11 [desktop-1920] › tests\e2e\driving.spec.ts:448:3 › V8 driving prototype › default V7, V8.2: R puts the car at a verified safe place (Jalan China lane, Jalan Carpenter, a junction, parked cars, a building, unloaded ground) (8.0s)
+  ok 12 [desktop-1920] › tests\e2e\driving.spec.ts:583:3 › V8 driving prototype › default V7 acceptance: pause menu Drive Car, E, hold W: the car pulls out and drives down Jalan China without touching a parked car (10.8s)
+  ok 13 [desktop-1920] › tests\e2e\driving.spec.ts:645:3 › V8 driving prototype › default V7: switching between driving, OP fly mode and walking (12.4s)
+{"road":"Jalan Tun Abang Haji Openg (northbound carriageway)","routeMetres":2119,"drivenMetres":2120,"seconds":95,"maxKmh":92.7,"avgKmh":80.3,"fps":59.9,"maxFrameMs":53.6,"quality":"medium","chunksFetched":185,"chunksBuilt":103,"chunksDisposed":73,"maxChunkMeshes":55,"chunkMeshesAtEnd":52,"chunkDataAtEnd":112,"chunkBuildMsMax":177.4,"geometries":[234,486],"textures":[51,85],"heapMB":[110,98],"unbuiltFrames":0,"blocked":[],"impacts":0,"maxImpact":0,"impactsAt":[],"recoveries":0,"offRoadFrames":0,"frames":5691,"viewport":{"width":1920,"height":1080}}
+  x  14 [desktop-1920] › tests\e2e\driving.spec.ts:731:3 › V8 driving prototype › high-speed run: chunks stream ahead of the car, nothing is driven on before it is loaded, memory stays bounded (1.7m)
+  ok 15 [desktop-1920] › tests\e2e\gameplay.spec.ts:9:3 › gameplay › spawns on valid walkable ground with collision loaded (4.3s)
+  ok 16 [desktop-1920] › tests\e2e\gameplay.spec.ts:22:3 › gameplay › W/A/S/D move relative to the camera, Shift runs, Space jumps (8.6s)
+  ok 17 [desktop-1920] › tests\e2e\gameplay.spec.ts:80:3 › gameplay › camera follows the character and rotates with the mouse (11.3s)
+  ok 18 [desktop-1920] › tests\e2e\gameplay.spec.ts:116:3 › gameplay › cannot walk through buildings (29.5s)
+  ok 19 [desktop-1920] › tests\e2e\gameplay.spec.ts:145:3 › gameplay › the river blocks walking; only the bridge crosses it (27.5s)
+  ok 20 [desktop-1920] › tests\e2e\gameplay.spec.ts:158:3 › gameplay › Darul Hana Bridge is traversable end to end (37.8s)
+distance in 2.5 s at 15/30/60/144 fps: 11.631 / 11.458 / 11.458 / 11.428 m
+  ok 21 [desktop-1920] › tests\e2e\gameplay.spec.ts:190:3 › gameplay › movement is frame-rate independent (29.2s)
+road length 1686 m, reached=true, fetched 74->129, disposed 109, loaded 47, max build 23.1 ms
+  ok 22 [desktop-1920] › tests\e2e\gameplay.spec.ts:234:3 › gameplay › chunks stream in ahead of the player and old ones are released (2.8m)
+  ok 23 [desktop-1920] › tests\e2e\landmarks.spec.ts:80:3 › landmark models › load only near the landmark, switch LOD with distance and are released far away (3.9s)
+  ok 24 [desktop-1920] › tests\e2e\landmarks.spec.ts:124:3 › landmark models › switching render modes hands the temple-area sites between the renderers, never two copies (3.8s)
+  ok 25 [desktop-1920] › tests\e2e\landmarks.spec.ts:149:3 › landmark models › the player walks into the forecourt and the food court; halls, stalls and the stage block (51.3s)
+  ok 26 [desktop-1920] › tests\e2e\landmarks.spec.ts:179:3 › landmark models › the street past the landmarks stays walkable and chunks keep streaming (7.9s)
+  ok 27 [desktop-1920] › tests\e2e\landmarks.spec.ts:194:3 › landmark models › the Harmony Arch is an open gate: the player walks through it, its columns block (20.6s)
+[WebServer] 11:27:35 am [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (198,12-86): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value
+[WebServer] (198,12-86): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value
+[WebServer] (419,1): warning X4000: use of potentially uninitialized variable (f_ApplyFXAA)
+  ok 28 [desktop-1920] › tests\e2e\landmarks.spec.ts:212:3 › landmark models › graphics presets never remove landmark geometry (14.9s)
+  x  29 [desktop-1920] › tests\e2e\m6-life.spec.ts:27:3 › N1-M6 traffic and walkers › the streets of a suburb fill with vehicles and walkers; no program is compiled for them later, by day or night (9.7s)
+  ok 30 [desktop-1920] › tests\e2e\m6-life.spec.ts:63:3 › N1-M6 traffic and walkers › a vehicle stops for the player standing in the road and drives on when they step away (22.4s)
+  x  31 [desktop-1920] › tests\e2e\m6-life.spec.ts:100:3 › N1-M6 traffic and walkers › Low preset: fewer of them, two vehicle kinds; ?life=0: none at all (14.5s)
+  x  32 [desktop-1920] › tests\e2e\m7-play.spec.ts:54:3 › N1-M7 play loop › any parked vehicle can be taken: car, kapcai, taxi and pickup; horn, collision, damage and repair (4.8s)
+  ok 33 [desktop-1920] › tests\e2e\m7-play.spec.ts:224:3 › N1-M7 play loop › a new player finishes a food delivery: phone, GPS to the pick-up and the drop-off, money, save and load (1.5m)
+  ok 34 [desktop-1920] › tests\e2e\m7-play.spec.ts:336:3 › N1-M7 play loop › taxi fares are driven in the taxi: the way to one, the passenger rule, the fare paid at the drop-off (3.9s)
+  ok 35 [desktop-1920] › tests\e2e\opmode.spec.ts:16:3 › OP fly mode › is off by default; P and the button toggle it; walking resumes from the same place (8.4s)
+  ok 36 [desktop-1920] › tests\e2e\opmode.spec.ts:93:3 › OP fly mode › travels to landmarks after loading their chunk, and can put the character down there (6.2s)
+fast flight: 1785 m west, chunk under camera built on 100% of frames, max chunk build 2.0 ms
+  ok 37 [desktop-1920] › tests\e2e\opmode.spec.ts:134:3 › OP fly mode › fast flight across chunk borders keeps streaming (17.0s)
+  ok 38 [desktop-1920] › tests\e2e\shader-prep.spec.ts:12:3 › V8.6 shader preparation › Low: shadows stay off across a resize, and a look round at the spawn compiles no new program (4.7s)
+  ok 39 [desktop-1920] › tests\e2e\shader-prep.spec.ts:40:3 › V8.6 shader preparation › Low -> Medium -> Low: shadows follow the preset and drawing resumes after the new programs compile (3.7s)
+  ok 40 [desktop-1920] › tests\e2e\shader-prep.spec.ts:57:3 › V8.6 shader preparation › Medium: walking from spawn to the waterfront compiles zero shadow-pass programs (4.6s)
+
+
+  1) [desktop-1920] › tests\e2e\driving.spec.ts:731:3 › V8 driving prototype › high-speed run: chunks stream ahead of the car, nothing is driven on before it is loaded, memory stays bounded 
+
+    Error: expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 99
+    Received:    112
+
+      779 |     const R = after.lowRadius;
+      780 |     expect(r.maxChunks).toBeLessThanOrEqual((2 * R + 3) ** 2);
+    > 781 |     expect(after.inMemory).toBeLessThanOrEqual((2 * R + 3) ** 2 + 18);
+          |                            ^
+      782 |     expect(after.geo).toBeLessThan(before.geo * 2.5 + 400);
+      783 |     expect(fps).toBeGreaterThan(25);
+      784 |     expect(issues.errors).toEqual([]);
+        at C:\New Project Kuching\.claude\worktrees\perf-south-p3-7188e7\tests\e2e\driving.spec.ts:781:28
+
+    Error Context: test-results\driving-V8-driving-prototy-a76d7-loaded-memory-stays-bounded-desktop-1920\error-context.md
+
+  2) [desktop-1920] › tests\e2e\m6-life.spec.ts:27:3 › N1-M6 traffic and walkers › the streets of a suburb fill with vehicles and walkers; no program is compiled for them later, by day or night 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 22
+    Received: 2
+
+      38 |     for (const w of a.walkers) { expect(Math.abs(w.dy)).toBeLessThan(0.35); expect(w.inside).toBe(false); expect(Math.hypot(w.x - a.player[0], w.z - a.player[1])).toBeLessThan(100); }
+      39 |     expect(new Set(a.vehicles.map((v) => v.kind)).size).toBeGreaterThanOrEqual(3);
+    > 40 |     expect(a.drawn['life-walkers']).toBe(a.walkers.length);
+         |                                     ^
+      41 |     expect(a.drawn['life-shadows']).toBe(a.walkers.length + a.vehicles.length + a.parked);
+      42 |     expect(a.drawn['life-headlights']).toBe(0); // not drawn by day
+      43 |
+        at C:\New Project Kuching\.claude\worktrees\perf-south-p3-7188e7\tests\e2e\m6-life.spec.ts:40:37
+
+    Error Context: test-results\m6-life-N1-M6-traffic-and--16e45--them-later-by-day-or-night-desktop-1920\error-context.md
+
+  3) [desktop-1920] › tests\e2e\m6-life.spec.ts:100:3 › N1-M6 traffic and walkers › Low preset: fewer of them, two vehicle kinds; ?life=0: none at all 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 23
+    Received: 6
+
+      118 |     await frames(page, 300);
+      119 |     const low = await snapshot(page);
+    > 120 |     expect(low.drawn['life-shadows']).toBe(low.walkers.length + low.vehicles.length + low.parked);
+          |                                       ^
+      121 |     expect(low.vehicles.length).toBeGreaterThanOrEqual(4);
+      122 |     expect(low.vehicles.length).toBeLessThanOrEqual(10);
+      123 |     expect(low.walkers.length).toBeLessThanOrEqual(11);
+        at C:\New Project Kuching\.claude\worktrees\perf-south-p3-7188e7\tests\e2e\m6-life.spec.ts:120:39
+
+    Error Context: test-results\m6-life-N1-M6-traffic-and--2e99d-le-kinds-life-0-none-at-all-desktop-1920\error-context.md
+
+  4) [desktop-1920] › tests\e2e\m7-play.spec.ts:54:3 › N1-M7 play loop › any parked vehicle can be taken: car, kapcai, taxi and pickup; horn, collision, damage and repair 
+
+    Error: expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      63 |     await frames(page, 30);
+      64 |     const drawn = await k3d(page, (k) => Object.fromEntries(k.life.render.group.children.map((o: any) => [o.name, o.visible ? o.count : 0])));
+    > 65 |     expect(drawn['life-vehicles-3']).toBeGreaterThan(0); // kapcai
+         |                                      ^
+      66 |     expect(drawn['life-vehicles-4']).toBeGreaterThan(0); // taxi
+      67 |     expect(drawn['life-vehicles-5']).toBeGreaterThan(0); // pickup
+      68 |     // (the car's lamps are compiled when it is first got into, as since V8.3: get in and brake once before counting)
+        at C:\New Project Kuching\.claude\worktrees\perf-south-p3-7188e7\tests\e2e\m7-play.spec.ts:65:38
+
+    Error Context: test-results\m7-play-N1-M7-play-loop-an-ca222-collision-damage-and-repair-desktop-1920\error-context.md
+
+  Slow test file: [desktop-1920] › tests\e2e\gameplay.spec.ts (5.2m)
+  Slow test file: [desktop-1920] › tests\e2e\driving.spec.ts (5.1m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  4 failed
+    [desktop-1920] › tests\e2e\driving.spec.ts:731:3 › V8 driving prototype › high-speed run: chunks stream ahead of the car, nothing is driven on before it is loaded, memory stays bounded 
+    [desktop-1920] › tests\e2e\m6-life.spec.ts:27:3 › N1-M6 traffic and walkers › the streets of a suburb fill with vehicles and walkers; no program is compiled for them later, by day or night 
+    [desktop-1920] › tests\e2e\m6-life.spec.ts:100:3 › N1-M6 traffic and walkers › Low preset: fewer of them, two vehicle kinds; ?life=0: none at all 
+    [desktop-1920] › tests\e2e\m7-play.spec.ts:54:3 › N1-M7 play loop › any parked vehicle can be taken: car, kapcai, taxi and pickup; horn, collision, damage and repair 
+  36 passed (16.4m)

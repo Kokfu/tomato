@@ -1,0 +1,14 @@
+
+Running 9 tests using 1 worker
+
+  ok 1 [desktop-1920] › tests\e2e\character-p5.spec.ts:67:1 › E1.1 desktop: 12 swaps in cycle order after warm-up, worst frame from tap to 1 s after <= 50 ms (31.0s)
+  ok 2 [desktop-1920] › tests\e2e\character-p5.spec.ts:79:1 › E1.1 4x CPU throttle (emulation, not a phone): worst frame <= 100 ms (41.6s)
+  ok 3 [desktop-1920] › tests\e2e\character-p5.spec.ts:88:1 › E1.2 stage timings: present, in order, and no build step longer than 25 ms (4.3s)
+  ok 4 [desktop-1920] › tests\e2e\character-p5.spec.ts:113:1 › E2.1 landing and the airborne update cost, all six characters (32.6s)
+  ok 5 [desktop-1920] › tests\e2e\character-p5.spec.ts:159:1 › E3.1 18 laps = 108 switches with the pause-menu flow (swap, then warm the next): renderer counts flat, no model piles up (14.4s)
+  ok 6 [desktop-1920] › tests\e2e\character-p5.spec.ts:196:1 › E4.1 N9 (?char): entering OP fly mode in mid-air settles the hidden body to the rest pose once, and again on a second entry (3.8s)
+  ok 7 [desktop-1920] › tests\e2e\character-p5.spec.ts:211:1 › E4.2 N9 without ?char: no settle call on entering OP mode (the no-flag game is unchanged) (2.7s)
+  ok 8 [desktop-1920] › tests\e2e\character-p5.spec.ts:222:1 › E5.1 G2: the picker warms the selected card, Confirm installs it and resumes; no warm stage runs after the game resumed (5.0s)
+  ok 9 [desktop-1920] › tests\e2e\character-p5.spec.ts:247:1 › E6.1 G1c: the first draw of a model happens hidden before it is installed (cold hook swap), and the pause menu does not start the next warm in the frames after a swap (4.9s)
+
+  9 passed (2.4m)

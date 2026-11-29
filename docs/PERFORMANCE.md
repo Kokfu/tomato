@@ -138,8 +138,8 @@ speed, Medium preset):
 | Instanced rendering | Yes: trees |
 | Geometry and texture disposal | Yes, verified by the streaming test |
 | Lazy-loaded landmarks, character, overview, routing graph | Yes |
-| Adaptive render resolution | Yes (probe-based; reverts if lowering resolution does not help) |
+| Adaptive quality (render scale, then traffic and walkers) | P3 (PLAN_SOUTH.md, `docs/south/p3/NOTES.md`): steps down while the 3 s mean frame is over 22.5 ms, floor 0.75 of the preset's pixel ratio, back up with headroom; reverts if lowering resolution does not help (`src/ui/AdaptiveQuality.ts`, `?adapt=0` off) |
 | Graphics presets Low / Medium / High | Yes; they never change geography or collision |
 | Simplified machine-detected outlines | Yes: 0.3 m tolerance at build time, Overture footprints only (never OSM); flat roofs only |
 | Texture compression | Not used: the app ships no image textures (see `LIMITATIONS.md`) |
-| Worker-based chunk meshing | Not implemented (roadmap) |
+| Worker-based chunk meshing | P1 (PLAN_SOUTH.md): a Web Worker builds every chunk stage, the landmark models and the sign boards (`src/world/worker/`, `docs/south/p1/NOTES.md`); `?worker=0` builds on the main thread as before |

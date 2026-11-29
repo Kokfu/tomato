@@ -16,7 +16,8 @@ import { nearestDrivable } from '../vehicle/RoadQuery.ts';
 import { Traffic, rng, SIZE } from './traffic.ts';
 import type { FillOptions, Obstacle } from './traffic.ts';
 import { Walkers } from './walkers.ts';
-import type { WalkOptions } from './walkers.ts';
+import type { WalkOptions, Walker } from './walkers.ts';
+import { fritterOpen, fritterPeople, fritterState } from '../world/icons/places.ts';
 import { LifeRender, PAINTS, bakeStandInWalker } from './LifeRender.ts';
 import type { ParkedDraw } from './LifeRender.ts';
 
@@ -87,6 +88,11 @@ export class Life {
   extraObstacles: readonly Obstacle[] = [];
   /** N1-M7: no parked vehicles are drawn (`?m7=0`). */
   noParked = false;
+  /**
+   * P3 (adaptive quality): the share of the preset's vehicles and walkers the streets are filled up to. Those already
+   * there are not removed: they thin out as they drive and walk away.
+   */
+  crowd = 1;
 
   constructor(host: LifeHost, quality: Quality) { this.host = host; this.quality = quality.name; }
 
@@ -233,8 +239,10 @@ export class Life {
       if (Math.hypot(fx - this.last.x, fz - this.last.y) > 60) this.fresh = 4; // moved somewhere else: fill from close by
       this.fresh = Math.max(0, this.fresh - dt);
       this.last.set(fx, fz);
-      const fill: FillOptions = { want: Math.round(b.vehicles * (1 - 0.45 * night)), rMin: b.vMin, rMax: b.vMax, far: b.vFar, kinds: b.kinds, tints: PAINTS.length };
-      const walk: WalkOptions = { want: Math.round(b.walkers * (1 - 0.5 * night) * (1 - 0.6 * rain)), rMin: b.wMin, rMax: b.wMax, far: b.wFar };
+      // icons Q3 (round 2): smoke haze keeps people indoors (fewer walkers) and thins the traffic a little
+      const smoke = this.host.world.smoke;
+      const fill: FillOptions = { want: Math.round(b.vehicles * (1 - 0.45 * night) * (1 - 0.25 * smoke) * this.crowd), rMin: b.vMin, rMax: b.vMax, far: b.vFar, kinds: b.kinds, tints: PAINTS.length };
+      const walk: WalkOptions = { want: Math.round(b.walkers * (1 - 0.5 * night) * (1 - 0.6 * rain) * (1 - 0.55 * smoke) * this.crowd), rMin: b.wMin, rMax: b.wMax, far: b.wFar };
       // what the traffic brakes for: the player (the car as two circles) and every walker
       const obs = this.obstacles;
       let n = 0;
@@ -249,6 +257,7 @@ export class Life {
         put(car.x - hx, car.z - hz, 1.0, vx, vz);
       }
       for (const p of w.list) put(p.x, p.z, 0.3, Math.sin(p.heading) * p.v, Math.cos(p.heading) * p.v);
+      for (const p of this.queue) put(p.x, p.z, 0.3, 0, 0);
       for (const o of this.extraObstacles) put(o.x, o.z, o.r, 0, 0);
       obs.length = n;
       t.update(dt, fx, fz, fill, obs, this.fresh > 0 && t.vehicles.length < fill.want * 0.7);
@@ -268,9 +277,29 @@ export class Life {
       this.walled = k;
     }
     ENV.uSignalTime.value = t.time % SIGNAL_TIMING.cycle;
-    r.sync(t.vehicles, w.list, this.age, this.parked);
+    this.fritterQueue(rain);
+    r.sync(t.vehicles, this.queue.length ? this.queue.concat(w.list) : w.list, this.age, this.parked);
     const ms = performance.now() - t0;
     this.cost += (ms - this.cost) * 0.02; this.costMax = Math.max(this.costMax * 0.999, ms);
+  }
+
+  /**
+   * Icons Q2: while the banana fritter cart trades (13:00-15:00, not in heavy rain, and only where the street section
+   * draws it) its vendor and a short queue stand at it: standing walkers, drawn with the others (no extra draw call).
+   */
+  readonly queue: Walker[] = [];
+  private fritterQueue(rain: number): void {
+    const a = fritterState.anchor, want = !!a && fritterOpen(this.host.world.hour, rain);
+    if (!want) { this.queue.length = 0; return; }
+    if (this.queue.length) return;
+    const c = this.host.world.collision, h = this.host.world.height;
+    fritterPeople(a!).forEach((p, i) => {
+      const y = c.groundAt(p.x, p.z, h.sample(p.x, p.z) + 1.5).h;
+      this.queue.push({
+        id: -1 - i, pts: new Float32Array([p.x, p.z]), cum: new Float32Array([0]), len: 0, s: 0, dir: 1, pace: 0, v: 0, wait: 0,
+        stand: true, arcade: false, x: p.x, y, z: p.z, gy: y, heading: p.heading, phase: 0, look: 7919 * (i + 3), height: i === 0 ? 1.58 : 1.6 + 0.07 * (i % 3), dead: false,
+      });
+    });
   }
 
   /** Numbers for the debug hook and the tests. */

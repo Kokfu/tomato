@@ -1,0 +1,26 @@
+{
+ "desktop-2b-residential.jpg": {
+  "LEFT": "existing",
+  "RIGHT": "south"
+ },
+ "phone-2b-residential.jpg": {
+  "LEFT": "existing",
+  "RIGHT": "south"
+ },
+ "tour-desktop-10.jpg": {
+  "LEFT": "merge",
+  "RIGHT": "s2"
+ },
+ "tour-desktop-08.jpg": {
+  "LEFT": "merge",
+  "RIGHT": "s2"
+ },
+ "tour-phone-10.jpg": {
+  "LEFT": "s2",
+  "RIGHT": "merge"
+ },
+ "tour-phone-09.jpg": {
+  "LEFT": "merge",
+  "RIGHT": "s2"
+ }
+}

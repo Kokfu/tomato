@@ -14,7 +14,7 @@ if (existsSync(OUT) && !process.argv.includes('--force')) {
 const b = DATA_BBOX;
 const bbox = `${b.south},${b.west},${b.north},${b.east}`;
 const query = `[out:json][timeout:120];(node["highway"="bus_stop"](${bbox});node["public_transport"="platform"]["bus"="yes"](${bbox}););out meta;`;
-const endpoints = ['https://overpass-api.de/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+const endpoints = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
 
 let json: any = null;
 for (let attempt = 0; attempt < 4 && !json; attempt++) {

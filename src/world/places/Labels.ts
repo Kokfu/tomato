@@ -28,6 +28,8 @@ export const SIGN_STYLES: [string, string, string][] = [
   ['#1d1b19', '#f3efe6', '#8a8376'], // black / white
   ['#efe3c8', '#5a2f1a', '#8a5a3a'], // cream / brown
   ['#0f5a3c', '#ffffff', '#ffffff'], // street-name plate (green, white text)
+  ['#eceeef', '#c0186a', '#eceeef'], // N3-M2: lettering on a silver panel (The Spring, photograph)
+  ['#d64a1f', '#ffffff', '#ee8a3c'], // N3-M2: orange-red board, white capitals (Medan Niaga Satok, photograph)
 ];
 export const STREET_STYLE = 7;
 
@@ -35,9 +37,22 @@ const ROW = 64;
 const WIDTH = 1024;
 const FONT = '"Segoe UI", "Noto Sans", "Noto Sans CJK SC", "Microsoft YaHei", "PingFang SC", Arial, sans-serif';
 
+/** P1: a 2D canvas on the page, or an OffscreenCanvas in the chunk worker (src/world/worker), which has no document. */
+const newCanvas = (w: number, h: number): HTMLCanvasElement => {
+  if (typeof document !== 'undefined') { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+  return new OffscreenCanvas(w, h) as unknown as HTMLCanvasElement;
+};
+
+/** The material of a chunk's sign mesh (also made on the main thread for signs drawn in the chunk worker). */
+export function labelMaterial(tex: THREE.Texture): THREE.MeshLambertMaterial {
+  const mat = new THREE.MeshLambertMaterial({ map: tex, emissiveMap: tex, side: THREE.DoubleSide });
+  mat.emissive = SIGN_GLOW;
+  return mat;
+}
+
 export function buildLabels(specs: LabelSpec[], maxAnisotropy = 4): THREE.Mesh | null {
   if (!specs.length) return null;
-  const measure = document.createElement('canvas').getContext('2d')!;
+  const measure = newCanvas(1, 1).getContext('2d')!;
   // 1. Lay the labels out in rows (shelf packing).
   const rects: { x: number; y: number; w: number; font: number }[] = [];
   let cx = 0, cy = 0;
@@ -54,9 +69,7 @@ export function buildLabels(specs: LabelSpec[], maxAnisotropy = 4): THREE.Mesh |
     cx += w;
   }
   const H = THREE.MathUtils.ceilPowerOfTwo(cy + ROW);
-  const canvas = document.createElement('canvas');
-  canvas.width = WIDTH;
-  canvas.height = H;
+  const canvas = newCanvas(WIDTH, H);
   const g = canvas.getContext('2d')!;
   g.textAlign = 'center';
   g.textBaseline = 'middle';
@@ -102,8 +115,7 @@ export function buildLabels(specs: LabelSpec[], maxAnisotropy = 4): THREE.Mesh |
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = maxAnisotropy;
   // N1-M6: the boards are lit at night. Every board material shares one emissive colour object (black by day).
-  const mat = new THREE.MeshLambertMaterial({ map: tex, emissiveMap: tex, side: THREE.DoubleSide });
-  mat.emissive = SIGN_GLOW;
+  const mat = labelMaterial(tex);
   const mesh = new THREE.Mesh(geo, mat);
   mesh.userData.ownMaterial = true;
   mesh.receiveShadow = true;

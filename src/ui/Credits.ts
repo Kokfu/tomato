@@ -33,7 +33,7 @@ export interface CreditEntry {
 }
 
 export const MAP_DATA_CREDITS: readonly CreditEntry[] = [
-  { item: 'Roads, rivers, buildings, places & landmarks', author: 'OpenStreetMap contributors', licence: 'ODbL 1.0', url: 'https://www.openstreetmap.org/copyright' },
+  { item: 'Roads, rivers, buildings, places & landmarks (map data of 2026-11-28)', author: 'OpenStreetMap contributors', licence: 'ODbL 1.0', url: 'https://www.openstreetmap.org/copyright' },
   { item: 'Buildings theme & Places dataset', author: 'Overture Maps Foundation', licence: 'ODbL 1.0 / CDLA-Permissive-2.0', url: 'https://docs.overturemaps.org/attribution/' },
   { item: 'Global ML Building Footprints (via Overture Maps)', author: 'Microsoft', licence: 'ODbL 1.0', url: 'https://github.com/microsoft/GlobalMLBuildingFootprints' },
   { item: 'Open Buildings footprints (via Overture Maps)', author: 'Google', licence: 'CC BY 4.0', url: 'https://sites.research.google/open-buildings/' },

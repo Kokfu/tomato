@@ -1,5 +1,5 @@
 // V5 street surface and street-level dressing for the Carpenter Street section.
-import { Kit, hex, shade, rnd } from './kit.ts';
+import { Kit, hex, shade, rnd, mix } from './kit.ts';
 import type { Col, V3 } from './kit.ts';
 import { STREET } from './geo.ts';
 import { lanternString } from './landmarks/chinese.ts';
@@ -99,6 +99,60 @@ export function pushcart(k: Kit): void {
     const a = (i / 8) * Math.PI * 2, b = ((i + 1) / 8) * Math.PI * 2;
     k.poly([[0, 2.42, 0.45], [Math.cos(b) * 1.15, 2.08, 0.45 + Math.sin(b) * 1.15], [Math.cos(a) * 1.15, 2.08, 0.45 + Math.sin(a) * 1.15]], cols[i % 2]);
   }
+}
+
+// Icons Q2: the real banana fritter cart (OSM node 6169950885; src/world/icons/places.ts). Sources: DayakDaily 2024
+// (a no-name family pushcart, horn-banana fritters only, about 1 pm to 3 pm) and The Food Pornographer 2011 (one wok of
+// hot oil, long chopsticks with scorched tips, tongs, a metal tray with the fritters laid in rows, greaseproof paper).
+// No source mentions an umbrella or a signboard, so the cart has neither. Local frame: x along the street, z towards
+// the street (customers), y up. APPROXIMATE: every dimension and colour, the burner and gas bottle, the cloth cover.
+
+/** The cart itself, always there: a steel cabinet on two wheels with a push handle and a prop leg. */
+export function fritterCart(k: Kit): void {
+  k.use('gold');
+  const steel = hex(0xb9bcc0);
+  k.box(-0.7, 0.7, 0.42, 0.9, -0.38, 0.38, steel, '', 0.8);
+  k.box(-0.72, 0.72, 0.9, 0.93, -0.4, 0.4, shade(steel, 1.12), '');
+  k.use('paint');
+  for (const s of [1, -1]) k.at({ x: -0.3, y: 0.22, z: s * 0.42, rx: Math.PI / 2 }, () => k.cyl(0, 0, -0.03, 0.03, 0.22, 0.22, 14, hex(0x1c1c1c), true));
+  k.cyl(0.62, 0, 0, 0.42, 0.025, 0.025, 5, hex(0x777777), false);
+  k.tube([[-0.7, 0.88, -0.3], [-1.05, 0.98, -0.3]], 0.018, 5, hex(0x8a8d90));
+  k.tube([[-0.7, 0.88, 0.3], [-1.05, 0.98, 0.3]], 0.018, 5, hex(0x8a8d90));
+  k.tube([[-1.05, 0.98, -0.3], [-1.05, 0.98, 0.3]], 0.02, 5, hex(0x2b2b2b));
+}
+
+/** 13:00-15:00 only: the wok on its burner, the tray of fritters in rows, chopsticks, tongs, paper, the gas bottle. */
+export function fritterCartOpen(k: Kit): void {
+  k.use('paint');
+  // gas bottle under the wok end, a burner ring, the wok and its oil
+  k.lathe(0.42, 0.05, [[0.14, 0], [0.15, 0.05], [0.15, 0.36], [0.1, 0.44], [0.03, 0.46], [0, 0.48]], 10, hex(0xb3261e));
+  k.cyl(0.38, 0, 0.93, 1.0, 0.2, 0.2, 10, hex(0x2a2a2a), false);
+  k.lathe(0.38, 0, [[0.02, 0.99], [0.16, 1.01], [0.26, 1.06], [0.33, 1.14], [0.34, 1.15]], 14, hex(0x262626));
+  k.lathe(0.38, 0, [[0.3, 1.12], [0, 1.12]], 14, hex(0x8a5a1c));
+  k.use('gold');
+  // the tray (stainless), and the fritters in rows on it
+  const tray = hex(0xc9cbcd);
+  k.box(-0.66, 0.04, 0.93, 0.955, -0.3, 0.3, tray, '');
+  for (const z of [-0.3, 0.3]) k.box(-0.66, 0.04, 0.955, 0.985, z - 0.01, z + 0.01, tray, '');
+  for (const x of [-0.66, 0.04]) k.box(x - 0.01, x + 0.01, 0.955, 0.985, -0.3, 0.3, tray, '');
+  k.use('paint');
+  for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) {
+    const x = -0.6 + c * 0.105 + (r % 2) * 0.02, z = -0.21 + r * 0.14, t = rnd(r, c, 7);
+    k.at({ x, y: 0.955, z, ry: (t - 0.5) * 0.4 }, () => k.sphere(0, 0.022, 0, 0.045, 6, 4, mix(hex(0xc8862a), hex(0x9c5a16), t), 0.55));
+  }
+  // greaseproof paper, long chopsticks across the wok, tongs on the tray
+  k.box(-0.56, -0.32, 0.93, 0.95, 0.33, 0.39, hex(0xece6d4), '');
+  k.tube([[0.16, 1.2, -0.12], [0.62, 1.1, -0.02]], 0.007, 3, hex(0xb08a58));
+  k.tube([[0.16, 1.2, -0.09], [0.62, 1.1, 0.01]], 0.007, 3, hex(0xb08a58));
+  k.tube([[-0.05, 0.99, 0.1], [-0.3, 0.97, 0.16]], 0.008, 3, hex(0x9a9da0));
+}
+
+/** Outside trading hours: the cart stands with a cloth over its top. */
+export function fritterCartShut(k: Kit): void {
+  k.use('fabric');
+  const c = hex(0x3d5f8a);
+  k.box(-0.74, 0.74, 0.93, 0.99, -0.42, 0.42, c, 'y-');
+  for (const z of [-0.43, 0.43]) k.poly([[-0.74, 0.99, z], [0.74, 0.99, z], [0.74, 0.74, z], [-0.74, 0.74, z]], shade(c, 0.85));
 }
 
 /** Festive lantern strings across the street between the two rows (world frame). */

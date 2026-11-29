@@ -1,52 +1,52 @@
 {
- "generatedAt": "2026-11-27T13:24:51.077Z",
- "osmTimestamp": "2026-11-14T16:38:21Z",
+ "generatedAt": "2026-11-28T13:57:11.810Z",
+ "osmTimestamp": "2026-11-28T13:25:20Z",
  "overtureRelease": "2026-10-21.0",
  "checks": [
   {
    "name": "projection round-trip",
    "pass": true,
-   "detail": "max 3.80e-3 mm over 441 grid points",
-   "value": 0.000003799060342313254,
+   "detail": "max 3.81e-3 mm over 441 grid points",
+   "value": 0.0000038086112104096514,
    "limit": 0.0001
   },
   {
    "name": "road vertices preserved",
    "pass": true,
-   "detail": "7219 ways, 39322 source vertices; 0 unmatched (>5 cm), max error 7.04 mm, rms 4.07 mm",
+   "detail": "14763 ways, 79708 source vertices; 0 unmatched (>5 cm), max error 7.04 mm, rms 4.08 mm",
    "value": 0.0070398707721849255,
    "limit": 0.0075
   },
   {
    "name": "road ways present",
    "pass": true,
-   "detail": "0 of 7219 source highway ways (>=2 vertices in area) missing from output"
+   "detail": "0 of 14763 source highway ways (>=2 vertices in area) missing from output"
   },
   {
    "name": "building footprints preserved",
    "pass": true,
-   "detail": "3601 buildings, 19759 vertices, max error 7.04 mm, rms 4.08 mm; 6 source buildings near the area edge not emitted; 3 footprints subdivided by landmark sites (17 vertices checked against the pieces' outlines)",
-   "value": 0.007037819125848719,
+   "detail": "9889 buildings, 50615 vertices, max error 7.05 mm, rms 4.07 mm; 19 source buildings near the area edge not emitted; 3 footprints subdivided by landmark sites (17 vertices checked against the pieces' outlines)",
+   "value": 0.007048647835307074,
    "limit": 0.0185
   },
   {
    "name": "overture footprints match source",
    "pass": true,
-   "detail": "25990 machine-detected footprints (Microsoft 17657, Google 8333) vs Overture 2026-10-21.0; 0 not found in source, 0 with wrong source label, 0 id clashes with OSM; emitted vertices: 123761, max 7.06 mm from a source vertex (limit 7.5 mm); source outline vertices: 124109, max 30.2 cm, rms 0.9 cm from the emitted outline (limit 31.5 cm = 0.3 m simplification + quantisation)",
-   "value": 0.3019894155237289,
+   "detail": "53361 machine-detected footprints (Microsoft 33542, Google 19819) vs Overture 2026-10-21.0; 0 not found in source, 0 with wrong source label, 0 id clashes with OSM; emitted vertices: 258591, max 7.06 mm from a source vertex (limit 7.5 mm); source outline vertices: 259455, max 30.4 cm, rms 1.0 cm from the emitted outline (limit 31.5 cm = 0.3 m simplification + quantisation)",
+   "value": 0.3038733407725749,
    "limit": 0.315
   },
   {
    "name": "overture footprints clear of OSM buildings",
    "pass": true,
-   "detail": "0 of 25990 machine-detected footprints have their centroid inside an OSM building footprint",
+   "detail": "0 of 53361 machine-detected footprints have their centroid inside an OSM building footprint",
    "value": 0,
    "limit": 0
   },
   {
    "name": "water outline preserved",
    "pass": true,
-   "detail": "1903 source water vertices, max boundary error 6.52 mm",
+   "detail": "2237 source water vertices, max boundary error 6.52 mm",
    "value": 0.0065202023635728915,
    "limit": 0.02
   },
@@ -63,7 +63,7 @@
   {
    "name": "bridge collision decks emitted",
    "pass": true,
-   "detail": "452 traversable deck segments across all chunks"
+   "detail": "1601 traversable deck segments across all chunks"
   },
   {
    "name": "spawn on dry open ground",

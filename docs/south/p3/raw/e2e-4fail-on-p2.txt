@@ -1,0 +1,87 @@
+
+Running 4 tests using 1 worker
+
+{"road":"Jalan Tun Abang Haji Openg (northbound carriageway)","routeMetres":2119,"drivenMetres":2120,"seconds":95,"maxKmh":92.7,"avgKmh":80.3,"fps":59.7,"maxFrameMs":57.7,"quality":"medium","chunksFetched":185,"chunksBuilt":103,"chunksDisposed":73,"maxChunkMeshes":55,"chunkMeshesAtEnd":52,"chunkDataAtEnd":112,"chunkBuildMsMax":345.2,"geometries":[234,486],"textures":[51,85],"heapMB":[206,93],"unbuiltFrames":0,"blocked":[],"impacts":0,"maxImpact":0,"impactsAt":[],"recoveries":0,"offRoadFrames":0,"frames":5670,"viewport":{"width":1920,"height":1080}}
+  x  1 [desktop-1920] › tests\e2e\driving.spec.ts:731:3 › V8 driving prototype › high-speed run: chunks stream ahead of the car, nothing is driven on before it is loaded, memory stays bounded (1.7m)
+  x  2 [desktop-1920] › tests\e2e\m6-life.spec.ts:27:3 › N1-M6 traffic and walkers › the streets of a suburb fill with vehicles and walkers; no program is compiled for them later, by day or night (13.9s)
+  x  3 [desktop-1920] › tests\e2e\m6-life.spec.ts:100:3 › N1-M6 traffic and walkers › Low preset: fewer of them, two vehicle kinds; ?life=0: none at all (20.7s)
+  x  4 [desktop-1920] › tests\e2e\m7-play.spec.ts:54:3 › N1-M7 play loop › any parked vehicle can be taken: car, kapcai, taxi and pickup; horn, collision, damage and repair (5.2s)
+
+
+  1) [desktop-1920] › tests\e2e\driving.spec.ts:731:3 › V8 driving prototype › high-speed run: chunks stream ahead of the car, nothing is driven on before it is loaded, memory stays bounded 
+
+    Error: expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 99
+    Received:    112
+
+      779 |     const R = after.lowRadius;
+      780 |     expect(r.maxChunks).toBeLessThanOrEqual((2 * R + 3) ** 2);
+    > 781 |     expect(after.inMemory).toBeLessThanOrEqual((2 * R + 3) ** 2 + 18);
+          |                            ^
+      782 |     expect(after.geo).toBeLessThan(before.geo * 2.5 + 400);
+      783 |     expect(fps).toBeGreaterThan(25);
+      784 |     expect(issues.errors).toEqual([]);
+        at C:\Users\kokfu\AppData\Local\Temp\claude\03238fc705a158ef\b118ae3d-61e5-4c69-af09-9238cde7cc7b\scratchpad\p2src\tests\e2e\driving.spec.ts:781:28
+
+    Error Context: test-results\driving-V8-driving-prototy-a76d7-loaded-memory-stays-bounded-desktop-1920\error-context.md
+
+  2) [desktop-1920] › tests\e2e\m6-life.spec.ts:27:3 › N1-M6 traffic and walkers › the streets of a suburb fill with vehicles and walkers; no program is compiled for them later, by day or night 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 22
+    Received: 0
+
+      38 |     for (const w of a.walkers) { expect(Math.abs(w.dy)).toBeLessThan(0.35); expect(w.inside).toBe(false); expect(Math.hypot(w.x - a.player[0], w.z - a.player[1])).toBeLessThan(100); }
+      39 |     expect(new Set(a.vehicles.map((v) => v.kind)).size).toBeGreaterThanOrEqual(3);
+    > 40 |     expect(a.drawn['life-walkers']).toBe(a.walkers.length);
+         |                                     ^
+      41 |     expect(a.drawn['life-shadows']).toBe(a.walkers.length + a.vehicles.length + a.parked);
+      42 |     expect(a.drawn['life-headlights']).toBe(0); // not drawn by day
+      43 |
+        at C:\Users\kokfu\AppData\Local\Temp\claude\03238fc705a158ef\b118ae3d-61e5-4c69-af09-9238cde7cc7b\scratchpad\p2src\tests\e2e\m6-life.spec.ts:40:37
+
+    Error Context: test-results\m6-life-N1-M6-traffic-and--16e45--them-later-by-day-or-night-desktop-1920\error-context.md
+
+  3) [desktop-1920] › tests\e2e\m6-life.spec.ts:100:3 › N1-M6 traffic and walkers › Low preset: fewer of them, two vehicle kinds; ?life=0: none at all 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 23
+    Received: 6
+
+      118 |     await frames(page, 300);
+      119 |     const low = await snapshot(page);
+    > 120 |     expect(low.drawn['life-shadows']).toBe(low.walkers.length + low.vehicles.length + low.parked);
+          |                                       ^
+      121 |     expect(low.vehicles.length).toBeGreaterThanOrEqual(4);
+      122 |     expect(low.vehicles.length).toBeLessThanOrEqual(10);
+      123 |     expect(low.walkers.length).toBeLessThanOrEqual(11);
+        at C:\Users\kokfu\AppData\Local\Temp\claude\03238fc705a158ef\b118ae3d-61e5-4c69-af09-9238cde7cc7b\scratchpad\p2src\tests\e2e\m6-life.spec.ts:120:39
+
+    Error Context: test-results\m6-life-N1-M6-traffic-and--2e99d-le-kinds-life-0-none-at-all-desktop-1920\error-context.md
+
+  4) [desktop-1920] › tests\e2e\m7-play.spec.ts:54:3 › N1-M7 play loop › any parked vehicle can be taken: car, kapcai, taxi and pickup; horn, collision, damage and repair 
+
+    Error: expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      63 |     await frames(page, 30);
+      64 |     const drawn = await k3d(page, (k) => Object.fromEntries(k.life.render.group.children.map((o: any) => [o.name, o.visible ? o.count : 0])));
+    > 65 |     expect(drawn['life-vehicles-3']).toBeGreaterThan(0); // kapcai
+         |                                      ^
+      66 |     expect(drawn['life-vehicles-4']).toBeGreaterThan(0); // taxi
+      67 |     expect(drawn['life-vehicles-5']).toBeGreaterThan(0); // pickup
+      68 |     // (the car's lamps are compiled when it is first got into, as since V8.3: get in and brake once before counting)
+        at C:\Users\kokfu\AppData\Local\Temp\claude\03238fc705a158ef\b118ae3d-61e5-4c69-af09-9238cde7cc7b\scratchpad\p2src\tests\e2e\m7-play.spec.ts:65:38
+
+    Error Context: test-results\m7-play-N1-M7-play-loop-an-ca222-collision-damage-and-repair-desktop-1920\error-context.md
+
+  4 failed
+    [desktop-1920] › tests\e2e\driving.spec.ts:731:3 › V8 driving prototype › high-speed run: chunks stream ahead of the car, nothing is driven on before it is loaded, memory stays bounded 
+    [desktop-1920] › tests\e2e\m6-life.spec.ts:27:3 › N1-M6 traffic and walkers › the streets of a suburb fill with vehicles and walkers; no program is compiled for them later, by day or night 
+    [desktop-1920] › tests\e2e\m6-life.spec.ts:100:3 › N1-M6 traffic and walkers › Low preset: fewer of them, two vehicle kinds; ?life=0: none at all 
+    [desktop-1920] › tests\e2e\m7-play.spec.ts:54:3 › N1-M7 play loop › any parked vehicle can be taken: car, kapcai, taxi and pickup; horn, collision, damage and repair 

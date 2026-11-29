@@ -1,0 +1,83 @@
+meta {"gl":"ANGLE (ARM, Mali-G51, OpenGL ES 3.2)","buffer":[450,875],"css":[360,700],"quality":"low","autoReset":false}
+
+03-carpenter-street: drawn 92 calls 422k tris; renderer.info at world.update 92 / 422k; renders world
+  v5-kit             23 calls   224.7k tris
+  buildings          16 calls   104.8k tris
+  furniture           8 calls    30.4k tris
+  chunk?wrap         10 calls    18.7k tris
+  roads              20 calls    16.5k tris
+  structure           7 calls    16.1k tris
+  life                3 calls     4.8k tris
+  trees               1 calls     4.4k tris
+  landmarks           1 calls     0.6k tris
+  sky                 1 calls     0.5k tris
+  dressing            1 calls     0.1k tris
+  water               1 calls     0.0k tris
+    v5 lowmergelowmerge                           11 calls   148.3k tris
+    v5 k5-paint-l-lam                              1 calls    33.3k tris
+    v5 k5-plaster-l-lam                            2 calls    27.2k tris
+    v5 k5-carpaint-l-lam                           1 calls     8.8k tris
+    v5 k5-gold-l-lam                               1 calls     3.7k tris
+    v5 k5-louvre-l-lam                             1 calls     1.1k tris
+    v5 k5-asphalt-l-lam                            1 calls     0.6k tris
+    v5 k5-tile-l-lam                               1 calls     0.5k tris
+    v5 k5-sign-l-lam                               1 calls     0.4k tris
+    v5 k5-asphaltPhoto-l-lam                       1 calls     0.4k tris
+    v5 ShaderMaterial                              1 calls     0.2k tris
+    v5 k5-shutter-l-lam                            1 calls     0.1k tris
+  without v5-kit         median 16.7 ms (saves 16.5), mean 21.6 (saves 4.0), p95 33.3, 30 objects
+  without buildings      median 16.7 ms (saves 16.5), mean 24.1 (saves 1.5), p95 33.3, 50 objects
+  without furniture      median 22.6 ms (saves 10.6), mean 25 (saves 0.6), p95 33.3, 26 objects
+  without chunk?wrap     median 33.2 ms (saves 0.0), mean 25.5 (saves 0.1), p95 33.3, 26 objects
+  without roads          median 33.2 ms (saves 0.0), mean 25.3 (saves 0.3), p95 33.3, 58 objects
+  without structure      median 33.2 ms (saves 0.0), mean 25.3 (saves 0.3), p95 33.3, 18 objects
+  without life           median 33.2 ms (saves 0.0), mean 25.7 (saves -0.1), p95 33.3, 4 objects
+  without trees          median 33.2 ms (saves 0.0), mean 25.6 (saves 0.0), p95 33.3, 3 objects
+  without landmarks      median 33.2 ms (saves 0.0), mean 26.1 (saves -0.5), p95 33.3, 14 objects
+  without sky            median 33.2 ms (saves 0.0), mean 25.5 (saves 0.1), p95 33.3, 1 objects
+  without dressing       median 33.2 ms (saves 0.0), mean 25.5 (saves 0.1), p95 33.3, 3 objects
+  without water          median 33.2 ms (saves 0.0), mean 26 (saves -0.4), p95 33.3, 13 objects
+  base 33.2 ms (mean 25.6) -> end 33.2 ms (mean 25.5)
+
+14-jalan-china-control: drawn 93 calls 381k tris; renderer.info at world.update 93 / 381k; renders world
+  v5-kit             26 calls   251.9k tris
+  furniture           9 calls    42.8k tris
+  buildings           9 calls    41.8k tris
+  trees               2 calls    15.5k tris
+  structure           6 calls     9.0k tris
+  roads              11 calls     8.7k tris
+  landmarks           3 calls     6.5k tris
+  chunk?wrap          5 calls     1.9k tris
+  player             14 calls     1.6k tris
+  life                2 calls     0.6k tris
+  water               4 calls     0.6k tris
+  sky                 1 calls     0.5k tris
+  dressing            1 calls     0.0k tris
+    v5 lowmergelowmerge                           12 calls   163.2k tris
+    v5 k5-paint-l-lam                              1 calls    33.7k tris
+    v5 k5-plaster-l-lam                            2 calls    27.2k tris
+    v5 k5-gold-l-lam                               1 calls    15.4k tris
+    v5 k5-carpaint-l-lam                           1 calls     8.8k tris
+    v5 k5-louvre-l-lam                             1 calls     1.1k tris
+    v5 k5-asphalt-l-lam                            1 calls     0.6k tris
+    v5 k5-tile-l-lam                               1 calls     0.5k tris
+    v5 k5-sign-l-lam                               1 calls     0.4k tris
+    v5 k5-asphaltPhoto-l-lam                       1 calls     0.4k tris
+    v5 ShaderMaterial                              1 calls     0.2k tris
+    v5 k5-pane-l-lam                               2 calls     0.2k tris
+  without v5-kit         median 16.7 ms (saves 16.5), mean 21.5 (saves 6.4), p95 33.3, 30 objects
+  without furniture      median 33.2 ms (saves 0.0), mean 27 (saves 0.9), p95 33.3, 26 objects
+  without buildings      median 33.2 ms (saves 0.0), mean 26.8 (saves 1.1), p95 33.3, 50 objects
+  without trees          median 33.2 ms (saves 0.0), mean 27.4 (saves 0.5), p95 33.3, 3 objects
+  without structure      median 33.2 ms (saves 0.0), mean 27.4 (saves 0.5), p95 33.3, 18 objects
+  without roads          median 33.2 ms (saves 0.0), mean 27.9 (saves 0.0), p95 33.3, 58 objects
+  without landmarks      median 33.2 ms (saves 0.0), mean 27 (saves 0.9), p95 33.3, 14 objects
+  without chunk?wrap     median 33.2 ms (saves 0.0), mean 27.6 (saves 0.3), p95 33.3, 26 objects
+  without player         median 33.2 ms (saves 0.0), mean 27.7 (saves 0.2), p95 33.3, 16 objects
+  without life           median 33.2 ms (saves 0.0), mean 27.8 (saves 0.1), p95 33.3, 3 objects
+  without water          median 33.2 ms (saves 0.0), mean 28.2 (saves -0.3), p95 33.3, 13 objects
+  without sky            median 16.7 ms (saves 16.5), mean 25 (saves 2.9), p95 33.3, 1 objects
+  without dressing       median 33.2 ms (saves 0.0), mean 28.3 (saves -0.4), p95 33.3, 3 objects
+  base 33.2 ms (mean 27.9) -> end 33.2 ms (mean 27.6)
+
+written C:/Users/kokfu/AppData/Local/Temp/claude/944f5975de4dea9d/d89c58d2-6b6d-4d62-9a5e-cc15e753c203/scratchpad/lt-14.json

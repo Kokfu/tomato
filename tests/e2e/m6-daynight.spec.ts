@@ -60,7 +60,9 @@ test.describe('N1-M6 day/night and rain', () => {
     await frames(page, 5);
     const rainyDay = await lights(page);
     expect(rainyDay.sun).toBeLessThan(day.sun * 0.3);
-    expect(rainyDay.pools).toBe(true); // lamps come on under a storm sky
+    // lamps come on under a storm sky (their heads glow), but N3-M3: their light on the ground is lost in daylight
+    expect(rainyDay.lamp).toBeGreaterThan(day.lamp);
+    expect(rainyDay.pools).toBe(false);
     await k3d(page, (k) => k.setRain('off', 0));
     await frames(page, 5);
     const again = await lights(page);

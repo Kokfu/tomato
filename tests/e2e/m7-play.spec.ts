@@ -5,6 +5,7 @@ import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { watch, start, seedCharacter, frames } from './helpers.ts';
 import { carState, placeCar, driveRoute } from './driving-helpers.ts';
+import { drawCheck, lookAt } from './life-helpers.ts';
 import { CHINA } from '../../src/v5/geo.ts';
 import { CAR_START } from '../../src/vehicle/VehiclePhysics.ts';
 
@@ -60,12 +61,16 @@ test.describe('N1-M7 play loop', () => {
     const starters: { id: number; drive: string; d: number; dy: number }[] = await k3d(page, (k) => k.play.parked.filter((p: any) => String(p.key).startsWith('start:')).map((p: any) => ({ id: p.id, drive: p.drive, d: Math.hypot(p.x - k.driving.car.x, p.z - k.driving.car.z), dy: p.y - k.world.collision.groundAt(p.x, p.z, p.y + 0.5).h })));
     expect(starters.map((s) => s.drive).sort()).toEqual(['kapcai', 'pickup', 'taxi']);
     for (const s of starters) { expect(s.d).toBeLessThan(60); expect(Math.abs(s.dy)).toBeLessThan(0.15); }
-    // they are drawn (in the traffic's meshes), and the first frames with them are over
+    // they are drawn (each in the traffic's mesh of its kind, when looked at: P2 draws only what is in view),
+    // and the first frames with them are over
     await frames(page, 30);
-    const drawn = await k3d(page, (k) => Object.fromEntries(k.life.render.group.children.map((o: any) => [o.name, o.visible ? o.count : 0])));
-    expect(drawn['life-vehicles-3']).toBeGreaterThan(0); // kapcai
-    expect(drawn['life-vehicles-4']).toBeGreaterThan(0); // taxi
-    expect(drawn['life-vehicles-5']).toBeGreaterThan(0); // pickup
+    for (const s of starters) {
+      const q: { x: number; z: number } = await page.evaluate((id) => (window as any).__k3d.play.parked.find((p: any) => p.id === id), s.id);
+      await lookAt(page, q.x, q.z);
+      const d = await drawCheck(page);
+      expect(d.drawn.parked, s.drive).toContain(s.id);
+      expect([d.missing, d.noMesh, d.stray]).toEqual([[], [], 0]);
+    }
     // (the car's lamps are compiled when it is first got into, as since V8.3: get in and brake once before counting)
     expect(await standBeside(page, 0)).toBe(true);
     await frames(page, 4);

@@ -1,0 +1,74 @@
+{
+ "desktop-1-trunk.jpg": {
+  "LEFT": "existing",
+  "RIGHT": "south",
+  "south": "s1-trunk-tun-jugah",
+  "existing": "c1-tour-12-trunk-road-openg"
+ },
+ "desktop-2-residential.jpg": {
+  "LEFT": "existing",
+  "RIGHT": "south",
+  "south": "s2-residential-lapangan-terbang-5h",
+  "existing": "c2-tour-11-residential-overture"
+ },
+ "desktop-3-shoprow.jpg": {
+  "LEFT": "south",
+  "RIGHT": "existing",
+  "south": "s3-shoprow-jalan-stampin",
+  "existing": "c3-shoprow-sungai-maong-tengah"
+ },
+ "desktop-4-roundabout.jpg": {
+  "LEFT": "south",
+  "RIGHT": "existing",
+  "south": "s4-roundabout-taman-hui-sing",
+  "existing": "c4-roundabout-jalan-demak"
+ },
+ "desktop-5-signals.jpg": {
+  "LEFT": "existing",
+  "RIGHT": "south",
+  "south": "s5-signals-song-x-urat-mata",
+  "existing": "c5-signals-simpang-tiga-x-tabuan"
+ },
+ "desktop-6-airport-road.jpg": {
+  "LEFT": "existing",
+  "RIGHT": "south",
+  "south": "s6-airport-road",
+  "existing": "c6-trunk-tun-ahmad-zaidi-adruce"
+ },
+ "phone-1-trunk.jpg": {
+  "LEFT": "existing",
+  "RIGHT": "south",
+  "south": "s1-trunk-tun-jugah",
+  "existing": "c1-tour-12-trunk-road-openg"
+ },
+ "phone-2-residential.jpg": {
+  "LEFT": "existing",
+  "RIGHT": "south",
+  "south": "s2-residential-lapangan-terbang-5h",
+  "existing": "c2-tour-11-residential-overture"
+ },
+ "phone-3-shoprow.jpg": {
+  "LEFT": "south",
+  "RIGHT": "existing",
+  "south": "s3-shoprow-jalan-stampin",
+  "existing": "c3-shoprow-sungai-maong-tengah"
+ },
+ "phone-4-roundabout.jpg": {
+  "LEFT": "existing",
+  "RIGHT": "south",
+  "south": "s4-roundabout-taman-hui-sing",
+  "existing": "c4-roundabout-jalan-demak"
+ },
+ "phone-5-signals.jpg": {
+  "LEFT": "existing",
+  "RIGHT": "south",
+  "south": "s5-signals-song-x-urat-mata",
+  "existing": "c5-signals-simpang-tiga-x-tabuan"
+ },
+ "phone-6-airport-road.jpg": {
+  "LEFT": "south",
+  "RIGHT": "existing",
+  "south": "s6-airport-road",
+  "existing": "c6-trunk-tun-ahmad-zaidi-adruce"
+ }
+}

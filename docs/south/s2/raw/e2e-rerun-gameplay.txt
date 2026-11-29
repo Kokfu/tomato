@@ -1,0 +1,7 @@
+
+Running 1 test using 1 worker
+
+road length 2740 m, reached=true, fetched 74->116, disposed 100, loaded 42, max build 145.9 ms
+  ok 1 [desktop-1920] › tests\e2e\gameplay.spec.ts:234:3 › gameplay › chunks stream in ahead of the player and old ones are released (2.8m)
+
+  1 passed (2.9m)

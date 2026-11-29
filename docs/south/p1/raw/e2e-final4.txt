@@ -1,0 +1,62 @@
+
+Running 31 tests using 1 worker
+
+[1/31] [desktop-1920] › tests\e2e\district.spec.ts:20:3 › Main Bazaar district › the character walks the whole street without leaving the ground or entering a building
+[2/31] [desktop-1920] › tests\e2e\district.spec.ts:35:3 › Main Bazaar district › the covered five-foot ways of two blocks are walkable end to end between piers and goods
+[3/31] [desktop-1920] › tests\e2e\district.spec.ts:49:3 › Main Bazaar district › parked cars, piers and shopfronts block the character
+[4/31] [desktop-1920] › tests\e2e\district.spec.ts:77:3 › Main Bazaar district › pinned verified businesses carry a sign; unverified pinned businesses stay on their lot without one
+[5/31] [desktop-1920] › tests\e2e\driving.spec.ts:92:3 › V8 driving prototype › default V7: walk to the car, E to get in, drive forward, brake, reverse, stop, E to get out, walk on
+[6/31] [desktop-1920] › tests\e2e\driving.spec.ts:225:3 › V8 driving prototype › V4: steering, handbrake, off-road note and R back to the road
+[7/31] [desktop-1920] › tests\e2e\driving.spec.ts:290:3 › V8 driving prototype › V4: collisions: a shophouse wall, a parked car and the river stop the car
+[8/31] [desktop-1920] › tests\e2e\driving.spec.ts:367:52 › V8 driving prototype › default V7: drives round a real block through four junctions, on the road surface all the way
+[9/31] [desktop-1920] › tests\e2e\driving.spec.ts:367:52 › V8 driving prototype › V4: drives round a real block through four junctions, on the road surface all the way
+[10/31] [desktop-1920] › tests\e2e\driving.spec.ts:397:3 › V8 driving prototype › default V7: lane keeping between the two rows of parked cars at 12 km/h
+[11/31] [desktop-1920] › tests\e2e\driving.spec.ts:448:3 › V8 driving prototype › default V7, V8.2: R puts the car at a verified safe place (Jalan China lane, Jalan Carpenter, a junction, parked cars, a building, unloaded ground)
+[desktop-1920] › tests\e2e\driving.spec.ts:448:3 › V8 driving prototype › default V7, V8.2: R puts the car at a verified safe place (Jalan China lane, Jalan Carpenter, a junction, parked cars, a building, unloaded ground)
+{"china":{"s":60.13546337818349,"o":0.02023270158818491,"tried":21},"parked":{"from":[61.10918926754327,4.973799150320701e-14],"to":[62.069553054703576,6.394884621840902e-14],"recent":4},"building":{"s":39.98356809392206,"o":-0.27242312371189925,"tried":2},"carpenter":{"x":219.32965172275905,"z":46.82421461223749,"tried":14},"junction":{"x":152.95700435262864,"z":24.45038633620301,"road":"Upper China Street","tried":1},"unloaded":{"first":{"ok":false,"reason":"loading","tried":0},"second":{"ok":true,"pose":{"x":152.95700435262864,"z":24.45038633620301,"heading":-0.5949239578362115},"source":"recent","tried":1}}}
+
+[12/31] [desktop-1920] › tests\e2e\driving.spec.ts:583:3 › V8 driving prototype › default V7 acceptance: pause menu Drive Car, E, hold W: the car pulls out and drives down Jalan China without touching a parked car
+[13/31] [desktop-1920] › tests\e2e\driving.spec.ts:645:3 › V8 driving prototype › default V7: switching between driving, OP fly mode and walking
+[14/31] [desktop-1920] › tests\e2e\driving.spec.ts:731:3 › V8 driving prototype › high-speed run: chunks stream ahead of the car, nothing is driven on before it is loaded, memory stays bounded
+[desktop-1920] › tests\e2e\driving.spec.ts:731:3 › V8 driving prototype › high-speed run: chunks stream ahead of the car, nothing is driven on before it is loaded, memory stays bounded
+{"road":"Jalan Tun Abang Haji Openg (northbound carriageway)","routeMetres":2119,"drivenMetres":2120,"seconds":95,"maxKmh":92.7,"avgKmh":80.3,"fps":59.7,"maxFrameMs":129,"quality":"medium","chunksFetched":125,"chunksBuilt":103,"chunksDisposed":73,"maxChunkMeshes":55,"chunkMeshesAtEnd":52,"chunkDataAtEnd":96,"chunkBuildMsMax":99.1,"geometries":[165,480],"textures":[48,85],"heapMB":[131,104],"unbuiltFrames":0,"blocked":[],"impacts":0,"maxImpact":0,"impactsAt":[],"recoveries":0,"offRoadFrames":0,"frames":5669,"viewport":{"width":1920,"height":1080}}
+
+[15/31] [desktop-1920] › tests\e2e\gameplay.spec.ts:9:3 › gameplay › spawns on valid walkable ground with collision loaded
+[16/31] [desktop-1920] › tests\e2e\gameplay.spec.ts:22:3 › gameplay › W/A/S/D move relative to the camera, Shift runs, Space jumps
+[17/31] [desktop-1920] › tests\e2e\gameplay.spec.ts:80:3 › gameplay › camera follows the character and rotates with the mouse
+[18/31] [desktop-1920] › tests\e2e\gameplay.spec.ts:116:3 › gameplay › cannot walk through buildings
+[19/31] [desktop-1920] › tests\e2e\gameplay.spec.ts:145:3 › gameplay › the river blocks walking; only the bridge crosses it
+[20/31] [desktop-1920] › tests\e2e\gameplay.spec.ts:158:3 › gameplay › Darul Hana Bridge is traversable end to end
+[21/31] [desktop-1920] › tests\e2e\gameplay.spec.ts:190:3 › gameplay › movement is frame-rate independent
+[desktop-1920] › tests\e2e\gameplay.spec.ts:190:3 › gameplay › movement is frame-rate independent
+distance in 2.5 s at 15/30/60/144 fps: 11.631 / 11.458 / 11.458 / 11.428 m
+
+[22/31] [desktop-1920] › tests\e2e\gameplay.spec.ts:234:3 › gameplay › chunks stream in ahead of the player and old ones are released
+[desktop-1920] › tests\e2e\gameplay.spec.ts:234:3 › gameplay › chunks stream in ahead of the player and old ones are released
+road length 1686 m, reached=true, fetched 74->129, disposed 104, loaded 47, max build 117.0 ms
+
+[23/31] [desktop-1920] › tests\e2e\landmarks.spec.ts:80:3 › landmark models › load only near the landmark, switch LOD with distance and are released far away
+[24/31] [desktop-1920] › tests\e2e\landmarks.spec.ts:124:3 › landmark models › switching render modes hands the temple-area sites between the renderers, never two copies
+[25/31] [desktop-1920] › tests\e2e\landmarks.spec.ts:149:3 › landmark models › the player walks into the forecourt and the food court; halls, stalls and the stage block
+[26/31] [desktop-1920] › tests\e2e\landmarks.spec.ts:179:3 › landmark models › the street past the landmarks stays walkable and chunks keep streaming
+[27/31] [desktop-1920] › tests\e2e\landmarks.spec.ts:194:3 › landmark models › the Harmony Arch is an open gate: the player walks through it, its columns block
+[28/31] [desktop-1920] › tests\e2e\landmarks.spec.ts:212:3 › landmark models › graphics presets never remove landmark geometry
+[29/31] [desktop-1920] › tests\e2e\opmode.spec.ts:16:3 › OP fly mode › is off by default; P and the button toggle it; walking resumes from the same place
+[30/31] [desktop-1920] › tests\e2e\opmode.spec.ts:93:3 › OP fly mode › travels to landmarks after loading their chunk, and can put the character down there
+[31/31] [desktop-1920] › tests\e2e\opmode.spec.ts:134:3 › OP fly mode › fast flight across chunk borders keeps streaming
+[desktop-1920] › tests\e2e\opmode.spec.ts:134:3 › OP fly mode › fast flight across chunk borders keeps streaming
+fast flight: 1787 m west, chunk under camera built on 100% of frames, max chunk build 13.8 ms
+
+  Slow test file: [desktop-1920] › tests\e2e\driving.spec.ts (5.5m)
+  Slow test file: [desktop-1920] › tests\e2e\gameplay.spec.ts (5.4m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  31 passed (14.5m)
+
+Running 2 tests using 1 worker
+
+[1/2] [laptop-1366] › tests\e2e\production.spec.ts:37:3 › production › static build boots from a sub-path and is playable
+[2/2] [laptop-1366] › tests\e2e\production.spec.ts:76:3 › production › initial download stays within the size targets (measured on what a first visit actually downloads)
+[laptop-1366] › tests\e2e\production.spec.ts:76:3 › production › initial download stays within the size targets (measured on what a first visit actually downloads)
+first-visit download (gzip): app 2.30 MB (107 files, charGlbs=models/characters/man.glb), map data 0.57 MB
+
+  2 passed (17.5s)
