@@ -297,7 +297,7 @@ group and street index only, no names, like `jobs.json`; ~20-30 kB, fetched with
 | E0 | Core: tuning file, ledger, save v2 with migration, flags, baseline | Sonnet Medium | DONE | `82bc3cc` | `economy.json`, ledger, `k3d.save2` with v1 migration, `?econ=0`, phone apps and Wallet. Baseline RM 1.68 (delivery) and 1.98 (taxi) a minute. Unit 350/350, E0 e2e 6/6, regression 19/20 (flake also on `eb521e8`); phone at 60 fps as night 2, no new shader compiles (`docs/economy/e0/`) |
 | EM | Merge the south line (S2 + icons rounds 2-5, `3d33197`) before E1; bring in the `services.json` generator and regenerate it on the big map | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | DONE | `5e8324e` (merge), `0f4e1ee` (services) | Merged as one commit; E0's reserved economy flag `places` renamed `services` (N3-M2's `places` is a world flag). `services.json` 913 places, 23.6 kB (was 429). Unit 417/417, full e2e 185/185 (econ-* 6/6, m7-play with `?econ=0` 3/3); desktop bench A against `3d33197`: p95 median 24.55 vs 24.75 ms, no cost. Phone check deferred to EP (`docs/economy/em/`) |
 | E1 | Places to spend on the map, and hire and own | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
-| E1a | *proposed split:* `services.json` in the game (shared types in `src/play/`, versioned fetch), minimap icons by kind, "Find the nearest..." with GPS | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E1a | *proposed split:* `services.json` in the game (shared types in `src/play/`, versioned fetch), minimap icons by kind, "Find the nearest..." with GPS | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | DONE | `8df1be7` | Flag `services`: 913 places read with the build's data hash; icons of eleven kinds on the minimap (up to 24 within 400 m, a grid lookup at 4 Hz); the Map app's "Find the nearest..." routes the GPS by road ("a petrol station, Jalan ..."). Earn rate unchanged. Unit 424/424, targeted e2e 17/17 ; desktop bench A against `ce2286a`: p95 median of the quiet pairs 24.9 vs 25.7 ms, no cost. Phone deferred to EP (`docs/economy/e1/`) |
 | E1b | *proposed split:* hire and own: the rule-parked vehicles hired (unlock fee, meter), the Jalan China hatch owned | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
 | E2 | Fuel, workshops, upgrades and paint | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
 | E2a | *proposed split:* fuel: a tank per vehicle, the empty-tank limp, filling at a forecourt, the can by phone | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
@@ -562,3 +562,17 @@ lights and one-way streets only. The questions are kept below for the record.
   23.6 kB. The Overture limit stays 0.75 (at 0.5 the file would be 29.5 kB, at the edge of the 30 kB budget).
 - 2026-11-29 EM: the e2e suite uses the south line's per-checkout port (5200-5999, hashed from the checkout's path, a fresh
   server every run); E0's `PUBLIC_PORT=5174` is gone from `playwright.config.ts`.
+- 2026-11-29 E1a: "Find the nearest..." is a screen of the Map app, not a fifth app on the home grid; reason: it is a GPS
+  action, and the grid of four apps keeps its fit on a 360 px phone and sideways.
+- 2026-11-29 E1a: terrace streets are neither listed nor drawn; reason: they are inferred from building shapes, not mapped,
+  and are homes (E5). The eleven other groups are all findable, blocks of flats included.
+- 2026-11-29 E1a: `services.json` is fetched once the game runs (not when the phone first opens, as section 3 said), with
+  `withDataVersion` (the build hash, which covers the file); reason: the minimap icons need it near the start. 8.9 kB gzipped.
+  `jobs.json` keeps the manifest hash it had (not this milestone's change).
+- 2026-11-29 E1a: icons for at most 24 places within 400 m, drawn on the 2D minimap canvas (one small canvas per kind; no
+  WebGL); the GPS's goal larger with a ring. Not on the full map yet.
+- 2026-11-29 E1a: the nearest by road is the shortest road route among the six nearest in a straight line, searched one a
+  frame and stopped early once the straight line is no shorter than the best road; the GPS then plans its own route.
+- 2026-11-29 E1a: kinds are labelled "a petrol station", "a car workshop", "a motorcycle workshop", "a spray and detailing
+  shop", "a car dealer", "a motorcycle dealer", "a clothes shop", "a hardware shop, market or freight yard", "a post office
+  or courier depot", "a block of flats", "a jetty", then the mapped street.
