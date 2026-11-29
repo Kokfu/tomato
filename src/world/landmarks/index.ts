@@ -26,6 +26,9 @@ import { buildVivacity } from './vivacity.ts';
 import { EDGE_IDS, SARADISE_IDS, SARADISE_PARK_CHUNKS, saradiseEnabled } from '../district/saradise.ts';
 import { buildSaradise } from './saradise.ts';
 import { buildSaradiseParking } from './saradiseParking.ts';
+import { AIRPORT_PARK_CHUNKS, airfieldChunks, airportEnabled } from '../district/airport.ts';
+import { TERMINAL_IDS, TOWER } from '../district/airportData.ts';
+import { JET_BRIDGE_IDS, buildAirfield, buildAirportPark, buildJetBridges, buildTerminal, buildTower } from './airport.ts';
 
 /**
  * Register custom landmark models (overrides for generic generated buildings).
@@ -65,5 +68,14 @@ export function registerLandmarks(manager: LandmarkManager): void {
   if (saradiseEnabled()) {
     manager.register({ buildingIds: [...SARADISE_IDS, ...EDGE_IDS], build: buildSaradise });
     manager.register({ buildingIds: [], chunks: SARADISE_PARK_CHUNKS, build: buildSaradiseParking });
+  }
+  // S3c: Kuching International Airport (?airport=0 = S2): the airfield's paint, fence and airliners by chunk, the
+  // terminal and the tower over their mapped outlines, glazed tunnels on the mapped jet bridges, the car park's bays.
+  if (airportEnabled()) {
+    manager.register({ buildingIds: [], chunks: airfieldChunks(), build: buildAirfield });
+    manager.register({ buildingIds: [TERMINAL_IDS.landside, TERMINAL_IDS.airside], build: buildTerminal });
+    manager.register({ buildingIds: [TOWER.id], build: buildTower });
+    manager.register({ buildingIds: [], roadIds: JET_BRIDGE_IDS, build: buildJetBridges });
+    manager.register({ buildingIds: [], chunks: AIRPORT_PARK_CHUNKS, build: buildAirportPark });
   }
 }

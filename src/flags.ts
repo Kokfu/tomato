@@ -28,11 +28,12 @@ export interface Flags {
   readonly nightlight: boolean;
   readonly malls: boolean;
   readonly saradise: boolean;
+  readonly airport: boolean;
   readonly lab: boolean;
 }
 
 /** Flags that ?lab=1 switches on. Add a name here only when the owner approves it for the preview. */
-export const LAB_FLAGS = ['v9', 'ux1', 'c1', 'char', 'm5', 'life', 'm7', 'roads', 'signals', 'inferredSignals', 'icons', 'places', 'nightlight', 'malls', 'saradise'] as const;
+export const LAB_FLAGS = ['v9', 'ux1', 'c1', 'char', 'm5', 'life', 'm7', 'roads', 'signals', 'inferredSignals', 'icons', 'places', 'nightlight', 'malls', 'saradise', 'airport'] as const;
 
 /** Pure: parse a query string such as "?v9=0". `defaultOn` is what a flag without a parameter means. */
 export function parseFlags(search: string, defaultOn = true): Flags {
@@ -54,6 +55,7 @@ export function parseFlags(search: string, defaultOn = true): Flags {
     nightlight: resolve('nightlight'),
     malls: resolve('malls'), // S3a: The Spring all round (car parks, entrances, height) and Vivacity Megamall
     saradise: resolve('saradise'), // S3b: Saradise's four shop-office blocks, their car parks and the mapped shops' boards
+    airport: resolve('airport'), // S3c: Kuching International Airport (airfield paint and markings, terminal, tower, fence, aircraft, car park)
     lab: q.get('lab') === '1',
   });
 }

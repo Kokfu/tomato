@@ -3,7 +3,7 @@
 // (tests/e2e/driving-helpers.ts driveRoute, real time) and records every frame.
 //
 // Usage: node tools/dev/drive-bench.ts [--dist=dist] [--port=4181] [--out=test-results/drive-bench.json]
-//        [--scenarios=A,B,C,D,E,F,G,H,V]  (S3a: H, V stand at the mall tour cameras 16 and 15; S3b: S at Saradise, view 17) [--quality=medium] [--runs=2]
+//        [--scenarios=A,B,C,D,E,F,G,H,V]  (S3a: H, V stand at the mall tour cameras 16 and 15; S3b: S at Saradise, view 17; S3c: K at the airport kerb, view 19) [--quality=medium] [--runs=2]
 // Scenarios: A stationary at Jalan China, B the 88 m Jalan China lane, C the block loop (Carpenter, Bishopgate,
 // Main Bazaar), D the 2 km high-speed run on Jalan Tun Abang Haji Openg (crosses many chunk borders),
 // E the central-city loop (Main Bazaar -> India Street south edge -> City Mosque -> Jalan Gambier -> Main Bazaar -> Padungan),
@@ -28,9 +28,9 @@ const opt = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--$
 const DIST = opt('dist', 'dist'), PORT = +opt('port', '4181'), OUT = opt('out', 'test-results/drive-bench.json');
 /** --mobile: V8.5 phone emulation (390x844 CSS px, DPR 3, touch, mobile viewport); pair with --quality=low --cpu=4. Emulated, not a real phone. */
 const MOBILE = process.argv.includes('--mobile');
-/** S3a/S3b: standing scenes at tour cameras: x, z, yaw, pitch (tools/dev/city-tour.json views 16, 15 and 17). */
-const STAND_NAME: Record<string, string> = { H: 'The Spring west', V: 'Vivacity', S: 'Saradise' };
-const STAND: Record<string, [number, number, number, number]> = { H: [1343.1, 2470, -2.103, 0], V: [2600, 3398, -2.3, -0.12], S: [2003, 5940.5, 1.64, 0.02] };
+/** S3a/S3b/S3c: standing scenes at tour cameras: x, z, yaw, pitch (tools/dev/city-tour.json views 16, 15, 17 and 19). */
+const STAND_NAME: Record<string, string> = { H: 'The Spring west', V: 'Vivacity', S: 'Saradise', K: 'Airport kerb' };
+const STAND: Record<string, [number, number, number, number]> = { H: [1343.1, 2470, -2.103, 0], V: [2600, 3398, -2.3, -0.12], S: [2003, 5940.5, 1.64, 0.02], K: [-440, 7858, -1.7, -0.17] };
 const SCEN = opt('scenarios', MOBILE ? 'A,C,E' : 'A,B,C,D,E').split(','), QUALITY = opt('quality', 'medium'), RUNS = +opt('runs', '2');
 /** --dev: run against the Vite dev server (as the e2e suite does) instead of a production build. */
 const DEV = process.argv.includes('--dev');

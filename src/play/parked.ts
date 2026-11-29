@@ -11,6 +11,7 @@ import { FURN, ROAD_TYPES } from '../world/types.ts';
 import { rnd } from '../v5/kit.ts';
 import { inMallCarPark } from '../world/district/malls.ts';
 import { inSaradise } from '../world/district/saradise.ts';
+import { inAirportCarPark } from '../world/district/airport.ts';
 import { KIND, SIZE } from '../life/traffic.ts';
 import type { DriveKind } from '../vehicle/VehiclePhysics.ts';
 
@@ -84,6 +85,8 @@ export function parkingSpots(d: ChunkData, tints = 12): Spot[] {
       if (inMallCarPark(ex + nx * mid, ez + nz * mid)) continue;
       // S3b: Saradise's kerbs are its bays (district/saradise.ts), with their own cars
       if (inSaradise(ex + nx * mid, ez + nz * mid)) continue;
+      // S3c: nor along the airport car park's aisles (district/airport.ts)
+      if (inAirportCarPark(ex + nx * mid, ez + nz * mid)) continue;
       if (posts.length && tooNear(posts, ex + nx * mid, ez + nz * mid, dx, dz, size.half + 0.6, size.hw + 0.5)) continue;
       out.push({ key: `${d.cx}_${d.cz}:${ri}:${n}`, ex, ez, nx, nz, fx: dx * side, fz: dz * side, service, kind, tint: Math.floor(rnd(seed, n, 74) * tints) });
     }

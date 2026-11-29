@@ -9,6 +9,7 @@ import { patchHeroData } from '../district/indiaStreet.ts';
 import { patchPlacesData } from '../district/places3.ts';
 import { patchMallsData } from '../district/malls.ts';
 import { patchSaradiseData } from '../district/saradise.ts';
+import { patchAirportData } from '../district/airport.ts';
 
 /** Every correction to a downloaded chunk, in order. Add new ones here, not in ChunkManager.fetchChunk. */
 export function patchChunkData(data: ChunkData): void {
@@ -22,6 +23,8 @@ export function patchChunkData(data: ChunkData): void {
   patchMallsData(data);
   // S3b: Saradise's blocks: 4 storeys and their five-foot ways (district/saradise.ts; not with ?saradise=0).
   patchSaradiseData(data);
+  // S3c: the airport's hall loses its kerb strip, the terminal buildings get their drawn heights (district/airport.ts).
+  patchAirportData(data);
 }
 
 /** A cheap summary of a patched chunk (counts, ids, widths, heights) that differs when the corrections differ. */

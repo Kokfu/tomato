@@ -1,0 +1,31 @@
+== fix-res1-1 02:10:15
+=== G airport cold
+  median 18.1 p95 29.9 p99 35.5 worst 82 >50 42 >100 0
+  adapt {"settledS":16,"enabled":true,"scale":0.95,"detail":0,"meanMs":19.6,"windows":197,"log":[{"t":154.2,"scale":0.95,"detail":0,"meanMs":22.8,"why":"over"},{"t":170.3,"scale":1,"detail":0,"meanMs"
+  thermal {"before":{"at":"2026-11-29T18:10:26.343Z","battery":35,"level":100,"gpu":49,"cluster0":45,"shell_frame":33.857,"cluster1":49,"thermalStatus":0},"after":{"at":"2026-11-29T18:20:36.128Z","bat
+=== K Airport kerb standing cold
+  median 17.1 p95 28.5 p99 31.5 worst 35 >50 0 >100 0
+  adapt {"settledS":25,"enabled":true,"scale":1,"detail":0,"meanMs":17.8,"windows":208,"log":[{"t":154.2,"scale":0.95,"detail":0,"meanMs":22.8,"why":"over"},{"t":170.3,"scale":1,"detail":0,"meanMs":18
+  thermal {"before":{"at":"2026-11-29T18:21:04.019Z","battery":38,"level":100,"gpu":63,"cluster0":57,"shell_frame":38.386,"cluster1":59,"thermalStatus":0},"after":{"at":"2026-11-29T18:21:15.200Z","bat
+meta {"loadMs":6446,"programsAtReady":67,"quality":"low","pixelRatio":1.25,"mode":"c","gl":"ANGLE (ARM, Mali-G51, OpenGL ES 3.2)","css":[360,700],"dpr":3,"buffer":[450,875],"ua":"Mozilla/5.0 (Linux; A
+== fix-res1-2 02:21:16
+=== G airport cold
+  median 18.2 p95 30 p99 35.3 worst 105.1 >50 40 >100 1
+  adapt {"settledS":15,"enabled":true,"scale":0.95,"detail":0,"meanMs":19.5,"windows":194,"log":[{"t":39.9,"scale":0.95,"detail":0,"meanMs":23.5,"why":"over"},{"t":128.1,"scale":1,"detail":0,"meanMs":
+  thermal {"before":{"at":"2026-11-29T18:23:02.948Z","battery":36,"level":100,"gpu":54,"cluster0":49,"shell_frame":35.633,"cluster1":53,"thermalStatus":0},"after":{"at":"2026-11-29T18:33:03.688Z","bat
+=== K Airport kerb standing cold
+  median 17 p95 27.8 p99 30.9 worst 34.4 >50 0 >100 0
+  adapt {"settledS":25,"enabled":true,"scale":1,"detail":0,"meanMs":18.3,"windows":205,"log":[{"t":39.9,"scale":0.95,"detail":0,"meanMs":23.5,"why":"over"},{"t":128.1,"scale":1,"detail":0,"meanMs":17.
+  thermal {"before":{"at":"2026-11-29T18:33:31.479Z","battery":38,"level":99,"gpu":65,"cluster0":57,"shell_frame":38.724,"cluster1":60,"thermalStatus":0},"after":{"at":"2026-11-29T18:33:42.041Z","batt
+meta {"loadMs":7379,"programsAtReady":67,"quality":"low","pixelRatio":1.25,"mode":"c","gl":"ANGLE (ARM, Mali-G51, OpenGL ES 3.2)","css":[360,700],"dpr":3,"buffer":[450,875],"ua":"Mozilla/5.0 (Linux; A
+== fix-res1-3 02:33:42
+=== G airport cold
+  median 18.2 p95 29.9 p99 35.3 worst 87.1 >50 43 >100 0
+  adapt {"settledS":15,"enabled":true,"scale":1,"detail":0,"meanMs":20.3,"windows":195,"log":[{"t":40.1,"scale":0.95,"detail":0,"meanMs":23.3,"why":"over"},{"t":95.3,"scale":1,"detail":0,"meanMs":18.3
+  thermal {"before":{"at":"2026-11-29T18:35:55.598Z","battery":36,"level":99,"gpu":50,"cluster0":48,"shell_frame":35.112,"cluster1":49,"thermalStatus":0},"after":{"at":"2026-11-29T18:45:56.763Z","batt
+=== K Airport kerb standing cold
+  median 17 p95 28.5 p99 30.6 worst 33 >50 0 >100 0
+  adapt {"settledS":15,"enabled":true,"scale":1,"detail":0,"meanMs":18.1,"windows":203,"log":[{"t":40.1,"scale":0.95,"detail":0,"meanMs":23.3,"why":"over"},{"t":95.3,"scale":1,"detail":0,"meanMs":18.3
+  thermal {"before":{"at":"2026-11-29T18:46:14.376Z","battery":38,"level":99,"gpu":64,"cluster0":57,"shell_frame":38.522,"cluster1":60,"thermalStatus":0},"after":{"at":"2026-11-29T18:46:25.096Z","batt
+meta {"loadMs":6728,"programsAtReady":67,"quality":"low","pixelRatio":1.25,"mode":"c","gl":"ANGLE (ARM, Mali-G51, OpenGL ES 3.2)","css":[360,700],"dpr":3,"buffer":[450,875],"ua":"Mozilla/5.0 (Linux; A
+== done 02:46:25

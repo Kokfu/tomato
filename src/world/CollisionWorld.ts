@@ -1,5 +1,6 @@
 import { mallObstacles } from './district/malls.ts';
 import { saradiseFloors, saradiseObstacles } from './district/saradise.ts';
+import { airportObstacles } from './district/airport.ts';
 import { CHUNK_SIZE, QUANT, WATER_LEVEL, chunkKey } from './config.ts';
 import type { ChunkData } from './types.ts';
 import { BUILDING_KINDS } from './types.ts';
@@ -180,7 +181,8 @@ export class CollisionWorld {
       const ring = Float32Array.from(o.ring);
       walls.push({ ...bbox(ring), rings: [ring], top: this.height.sample(ring[0], ring[1]) + o.h });
     }
-    for (const o of saradiseObstacles(data)) {
+    // S3c: the airport's parked cars, perimeter fence and leaf-roof columns (district/airport.ts, ?airport=1), props too.
+    for (const o of [...saradiseObstacles(data), ...airportObstacles(data)]) {
       const ring = Float32Array.from(o.ring);
       walls.push({ ...bbox(ring), rings: [ring], top: this.height.sample(ring[0], ring[1]) + o.h, prop: true });
     }

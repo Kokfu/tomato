@@ -19,6 +19,7 @@ import { satokSign } from '../district/satok.ts';
 import { springSigns } from '../district/theSpring.ts';
 import { vivacitySigns } from '../district/malls.ts';
 import { saradiseSigns } from '../district/saradise.ts';
+import { airportSigns } from '../district/airport.ts';
 import { paifangSign } from '../district/padungan.ts';
 import { isDistrictRow, pinPosition, PIN_DUPLICATES } from '../district/mainBazaar.ts';
 
@@ -238,6 +239,9 @@ export function buildChunkLabels(data: ChunkData, ctx: BuildContext): THREE.Obje
 
   // S3b: the mapped shops of Saradise's blocks on their lots' sign bands (OSM names only; district/saradise.ts).
   for (const s of saradiseSigns(data, list, (x, z) => ctx.height.sample(x, z))) specs.push({ text: s.text, style: s.style, x: s.x, y: s.y, z: s.z, ex: s.ex, ez: s.ez, nx: s.nx, nz: s.nz, maxW: s.maxW, h: s.h });
+
+  // S3c: the airport's name over the departure doors (OSM name:en; district/airport.ts).
+  for (const s of airportSigns(data)) specs.push({ ...s, x: s.x - ox, z: s.z - oz });
 
   // N1-M5 place 5: the lintel of the Padungan paifang (the words are legible in the photograph).
   const gate = paifangSign(data);

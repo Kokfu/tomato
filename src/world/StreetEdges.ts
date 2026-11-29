@@ -11,6 +11,7 @@ import { v5Exclusion } from '../v5/geo.ts';
 import { inDistrict } from './district/mainBazaar.ts';
 import { coveredDrain } from './district/malls.ts';
 import { saradiseCoveredDrain } from './district/saradise.ts';
+import { airportCoveredDrain } from './district/airport.ts';
 import { roadsEnabled, ROAD_LINK, ROAD_ROUNDABOUT } from './roadsFlag.ts';
 import type { RoadData, RoadType } from './types.ts';
 import type { GeoBuf } from './Materials.ts';
@@ -182,7 +183,7 @@ export function streetEdges(
     /** Slab covers over the drain: a few slabs in a row, at an interval that differs from road to road. */
     function covers(L: Layout, i0: number, i1: number, top: number): void {
       const town = L === LAYOUT_SMALL && !small; // old-town street fronts: covered more often than not
-      const shut = coveredDrain(r.id) || saradiseCoveredDrain(r.id); // S3a/S3b: a mall or Saradise frontage's drain is covered end to end
+      const shut = coveredDrain(r.id) || saradiseCoveredDrain(r.id) || airportCoveredDrain(r.id); // S3a/S3b/S3c: a mall, Saradise or airport kerb's drain is covered end to end
       const period = shut ? 0.9 : town ? 7.5 : small ? 11 + Math.floor(hash(r.id, 5) * 6) : 15 + Math.floor(hash(r.id, 5) * 8);
       const slabs = shut ? 1 : town ? 5 : small ? 4 : 3, slab = 0.9;
       let acc = hash(r.id, 11 + sgn) * period;

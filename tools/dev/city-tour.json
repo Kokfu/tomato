@@ -160,5 +160,14 @@
   "pitch": 0,
   "fp": true,
   "wait": 3000
+ },
+ {
+  "name": "19-airport-kerb",
+  "x": -440,
+  "z": 7858,
+  "yaw": -1.7,
+  "pitch": -0.17,
+  "fp": true,
+  "wait": 3000
  }
 ]

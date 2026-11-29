@@ -6,7 +6,9 @@ import type { LandmarkBuilder } from '../LandmarkManager.ts';
 import { CHUNK_SIZE } from '../config.ts';
 import { Model, col, type V3 } from './kit.ts';
 import { car, kapcai } from '../district/IndiaStreetMesh.ts';
-import { SBAY, chunkSaradiseBays, nearParkedCar, sBayCar, saradiseEnabled } from '../district/saradise.ts';
+import { SBAY, chunkSaradiseBays, nearParkedCar, sBayCar, saradiseEnabled, type SBay } from '../district/saradise.ts';
+import type { ChunkData } from '../types.ts';
+import type { BuildContext } from '../ChunkManager.ts';
 
 const LINE = col(0xf4f3ee), BAY_TAR = col(0x55575a), POLE = col(0x8a8e92), LAMP = col(0xeeeee6);
 
@@ -15,6 +17,15 @@ export const buildSaradiseParking: LandmarkBuilder = ({ data, ctx }) => {
   const bays = chunkSaradiseBays(data);
   if (!bays.length) return null;
   const m = new Model().world();
+  drawBays(m, bays, data, ctx, nearParkedCar);
+  return m.mesh(ctx, 'saradise-parking');
+};
+
+/**
+ * Rows of bays into a chunk-local model (S3c's airport car park uses it too): darker tarmac, white lines, a car in each
+ * taken bay, kapcai in threes in one empty bay in four, a lamp post at every eighth bay clear of the cars (`nearCar`).
+ */
+export function drawBays(m: Model, bays: SBay[], data: ChunkData, ctx: BuildContext, nearCar: (x: number, z: number, d: number) => boolean): void {
   const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE;
   const gy = (x: number, z: number) => ctx.height.sample(x, z);
   /** A flat strip on the ground between two world points, `w` wide. */
@@ -42,12 +53,11 @@ export const buildSaradiseParking: LandmarkBuilder = ({ data, ctx }) => {
     else if (b.seed % 4 === 1) kapcai(m.buf, { x: b.x, z: b.z, tx: b.ux, tz: b.uz, kind: 'kapcai', h: b.seed }, ox, oz, ctx);
     // a lamp post at the back of every eighth bay of a row, between two bays, clear of every parked car
     const lx = b.x + b.ux * hw + b.nx * (b.d / 2 + 0.25), lz = b.z + b.uz * hw + b.nz * (b.d / 2 + 0.25);
-    if (k++ % 8 === 4 && !nearParkedCar(lx, lz, 0.3)) {
+    if (k++ % 8 === 4 && !nearCar(lx, lz, 0.3)) {
       const px = lx - ox, pz = lz - oz, y = gy(lx, lz);
       m.tube([px, y - 0.1, pz], [px, y + 7.5, pz], 0.09, 0.06, 6, POLE);
       m.tube([px, y + 7.4, pz], [px - b.nx * 1.2, y + 7.6, pz - b.nz * 1.2], 0.05, 0.05, 4, POLE);
       m.box(px - b.nx * 1.2 - 0.3, px - b.nx * 1.2 + 0.3, pz - b.nz * 1.2 - 0.3, pz - b.nz * 1.2 + 0.3, y + 7.45, y + 7.62, LAMP);
     }
   }
-  return m.mesh(ctx, 'saradise-parking');
-};
+}

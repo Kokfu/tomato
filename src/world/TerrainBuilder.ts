@@ -6,6 +6,7 @@ import type { BuildContext } from './ChunkManager.ts';
 import { MB_LINE, MB_NORTH } from './district/mainBazaar.ts';
 import { stationOfChunk } from './district/props.ts';
 import { roadsEnabled, roadWidthCm, ROAD_DEEP_TUNNEL } from './roadsFlag.ts';
+import { paintAirfield } from './district/airport.ts';
 
 /**
  * Hues of the land-use map (N1-M2). The terrain shader reads the surface from the hue: green = grass, warm = bare earth
@@ -47,6 +48,8 @@ function* groundTexture(data: ChunkData, size: number): Generator<void, THREE.Ca
     g.globalAlpha = 0.5; g.lineWidth = 2.5; g.stroke(); g.globalAlpha = 1;
     yield;
   }
+  // S3c: the airfield (mown grass, taxiways, runway, aprons) over the land use, under the roads (district/airport.ts).
+  paintAirfield(g, data.cx, data.cz, s);
   // Roads: a fringe of red earth, the concrete beside the carriageway, then the carriageway itself (drawn as a mesh
   // near the player; far chunks leave their minor roads out, so there the paint is the road).
   const trueRoads = roadsEnabled();

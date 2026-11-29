@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { CHUNK_SIZE, QUANT } from './config.ts';
 import type { ChunkData } from './types.ts';
 import { AREA_KINDS, ROAD_STYLE, ROAD_TYPES } from './types.ts';
+import { airportEnabled, onAirfield } from './district/airport.ts';
 import type { RoadType } from './types.ts';
 import type { BuildContext } from './ChunkManager.ts';
 import type { GeoBuf } from './Materials.ts';
@@ -283,6 +284,8 @@ export function treeSites(data: ChunkData, ctx: BuildContext): TreeSite[] {
     const s = hash(gx + 9, gz + 4);
     out.push({ x, z, kind: s < 0.22 ? TREE.rain : s < 0.5 ? TREE.palm : TREE.small, a: hash(gx + 2, gz), b: hash(gx, gz + 2) });
   }
+  // S3c: nothing grows on the airfield (inside the aerodrome outline; district/airport.ts, ?airport=1)
+  if (airportEnabled()) { const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE; return out.filter((t) => !onAirfield(ox + t.x, oz + t.z)); }
   return out;
 }
 
