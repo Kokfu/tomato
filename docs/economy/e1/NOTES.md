@@ -1,6 +1,6 @@
 # E1 notes: places to spend on, and hire and own
 
-E1 runs as two sessions: **E1a** (this section) and **E1b** (hire and own, below when it is done).
+E1 ran as two sessions: **E1a** (places to spend on) and **E1b** (hire and own). Both are DONE.
 
 ## E1a: places to spend on, in the game
 
@@ -94,3 +94,121 @@ Jalan China with about ten places in reach). **Phone check deferred to EP.**
 - `Play.target(id, name, x, z)` + `minimap.routeTo` is the way to set the GPS to any point; give it its own id.
 - The phone's Map app now has three rows; the app grid on the home screen is unchanged (4 apps), so E1b's hire meter
   can go on the Vehicles app or above the grid like the job card.
+
+## E1b: hire and own
+
+Branch `claude/econ-e1b-8a15d8` (worktree `econ-e1b-8a15d8`), from E1a's `2e9f7c7`. Status: **DONE** (code `5859166`).
+
+**What a player sees** (flag `hire`, on by default; off with `?econ=0` or `?hire=0`, which take any vehicle for free)
+- Walking up to a vehicle parked by the rule, the prompt says **"Hire Kapcai"** (or Car, Taxi, Pickup) with
+  **"RM 2.00 + RM 0.30 a minute"** under it (a taxi RM 0.45 a minute). E, or a tap, pays the RM 2.00 unlock fee and
+  the vehicle is theirs to drive. Without RM 2.00 in the wallet it stays put, and a toast gives the price.
+- **The meter** runs on real minutes at the wheel and takes 10 sen at a time (every 20 s on a kapcai), without the
+  wallet's flash. It **stops when the player gets out** ("Meter stopped at RM 0.30 (1 min)"). Getting back on the same
+  vehicle costs no new fee; taking any other vehicle ends the hire, and the hired one stands there, for hire again.
+  With an empty wallet the meter lets its steps go unpaid and says so once (no debt).
+- **The phone** shows the meter above the app grid ("Kapcai on hire", RM so far, the minutes and the rate, "the meter is
+  running" or "stopped while you are out") and in the Vehicles app, whose tile reads "On hire · RM 0.30". The Wallet
+  lists it as "Vehicle hire".
+- **The hatchback that waits in Jalan China is the player's own** and costs nothing: no price on its prompt, no fee,
+  no meter. Left behind for a hire, it is never the one removed when more than three vehicles stand about, and after
+  a reload it is put back where it was left, once its street has loaded.
+
+**Changed**
+- `src/play/hire.ts` (new, pure): `unlockFee`, `perMinute`, `meterOwed` (down to the last 10-sen step), `meterStep`,
+  `canHire`, `hirePrice`, `meterView`, `hiredRate` (the earn rate on hire).
+- `src/play/Play.ts`: `take()` charges the fee for a vehicle that is not the player's own (`Parked.owned`); the meter
+  in `update()` (one addition a frame, the check four times a second; it also runs once on getting out); prices worked
+  out once for the prompt (`driving.nearPrice`); owned vehicles a save left standing put back (`restoreOwned`, every
+  12th frame while any wait); rule-parked vehicles never placed within 6 m of a vehicle the player left; the phone's
+  `vehicle.hire` and `vehicle.note`.
+- `src/play/save2.ts`: with no readable hire and no readable vehicle in use, `using` is the first owned vehicle.
+- `src/vehicle/Driving.ts`: the prompt says "Hire <kind>" with a `.price` line; `src/styles/main.css` styles it.
+- `src/ui/Phone.ts`: the hire card `#ph-hire` (with `#ph-meter`) on the home screen and in the Vehicles app.
+- `tools/dev/earn-rate.ts`: the rates on hire (`hired`), written to `earn-rate-e1b.json`.
+- Tests: `tests/unit/play-hire.test.ts` (10), `tests/e2e/econ-e1b.spec.ts` (desktop, 5),
+  `tests/e2e/econ-e1b-touch.spec.ts` (mobile-390 / mobile-360, 2), `tests/e2e/econ-helpers-e1b.ts`. One E0 unit
+  assertion re-pinned (the `using` fallback above).
+- Docs: `docs/FLAGS.md` (`hire`), `docs/LIMITATIONS.md` (saved progress, hire).
+
+**Earn rate with hire, next to the E0 baseline** (`earn-rate-e1b.json`: the same 45 deliveries and 46 fares at 8 m/s,
+25 s a job; an hour on hire, the meter running all of it, one fee)
+
+| Work | E0 baseline (RM a minute) | Now, own hatch | On hire | What hire costs |
+|---|---|---|---|---|
+| Deliveries | 1.68 | 1.70 (the big map's offers, EM) | 1.37 on a hired kapcai | 0.33 a minute, 19 % |
+| Taxi fares | 1.98 | 1.98 (needs a taxi) | 1.50 in a hired taxi | 0.48 a minute, 24 % |
+
+Hire is a real cost now: in an hour a hired taxi takes about RM 29 of RM 119. A fare in a hired taxi earns less than a
+delivery in the own hatch (1.50 against 1.70), so a player has a reason to buy a taxi later (E5) and to do deliveries
+in the own car until then. The plan's target puts hire at up to 15 % of the money going out; with no other sinks yet
+it is most of the spending. E8's balance pass should look at it.
+
+**Checks**
+- Typecheck clean. **Unit 434/434** (E1a's 424 + 10). `char-p5` U1.4 (a timing test) failed once while the laptop
+  was busy and passed on the next run.
+- **e2e, targeted** (`raw/e2e-e1b-targeted.txt`, three projects, 27 min): 25/26. The failure was `m7-play` "any parked
+  vehicle can be taken" at the horn (an ambient vehicle did not halt). It runs with `?econ=0`, where hire is off, and
+  passed in the re-run (`raw/e2e-e1b-after-review.txt`: 13/14 with `m7-play` 3/3). Taken together: `econ-e1b` 5/5,
+  `econ-e1b-touch` 2/2 on mobile-390 and mobile-360, `econ-e0` 2/2, `econ-e0-touch` 4/4, `econ-e1a` 2/2,
+  `econ-e1a-touch` 4/4, `m7-play` 3/3, `m7-play-touch` 2/2.
+- `econ-e1b` "an empty wallet cannot hire" timed out twice at page set-up (`page.goto` and then `addInitScript`
+  blocked for 180 s, before any game code ran), each time as the third test of the file on a busy laptop. It passed
+  alone, with the reload test before it, and in a later whole-file run (5/5, CPU 50 %).
+- Done when: hiring the starter kapcai takes the RM 2.00 fee (`session.out.hire` 2, the Wallet's "Vehicle hire"); the
+  meter takes 10 sen at a third of a minute and stops off the kapcai (the money and the minutes are unchanged 3 s
+  later); the owned hatch has no price, takes no fee and runs no meter; `?econ=0` and `?hire=0` take the kapcai for
+  free with no price shown. By taps at 390 and 360 px: the prompt and the phone fit (upright, sideways and at
+  375x812, nothing to scroll), and nothing overlaps the HUD. No phone action compiled a shader program.
+- **Full e2e** (`raw/e2e-full-e1b.txt`, every project, one worker, 1.1 h, the laptop shared with the south chain):
+  **200 passed**, none failed or flaky (E1a's 191 + E1b's 9). The layout specs rewrite `docs/screenshots`; they were
+  restored with `git checkout -- docs/screenshots` before the close-out commit.
+- Review: one subagent read the diff. It found that a damaged hire in a save gave two hatches, with the meter later
+  running on the one being driven (fixed in `parseSave2`, with a test), and that the last 10-sen step went uncharged
+  on getting out (the meter now runs once more on exit). Not fixed: a hatch left on a bridge deck comes back on the
+  ground below after a reload (save v2 keeps no height).
+- Production build clean. Bundle: JS + CSS +4.1 kB (2,118,528 to 2,122,588 bytes, before gzip). No new request.
+
+**Desktop bench, scenario A, against `2e9f7c7`** (`drive-bench.ts --scenarios=A --quality=medium --runs=2 --port=4187`,
+1920x1080, Edge headless on the Intel UHD; builds `C:/Kuching3D-night-builds/e1b-base-2e9f7c7` (`git archive 2e9f7c7`)
+and `.../e1b` (`5859166`); five pairs back to back, base first; logs in `raw/bench-A-e1b-*.txt`, `.json`)
+
+| p95 ms (cold, warm) | pair 1 | pair 2 | pair 3 | pair 4 | pair 5 | median of 10 |
+|---|---|---|---|---|---|---|
+| base `2e9f7c7` | 40.1, 37.4 | 42.2, 44.7 | 42.2, 39.0 | 42.6, 41.2 | 35.1, 34.7 | 40.7 |
+| E1b | 36.2, 50.2 | 35.0, 32.3 | 26.8, 27.7 | 45.0, 45.6 | 49.6, 29.9 | 35.6 |
+
+**No measurable cost, on a noisy laptop.** The CPU was at 45-50 % from the south chain the whole time (E1a's quiet
+pairs gave about 25 ms), so p95 swung 27-50 ms within one build and the 5 ms gap in E1b's favour is noise, not a gain.
+The numbers that do compare: `play` 0.02-0.1 ms a frame on both builds (spikes to 0.7-1.4 ms on both), median frame
+24-34 ms on both, the same draw calls (289-293), 87 programs on both, and no shader compiled after ready. Scenario A
+stands still in Jalan China on foot, where the meter does not run; at the wheel the meter is one addition a frame and a
+check four times a second. **Phone check deferred to EP.**
+
+**Pitfalls**
+- **e2e page set-up can hang on a busy laptop**: `page.goto` or `page.addInitScript` blocked for 180 s twice, both
+  times in the third test of `econ-e1b.spec.ts`. It passed alone and in a later whole-file run. Re-run before
+  treating it as a regression.
+- **`m7-play` "any parked vehicle can be taken" can fail at the horn** (an ambient vehicle with room behind it did not
+  halt). It runs with `?econ=0` and has nothing to do with hire; it passed on the re-run.
+- **The meter's minutes are moved on by the tests** (`meterTo` in `econ-helpers-e1b.ts`), so as not to wait 20 s a
+  step; the meter itself then takes the money in play. Its steps are whole tenths: compare money with
+  `toBeCloseTo`, and when the step is reached, see `moneyIs`.
+- **A save holds no height for an owned vehicle**: a hatch left on a bridge deck comes back on the ground below.
+- **`sed -i` in Git Bash turned `docs/LIMITATIONS.md` (CRLF) into LF**: check `git ls-files --eol` after any shell
+  edit, or use the Edit tool.
+- `drive-bench.ts`'s default port 4181 may be in use by another session's bench: pass `--port=`.
+
+**For E2a (fuel)**
+- `Play.book.owned[i].fuel` and `book.hire.fuel` (0..1 of a tank) are already saved and read back; `setCurrentVehicle`
+  keeps a hire's fuel only while it is the same vehicle (same kind and paint), so a new hire starts full. Decide
+  whether a hired vehicle comes with a full tank (simplest: yes, and its fuel is the hire company's).
+- The meter's pattern (one addition a frame in `update()`, a check four times a second, money taken in 10-sen steps
+  with `debit(category, amount, false)` so the wallet does not flash) suits fuel use too. `hire.ts` is the model for a
+  pure `fuel.ts`; prices are in `economy.json` `fuel` (hatch, kapcai, pickup; the taxi has none yet).
+- The phone's home already stacks a job card and the hire card above the grid and still fits sideways at 360 px with
+  both (`fits()` in `econ-helpers.ts`). A fuel gauge would fit better in the Vehicles app, or as one line of the hire
+  card, than as a third card.
+- `play.nearPlaces` (E1a, 4 Hz) gives the petrol stations within 400 m for the forecourt test.
+- The take prompt now has a second line (`#car-prompt .price`); an "Out of fuel" note there would need the same
+  care (the touch HUD overlap check covers `car-prompt`).

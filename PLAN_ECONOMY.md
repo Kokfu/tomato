@@ -296,9 +296,9 @@ group and street index only, no names, like `jobs.json`; ~20-30 kB, fetched with
 |---|---|---|---|---|---|
 | E0 | Core: tuning file, ledger, save v2 with migration, flags, baseline | Sonnet Medium | DONE | `82bc3cc` | `economy.json`, ledger, `k3d.save2` with v1 migration, `?econ=0`, phone apps and Wallet. Baseline RM 1.68 (delivery) and 1.98 (taxi) a minute. Unit 350/350, E0 e2e 6/6, regression 19/20 (flake also on `eb521e8`); phone at 60 fps as night 2, no new shader compiles (`docs/economy/e0/`) |
 | EM | Merge the south line (S2 + icons rounds 2-5, `3d33197`) before E1; bring in the `services.json` generator and regenerate it on the big map | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | DONE | `5e8324e` (merge), `0f4e1ee` (services) | Merged as one commit; E0's reserved economy flag `places` renamed `services` (N3-M2's `places` is a world flag). `services.json` 913 places, 23.6 kB (was 429). Unit 417/417, full e2e 185/185 (econ-* 6/6, m7-play with `?econ=0` 3/3); desktop bench A against `3d33197`: p95 median 24.55 vs 24.75 ms, no cost. Phone check deferred to EP (`docs/economy/em/`) |
-| E1 | Places to spend on the map, and hire and own | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E1 | Places to spend on the map, and hire and own | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | DONE | `8df1be7` (E1a), `5859166` (E1b) | Both sub-milestones done: places as minimap icons and "Find the nearest..." (E1a); hire and own (E1b) (`docs/economy/e1/`) |
 | E1a | *proposed split:* `services.json` in the game (shared types in `src/play/`, versioned fetch), minimap icons by kind, "Find the nearest..." with GPS | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | DONE | `8df1be7` | Flag `services`: 913 places read with the build's data hash; icons of eleven kinds on the minimap (up to 24 within 400 m, a grid lookup at 4 Hz); the Map app's "Find the nearest..." routes the GPS by road ("a petrol station, Jalan ..."). Earn rate unchanged. Unit 424/424, targeted e2e 17/17 ; desktop bench A against `ce2286a`: p95 median of the quiet pairs 24.9 vs 25.7 ms, no cost. Phone deferred to EP (`docs/economy/e1/`) |
-| E1b | *proposed split:* hire and own: the rule-parked vehicles hired (unlock fee, meter), the Jalan China hatch owned | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E1b | *proposed split:* hire and own: the rule-parked vehicles hired (unlock fee, meter), the Jalan China hatch owned | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | DONE | `5859166` | Flag `hire`: the prompt says "Hire Kapcai, RM 2.00 + RM 0.30 a minute"; the fee is taken on taking it, a meter (10 sen at a time) runs while it is driven and stops off it; the phone shows the meter; the own hatch is free and comes back after a reload. Earn rate: deliveries 1.70 own / 1.37 on a hired kapcai, fares 1.98 / 1.50 in a hired taxi. Unit 434/434, full e2e 200/200 (targeted runs: two set-up hangs and one `?econ=0` horn flake passed on re-run); desktop bench A against `2e9f7c7`: no measurable cost (a noisy laptop: p95 medians 40.7 base, 35.6 E1b; `play` 0.02-0.1 ms a frame on both, same draw calls and programs). Phone deferred to EP (`docs/economy/e1/`) |
 | E2 | Fuel, workshops, upgrades and paint | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
 | E2a | *proposed split:* fuel: a tank per vehicle, the empty-tank limp, filling at a forecourt, the can by phone | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
 | E2b | *proposed split:* workshops (repair at the formula, the mobile mechanic), upgrades as `VEHICLE_SPECS` multipliers, paint | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
@@ -576,3 +576,20 @@ lights and one-way streets only. The questions are kept below for the record.
 - 2026-11-29 E1a: kinds are labelled "a petrol station", "a car workshop", "a motorcycle workshop", "a spray and detailing
   shop", "a car dealer", "a motorcycle dealer", "a clothes shop", "a hardware shop, market or freight yard", "a post office
   or courier depot", "a block of flats", "a jetty", then the mapped street.
+- 2026-11-29 E1b: hire prices were already in `economy.json` (E0: `hire.unlock` 2, `perMinute` 0.30, `taxiPerMinute`
+  0.45); nothing added. The same fee for every kind; the pickup hires at the kapcai's rate a minute (the plan prices
+  only the taxi apart).
+- 2026-11-29 E1b: the meter counts real minutes at the wheel (not game minutes, not while paused or out of the
+  vehicle) and takes its money in 10-sen steps, because the wallet and the save are kept to 10 sen; at RM 0.30 a minute
+  that is a step every 20 s, without the wallet's flash.
+- 2026-11-29 E1b: getting back on the same hired vehicle costs no new fee; taking any other vehicle ends the hire, and
+  the hired one is left standing, for hire again. The player's own vehicles never cost anything.
+- 2026-11-29 E1b: with an empty wallet the meter lets its steps go unpaid and says so once (no debt is kept: the plan
+  allows no loans); without the fee in the wallet a vehicle cannot be hired. Reason: money never goes below zero, and a
+  player who has spent everything can still drive back to work.
+- 2026-11-29 E1b: with hire on, the player's own vehicles that a save left standing are put back after a reload, and
+  are never the one removed when more than three vehicles are left about (closes E0's known issue).
+- 2026-11-29 E1b: a saved value with no readable hire and no readable vehicle in use now puts the player at the wheel
+  of their first owned vehicle (it used to give the default hatch beside the owned one, which hire would then have
+  metered). A save from E1a or `?hire=0` that holds a taken vehicle loads as a hire already under way: no fee, the meter
+  from then on.
