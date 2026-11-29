@@ -142,5 +142,23 @@
   "pitch": 0,
   "fp": true,
   "wait": 3000
+ },
+ {
+  "name": "17-saradise-d1-plaza",
+  "x": 2003,
+  "z": 5940.5,
+  "yaw": 1.64,
+  "pitch": 0.02,
+  "fp": true,
+  "wait": 3000
+ },
+ {
+  "name": "18-saradise-a2-front",
+  "x": 2028,
+  "z": 5796.5,
+  "yaw": 1.6,
+  "pitch": 0,
+  "fp": true,
+  "wait": 3000
  }
 ]

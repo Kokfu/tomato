@@ -23,6 +23,9 @@ import { SPRING_ID } from '../district/theSpring.ts';
 import { SPRING_PARK_CHUNKS, VIVACITY_ID, mallsEnabled } from '../district/malls.ts';
 import { buildMallCarParks } from './mallCarParks.ts';
 import { buildVivacity } from './vivacity.ts';
+import { EDGE_IDS, SARADISE_IDS, SARADISE_PARK_CHUNKS, saradiseEnabled } from '../district/saradise.ts';
+import { buildSaradise } from './saradise.ts';
+import { buildSaradiseParking } from './saradiseParking.ts';
 
 /**
  * Register custom landmark models (overrides for generic generated buildings).
@@ -57,5 +60,10 @@ export function registerLandmarks(manager: LandmarkManager): void {
   if (mallsEnabled()) {
     manager.register({ buildingIds: [], chunks: SPRING_PARK_CHUNKS, build: buildMallCarParks });
     manager.register({ buildingIds: [VIVACITY_ID], build: buildVivacity });
+  }
+  // S3b: Saradise's four shop-office blocks and their car parks (`?saradise=0` = S2).
+  if (saradiseEnabled()) {
+    manager.register({ buildingIds: [...SARADISE_IDS, ...EDGE_IDS], build: buildSaradise });
+    manager.register({ buildingIds: [], chunks: SARADISE_PARK_CHUNKS, build: buildSaradiseParking });
   }
 }

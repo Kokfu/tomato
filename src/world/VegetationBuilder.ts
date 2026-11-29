@@ -181,7 +181,7 @@ export function treeSites(data: ChunkData, ctx: BuildContext): TreeSite[] {
       if (pointInRing(x * QUANT, z * QUANT, b.r) || segDist(b.closed, x, z) < m) return false;
     }
     // buildings of neighbouring chunks that reach across the border, and the river
-    return !ctx.collision.insideBuilding(wx, wz, ctx.height.sample(wx, wz) + 1, false) && !ctx.collision.inWater(wx, wz);
+    return !ctx.collision.insideStructure(wx, wz, ctx.height.sample(wx, wz) + 1) && !ctx.collision.inWater(wx, wz);
   };
   // Along the kerb: every `step` metres on both sides, staggered. One road keeps one species, as a planted avenue does.
   const inPolyLocal = (xCm: number, zCm: number, poly: number[][]): boolean => {

@@ -1,0 +1,437 @@
+
+Running 179 tests using 1 worker
+
+[1/179] [desktop-1920] › tests\e2e\char-regression-requests.spec.ts:17:1 › regression: no flag requests the same scripts and the same single character GLB, in the same order, as f1c9458
+[2/179] [desktop-1920] › tests\e2e\char-regression-visibility.spec.ts:7:1 › regression: a character model finishing its load while driving stays hidden
+[3/179] [desktop-1920] › tests\e2e\character-p5.spec.ts:67:1 › E1.1 desktop: 12 swaps in cycle order after warm-up, worst frame from tap to 1 s after <= 50 ms
+[4/179] [desktop-1920] › tests\e2e\character-p5.spec.ts:79:1 › E1.1 4x CPU throttle (emulation, not a phone): worst frame <= 100 ms
+  1) [desktop-1920] › tests\e2e\character-p5.spec.ts:79:1 › E1.1 4x CPU throttle (emulation, not a phone): worst frame <= 100 ms 
+
+    Error: worst frame, 12 warmed swaps at 4x emulated CPU (ms): 100 100 100 50 567 117 217 33 183 250 83 67
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 100
+    Received:    566.5999999999985
+
+      83 |   const worst = Math.max(...rows.map((r) => r.worstMs));
+      84 |   test.info().annotations.push({ type: 'swaps-4x-emulated', description: rows.map((r) => `${r.id} worst ${r.worstMs.toFixed(1)}`).join('; ') });
+    > 85 |   expect(worst, `worst frame, 12 warmed swaps at 4x emulated CPU (ms): ${rows.map((r) => r.worstMs.toFixed(0)).join(' ')}`).toBeLessThanOrEqual(100);
+         |                                                                                                                             ^
+      86 | });
+      87 |
+      88 | test('E1.2 stage timings: present, in order, and no build step longer than 25 ms', async ({ page }) => {
+        at C:\New Project Kuching\.claude\worktrees\perf-south-s3b-34c984\tests\e2e\character-p5.spec.ts:85:125
+
+    Error Context: test-results\character-p5-E1-1-4x-CPU-t-51a39--a-phone-worst-frame-100-ms-desktop-1920\error-context.md
+
+
+[5/179] [desktop-1920] › tests\e2e\character-p5.spec.ts:88:1 › E1.2 stage timings: present, in order, and no build step longer than 25 ms
+[6/179] [desktop-1920] › tests\e2e\character-p5.spec.ts:113:1 › E2.1 landing and the airborne update cost, all six characters
+[7/179] [desktop-1920] › tests\e2e\character-p5.spec.ts:159:1 › E3.1 18 laps = 108 switches with the pause-menu flow (swap, then warm the next): renderer counts flat, no model piles up
+[8/179] [desktop-1920] › tests\e2e\character-p5.spec.ts:196:1 › E4.1 N9 (?char): entering OP fly mode in mid-air settles the hidden body to the rest pose once, and again on a second entry
+[9/179] [desktop-1920] › tests\e2e\character-p5.spec.ts:211:1 › E4.2 N9 without ?char: no settle call on entering OP mode (the no-flag game is unchanged)
+[10/179] [desktop-1920] › tests\e2e\character-p5.spec.ts:222:1 › E5.1 G2: the picker warms the selected card, Confirm installs it and resumes; no warm stage runs after the game resumed
+[11/179] [desktop-1920] › tests\e2e\character-p5.spec.ts:247:1 › E6.1 G1c: the first draw of a model happens hidden before it is installed (cold hook swap), and the pause menu does not start the next warm in the frames after a swap
+[12/179] [desktop-1920] › tests\e2e\character-picker-capabilities.spec.ts:13:3 › man: picked on first launch, then walks, runs, jumps, drives, routes (GPS) and flies
+[13/179] [desktop-1920] › tests\e2e\character-picker-capabilities.spec.ts:13:3 › woman: picked on first launch, then walks, runs, jumps, drives, routes (GPS) and flies
+[14/179] [desktop-1920] › tests\e2e\character-picker-capabilities.spec.ts:13:3 › teen-boy: picked on first launch, then walks, runs, jumps, drives, routes (GPS) and flies
+[15/179] [desktop-1920] › tests\e2e\character-picker-capabilities.spec.ts:13:3 › teen-girl: picked on first launch, then walks, runs, jumps, drives, routes (GPS) and flies
+[16/179] [desktop-1920] › tests\e2e\character-picker-capabilities.spec.ts:13:3 › young-boy: picked on first launch, then walks, runs, jumps, drives, routes (GPS) and flies
+[17/179] [desktop-1920] › tests\e2e\character-picker-capabilities.spec.ts:13:3 › young-girl: picked on first launch, then walks, runs, jumps, drives, routes (GPS) and flies
+[18/179] [desktop-1920] › tests\e2e\character-picker.spec.ts:51:1 › P1 first launch: the picker comes before the world, loads nothing until a choice, hides the HUD, has no Cancel, and the choice is saved
+[19/179] [desktop-1920] › tests\e2e\character-picker.spec.ts:81:1 › P2 returning player: starts with the saved character, no picker, a toast that says where to change it
+[20/179] [desktop-1920] › tests\e2e\character-picker.spec.ts:94:3 › P3 an unknown or retired saved id (adult-man) falls back to the picker, not to a broken game
+[21/179] [desktop-1920] › tests\e2e\character-picker.spec.ts:94:3 › P3 an unknown or retired saved id (adult-woman) falls back to the picker, not to a broken game
+[22/179] [desktop-1920] › tests\e2e\character-picker.spec.ts:94:3 › P3 an unknown or retired saved id (removed-character-id) falls back to the picker, not to a broken game
+[23/179] [desktop-1920] › tests\e2e\character-picker.spec.ts:94:3 › P3 an unknown or retired saved id (test-short) falls back to the picker, not to a broken game
+[24/179] [desktop-1920] › tests\e2e\character-picker.spec.ts:107:1 › P4 keyboard: radiogroup with one Tab stop, arrows, Enter confirms, the focus is trapped, Escape does nothing on first launch
+[25/179] [desktop-1920] › tests\e2e\character-picker.spec.ts:150:1 › P5 Change Character from the pause menu: the same place and camera, resumes the game, Escape cancels back to the pause menu
+[26/179] [desktop-1920] › tests\e2e\character-picker.spec.ts:200:1 › P5b Change Character is blocked with a reason while driving and while flying, and works again afterwards
+[27/179] [desktop-1920] › tests\e2e\character-picker.spec.ts:265:1 › P5c N1: Change Character is blocked while "Finding the car…" runs (aria-disabled, reason, focusable, no picker), and works again afterwards
+[28/179] [desktop-1920] › tests\e2e\character-picker.spec.ts:308:1 › P5d N1: a car trip that ends while the picker is open does not resume the game behind it; Cancel returns to a paused pause menu
+[29/179] [desktop-1920] › tests\e2e\character-picker.spec.ts:345:3 › touch › P5e N2: on touch the fly reason has no "(P)" keyboard hint; on desktop (P5b) it keeps it
+[30/179] [desktop-1920] › tests\e2e\character-picker.spec.ts:364:1 › P6 selecting while the model is still downloading: Confirm waits for it (Loading...), no error, one install
+[31/179] [desktop-1920] › tests\e2e\character-picker.spec.ts:389:1 › P7 a model that fails to load: the error says so, the old model stays, nothing is saved, Try again works, "You are still playing as X"
+[WebServer] 6:15:20 pm [vite] (client) [console.warn] Character "teen-boy" could not be loaded: TypeError: Failed to fetch
+[WebServer]     at FileLoader.load (http://localhost:5748/node_modules/.vite/deps/three.js?v=cd9939f4:23636:3)
+[WebServer]     at GLTFLoader.load (http://localhost:5748/node_modules/.vite/deps/three_addons_loaders_GLTFLoader__js.js?v=cd9939f4:83:10)
+[WebServer]     at http://localhost:5748/node_modules/.vite/deps/three.js?v=cd9939f4:23566:10
+[WebServer]     at new Promise (<anonymous>)
+[WebServer]     at GLTFLoader.loadAsync (http://localhost:5748/node_modules/.vite/deps/three.js?v=cd9939f4:23565:10)
+[WebServer]     at Object.loadGltf [as load] (http://localhost:5748/src/player/CharacterLoader.ts:6:26)
+
+[32/179] [desktop-1920] › tests\e2e\character-picker.spec.ts:419:1 › P7b first launch with a failed model: Try again; the player is not dropped into the world without a choice
+[WebServer] 6:15:25 pm [vite] (client) [console.warn] Character "woman" could not be loaded: TypeError: Failed to fetch
+[WebServer]     at FileLoader.load (http://localhost:5748/node_modules/.vite/deps/three.js?v=cd9939f4:23636:3)
+[WebServer]     at GLTFLoader.load (http://localhost:5748/node_modules/.vite/deps/three_addons_loaders_GLTFLoader__js.js?v=cd9939f4:83:10)
+[WebServer]     at http://localhost:5748/node_modules/.vite/deps/three.js?v=cd9939f4:23566:10
+[WebServer]     at new Promise (<anonymous>)
+[WebServer]     at GLTFLoader.loadAsync (http://localhost:5748/node_modules/.vite/deps/three.js?v=cd9939f4:23565:10)
+[WebServer]     at Object.loadGltf [as load] (http://localhost:5748/src/player/CharacterLoader.ts:6:26)
+
+[33/179] [desktop-1920] › tests\e2e\character-picker.spec.ts:440:1 › P8 rapid switching through the picker: 12 changes in a row end on the last choice, one live model, saved
+[34/179] [desktop-1920] › tests\e2e\character-picker.spec.ts:471:1 › P7c a failed model, then ANOTHER card: the error clears, the other card installs, the failed one never does
+[WebServer] 6:15:45 pm [vite] (client) [console.warn] Character "teen-boy" could not be loaded: TypeError: Failed to fetch
+[WebServer]     at FileLoader.load (http://localhost:5748/node_modules/.vite/deps/three.js?v=cd9939f4:23636:3)
+[WebServer]     at GLTFLoader.load (http://localhost:5748/node_modules/.vite/deps/three_addons_loaders_GLTFLoader__js.js?v=cd9939f4:83:10)
+[WebServer]     at http://localhost:5748/node_modules/.vite/deps/three.js?v=cd9939f4:23566:10
+[WebServer]     at new Promise (<anonymous>)
+[WebServer]     at GLTFLoader.loadAsync (http://localhost:5748/node_modules/.vite/deps/three.js?v=cd9939f4:23565:10)
+[WebServer]     at Object.loadGltf [as load] (http://localhost:5748/src/player/CharacterLoader.ts:6:26)
+
+[35/179] [desktop-1920] › tests\e2e\character-picker.spec.ts:507:1 › P10 N1 first launch with a GLB that hangs: after the stall timeout the picker shows the error, and another card still plays
+[WebServer] 6:15:54 pm [vite] (client) [console.warn] Character "man" could not be loaded: LoadStalledError: loading models/characters/man.glb made no progress for 2500 ms
+[WebServer]     at http://localhost:5748/src/player/character/CharacterRegistry.ts:71:12
+
+[36/179] [desktop-1920] › tests\e2e\character-picker.spec.ts:546:1 › P10b N1 change mode with a GLB that hangs: the error keeps the current character; Try again fetches again; Cancel still works
+[WebServer] 6:16:07 pm [vite] (client) [console.warn] Character "teen-boy" could not be loaded: LoadStalledError: loading models/characters/teen-boy.glb made no progress for 2500 ms
+[WebServer]     at http://localhost:5748/src/player/character/CharacterRegistry.ts:71:12
+
+[WebServer] 6:16:10 pm [vite] (client) [console.warn] Character "teen-boy" could not be loaded: LoadStalledError: loading models/characters/teen-boy.glb made no progress for 2500 ms
+[WebServer]     at http://localhost:5748/src/player/character/CharacterRegistry.ts:71:12
+
+[37/179] [desktop-1920] › tests\e2e\character-picker.spec.ts:579:1 › N3a Escape while a choice is Loading (change mode), then confirming a DIFFERENT character: one live model, the saved id is the last confirmed
+[38/179] [desktop-1920] › tests\e2e\character-picker.spec.ts:611:1 › N3a2 (abort) Escape while a choice is Loading, then resume with NO new choice: the late file is dropped, nothing installed or saved
+[39/179] [desktop-1920] › tests\e2e\character-picker.spec.ts:648:1 › N3b a double confirm (Enter twice): ONE model built, one install, one saved write, no error
+[40/179] [desktop-1920] › tests\e2e\character-picker.spec.ts:679:1 › P9 no flag: no picker, no portrait or picker request, no pause button, the saved choice is not read
+[41/179] [desktop-1920] › tests\e2e\character-shots.spec.ts:10:3 › shots default
+[WebServer] 6:17:00 pm [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (198,12-86): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value
+[WebServer] (198,12-86): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value
+[WebServer] (419,1): warning X4000: use of potentially uninitialized variable (f_ApplyFXAA)
+
+[42/179] [desktop-1920] › tests\e2e\character-shots.spec.ts:10:3 › shots adult-man
+[WebServer] 6:17:24 pm [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (198,12-86): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value
+[WebServer] (198,12-86): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value
+[WebServer] (419,1): warning X4000: use of potentially uninitialized variable (f_ApplyFXAA)
+
+[43/179] [desktop-1920] › tests\e2e\character-shots.spec.ts:10:3 › shots adult-woman
+[WebServer] 6:17:49 pm [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (198,12-86): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value
+[WebServer] (198,12-86): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value
+[WebServer] (419,1): warning X4000: use of potentially uninitialized variable (f_ApplyFXAA)
+
+[44/179] [desktop-1920] › tests\e2e\character.spec.ts:75:3 › character seam (CHAR-P2a) › no flag: the default model only, same single GLB request, nothing read or stored, no hook, no dev button
+[45/179] [desktop-1920] › tests\e2e\character.spec.ts:99:5 › character seam (CHAR-P2a) › ?char=default: loads, fetches only its own GLB, persists the choice
+[46/179] [desktop-1920] › tests\e2e\character.spec.ts:99:5 › character seam (CHAR-P2a) › ?char=test-short: loads, fetches only its own GLB, persists the choice
+[47/179] [desktop-1920] › tests\e2e\character.spec.ts:99:5 › character seam (CHAR-P2a) › ?char=adult-man: loads, fetches only its own GLB, persists the choice
+[48/179] [desktop-1920] › tests\e2e\character.spec.ts:99:5 › character seam (CHAR-P2a) › ?char=adult-woman: loads, fetches only its own GLB, persists the choice
+[49/179] [desktop-1920] › tests\e2e\character.spec.ts:99:5 › character seam (CHAR-P2a) › ?char=man: loads, fetches only its own GLB, persists the choice
+[50/179] [desktop-1920] › tests\e2e\character.spec.ts:99:5 › character seam (CHAR-P2a) › ?char=woman: loads, fetches only its own GLB, persists the choice
+[51/179] [desktop-1920] › tests\e2e\character.spec.ts:99:5 › character seam (CHAR-P2a) › ?char=teen-boy: loads, fetches only its own GLB, persists the choice
+[52/179] [desktop-1920] › tests\e2e\character.spec.ts:99:5 › character seam (CHAR-P2a) › ?char=teen-girl: loads, fetches only its own GLB, persists the choice
+[53/179] [desktop-1920] › tests\e2e\character.spec.ts:99:5 › character seam (CHAR-P2a) › ?char=young-boy: loads, fetches only its own GLB, persists the choice
+[54/179] [desktop-1920] › tests\e2e\character.spec.ts:99:5 › character seam (CHAR-P2a) › ?char=young-girl: loads, fetches only its own GLB, persists the choice
+[55/179] [desktop-1920] › tests\e2e\character.spec.ts:115:5 › character seam (CHAR-P2a) › ?char=adult-man with its GLB missing falls back to the default with one warning
+[WebServer] 6:19:08 pm [vite] (client) [console.warn] Character "adult-man" unavailable, falling back to "default": Error: fetch for "http://localhost:5748/models/characters/adult-man.glb" responded with 404: Not Found
+[WebServer]     at http://localhost:5748/node_modules/.vite/deps/three.js?v=cd9939f4:23671:17
+
+[56/179] [desktop-1920] › tests\e2e\character.spec.ts:123:5 › character seam (CHAR-P2a) › ?char=adult-man: normalised height, soles on the ground, hair is an alpha cut-out, feet found
+[57/179] [desktop-1920] › tests\e2e\character.spec.ts:115:5 › character seam (CHAR-P2a) › ?char=adult-woman with its GLB missing falls back to the default with one warning
+[WebServer] 6:19:15 pm [vite] (client) [console.warn] Character "adult-woman" unavailable, falling back to "default": Error: fetch for "http://localhost:5748/models/characters/adult-woman.glb" responded with 404: Not Found
+[WebServer]     at http://localhost:5748/node_modules/.vite/deps/three.js?v=cd9939f4:23671:17
+
+[58/179] [desktop-1920] › tests\e2e\character.spec.ts:123:5 › character seam (CHAR-P2a) › ?char=adult-woman: normalised height, soles on the ground, hair is an alpha cut-out, feet found
+[59/179] [desktop-1920] › tests\e2e\character.spec.ts:115:5 › character seam (CHAR-P2a) › ?char=man with its GLB missing falls back to the default with one warning
+[WebServer] 6:19:25 pm [vite] (client) [console.warn] Character "man" unavailable, falling back to "default": Error: fetch for "http://localhost:5748/models/characters/man.glb" responded with 404: Not Found
+[WebServer]     at http://localhost:5748/node_modules/.vite/deps/three.js?v=cd9939f4:23671:17
+
+[60/179] [desktop-1920] › tests\e2e\character.spec.ts:123:5 › character seam (CHAR-P2a) › ?char=man: normalised height, soles on the ground, hair is an alpha cut-out, feet found
+[61/179] [desktop-1920] › tests\e2e\character.spec.ts:115:5 › character seam (CHAR-P2a) › ?char=woman with its GLB missing falls back to the default with one warning
+[WebServer] 6:19:33 pm [vite] (client) [console.warn] Character "woman" unavailable, falling back to "default": Error: fetch for "http://localhost:5748/models/characters/woman.glb" responded with 404: Not Found
+[WebServer]     at http://localhost:5748/node_modules/.vite/deps/three.js?v=cd9939f4:23671:17
+
+[62/179] [desktop-1920] › tests\e2e\character.spec.ts:123:5 › character seam (CHAR-P2a) › ?char=woman: normalised height, soles on the ground, hair is an alpha cut-out, feet found
+[63/179] [desktop-1920] › tests\e2e\character.spec.ts:115:5 › character seam (CHAR-P2a) › ?char=teen-boy with its GLB missing falls back to the default with one warning
+[WebServer] 6:19:41 pm [vite] (client) [console.warn] Character "teen-boy" unavailable, falling back to "default": Error: fetch for "http://localhost:5748/models/characters/teen-boy.glb" responded with 404: Not Found
+[WebServer]     at http://localhost:5748/node_modules/.vite/deps/three.js?v=cd9939f4:23671:17
+
+[64/179] [desktop-1920] › tests\e2e\character.spec.ts:123:5 › character seam (CHAR-P2a) › ?char=teen-boy: normalised height, soles on the ground, hair is an alpha cut-out, feet found
+[65/179] [desktop-1920] › tests\e2e\character.spec.ts:115:5 › character seam (CHAR-P2a) › ?char=teen-girl with its GLB missing falls back to the default with one warning
+[WebServer] 6:19:51 pm [vite] (client) [console.warn] Character "teen-girl" unavailable, falling back to "default": Error: fetch for "http://localhost:5748/models/characters/teen-girl.glb" responded with 404: Not Found
+[WebServer]     at http://localhost:5748/node_modules/.vite/deps/three.js?v=cd9939f4:23671:17
+
+[66/179] [desktop-1920] › tests\e2e\character.spec.ts:123:5 › character seam (CHAR-P2a) › ?char=teen-girl: normalised height, soles on the ground, hair is an alpha cut-out, feet found
+[67/179] [desktop-1920] › tests\e2e\character.spec.ts:115:5 › character seam (CHAR-P2a) › ?char=young-boy with its GLB missing falls back to the default with one warning
+[WebServer] 6:20:02 pm [vite] (client) [console.warn] Character "young-boy" unavailable, falling back to "default": Error: fetch for "http://localhost:5748/models/characters/young-boy.glb" responded with 404: Not Found
+[WebServer]     at http://localhost:5748/node_modules/.vite/deps/three.js?v=cd9939f4:23671:17
+
+[68/179] [desktop-1920] › tests\e2e\character.spec.ts:123:5 › character seam (CHAR-P2a) › ?char=young-boy: normalised height, soles on the ground, hair is an alpha cut-out, feet found
+[69/179] [desktop-1920] › tests\e2e\character.spec.ts:115:5 › character seam (CHAR-P2a) › ?char=young-girl with its GLB missing falls back to the default with one warning
+[WebServer] 6:20:11 pm [vite] (client) [console.warn] Character "young-girl" unavailable, falling back to "default": Error: fetch for "http://localhost:5748/models/characters/young-girl.glb" responded with 404: Not Found
+[WebServer]     at http://localhost:5748/node_modules/.vite/deps/three.js?v=cd9939f4:23671:17
+
+[70/179] [desktop-1920] › tests\e2e\character.spec.ts:123:5 › character seam (CHAR-P2a) › ?char=young-girl: normalised height, soles on the ground, hair is an alpha cut-out, feet found
+[71/179] [desktop-1920] › tests\e2e\character.spec.ts:161:3 › character seam (CHAR-P2a) › invalid ?char id and a bad saved id fall back to the default; storage is not touched
+[WebServer] 6:20:18 pm [vite] (client) [console.warn] Unknown character "no-such-character" in ?char, using "default"
+
+[WebServer] 6:20:21 pm [vite] (client) [console.warn] Unknown character "no-such-character" in ?char, using "default"
+
+[72/179] [desktop-1920] › tests\e2e\character.spec.ts:174:3 › character seam (CHAR-P2a) › a broken model url falls back to the default with exactly one warning
+[WebServer] 6:20:27 pm [vite] (client) [console.warn] Character "adult-man" unavailable, falling back to "default": Error: fetch for "http://localhost:5748/models/characters/adult-man.glb" responded with 404: Not Found
+[WebServer]     at http://localhost:5748/node_modules/.vite/deps/three.js?v=cd9939f4:23671:17
+
+[73/179] [desktop-1920] › tests\e2e\character.spec.ts:184:3 › character seam (CHAR-P2a) › swap keeps position, heading and camera mode; camera heights follow the profile
+[74/179] [desktop-1920] › tests\e2e\character.spec.ts:208:3 › character seam (CHAR-P2a) › swap in OP fly mode and in the car keeps the body visibility rule
+[75/179] [desktop-1920] › tests\e2e\character.spec.ts:232:3 › character seam (CHAR-P2a) › regression: the model finishing its load while driving stays hidden (default path, no flag)
+[76/179] [desktop-1920] › tests\e2e\character.spec.ts:247:3 › character seam (CHAR-P2a) › the player root's world +Z follows the heading after a late default load (no flag, GLB held back until released)
+[77/179] [desktop-1920] › tests\e2e\character.spec.ts:270:3 › character seam (CHAR-P2a) › the player root's world +Z follows the heading after every swap, into each character and back (headings pi and 2.5)
+[78/179] [desktop-1920] › tests\e2e\character.spec.ts:285:3 › character seam (CHAR-P2a) › 10 swaps leave renderer.info resources where they started (±2)
+[79/179] [desktop-1920] › tests\e2e\character.spec.ts:305:3 › character seam (CHAR-P2a) › 10 swaps through both Rocketbox adults leave renderer.info resources where they started (±2)
+[80/179] [desktop-1920] › tests\e2e\character.spec.ts:329:3 › character seam (CHAR-P2a) › 10 laps through all six MPFB characters leave renderer.info resources where they started (±2)
+[81/179] [desktop-1920] › tests\e2e\character.spec.ts:361:5 › character seam (CHAR-P2a) › default: stance feet stay planted at walking (1.6 m/s) and running (5.2 m/s) speed (slide per footfall)
+[82/179] [desktop-1920] › tests\e2e\character.spec.ts:361:5 › character seam (CHAR-P2a) › adult-man: stance feet stay planted at walking (1.6 m/s) and running (5.2 m/s) speed (slide per footfall)
+[83/179] [desktop-1920] › tests\e2e\character.spec.ts:361:5 › character seam (CHAR-P2a) › adult-woman: stance feet stay planted at walking (1.6 m/s) and running (5.2 m/s) speed (slide per footfall)
+[84/179] [desktop-1920] › tests\e2e\character.spec.ts:361:5 › character seam (CHAR-P2a) › man: stance feet stay planted at walking (1.6 m/s) and running (5.2 m/s) speed (slide per footfall)
+[85/179] [desktop-1920] › tests\e2e\character.spec.ts:361:5 › character seam (CHAR-P2a) › woman: stance feet stay planted at walking (1.6 m/s) and running (5.2 m/s) speed (slide per footfall)
+[86/179] [desktop-1920] › tests\e2e\character.spec.ts:361:5 › character seam (CHAR-P2a) › teen-boy: stance feet stay planted at walking (1.6 m/s) and running (5.2 m/s) speed (slide per footfall)
+[87/179] [desktop-1920] › tests\e2e\character.spec.ts:361:5 › character seam (CHAR-P2a) › teen-girl: stance feet stay planted at walking (1.6 m/s) and running (5.2 m/s) speed (slide per footfall)
+[88/179] [desktop-1920] › tests\e2e\character.spec.ts:361:5 › character seam (CHAR-P2a) › young-boy: stance feet stay planted at walking (1.6 m/s) and running (5.2 m/s) speed (slide per footfall)
+[89/179] [desktop-1920] › tests\e2e\character.spec.ts:361:5 › character seam (CHAR-P2a) › young-girl: stance feet stay planted at walking (1.6 m/s) and running (5.2 m/s) speed (slide per footfall)
+[90/179] [desktop-1920] › tests\e2e\character.spec.ts:437:5 › character seam (CHAR-P2a) › default: a real jump leaves the ground and the soles never sink below it on take-off, in the air or landing
+[91/179] [desktop-1920] › tests\e2e\character.spec.ts:437:5 › character seam (CHAR-P2a) › adult-man: a real jump leaves the ground and the soles never sink below it on take-off, in the air or landing
+[92/179] [desktop-1920] › tests\e2e\character.spec.ts:437:5 › character seam (CHAR-P2a) › adult-woman: a real jump leaves the ground and the soles never sink below it on take-off, in the air or landing
+[93/179] [desktop-1920] › tests\e2e\character.spec.ts:437:5 › character seam (CHAR-P2a) › man: a real jump leaves the ground and the soles never sink below it on take-off, in the air or landing
+[94/179] [desktop-1920] › tests\e2e\character.spec.ts:437:5 › character seam (CHAR-P2a) › woman: a real jump leaves the ground and the soles never sink below it on take-off, in the air or landing
+[95/179] [desktop-1920] › tests\e2e\character.spec.ts:437:5 › character seam (CHAR-P2a) › teen-boy: a real jump leaves the ground and the soles never sink below it on take-off, in the air or landing
+[96/179] [desktop-1920] › tests\e2e\character.spec.ts:437:5 › character seam (CHAR-P2a) › teen-girl: a real jump leaves the ground and the soles never sink below it on take-off, in the air or landing
+[97/179] [desktop-1920] › tests\e2e\character.spec.ts:437:5 › character seam (CHAR-P2a) › young-boy: a real jump leaves the ground and the soles never sink below it on take-off, in the air or landing
+[98/179] [desktop-1920] › tests\e2e\character.spec.ts:437:5 › character seam (CHAR-P2a) › young-girl: a real jump leaves the ground and the soles never sink below it on take-off, in the air or landing
+[99/179] [desktop-1920] › tests\e2e\character.spec.ts:483:3 › character seam (CHAR-P2a) › a fixed 10 s scripted walk / run / jump ends on the same spot for every profile (0.01 m)
+[100/179] [desktop-1920] › tests\e2e\character.spec.ts:534:3 › character seam (CHAR-P2a) › persistence: only with the flag; a bare ?char reuses the saved id
+[101/179] [desktop-1920] › tests\e2e\character.spec.ts:561:3 › character seam (CHAR-P2a) › "Change character" exists only with the flag and opens the picker; confirming switches the character
+[102/179] [desktop-1920] › tests\e2e\district.spec.ts:20:3 › Main Bazaar district › the character walks the whole street without leaving the ground or entering a building
+[103/179] [desktop-1920] › tests\e2e\district.spec.ts:35:3 › Main Bazaar district › the covered five-foot ways of two blocks are walkable end to end between piers and goods
+[104/179] [desktop-1920] › tests\e2e\district.spec.ts:49:3 › Main Bazaar district › parked cars, piers and shopfronts block the character
+[105/179] [desktop-1920] › tests\e2e\district.spec.ts:77:3 › Main Bazaar district › pinned verified businesses carry a sign; unverified pinned businesses stay on their lot without one
+[106/179] [desktop-1920] › tests\e2e\driving.spec.ts:92:3 › V8 driving prototype › default V7: walk to the car, E to get in, drive forward, brake, reverse, stop, E to get out, walk on
+[107/179] [desktop-1920] › tests\e2e\driving.spec.ts:225:3 › V8 driving prototype › V4: steering, handbrake, off-road note and R back to the road
+[108/179] [desktop-1920] › tests\e2e\driving.spec.ts:290:3 › V8 driving prototype › V4: collisions: a shophouse wall, a parked car and the river stop the car
+[109/179] [desktop-1920] › tests\e2e\driving.spec.ts:367:52 › V8 driving prototype › default V7: drives round a real block through four junctions, on the road surface all the way
+[110/179] [desktop-1920] › tests\e2e\driving.spec.ts:367:52 › V8 driving prototype › V4: drives round a real block through four junctions, on the road surface all the way
+[111/179] [desktop-1920] › tests\e2e\driving.spec.ts:397:3 › V8 driving prototype › default V7: lane keeping between the two rows of parked cars at 12 km/h
+[112/179] [desktop-1920] › tests\e2e\driving.spec.ts:448:3 › V8 driving prototype › default V7, V8.2: R puts the car at a verified safe place (Jalan China lane, Jalan Carpenter, a junction, parked cars, a building, unloaded ground)
+[desktop-1920] › tests\e2e\driving.spec.ts:448:3 › V8 driving prototype › default V7, V8.2: R puts the car at a verified safe place (Jalan China lane, Jalan Carpenter, a junction, parked cars, a building, unloaded ground)
+{"china":{"s":60.005461143702945,"o":0.01995752748088364,"tried":21},"parked":{"from":[61.092700635516636,3.197442310920451e-14],"to":[62.069553054703576,6.394884621840902e-14],"recent":4},"building":{"s":39.98356809392206,"o":-0.27242312371189925,"tried":2},"carpenter":{"x":219.32965172275905,"z":46.82421461223749,"tried":14},"junction":{"x":152.85777210689307,"z":24.38323481528927,"road":"Upper China Street","tried":1},"unloaded":{"first":{"ok":false,"reason":"loading","tried":0},"second":{"ok":true,"pose":{"x":152.85777210689307,"z":24.38323481528927,"heading":-0.5949239578362115},"source":"recent","tried":1}}}
+
+[113/179] [desktop-1920] › tests\e2e\driving.spec.ts:583:3 › V8 driving prototype › default V7 acceptance: pause menu Drive Car, E, hold W: the car pulls out and drives down Jalan China without touching a parked car
+[114/179] [desktop-1920] › tests\e2e\driving.spec.ts:645:3 › V8 driving prototype › default V7: switching between driving, OP fly mode and walking
+[115/179] [desktop-1920] › tests\e2e\driving.spec.ts:731:3 › V8 driving prototype › high-speed run: chunks stream ahead of the car, nothing is driven on before it is loaded, memory stays bounded
+[desktop-1920] › tests\e2e\driving.spec.ts:731:3 › V8 driving prototype › high-speed run: chunks stream ahead of the car, nothing is driven on before it is loaded, memory stays bounded
+{"road":"Jalan Tun Abang Haji Openg (northbound carriageway)","routeMetres":2119,"drivenMetres":2119,"seconds":97.2,"maxKmh":92.7,"avgKmh":78,"fps":39.5,"maxFrameMs":1170.5,"quality":"medium","chunksFetched":125,"chunksBuilt":106,"chunksDisposed":91,"maxChunkMeshes":55,"chunkMeshesAtEnd":52,"chunkDataAtEnd":96,"chunkBuildMsMax":268.1,"geometries":[327,488],"textures":[71,87],"heapMB":[79,120],"unbuiltFrames":0,"blocked":[],"impacts":0,"maxImpact":0,"impactsAt":[],"recoveries":0,"offRoadFrames":0,"frames":3841,"viewport":{"width":1920,"height":1080}}
+
+[116/179] [desktop-1920] › tests\e2e\gameplay.spec.ts:9:3 › gameplay › spawns on valid walkable ground with collision loaded
+[117/179] [desktop-1920] › tests\e2e\gameplay.spec.ts:22:3 › gameplay › W/A/S/D move relative to the camera, Shift runs, Space jumps
+[118/179] [desktop-1920] › tests\e2e\gameplay.spec.ts:80:3 › gameplay › camera follows the character and rotates with the mouse
+[119/179] [desktop-1920] › tests\e2e\gameplay.spec.ts:116:3 › gameplay › cannot walk through buildings
+[120/179] [desktop-1920] › tests\e2e\gameplay.spec.ts:145:3 › gameplay › the river blocks walking; only the bridge crosses it
+[121/179] [desktop-1920] › tests\e2e\gameplay.spec.ts:158:3 › gameplay › Darul Hana Bridge is traversable end to end
+[122/179] [desktop-1920] › tests\e2e\gameplay.spec.ts:190:3 › gameplay › movement is frame-rate independent
+[desktop-1920] › tests\e2e\gameplay.spec.ts:190:3 › gameplay › movement is frame-rate independent
+distance in 2.5 s at 15/30/60/144 fps: 11.631 / 11.458 / 11.458 / 11.428 m
+
+[123/179] [desktop-1920] › tests\e2e\gameplay.spec.ts:234:3 › gameplay › chunks stream in ahead of the player and old ones are released
+[desktop-1920] › tests\e2e\gameplay.spec.ts:234:3 › gameplay › chunks stream in ahead of the player and old ones are released
+road length 2740 m, reached=true, fetched 74->116, disposed 100, loaded 42, max build 476.0 ms
+
+[124/179] [desktop-1920] › tests\e2e\gps.spec.ts:85:3 › V8.4 GPS navigation › choose, follow, miss a turn, cancel, arrive, reject, change modes
+[125/179] [desktop-1920] › tests\e2e\icons.spec.ts:20:3 › Kuching icons Q1-Q3 › Q1 (round 3): the stepped terrace by the bridge landing can be walked down to the water; the crocodiles lie on solid cheek blocks
+[126/179] [desktop-1920] › tests\e2e\icons.spec.ts:46:3 › Kuching icons Q1-Q3 › Q2: the fritter cart opens 13:00-15:00 with a vendor and a queue, and shuts outside those hours and in heavy rain
+[127/179] [desktop-1920] › tests\e2e\icons.spec.ts:66:3 › Kuching icons Q1-Q3 › Q3: the Great Cat wears the outfit of the date, and a sari and lights at Deepavali; ?icons=0 is the plain cat and the old cart
+[128/179] [desktop-1920] › tests\e2e\icons.spec.ts:90:3 › Kuching icons Q1-Q3 › round 2: smoke haze from the date (thick, yellow-grey fog), off with ?smokeHaze=0; the Deepavali sari by date
+[WebServer] 6:55:38 pm [vite] (client) [console.warn] Chunk worker failed, building on the main thread: undefined
+
+  2) [desktop-1920] › tests\e2e\icons.spec.ts:90:3 › Kuching icons Q1-Q3 › round 2: smoke haze from the date (thick, yellow-grey fog), off with ?smokeHaze=0; the Deepavali sari by date 
+
+    Error: expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 55
+
+    - Array []
+    + Array [
+    +   "requestfailed: http://localhost:5748/node_modules/.vite/deps/three.js?v=cd9939f4 net::ERR_CACHE_WRITE_FAILURE",
+    +   "requestfailed: http://localhost:5748/src/world/landmarks/index.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/TerrainBuilder.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/RoadBuilder.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/BuildingBuilder.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/WaterBuilder.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/VegetationBuilder.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/StreetFurniture.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/district/Dressing.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/places/PlaceIndex.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/worker/chunkData.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/v5/geo.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/worker/serialize.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/arch/FacadeAtlas.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/arch/HeritageAtlas.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/arch/CityAtlas.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/env.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/nightRain.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/arch/SignAtlas.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/GroundTextures.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/district/malls.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/district/saradise.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/config.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/types.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/arch/buildingType.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/arch/frontage.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/district/mainBazaar.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/district/frontLayout.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/district/props.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/district/indiaStreet.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/district/plazaMerdeka.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/district/padungan.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/icons/iconsFlag.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/icons/places.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/district/satok.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/node_modules/vite/dist/client/env.mjs net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/worker/workerEnv.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/HeightMap.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/CollisionWorld.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/Materials.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/LandmarkManager.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/landmarks/index.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/TerrainBuilder.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/RoadBuilder.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/BuildingBuilder.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/WaterBuilder.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/VegetationBuilder.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/StreetFurniture.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/district/Dressing.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/places/PlaceIndex.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/worker/chunkData.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/v5/geo.ts net::ERR_ABORTED",
+    +   "requestfailed: http://localhost:5748/src/world/worker/serialize.ts net::ERR_ABORTED",
+    + ]
+
+      113 |     expect(sari!.tris).toBeGreaterThan(1470 + 500);
+      114 |     expect(await probe(page, 'great-cat-lights')).not.toBeNull();
+    > 115 |     expect(issues.errors).toEqual([]);
+          |                           ^
+      116 |   });
+      117 | });
+      118 |
+        at C:\New Project Kuching\.claude\worktrees\perf-south-s3b-34c984\tests\e2e\icons.spec.ts:115:27
+
+    Error Context: test-results\icons-Kuching-icons-Q1-Q3--5db42--the-Deepavali-sari-by-date-desktop-1920\error-context.md
+
+
+[129/179] [desktop-1920] › tests\e2e\landmarks.spec.ts:80:3 › landmark models › load only near the landmark, switch LOD with distance and are released far away
+[130/179] [desktop-1920] › tests\e2e\landmarks.spec.ts:124:3 › landmark models › switching render modes hands the temple-area sites between the renderers, never two copies
+[131/179] [desktop-1920] › tests\e2e\landmarks.spec.ts:149:3 › landmark models › the player walks into the forecourt and the food court; halls, stalls and the stage block
+[132/179] [desktop-1920] › tests\e2e\landmarks.spec.ts:179:3 › landmark models › the street past the landmarks stays walkable and chunks keep streaming
+[133/179] [desktop-1920] › tests\e2e\landmarks.spec.ts:194:3 › landmark models › the Harmony Arch is an open gate: the player walks through it, its columns block
+[134/179] [desktop-1920] › tests\e2e\landmarks.spec.ts:212:3 › landmark models › graphics presets never remove landmark geometry
+[WebServer] 7:00:05 pm [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (198,12-86): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value
+[WebServer] (198,12-86): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value
+[WebServer] (419,1): warning X4000: use of potentially uninitialized variable (f_ApplyFXAA)
+
+[135/179] [desktop-1920] › tests\e2e\layout.spec.ts:5:3 › layout › start screen, HUD, settings, map and pause fit the viewport
+[WebServer] 7:03:10 pm [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (198,12-86): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value
+[WebServer] (198,12-86): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value
+[WebServer] (419,1): warning X4000: use of potentially uninitialized variable (f_ApplyFXAA)
+
+[136/179] [desktop-1920] › tests\e2e\m5-carpenter.spec.ts:8:3 › N1-M5 Carpenter Street › Carpenter Street east of Jalan China: the street, both five-foot ways and the corner block wall
+[137/179] [desktop-1920] › tests\e2e\m5-india.spec.ts:9:3 › N1-M5 India Street › India Street: the mall and the new arcade are walkable end to end; columns and stalls are solid
+[138/179] [desktop-1920] › tests\e2e\m5-mosques.spec.ts:20:3 › N1-M5 City Mosque + Floating Mosque › City Mosque: its own model with domes and minarets; the hall is solid, the cemetery is walkable
+[139/179] [desktop-1920] › tests\e2e\m5-mosques.spec.ts:39:3 › N1-M5 City Mosque + Floating Mosque › floating mosque: one slender minaret beside the dome, not two at the corners
+[140/179] [desktop-1920] › tests\e2e\m5-padungan.spec.ts:9:3 › N1-M5 Padungan + Cat Statue › the Cat Column stands on its island: a model about 8 m tall with a solid plinth
+[141/179] [desktop-1920] › tests\e2e\m5-padungan.spec.ts:33:3 › N1-M5 Padungan + Cat Statue › the paifang is open: a walker passes under it along the carriageway, its piers are solid, the Great Cat stands in front
+[142/179] [desktop-1920] › tests\e2e\m5-plaza.spec.ts:8:3 › N1-M5 Plaza Merdeka, Old Courthouse, Square Tower › Plaza Merdeka: a walker reaches the door across the forecourt; the canopy columns are solid
+[143/179] [desktop-1920] › tests\e2e\m5-plaza.spec.ts:25:3 › N1-M5 Plaza Merdeka, Old Courthouse, Square Tower › Square Tower has a corner turret (not a central tower); the Old Courthouse has its clock tower and verandah columns
+[144/179] [desktop-1920] › tests\e2e\m5-waterfront.spec.ts:16:3 › N1-M5 Kuching Waterfront › Kuching Waterfront: the paved walk behind the railing is walkable from the Square Tower to Jalan China
+[145/179] [desktop-1920] › tests\e2e\m6-daynight.spec.ts:22:3 › N1-M6 day/night and rain › night and rain switch on with no new shader program, and day comes back exactly
+[146/179] [desktop-1920] › tests\e2e\m6-daynight.spec.ts:73:3 › N1-M6 day/night and rain › settings: the day passes, stops at a chosen time and is remembered; the address can set it
+  3) [desktop-1920] › tests\e2e\m6-daynight.spec.ts:73:3 › N1-M6 day/night and rain › settings: the day passes, stops at a chosen time and is remembered; the address can set it 
+
+    Test timeout of 180000ms exceeded.
+
+    Error: page.goto: Test timeout of 180000ms exceeded.
+    Call log:
+      - navigating to "http://localhost:5748/?time=18.2&rain=off", waiting until "load"
+
+
+      109 |     // the address wins over the saved choice
+      110 |     await seedCharacter(page);
+    > 111 |     await page.goto('./?time=18.2&rain=off');
+          |                ^
+      112 |     await page.waitForFunction(() => (window as any).__k3d?.ready === true, null, { timeout: 90_000 });
+      113 |     const url = await lights(page);
+      114 |     expect(url.hour).toBeCloseTo(18.2, 6);
+        at C:\New Project Kuching\.claude\worktrees\perf-south-s3b-34c984\tests\e2e\m6-daynight.spec.ts:111:16
+
+    Error Context: test-results\m6-daynight-N1-M6-day-nigh-aaa76-ered-the-address-can-set-it-desktop-1920\error-context.md
+
+
+[147/179] [desktop-1920] › tests\e2e\m6-life.spec.ts:40:3 › N1-M6 traffic and walkers › the streets of a suburb fill with vehicles and walkers; no program is compiled for them later, by day or night
+[148/179] [desktop-1920] › tests\e2e\m6-life.spec.ts:82:3 › N1-M6 traffic and walkers › a vehicle stops for the player standing in the road and drives on when they step away
+[149/179] [desktop-1920] › tests\e2e\m6-life.spec.ts:119:3 › N1-M6 traffic and walkers › Low preset: fewer of them, two vehicle kinds; ?life=0: none at all
+[150/179] [desktop-1920] › tests\e2e\m7-play.spec.ts:55:3 › N1-M7 play loop › any parked vehicle can be taken: car, kapcai, taxi and pickup; horn, collision, damage and repair
+[151/179] [desktop-1920] › tests\e2e\m7-play.spec.ts:229:3 › N1-M7 play loop › a new player finishes a food delivery: phone, GPS to the pick-up and the drop-off, money, save and load
+[152/179] [desktop-1920] › tests\e2e\m7-play.spec.ts:341:3 › N1-M7 play loop › taxi fares are driven in the taxi: the way to one, the passenger rule, the fare paid at the drop-off
+[153/179] [desktop-1920] › tests\e2e\n3-night-rain.spec.ts:21:3 › N3-M3 night and rain › lamps, shops and headlights light the street at night; rain is kept off under roofs; no program is compiled
+[154/179] [desktop-1920] › tests\e2e\n3-night-rain.spec.ts:95:3 › N3-M3 night and rain › a rainy day: lamps glow but throw no light; ?nightlight=0 is night 2 (pools by day in rain)
+[155/179] [desktop-1920] › tests\e2e\opmode.spec.ts:16:3 › OP fly mode › is off by default; P and the button toggle it; walking resumes from the same place
+[156/179] [desktop-1920] › tests\e2e\opmode.spec.ts:93:3 › OP fly mode › travels to landmarks after loading their chunk, and can put the character down there
+[157/179] [desktop-1920] › tests\e2e\opmode.spec.ts:134:3 › OP fly mode › fast flight across chunk borders keeps streaming
+[desktop-1920] › tests\e2e\opmode.spec.ts:134:3 › OP fly mode › fast flight across chunk borders keeps streaming
+fast flight: 1792 m west, chunk under camera built on 100% of frames, max chunk build 192.6 ms
+
+[158/179] [desktop-1920] › tests\e2e\shader-prep.spec.ts:12:3 › V8.6 shader preparation › Low: shadows stay off across a resize, and a look round at the spawn compiles no new program
+[159/179] [desktop-1920] › tests\e2e\shader-prep.spec.ts:40:3 › V8.6 shader preparation › Low -> Medium -> Low: shadows follow the preset and drawing resumes after the new programs compile
+[160/179] [desktop-1920] › tests\e2e\shader-prep.spec.ts:57:3 › V8.6 shader preparation › Medium: walking from spawn to the waterfront compiles zero shadow-pass programs
+[161/179] [desktop-1920] › tests\e2e\signals.spec.ts:21:3 › N2-M3 traffic signals and road rules › an ambient car stops behind the stop line on a red signal, drives through on green, and compiles 0 programs at night
+[162/179] [desktop-1920] › tests\e2e\signals.spec.ts:152:3 › N2-M3 traffic signals and road rules › ?inferredSignals=0 removes inferred main-road signals while keeping mapped ones
+[163/179] [desktop-1920] › tests\e2e\ui.spec.ts:62:3 › V8 UI cleanup › default rendering is V7 Jalan China; the legacy comparison lives in Developer settings; the build version is shown
+[WebServer] 7:19:16 pm [vite] (client) [console.warn] V5 sign atlas is full: sign text dropped
+
+[WebServer] 7:19:16 pm [vite] (client) [console.warn] V5 sign atlas is full: sign text dropped
+
+[164/179] [desktop-1920] › tests\e2e\ui.spec.ts:107:3 › V8 UI cleanup › ?render=v4 still starts in the legacy rendering, and saved views keep their rendering mode
+[165/179] [desktop-1920] › tests\e2e\ui.spec.ts:130:3 › V8 UI cleanup › pause menu Drive Car: streams the car's area, stands the character beside it facing it, E enters, E exits
+[166/179] [desktop-1920] › tests\e2e\ui.spec.ts:247:3 › V8 UI cleanup › contextual controls: Inspect Shop, the car taking E when both are in reach, OP mode and back
+[167/179] [laptop-1366] › tests\e2e\layout.spec.ts:5:3 › layout › start screen, HUD, settings, map and pause fit the viewport
+[WebServer] 7:21:10 pm [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (198,12-86): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value
+[WebServer] (198,12-86): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value
+[WebServer] (419,1): warning X4000: use of potentially uninitialized variable (f_ApplyFXAA)
+
+[168/179] [laptop-1366] › tests\e2e\production.spec.ts:37:3 › production › static build boots from a sub-path and is playable
+[169/179] [laptop-1366] › tests\e2e\production.spec.ts:76:3 › production › initial download stays within the size targets (measured on what a first visit actually downloads)
+[laptop-1366] › tests\e2e\production.spec.ts:76:3 › production › initial download stays within the size targets (measured on what a first visit actually downloads)
+first-visit download (gzip): app 2.38 MB (107 files, charGlbs=models/characters/man.glb), map data 1.04 MB
+
+[170/179] [mobile-390] › tests\e2e\layout.spec.ts:5:3 › layout › start screen, HUD, settings, map and pause fit the viewport
+[WebServer] 7:22:02 pm [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (198,12-86): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value
+[WebServer] (198,12-86): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value
+[WebServer] (419,1): warning X4000: use of potentially uninitialized variable (f_ApplyFXAA)
+
+[171/179] [mobile-390] › tests\e2e\m7-play-touch.spec.ts:32:3 › N1-M7 play loop by touch › a new player on a phone finishes a food delivery; the phone, the wallet and the horn fit the screen
+[172/179] [mobile-390] › tests\e2e\touch-drive.spec.ts:71:3 › touch driving › pedals, steering, multitouch, release, GPS and layout without a keyboard
+[mobile-390] › tests\e2e\touch-drive.spec.ts:71:3 › touch driving › pedals, steering, multitouch, release, GPS and layout without a keyboard
+[touch-drive mobile-390] latency 26.8 ms; hint before "87 m: Turn left onto Jalan Carpenter | 670 m to Lau Ya Keng Food Court" after "77 m: Turn left onto Jalan Carpenter | 660 m to Lau Ya Keng Food Court"; nav.remaining null
+
+[173/179] [mobile-390] › tests\e2e\touch-lowprep.spec.ts:22:1 › Low on a phone: rotation keeps shader variants, pinch zooms, backgrounding pauses and resumes cleanly
+[174/179] [mobile-390] › tests\e2e\touch.spec.ts:11:3 › touch › virtual joystick moves, drag rotates the camera, page never scrolls
+[175/179] [mobile-360] › tests\e2e\layout.spec.ts:5:3 › layout › start screen, HUD, settings, map and pause fit the viewport
+[WebServer] 7:25:24 pm [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (198,12-86): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value
+[WebServer] (198,12-86): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value
+[WebServer] (419,1): warning X4000: use of potentially uninitialized variable (f_ApplyFXAA)
+
+[176/179] [mobile-360] › tests\e2e\m7-play-touch.spec.ts:32:3 › N1-M7 play loop by touch › a new player on a phone finishes a food delivery; the phone, the wallet and the horn fit the screen
+[177/179] [mobile-360] › tests\e2e\touch-drive.spec.ts:71:3 › touch driving › pedals, steering, multitouch, release, GPS and layout without a keyboard
+[mobile-360] › tests\e2e\touch-drive.spec.ts:71:3 › touch driving › pedals, steering, multitouch, release, GPS and layout without a keyboard
+[touch-drive mobile-360] latency 16.0 ms; hint before "87 m: Turn left onto Jalan Carpenter | 670 m to Lau Ya Keng Food Court" after "77 m: Turn left onto Jalan Carpenter | 660 m to Lau Ya Keng Food Court"; nav.remaining null
+
+[178/179] [mobile-360] › tests\e2e\touch-lowprep.spec.ts:22:1 › Low on a phone: rotation keeps shader variants, pinch zooms, backgrounding pauses and resumes cleanly
+[179/179] [mobile-360] › tests\e2e\touch.spec.ts:11:3 › touch › virtual joystick moves, drag rotates the camera, page never scrolls
+  Slow test file: [desktop-1920] › tests\e2e\character.spec.ts (12.0m)
+  Slow test file: [desktop-1920] › tests\e2e\driving.spec.ts (10.1m)
+  Slow test file: [desktop-1920] › tests\e2e\gameplay.spec.ts (9.1m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  3 failed
+    [desktop-1920] › tests\e2e\character-p5.spec.ts:79:1 › E1.1 4x CPU throttle (emulation, not a phone): worst frame <= 100 ms 
+    [desktop-1920] › tests\e2e\icons.spec.ts:90:3 › Kuching icons Q1-Q3 › round 2: smoke haze from the date (thick, yellow-grey fog), off with ?smokeHaze=0; the Deepavali sari by date 
+    [desktop-1920] › tests\e2e\m6-daynight.spec.ts:73:3 › N1-M6 day/night and rain › settings: the day passes, stops at a chosen time and is remembered; the address can set it 
+  7 did not run
+  169 passed (1.3h)
+exit 1

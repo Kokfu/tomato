@@ -1,4 +1,5 @@
 import { mallObstacles } from './district/malls.ts';
+import { saradiseFloors, saradiseObstacles } from './district/saradise.ts';
 import { CHUNK_SIZE, QUANT, WATER_LEVEL, chunkKey } from './config.ts';
 import type { ChunkData } from './types.ts';
 import { BUILDING_KINDS } from './types.ts';
@@ -24,6 +25,12 @@ interface Wall {
   top: number;
   /** Set on district five-foot-way dressing (piers, goods): id of the building it stands in. */
   dressOf?: number;
+  /**
+   * S3b: a prop that blocks movement but is no building (Saradise's parked cars and columns). The chunk builders ask
+   * `insideStructure`, which ignores props, so a chunk's roads, edges and trees do not depend on whether a neighbouring
+   * chunk's props were loaded yet (the chunk worker and the main thread would build it differently).
+   */
+  prop?: true;
 }
 interface WaterPoly { minX: number; maxX: number; minZ: number; maxZ: number; rings: Float32Array[] }
 interface ChunkCollision {
@@ -149,6 +156,11 @@ export class CollisionWorld {
         }
       }
     }
+    // S3b: Saradise's five-foot ways, lot by lot at the drawn paving (district/saradise.ts, `?saradise=1`).
+    for (const fl of saradiseFloors(data, (x, z) => this.height.sample(x, z))) {
+      const ring = Float32Array.from(fl.ring);
+      floors.push({ ring, h: fl.h, ...bbox(ring) });
+    }
     for (const fl of districtFloors(data)) {
       const ring = Float32Array.from(fl.ring);
       floors.push({ ring, h: this.height.sample((ring[0] + ring[4]) / 2, (ring[1] + ring[5]) / 2) + fl.rise, ...bbox(ring) });
@@ -163,9 +175,14 @@ export class CollisionWorld {
     // N3-M2: the Satok weekend-market stalls (district/satok.ts, `?places=1`).
     const icons = iconsEnabled() ? crocObstacles(chunkKey(data.cx, data.cz)) : [];
     // S3a: parked cars in The Spring's car parks and the vents along them (district/malls.ts, `?malls=1`).
+    // S3b: parked cars in Saradise's bays and its five-foot ways' columns (district/saradise.ts, `?saradise=1`).
     for (const o of [...heroObstacles(data), ...plazaObstacles(data), ...padunganObstacles(data), ...satokObstacles(data), ...icons, ...mallObstacles(data)]) {
       const ring = Float32Array.from(o.ring);
       walls.push({ ...bbox(ring), rings: [ring], top: this.height.sample(ring[0], ring[1]) + o.h });
+    }
+    for (const o of saradiseObstacles(data)) {
+      const ring = Float32Array.from(o.ring);
+      walls.push({ ...bbox(ring), rings: [ring], top: this.height.sample(ring[0], ring[1]) + o.h, prop: true });
     }
     const key = chunkKey(data.cx, data.cz);
     for (const s of this.landmarkSites) {
@@ -403,13 +420,17 @@ export class CollisionWorld {
   }
 
   /** True when the point lies inside a building footprint (below its roof). `dynamic` = false ignores movable obstacles. */
-  insideBuilding(x: number, z: number, y: number, dynamic = true): boolean {
+  insideBuilding(x: number, z: number, y: number, dynamic = true, props = true): boolean {
     let hit = false;
     if (this.inPassage(x, z)) return false;
     this.forNearWalls(x, z, 0, (w) => {
-      if (!hit && y < w.top && pointInRings(x, z, w.rings)) hit = true;
+      if (!hit && (props || !w.prop) && y < w.top && pointInRings(x, z, w.rings)) hit = true;
     }, dynamic);
     return hit;
+  }
+  /** For the chunk builders: inside a building or a static structure, ignoring props and moving things (see Wall.prop). */
+  insideStructure(x: number, z: number, y: number): boolean {
+    return this.insideBuilding(x, z, y, false, false);
   }
 
   /**

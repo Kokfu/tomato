@@ -1,0 +1,32 @@
+
+Running 2 tests using 1 worker
+
+[1/2] [desktop-1920] › tests\e2e\m6-daynight.spec.ts:22:3 › N1-M6 day/night and rain › night and rain switch on with no new shader program, and day comes back exactly
+[2/2] [desktop-1920] › tests\e2e\m6-daynight.spec.ts:73:3 › N1-M6 day/night and rain › settings: the day passes, stops at a chosen time and is remembered; the address can set it
+[WebServer] 7:37:46 pm [vite] (client) [console.warn] Ambient traffic and walkers unavailable: TypeError: Failed to fetch
+
+  1) [desktop-1920] › tests\e2e\m6-daynight.spec.ts:73:3 › N1-M6 day/night and rain › settings: the day passes, stops at a chosen time and is remembered; the address can set it 
+
+    Test timeout of 180000ms exceeded.
+
+    Error: page.goto: Test timeout of 180000ms exceeded.
+    Call log:
+      - navigating to "http://localhost:5748/?time=18.2&rain=off", waiting until "load"
+
+
+      109 |     // the address wins over the saved choice
+      110 |     await seedCharacter(page);
+    > 111 |     await page.goto('./?time=18.2&rain=off');
+          |                ^
+      112 |     await page.waitForFunction(() => (window as any).__k3d?.ready === true, null, { timeout: 90_000 });
+      113 |     const url = await lights(page);
+      114 |     expect(url.hour).toBeCloseTo(18.2, 6);
+        at C:\New Project Kuching\.claude\worktrees\perf-south-s3b-34c984\tests\e2e\m6-daynight.spec.ts:111:16
+
+    Error Context: test-results\m6-daynight-N1-M6-day-nigh-aaa76-ered-the-address-can-set-it-desktop-1920\error-context.md
+
+
+  1 failed
+    [desktop-1920] › tests\e2e\m6-daynight.spec.ts:73:3 › N1-M6 day/night and rain › settings: the day passes, stops at a chosen time and is remembered; the address can set it 
+  1 passed (3.9m)
+exit 1

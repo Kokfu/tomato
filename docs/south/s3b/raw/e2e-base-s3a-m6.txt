@@ -1,0 +1,27 @@
+
+Running 1 test using 1 worker
+
+[1/1] [desktop-1920] › tests\e2e\m6-daynight.spec.ts:73:3 › N1-M6 day/night and rain › settings: the day passes, stops at a chosen time and is remembered; the address can set it
+  1) [desktop-1920] › tests\e2e\m6-daynight.spec.ts:73:3 › N1-M6 day/night and rain › settings: the day passes, stops at a chosen time and is remembered; the address can set it 
+
+    Test timeout of 180000ms exceeded.
+
+    Error: page.goto: Test timeout of 180000ms exceeded.
+    Call log:
+      - navigating to "http://localhost:5793/?time=18.2&rain=off", waiting until "load"
+
+
+      109 |     // the address wins over the saved choice
+      110 |     await seedCharacter(page);
+    > 111 |     await page.goto('./?time=18.2&rain=off');
+          |                ^
+      112 |     await page.waitForFunction(() => (window as any).__k3d?.ready === true, null, { timeout: 90_000 });
+      113 |     const url = await lights(page);
+      114 |     expect(url.hour).toBeCloseTo(18.2, 6);
+        at C:\Users\kokfu\AppData\Local\Temp\claude\8760b50f2e7764ae\a0ecd804-95cb-48b8-8bc8-1e8f80dc57a3\scratchpad\base-s3a\tests\e2e\m6-daynight.spec.ts:111:16
+
+    Error Context: test-results\m6-daynight-N1-M6-day-nigh-aaa76-ered-the-address-can-set-it-desktop-1920\error-context.md
+
+
+  1 failed
+    [desktop-1920] › tests\e2e\m6-daynight.spec.ts:73:3 › N1-M6 day/night and rain › settings: the day passes, stops at a chosen time and is remembered; the address can set it 

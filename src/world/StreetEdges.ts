@@ -10,6 +10,7 @@ import * as THREE from 'three';
 import { v5Exclusion } from '../v5/geo.ts';
 import { inDistrict } from './district/mainBazaar.ts';
 import { coveredDrain } from './district/malls.ts';
+import { saradiseCoveredDrain } from './district/saradise.ts';
 import { roadsEnabled, ROAD_LINK, ROAD_ROUNDABOUT } from './roadsFlag.ts';
 import type { RoadData, RoadType } from './types.ts';
 import type { GeoBuf } from './Materials.ts';
@@ -101,7 +102,7 @@ export function streetEdges(
     const at = (d: number, i: number): [number, number] => { const o = line(d)[i]; return sgn ? [o.rx, o.rz] : [o.lx, o.lz]; };
     for (let i = 0; i < pts.length; i++) {
       const wx = ox + pts[i].x, wz = oz + pts[i].z;
-      const inside = (x: number, z: number) => ctx.collision.insideBuilding(ox + x, oz + z, ground(x, z) + 1, false);
+      const inside = (x: number, z: number) => ctx.collision.insideStructure(ox + x, oz + z, ground(x, z) + 1);
       // Where a building stands too close to the road for the footpath, the street keeps the narrow layout.
       let pick: Layout | null = null;
       const [kx, kz] = at(0.08, i), [ix, iz] = at(0.55, i);
@@ -181,7 +182,7 @@ export function streetEdges(
     /** Slab covers over the drain: a few slabs in a row, at an interval that differs from road to road. */
     function covers(L: Layout, i0: number, i1: number, top: number): void {
       const town = L === LAYOUT_SMALL && !small; // old-town street fronts: covered more often than not
-      const shut = coveredDrain(r.id); // S3a: a mall frontage's drain is covered end to end (district/malls.ts)
+      const shut = coveredDrain(r.id) || saradiseCoveredDrain(r.id); // S3a/S3b: a mall or Saradise frontage's drain is covered end to end
       const period = shut ? 0.9 : town ? 7.5 : small ? 11 + Math.floor(hash(r.id, 5) * 6) : 15 + Math.floor(hash(r.id, 5) * 8);
       const slabs = shut ? 1 : town ? 5 : small ? 4 : 3, slab = 0.9;
       let acc = hash(r.id, 11 + sgn) * period;

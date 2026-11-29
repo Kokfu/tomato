@@ -1,0 +1,37 @@
+
+Running 9 tests using 1 worker
+
+[1/9] [desktop-1920] › tests\e2e\character-p5.spec.ts:67:1 › E1.1 desktop: 12 swaps in cycle order after warm-up, worst frame from tap to 1 s after <= 50 ms
+  1) [desktop-1920] › tests\e2e\character-p5.spec.ts:67:1 › E1.1 desktop: 12 swaps in cycle order after warm-up, worst frame from tap to 1 s after <= 50 ms 
+
+    Error: worst frame over 12 warmed swaps (ms): 17 17 17 483 33 34 18 17 17 167 17 17
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 50
+    Received:    483.2999999999993
+
+      73 |   expect(rows.length).toBe(12);
+      74 |   expect(rows.every((r) => r.fetched === 0), 'a warmed swap fetches nothing').toBe(true);
+    > 75 |   expect(worst, `worst frame over 12 warmed swaps (ms): ${rows.map((r) => r.worstMs.toFixed(0)).join(' ')}`).toBeLessThanOrEqual(50);
+         |                                                                                                              ^
+      76 |   expect(errors).toEqual([]);
+      77 | });
+      78 |
+        at C:\New Project Kuching\.claude\worktrees\perf-south-s3b-34c984\tests\e2e\character-p5.spec.ts:75:110
+
+    Error Context: test-results\character-p5-E1-1-desktop--e2657-from-tap-to-1-s-after-50-ms-desktop-1920\error-context.md
+
+
+[2/9] [desktop-1920] › tests\e2e\character-p5.spec.ts:79:1 › E1.1 4x CPU throttle (emulation, not a phone): worst frame <= 100 ms
+[3/9] [desktop-1920] › tests\e2e\character-p5.spec.ts:88:1 › E1.2 stage timings: present, in order, and no build step longer than 25 ms
+[4/9] [desktop-1920] › tests\e2e\character-p5.spec.ts:113:1 › E2.1 landing and the airborne update cost, all six characters
+[5/9] [desktop-1920] › tests\e2e\character-p5.spec.ts:159:1 › E3.1 18 laps = 108 switches with the pause-menu flow (swap, then warm the next): renderer counts flat, no model piles up
+[6/9] [desktop-1920] › tests\e2e\character-p5.spec.ts:196:1 › E4.1 N9 (?char): entering OP fly mode in mid-air settles the hidden body to the rest pose once, and again on a second entry
+[7/9] [desktop-1920] › tests\e2e\character-p5.spec.ts:211:1 › E4.2 N9 without ?char: no settle call on entering OP mode (the no-flag game is unchanged)
+[8/9] [desktop-1920] › tests\e2e\character-p5.spec.ts:222:1 › E5.1 G2: the picker warms the selected card, Confirm installs it and resumes; no warm stage runs after the game resumed
+[9/9] [desktop-1920] › tests\e2e\character-p5.spec.ts:247:1 › E6.1 G1c: the first draw of a model happens hidden before it is installed (cold hook swap), and the pause menu does not start the next warm in the frames after a swap
+  1 failed
+    [desktop-1920] › tests\e2e\character-p5.spec.ts:67:1 › E1.1 desktop: 12 swaps in cycle order after warm-up, worst frame from tap to 1 s after <= 50 ms 
+  8 did not run
+exit 1

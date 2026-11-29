@@ -567,7 +567,7 @@ export function* buildRoads(data: ChunkData, ctx: BuildContext, structure: GeoBu
         const rhs0X = nBx * B.hw - nAx * A.hw, rhs0Z = nBz * B.hw - nAz * A.hw;
         const t0 = (rhs0X * B.dz - rhs0Z * B.dx) / det;
         const vxC = A.x + nAx * A.hw + A.dx * t0, vzC = A.z + nAz * A.hw + A.dz * t0;
-        if (inIsland?.(vxC, vzC) || ctx.collision.insideBuilding(ox + vxC, oz + vzC, ctx.height.sample(ox + vxC, oz + vzC) + 1, false)) continue;
+        if (inIsland?.(vxC, vzC) || ctx.collision.insideStructure(ox + vxC, oz + vzC, ctx.height.sample(ox + vxC, oz + vzC) + 1)) continue;
         const a0 = Math.atan2(-nAz, -nAx), a1 = Math.atan2(-nBz, -nBx);
         let sweep = a1 - a0;
         while (sweep > Math.PI) sweep -= Math.PI * 2;

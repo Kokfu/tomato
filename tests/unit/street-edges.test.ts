@@ -16,7 +16,7 @@ const offsets = (d: number): Offsets => pts.map((p) => ({ lx: p.x, lz: p.z + d, 
 const road = (type: RoadType, w: number, f = 0): RoadData => ({ t: ROAD_TYPES.indexOf(type), w: w * 100, p: [0, 10000, 4800, 10000], f, id: 77 });
 const ctx = (quality: 'low' | 'medium', inside = false) => ({
   quality: { name: quality }, height: { sample: () => 0 },
-  collision: { inWater: () => false, insideBuilding: () => inside },
+  collision: { inWater: () => false, insideBuilding: () => inside, insideStructure: () => inside },
 }) as never;
 const edges = (type: RoadType, w: number, opt: { f?: number; quality?: 'low' | 'medium'; blocked?: (x: number, z: number, oneWay?: number) => boolean; inside?: boolean } = {}) => {
   const out = { floor: new GeoBuf(), paving: new GeoBuf(), solid: new GeoBuf() };
