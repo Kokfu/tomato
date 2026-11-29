@@ -9,6 +9,7 @@
 import * as THREE from 'three';
 import { v5Exclusion } from '../v5/geo.ts';
 import { inDistrict } from './district/mainBazaar.ts';
+import { coveredDrain } from './district/malls.ts';
 import { roadsEnabled, ROAD_LINK, ROAD_ROUNDABOUT } from './roadsFlag.ts';
 import type { RoadData, RoadType } from './types.ts';
 import type { GeoBuf } from './Materials.ts';
@@ -24,6 +25,7 @@ const PAVE = new THREE.Color(0xb4aea2);
 const LIP = new THREE.Color(0xa29f96);
 const COVER = new THREE.Color(0xaeaaa0);
 const COVER_DARK = new THREE.Color(0x8f8c84);
+const GRATE = new THREE.Color(0x5d5e5c); // S3a: the steel grate of a covered drain
 const DRAIN_WALL = new THREE.Color(0x4f4f49);
 const DRAIN_FLOOR = new THREE.Color(0x34372f);
 export const PAINT_WHITE = new THREE.Color(0xf2f1ea);
@@ -179,8 +181,9 @@ export function streetEdges(
     /** Slab covers over the drain: a few slabs in a row, at an interval that differs from road to road. */
     function covers(L: Layout, i0: number, i1: number, top: number): void {
       const town = L === LAYOUT_SMALL && !small; // old-town street fronts: covered more often than not
-      const period = town ? 7.5 : small ? 11 + Math.floor(hash(r.id, 5) * 6) : 15 + Math.floor(hash(r.id, 5) * 8);
-      const slabs = town ? 5 : small ? 4 : 3, slab = 0.9;
+      const shut = coveredDrain(r.id); // S3a: a mall frontage's drain is covered end to end (district/malls.ts)
+      const period = shut ? 0.9 : town ? 7.5 : small ? 11 + Math.floor(hash(r.id, 5) * 6) : 15 + Math.floor(hash(r.id, 5) * 8);
+      const slabs = shut ? 1 : town ? 5 : small ? 4 : 3, slab = 0.9;
       let acc = hash(r.id, 11 + sgn) * period;
       for (let i = i0; i < i1; i++) {
         const [ax, az] = at(L.path, i), [bx, bz] = at(L.path, i + 1), [cx, cz] = at(L.drain, i), [dx, dz] = at(L.drain, i + 1);
@@ -191,7 +194,7 @@ export function streetEdges(
           for (let k = 0; k < (low ? 1 : slabs); k++) {
             const s0 = Math.max(0, s + (low ? 0 : k * slab)), s1 = Math.min(len, s + (low ? slabs * slab : (k + 1) * slab - 0.05));
             if (s1 - s0 < 0.03) continue; // the rest of a slab cut by a sample point lies in the next segment
-            const t0 = s0 / len, t1 = s1 / len, c = (k + Math.floor(s / period)) % 3 === 1 ? COVER_DARK : COVER;
+            const t0 = s0 / len, t1 = s1 / len, c = shut ? (Math.round((acc + s) / period) % 3 === 1 ? GRATE : COVER) : (k + Math.floor(s / period)) % 3 === 1 ? COVER_DARK : COVER;
             const q = (x0: number, z0: number, x1: number, z1: number, t: number): [number, number] => [x0 + (x1 - x0) * t, z0 + (z1 - z0) * t];
             const p = [q(ax, az, bx, bz, t0), q(ax, az, bx, bz, t1), q(cx, cz, dx, dz, t1), q(cx, cz, dx, dz, t0)];
             const v = p.map(([x, z]) => out.solid.vert(x, ground(x, z) + top, z, 0, 1, 0, c));

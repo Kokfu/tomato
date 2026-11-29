@@ -6,9 +6,9 @@ import type { LandmarkBuilder } from '../LandmarkManager.ts';
 import { CHUNK_SIZE } from '../config.ts';
 import { Model, col, type V3 } from './kit.ts';
 import { car, kapcai } from '../district/IndiaStreetMesh.ts';
-import { BOOTH as BOOTH_SIZE, SPRING_VENTS, bayCar, chunkBays, gateFrames, springAllRound, springVents } from '../district/malls.ts';
+import { BAY, BOOTH as BOOTH_SIZE, SPRING_VENTS, bayCar, chunkBays, gateFrames, springAllRound, springVents } from '../district/malls.ts';
 
-const LINE = col(0xe8e6de), BOOTH = col(0xe9e6dc), BOOTH_ROOF = col(0x3f6f8f), GLASS = col(0x3a4c56), ARM_R = col(0xc8262a), ARM_W = col(0xf2f0ea);
+const LINE = col(0xf4f3ee), BAY_TAR = col(0x56585a), BOOTH = col(0xe9e6dc), BOOTH_ROOF = col(0x3f6f8f), GLASS = col(0x3a4c56), ARM_R = col(0xc8262a), ARM_W = col(0xf2f0ea);
 const POST = col(0x5d6064), VENT = col(0x3b3734), LOUVRE = col(0x26231f), RAIL = col(0xf1f1ec);
 
 export const buildMallCarParks: LandmarkBuilder = ({ data, ctx }) => {
@@ -17,19 +17,26 @@ export const buildMallCarParks: LandmarkBuilder = ({ data, ctx }) => {
   const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE, here = (x: number, z: number) => x >= ox && x < ox + CHUNK_SIZE && z >= oz && z < oz + CHUNK_SIZE;
   const gy = (x: number, z: number) => ctx.height.sample(x, z);
   /** A flat strip on the ground between two world points, `w` wide. */
-  const strip = (ax: number, az: number, bx: number, bz: number, w: number, c: typeof LINE) => {
+  const strip = (ax: number, az: number, bx: number, bz: number, w: number, c: typeof LINE, lift = 0.075) => {
     const L = Math.hypot(bx - ax, bz - az), px = (-(bz - az) / L) * w / 2, pz = ((bx - ax) / L) * w / 2;
-    const v = (x: number, z: number): V3 => [x - ox, gy(x, z) + 0.055, z - oz];
+    const v = (x: number, z: number): V3 => [x - ox, gy(x, z) + lift, z - oz];
     m.poly([v(ax - px, az - pz), v(bx - px, bz - pz), v(bx + px, bz + pz), v(ax + px, az + pz)], c, [0, -1e4, 0]);
   };
   // bay lines (each shared side drawn once) and the cars
   const bays = chunkBays(data), drawn = new Set<string>();
   for (const b of bays) {
+    // S3a fix: the bays read from the walk: a darker tarmac under each bay (in three strips, following the ground), the
+    // dividers 0.16 m wide and a line along the back of the row (the pale paving of the generator hid 0.12 m lines)
+    for (let k = 0; k < 3; k++) {
+      const a = -b.d / 2 + (k * b.d) / 3, c = -b.d / 2 + ((k + 1) * b.d) / 3;
+      strip(b.x + b.nx * a, b.z + b.nz * a, b.x + b.nx * c, b.z + b.nz * c, BAY.w, BAY_TAR, 0.05);
+    }
+    strip(b.x + b.nx * (b.d / 2) - b.ux * 1.25, b.z + b.nz * (b.d / 2) - b.uz * 1.25, b.x + b.nx * (b.d / 2) + b.ux * 1.25, b.z + b.nz * (b.d / 2) + b.uz * 1.25, 0.16, LINE);
     for (const s of [-1, 1]) {
       const sx = b.x + b.ux * s * 1.25, sz = b.z + b.uz * s * 1.25, key = `${Math.round(sx * 4)}:${Math.round(sz * 4)}`;
       if (drawn.has(key)) continue;
       drawn.add(key);
-      strip(sx - b.nx * b.d / 2, sz - b.nz * b.d / 2, sx + b.nx * b.d / 2, sz + b.nz * b.d / 2, 0.12, LINE);
+      strip(sx - b.nx * b.d / 2, sz - b.nz * b.d / 2, sx + b.nx * b.d / 2, sz + b.nz * b.d / 2, 0.16, LINE);
     }
     if (b.taken) { const c = bayCar(b); car(m.buf, { x: c.x, z: c.z, tx: c.tx, tz: c.tz, kind: 'car', h: b.seed }, ox, oz, ctx); }
     // (some empty bays hold three kapcai: motorbikes use any bay)

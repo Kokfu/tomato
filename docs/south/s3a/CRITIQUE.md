@@ -60,26 +60,54 @@ only the north end of the west face: the 5.4 m name board fills the top, the can
 and the car park "in an unlit dark band with no bays" (from the walk below the footbridge the bays are hidden behind the
 booths and the kerb).
 
+## The stop and the fix (owner, 2026-11-29: "Fix, then S3b")
+
+The phone round stopped S3a (view 16 at 2.5). The owner asked for view 16 to be fixed in the same branch and reviewed
+again. What was real and what changed:
+- **The "black stripe / rendering tear"** was Persiaran Spring's **open monsoon drain**, seen edge-on 10 m in front of
+  the old camera (N1-M4's StreetEdges infers a footpath and an open drain beside every tertiary road). The roads of The
+  Spring's own frontage now have a **covered drain**: concrete slabs end to end with a steel grate every third slab
+  (Persiaran Spring 1237952410 / 1237952402, the two slip roads 838287818 / 838287819, and Jalan Simpang Tiga's east
+  carriageway along the car parks 1570540876 / 1570540875). It is approximate: OSM maps no drain.
+- **Bay lines:** a darker tarmac is now under each bay, the dividers are 0.16 m wide (were 0.12 m), and a line runs
+  along the back of each row. Seen from above, the bays read clearly. At eye level they read within about 15 m, and not
+  from 40–60 m away: ground lines that far off are thinner than a pixel at a grazing angle. So the car park reads from
+  the walk as rows of cars.
+- **The frame:** view 16 moved back from x 1362, z 2483 (the walk between the two car parks, 17–30 m from the face) to
+  **x 1343.1, z 2470, yaw −2.103, pitch 0**. That is on the footway (way 1323740758) at the foot of the footbridge
+  steps, by the bus stop on Jalan Simpang Tiga, 70–150 m from the face. A portrait frame there holds the whole west face
+  from the name board to its south end, with the canopy, boards, the sail walk and the car park, and the name board no
+  longer fills it. The spot is on the ground and the player can walk to it. The bench's standing scene H moved with it.
+
+### Fix round (`critique/fix-*-pair.jpg`, key `raw/critique-fix.json`)
+
+The same build for both sides (the fix's code; desktop Medium 1366×768 and the phone's Low tour at full resolution, dry
+day 09:40). View 16 was set against 09 Satok, sides shuffled, only the place name, coordinates and minimap blacked out.
+One fresh reviewer with the same prompt as the earlier rounds and no hint of what changed. The scores are reported as
+given; the review was not re-run.
+
+| Pair | Left / right as scored | Unblinded |
+|---|---|---|
+| Phone: Satok ↔ Spring west | A 2.5 / B 3 | **16 The Spring west 3**, 09 Satok 2.5 |
+| Desktop: Spring west ↔ Satok | A 3 / B 3 | **16 The Spring west 3**, 09 Satok 3 |
+
+The worst problems it named for view 16 are now common to the old city:
+- the grass texture bleeding onto the paving at the lawn's edge;
+- flat grey cladding with black ribbon bands and boards that look small;
+- the footbridge steps, which read as a floating ramp because no supports or roof are drawn.
+
+The drain and the bays are no longer named.
+
 ## Result
 
-| View | Desktop (rounds 1, 2) | Phone | Comparable | Bar |
+| View | Desktop | Phone | Comparable (same build) | Bar |
 |---|---|---|---|---|
-| 15 Vivacity (new) | **3**, **3** | **3.5** | 06 Plaza Merdeka 2.5 / 3 / 2.5 | below 4, at or above its comparable: PARTIAL |
-| 16 The Spring west (new) | **3**, **3** | **2.5** | 09 Satok 2.5 / 2.5 / 3 | **below 3 on the phone: the brief's stop rule** |
+| 15 Vivacity (new) | **3**, **3** (rounds 1, 2) | **3.5** | 06 Plaza Merdeka 2.5 / 3 / 2.5 | below 4, at or above its comparable: PARTIAL |
+| 16 The Spring west (new, reframed) | **3** (fix round; 3, 3 at the old spot) | **3** (fix round; 2.5 at the old spot) | 09 Satok 3 / 2.5 | below 4, at or above its comparable: PARTIAL |
 | 10 The Spring (frozen) | 2.5 | – | S2's 2.5 | no drop |
 
-**View 16 scores 2.5 on the phone, below the floor of 3, and 0.5 under its comparable there.** By the brief ("Below 3 on
-any new view: stop and report. Don't just commit it as done.") S3a is **STOPPED, not DONE or PARTIAL**: the work is
-committed locally so nothing is lost, and the owner / coordinator decides. The desktop scores of the same view (3 and 3)
-and the phone's 3.5 for Vivacity suggest the problem is mostly view 16's frame in portrait (the camera stands on the
-ground below the footbridge, close to the face, so a narrow portrait frame holds one giant board, a drain edge and the
-booths) rather than the build, but that is one reviewer's single score and was not re-tested: re-rolling the review or
-moving the frozen camera to lift the number was not done.
-
-Options for the owner: (a) move view 16's camera back and onto the walk's end by the bus stop, so a portrait frame takes
-the whole west face, canopy and car park (it is a new view, so not yet frozen in a release, but it was critiqued and
-benched where it is); (b) the fixes the reviewer lists (bay lines visible from the walk, a drain cover with grating, a
-smaller name board on the phone's frame); (c) accept 2.5 on the phone as PARTIAL.
+Neither new view reaches 4. Both now hold the floor of 3 on desktop and phone and score at or above the old city's
+comparable mall and market views. By the brief's rule S3a is **PARTIAL** (the phone budget: NOTES.md).
 
 ## What would lift them (the reviewer's lists, most of it common to the old city)
 1. **Signs as lit boxes with depth**, not boards flush on the wall (both malls, and Plaza Merdeka): a sign backing box and

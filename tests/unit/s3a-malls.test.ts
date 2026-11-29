@@ -7,7 +7,7 @@ import type { ChunkData } from '../../src/world/types.ts';
 import { CHUNK_SIZE, QUANT } from '../../src/world/config.ts';
 import { setPlaces } from '../../src/world/district/places3.ts';
 import {
-  BAY, SPRING_GATES, SPRING_PARKS, SPRING_PARK_CHUNKS, SPRING_RING, SPRING_S3A, SPRING_WEST_EDGE, SPRING_WEST_SIGNS, VIVACITY, VIVACITY_ID, VIVACITY_PORTALS,
+  BAY, SPRING_COVERED_DRAINS, coveredDrain, SPRING_GATES, SPRING_PARKS, SPRING_PARK_CHUNKS, SPRING_RING, SPRING_S3A, SPRING_WEST_EDGE, SPRING_WEST_SIGNS, VIVACITY, VIVACITY_ID, VIVACITY_PORTALS,
   VIVACITY_TOWERS, bayCar, chunkBays, gateFrames, vivacityColumns, inMallCarPark, lineDist, mallObstacles, patchMallsData, ringEdge, setMalls, springBays, springVents, vivacityPart, vivacitySigns,
 } from '../../src/world/district/malls.ts';
 import { SPRING_ID, springSigns } from '../../src/world/district/theSpring.ts';
@@ -149,4 +149,17 @@ test('Vivacity: frontage parts face Jalan Wan Alwi, boards on the frontage, towe
   setMalls(false);
   assert.deepEqual(vivacitySigns(d), []);
   setMalls(null);
+});
+
+test('covered drains: only The Spring frontage roads, all in chunk 5_9, and only with the malls and places on', () => {
+  const d = chunk('5_9'), ids = new Set(d.roads.map((r) => r.id));
+  for (const id of SPRING_COVERED_DRAINS) assert.ok(ids.has(id), `way ${id} in 5_9`);
+  setMalls(true); setPlaces(true);
+  for (const id of SPRING_COVERED_DRAINS) assert.ok(coveredDrain(id));
+  assert.equal(coveredDrain(1374624668), false, 'the far carriageway keeps its open drain');
+  setPlaces(false);
+  assert.equal(coveredDrain(1237952410), false);
+  setMalls(false); setPlaces(true);
+  assert.equal(coveredDrain(1237952410), false);
+  setMalls(null); setPlaces(null);
 });

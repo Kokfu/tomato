@@ -1,11 +1,11 @@
 # S3a: The Spring and Vivacity Megamall
 
 Branch `claude/perf-south-s3a-8deb24`, from `3d33197` (P0–P3, night 3, S2's grown map, icons rounds 2–5).
-**Status: STOPPED by the quality rule** (2026-11-29): both malls are built and in the tour, the phone holds its budget
-and the checks pass (below), but the new view **16 The Spring west scores 2.5 on the phone** in the blind critique (desktop
-3 and 3; Vivacity's view 15: desktop 3 and 3, phone 3.5). The brief says below 3 on any new view stops the milestone and is
-reported, so S3a is committed locally but **not DONE or PARTIAL**: the owner decides (options at the end of
-`CRITIQUE.md`). Flag `malls` (`?malls=0` = S2; The Spring's additions also need `places`).
+**Status: PARTIAL** (2026-11-29). Both malls are built and in the tour, the phone holds its budget and the checks pass.
+Both new views score **3** in the blind critique, desktop and phone, not the 4 the brief aims for; each is at or above
+its old-city comparable. The first close-out was **stopped** by the quality rule: view 16 scored 2.5 on the phone.
+The owner said "Fix, then S3b", and the fix is below (section "The view-16 fix"). Flag `malls` (`?malls=0` = S2;
+The Spring's additions also need `places`).
 
 ## References (licensed only; `public/reference/manifest.json`, "consulted")
 
@@ -51,6 +51,8 @@ World metres from `tools/dev/s3a-malls.mts` (`raw/malls-world.txt`).
 | Cars in 220 of 313 bays (70 % / 72 % taken), kapcai in threes in about one empty bay in four | Approximate | rule; generic car of Jalan Gambier |
 | Lift gates with striped arms; booths where a fee is mapped or the photograph shows one | Places verified; form approximate | OSM, photograph |
 | Louvred vents and white railings along the premium car park's road edge (every 13.5 m) | Verified form; places approximate | photograph |
+| Covered drains (slabs end to end, a grate every third slab) along Persiaran Spring, the slip roads and Jalan Simpang Tiga's east carriageway (the fix) | Approximate | rule: OSM maps no drain; covered drains are usual along mall frontages |
+| Darker tarmac under the bays, 0.16 m lines, row back lines (the fix) | Approximate | rule |
 
 ### Vivacity Megamall
 | Element | Status | Basis |
@@ -80,7 +82,9 @@ World metres from `tools/dev/s3a-malls.mts` (`raw/malls-world.txt`).
   builder per chunk). No new material, so no `MODULE_MATERIALS` entry and no Low-tier swap (the landmark material is
   Lambert already); no builder keeps a reference, so no `adopt`.
 - Tour: `tools/dev/city-tour.json` grows to 16 views: **15-vivacity** (the photograph's corner, looking along Jalan Wan
-  Alwi) and **16-the-spring-west** (the walk by the bus stop below the footbridge, looking at the west face). View 10 is
+  Alwi) and **16-the-spring-west**: since the fix, on the footway at the foot of the footbridge steps by the bus stop on Jalan
+  Simpang Tiga (x 1343.1, z 2470), looking at the whole west face; it was first on the walk between the car parks
+  (x 1362, z 2483). View 10 is
   unchanged. Bench: `drive-bench.ts` scenarios **H** (standing at view 16) and **V** (standing at view 15), 10 s each.
 - Tools: `tools/dev/s3a-malls.mts` (mapped features in world metres), `tools/dev/blind-pair.ts` (blind side-by-side with
   the HUD blacked out). Unit tests: `tests/unit/s3a-malls.test.ts` (7).
@@ -97,7 +101,8 @@ scenes, `phone-bench.sh` with `COOL=36`. Log `raw/day-final-series.txt`; summary
 | F fast trunk | **30.0** (29.9, 30.0, 30.3) | 30.1 | −0.1 | 17.7 | 0/0/0 | 125 |
 | G airport | **30.2** (30.1, 30.2, 30.3) | 30.1 | +0.1 | 18.2 | 0/0/0 | 300 |
 | **V standing at Vivacity** (view 15) | **29.6** (29.2, 29.6, 29.8) | – (≤ 33) | | 17.6 | 0/0/0 | 88 |
-| **H standing at The Spring west** (view 16) | **28.9** (28.9, 28.9, 27.9) | – (≤ 33) | | 17.6 | 0/0/0 | 101 |
+| **H standing at The Spring west** (view 16, its first spot) | 28.9 (28.9, 28.9, 27.9) | – (≤ 33) | | 17.6 | 0/0/0 | 101 |
+| **H at view 16's new spot, the fix build** (`raw/day-fix-H.txt`) | **29.0** (28.3, 29.1, 29.0) | – (≤ 33) | | 17.0 | 0/0/0 | 107 |
 
 Every scene is within 0.5 ms of S2 and both malls stand well under 33 ms. The two frames over 100 ms (E, 101 and 112 ms)
 are "other" time with no chunk build, no new geometry, texture or program in the frame (`worst` in the JSON): GPU-side
@@ -105,6 +110,35 @@ stalls on the central loop, as in S2's E, not building or uploads. The round-1 b
 review fixes) gave A/C/E/F/G/V/H 32.9/31.8/30.1/30.3/30.1/29.2/28.6 (`raw/day-round1-summary.txt`; E had one 106–150 ms
 "other" frame per run). The battery read by `adb dumpsys` failed now and then, so the thermal gate was not applied before
 every run; the temperatures recorded were 52–62 °C GPU, thermal status 0 throughout.
+
+## The view-16 fix (owner: "Fix, then S3b")
+- **What the stripe was.** Persiaran Spring's open monsoon drain, seen edge-on 10 m in front of the old camera.
+  StreetEdges (N1-M4) infers a footpath and an open drain beside every tertiary road.
+  - Fix: `district/malls.ts` lists `SPRING_COVERED_DRAINS`. The Spring's frontage roads draw a **covered drain**
+    (StreetEdges `covers()`): 0.9 m slabs end to end, with a steel grate every third slab.
+  - The roads are Persiaran Spring (1237952410, 1237952402), the slip roads (838287818, 838287819) and Jalan Simpang
+    Tiga's east carriageway along the car parks (1570540876, 1570540875).
+  - Same flags as the rest (`malls` and `places`). Approximate: OSM maps no drain.
+  - Chunks touched: 5_9, 5_10, 6_9 and 6_10 only.
+- **Bay lines** (`mallCarParks.ts`): darker tarmac under each bay, dividers 0.16 m wide (were 0.12), a line along the
+  back of each row.
+  - They read clearly from above and within about 15 m at eye level.
+  - From 40 m and more they are thinner than a pixel at that grazing angle, so the car park reads from the walk as rows of
+    cars.
+- **The frame.** View 16 and bench H moved to **x 1343.1, z 2470, yaw −2.103, pitch 0**, on footway 1323740758 at the
+  foot of the footbridge steps by the bus stop.
+  - From there the whole 83.6 m west face falls inside the portrait phone frame (horizontal field about 33°; the face
+    spans about 25° from here).
+  - The first spot was 17–30 m from the face, where a portrait frame held only the name board and the booths.
+  - Spots tried and rejected:
+    - the gate area and the walk by the car parks: too close;
+    - the far bus stop across the road: the camera stands inside the shelter.
+- **Cost.** About 5k more triangles in The Spring's chunks.
+  - H at the new spot: p95 **29.0 ms** (28.3, 29.1, 29.0), worst frame 35 ms.
+  - A/C/E/F/G were not re-run: nothing changed outside The Spring's chunks. Scenario G drives past them on Jalan Simpang
+    Tiga, so it streams the extra triangles, about 5 % of one chunk.
+- **Critique.** A fresh blind review against 09 Satok, sides shuffled, scored view 16 **3 on the phone** (Satok 2.5) and
+  **3 on desktop** (Satok 3). Details in `CRITIQUE.md`.
 
 ## Checks
 - Typecheck clean; unit **397/397** (`raw/unit.txt`, after the review fixes), 7 new in `tests/unit/s3a-malls.test.ts`.
@@ -119,6 +153,19 @@ every run; the temperatures recorded were 52–62 °C GPU, thermal status 0 thro
 - A code review subagent found five bugs, all fixed before the final build: invisible obstacles with `?places=0`, bays on
   vents, porte-cochère columns in a mapped lane, no collision for booths/columns/ramp walls, a board cut by the canopy.
 - Phone tour of all 16 views (`tour-phone/`, `sheet-phone.jpg`), desktop tour (`tour-desktop/`, `sheet-desktop.jpg`).
+
+- **After the fix** (fix build `C:/Kuching3D-night-builds/s3a-fix`):
+  - Typecheck is clean.
+  - Unit tests: 397/398 in the suite run. The failure was char-p5 U1.4, a timing bound, with 114 ms on a loaded laptop;
+    it passes 51/51 alone (`raw/unit-fix*.txt`). `s3a-malls` is 8/8 with the new covered-drain test.
+  - e2e, run on its own server: `district`, `landmarks` and `production` specs: 12/12 pass (`raw/e2e-fix.txt`).
+  - `worker-compare`, run twice with spots at both malls and the new view 16:
+    - Run 1: 5_9 and 6_9 showed small road and structure differences. They were about 240 indices, not the ~4,000 the
+      covered drain adds.
+    - Run 2: 5_9 and 6_9 differ only by the known flipY. The border differences moved to −1_−1, −1_0, 2_−2 and 5_8,
+      which is the known race. No errors in either run (`raw/compare-low-fix*.json`).
+  - Desktop and phone shots of 09 and 16 were re-taken from the fix build; the other 14 views are from the final build
+    before the fix.
 
 ## Pitfalls for S3b
 - **A licensed photograph can place itself:** Commons files often carry GPS. Fit the camera to two mapped corners of the
@@ -139,6 +186,12 @@ every run; the temperatures recorded were 52–62 °C GPU, thermal status 0 thro
   series behind a wait for the process to exit instead of starting a second one on the phone.
 - `blind-pair.ts` was made for landscape shots; phone tour shots are portrait: use `--portrait`, which blacks out only the
   place name and minimap.
+- **Inferred street edges show up in hero views:** the open drains of N1-M4 read as a black tear when the camera is a few
+  metres from one, edge-on. At a mall or a hero place, check the frame's foreground for them, and cover them where a
+  covered drain is plausible (`coveredDrain` in `district/malls.ts`, `covers()` in StreetEdges).
+- **Vite in a worktree does not pick up edits, and stopped servers live on:** run shots through a server owned by the
+  shot process. The scratch wrapper used here started vite with `createServer` or `preview` in the same node process,
+  spawned `shots.ts` asynchronously (a blocking `spawnSync` starves the server) and closed it at the end.
 - **A view framed for the desktop can fail on the phone:** view 16 scored 3/3 on the desktop and 2.5 on the phone,
   because the portrait frame at the same camera holds one giant board and a kerb edge. Shoot and critique new views on
   the phone before freezing them.

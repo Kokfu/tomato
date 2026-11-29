@@ -1,0 +1,19 @@
+== day-res1-1 17:13:57
+=== H The Spring west standing cold
+  median 17 p95 28.3 p99 32.3 worst 34.8 >50 0 >100 0
+  adapt {"settledS":15,"enabled":true,"scale":1,"detail":0,"meanMs":19,"windows":9,"log":[]}
+  thermal {"before":{"at":"2026-11-29T09:14:25.407Z","battery":31,"level":100,"gpu":54,"cluster0":48,"shell_frame":31.243,"cluster1":50,"thermalStatus":0},"after":{"at":"2026-11-29T09:14:36.095Z","bat
+meta {"loadMs":5611,"programsAtReady":67,"quality":"low","pixelRatio":1.25,"mode":"c","gl":"ANGLE (ARM, Mali-G51, OpenGL ES 3.2)","css":[360,700],"dpr":3,"buffer":[450,875],"ua":"Mozilla/5.0 (Linux; A
+== day-res1-2 17:14:36
+=== H The Spring west standing cold
+  median 17 p95 29.1 p99 32 worst 35.4 >50 0 >100 0
+  adapt {"settledS":15,"enabled":true,"scale":1,"detail":0,"meanMs":18.5,"windows":9,"log":[]}
+  thermal {"before":{"at":"2026-11-29T09:15:20.717Z","battery":31,"level":100,"gpu":56,"cluster0":49,"shell_frame":32.862,"cluster1":52,"thermalStatus":0},"after":{"at":"2026-11-29T09:15:31.454Z","bat
+meta {"loadMs":5911,"programsAtReady":67,"quality":"low","pixelRatio":1.25,"mode":"c","gl":"ANGLE (ARM, Mali-G51, OpenGL ES 3.2)","css":[360,700],"dpr":3,"buffer":[450,875],"ua":"Mozilla/5.0 (Linux; A
+== day-res1-3 17:15:32
+=== H The Spring west standing cold
+  median 17 p95 29 p99 32.2 worst 32.9 >50 0 >100 0
+  adapt {"settledS":15,"enabled":true,"scale":1,"detail":0,"meanMs":18.5,"windows":8,"log":[]}
+  thermal {"before":{"at":"2026-11-29T09:16:14.721Z","battery":32,"level":100,"gpu":57,"cluster0":50,"shell_frame":33.864,"cluster1":53,"thermalStatus":0},"after":{"at":"2026-11-29T09:16:25.403Z","bat
+meta {"loadMs":5495,"programsAtReady":67,"quality":"low","pixelRatio":1.25,"mode":"c","gl":"ANGLE (ARM, Mali-G51, OpenGL ES 3.2)","css":[360,700],"dpr":3,"buffer":[450,875],"ua":"Mozilla/5.0 (Linux; A
+== done 17:16:25

@@ -35,6 +35,17 @@ export function mallsEnabled(): boolean { return override !== null ? override : 
 /** The Spring all round builds on N3-M2's frontage, so it needs `places` too. */
 export function springAllRound(): boolean { return mallsEnabled() && placesEnabled(); }
 
+/**
+ * S3a fix: the roads of The Spring's own frontage (Persiaran Spring, ways 1237952410 and 1237952402, the two slip roads
+ * from Jalan Simpang Tiga, 838287818 / 838287819, and Jalan Simpang Tiga's east carriageway along the mall's car parks,
+ * 1570540876 / 1570540875; chunks 5_9, 5_10, 6_9, 6_10) get a covered drain: concrete slabs end to end with a steel
+ * grate every third slab (StreetEdges), not the open monsoon drain of a public street, which read edge-on as a black
+ * tear across the foreground of tour view 16. Approximate: OSM maps no drain; covered drains are the norm along mall
+ * frontages in Kuching.
+ */
+export const SPRING_COVERED_DRAINS: ReadonlySet<number> = new Set([1237952410, 1237952402, 838287818, 838287819, 1570540876, 1570540875]);
+export function coveredDrain(roadId: number): boolean { return SPRING_COVERED_DRAINS.has(roadId) && springAllRound(); }
+
 export const VIVACITY_ID = 249608123;
 /** The Spring's OSM way (the same as district/theSpring.ts SPRING_ID; repeated here to keep the modules acyclic). */
 const SPRING_WAY = 166091377;

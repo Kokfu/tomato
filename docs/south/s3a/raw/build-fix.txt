@@ -1,0 +1,24 @@
+[36mvite v8.3.8 [32mbuilding client environment for production...[36m[39m
+transforming...
+✓ 190 modules transformed.
+rendering chunks...
+computing gzip size...
+../../../../Kuching3D-night-builds/s3a-fix/index.html                                     9.97 kB │ gzip:   3.19 kB
+../../../../Kuching3D-night-builds/s3a-fix/assets/chunkWorker-CuFagsNb.js               571.46 kB
+../../../../Kuching3D-night-builds/s3a-fix/assets/index-CjiNMz0M.css                     41.77 kB │ gzip:   8.82 kB
+../../../../Kuching3D-night-builds/s3a-fix/assets/BufferGeometryUtils-BqfYNEto.js         2.03 kB │ gzip:   0.88 kB
+../../../../Kuching3D-night-builds/s3a-fix/assets/SkeletonUtils-Dv0HSEP-.js               4.01 kB │ gzip:   1.53 kB
+../../../../Kuching3D-night-builds/s3a-fix/assets/pedestrians-B9FclSMH.js                 5.68 kB │ gzip:   2.55 kB
+../../../../Kuching3D-night-builds/s3a-fix/assets/CharacterPicker-CzJdhkyB.js             8.10 kB │ gzip:   2.83 kB
+../../../../Kuching3D-night-builds/s3a-fix/assets/GlbCharacter-Dh2Uud49.js               14.42 kB │ gzip:   5.67 kB
+../../../../Kuching3D-night-builds/s3a-fix/assets/meshopt_decoder.module-KQ-CQMxv.js     22.40 kB │ gzip:   6.04 kB
+../../../../Kuching3D-night-builds/s3a-fix/assets/GLTFLoader-jReuThvQ.js                 44.56 kB │ gzip:  13.03 kB
+../../../../Kuching3D-night-builds/s3a-fix/assets/controller-UgzFet0J.js                209.20 kB │ gzip:  71.45 kB
+../../../../Kuching3D-night-builds/s3a-fix/assets/index-BHRCR7ai.js                   1,216.12 kB │ gzip: 389.61 kB
+
+[32m✓ built in 2.51s[39m
+[33m[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 900 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m

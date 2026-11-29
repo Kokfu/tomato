@@ -29,7 +29,7 @@ const DIST = opt('dist', 'dist'), PORT = +opt('port', '4181'), OUT = opt('out', 
 /** --mobile: V8.5 phone emulation (390x844 CSS px, DPR 3, touch, mobile viewport); pair with --quality=low --cpu=4. Emulated, not a real phone. */
 const MOBILE = process.argv.includes('--mobile');
 /** S3a: standing scenes at the mall tour cameras: x, z, yaw, pitch (tools/dev/city-tour.json views 16 and 15). */
-const STAND: Record<string, [number, number, number, number]> = { H: [1362, 2483, -2.0, 0.14], V: [2600, 3398, -2.3, -0.12] };
+const STAND: Record<string, [number, number, number, number]> = { H: [1343.1, 2470, -2.103, 0], V: [2600, 3398, -2.3, -0.12] };
 const SCEN = opt('scenarios', MOBILE ? 'A,C,E' : 'A,B,C,D,E').split(','), QUALITY = opt('quality', 'medium'), RUNS = +opt('runs', '2');
 /** --dev: run against the Vite dev server (as the e2e suite does) instead of a production build. */
 const DEV = process.argv.includes('--dev');
