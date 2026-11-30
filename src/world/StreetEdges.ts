@@ -11,7 +11,7 @@ import { v5Exclusion } from '../v5/geo.ts';
 import { inDistrict } from './district/mainBazaar.ts';
 import { coveredDrain } from './district/malls.ts';
 import { saradiseCoveredDrain } from './district/saradise.ts';
-import { airportCoveredDrain } from './district/airport.ts';
+import { airportCoveredDrain, airportNoKerb } from './district/airport.ts';
 import { roadsEnabled, ROAD_LINK, ROAD_ROUNDABOUT } from './roadsFlag.ts';
 import type { RoadData, RoadType } from './types.ts';
 import type { GeoBuf } from './Materials.ts';
@@ -108,7 +108,7 @@ export function streetEdges(
       let pick: Layout | null = null;
       const [kx, kz] = at(0.08, i), [ix, iz] = at(0.55, i);
       // N2-M2: skip roadside footpath/drain where a kerbed roundabout island, splitter or median already stands.
-      if (!blocked(kx, kz) && !(inIsland && (inIsland(kx, kz) || inIsland(ix, iz))) && !(v5Exclusion.active && v5Exclusion.inCorridor(ox + kx, oz + kz))) {
+      if (!blocked(kx, kz) && !(inIsland && (inIsland(kx, kz) || inIsland(ix, iz))) && !(v5Exclusion.active && v5Exclusion.inCorridor(ox + kx, oz + kz)) && !airportNoKerb(r.id, ox + kx, oz + kz)) {
         // The widest layout that fits: clear of the next carriageway (a narrow median, a service road alongside), of
         // buildings and of water. A kerb stone alone is the last resort.
         for (const L of type === 'service' || isLink ? [LAYOUT_KERB] : small || inDistrict(wx, wz) ? [LAYOUT_SMALL, LAYOUT_KERB] : [type === 'tertiary' ? LAYOUT_TERTIARY : LAYOUT_BIG, LAYOUT_SMALL, LAYOUT_KERB]) {

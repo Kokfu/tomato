@@ -15,20 +15,30 @@ import { CHUNK_SIZE, QUANT } from '../config.ts';
 import { Model, col, type V3 } from './kit.ts';
 import { drawBays } from './saradiseParking.ts';
 import {
-  FACADE_S, FENCE_H, FRONT, HALL_H, AIRSIDE_H, LEAF, RUNWAY_W, TOWER_BASE_H, TOWER_H,
-  aircraft, airportEnabled, chunkAirportBays, fenceGates, deckY, fencePieces, frontS, frontXZ, inRing, nearAirportCar, taxiwayWidth, type Aircraft,
+  CROSSINGS, DOORS, FACADE_S, FENCE_H, FRONT, HALL_H, AIRSIDE_H, KERB, LEAF, RUNWAY_W, TOWER_BASE_H, TOWER_H, VERGE,
+  aircraft, airportEnabled, chunkAirportBays, fenceGates, deckY, fencePieces, frontS, frontT, frontXZ, inRing, kerbBollards, kerbCars, kerbTravellers,
+  nearAirportCar, taxiwayWidth, vergeBeds, vergePalms, vergeRuns, type Aircraft,
 } from '../district/airport.ts';
-import { CAR_PARK, GATES, JET_BRIDGES, PARK_ROADS, RUNWAY, TAXIWAYS, TERMINAL_IDS, TOWER } from '../district/airportData.ts';
+import { GATES, JET_BRIDGES, RUNWAY, TAXIWAYS, TERMINAL_IDS, TOWER } from '../district/airportData.ts';
+import { car } from '../district/IndiaStreetMesh.ts';
 import { hash3 } from '../arch/frontage.ts';
-import { polyDist } from '../district/saradise.ts';
 import type { BuildContext } from '../ChunkManager.ts';
+import { getFlags } from '../../flags.ts';
 
 type C = THREE.Color;
 const PAINT = col(0xf1f1ec), YELLOW = col(0xe0b12a), POST = col(0x8e9295), WIRE = col(0x7d8285), GATE = col(0x9aa0a3);
 const JET = { white: col(0xf3f3f1), wing: col(0xe3e5e6), nacelle: col(0xd9dbdc), dark: col(0x2b3138), gear: col(0x3a3d40), intake: col(0x1d2023) };
-const HALL = { glass: col(0x34505a), panel: col(0xb9bdbe), panelLow: col(0xa8acad), band: col(0x8d9293), roof: col(0x9c9fa0), fascia: col(0xd3d5d5), mullion: col(0x6f7579) };
-const LEAFC = { under: col(0x86705a), rib: col(0xb9a68c), top: col(0xc4c7c8), rim: col(0xd8dada), column: col(0xb0b4b5) };
-const SHRUB = [col(0x355f27), col(0x4f7f34), col(0x6f9a36), col(0x3d6a2c), col(0xa99a35), col(0x355f27), col(0x7a3f28)];
+const HALL = { glass: col(0x4f6d7a), panel: col(0xb9bdbe), panelLow: col(0xa8acad), band: col(0x8d9293), roof: col(0x9c9fa0), fascia: col(0xd3d5d5), mullion: col(0xc6cacd) };
+/** Glass tones (a pane's lower part) and the sky's reflection in its upper part; the arrival doors' lit interior. */
+const GLASS = [col(0x4c6a78), col(0x587784), col(0x445f6c), col(0x5f7f8c), col(0x4f6e7b)], SKY = [col(0x8eabba), col(0x7f9eaf), col(0x9bb6c3)];
+const DOOR = { inside: col(0xa39d90), frame: col(0xd9dcde), canopy: col(0xe4e5e3), canopyUnder: col(0x9fa2a3) };
+/** The leaf roofs: a pale timber-look slatted soffit (darker toward the columns), steel cross beams and struts. */
+const LEAFC = { under: col(0xe2c49a), underIn: col(0xcfb188), slat: col(0xf2dcb6), groove: col(0xb39069), beam: col(0x9ba0a3), strut: col(0xc9cdcf), collar: col(0x7c8083), top: col(0xc4c7c8), rim: col(0xd8dada), column: col(0xb0b4b5) };
+/** The kerb and the verge. */
+const KERBC = { layby: col(0x55575a), stone: col(0xd8d5cd), yellow: col(0xe2b42c), white: col(0xf1f1ec), bollard: col(0xbfc3c6), bollardTop: col(0x2f3336), hedge: col(0x2f5a26), hedgeTop: col(0x417030), bed: col(0xcbc7bd), soil: col(0x3a5a2a), bark: col(0x8a7a66), palm: col(0x3f6e2e) };
+/** Clipped shrubs in the beds: mostly green (with croton's yellow-green), some ixora and bougainvillea in flower. */
+const FLOWERS = [col(0x3d6e2c), col(0x4a7a30), col(0xa34a32), col(0x56782c), col(0x35652a), col(0x8e3e62), col(0x6c8a34)];
+const BAGS = [col(0x2d3640), col(0x7b2630), col(0x3a4f6b), col(0x8f8c86), col(0x23272b), col(0x5b4a3a)];
 const TWR = { shaft: col(0xe2e3e1), slot: col(0x3c4852), flare: col(0x8c9295), gallery: col(0xd9dbdb), cab: col(0x27353e), roof: col(0xc8cbcc), mast: col(0x9a9ea1), base: col(0xdedfdc), band: col(0x3d4a53) };
 const BRIDGE = { wall: col(0xd2d5d6), glass: col(0x3b5560), roof: col(0xbfc2c3), leg: col(0x6b7074) };
 
@@ -259,35 +269,151 @@ const minGround = (w: number[], ctx: BuildContext) => { let g = Infinity; for (l
 const kerbGround = (ctx: BuildContext) => { const [x, z] = frontXZ(70, -6.5); return ctx.height.sample(x, z); };
 
 const hash = (a: number, b: number) => hash3(a, b, 7);
-/** Distance from a point to the nearest road edge or the car park (planting keeps clear). */
-const parkClear = (x: number, z: number) => {
-  if (inRing(x, z, CAR_PARK.r)) return 0;
-  let d = polyDist(x, z, CAR_PARK.r, true);
-  for (const r of PARK_ROADS) d = Math.min(d, polyDist(x, z, r.p) - r.w / 2);
-  return d;
-};
-/** One leaf roof between two columns: a ruled bowl rising outward to a pale rim, dark slatted underside. */
-function leafRoof(m: Model, tc: number, ox: number, oz: number): void {
+/** A point of the kerb frame (t along, s across, height y) in chunk-local coordinates. */
+const FP = (t: number, s: number, y: number, ox: number, oz: number): V3 => { const [x, z] = frontXZ(t, s); return [x - ox, y, z - oz]; };
+
+/**
+ * One leaf roof between two columns: a ruled bowl rising outward to a pale rim. Its underside is a pale timber-look
+ * soffit, darker by the column line where the hall and the deck shade it. At full detail the soffit gets its slats
+ * (grooves every 0.8 m from the column line to the rim), two steel cross beams, and a raking strut from each column.
+ */
+function leafRoof(m: Model, tc: number, ox: number, oz: number, high: boolean): void {
   const N = 10, hs = LEAF.step / 2, yH = deckY(tc) + LEAF.hubAboveDeck;
-  const P = (t: number, s: number, y: number): V3 => { const [x, z] = frontXZ(t, s); return [x - ox, y, z - oz]; };
+  const P = (t: number, s: number, y: number): V3 => FP(t, s, y, ox, oz);
+  const rimAt = (a: number) => ({ t: tc - hs * Math.cos(a), s: LEAF.hubS - (LEAF.hubS - LEAF.rimS) * Math.sin(a) ** 0.8, y: yH + LEAF.rise * Math.sin(a) });
+  /** A point of the underside: angle a, fraction q from the column line (0) to the rim (1), `d` below it. */
+  const U = (a: number, q: number, d = 0): V3 => { const r = rimAt(a); return P(r.t, LEAF.hubS + (r.s - LEAF.hubS) * q, yH + (r.y - yH) * q - d); };
+  const above = P(tc, LEAF.hubS - 4, yH + 30), below = P(tc, LEAF.hubS - 4, yH - 20), QIN = 0.1;
   for (let i = 0; i < N; i++) {
-    const a0 = (i / N) * Math.PI, a1 = ((i + 1) / N) * Math.PI;
-    const t0 = tc - hs * Math.cos(a0), t1 = tc - hs * Math.cos(a1);
-    const s0 = LEAF.hubS - (LEAF.hubS - LEAF.rimS) * Math.sin(a0) ** 0.8, s1 = LEAF.hubS - (LEAF.hubS - LEAF.rimS) * Math.sin(a1) ** 0.8;
-    const y0 = yH + LEAF.rise * Math.sin(a0), y1 = yH + LEAF.rise * Math.sin(a1);
-    const below: V3 = P(tc, LEAF.hubS - 4, yH - 20), above: V3 = P(tc, LEAF.hubS - 4, yH + 30);
-    m.poly([P(t0, LEAF.hubS, yH), P(t1, LEAF.hubS, yH), P(t1, s1, y1), P(t0, s0, y0)], LEAFC.under, above);
-    m.poly([P(t0, LEAF.hubS, yH + 0.35), P(t1, LEAF.hubS, yH + 0.35), P(t1, s1, y1 + 0.35), P(t0, s0, y0 + 0.35)], LEAFC.top, below);
-    m.poly([P(t0, s0, y0 - 0.1), P(t1, s1, y1 - 0.1), P(t1, s1, y1 + 0.95), P(t0, s0, y0 + 0.95)], LEAFC.rim, P(tc, LEAF.hubS + 10, yH));
+    const a0 = (i / N) * Math.PI, a1 = ((i + 1) / N) * Math.PI, r0 = rimAt(a0), r1 = rimAt(a1);
+    m.poly([U(a0, 0), U(a1, 0), U(a1, QIN), U(a0, QIN)], LEAFC.underIn, above);
+    m.poly([U(a0, QIN), U(a1, QIN), U(a1, 1), U(a0, 1)], LEAFC.under, above);
+    m.poly([P(r0.t, LEAF.hubS, yH + 0.35), P(r1.t, LEAF.hubS, yH + 0.35), P(r1.t, r1.s, r1.y + 0.35), P(r0.t, r0.s, r0.y + 0.35)], LEAFC.top, below);
+    m.poly([P(r0.t, r0.s, r0.y - 0.1), P(r1.t, r1.s, r1.y - 0.1), P(r1.t, r1.s, r1.y + 0.95), P(r0.t, r0.s, r0.y + 0.95)], LEAFC.rim, P(tc, LEAF.hubS + 10, yH));
+    if (high) for (const q of [0.42, 0.78]) {
+      // a steel cross beam, a web 0.45 m deep hanging under the soffit
+      m.poly([U(a0, q, 0.04), U(a1, q, 0.04), U(a1, q, 0.5), U(a0, q, 0.5)], LEAFC.beam, P(tc, LEAF.hubS + 12, yH));
+    }
   }
-  // the slats' ribs under the leaf, from the column line to the rim
-  for (const f of [0.2, 0.4, 0.6, 0.8]) {
-    const a = f * Math.PI, t = tc - hs * Math.cos(a), sr = LEAF.hubS - (LEAF.hubS - LEAF.rimS) * Math.sin(a) ** 0.8, yr = yH + LEAF.rise * Math.sin(a);
-    m.poly([P(t - 0.2, LEAF.hubS, yH - 0.08), P(t + 0.2, LEAF.hubS, yH - 0.08), P(t + 0.2, sr, yr - 0.08), P(t - 0.2, sr, yr - 0.08)], LEAFC.rib, P(tc, LEAF.hubS, yH + 30));
+  if (high) {
+    // slats: grooves between them, straight from the column line to the rim (the surface is ruled along them)
+    for (let t = tc - hs + 0.4; t < tc + hs - 0.3; t += 0.8) {
+      // the rim is drawn as chords between N points: end the groove on the chord it meets
+      let i = 0;
+      while (i < N - 1 && rimAt(((i + 1) / N) * Math.PI).t < t) i++;
+      const r0 = rimAt((i / N) * Math.PI), r1 = rimAt(((i + 1) / N) * Math.PI), f = Math.max(0, Math.min(1, (t - r0.t) / (r1.t - r0.t || 1)));
+      const s = r0.s + (r1.s - r0.s) * f, y = r0.y + (r1.y - r0.y) * f;
+      m.poly([P(t - 0.05, LEAF.hubS, yH - 0.06), P(t + 0.05, LEAF.hubS, yH - 0.06), P(t + 0.05, s, y - 0.06), P(t - 0.05, s, y - 0.06)], LEAFC.groove, above);
+    }
+    // a raking strut from each column up to the leaf's middle
+    for (const [tCol, a] of [[tc - hs, 0.3 * Math.PI], [tc + hs, 0.7 * Math.PI]] as const) m.tube(P(tCol, LEAF.hubS, yH - 4.5), U(a, 0.5, 0.1), 0.17, 0.12, 6, LEAFC.strut);
   }
-  // the flat roof between the leaf and the hall's facade
-  m.poly([P(tc - hs, LEAF.hubS, yH), P(tc + hs, LEAF.hubS, yH), P(tc + hs, FACADE_S, yH), P(tc - hs, FACADE_S, yH)], LEAFC.under, P(tc, 10, yH + 20));
+  // the flat roof between the leaf and the hall's facade (in the shade of the leaf: the darker soffit)
+  m.poly([P(tc - hs, LEAF.hubS, yH), P(tc + hs, LEAF.hubS, yH), P(tc + hs, FACADE_S, yH), P(tc - hs, FACADE_S, yH)], LEAFC.underIn, P(tc, 10, yH + 20));
   m.poly([P(tc - hs, LEAF.hubS, yH + 0.35), P(tc + hs, LEAF.hubS, yH + 0.35), P(tc + hs, FACADE_S, yH + 0.35), P(tc - hs, FACADE_S, yH + 0.35)], LEAFC.top, P(tc, 10, yH - 20));
+}
+
+/**
+ * The hall's glazed kerb face between y0 and y1 along one wall edge (full detail): a pane every 3 m in one of a few glass
+ * tones with the sky's reflection in its upper part, bold aluminium mullions, transoms at the heights in `rails`, and
+ * doors (the lit hall seen through a framed opening up to `doorTop`, a canopy over the arrival doors) at DOORS.
+ */
+function glazing(m: Model, ax: number, az: number, bx: number, bz: number, nx: number, nz: number, y0: number, y1: number, rails: number[], doorTop: number, canopy: boolean, ox: number, oz: number): void {
+  const L = Math.hypot(bx - ax, bz - az), tx = (bx - ax) / L, tz = (bz - az) / L;
+  const W = (d: number, y: number, out = 0): V3 => [ax + tx * d + nx * out - ox, y, az + tz * d + nz * out - oz];
+  const ref = (d: number, y: number): V3 => [ax + tx * d - nx - ox, y, az + tz * d - nz - oz];
+  const n = Math.max(1, Math.round(L / 3));
+  const doors = new Map<number, [number, number]>();
+  for (let i = 0; i < n; i++) {
+    const d0 = (L * i) / n, d1 = (L * (i + 1)) / n, dm = (d0 + d1) / 2, px = ax + tx * dm, pz = az + tz * dm;
+    const h = hash(Math.round(px * 10), Math.round(pz * 10) + Math.round(y0));
+    const door = DOORS.find((t) => Math.abs(t - frontT(px, pz)) < 3.05);
+    let yb = y0;
+    if (door !== undefined) {
+      m.poly([W(d0, y0, 0.01), W(d1, y0, 0.01), W(d1, doorTop, 0.01), W(d0, doorTop, 0.01)], DOOR.inside, ref(dm, y0 + 1));
+      const r = doors.get(door);
+      doors.set(door, r ? [Math.min(r[0], d0), Math.max(r[1], d1)] : [d0, d1]);
+      yb = doorTop;
+    }
+    const split = yb + (y1 - yb) * 0.6;
+    m.poly([W(d0, yb, 0.02), W(d1, yb, 0.02), W(d1, split, 0.02), W(d0, split, 0.02)], GLASS[h % GLASS.length], ref(dm, yb + 1));
+    m.poly([W(d0, split, 0.02), W(d1, split, 0.02), W(d1, y1, 0.02), W(d0, y1, 0.02)], SKY[(h >>> 5) % SKY.length], ref(dm, split + 1));
+    if (i > 0) m.poly([W(d0 - 0.16, y0, 0.12), W(d0 + 0.16, y0, 0.12), W(d0 + 0.16, y1, 0.12), W(d0 - 0.16, y1, 0.12)], HALL.mullion, ref(d0, (y0 + y1) / 2));
+  }
+  for (const y of rails) m.poly([W(0, y - 0.14, 0.13), W(L, y - 0.14, 0.13), W(L, y + 0.14, 0.13), W(0, y + 0.14, 0.13)], HALL.mullion, ref(L / 2, y));
+  for (const [d0, d1] of doors.values()) {
+    // the door frame: posts at the sides and the middle, a lintel
+    for (const [d, hw] of [[d0, 0.22], [d1, 0.22], [(d0 + d1) / 2, 0.1]] as const) m.poly([W(d - hw, y0, 0.15), W(d + hw, y0, 0.15), W(d + hw, doorTop, 0.15), W(d - hw, doorTop, 0.15)], DOOR.frame, ref(d, y0 + 1));
+    m.poly([W(d0, doorTop - 0.05, 0.15), W(d1, doorTop - 0.05, 0.15), W(d1, doorTop + 0.35, 0.15), W(d0, doorTop + 0.35, 0.15)], DOOR.frame, ref((d0 + d1) / 2, doorTop));
+    if (!canopy) continue;
+    const yc = doorTop + 0.6, e0 = d0 - 0.6, e1 = d1 + 0.6;
+    m.poly([W(e0, yc + 0.3, 0), W(e1, yc + 0.3, 0), W(e1, yc + 0.3, 2.2), W(e0, yc + 0.3, 2.2)], DOOR.canopy);
+    m.poly([W(e0, yc, 0), W(e1, yc, 0), W(e1, yc, 2.2), W(e0, yc, 2.2)], DOOR.canopyUnder, W((e0 + e1) / 2, yc + 5, 1));
+    m.poly([W(e0, yc, 2.2), W(e1, yc, 2.2), W(e1, yc + 0.3, 2.2), W(e0, yc + 0.3, 2.2)], DOOR.canopy, W((e0 + e1) / 2, yc, 0));
+  }
+}
+
+/** A block along the kerb frame (t0..t1, s0..s1) from under the ground to `h` above its middle: four sides and a top. */
+function prism(m: Model, t0: number, t1: number, s0: number, s1: number, h: number, side: C, top: C, ox: number, oz: number, ctx: BuildContext): void {
+  const c = [frontXZ(t0, s0), frontXZ(t1, s0), frontXZ(t1, s1), frontXZ(t0, s1)];
+  const ys = c.map(([x, z]) => ctx.height.sample(x, z)), lo = Math.min(...ys) - 0.15, hi = (ys[0] + ys[1] + ys[2] + ys[3]) / 4 + h;
+  const [mx, mz] = frontXZ((t0 + t1) / 2, (s0 + s1) / 2), mid: V3 = [mx - ox, (lo + hi) / 2, mz - oz];
+  m.poly(c.map(([x, z]): V3 => [x - ox, hi, z - oz]), top);
+  for (let i = 0; i < 4; i++) {
+    const [ax, az] = c[i], [bx, bz] = c[(i + 1) % 4];
+    m.poly([[ax - ox, lo, az - oz], [bx - ox, lo, bz - oz], [bx - ox, hi, bz - oz], [ax - ox, hi, az - oz]], side, mid);
+  }
+}
+
+/** A palm: ringed trunk and a crown of arching fronds (the waterfront palm's form, as at Vivacity). Local x, z. */
+function palm(m: Model, x: number, z: number, y: number, v: number): void {
+  const H = 6.5 + (v % 5) * 0.6, lean = ((v >>> 4) % 5 - 2) * 0.08, tx = x + lean * 3, tz = z;
+  m.tube([x, y - 0.2, z], [tx, y + H, tz], 0.2, 0.15, 6, KERBC.bark);
+  for (let i = 0; i < 8; i++) {
+    const u = (i / 8) * Math.PI * 2 + (v % 7) * 0.4, cu = Math.cos(u), su = Math.sin(u), droop = 0.3 + ((v >>> (i + 3)) & 3) * 0.12;
+    const g = KERBC.palm.clone().multiplyScalar(0.85 + ((v >>> i) & 3) * 0.08);
+    const F = (r: number, l: number, h: number): V3 => [tx + cu * r - su * l, y + H + h, tz + su * r + cu * l];
+    m.poly([F(0.1, -0.2, 0), F(0.1, 0.2, 0), F(1.6, 0.45, 0.6), F(1.6, -0.45, 0.6)], g);
+    m.poly([F(1.6, -0.45, 0.6), F(1.6, 0.45, 0.6), F(2.9, 0.3, 0.2 - droop), F(2.9, -0.3, 0.2 - droop)], g.clone().multiplyScalar(0.9));
+    m.poly([F(2.9, -0.3, 0.2 - droop), F(2.9, 0.3, 0.2 - droop), F(3.7, 0, -0.6 - droop * 2)], g.clone().multiplyScalar(0.8));
+  }
+}
+
+/**
+ * The arrival kerb and the verge (full detail; district/airport.ts KERB and VERGE): the lay-by's asphalt with a yellow
+ * edge line and hatched ends, kerb stones, steel bollards, the waiting cars (the shared parked car), the travellers'
+ * suitcases; on the verge a clipped hedge, kerbed beds of clipped flowering shrubs, and palms.
+ */
+function kerbAndVerge(m: Model, ox: number, oz: number, ctx: BuildContext): void {
+  const gy = (x: number, z: number) => ctx.height.sample(x, z);
+  const line = (t0: number, s0: number, t1: number, s1: number, w: number, c: C, lift: number) => { const [ax, az] = frontXZ(t0, s0), [bx, bz] = frontXZ(t1, s1); drape(m, ax, az, bx, bz, w, c, ox, oz, ctx, lift); };
+  line(KERB.t0, (KERB.roadS + KERB.kerbS) / 2, KERB.t1, (KERB.roadS + KERB.kerbS) / 2, KERB.kerbS - KERB.roadS, KERBC.layby, 0.05);
+  line(KERB.t0, KERB.roadS + 0.25, KERB.t1, KERB.roadS + 0.25, 0.13, KERBC.yellow, 0.08);
+  for (const [a, b] of [[KERB.t0, KERB.t0 + 4.5], [KERB.t1 - 4.5, KERB.t1]]) {
+    line(a, KERB.roadS + 0.2, a, KERB.kerbS - 0.1, 0.12, KERBC.white, 0.08);
+    line(b, KERB.roadS + 0.2, b, KERB.kerbS - 0.1, 0.12, KERBC.white, 0.08);
+    for (let t = a + 0.4; t < b - 1.6; t += 0.9) line(t, KERB.roadS + 0.3, t + 1.4, KERB.kerbS - 0.2, 0.12, KERBC.white, 0.08);
+  }
+  // the kerb stones (dropped at the crossings) and the bollards along them
+  let k0 = KERB.t0 - 10;
+  for (const c of [...CROSSINGS, KERB.t1 + 10]) { line(k0, KERB.kerbS, Math.min(c - 1.6, KERB.t1 + 10), KERB.kerbS, 0.32, KERBC.stone, 0.15); k0 = c + 1.6; }
+  for (const [x, z] of kerbBollards()) {
+    const y = gy(x, z);
+    m.lathe(x - ox, z - oz, [[0.1, y - 0.05], [0.1, y + 0.74], [0.1, y + 0.84], [0.1, y + 0.94], [0, y + 0.98]], 6, (r) => (r === 1 || r === 3 ? KERBC.bollardTop : KERBC.bollard));
+  }
+  for (const c of kerbCars()) car(m.buf, { x: c.x, z: c.z, tx: c.tx, tz: c.tz, kind: 'car', h: c.seed }, ox, oz, ctx);
+  if (getFlags().life) kerbTravellers().forEach((p, i) => {
+    const y = gy(p.bx, p.bz), x = p.bx - ox, z = p.bz - oz, bag = BAGS[(i * 7 + 3) % BAGS.length], big = i % 3 ? 0 : 0.1;
+    m.box(x - 0.2 - big / 2, x + 0.2 + big / 2, z - 0.12, z + 0.12, y + 0.07, y + 0.66 + big, bag);
+    m.box(x - 0.02, x + 0.02, z - 0.1, z + 0.1, y + 0.66 + big, y + 0.98 + big, POST);
+  });
+  for (const [a, b] of vergeRuns()) for (let t = a; t < b - 0.1; t += 6) prism(m, t, Math.min(t + 6, b), VERGE.hedge[0], VERGE.hedge[1], 0.9, KERBC.hedge, KERBC.hedgeTop, ox, oz, ctx);
+  for (const [a, b] of vergeBeds()) {
+    prism(m, a, b, VERGE.bed[0], VERGE.bed[1], 0.42, KERBC.bed, KERBC.soil, ox, oz, ctx);
+    const h0 = hash(Math.round(a * 10), 77);
+    for (let t = a + 0.4, k = 0; t < b - 0.8; t += 2.4, k++) prism(m, t, Math.min(t + 2.1, b - 0.4), VERGE.bed[0] - 0.45, VERGE.bed[1] + 0.45, 0.8 + ((h0 >>> k) & 1) * 0.18, KERBC.hedge, FLOWERS[(h0 + k) % FLOWERS.length], ox, oz, ctx);
+  }
+  for (const [x, z, v] of vergePalms()) palm(m, x - ox, z - oz, gy(x, z), v);
 }
 
 export const buildTerminal: LandmarkBuilder = ({ data, ctx }) => {
@@ -297,12 +423,16 @@ export const buildTerminal: LandmarkBuilder = ({ data, ctx }) => {
   const gK = kerbGround(ctx);
   for (const b of data.buildings) {
     if (b.id === TERMINAL_IDS.landside) {
-      const w = ringOf(b.r[0], ox, oz), base = minGround(w, ctx) - 0.5, top = gK + HALL_H;
+      const w = ringOf(b.r[0], ox, oz), base = minGround(w, ctx) - 0.5, top = gK + HALL_H, dk = deckY(70);
       bandedWalls(m, w, ox, oz, (ax, az, bx, bz, nx, nz) => {
         const facade = Math.abs(frontS(ax, az) - FACADE_S) < 0.5 && Math.abs(frontS(bx, bz) - FACADE_S) < 0.5;
-        const dk = deckY(70);
         if (!facade) return [[base, dk - 1.2, HALL.panelLow], [dk - 1.2, dk + 0.3, HALL.band], [dk + 0.3, top, HALL.panel], [top, top + 1.2, HALL.fascia]];
-        if (high) { mullions(m, ax, az, bx, bz, nx, nz, base, dk - 1.2, 3, ox, oz); mullions(m, ax, az, bx, bz, nx, nz, dk + 0.3, dk + 6.5, 3, ox, oz); }
+        if (high) {
+          // panes, mullions, transoms and doors: the arrival hall at the kerb, the departure hall on the deck
+          glazing(m, ax, az, bx, bz, nx, nz, base, dk - 1.2, [gK + 3.4, gK + 6.3], gK + 3, true, ox, oz);
+          glazing(m, ax, az, bx, bz, nx, nz, dk + 0.3, dk + 6.5, [dk + 3.6], dk + 3.3, false, ox, oz);
+          return [[dk - 1.2, dk + 0.3, HALL.band], [dk + 6.5, top, HALL.panel], [top, top + 1.2, HALL.fascia]];
+        }
         return [[base, dk - 1.2, HALL.glass], [dk - 1.2, dk + 0.3, HALL.band], [dk + 0.3, dk + 6.5, HALL.glass], [dk + 6.5, top, HALL.panel], [top, top + 1.2, HALL.fascia]];
       });
       m.cap(w.map((v, i) => v - (i % 2 ? oz : ox)), [], top, HALL.roof);
@@ -311,24 +441,16 @@ export const buildTerminal: LandmarkBuilder = ({ data, ctx }) => {
         const t1 = Math.min(FRONT.len, t + 6), [ax, az] = frontXZ(t, -3.15), [bx, bz] = frontXZ(t1, -3.15), y0 = deckY(t), y1 = deckY(t1);
         m.poly([[ax - ox, y0 - 1.7, az - oz], [bx - ox, y1 - 1.7, bz - oz], [bx - ox, y1 + 1.15, bz - oz], [ax - ox, y0 + 1.15, az - oz]], (t / 6) % 2 ? HALL.panel : HALL.fascia, [(ax + bx) / 2 - ox + FRONT.nx, y0, (az + bz) / 2 - oz + FRONT.nz]);
       }
-      // planted beds on the verge between the arrival road and the car park (the photographs: shrubs, crotons)
-      if (high) for (let t = -20; t < FRONT.len + 20; t += 4.5) for (let sv = -31; sv <= -21; sv += 4) {
-        const h = hash(Math.round(t * 10), Math.round(sv * 10));
-        if (h % 100 > 55) continue;
-        const [x, z] = frontXZ(t + ((h >>> 8) % 20) / 10 - 1, sv + ((h >>> 12) % 20) / 10 - 1);
-        if (parkClear(x, z) < 2.2) continue;
-        // a clump of two or three rounded bushes
-        for (let k = 0; k < 2 + (h & 1); k++) {
-          const a = k * 2.3 + (h % 9), bx = x + Math.cos(a) * 0.55 * k, bz = z + Math.sin(a) * 0.55 * k, r = 0.45 + (((h >>> (16 + k * 3)) % 8) / 20), y = ctx.height.sample(bx, bz);
-          m.lathe(bx - ox, bz - oz, [[r * 0.85, y - 0.05], [r, y + r * 0.45], [r * 0.7, y + r * 0.95], [0, y + r * 1.15]], 7, SHRUB[(h >>> (20 + k)) % SHRUB.length], (h % 7) / 7);
-        }
-      }
+      // the kerb (lay-by, bollards, waiting cars, suitcases) and the verge's hedge, beds and palms
+      if (high) kerbAndVerge(m, ox, oz, ctx);
       // the leaf roofs and their columns along the kerb
-      for (const tc of Array.from({ length: LEAF.n - 1 }, (_, k) => LEAF.t0 + LEAF.step * (k + 0.5))) leafRoof(m, tc, ox, oz);
+      for (const tc of Array.from({ length: LEAF.n - 1 }, (_, k) => LEAF.t0 + LEAF.step * (k + 0.5))) leafRoof(m, tc, ox, oz, high);
       for (let k = 0; k < LEAF.n; k++) {
         const t = LEAF.t0 + LEAF.step * k, [x, z] = frontXZ(t, LEAF.hubS), y = ctx.height.sample(x, z), yH = deckY(t) + LEAF.hubAboveDeck;
         m.tube([x - ox, y - 0.3, z - oz], [x - ox, yH, z - oz], 0.7, 0.7, high ? 12 : 6, LEAFC.column);
         m.tube([x - ox, yH - 0.8, z - oz], [x - ox, yH + 1.6, z - oz], 1.25, 1.25, high ? 12 : 6, LEAFC.rim, true);
+        // a darker collar under the cap, where the struts and the soffit meet the column
+        if (high) m.tube([x - ox, yH - 2.2, z - oz], [x - ox, yH - 0.8, z - oz], 0.86, 0.86, 12, LEAFC.collar);
       }
     } else if (b.id === TERMINAL_IDS.airside) {
       const w = ringOf(b.r[0], ox, oz), base = minGround(w, ctx) - 0.5;

@@ -74,11 +74,11 @@ Overpass query for the extra file: `way["barrier"]`, `way["aeroway"="taxiway"]`,
 | Hall = the landside outline cut at s = 20 (the facade line) | Outline verified; facade line **approximate** (the mapped footways end at the doors at s ≈ 21–23) | OSM |
 | Hall 21 m over the kerb; glazed ground floor and departure level, grey panels above, fascia | Form verified; heights approximate | photographs |
 | Departure deck's grey panel parapet (s = −3.15) | Verified form | photograph 01 |
-| Leaf roofs: 10 between 11 columns every 16 m along the covered deck (t −10 … 150), rim at s = −13.5 (the mapped face) rising 6.5 m, hub 8 m over the deck, dark slatted underside with ribs, pale rim; a flat roof back to the hall | Form verified; spacing, extent and heights **approximate** | photographs 01, 03 |
+| Leaf roofs: 10 between 11 columns every 16 m along the covered deck (t −10 … 150), rim at s = −13.5 (the mapped face) rising 6.5 m, hub 8 m over the deck, pale rim; a flat roof back to the hall. The soffit: see the fix round below | Form verified; spacing, extent and heights **approximate** | photographs 01, 03 |
 | Airside pier 14 m, glazed apron faces with mullions every 3.5 m | Form verified; height approximate | photograph (2005) |
 | Jet bridges: glazed tunnels round the mapped decks where they are raised, a leg and wheels at the outer end | Places verified (mapped); form approximate | OSM, photographs |
 | Tower: shaft 27 m, flared head to 32 m, gallery, cab to 36.2 m, roof 37.4 m, antennas to 42 m; slot of windows on the kerb side; the tower building 9 m with window bands | Form verified; heights approximate | photograph 02 |
-| Planted beds on the verge between the arrival road and the car park | Form verified; places by rule | photograph 01 |
+| Planted beds on the verge between the arrival road and the car park (the fix round: hedge, kerbed beds, palms) | Form verified; places by rule | photograph 01 |
 | Covered drains along the kerb roads and the car park's ring roads | Approximate (no drain mapped) | as S3a/S3b |
 | Name board "KUCHING INTERNATIONAL AIRPORT" over the departure doors | Name verified (OSM `name:en`); place approximate | OSM |
 
@@ -232,6 +232,91 @@ phone series:
   - Same counts as on `s3c-r2`.
 - **Code review:** by a subagent; the findings and fixes are above.
 
+## Fix round (owner: "Fix, then S4", 2026-11-30)
+The owner chose option 2: fix the three things both reviewers named at view 19, plus the desktop reviewer's "candy"
+shrubs, then a fresh blind review. Same branch; the camera of view 19 was not moved.
+
+What changed (all at full detail unless said; `?airport=0` still gives S2's rendering):
+- **Leaf-roof soffits** (`landmarks/airport.ts` `leafRoof`):
+  - a pale timber-look underside (it was dark brown), a little darker in a band by the column line;
+  - slats: grooves every 0.8 m from the column line to the rim (the bowl is ruled along them);
+  - two steel cross beams under each leaf, a raking strut from each column to the leaf's middle;
+  - a darker collar under each column's cap where the struts meet it.
+  - The photographs show a dark slatted underside in shade; the lighter tone is the owner's call for readability.
+- **Glazing** (`glazing`): a pane every 3 m in one of five glass tones, the upper 40 % of each pane a lighter sky
+  reflection; bold aluminium mullions (0.32 m) and transoms; framed door bays (6 m, the lit hall behind them) at five
+  places along the arrival level, with a canopy over each, and at the departure level above. At the Low form the glass
+  bands are a lighter tone.
+- **Kerb life** (`district/airport.ts` KERB, `kerbAndVerge`, `Life.ts`):
+  - a drop-off lay-by (t 4–146) between the inner arrival lane and a raised kerb, with a yellow edge line, white
+    end lines and hatched ends, meeting the lane flush (the lane's hall-side kerb strip is left out along it); the cars
+    keep 0.16 m clear of the lane's traffic, also where the lane bends toward the hall;
+  - waiting cars nose to tail in it (the shared parked car, static `prop`s with collision boxes; about 1 in 5 places
+    empty);
+  - steel bollards every 3 m on the kerb line (s = −1.25, clear of the deck's piers on its centre line);
+  - zebras on the inner lane where the mapped footways cross it (chunk data, both threads; the Arrival Hall road had
+    its mapped ones);
+  - eight travellers standing on the pavement behind the piers, each with a suitcase: standing walkers added by the
+    life system while the player is within 180 m (as the fritter cart's queue), drawn with the other walkers in their
+    one draw call; the suitcases are in the terminal's mesh (only with `life` on);
+  - the ground under the deck painted as pavement (it was the land use's grass), the verge a darker mown green.
+- **The verge** (the random shrub clumps are gone): a clipped hedge along the Arrival Hall road, kerbed planter beds of
+  clipped shrubs (mostly green, some ixora and bougainvillea in flower, croton) and a row of palms by the car park road;
+  hedge, beds and palms block the player.
+- Tests: `s3c-airport.test.ts` grows a sixth test (cars in the lay-by off the lanes and the crossings, bollards on the
+  kerb line, travellers between the piers and the leaf columns, verge clear of every road and the car park, two zebras).
+
+Element table rows changed (Terminal and tower):
+| Element | Status | Basis |
+|---|---|---|
+| Leaf roofs' soffit: pale timber-look slats, two steel cross beams, a strut from each column | Form **approximate** (photographs 01, 03 show a slatted underside, dark in shade; beams and struts by rule) | photographs, rule |
+| Glazing: 3 m panes, mullions, transoms, door bays with canopies at five places | Glazed faces verified; pane size, doors and canopies **approximate** | photographs, rule |
+| Arrival kerb: lay-by, kerb, bollards, waiting cars, travellers | **Approximate** (kerb stones and pavement in photograph 03; the rest by rule) | photograph 03, rule |
+| Zebras on the inner lane at the mapped footways | Places verified (mapped footways); form as the city's mapped zebras | OSM |
+| Verge: hedge, kerbed beds, palms (replacing the shrub clumps) | Planted beds verified (photograph 01); layout and species **approximate** | photograph 01, rule |
+
+### The fix round's code review
+A fresh review subagent read the diff, not my conclusions. It found the following, all fixed before the final build
+(`s3c-r5`):
+1. **The zebras were turned 90°.** Furniture's local +Z is the direction of travel. The lane's own segment direction
+   is now used, and the test checks the rotation.
+2. **The lay-by sat on the inner lane's kerb and covered-drain strip** (StreetEdges draws 0.86 m beyond the lane's
+   edge). Where the lane bends toward the hall, the cars stood on it. `airportNoKerb` now leaves out the lane's
+   hall-side strip along the lay-by (t 3–147), so the lay-by meets the lane flush. A test checks every car corner.
+3. **A car stood on the hatched end.** Cars now keep clear of the 4.5 m ends, and their collision boxes match the
+   drawn length (2.25 m half-length).
+4. **The soffit grooves stuck out past the rim** (they ended on the true curve; the rim is drawn as chords). They now
+   end on the chord, a little below the soffit.
+5. **The travellers took walker slots even when out of sight**, and the walker list was copied every frame:
+   - one array is kept from frame to frame;
+   - eight travellers, within 180 m;
+   - they stand 1.7–3 m from the deck's centre line, clear of the piers (±1 m), and a test checks this.
+6. **Suitcases with nobody beside them under `?life=0`.** They are drawn only with `life` on.
+7. **Zebras could be added twice** if a chunk were patched twice. They are now worked out once, and a repeat patch
+   adds nothing; a test covers it.
+
+### The fix round's phone and checks
+- **Phone, final build `s3c-r5`** (G and K only: every change is in the airport's chunks and the life system's kerb
+  queue; 3 cold runs, `COOL=36`, adaptation on, `--settle=60`, `time=day&rain=off&date=2026-11-28`; log
+  `raw/fix2-series.txt`, summary `raw/fix2-summary.txt`, JSON in `C:/Kuching3D-night-builds/s3c-bench-raw/fix2/`):
+
+  | Scene | p95 ms (runs) | Before the fix round (`s3c-r3`) | S2 day (budget +0.5) | median | frames > 100 ms | max tris (k) |
+  |---|---|---|---|---|---|---|
+  | G airport | **29.9** (29.9, 29.9, 29.7) | 29.9 | 30.1 (≤ 30.6) | 18.2 | 1/1/0 (143, 106 ms) | 297 |
+  | K standing at view 19 | **29.4** (29.4, 29.3, 29.5) | 28.5 | – (≤ 33) | 17.5 | 0/0/0 | 107 |
+
+  - G's 143 ms frame is all "other" time: no chunk build, collision add, new geometry, texture or program in that
+    frame. It is a GPU stall, like the 105 ms frame before.
+  - K is 0.9 ms slower: the kerb's cars, travellers and verge are in its view. It is well within 33 ms.
+- **Chunk triangles** at Low, full detail: -2_30 **73.4k** (72.3k before the fix round; the shrub clumps it dropped
+  roughly paid for the kerb and the verge). -1_30, -2_29 and -3_30 are unchanged at 17.6k, 17.8k and 17.3k.
+- **Typecheck** clean. **Unit tests** 410/410 (`raw/unit.txt`). **Targeted e2e** (district, landmarks, production,
+  gameplay) 20/20 on the final code (`raw/e2e-targeted-fix.txt`). **Production build** clean (`raw/build-fix.txt`).
+- **`worker-compare`** at Low on `s3c-r5` (`raw/compare-low-fix.*`): 102 identical, 30 different, no errors.
+  - 26 differ only by the known sign-texture flipY; every airport chunk is among them.
+  - The 4 geometry differences are old-town road and structure meshes: -1_0 and 2_-2 as before, plus 5_0 and 4_1
+    this run. That is the same border race; the round touches only road 998305622 at the airport.
+
 ## Pitfalls for S4
 - **Lazy is not free: a table built "on first use" runs on whichever thread uses it first.**
   - The bay layout moved out of start-up, as the review asked, and into the collision world's first car-park chunk.
@@ -249,6 +334,13 @@ phone series:
   or they cut into or float over the ground.
 - **Car counts dominate the triangles:** -2_30 went from 7k to 86k at S3b's 68 % occupancy. Cut occupancy before
   anything else.
+- **Detail that reads up close can vanish from the tour camera.** The fix round's lay-by, waiting cars, bollards,
+  zebras and travellers sit 40–150 m down the kerb from view 19; the desktop reviewer still called the road "almost
+  empty". Check new detail in the scored frame at the phone's and the desktop's size, not in a close look.
+- **`shots.ts` and the character model race:** the first view of a run can show the player's figure in first person
+  (the model finishes loading after `visual.root.visible = false`). Start each run with a warm-up view.
+- **Kerb strips belong to the road:** a covered drain is 0.86 m beyond a lane's painted edge (StreetEdges). Anything
+  placed beside a lane must keep off it, or leave it out (`airportNoKerb`).
 - **Shell heredocs with backticks break the Bash tool;** write edit scripts to files.
 - **Python edit scripts:** write `String.fromCharCode(10)` rather than an escaped newline when generating TypeScript
   that joins lines.
@@ -269,26 +361,42 @@ phone series:
 - `drive-bench.ts` scene K stands at view 19. G now passes through the finished airport, so G is the scene to watch.
 
 ## Result
-**STOPPED** by the brief's quality rule; not marked DONE or PARTIAL.
+**STOPPED again** by the brief's quality rule after the owner's fix round; not marked DONE or PARTIAL.
 
-**The new view, 19 Airport kerb, scored 2.5 on desktop and 2.5 on the phone.** That is below the floor of 3 and equal
-to its old-city comparable, 06 Plaza Merdeka (2.5 / 2.5). Each review was blind, shuffled and scored once; the camera
-was not moved after the score (`CRITIQUE.md`).
+**View 19 Airport kerb scored 2.5 on desktop and 2.5 on the phone in a fresh blind review.**
+- That is below the floor of 3.
+- Against its old-city comparable, 06 Plaza Merdeka (2.5 desktop, 2 phone), 19 is now equal on desktop and half a point
+  above on the phone.
+- The first review gave 19 the same 2.5 / 2.5.
+- Each review was blind, shuffled and scored once. The camera was not moved (`CRITIQUE.md`).
 
 Everything else holds:
-- **The phone budget:** the final build's day p95 for A/C/E/F/G is **33.1/32.0/29.3/29.5/29.9 ms** (S2
-  33.0/32.0/29.9/30.1/30.1), and K at the kerb is **28.5 ms**.
-- **The tests and checks:** unit 409/409, full e2e 179 and targeted 18 after the fix, a clean build, and
-  `worker-compare` with no new differences.
-- The G hitch the phone found is fixed.
+- **The phone budget:** G **29.9 ms** (S2 30.1, budget 30.6) and K at the kerb **29.4 ms** (≤ 33).
+  - A/C/E/F were not run again: every change is in the airport's chunks or the life system's kerb queue.
+  - Their last values were 33.1/32.0/29.3/29.5 (`s3c-r3`).
+- **The tests and checks:**
+  - unit 410/410;
+  - targeted e2e 20/20 on the final code;
+  - a clean build;
+  - `worker-compare` with no new differences in the airport;
+  - chunk -2_30 at 73.4k triangles.
+- **The code review's seven findings are fixed.**
+
+What the fresh reviewers named for 19 now:
+- **Desktop:**
+  - the hall's blank grey west end wall (right third of the frame, untouched by this round);
+  - the hedge and beds as hard slabs on flat lawn;
+  - the kerb as "almost empty": the new kerb life is too far down the kerb to read from this camera.
+- **Phone:**
+  - the soffit's cross beams read as "scribbled grey arcs";
+  - the car with no contact shadow (Low draws none);
+  - the glazing as a uniform teal grid.
 
 Options for the owner:
-1. **Accept as is.** The view equals the old city's own big-building view, and the whole airport (runway, taxiways,
-   aprons, fence, terminal, tower, jet bridges, car park, plain white airliners) is in place behind `?airport=0`.
-2. **One focused round on the kerb,** the three things both reviewers named:
-   - the leaf roofs' undersides (battens and ribs, lighter, with shading at the columns);
-   - the terminal glazing (a coarser mullion grid that reads on the phone, doors, a sky tint);
-   - life at the kerb (drop-off markings, a few stopped cars and taxis, people with luggage).
-
-   Then a fresh blind review.
-3. **A shared "modern front" kit first** (For S4), then re-score 06 and 19 together.
+1. **Accept as is.** 19 is now at or above its old-city comparable on both platforms, and the airport is complete
+   behind `?airport=0`.
+2. **Reframe view 19 closer to the kerb** (for example on the island between the arrival roads at t ≈ 120, looking
+   along the lay-by). The lay-by, cars, bollards, zebras and travellers would then fill the frame instead of the blank
+   end wall and the verge. This needs the owner's decision: the rule is not to move the camera just to raise a score.
+3. **A shared "modern front" kit** (For S4): textured glass with reflections, softer hedges, contact shadows at Low, a
+   detailed end wall. Then re-score 06 and 19 together.

@@ -67,3 +67,48 @@ What the reviewer named for 19 (worst first):
 - The desktop reviewer also named the "candy" shrubs. The phone frame cuts them off.
 - The old-city comparable is faulted for the same kinds of things (dark entrances, a flat repeated facade, empty
   roads): the city's shared look.
+
+## Fix round (owner: "Fix, then S4"): fresh blind review of view 19
+
+After the fix round (NOTES.md, "Fix round") view 19 was shot again on the final code. The desktop shots came from the dev server at Medium, 1366×768. The phone shots came from the real phone on build `s3c-r5` at Low, `?adapt=0`. 06 Plaza Merdeka was shot again from the same build.
+
+The method was the same as above:
+- the sides were shuffled with `Math.random` (keys in `raw/critique2-key-*.json`);
+- the HUD was blacked out (`--portrait` on the phone);
+- each pair went to a fresh reviewer subagent, with the same neutral rubric and no hint of what changed or which side is new;
+- each was scored once, with no re-rolling.
+
+**The camera of view 19 was not moved.** Two shooting notes:
+- Each shot run started with one warm-up view of the same place. In this round the player's figure appeared in a run's first frame: the harness's first-person switch lost a race with the character model loading. The warm-up keeps both frames first-person, as in the first review.
+- One desktop frame was shot again before scoring, because a "Loading area…" toast was on screen while worker-compare ran alongside.
+
+| Pair | Left / right as scored | Unblinded |
+|---|---|---|
+| Desktop (`critique/desktop-pair2.jpg`, `raw/critique2-desktop.json`) | A 2.5 / B 2.5 | **19 Airport kerb 2.5**, 06 Plaza Merdeka 2.5 |
+| Phone (`critique/phone-pair2.jpg`, `raw/critique2-phone.json`) | A 2 / B 2.5 | 06 Plaza Merdeka 2, **19 Airport kerb 2.5** |
+
+Both reviewers judged the two views the same city in the same style (`sameStyle` true). The phone reviewer added that 19 "has more structure and life" than 06.
+
+What the reviewers named for 19 this time (worst first):
+- **Desktop:**
+  1. the hall's blank grey west end wall (right 65–100 %), which this round did not touch;
+  2. the hedge and beds read as "hard-edged green slabs on flat untextured lawn";
+  3. the drop-off road "almost empty (one car, one motorbike, no people), with no lane markings, zebra crossings, taxis or kerbside bollards".
+  - The lay-by, its cars, the bollards, the zebras and the travellers are 40–150 m down the kerb from this camera. At 1366 px they did not register as kerb life.
+- **Phone:**
+  1. the soffit "a flat orange-brown slab with scribbled grey arcs" (the cross beams read as scribbles), with "floating mushroom-like columns";
+  2. the road and kerb paint flat and aliased, with a toy-like car (one of the ambient traffic) "floating" with no contact shadow (Low draws no shadows);
+  3. the glazing "a uniform repeating grid of dark teal panes" with no reflections or doors, and the people tiny.
+
+### Result of the fix round
+
+| View | Desktop | Phone | Comparable 06 Plaza Merdeka (desktop / phone) | Bar |
+|---|---|---|---|---|
+| 19 Airport kerb (after the fix round) | **2.5** | **2.5** | 2.5 / 2 | **below 3: stopped again** |
+| 19 Airport kerb (first review) | 2.5 | 2.5 | 2.5 / 2.5 | |
+
+- On the phone, 19 now scores half a point above its comparable.
+- On both platforms it stays below the floor of 3.
+- The fixes are visible up close (`raw/` and NOTES.md), but from the tour camera at the hall's west end:
+  - the kerb's new life is small and far away;
+  - the frame's biggest surfaces are the blank end wall, the road and the verge, as before.

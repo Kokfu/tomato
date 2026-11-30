@@ -5,11 +5,12 @@ import { readFileSync } from 'node:fs';
 import type { ChunkData } from '../../src/world/types.ts';
 import { CHUNK_SIZE, QUANT } from '../../src/world/config.ts';
 import {
-  AIRPORT_PARK_CHUNKS, FACADE_S, FENCE_RING, aircraft, airfieldChunks, fenceGates, LEAF, airportBays, layoutAirportBays, airportCoveredDrain, airportObstacles,
-  airportParkChunkList, airportSigns, fencePieces, frontS, frontT, hallRing, inAirportCarPark, inRing, onAirfield, patchAirportData, setAirport,
+  AIRPORT_PARK_CHUNKS, CROSSINGS, FRONT, airportNoKerb, FACADE_S, FENCE_RING, KERB, VERGE, aircraft, kerbBollards, kerbCars, kerbTravellers, vergeBeds, vergePalms, vergeRuns, airfieldChunks, fenceGates, LEAF, airportBays, layoutAirportBays, airportCoveredDrain, airportObstacles,
+  airportParkChunkList, airportSigns, fencePieces, frontS, frontT, frontXZ, hallRing, inAirportCarPark, inRing, onAirfield, patchAirportData, setAirport,
 } from '../../src/world/district/airport.ts';
 import { AERODROME, APRONS, CAR_PARK, GATES, PARK_ROADS, RUNWAY, TERMINAL_IDS, TERMINAL_RINGS, TOWER } from '../../src/world/district/airportData.ts';
 import { SBAY, baysOverlap, polyDist, sBayCar } from '../../src/world/district/saradise.ts';
+import { FURN } from '../../src/world/types.ts';
 import { parkingSpots } from '../../src/play/parked.ts';
 
 const DIR = new URL('../../public/data/kuching/chunks/', import.meta.url);
@@ -139,4 +140,66 @@ test('airliners stand nose-in on the apron at five mapped gates; leaves and sign
     assert.equal(signs[0].text, 'KUCHING INTERNATIONAL AIRPORT');
   } finally { setAirport(null); }
   assert.deepEqual(airportObstacles(chunk('-2_30')), []);
+});
+
+const airportNoKerbOn = (x: number, z: number) => { setAirport(true); try { return airportNoKerb(998305622, x, z); } finally { setAirport(null); } };
+
+test('the arrival kerb: cars in the lay-by off the lanes and the crossings, bollards, travellers on the pavement, verge clear of the roads, zebras', () => {
+  // (the departure deck's viaduct and ramps run overhead)
+  const DECK = [842851036, 842851035, 232514898], carriageways = PARK_ROADS.filter((r) => !r.foot && !DECK.includes(r.id));
+  const corners = (x: number, z: number, tx: number, tz: number, ha: number, hb: number) => [[ha, hb], [ha, -hb], [-ha, hb], [-ha, -hb]].map(([a, b]) => [x + tx * a - tz * b, z + tz * a + tx * b]);
+  const cars = kerbCars();
+  assert.ok(cars.length >= 12, `${cars.length} waiting cars`);
+  for (const c of cars) for (const [x, z] of corners(c.x, c.z, c.tx, c.tz, 2.26, 0.88)) {
+    const s = frontS(x, z), t = frontT(x, z);
+    assert.ok(s > KERB.roadS && s < KERB.kerbS, `car corner s ${s.toFixed(2)} in the lay-by`);
+    assert.ok(t > KERB.t0 + 4.5 && t < KERB.t1 - 4.5, 'within the lay-by, clear of its hatched ends');
+    assert.ok(airportNoKerbOn(x, z), 'no kerb or drain strip of the inner lane under the car');
+    assert.ok(CROSSINGS.every((tc) => Math.abs(t - tc) > 3), 'clear of the crossings');
+    // clear of the traffic on the inner lane (vehicles drive 1.5 m left of its centre line, about 0.9 m wide) and of the other roads
+    for (const r of carriageways) assert.ok(polyDist(x, z, r.p) > (r.id === 998305622 ? 2.6 : r.w / 2), `car off road ${r.id}`);
+  }
+  for (let i = 1; i < cars.length; i++) assert.ok(Math.hypot(cars[i].x - cars[i - 1].x, cars[i].z - cars[i - 1].z) > 4.6, 'nose to tail, not overlapping');
+  const bollards = kerbBollards();
+  for (const [x, z] of bollards) assert.ok(Math.abs(frontS(x, z) - KERB.kerbS) < 0.01 && KERB.kerbS < -1.1, 'bollards on the kerb line, clear of the piers');
+  for (const c of cars) assert.ok(frontS(c.x, c.z) + 0.88 < KERB.kerbS - 0.15, 'cars clear of the kerb');
+  for (const p of kerbTravellers()) for (const [x, z] of [[p.x, p.z], [p.bx, p.bz]]) {
+    // the deck's piers stand on s = 0 (0.7 m square, so up to 1 m out); a standing person is about 0.3 m round
+    assert.ok(frontS(x, z) > 1.6 && frontS(x, z) < LEAF.hubS - 1.2, 'traveller and suitcase on the pavement, between the piers and the leaf columns');
+    assert.ok(bollards.every(([u, v]) => Math.hypot(u - x, v - z) > 0.45), 'clear of the bollards');
+  }
+  // the verge's hedge, beds and palms keep off every road, footway and the car park
+  const pts: [number, number][] = [];
+  for (const [a, b] of vergeRuns()) for (const t of [a, b]) for (const s of VERGE.hedge) pts.push(frontXZ(t, s));
+  for (const [a, b] of vergeBeds()) for (const t of [a, b]) for (const s of VERGE.bed) pts.push(frontXZ(t, s));
+  for (const [x, z] of vergePalms()) pts.push([x, z]);
+  for (const [x, z] of pts) {
+    assert.ok(!inRing(x, z, CAR_PARK.r), 'not in the car park');
+    for (const r of PARK_ROADS) if (!DECK.includes(r.id)) assert.ok(polyDist(x, z, r.p) > r.w / 2 + 0.3, `verge at ${frontT(x, z).toFixed(0)}/${frontS(x, z).toFixed(1)} off road ${r.id}`);
+  }
+  // zebras on the inner lane at both crossings, only with the flag
+  setAirport(true);
+  try {
+    let n = 0;
+    for (const key of ['-2_30', '-1_30']) {
+      const d = chunk(key), before = (d.furn ?? []).length;
+      patchAirportData(d);
+      const f = d.furn ?? [];
+      for (let i = before; i < f.length; i += 5) {
+        assert.equal(f[i], FURN.zebra);
+        const x = d.cx * CHUNK_SIZE + f[i + 1] / QUANT, z = d.cz * CHUNK_SIZE + f[i + 2] / QUANT;
+        assert.ok(CROSSINGS.some((tc) => Math.abs(frontT(x, z) - tc) < 1.5) && Math.abs(frontS(x, z) + 7) < 1.5, 'on the inner lane at a crossing');
+        // turned along the lane: the furniture's local +Z (rotation about +Y) is the direction of travel
+        const a = (f[i + 3] * Math.PI) / 180;
+        assert.ok(Math.abs(Math.sin(a) * FRONT.dx + Math.cos(a) * FRONT.dz) > 0.95, `zebra turned along the lane (${f[i + 3]} deg)`);
+        n++;
+      }
+    }
+    assert.equal(n, 2, 'two zebras');
+    // a second patch of the same chunk adds nothing
+    const d = chunk('-2_30'); patchAirportData(d); const k = (d.furn ?? []).length; patchAirportData(d);
+    assert.equal((d.furn ?? []).length, k, 'no zebra added twice');
+    // the inner lane keeps its kerb on the far side and beyond the lay-by
+    assert.ok(airportNoKerb(998305622, ...frontXZ(100, -3.4)) && !airportNoKerb(998305622, ...frontXZ(100, -10.4)) && !airportNoKerb(998305622, ...frontXZ(160, -3.4)) && !airportNoKerb(233113972, ...frontXZ(100, -3.4)));
+  } finally { setAirport(null); }
 });

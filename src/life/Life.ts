@@ -18,6 +18,10 @@ import type { FillOptions, Obstacle } from './traffic.ts';
 import { Walkers } from './walkers.ts';
 import type { WalkOptions, Walker } from './walkers.ts';
 import { fritterOpen, fritterPeople, fritterState } from '../world/icons/places.ts';
+import { airportEnabled, frontXZ, kerbTravellers } from '../world/district/airport.ts';
+
+/** S3c: the middle of the airport's arrival kerb. */
+const KERB_MID = frontXZ(100, 0);
 import { LifeRender, PAINTS, bakeStandInWalker } from './LifeRender.ts';
 import type { ParkedDraw } from './LifeRender.ts';
 
@@ -278,7 +282,16 @@ export class Life {
     }
     ENV.uSignalTime.value = t.time % SIGNAL_TIMING.cycle;
     this.fritterQueue(rain);
-    r.sync(t.vehicles, this.queue.length ? this.queue.concat(w.list) : w.list, this.age, this.parked);
+    this.kerbQueue(fx, fz);
+    let list = w.list;
+    if (this.queue.length || this.travellers.length) {
+      // (one array kept from frame to frame: the standing people first, so the walker budget never drops them)
+      list = this.merged; list.length = 0;
+      for (const p of this.queue) list.push(p);
+      for (const p of this.travellers) list.push(p);
+      for (const p of w.list) list.push(p);
+    }
+    r.sync(t.vehicles, list, this.age, this.parked);
     const ms = performance.now() - t0;
     this.cost += (ms - this.cost) * 0.02; this.costMax = Math.max(this.costMax * 0.999, ms);
   }
@@ -298,6 +311,26 @@ export class Life {
       this.queue.push({
         id: -1 - i, pts: new Float32Array([p.x, p.z]), cum: new Float32Array([0]), len: 0, s: 0, dir: 1, pace: 0, v: 0, wait: 0,
         stand: true, arcade: false, x: p.x, y, z: p.z, gy: y, heading: p.heading, phase: 0, look: 7919 * (i + 3), height: i === 0 ? 1.58 : 1.6 + 0.07 * (i % 3), dead: false,
+      });
+    });
+  }
+
+  /**
+   * S3c: travellers waiting with their suitcases at the airport's arrival kerb (district/airport.ts kerbTravellers; the
+   * suitcases are in the terminal's mesh) while the player is within 180 m: standing walkers, drawn with the others.
+   */
+  readonly travellers: Walker[] = [];
+  private readonly merged: Walker[] = [];
+  private kerbQueue(fx: number, fz: number): void {
+    const [kx, kz] = KERB_MID;
+    if (!airportEnabled() || Math.hypot(fx - kx, fz - kz) > 180) { this.travellers.length = 0; return; }
+    const c = this.host.world.collision, h = this.host.world.height;
+    if (this.travellers.length || !c.isLoaded(kx, kz)) return;
+    kerbTravellers().forEach((p, i) => {
+      const y = c.groundAt(p.x, p.z, h.sample(p.x, p.z) + 1.5).h;
+      this.travellers.push({
+        id: -100 - i, pts: new Float32Array([p.x, p.z]), cum: new Float32Array([0]), len: 0, s: 0, dir: 1, pace: 0, v: 0, wait: 0,
+        stand: true, arcade: false, x: p.x, y, z: p.z, gy: y, heading: p.heading, phase: 0, look: 104729 * (i + 5), height: 1.55 + 0.05 * (i % 4), dead: false,
       });
     });
   }

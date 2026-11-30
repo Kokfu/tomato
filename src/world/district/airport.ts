@@ -19,7 +19,7 @@
 //   its approach strip cut off at the neck; no fence is mapped), the gates in it, the bays (rule), the aircraft (generic,
 //   plain white, no airline markings: the owner's decision).
 import { CHUNK_SIZE, QUANT } from '../config.ts';
-import type { ChunkData } from '../types.ts';
+import { FURN, type ChunkData } from '../types.ts';
 import { getFlags } from '../../flags.ts';
 import { hash3 } from '../arch/frontage.ts';
 import { SBAY, baysOverlap, polyDist, sBayCar, type SBay } from './saradise.ts';
@@ -76,7 +76,7 @@ export const RUNWAY_W = 45;
 /** Taxiway widths: the lettered ones 23 m, the unnamed links and lead-ins 18 m. APPROXIMATE (none mapped). */
 export const taxiwayWidth = (ref: string): number => (ref ? 23 : 18);
 /** Ground colours (the terrain shader reads the hue: green = grass, grey = paving). */
-export const AIRFIELD_TINT = { grass: '#6a8c40', taxiway: '#5e6062', runway: '#57585a', apron: '#a7a59e' };
+export const AIRFIELD_TINT = { grass: '#6a8c40', taxiway: '#5e6062', runway: '#57585a', apron: '#a7a59e', pavement: '#b4b0a6', layby: '#5a5c5e', verge: '#4f7433' };
 const APRON_PAVED = APRONS.filter((a) => !a.name.startsWith('turn_pad') && !a.stop);
 const TURN_PADS = APRONS.filter((a) => a.name.startsWith('turn_pad') || a.stop);
 
@@ -111,6 +111,11 @@ export function paintAirfield(g: CanvasRenderingContext2D, cx: number, cz: numbe
   g.beginPath(); for (const a of TURN_PADS) trace(a.r, true); g.fill();
   g.fillStyle = AIRFIELD_TINT.apron;
   g.beginPath(); for (const a of APRON_PAVED) trace(a.r, true); g.fill();
+  // the arrival kerb: pale pavement from the inner lane to the doors, the lay-by's asphalt, a darker mown verge
+  const quad = (t0: number, t1: number, s0: number, s1: number) => trace([...frontXZ(t0, s0), ...frontXZ(t1, s0), ...frontXZ(t1, s1), ...frontXZ(t0, s1)], true);
+  g.fillStyle = AIRFIELD_TINT.pavement; g.beginPath(); quad(-14, 172, KERB.roadS, FACADE_S + 3.5); g.fill();
+  g.fillStyle = AIRFIELD_TINT.layby; g.beginPath(); quad(KERB.t0, KERB.t1, KERB.roadS - 0.3, KERB.kerbS); g.fill();
+  g.fillStyle = AIRFIELD_TINT.verge; g.beginPath(); quad(VERGE.t0 - 6, VERGE.t1 + 14, -34.6, -18.8); g.fill();
   g.restore();
 }
 
@@ -143,6 +148,80 @@ export const HALL_H = 21, AIRSIDE_H = 14, TOWER_BASE_H = 9;
 /** The control tower above its ground (APPROXIMATE, the photograph's proportions against the deck railing): shaft, flare, cab, roof. */
 export const TOWER_H = { shaft: 27, flare: 32, cab: 36.2, roof: 37.4, mast: 42 };
 
+// ------------------------------------------------------------------------------------- the arrival kerb (S3c fix round)
+/**
+ * The arrival kerb under the deck. APPROXIMATE, by rule (photograph 2024 03 shows kerb stones, a pavement and the verge;
+ * no photograph shows the lay-by, the bollards or the beds): the inner arrival lane's edge at s = -3.9, a 2.6 m drop-off
+ * lay-by beside it (clear of the lane's traffic where the lane bends toward the hall), a raised kerb with steel bollards
+ * at s = -1.25 (clear of the deck's piers on its centre line), then the pavement to the doors (s = 20). Cars wait in the
+ * lay-by facing west (+t: left-hand traffic, the hall on their left), travellers stand on the pavement behind the piers,
+ * and the mapped footways from the car park cross the inner lane by zebras too.
+ */
+export const KERB = { roadS: -3.9, kerbS: -1.25, carS: -2.5, t0: 4, t1: 146 };
+/** Where the mapped footways from the car park (1104438585/6) cross the arrival roads, t. */
+export const CROSSINGS = [21, 71];
+/** The arrival doors along the facade, t (two at the footways' ends). APPROXIMATE. */
+export const DOORS = [21, 46, 71, 96, 121];
+const nearCrossing = (t: number, pad: number) => CROSSINGS.some((c) => Math.abs(t - c) < pad);
+const INNER_LANE = 998305622;
+
+export interface KerbCar { x: number; z: number; tx: number; tz: number; seed: number }
+let KCARS_: KerbCar[] | null = null;
+/** Cars waiting nose to tail in the lay-by (the shared parked car, static props), with a few gaps. */
+export function kerbCars(): KerbCar[] {
+  if (KCARS_) return KCARS_;
+  const out: KerbCar[] = [];
+  // (clear of the hatched ends, 4.5 m at each end of the lay-by)
+  for (let t = KERB.t0 + 6.9; t <= KERB.t1 - 6.9; t += 5.6) {
+    if (nearCrossing(t, 6.5)) continue;
+    const h = hash3(4207, Math.round(t * 10), 11);
+    if (h % 100 < 20) continue;
+    const [x, z] = frontXZ(t + ((h >>> 8) % 5) / 10, KERB.carS);
+    out.push({ x, z, tx: FRONT.dx, tz: FRONT.dz, seed: h });
+  }
+  return (KCARS_ = out);
+}
+/** Steel bollards along the kerb, every 3 m, none at the crossings. */
+export function kerbBollards(): [number, number][] {
+  const out: [number, number][] = [];
+  for (let t = KERB.t0; t <= KERB.t1; t += 3) if (!nearCrossing(t, 3)) out.push(frontXZ(t, KERB.kerbS));
+  return out;
+}
+/** Travellers waiting on the pavement (standing walkers, drawn by the life system), each with a suitcase beside. */
+export function kerbTravellers(): { x: number; z: number; heading: number; bx: number; bz: number }[] {
+  const road = Math.atan2(-FRONT.nx, -FRONT.nz), west = Math.atan2(FRONT.dx, FRONT.dz), east = Math.atan2(-FRONT.dx, -FRONT.dz);
+  const spots: [number, number, number][] = [
+    [139.5, 1.7, road], [140.6, 2.6, west], [128.2, 1.8, road], [126.9, 2.7, east], [117.5, 1.9, road],
+    [108.8, 1.8, road], [109.9, 2.9, road], [96.5, 3.0, west],
+  ];
+  return spots.map(([t, s, heading], i) => {
+    const [x, z] = frontXZ(t, s), [bx, bz] = frontXZ(t + (i % 2 ? -0.5 : 0.5), s + 0.15);
+    return { x, z, heading, bx, bz };
+  });
+}
+
+/** The verge between the Arrival Hall road and the car park road: a clipped hedge, kerbed planter beds and palms. */
+export const VERGE = { hedge: [-20.1, -21.2], bed: [-23.6, -28.4], palmS: -31.6, t0: -24, t1: 176 };
+/** Runs of the verge along t between the mapped footways (each footway keeps 2.5 m clear either side). */
+export function vergeRuns(): [number, number][] {
+  const out: [number, number][] = [];
+  let a = VERGE.t0;
+  for (const c of [...CROSSINGS, Infinity]) { const b = Math.min(c - 2.5, VERGE.t1); if (b - a > 3) out.push([a, b]); a = c + 2.5; if (a >= VERGE.t1) break; }
+  return out;
+}
+/** Planter beds [t0, t1] along the verge (10 m long, 2.5 m apart). */
+export function vergeBeds(): [number, number][] {
+  const out: [number, number][] = [];
+  for (const [a, b] of vergeRuns()) for (let t = a + 1; t + 4 <= b - 1; t += 12.5) out.push([t, Math.min(t + 10, b - 1)]);
+  return out;
+}
+/** Palms between the beds and the car park road. */
+export function vergePalms(): [number, number, number][] {
+  const out: [number, number, number][] = [];
+  for (const [a, b] of vergeRuns()) for (let t = a + 3; t <= b - 2; t += 10) { const [x, z] = frontXZ(t, VERGE.palmS); out.push([x, z, hash3(9241, Math.round(t * 10), 3)]); }
+  return out;
+}
+
 /** The landside outline with the kerb strip (s < FACADE_S) cut off: the enclosed hall. World metres. */
 export function hallRing(r = TERMINAL_RINGS[TERMINAL_IDS.landside]): number[] {
   return clipHalf(r, FRONT.nx, FRONT.nz, FACADE_S + FRONT.nx * FRONT.ox + FRONT.nz * FRONT.oz);
@@ -174,6 +253,43 @@ export function patchAirportData(data: ChunkData): void {
     } else if (b.id === TERMINAL_IDS.airside) b.h = AIRSIDE_H * QUANT;
     else if (b.id === TOWER.id) b.h = TOWER_BASE_H * QUANT;
   }
+  // zebras on the inner arrival lane where the mapped footways cross it (the Arrival Hall road has its own mapped ones)
+  const key = `${data.cx}_${data.cz}`, f = (data.furn ??= []);
+  for (const z of laneZebras()) {
+    if (chunkOf(z.x, z.z) !== key) continue;
+    const lx = Math.round((z.x - ox) * QUANT), lz = Math.round((z.z - oz) * QUANT);
+    let had = false;
+    for (let i = 0; i + 4 < f.length; i += 5) if (f[i] === FURN.zebra && f[i + 1] === lx && f[i + 2] === lz) had = true;
+    if (!had) f.push(FURN.zebra, lx, lz, z.deg, Math.round(z.w * QUANT));
+  }
+}
+
+let ZEBRAS_: { x: number; z: number; deg: number; w: number }[] | null = null;
+/** The inner lane's zebras: the lane's centre line at each crossing, turned along the lane (furniture rotation, degrees). */
+export function laneZebras(): { x: number; z: number; deg: number; w: number }[] {
+  if (ZEBRAS_) return ZEBRAS_;
+  const lane = PARK_ROADS.find((r) => r.id === INNER_LANE)!;
+  return (ZEBRAS_ = CROSSINGS.map((tc) => {
+    let best = Infinity, bx = 0, bz = 0;
+    for (let s = -12; s <= 0; s += 0.1) { const [x, z] = frontXZ(tc, s), d = polyDist(x, z, lane.p); if (d < best) { best = d; bx = x; bz = z; } }
+    // the direction of the lane's segment nearest that point
+    let dx = FRONT.dx, dz = FRONT.dz, near = Infinity;
+    for (let i = 2; i < lane.p.length; i += 2) {
+      const d = polyDist(bx, bz, [lane.p[i - 2], lane.p[i - 1], lane.p[i], lane.p[i + 1]]);
+      if (d < near) { near = d; const L = Math.hypot(lane.p[i] - lane.p[i - 2], lane.p[i + 1] - lane.p[i - 1]); dx = (lane.p[i] - lane.p[i - 2]) / L; dz = (lane.p[i + 1] - lane.p[i - 1]) / L; }
+    }
+    return { x: bx, z: bz, deg: Math.round(((Math.atan2(dx, dz) * 180) / Math.PI + 3600) % 360), w: lane.w };
+  }));
+}
+
+/**
+ * No kerb, drain or footpath strip on the inner lane's hall side along the lay-by (StreetEdges): the lay-by's asphalt
+ * meets the lane there (S2's strip would run under the lay-by and the waiting cars where the lane bends toward the hall).
+ */
+export function airportNoKerb(roadId: number, x: number, z: number): boolean {
+  if (roadId !== INNER_LANE || !airportEnabled()) return false;
+  const t = frontT(x, z);
+  return t > KERB.t0 - 1 && t < KERB.t1 + 1 && frontS(x, z) > -6;
 }
 
 /** The kerb roads and the car park's ring roads: their drains are covered end to end (StreetEdges), as at the malls. APPROXIMATE. */
@@ -419,6 +535,16 @@ export function airportObstacles(data: ChunkData): { ring: number[]; h: number }
     for (let i = 0; i < n; i++) { const c = (i + 0.5) / n; out.push({ ring: rect(p.ax + (p.bx - p.ax) * c, p.az + (p.bz - p.az) * c, tx, tz, L / n / 2 + 0.1, 0.1), h: FENCE_H }); }
   }
   const key = `${data.cx}_${data.cz}`;
+  // the kerb: waiting cars, bollards, palms, the hedge and the planter beds in walls of at most 8 m (each with its own ground)
+  for (const c of kerbCars()) if (chunkOf(c.x, c.z) === key) out.push({ ring: rect(c.x, c.z, c.tx, c.tz, 2.25, 0.88), h: 1.4 });
+  for (const [x, z] of kerbBollards()) if (chunkOf(x, z) === key) out.push({ ring: rect(x, z, FRONT.dx, FRONT.dz, 0.12, 0.12), h: 1 });
+  for (const [x, z] of vergePalms()) if (chunkOf(x, z) === key) out.push({ ring: rect(x, z, FRONT.dx, FRONT.dz, 0.22, 0.22), h: 6 });
+  const strip = (t0: number, t1: number, s0: number, s1: number, h: number) => {
+    const n = Math.max(1, Math.ceil((t1 - t0) / 8));
+    for (let i = 0; i < n; i++) { const [x, z] = frontXZ(t0 + ((t1 - t0) * (i + 0.5)) / n, (s0 + s1) / 2); if (chunkOf(x, z) === key) out.push({ ring: rect(x, z, FRONT.dx, FRONT.dz, (t1 - t0) / n / 2, Math.abs(s1 - s0) / 2), h }); }
+  };
+  for (const [a, b] of vergeRuns()) strip(a, b, VERGE.hedge[0], VERGE.hedge[1], 0.95);
+  for (const [a, b] of vergeBeds()) strip(a, b, VERGE.bed[0], VERGE.bed[1], 0.6);
   for (let k = 0; k < LEAF.n; k++) {
     const [x, z] = frontXZ(LEAF.t0 + LEAF.step * k, LEAF.hubS);
     if (chunkOf(x, z) === key) out.push({ ring: rect(x, z, FRONT.dx, FRONT.dz, 0.75, 0.75), h: 30 });
