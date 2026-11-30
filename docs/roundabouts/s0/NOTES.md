@@ -5,7 +5,10 @@
 **Sheets to mark:** `sheet-1.jpg` to `sheet-6.jpg` (12 roundabouts a page: from above, then a driver's eye). Name the bad
 cells by the yellow number and say in a line what looks wrong. A game screenshot with the minimap visible is as good.
 
-**Owner's marks: none yet.**
+**Owner's list (2026-11-30):** shown the sheets and the first pass below, the owner answered "Use your first pass". The
+first-pass table is therefore S1's list, at all three priorities. The owner named no cells and added no faults of their
+own, so its caveats stand: some rows are probably correct as mapped (flyovers, #9's roads, #12's shape), and the
+small-ring and sliver rows rest on a few close looks. S1 checks each before changing it.
 
 ## How the shots were taken
 - Tool `tools/dev/roundabouts-s0.mts` (`list`, `shoot`, `sheet`); one `vite build` of this branch for all 128 shots
@@ -93,7 +96,7 @@ now whole.
 | 63 | `836831083` | (unnamed) | 22.1 m | tertiary | 1.49908, 110.35987 | **new**, S2 south | 6 |
 | 64 | `233129195` | (unnamed) | 27.7 m | service | 1.47962, 110.33925 | **new**, S2 south | 6 |
 
-## My first pass (Claude's view, **not the owner's**)
+## S1's list: Claude's first pass, adopted by the owner (written by Claude, not marked cell by cell)
 From the sheets, with the suspects opened at full size. The small-ring and sliver rows rest on a few close looks, not on
 a look at each one.
 
