@@ -1,7 +1,9 @@
 # S3c: Kuching International Airport
 
 Branch `claude/perf-south-s3c-034c97`, from `6f326b1` (S3b's tip: P0–P3, night 3, S2's grown map, icons rounds 2–5, both
-malls, Saradise). **Status: see "Result" at the end.** Flag `airport` (`?airport=0` = S2's rendering).
+malls, Saradise). **Status: ACCEPTED by the owner** (2026-11-30, "Accept, start S4", after the stop in "Result" at the
+end: view 19 stays at 2.5 desktop / 2.5 phone after the fix round `1465cb7`, against 06 Plaza Merdeka at 2.5 / 2 on the
+same build). Was **STOPPED** twice by the quality rule. Flag `airport` (`?airport=0` = S2's rendering).
 
 ## References (licensed only; `public/reference/manifest.json`, "consulted")
 
@@ -361,6 +363,9 @@ A fresh review subagent read the diff, not my conclusions. It found the followin
 - `drive-bench.ts` scene K stands at view 19. G now passes through the finished airport, so G is the scene to watch.
 
 ## Result
+The owner chose option 1 below, **"Accept as is"** (their words: "Accept, start S4"), on 2026-11-30. The rest of this
+section is the state they decided on.
+
 **STOPPED again** by the brief's quality rule after the owner's fix round; not marked DONE or PARTIAL.
 
 **View 19 Airport kerb scored 2.5 on desktop and 2.5 on the phone in a fresh blind review.**
