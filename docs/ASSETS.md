@@ -264,3 +264,35 @@ are built in code from the existing materials.
 | `public/data/kuching/signals.json` (N2-M3: junctions, approach bearings, phases) | OpenStreetMap `highway=traffic_signals` nodes; 11 junctions inferred from the N2-M1 audit (marked `inferred: true`) | ODbL 1.0 (OSM) |
 | `data-src/overrides/roads.json` (N2-M2: `lanes` on a few ways, the Satok suspension bridge way) | OpenStreetMap tags and way geometry (N2-M2 notes); no Google source | ODbL 1.0 |
 | Roundabout islands, medians, give-way lines in the chunk files, `roads-report.json` (N2-M2) | Derived from OpenStreetMap ways (`junction=roundabout`, `dual_carriageway`, `lanes`) | ODbL 1.0 |
+
+## PLAN_SOUTH (2026-11-28 to 2026-11-30): the grown map and the southern places
+
+**No third-party asset file was added** (no model, texture, image or audio under `public/` outside the generated map
+data). The places are built in code. The map data was fetched again for the larger area: OpenStreetMap (2026-11-28,
+ODbL 1.0), Overture Maps release 2026-10-21.0, and the same Copernicus DEM tile. The airport's taxiways and barrier
+nodes came from an Overpass query of 2026-11-29, the malls' barrier and entrance nodes likewise (ODbL 1.0).
+
+### Photographs consulted, not shipped (form reference only; liveries and logos not copied)
+
+These match the `consulted` list of `public/reference/manifest.json` (checked 2026-11-30). The Satok rows came with the
+night-3 merge. The in-game credits page does not list any of this table's photographs yet.
+
+| Title (Wikimedia Commons) | Author | Licence | Date | Used for | Source |
+|---|---|---|---|---|---|
+| The Spring Shopping Mall Kuching | TheSpringKuching | CC BY-SA 4.0 | 2025-06-12 | N3-M2 and S3a: The Spring | https://commons.wikimedia.org/wiki/File:The_Spring_Shopping_Mall_Kuching.jpg |
+| Vivacity Megamall at Jalan Wan Alwi, Kuching | Cerevisae | CC BY-SA 4.0 | 2023-03-19 | S3a: Vivacity | https://commons.wikimedia.org/wiki/File:Vivacity_Megamall_at_Jalan_Wan_Alwi,_Kuching.jpg |
+| Kuching International Airport 2024 01 | Medelam | CC BY-SA 4.0 | 2024-07-28 | S3c: airport | https://commons.wikimedia.org/wiki/File:Kuching_International_Airport_2024_01.jpg |
+| Kuching International Airport 2024 02 | Medelam | CC BY-SA 4.0 | 2024-07-28 | S3c: airport | https://commons.wikimedia.org/wiki/File:Kuching_International_Airport_2024_02.jpg |
+| Kuching International Airport 2024 03 | Medelam | CC BY-SA 4.0 | 2024-07-28 | S3c: airport | https://commons.wikimedia.org/wiki/File:Kuching_International_Airport_2024_03.jpg |
+| Kuching International Airport 20250822 | Rulwarih | CC BY-SA 4.0 | 2025-08-22 | S3c: airport | https://commons.wikimedia.org/wiki/File:Kuching_International_Airport_20250822.jpg |
+| Pesawat Air Asia di Kuching International Airport 2024 | Medelam | CC BY-SA 4.0 | 2024-07-28 | S3c: airport | https://commons.wikimedia.org/wiki/File:Pesawat_Air_Asia_di_Kuching_International_Airport_2024.jpg |
+| 9M-MTE at KCH | Gfunygags | CC BY-SA 4.0 | 2026-06-02 | S3c: airport | https://commons.wikimedia.org/wiki/File:9M-MTE_at_KCH.jpg |
+| Kuching Airport terminal (5715503770) | Simon_sees | CC BY 2.0 | 2005 | S3c: airport | https://commons.wikimedia.org/wiki/File:Kuching_Airport_terminal_(5715503770).jpg |
+| Tug at Kuching Airport (5714939677) | Simon_sees | CC BY 2.0 | 2008 | S3c: airport | https://commons.wikimedia.org/wiki/File:Tug_at_Kuching_Airport_(5714939677).jpg |
+| Medan Niaga Satok | Medelam | CC BY-SA 4.0 | 2024-07-26 | N3-M2: Satok market | https://commons.wikimedia.org/wiki/File:Medan_Niaga_Satok.jpg |
+| Satok Bridge | 馬姥 | CC BY-SA 4.0 | 2023-08-13 | N3-M2: Satok bridge | https://commons.wikimedia.org/wiki/File:Satok_Bridge.jpg |
+| Satok Suspension Bridge | Medelam | CC BY-SA 4.0 | 2024-07-26 | N3-M2: Satok bridge | https://commons.wikimedia.org/wiki/File:Satok_Suspension_Bridge.jpg |
+
+Saradise: no usable licensed photograph was found (Wikimedia Commons, Openverse, Mapillary; one Mapillary sequence was
+looked at and not used). No Google imagery was used.
+

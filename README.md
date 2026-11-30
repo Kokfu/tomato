@@ -6,6 +6,9 @@ machine-detected footprints from Overture Maps (Microsoft, Google) are added; te
 
 It is a static site (TypeScript + Three.js + Vite). There is no backend and no map API at runtime.
 
+The map covers 1.476-1.584 N, 110.315-110.380 E (about 6.9 x 11.8 km, 1,242 chunks), from Petra Jaya's southern edge
+to Kuching International Airport.
+
 ## What you can do
 
 - **Walk** the real street network as one of six characters, starting on the Kuching Waterfront.
@@ -16,16 +19,21 @@ It is a static site (TypeScript + Three.js + Vite). There is no backend and no m
   stopping at traffic lights that change colour on the same clock, giving way on roundabouts, and walkers.
 - **Drive real Kuching roads (night 2):** kerbed roundabout islands, splitter islands and give-way lines, grass medians
   with palms and twin-arm lamps on the dual carriageways, widths from mapped lane counts, the Satok suspension bridge,
-  and signal poles with working heads at 44 mapped and 11 inferred junctions.
+  and signal poles with working heads at 68 mapped and 14 inferred junctions.
 - **Visit hand-built places:** Jalan China, Carpenter Street, Main Bazaar and the Waterfront, India Street,
   Jalan Gambier, the Square Tower and Old Courthouse, Plaza Merdeka's entrance, Jalan Padungan with its cat statues
   and gate, the City Mosque and the floating mosque.
+- **Visit the south:** drive from the Waterfront to The Spring (all round, with its two car parks), Vivacity Megamall,
+  Saradise's shop-office blocks and Kuching International Airport (terminal kerb, control tower, car park, and a fenced
+  airfield with plain white aircraft). Footprints and roads are mapped; most of the forms, heights, colours and parked
+  cars are approximate.
 - **Everywhere else:** typed generic Kuching buildings, kerbs, drains, lane markings, lamps, trees and humid haze.
   Most of that detail is inferred, not mapped: see [Limitations](docs/LIMITATIONS.md).
 
 Night 1 (what changed, measurements, known issues): [docs/night/REPORT.md](docs/night/REPORT.md).
 Night 2 (trust and roads): [docs/night2/REPORT.md](docs/night2/REPORT.md). Every night-2 road change can be switched off
 with `?roads=0`, `?signals=0` or `?inferredSignals=0` ([docs/FLAGS.md](docs/FLAGS.md)).
+Performance and the map to the south (`PLAN_SOUTH.md`): [docs/south/REPORT.md](docs/south/REPORT.md).
 
 ## Quick start
 
@@ -85,6 +93,18 @@ Everything below is **on by default**; add the parameter to turn it off or to fi
 | `?m5=0` | No hero places from night 1 |
 | `?c1=0` | Earlier Upper China Street corner |
 | `?v9=0` | Earlier Main Bazaar arcade |
+| `?places=0` | Earlier Satok, The Spring front and City Mosque forecourt |
+| `?nightlight=0` | No lamp, shop or headlight light on walls and people; rain not stopped by roofs |
+| `?icons=0` | No Kuching icons (crocodiles, banana fritter cart, the Great Cat's outfits, haze) |
+| `?malls=0` | The Spring and Vivacity Megamall as ordinary generated city (The Spring's earlier front stays) |
+| `?saradise=0` | Saradise as ordinary generated city |
+| `?airport=0` | The airport as ordinary generated city (no airfield, fence, terminal or aircraft) |
+| `?adapt=0` | No adaptive quality: the chosen preset exactly (also a Settings box) |
+| `?worker=0` | Chunks built on the main thread, without the Web Worker |
+| `?lowmat=0` | Low preset: the old-town section with its full materials |
+| `?lowcar=0` | Low preset: the player's car with its full materials |
+| `?skylast=0` | Sky drawn first (the same picture, slower) |
+| `?lifecull=0` | Traffic and walkers drawn even when out of view |
 | `?ux1=0` | No controls quick guide |
 | `?char=0` | Single earlier character, no picker |
 | `?time=day` / `evening` / `night` / `auto` / `0`..`24` | Time of day |
@@ -157,6 +177,7 @@ Earlier documents:
 - [Performance measurements](docs/PERFORMANCE.md)
 - [Test results](docs/TEST_RESULTS.md)
 - [Limitations](docs/LIMITATIONS.md)
+- [Feature flags](docs/FLAGS.md)
 - [Roadmap](docs/DEVELOPMENT_ROADMAP.md)
 
 ## Attribution

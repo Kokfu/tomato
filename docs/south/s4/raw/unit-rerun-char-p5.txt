@@ -1,0 +1,173 @@
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+✔ U1.1 casual-character.glb: creasedNormalsFast equals three's toCreasedNormals (same attributes, count and normals to 1e-6) (53.0869ms)
+✔ U1.1 adult-man.glb: creasedNormalsFast equals three's toCreasedNormals (same attributes, count and normals to 1e-6) (70.3001ms)
+✔ U1.1 adult-woman.glb: creasedNormalsFast equals three's toCreasedNormals (same attributes, count and normals to 1e-6) (41.1972ms)
+✔ U1.1 man.glb: creasedNormalsFast equals three's toCreasedNormals (same attributes, count and normals to 1e-6) (63.5709ms)
+✔ U1.1 woman.glb: creasedNormalsFast equals three's toCreasedNormals (same attributes, count and normals to 1e-6) (84.2267ms)
+✔ U1.1 teen-boy.glb: creasedNormalsFast equals three's toCreasedNormals (same attributes, count and normals to 1e-6) (57.3265ms)
+✔ U1.1 teen-girl.glb: creasedNormalsFast equals three's toCreasedNormals (same attributes, count and normals to 1e-6) (61.5452ms)
+✔ U1.1 young-boy.glb: creasedNormalsFast equals three's toCreasedNormals (same attributes, count and normals to 1e-6) (68.8311ms)
+✔ U1.1 young-girl.glb: creasedNormalsFast equals three's toCreasedNormals (same attributes, count and normals to 1e-6) (62.866ms)
+✔ U1.1 the stepped crease yields between chunks and gives the same result as the one-go version (42.4387ms)
+✔ U1.1 a non-indexed geometry falls back to three (same result, no crash) (1.2154ms)
+✔ U1.2 man: a lean build skins only the indexed geometry (box and sole candidates), never the 5x de-indexed one (59.1277ms)
+✔ U1.2 woman: a lean build skins only the indexed geometry (box and sole candidates), never the 5x de-indexed one (45.9216ms)
+✔ U1.2 teen-boy: a lean build skins only the indexed geometry (box and sole candidates), never the 5x de-indexed one (32.7626ms)
+✔ U1.2 teen-girl: a lean build skins only the indexed geometry (box and sole candidates), never the 5x de-indexed one (35.3134ms)
+✔ U1.2 young-boy: a lean build skins only the indexed geometry (box and sole candidates), never the 5x de-indexed one (38.4362ms)
+✔ U1.2 young-girl: a lean build skins only the indexed geometry (box and sole candidates), never the 5x de-indexed one (27.779ms)
+✔ U1.3 default: the lean build and the classic build give the same character (height, gait, sole lift per frame, bone poses) (66.9029ms)
+✔ U1.3 man: the lean build and the classic build give the same character (height, gait, sole lift per frame, bone poses) (196.9484ms)
+✔ U1.3 woman: the lean build and the classic build give the same character (height, gait, sole lift per frame, bone poses) (175.6392ms)
+✔ U1.3 teen-boy: the lean build and the classic build give the same character (height, gait, sole lift per frame, bone poses) (165.3013ms)
+✔ U1.3 teen-girl: the lean build and the classic build give the same character (height, gait, sole lift per frame, bone poses) (173.7811ms)
+✔ U1.3 young-boy: the lean build and the classic build give the same character (height, gait, sole lift per frame, bone poses) (162.701ms)
+✔ U1.3 young-girl: the lean build and the classic build give the same character (height, gait, sole lift per frame, bone poses) (163.1148ms)
+✔ U1.4 a swap with yieldToMain runs in steps (>= 3 yields before the install) and installs in one synchronous block (3.8266ms)
+✔ U1.4 a real lean build is split into steps: >= 8 yields, each stage reported, longest stretch small (33.179ms)
+✔ U1.4 a swap superseded during a yield is dropped without side effects (0.5145ms)
+✔ U1.5 after warm(next) the swap needs no fetch, no build and installs without another yield (0.6031ms)
+✔ U1.6 every staged load draws the model hidden BEFORE the install (cold swap, tap before the warm finished); a direct swap and a dropped warm do not (0.6756ms)
+✔ U1.5 warm does nothing for the model on screen or an unknown id, and a direct (no-flag) swap ignores the slot (0.2712ms)
+✔ U3.3 a warm model nobody takes is disposed: when another swap goes elsewhere, on dropWarm, and when dropped while building (11.9487ms)
+✔ U3.4 cancelPendingWarm (the game resumed): a warm still being built stops at its next step and builds no further stage; a finished warm is kept (45.3767ms)
+✔ U3.1 evicting a cached file closes its decoded images exactly once and leaves a kept one alone (29.6223ms)
+✔ U3.1 a source being cloned is not evicted under the clone (the clone shares its images) (30.5415ms)
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+  [U2.3 man] sweep worst 0.000 mm, random-blend worst 0.000 mm, set 24 of 3524; depth up to 74.8 mm, non-zero in 383/400 blends
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+  [U2.3 woman] sweep worst 0.000 mm, random-blend worst 0.000 mm, set 27 of 3223; depth up to 66.1 mm, non-zero in 388/400 blends
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+  [U2.3 teen-boy] sweep worst 0.000 mm, random-blend worst 0.000 mm, set 27 of 3341; depth up to 72.0 mm, non-zero in 383/400 blends
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+  [U2.3 teen-girl] sweep worst 0.000 mm, random-blend worst 0.000 mm, set 27 of 3282; depth up to 66.4 mm, non-zero in 393/400 blends
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+  [U2.3 young-boy] sweep worst 0.000 mm, random-blend worst 0.000 mm, set 26 of 3107; depth up to 56.1 mm, non-zero in 385/400 blends
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+  [U2.3 young-girl] sweep worst 0.000 mm, random-blend worst 0.000 mm, set 31 of 3296; depth up to 53.8 mm, non-zero in 395/400 blends
+THREE.GLTFLoader: Couldn't load texture blob:stub
+THREE.GLTFLoader: Couldn't load texture blob:stub
+✔ U3.2 108 cycle-order swaps: cache bytes stay within the budget, <= 3 files, <= 2 live, fetched capped, fetchCount exact (1415.7728ms)
+✔ U3.2 the budget policy: a repeat of a cached model does not fetch, and the least recently used file is the one evicted (0.6087ms)
+✔ step 0: the timing recorder keeps stages per swap in order and caps its size (0.5576ms)
+✔ U2.1 man: an airborne update skins only the reduced sole set (<= 160 vertices, <= 1/10 of the classic set), and lifts within 1 mm of the full scan (186.8398ms)
+✔ U2.1 woman: an airborne update skins only the reduced sole set (<= 160 vertices, <= 1/10 of the classic set), and lifts within 1 mm of the full scan (162.5484ms)
+✔ U2.1 teen-boy: an airborne update skins only the reduced sole set (<= 160 vertices, <= 1/10 of the classic set), and lifts within 1 mm of the full scan (165.6276ms)
+✔ U2.1 teen-girl: an airborne update skins only the reduced sole set (<= 160 vertices, <= 1/10 of the classic set), and lifts within 1 mm of the full scan (177.7064ms)
+✔ U2.1 young-boy: an airborne update skins only the reduced sole set (<= 160 vertices, <= 1/10 of the classic set), and lifts within 1 mm of the full scan (182.5819ms)
+✔ U2.1 young-girl: an airborne update skins only the reduced sole set (<= 160 vertices, <= 1/10 of the classic set), and lifts within 1 mm of the full scan (183.1131ms)
+✔ U2.2 at the apex plateau the unchanged pose is not scanned again (20 settled frames skin <= 2x the set in total) (27.9502ms)
+✔ U2.3 man: the sole depth of the reduced set matches the full set at every sweep pose (every action, 120 times) and at 400 random blends, within 1 mm (839.5627ms)
+✔ U2.3 woman: the sole depth of the reduced set matches the full set at every sweep pose (every action, 120 times) and at 400 random blends, within 1 mm (763.8797ms)
+✔ U2.3 teen-boy: the sole depth of the reduced set matches the full set at every sweep pose (every action, 120 times) and at 400 random blends, within 1 mm (806.083ms)
+✔ U2.3 teen-girl: the sole depth of the reduced set matches the full set at every sweep pose (every action, 120 times) and at 400 random blends, within 1 mm (809.4127ms)
+✔ U2.3 young-boy: the sole depth of the reduced set matches the full set at every sweep pose (every action, 120 times) and at 400 random blends, within 1 mm (743.822ms)
+✔ U2.3 young-girl: the sole depth of the reduced set matches the full set at every sweep pose (every action, 120 times) and at 400 random blends, within 1 mm (947.5224ms)
+✔ registry.create with yieldToMain and mark builds the real lean character and reports the stages (38.0082ms)
+ℹ tests 51
+ℹ suites 0
+ℹ pass 51
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9772.2481

@@ -38,10 +38,10 @@ This list is deliberately explicit. Nothing here is hidden by decoration in the 
 - **Road widths are inferred** from class or lane count except for 6 tagged ways. Kerbs,
   medians, lane counts and markings are not mapped; the centre dashes are decorative.
 - **Roads still on default widths (N2-M2, `?roads=1`):** a road is `lanes` × 3.3 m where OpenStreetMap maps `lanes=*`
-  (plus a few overrides set in N2-M2 in `data-src/overrides/roads.json`). **89 main roads (89.2 km, 479 ways) have no
-  `lanes=*`** and use a Kuching class default (trunk 9.9 m, primary 6.8 m, secondary 6.6 m, tertiary and residential
-  6.0 m), among them Jalan Astana, Jalan Green, Jalan Tun Salahuddin, Jalan Pending, Jalan Tabuan and Jalan Demak. The
-  list is `public/data/kuching/roads-report.json` (`docs/night2/m4/roads-on-default-widths.txt`). Roundabout islands,
+  (plus a few overrides set in N2-M2 in `data-src/overrides/roads.json`). **Main roads with no `lanes=*`** (since S2:
+  152 entries in the report, 171.2 km, 855 ways) use a Kuching class default (trunk 9.9 m, primary 6.8 m, secondary
+  6.6 m, tertiary and residential 6.0 m), among them Jalan Stutong, Jalan Song, Jalan Astana, Jalan Green, Jalan Tun
+  Salahuddin, Jalan Pending and Jalan Tabuan. The list is `public/data/kuching/roads-report.json`. Roundabout islands,
   splitter islands and medians are drawn from the mapped ways, their sizes and planting are inferred.
 - **No sidewalks are mapped as such** in this area; the footpaths drawn since N1-M4 are inferred (see "Streets").
   Pedestrian movement is not restricted to paths: the character may walk on any dry ground and on roads.
@@ -53,9 +53,8 @@ This list is deliberately explicit. Nothing here is hidden by decoration in the 
 - **Water level is fixed**; the tidal range of the Sarawak River is not modelled.
 - **Data edge**: the prepared area ends at 1.476-1.584 N, 110.315-110.380 E (since S2 it reaches south to the
   airport). Pending, Tabuan Jaya, Kota Samarahan, Batu Kawa west of 110.315 E and most of Petra Jaya are outside it.
-- **The airport, Vivacity Megamall and Saradise are ordinary generated city until S3**: the terminal and hangars are
-  plain buildings, the runway, taxiways and aprons are not drawn (their OSM ways are in the cache, see
-  `docs/south/s2/NOTES.md`).
+- **South of the old edge, only four places are hand-built** (The Spring, Vivacity Megamall, Saradise, the airport;
+  see "The southern places"). Everything else there, the airport's hangars included, is ordinary generated city.
 - OSM positional accuracy (typically a few metres for imagery-traced features) is inherited. The
   validation report measures only our own transformation error (max 7 mm; up to 0.3 m for the
   deliberately simplified machine-detected outlines), not the accuracy of OSM or of the detections.
@@ -99,10 +98,10 @@ This list is deliberately explicit. Nothing here is hidden by decoration in the 
 - **Lane lines, edge lines and stop lines are inferred** (lanes from the width, not from `lanes=*`; the chunk files do
   not carry that tag). A stop line is drawn where a street ends at a junction node inside one chunk; a junction on a
   chunk border gets none. The black-and-white median kerb is drawn where two one-way main roads run side by side.
-- **Mapped:** traffic signals (113 nodes, 109 placed in night 1; since N2-M3 they are grouped into 44 junctions with a
-  pole per approach, see "Traffic and walkers"), zebra crossings (21 nodes, 17 placed: a node further than 3 m from a street is not moved onto it) and bus stops (36 nodes
-  fetched 2026-11-25, 32 placed). The crossing's paint, the bus shelter's form and the yellow box on the junction
-  nearest a signal (42) are generic. **No street lamp is mapped** in this area: all 11,616 lamp posts are spaced by rule.
+- **Mapped:** traffic signals (179 nodes, grouped into 68 junctions with a pole per approach, see "Traffic and
+  walkers"), zebra crossings (46 nodes, 34 placed: a node further than 3 m from a street is not moved onto it) and bus
+  stops (55 nodes, 50 placed). The crossing's paint, the bus shelter's form and the yellow box on the junction
+  nearest a signal are generic. **Street lamps are not mapped**: the lamp posts are spaced by rule.
 - **Road signs are generic and placed by rule**: a speed limit by road class (not the posted limit), a stop sign where
   a minor street meets a junction, a crossing sign at mapped crossings, "BAS" at bus stops. No sign names a place.
 - On the Low preset: no sign plates, no slab joints, no edge lines, no kerbs on service roads.
@@ -204,14 +203,47 @@ This list is deliberately explicit. Nothing here is hidden by decoration in the 
   Positions, rows, colours and goods are invented; at most 44 per chunk (the triangle guide). Ambient cars can still park in the aisles.
 - **Satok suspension bridge:** lattice towers on white bases follow a photograph; the panel count and taper are approximate. The real
   deck has hangers about 1 m apart; the game keeps one every 5.5 m.
-- **The Spring:** the panel cladding, ribbon windows, canopy and the name high on the facade follow the mall's own Commons photograph.
-  Which face that photograph shows is not known. The entrance on the east face (the tour camera's), its canopy, forecourt and
+- **The Spring:** the panel cladding, ribbon windows, canopy and the name high on the facade follow the mall's own Commons photograph
+  (S3a placed it: it shows the west face). The entrance on the east face (tour view 10's), its canopy, forecourt and
   planters, and the places of the two tenant boards (Toys"R"Us, Watsons: mapped OSM points near that face) are approximate.
 - **Shopfront threshold walls** now stand on every hand-built V5 row (Carpenter Street west, Upper China), not only the N1-M5 rows.
   The walk-in probe (`tools/dev/shopfront-probe.mts`) still walks through at row ends into side lanes and through two mapped
   passages on India Street (Indian Mosque Lane, the covered mall); those are real ways, not holes.
 - **Moved:** parking bays from `amenity=parking` with parked vehicles, and the rule-parked cars on Satok's footpaths, wait until after
   economy milestone E1 (it changes the parked-vehicle pool).
+
+## The southern places (S3a-S3c)
+
+Quality, in blind reviews on a 1-5 scale (`docs/south/REPORT.md`): the new views score **2.5 to 3.5**, none reaches the
+plan's 4, and each is at or above the old-city view it was compared with. The old city scores about the same.
+
+- **The Spring and Vivacity:** The Spring's 20.1 m height and its board places are fitted from one photograph.
+  Vivacity's four condominium towers are not mapped as buildings: footprints and storeys are approximate.
+- **Saradise has no licensed photograph.** It is built from OpenStreetMap and a generic shop-office; only outlines,
+  back lanes and shop names are mapped. About 20 mapped street lamps stand in empty bays, and every mapped point gets
+  a board, whatever it is.
+- **Airport:** the runway, taxiways and aprons are fenced off and cannot be entered. No fence is mapped: its line is the
+  aerodrome outline, approximate. Runway and taxiway widths, terminal and tower heights and forms are estimates. The
+  five aircraft are generic, plain white and static. No interiors. Tour view 19 (the kerb) looks along the hall's blank
+  west end wall; the kerb's cars and travellers are small from there.
+- **Car parks** at all four places are laid out by rule; their cars are static, block movement and cannot be taken.
+- **Low preset (phones):** flat facades, empty-looking roads and no shadows (cars show no contact shadow). This is the
+  whole city's look on Low, not only the south's.
+
+## Performance and adaptive quality (P0-P3, measured on a Huawei Y9 Prime 2019, Low)
+
+- In the old town the phone holds 95 % of frames at about 33 ms or better only with the render scale at its floor (0.75
+  of Low's pixel ratio: slightly soft signs, thin poles and railings), with no headroom left. Scene A was accepted at
+  33.3 ms.
+- **At night the Low old town is at about 36 / 35 ms** (95th percentile, standing / block loop), over the 33 ms budget.
+  The owner accepted this.
+- The budget of 250k triangles in view is not met in tour views 02, 03, 06 and 14 (about 290-405k at P2's measurement):
+  the hand-built old-town section.
+- Frames over 100 ms still happen now and then while driving; the traced ones are GPU-side stalls, not chunk building.
+- A device whose frame rate is not limited by pixels, and cannot be recognised as such at its first step down, stays at
+  the floor until the preset or the "Adaptive quality" box is toggled.
+- A few chunks near the edge of the loaded area can differ in kerbs, footpaths or trees between the worker and
+  main-thread builds (and between two main-thread runs): a chunk built before its neighbour's data arrived.
 
 ## Gameplay
 
@@ -226,8 +258,9 @@ This list is deliberately explicit. Nothing here is hidden by decoration in the 
 
 ## Rendering and performance
 
-- Chunk meshes are generated on the main thread (up to about 20 ms per chunk on the test
-  machine), one per frame. A worker-based builder would remove these small hitches.
+- Chunk meshes are built in Web Workers since P1; the main thread wraps them and uploads about 1 MB a frame. On the
+  test phone the world takes up to 1.5 times longer than before to complete after a teleport. Where `Worker` or
+  `OffscreenCanvas` is missing (or with `?worker=0`) the main thread builds them, with hitches.
 - Distant chunks omit trees and minor roads, so far silhouettes are simplified.
 - Ground textures are low resolution (0.5-1 m per pixel) by design; land-use edges are soft.
 - No GPU texture compression (KTX2) is used: the shipped textures are a few small WebP files, painted canvases
@@ -239,9 +272,9 @@ This list is deliberately explicit. Nothing here is hidden by decoration in the 
   starts at 09:40. The date is fixed (15 April), the moon is always full and stands opposite the sun, and the stars are
   a random pattern, not the sky over Kuching. The light of the sun and moon is never drawn from lower than 12 degrees,
   so shadows at sunrise and sunset are shorter than they should be.
-- **Night light is a look, not a simulation.** No lamp, window or sign lights anything round it. Lamp light on the
-  ground is a painted pool under each lamp; it does not fall on walls, cars or people, and nothing casts a shadow in it.
-  The Jalan China section gets a warm wash near street level instead. Reflections in the section stay those of a
+- **Night light is a look, not a simulation.** Since N3-M3 the nearest few lamps, lit shops and headlights (3 and 1 on
+  Low) light walls, vehicles and people; nothing casts a shadow in that light, and farther lamps are only painted pools
+  on the ground. With `?nightlight=0` no lamp lights anything. Reflections in the Jalan China section stay those of a
   daytime sky, only weaker.
 - **Which windows are lit is random**, by bay and storey, and does not change through the night; about half are lit. On
   distant buildings a plain grid of windows stands in for the real facade. Shop rows are lit by a slow random drift
@@ -253,8 +286,8 @@ This list is deliberately explicit. Nothing here is hidden by decoration in the 
   bank itself.
 - **Street lamps are placed by rule** (N1-M4: none is mapped), so every pool of light is inferred too.
 - **Rain is one weather for the whole city**: showers of 1.5 to 3 minutes after dry spells of 5 to 11 minutes, by a
-  random schedule, not Kuching's climate. Streaks fall through roofs, arcades and the car's roof. Puddles are a noise
-  pattern, not low ground; drains do not fill; nothing gets slippery. Walls and roofs do not look wet.
+  random schedule, not Kuching's climate. Since N3-M3 a top-down mask keeps rain off under roofs, arcades and five-foot
+  ways (with `?nightlight=0` streaks fall through them). Puddles are a noise pattern, not low ground; drains do not fill; nothing gets slippery. Walls and roofs do not look wet.
 - **Sound is synthesised** (filtered noise for rain, a low rumble for thunder); there is no lightning flash.
 - **In an automated browser** (tests, screenshot and benchmark tools) the game starts on a frozen dry day unless the
   address or a saved setting says otherwise, so those runs do not show the cycle.
@@ -277,14 +310,15 @@ This list is deliberately explicit. Nothing here is hidden by decoration in the 
   colour on the same clock the traffic obeys. Where a junction's approaches all lie on one road (a mid-block crossing),
   both directions share one phase.
 - **Signal poles are placed by rule** (N2-M3): one on the left kerb of every approach of a signal junction, with an
-  overhead mast arm where the approach is at least 7.8 m wide. OpenStreetMap maps the signal nodes (113, clustered into
-  44 junctions in the map area; 2 more clusters lie outside it), not the poles, heads or stop lines.
-- **11 signal junctions are inferred, not mapped** (N2-M3, from the night-2 audit's busy unsignalled main-road
+  overhead mast arm where the approach is at least 7.8 m wide. OpenStreetMap maps the signal nodes (179, clustered into
+  68 junctions), not the poles, heads or stop lines.
+- **14 signal junctions are inferred, not mapped** (N2-M3, from the night-2 audit's busy unsignalled main-road
   crossroads; `?inferredSignals=0` removes them). They may have no lights in reality: Jalan Gartak / Khoo Hun Yeang /
   Power; Tun Ahmad Zaidi Adruce / Rubber; Patinggan / Tanjung / Lorong Tanjung 12; Muhibbah / Tanjung / Datuk Ajibah
   Abol; Central Timur / Ellis; P. Ramlee / Haji Taha / Market / Datuk Ajibah Abol; Kulas / Muhibbah; Lebuh Temple /
   Lebuh Wayang / Green Hill; the Satok-Kulas interchange at Lorong Jambatan Gantung 1; Rubber Barat / Lorong Jambatan
-  Gantung 1; Satok / P. Ramlee. Section 4 of the owner's to-do (`docs/night2/audit/OWNER_TODO.md`) asks for these to be
+  Gantung 1; Satok / P. Ramlee; and, added with the southern map (S2): Setia Raja / Song / Lorong Setia Raja 4; Rock /
+  Ong Tiang Swee / Lorong Rock 5; Stapok / Datuk Temenggong Tan Meng Chong. Section 4 of the owner's to-do (`docs/night2/audit/OWNER_TODO.md`) asks for these to be
   checked on the ground.
 - **Ambient traffic keeps out of** service roads, covered ways, streets that only lead to a dead end, and Jalan China
   (the hand-built street where the player's car waits in the one free lane).
@@ -298,10 +332,8 @@ This list is deliberately explicit. Nothing here is hidden by decoration in the 
 - **One body for everyone**: the CC0 "Casual Character" with its walk cycle, recoloured (clothes, skin, hair) and
   scaled 1.52 to 1.78 m; on Low and Medium a coarser copy of it. Walkers and the kapcai rider have no face detail at
   that size. They cast no shadow of their own (a soft patch under each); ambient vehicles cast shadows on Medium and High.
-- **At night** vehicles show head and tail lamps and a patch of light on the road; like every lamp in the game it lights
-  nothing else, so the bodies of cars and walkers are dark away from daylight.
-- **The phone benchmark** still runs round Jalan China, where there is little ambient traffic (the old town is one-way
-  and Jalan China itself is closed to it).
+- **At night** vehicles show head and tail lamps and a patch of light on the road; only the nearest headlights light
+  walls and people (see "Day, night and rain").
 
 ## The play loop (N1-M7, all invented)
 
@@ -350,15 +382,15 @@ This list is deliberately explicit. Nothing here is hidden by decoration in the 
 
 - All phone figures are Chromium emulation on a desktop PC whose speed drifted up to two- to three-fold between runs;
   several bench pairs were inconclusive. See `docs/night/REPORT.md`.
-- The phone benchmark runs only round Jalan China.
+- At the time the phone benchmark ran only round Jalan China.
 
 ## Testing
 
 - Browser tests ran in Microsoft Edge (Chromium) on Windows with an integrated Intel GPU.
   **Firefox and Safari were not tested.**
-- Mobile results come from Chromium device emulation (viewport, device pixel ratio, touch events,
-  CPU throttling). **No physical phone was tested**, so real mobile frame rates, thermal behaviour
-  and browser-specific touch quirks (iOS Safari in particular) are unverified.
+- Mobile browser tests use Chromium device emulation (viewport, device pixel ratio, touch events, CPU throttling).
+  Since `PLAN_SOUTH.md` P0, frame times are also measured on **one real phone** (Huawei Y9 Prime 2019, Android 10,
+  Chrome 158). Other phones and iOS Safari are unverified.
 - Pointer-lock mouse look cannot be driven by automation; tests use the drag-look fallback. Pointer
   lock itself was exercised manually only in the desktop app's preview pane.
 - Visual resemblance of landmarks to the real buildings is judged by eye from screenshots, not

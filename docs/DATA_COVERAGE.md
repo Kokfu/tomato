@@ -11,8 +11,8 @@ the Astana, the State Legislative Assembly (DUN), Tua Pek Kong Temple, the museu
 (Borneo Cultures Museum, Sarawak Museum), Satok, Padungan and the southern edge of Petra Jaya with Bulatan Datuk Amar
 Abang Haji Suleiman whole; and since S2, south of the old edge: The Spring (whole), Batu Tiga, Stampin, Jalan Tun Jugah,
 Vivacity Megamall on Jalan Wan Alwi, Saradise / BDC, Taman Hui Sing, Kuching Sentral and **Kuching International
-Airport** (aerodrome 1.4794-1.4971 N, inside the area). The four S3 places are ordinary generated city in S2
-(machine-detected or mapped footprints, mapped roads); `docs/south/s2/NOTES.md` records how OSM maps each of them.
+Airport** (aerodrome 1.4794-1.4971 N, inside the area). Four of these southern places are hand-built since S3 (see
+"The hand-built places in the south" below); the rest of the south is ordinary generated city.
 The whole area is one continuous walkable and drivable world; there is no teleporting between streets.
 
 Numbers below come from `public/data/kuching/build-report.json` and `npm run data:validate`
@@ -141,9 +141,21 @@ vertices) and every source outline vertex is within 30.4 cm (RMS 1.0 cm) of the 
 | `natural=wetland` | 11 | |
 | Individually mapped trees (`natural=tree`) | 24 | mapped positions |
 | Procedural trees | 41,564 | **inferred**: deterministic positions inside mapped wood (9 m grid) and park (17 m grid) polygons, excluded from roads, buildings and water |
-| Airport (`aeroway=*`) | aerodrome, runway 07/25, 81 taxiways, 6 aprons, 5 terminals, 19 hangars, gates, jet bridges | **in the OSM cache only**: not drawn until S3c (terminals and hangars are drawn as ordinary buildings) |
+| Airport (`aeroway=*`) | aerodrome, runway 07/25, 81 taxiways, 6 aprons, 5 terminals, 19 hangars, 10 gates, 13 jet bridges | drawn since S3c (`?airport=0` turns it off); hangars are still ordinary buildings |
 
 Land-use mapping is sparse; unmapped ground is drawn in a neutral colour rather than guessed.
+
+## The hand-built places in the south (S3a-S3c)
+
+What comes from data and what from rules. Full element tables: `docs/south/s3a/NOTES.md`, `s3b/NOTES.md`,
+`s3c/NOTES.md`.
+
+| Place (flag) | Mapped (OpenStreetMap) | Approximate (photograph or rule) | Licensed photographs |
+|---|---|---|---|
+| The Spring (`malls`, and `places`) | outline, 4 levels, two surface car parks and their aisles, parking entrances, lift gates, the footway from the bus stop | height 20.1 m, canopy, board places, entrance form, 313 bays and the 220 cars in them, covered drains | 1 |
+| Vivacity Megamall (`malls`) | outline, Jalan Wan Alwi, parking entrances and ramps | height 24 m, frontage parts, porte-cochere, four condominium towers (footprints, storeys), boards' places | 1 |
+| Saradise (`saradise`) | four block outlines, back lanes, loop roads, aisles, about 80 named shop points (board names) | storeys (D1's 4 levels are mapped), heights, lots, shopfronts, paint, 504 bays and 350 cars, covered drains; Saradise Edge's footprints are machine-detected | none exists |
+| Kuching International Airport (`airport`) | aerodrome outline, runway 07/25 (3,776 m), taxiways, aprons, gates, jet bridges, terminal and tower outlines, kerb roads, car park aisles | runway and taxiway widths, paint, the fence (none is mapped), terminal and tower form and heights, 916 bays and 359 cars, five aircraft | 8 |
 
 ## Terrain
 
