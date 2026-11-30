@@ -1,0 +1,42 @@
+{
+ "09-satok": {
+  "A": "after",
+  "B": "before",
+  "pair": "P01"
+ },
+ "11-residential-overture": {
+  "A": "before",
+  "B": "after",
+  "pair": "P02"
+ },
+ "12-trunk-road-openg": {
+  "A": "before",
+  "B": "after",
+  "pair": "P03"
+ },
+ "13-river-to-dun": {
+  "A": "after",
+  "B": "before",
+  "pair": "P04"
+ },
+ "r1-a-padungan-hotels": {
+  "A": "before",
+  "B": "after",
+  "pair": "P05"
+ },
+ "r1-b-petra-jaya": {
+  "A": "after",
+  "B": "before",
+  "pair": "P06"
+ },
+ "r1-c-satok": {
+  "A": "before",
+  "B": "after",
+  "pair": "P07"
+ },
+ "r1-d-south-suburbs": {
+  "A": "before",
+  "B": "after",
+  "pair": "P08"
+ }
+}

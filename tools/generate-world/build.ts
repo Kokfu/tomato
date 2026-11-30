@@ -21,6 +21,7 @@ import { LANDMARK_DEFS } from './landmark-defs.ts';
 import { readOverture, conflate, SOURCE_NAMES, ML_SIMPLIFY_TOL, ML_MIN_AREA } from './overture.ts';
 import type { ConflateRoad } from './overture.ts';
 import { roundaboutZones, clearRoundabouts } from './roundabout-clear.ts';
+import { loadOpenBuildings, measureFootprint, register, ringsToRaster, OB_FILE, OB_RULES } from './openbuildings.ts';
 
 const OUT = 'public/data/kuching';
 const t0 = Date.now();
@@ -54,6 +55,8 @@ interface Road {
 /** s: footprint source, 0 = OpenStreetMap, 1 = Microsoft ML Buildings, 2 = Google Open Buildings (both via Overture). */
 interface Building {
   id: number; poly: Poly; h: number; hs: 0 | 1 | 2; k: number; name?: string; cx: number; cz: number; bb: number[]; s: 0 | 1 | 2;
+  /** R1: height measured by Google Open Buildings (metres), only where `hs` is 2 (section 2d). */
+  oh?: number;
   /** Architectural class / basis (indices into ARCH_CLASSES / ARCH_BASIS). */
   ac: number; ab: number;
   /** Landmark registry id: this record is a protected landmark site. */
@@ -387,6 +390,44 @@ const roundaboutClearReport: { trimmed: { id: number; cutM2: number }[]; dropped
   stats.roundaboutBuildingsTrimmed = roundaboutClearReport.trimmed.length;
   stats.roundaboutBuildingsDropped = roundaboutClearReport.dropped.length;
   log(`roundabouts: ${zones.length} clear zones, ${roundaboutClearReport.trimmed.length} footprints trimmed, ${roundaboutClearReport.dropped.length} dropped (${roundaboutClearReport.dropped.filter((d) => d.reason === 'inRing').length} machine-detected inside a ring)`);
+}
+
+// ---------------------------------------------------------------------------------------------
+// 2d. R1: measured heights from Google Open Buildings 2.5D Temporal (rules: openbuildings.ts)
+// ---------------------------------------------------------------------------------------------
+// Every footprint whose height is still a default (no OSM height / levels tag) and that is not a landmark site gets
+// `oh`, the height Open Buildings measured over it, when the sample is valid and plausible. The old `h` stays: the
+// game applies `oh` at load only with ?heights on (src/world/heights.ts), so ?heights=0 is the previous build.
+const openBuildingsReport: Record<string, unknown> = { used: false };
+{
+  const ob = await loadOpenBuildings();
+  if (!ob) {
+    log(`Open Buildings heights not found (${OB_FILE}): heights stay estimated. Fetch with tools/extract-map-data/fetch-openbuildings.ts.`);
+  } else {
+    const t0 = Date.now();
+    const meta = existsSync('data-src/openbuildings/openbuildings.meta.json') ? JSON.parse(readFileSync('data-src/openbuildings/openbuildings.meta.json', 'utf8')) : {};
+    const rings = buildings.map((b) => (b.lm ? null : ringsToRaster(ob, b.poly)));
+    const reg = register(ob, buildings.flatMap((b, i) => (rings[i] ? [{ src: b.s, ring: rings[i]![0], area: Math.abs(ringArea(b.poly[0])) }] : [])));
+    const count = { measured: 0, unbuilt: 0, implausible: 0, none: 0, taggedKept: 0, landmark: 0 };
+    const modes: Record<string, number> = {};
+    buildings.forEach((b, i) => {
+      if (!rings[i]) { count.landmark++; return; }
+      if (b.hs !== 2) { count.taggedKept++; return; }
+      const r = measureFootprint(ob, rings[i]!, Math.abs(ringArea(b.poly[0])), reg.shiftOf(b.s, rings[i]![0][0], rings[i]![0][1]));
+      if (r.h === null) { count[r.reason!]++; return; }
+      count.measured++;
+      modes[r.mode] = (modes[r.mode] ?? 0) + 1;
+      b.oh = r.h;
+    });
+    const kept = reg.cells.filter((c) => c.kept).length;
+    Object.assign(stats, { obMeasured: count.measured, obUnbuilt: count.unbuilt, obImplausible: count.implausible, obNoPixel: count.none });
+    Object.assign(openBuildingsReport, {
+      used: true, file: OB_FILE, source: meta.source, licence: meta.licence, year: meta.year, fetchedAt: meta.fetchedAt, rules: OB_RULES,
+      footprints: count, sampleModes: modes,
+      registration: { globalShiftM: reg.global, cells: reg.cells.length, cellsKept: kept, note: 'raster minus footprint, metres east / north in the raster CRS; per source 0 OSM, 1 Microsoft, 2 Google' },
+    });
+    log(`open buildings: ${count.measured} measured, ${count.unbuilt} unbuilt, ${count.implausible} implausible, ${count.none} no pixel, ${count.taggedKept} tagged kept; shift ${JSON.stringify(reg.global)}, ${kept}/${reg.cells.length} cells own shift, ${((Date.now() - t0) / 1000).toFixed(1)}s`);
+  }
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -842,6 +883,7 @@ for (const b of buildings) {
   bucket(b.cx, b.cz).buildings.push(b);
   stats.buildings++;
   if (b.hs === 0) stats.bHeightTag++; else if (b.hs === 1) stats.bLevelsTag++; else stats.bEstimated++;
+  if (b.oh !== undefined) stats.bMeasured = (stats.bMeasured ?? 0) + 1; // R1: in the world (section 2d counts before the area cut)
   if (b.s === 0) stats.buildingsOsm++; else if (b.s === 1) stats.buildingsMicrosoft++; else stats.buildingsGoogle++;
 }
 // Pier polygons -> polygon decks in every chunk they overlap
@@ -1043,6 +1085,7 @@ for (let cz = CZ0; cz <= CZ1; cz++) for (let cx = CX0; cx <= CX1; cx++) {
       if (bd.ac) o.ac = bd.ac;
       if (bd.ab) o.ab = bd.ab;
       if (bd.lm) o.lm = bd.lm;
+      if (bd.oh !== undefined) o.oh = q(bd.oh);
       return o;
     }).filter((o) => o.r.length),
     areas: outAreas,
@@ -1210,11 +1253,12 @@ const manifest: Manifest = {
       'Microsoft Global ML Building Footprints, licensed by Microsoft under the Open Database License (via Overture Maps)',
       'Google Open Buildings, CC BY 4.0 (via Overture Maps)',
     ] : []),
+    ...(openBuildingsReport.used ? ['Building heights: Google Open Buildings 2.5D Temporal Dataset (2023), CC BY 4.0'] : []),
     'Elevation: Copernicus DEM GLO-30 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018, provided under COPERNICUS by the European Union and ESA',
   ],
   stats,
 };
 writeFileSync(`${OUT}/manifest.json`, JSON.stringify(manifest));
-writeFileSync(`${OUT}/build-report.json`, JSON.stringify({ stats, overture: overtureReport, missingLandmarks: missing, roadAlignments, openCutWays, roundaboutClear: roundaboutClearReport, architecture: archCounts, landmarkSites: sites.map((s) => ({ id: s.def.id, notes: s.notes, checks: s.checks })), chunkBytes: { total: totalBytes, max: maxBytes } }, null, 1));
+writeFileSync(`${OUT}/build-report.json`, JSON.stringify({ stats, overture: overtureReport, openBuildings: openBuildingsReport, missingLandmarks: missing, roadAlignments, openCutWays, roundaboutClear: roundaboutClearReport, architecture: archCounts, landmarkSites: sites.map((s) => ({ id: s.def.id, notes: s.notes, checks: s.checks })), chunkBytes: { total: totalBytes, max: maxBytes } }, null, 1));
 log('stats', JSON.stringify(stats));
 log('done');

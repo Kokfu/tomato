@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-11-30T10:36:32.288Z",
-  "elapsedS": 6.28,
+  "generatedAt": "2026-11-30T19:06:55.892Z",
+  "elapsedS": 4.52,
   "roundaboutGroups": 65,
   "roundaboutIslands": 66,
   "roundaboutIslandChunkPieces": 90,
@@ -16,9 +16,9 @@
   "medianTwinLamps": 2074,
   "tunnelPortals": 13,
   "chunkBytes": {
-    "total": 12589560,
-    "avgKiB": 9.34,
-    "maxKiB": 31.43
+    "total": 13066569,
+    "avgKiB": 9.7,
+    "maxKiB": 32.55
   },
   "mainRoadsUsingClassDefaults": [
     {

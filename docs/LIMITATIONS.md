@@ -9,7 +9,8 @@ This list is deliberately explicit. Nothing here is hidden by decoration in the 
   Overture Maps (Microsoft ML Buildings, Google Open Buildings): outlines detected automatically
   in aerial / satellite imagery. Expect regularised or rounded outlines, merged neighbours, offsets
   of a few metres, occasional false positives (canopies, containers, bright ground), buildings that
-  no longer exist and missing new ones. They have no type, name or height (what is drawn is guessed, see below). See `DATA_COVERAGE.md`.
+  no longer exist and missing new ones. They have no type or name (what is drawn is guessed, see below); since R1 most
+  have a height measured from satellite (see below). See `DATA_COVERAGE.md`.
   The map (M, and OP mode) still draws them in their own lighter tone so they can be told apart.
 - **The type of almost every building is a guess (N1-M3).** Each footprint is drawn as one of
   eleven generic Kuching building types (kampung stilt house, house, terrace, concrete shophouse
@@ -31,9 +32,19 @@ This list is deliberately explicit. Nothing here is hidden by decoration in the 
   footprint (for example under tree cover). Nothing is invented to fill such gaps.
 - **Many shophouse rows are mapped as one large footprint** in OSM rather than individual lots, so
   a whole block is extruded as a single building.
-- **Building heights are almost all estimated** (3 tagged heights, 51 derived from levels,
-  the rest invented: a plausible storey count for the guessed type, varied per building, also
-  used for collision). Skylines are therefore not accurate.
+- **Building heights are measured from satellite, not surveyed (R1, `?heights`).** 5 footprints carry an OSM
+  `height` and 92 `building:levels`; since R1, 52,817 of the 66,635 footprints (79 %) take the height Google Open
+  Buildings 2.5D Temporal predicted for 2023 from Sentinel-2 images, and the other 13,717 keep the old guess (a
+  plausible storey count for the guessed type). The measurement is coarse: its effective resolution is about 4 m, so a
+  small house reads as a blur of roof and ground; Google states 1.5 m mean error only for North America, Europe and
+  Japan; heights are capped at 100 m. Against the 90 OSM buildings here with a usable `building:levels` tag the
+  measured height is off by 1.1 storeys on average (it reads 0.5 storeys high), and 2 of the 5 `height` tags disagree
+  by 15 and 19 m (`docs/realism/r1/NOTES.md`). The raster sits 3.5-6.5 m north of the footprints and is co-registered per
+  512 m cell before sampling; where that registration is wrong a footprint reads its neighbour or the street. Every
+  height is rounded to whole storeys of the building's guessed type (so storey height, roof form and number of floors
+  are still guesses), and the 2023 heights do not see buildings finished after mid-2023 or demolished before it
+  (9,367 footprints read as "no building": they keep the guess). Collision uses the drawn height.
+  Distant towers can show as pale, fog-coloured slabs above the haze line (seen in the R1 tour; not investigated).
 - **Roof shapes, facades, colours and window patterns are procedural**, not observed.
 - **Road widths are inferred** from class or lane count except for 6 tagged ways. Kerbs,
   medians, lane counts and markings are not mapped; the centre dashes are decorative.

@@ -1,0 +1,42 @@
+[
+ {
+  "name": "r1-a-padungan-hotels",
+  "x": 740,
+  "z": -60,
+  "yaw": -2.59,
+  "pitch": 0.3,
+  "dist": 170,
+  "fp": false,
+  "wait": 5000
+ },
+ {
+  "name": "r1-b-petra-jaya",
+  "x": 420,
+  "z": -1350,
+  "yaw": 0.215,
+  "pitch": 0.32,
+  "dist": 180,
+  "fp": false,
+  "wait": 5000
+ },
+ {
+  "name": "r1-c-satok",
+  "x": -330,
+  "z": 950,
+  "yaw": -2.289,
+  "pitch": 0.3,
+  "dist": 150,
+  "fp": false,
+  "wait": 5000
+ },
+ {
+  "name": "r1-d-south-suburbs",
+  "x": 1300,
+  "z": 4300,
+  "yaw": 0,
+  "pitch": 0.45,
+  "dist": 220,
+  "fp": false,
+  "wait": 5000
+ }
+]

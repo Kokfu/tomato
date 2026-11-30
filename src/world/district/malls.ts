@@ -48,7 +48,7 @@ export function coveredDrain(roadId: number): boolean { return SPRING_COVERED_DR
 
 export const VIVACITY_ID = 249608123;
 /** The Spring's OSM way (the same as district/theSpring.ts SPRING_ID; repeated here to keep the modules acyclic). */
-const SPRING_WAY = 166091377;
+export const SPRING_WAY = 166091377;
 
 /**
  * The Spring's storeys (metres above the floor of the mall): 4 levels (OSM), the ground floor taller; roof and parapet.

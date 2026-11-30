@@ -10,11 +10,15 @@ import { patchPlacesData } from '../district/places3.ts';
 import { patchMallsData } from '../district/malls.ts';
 import { patchSaradiseData } from '../district/saradise.ts';
 import { patchAirportData } from '../district/airport.ts';
+import { patchMeasuredHeights } from '../heights.ts';
 
 /** Every correction to a downloaded chunk, in order. Add new ones here, not in ChunkManager.fetchChunk. */
 export function patchChunkData(data: ChunkData): void {
   // District carriageway widths estimated from photographs (see district/mainBazaar.ts).
   for (const r of data.roads) if (ROAD_WIDTHS[r.id]) r.w = r.rw = Math.round(ROAD_WIDTHS[r.id] * QUANT);
+  // R1: default heights become the ones Google Open Buildings measured (world/heights.ts; nothing with ?heights=0).
+  // First, so the hand-built places below still set their own heights over it.
+  patchMeasuredHeights(data);
   // N1-M5: India Street's rows get their street frontage (district/indiaStreet.ts; nothing happens with ?m5=0).
   patchHeroData(data);
   // N3-M2: machine-detected footprints in a landmark's forecourt are dropped (district/places3.ts; not with ?places=0).

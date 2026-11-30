@@ -192,6 +192,9 @@ Earlier documents:
   (ODbL as distributed by Overture) and [Google Open Buildings](https://sites.research.google/gr/open-buildings/)
   (CC BY 4.0). Details and the exact licence statements found are in
   [Geographic sources](docs/GEOGRAPHIC_SOURCES.md).
+- Building heights (R1): [Google Open Buildings 2.5D Temporal Dataset](https://sites.research.google/gr/open-buildings/temporal)
+  (2023), offered under CC BY 4.0 or ODbL and used here under **CC BY 4.0**; W. Sirko et al., "High-Resolution
+  Building and Road Detection from Sentinel-2", arXiv:2310.11622, 2023.
 - Elevation: Copernicus DEM GLO-30, (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH
   2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.
 - Three.js (MIT).

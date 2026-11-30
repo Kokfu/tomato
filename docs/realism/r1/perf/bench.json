@@ -1,0 +1,554 @@
+{
+ "bench-base-1": {
+  "dist": "C:/Users/kokfu/AppData/Local/Temp/claude/f4d3e424990d2e35/4b3240b7-1272-4ee7-8884-11f2463bde7c/scratchpad/dist-base",
+  "when": "2026-11-30T19:54:37.918Z",
+  "results": [
+   {
+    "name": "A stationary cold",
+    "frames": 509,
+    "medianMs": 18,
+    "p95Ms": 31.2,
+    "p99Ms": 41.4,
+    "worstMs": 49.2,
+    "over50": 0,
+    "over100": 0,
+    "over200": 0,
+    "compiles": [],
+    "maxTrisK": 422,
+    "maxCalls": 112
+   },
+   {
+    "name": "C block loop cold",
+    "frames": 4130,
+    "medianMs": 17.2,
+    "p95Ms": 32.5,
+    "p99Ms": 45.7,
+    "worstMs": 80.4,
+    "over50": 29,
+    "over100": 0,
+    "over200": 0,
+    "compiles": [
+     {
+      "dt": 26.3,
+      "programs": "lambert/highp/srgb"
+     }
+    ],
+    "maxTrisK": 471,
+    "maxCalls": 136
+   },
+   {
+    "name": "E central loop cold",
+    "frames": 18169,
+    "medianMs": 16.8,
+    "p95Ms": 27.5,
+    "p99Ms": 37.1,
+    "worstMs": 122.9,
+    "over50": 31,
+    "over100": 1,
+    "over200": 0,
+    "compiles": [
+     {
+      "dt": 22.4,
+      "programs": "lambert/highp/srgb"
+     }
+    ],
+    "maxTrisK": 554,
+    "maxCalls": 154
+   },
+   {
+    "name": "F fast trunk cold",
+    "frames": 8829,
+    "medianMs": 16.7,
+    "p95Ms": 24,
+    "p99Ms": 33.2,
+    "worstMs": 115.4,
+    "over50": 10,
+    "over100": 1,
+    "over200": 0,
+    "compiles": [],
+    "maxTrisK": 119,
+    "maxCalls": 94
+   },
+   {
+    "name": "A stationary warm1",
+    "frames": 539,
+    "medianMs": 17,
+    "p95Ms": 27.6,
+    "p99Ms": 35.8,
+    "worstMs": 48.8,
+    "over50": 0,
+    "over100": 0,
+    "over200": 0,
+    "compiles": [],
+    "maxTrisK": 425,
+    "maxCalls": 112
+   },
+   {
+    "name": "C block loop warm1",
+    "frames": 3923,
+    "medianMs": 18.9,
+    "p95Ms": 33.4,
+    "p99Ms": 44.4,
+    "worstMs": 92.1,
+    "over50": 22,
+    "over100": 0,
+    "over200": 0,
+    "compiles": [
+     {
+      "dt": 46.2,
+      "programs": "lambert/highp/srgb"
+     }
+    ],
+    "maxTrisK": 473,
+    "maxCalls": 136
+   },
+   {
+    "name": "E central loop warm1",
+    "frames": 18914,
+    "medianMs": 16.8,
+    "p95Ms": 27.4,
+    "p99Ms": 37.1,
+    "worstMs": 93.9,
+    "over50": 27,
+    "over100": 0,
+    "over200": 0,
+    "compiles": [
+     {
+      "dt": 33.6,
+      "programs": "lambert/highp/srgb"
+     }
+    ],
+    "maxTrisK": 552,
+    "maxCalls": 154
+   },
+   {
+    "name": "F fast trunk warm1",
+    "frames": 9183,
+    "medianMs": 16.7,
+    "p95Ms": 23.6,
+    "p99Ms": 33.3,
+    "worstMs": 99.7,
+    "over50": 10,
+    "over100": 0,
+    "over200": 0,
+    "compiles": [],
+    "maxTrisK": 123,
+    "maxCalls": 96
+   }
+  ]
+ },
+ "bench-base-2": {
+  "dist": "C:/Users/kokfu/AppData/Local/Temp/claude/f4d3e424990d2e35/4b3240b7-1272-4ee7-8884-11f2463bde7c/scratchpad/dist-base",
+  "when": "2026-11-30T20:32:07.694Z",
+  "results": [
+   {
+    "name": "A stationary cold",
+    "frames": 520,
+    "medianMs": 17.7,
+    "p95Ms": 29,
+    "p99Ms": 36.4,
+    "worstMs": 75.1,
+    "over50": 1,
+    "over100": 0,
+    "over200": 0,
+    "compiles": [],
+    "maxTrisK": 422,
+    "maxCalls": 111
+   },
+   {
+    "name": "C block loop cold",
+    "frames": 4111,
+    "medianMs": 17.1,
+    "p95Ms": 34,
+    "p99Ms": 45.3,
+    "worstMs": 75.6,
+    "over50": 21,
+    "over100": 0,
+    "over200": 0,
+    "compiles": [
+     {
+      "dt": 22.9,
+      "programs": "lambert/highp/srgb"
+     }
+    ],
+    "maxTrisK": 472,
+    "maxCalls": 136
+   },
+   {
+    "name": "E central loop cold",
+    "frames": 17787,
+    "medianMs": 16.8,
+    "p95Ms": 27.2,
+    "p99Ms": 37.1,
+    "worstMs": 129.6,
+    "over50": 31,
+    "over100": 1,
+    "over200": 0,
+    "compiles": [
+     {
+      "dt": 23.2,
+      "programs": "lambert/highp/srgb"
+     }
+    ],
+    "maxTrisK": 548,
+    "maxCalls": 153
+   },
+   {
+    "name": "F fast trunk cold",
+    "frames": 8859,
+    "medianMs": 16.7,
+    "p95Ms": 23.8,
+    "p99Ms": 32.1,
+    "worstMs": 133.4,
+    "over50": 12,
+    "over100": 1,
+    "over200": 0,
+    "compiles": [],
+    "maxTrisK": 126,
+    "maxCalls": 106
+   },
+   {
+    "name": "A stationary warm1",
+    "frames": 516,
+    "medianMs": 17.4,
+    "p95Ms": 30.3,
+    "p99Ms": 41,
+    "worstMs": 57.1,
+    "over50": 1,
+    "over100": 0,
+    "over200": 0,
+    "compiles": [],
+    "maxTrisK": 424,
+    "maxCalls": 111
+   },
+   {
+    "name": "C block loop warm1",
+    "frames": 4146,
+    "medianMs": 17.1,
+    "p95Ms": 32.2,
+    "p99Ms": 43.6,
+    "worstMs": 88.1,
+    "over50": 23,
+    "over100": 0,
+    "over200": 0,
+    "compiles": [
+     {
+      "dt": 39.1,
+      "programs": "lambert/highp/srgb"
+     }
+    ],
+    "maxTrisK": 473,
+    "maxCalls": 136
+   },
+   {
+    "name": "E central loop warm1",
+    "frames": 17466,
+    "medianMs": 16.8,
+    "p95Ms": 27.9,
+    "p99Ms": 37.9,
+    "worstMs": 75.7,
+    "over50": 25,
+    "over100": 0,
+    "over200": 0,
+    "compiles": [
+     {
+      "dt": 23.8,
+      "programs": "lambert/highp/srgb"
+     }
+    ],
+    "maxTrisK": 550,
+    "maxCalls": 155
+   },
+   {
+    "name": "F fast trunk warm1",
+    "frames": 5463,
+    "medianMs": 16.7,
+    "p95Ms": 24.2,
+    "p99Ms": 33.9,
+    "worstMs": 112,
+    "over50": 6,
+    "over100": 1,
+    "over200": 0,
+    "compiles": [],
+    "maxTrisK": 121,
+    "maxCalls": 96
+   }
+  ]
+ },
+ "bench-r1-1": {
+  "dist": "C:/Users/kokfu/AppData/Local/Temp/claude/f4d3e424990d2e35/4b3240b7-1272-4ee7-8884-11f2463bde7c/scratchpad/dist-r1",
+  "when": "2026-11-30T20:13:14.904Z",
+  "results": [
+   {
+    "name": "A stationary cold",
+    "frames": 498,
+    "medianMs": 18.5,
+    "p95Ms": 31.1,
+    "p99Ms": 41.7,
+    "worstMs": 83.4,
+    "over50": 2,
+    "over100": 0,
+    "over200": 0,
+    "compiles": [],
+    "maxTrisK": 422,
+    "maxCalls": 112
+   },
+   {
+    "name": "C block loop cold",
+    "frames": 4172,
+    "medianMs": 17,
+    "p95Ms": 33.2,
+    "p99Ms": 44.2,
+    "worstMs": 108.7,
+    "over50": 21,
+    "over100": 1,
+    "over200": 0,
+    "compiles": [
+     {
+      "dt": 39.9,
+      "programs": "lambert/highp/srgb"
+     }
+    ],
+    "maxTrisK": 471,
+    "maxCalls": 136
+   },
+   {
+    "name": "E central loop cold",
+    "frames": 16143,
+    "medianMs": 16.8,
+    "p95Ms": 27.1,
+    "p99Ms": 37.1,
+    "worstMs": 85.3,
+    "over50": 28,
+    "over100": 0,
+    "over200": 0,
+    "compiles": [
+     {
+      "dt": 44.5,
+      "programs": "lambert/highp/srgb"
+     }
+    ],
+    "maxTrisK": 548,
+    "maxCalls": 153
+   },
+   {
+    "name": "F fast trunk cold",
+    "frames": 8741,
+    "medianMs": 16.7,
+    "p95Ms": 23.2,
+    "p99Ms": 32,
+    "worstMs": 104.8,
+    "over50": 7,
+    "over100": 2,
+    "over200": 0,
+    "compiles": [],
+    "maxTrisK": 119,
+    "maxCalls": 95
+   },
+   {
+    "name": "A stationary warm1",
+    "frames": 516,
+    "medianMs": 17.2,
+    "p95Ms": 29.5,
+    "p99Ms": 40.7,
+    "worstMs": 56.7,
+    "over50": 1,
+    "over100": 0,
+    "over200": 0,
+    "compiles": [],
+    "maxTrisK": 424,
+    "maxCalls": 111
+   },
+   {
+    "name": "C block loop warm1",
+    "frames": 4193,
+    "medianMs": 17,
+    "p95Ms": 32.5,
+    "p99Ms": 46.5,
+    "worstMs": 63.2,
+    "over50": 25,
+    "over100": 0,
+    "over200": 0,
+    "compiles": [
+     {
+      "dt": 32.5,
+      "programs": "lambert/highp/srgb"
+     }
+    ],
+    "maxTrisK": 475,
+    "maxCalls": 135
+   },
+   {
+    "name": "E central loop warm1",
+    "frames": 15713,
+    "medianMs": 16.8,
+    "p95Ms": 28.3,
+    "p99Ms": 38.2,
+    "worstMs": 111.4,
+    "over50": 29,
+    "over100": 1,
+    "over200": 0,
+    "compiles": [
+     {
+      "dt": 26.2,
+      "programs": "lambert/highp/srgb"
+     }
+    ],
+    "maxTrisK": 550,
+    "maxCalls": 153
+   },
+   {
+    "name": "F fast trunk warm1",
+    "frames": 8179,
+    "medianMs": 16.7,
+    "p95Ms": 23.9,
+    "p99Ms": 32.3,
+    "worstMs": 62.2,
+    "over50": 8,
+    "over100": 0,
+    "over200": 0,
+    "compiles": [],
+    "maxTrisK": 120,
+    "maxCalls": 101
+   }
+  ]
+ },
+ "bench-r1-2": {
+  "dist": "C:/Users/kokfu/AppData/Local/Temp/claude/f4d3e424990d2e35/4b3240b7-1272-4ee7-8884-11f2463bde7c/scratchpad/dist-r1",
+  "when": "2026-11-30T20:50:16.812Z",
+  "results": [
+   {
+    "name": "A stationary cold",
+    "frames": 513,
+    "medianMs": 17.6,
+    "p95Ms": 31,
+    "p99Ms": 34.6,
+    "worstMs": 65.4,
+    "over50": 1,
+    "over100": 0,
+    "over200": 0,
+    "compiles": [],
+    "maxTrisK": 421,
+    "maxCalls": 111
+   },
+   {
+    "name": "C block loop cold",
+    "frames": 4137,
+    "medianMs": 17.3,
+    "p95Ms": 32.1,
+    "p99Ms": 44.2,
+    "worstMs": 77.2,
+    "over50": 18,
+    "over100": 0,
+    "over200": 0,
+    "compiles": [
+     {
+      "dt": 47.6,
+      "programs": "lambert/highp/srgb"
+     }
+    ],
+    "maxTrisK": 473,
+    "maxCalls": 135
+   },
+   {
+    "name": "E central loop cold",
+    "frames": 15784,
+    "medianMs": 16.8,
+    "p95Ms": 27.8,
+    "p99Ms": 37.6,
+    "worstMs": 94,
+    "over50": 31,
+    "over100": 0,
+    "over200": 0,
+    "compiles": [
+     {
+      "dt": 34.5,
+      "programs": "lambert/highp/srgb"
+     }
+    ],
+    "maxTrisK": 552,
+    "maxCalls": 154
+   },
+   {
+    "name": "F fast trunk cold",
+    "frames": 7744,
+    "medianMs": 16.7,
+    "p95Ms": 23.8,
+    "p99Ms": 32.7,
+    "worstMs": 119.6,
+    "over50": 10,
+    "over100": 1,
+    "over200": 0,
+    "compiles": [],
+    "maxTrisK": 123,
+    "maxCalls": 106
+   },
+   {
+    "name": "A stationary warm1",
+    "frames": 538,
+    "medianMs": 16.9,
+    "p95Ms": 28.9,
+    "p99Ms": 38.1,
+    "worstMs": 66.8,
+    "over50": 1,
+    "over100": 0,
+    "over200": 0,
+    "compiles": [],
+    "maxTrisK": 424,
+    "maxCalls": 111
+   },
+   {
+    "name": "C block loop warm1",
+    "frames": 4144,
+    "medianMs": 17.1,
+    "p95Ms": 32.4,
+    "p99Ms": 42.3,
+    "worstMs": 76.3,
+    "over50": 18,
+    "over100": 0,
+    "over200": 0,
+    "compiles": [
+     {
+      "dt": 36.6,
+      "programs": "lambert/highp/srgb"
+     }
+    ],
+    "maxTrisK": 475,
+    "maxCalls": 136
+   },
+   {
+    "name": "E central loop warm1",
+    "frames": 16120,
+    "medianMs": 16.8,
+    "p95Ms": 27.1,
+    "p99Ms": 38,
+    "worstMs": 144.5,
+    "over50": 30,
+    "over100": 1,
+    "over200": 0,
+    "compiles": [
+     {
+      "dt": 49.6,
+      "programs": "lambert/highp/srgb"
+     }
+    ],
+    "maxTrisK": 549,
+    "maxCalls": 153
+   },
+   {
+    "name": "F fast trunk warm1",
+    "frames": 7608,
+    "medianMs": 16.7,
+    "p95Ms": 23.7,
+    "p99Ms": 32.5,
+    "worstMs": 102.1,
+    "over50": 8,
+    "over100": 2,
+    "over200": 0,
+    "compiles": [],
+    "maxTrisK": 118,
+    "maxCalls": 103
+   }
+  ]
+ }
+}

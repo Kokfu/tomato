@@ -9,7 +9,8 @@
 //   N3-M3: `nightlight` (lamp, shop and headlight light on walls and people, rain stopped by roofs, wet-road glints) likewise.
 //   E0 (PLAN_ECONOMY.md): `econ` (the economy: save version 2, the Wallet, the app-grid phone) likewise, with one flag
 //   per later economy system; `?econ=0` turns all of them off together (night 2's game, saving as N1-M7 did).
-//   - ?v9=0 / ?ux1=0 / ?c1=0 / ?char=0 / ?m5=0 / ?life=0 / ?m7=0 / ?econ=0 / ?icons=0 / ?places=0 / ?nightlight=0 -> that feature off (the previous accepted build); any other value (or none) = on
+//   R1 (docs/realism/r1/NOTES.md): `heights` (measured building heights from Google Open Buildings) likewise.
+//   - ?v9=0 / ?ux1=0 / ?c1=0 / ?char=0 / ?m5=0 / ?life=0 / ?m7=0 / ?econ=0 / ?icons=0 / ?places=0 / ?nightlight=0 / ?heights=0 -> that feature off (the previous accepted build); any other value (or none) = on
 //   - no `location` (node unit tests, tools) -> everything off, so the tables stay at their V8.6 values
 //   - ?lab=1 is kept as a harmless alias (it no longer changes anything)
 // `?char=<id>` is still a developer link for one character (see CharacterProfile.ts).
@@ -31,6 +32,7 @@ export interface Flags {
   readonly malls: boolean;
   readonly saradise: boolean;
   readonly airport: boolean;
+  readonly heights: boolean;
   readonly econ: boolean;
   // the later economy systems (PLAN_ECONOMY.md E1-E9); each is off whenever `econ` is off
   readonly services: boolean;
@@ -57,7 +59,7 @@ export interface Flags {
 export const ECON_SYSTEMS = ['services', 'hire', 'fuel', 'workshops', 'paint', 'ride', 'express', 'cargo', 'dealer', 'home', 'courier', 'photo', 'tour', 'trials', 'fines', 'ferry', 'clothes'] as const;
 
 /** Flags that ?lab=1 switches on. Add a name here only when the owner approves it for the preview. */
-export const LAB_FLAGS = ['v9', 'ux1', 'c1', 'char', 'm5', 'life', 'm7', 'roads', 'signals', 'inferredSignals', 'icons', 'places', 'nightlight', 'malls', 'saradise', 'airport', 'econ', ...ECON_SYSTEMS] as const;
+export const LAB_FLAGS = ['v9', 'ux1', 'c1', 'char', 'm5', 'life', 'm7', 'roads', 'signals', 'inferredSignals', 'icons', 'places', 'nightlight', 'malls', 'saradise', 'airport', 'heights', 'econ', ...ECON_SYSTEMS] as const;
 
 /** Pure: parse a query string such as "?v9=0". `defaultOn` is what a flag without a parameter means. */
 export function parseFlags(search: string, defaultOn = true): Flags {
@@ -82,6 +84,7 @@ export function parseFlags(search: string, defaultOn = true): Flags {
     malls: resolve('malls'), // S3a: The Spring all round (car parks, entrances, height) and Vivacity Megamall
     saradise: resolve('saradise'), // S3b: Saradise's four shop-office blocks, their car parks and the mapped shops' boards
     airport: resolve('airport'), // S3c: Kuching International Airport (airfield paint and markings, terminal, tower, fence, aircraft, car park)
+    heights: resolve('heights'), // R1: building heights measured by Google Open Buildings 2.5D Temporal (2023) instead of the guess
     econ,
     ...systems,
     lab: q.get('lab') === '1',

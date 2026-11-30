@@ -86,6 +86,8 @@ export interface TypeEvidence {
   /** Height in metres and whether it is mapped (height or levels tag) rather than a default. */
   height: number;
   heightKnown: boolean;
+  /** R1: the height was measured by Google Open Buildings (and rounded to storeys later), not mapped. */
+  measured?: boolean;
   /** Mapped land use under the footprint, when one of residential / commercial / industrial / school. */
   landuse?: AreaKind;
   /** Name of the footprint feature itself. */
@@ -109,7 +111,9 @@ const is = (type: BuildingType, rule: string): TypeResult => ({ type, rule });
 export function classifyBuildingType(e: TypeEvidence): TypeResult {
   const { kind, area } = e;
   const aspect = e.short > 0 ? e.long / e.short : 1;
-  const tall = e.heightKnown && e.height > 15.5;
+  // A measured height (R1) is believed above 18 m only: a 4-storey shophouse row reads 15-17 m, and the measurement is
+  // a few metres off on a small footprint, so 15.5 m would turn rows into blocks of flats.
+  const tall = e.heightKnown && e.height > (e.measured ? 18 : 15.5);
   // 1. Evidence about the structure itself.
   if (kind === 'roof' || e.arch === 'open_roof') return is('open_roof', 'building=roof');
   if (kind === 'religious' || WORSHIP.has(e.arch)) return is('worship', 'place of worship tag');
@@ -128,26 +132,35 @@ export function classifyBuildingType(e: TypeEvidence): TypeResult {
   if (kind === 'shophouse' || e.arch === 'shophouse' || e.arch === 'heritage_shophouse') return is('shophouse', 'shophouse row');
   const village = (e.kampung || e.waterDist < 90) && e.majorDist > 40;
   if (kind === 'house') {
-    if (e.height > 13) return is('midrise', 'apartment block');
+    // The data default made `building=apartments` 15 m and so a block; a measured height (R1) says it directly: a
+    // house-tagged footprint over 10 m (three storeys and a roof) is a block of flats, not a house or a terrace.
+    if (e.height > (e.measured ? 10 : 13)) return is('midrise', e.measured ? 'residential, measured over 10 m' : 'apartment block');
     if (village && area < 170) return is('kampung', 'house in a kampung');
     return aspect >= 1.8 && e.long >= 18 ? is('terrace', 'long residential row') : is('house', 'residential building tag');
   }
   // 2. No tags (building=yes, or machine-detected): size, shape and surroundings.
   if (area < 28) return is('shed', 'tiny footprint');
-  if (tall) return is('midrise', 'mapped height over 15 m');
+  if (tall) return is('midrise', e.measured ? 'measured height over 18 m' : 'mapped height over 15 m');
   if (e.landuse === 'school' && area >= 150) return is('school', 'on school grounds');
   if (e.landuse === 'industrial' && area >= 200) return is('warehouse', 'on industrial land');
   if (area >= 6000) return e.majorDist <= 90 ? is('mall', 'very large footprint by a main road') : is('warehouse', 'very large footprint');
+  // R1: a measured single storey is not a shop-office row or a block of flats, whatever the footprint. Under 5.55 m a
+  // shophouse would round to one storey (3.9 m ground + half a 3.3 m upper storey; measuredMassing).
+  const low = !!e.measured && e.height < 5.55;
   if (area >= 1500) {
     if (e.majorDist > 55 && e.landuse !== 'commercial') return is('warehouse', 'large footprint off the main roads');
+    if (low && area < 3200) return is('warehouse', 'large single-storey footprint by a main road (measured)');
     return area >= 3200 ? is('mall', 'large footprint by a main road') : is('midrise', 'large footprint by a main road');
   }
   if (village && area < 170) return is('kampung', 'small footprint in a kampung or on the river bank');
   if (area < 170) return is('house', 'small footprint');
-  if (e.landuse === 'commercial' || e.majorDist <= 32) return is('shophouse', 'mid-size footprint on a main road');
+  if (e.landuse === 'commercial' || e.majorDist <= 32) {
+    if (low) return area <= 420 ? is('house', 'single-storey footprint on a main road (measured)') : is('warehouse', 'single-storey block on a main road (measured)');
+    return is('shophouse', 'mid-size footprint on a main road');
+  }
   if (aspect >= 1.8 && e.long >= 18 && e.short <= 24) return is('terrace', 'long narrow footprint');
   if (area <= 420) return is('house', 'mid-size footprint');
-  return e.roadDist <= 30 ? is('shophouse', 'large block on a street') : is('warehouse', 'large block away from streets');
+  return e.roadDist <= 30 && !low ? is('shophouse', 'large block on a street') : is('warehouse', low ? 'single-storey block (measured)' : 'large block away from streets');
 }
 
 export function hashId(id: number): number {
@@ -171,8 +184,9 @@ export interface Massing {
  * Height and storeys. A mapped height is kept; a default from the data pipeline (one value per size class, which
  * made every street a level box) is replaced by a plausible, varied one for the type (STYLE_GUIDE.md, section 1).
  */
-export function massing(type: BuildingType, hash: number, area: number, height: number, heightKnown: boolean): Massing {
+export function massing(type: BuildingType, hash: number, area: number, height: number, heightKnown: boolean, measured = false): Massing {
   const r = (hash >>> 4) % 10;
+  if (measured && MEASURED_STOREYS[type]) return measuredMassing(type, r, height);
   if (heightKnown || type === 'worship' || type === 'colonial' || type === 'open_roof') {
     const storeys = Math.max(1, Math.round((height - 0.4) / 3.4));
     return { height, storeys, ground: Math.min(height, storeys > 1 ? Math.max(3.3, height / storeys) : height), stilt: 0 };
@@ -190,6 +204,30 @@ export function massing(type: BuildingType, hash: number, area: number, height: 
     case 'shed': return of(1, 2.6, 0);
     default: return of(1, Math.max(3, height), 0);
   }
+}
+
+/**
+ * R1: storey heights of each type, as the guess below uses them: [ground, upper, roof allowance]. The roof allowance is
+ * about half the rise of the type's pitched roof (arch/TypedBuilding.ts STYLE pitch and maxRise on a typical span):
+ * Open Buildings' height is the median over the roof, so on a pitched roof it reads about halfway up the slope.
+ */
+const MEASURED_STOREYS: Partial<Record<BuildingType, [number, number, number]>> = {
+  kampung: [2.7, 3.0, 1.0], house: [3.1, 3.0, 1.1], terrace: [3.2, 3.0, 1.1], shophouse: [3.9, 3.3, 0], midrise: [4.4, 3.2, 0],
+  mall: [5.6, 5.2, 0], warehouse: [3.6, 3.4, 0.6], school: [3.5, 3.4, 1.2], shed: [2.6, 2.8, 0.2],
+};
+
+/**
+ * R1: a measured height (Google Open Buildings, world/heights.ts) rounded to whole storeys of the type, so the facade
+ * atlas (one storey per row) stays consistent: the wall top lands within half a storey of the measured eaves.
+ * Kampung houses keep their stilts under the storeys; a warehouse's upper storey is the hall height (3.4-6.4 m).
+ */
+function measuredMassing(type: BuildingType, r: number, measured: number): Massing {
+  const [ground, upper0, roof] = MEASURED_STOREYS[type]!;
+  const upper = type === 'warehouse' ? upper0 + (r % 4) : upper0;
+  const stilt = type === 'kampung' ? 1.5 + (r % 5) * 0.2 : 0;
+  const wall = Math.max(ground, measured - roof - stilt);
+  const storeys = Math.max(1, Math.min(80, Math.round((wall - ground) / upper) + 1));
+  return { height: stilt + ground + (storeys - 1) * upper, storeys, ground, stilt };
 }
 
 // ---- chunk context ---------------------------------------------------------------------------------------------
@@ -270,15 +308,15 @@ export function typedBuildings(data: ChunkData): Map<number, TypedBuilding> {
     const fp = footprint(m);
     const cx = fp.cx * QUANT, cz = fp.cz * QUANT;
     const use = landuse.find((a) => inRing(cx, cz, a.r[0]) && !a.r.slice(1).some((h) => inRing(cx, cz, h)));
-    const height = b.h / QUANT, heightKnown = b.hs !== 2;
+    const height = b.h / QUANT, heightKnown = b.hs !== 2, measured = b.hs === 3;
     const hash = hashId(b.id);
     const res = classifyBuildingType({
       kind: BUILDING_KINDS[b.k], arch: ARCH_CLASSES[b.ac ?? 0], ml: !!b.s, area: fp.area, long: fp.long, short: fp.short, rect: fp.rect,
-      height, heightKnown, landuse: use ? AREA_KINDS[use.k] : undefined, name: b.n !== undefined ? data.names[b.n] : undefined,
+      height, heightKnown, measured, landuse: use ? AREA_KINDS[use.k] : undefined, name: b.n !== undefined ? data.names[b.n] : undefined,
       kampung: edge ? lineDist(cx, cz, village) / QUANT <= KAMPUNG_R : village.length > 0,
       waterDist: lineDist(cx, cz, shore) / QUANT, majorDist: lineDist(cx, cz, major) / QUANT, roadDist: lineDist(cx, cz, drive) / QUANT,
     });
-    out.set(b.id, { ...res, ...massing(res.type, hash, fp.area, height, heightKnown), fp, hash });
+    out.set(b.id, { ...res, ...massing(res.type, hash, fp.area, height, heightKnown, measured), fp, hash });
   }
   return out;
 }

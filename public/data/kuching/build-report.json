@@ -37,10 +37,15 @@
   "overtureHeightFloors": 0,
   "roundaboutBuildingsTrimmed": 23,
   "roundaboutBuildingsDropped": 5,
+  "obMeasured": 53202,
+  "obUnbuilt": 9358,
+  "obImplausible": 4372,
+  "obNoPixel": 0,
   "demRiverLevelCm": 0,
   "terrainMaxCm": 3936,
   "untaggedWaterCrossings": 21,
-  "buildingPassages": 58
+  "buildingPassages": 58,
+  "bMeasured": 52817
  },
  "overture": {
   "used": true,
@@ -79,6 +84,73 @@
   "minAreaM2": 12,
   "verticesBeforeSimplify": 282376,
   "verticesAfterSimplify": 281423
+ },
+ "openBuildings": {
+  "used": true,
+  "file": "data-src/openbuildings/building_height_2023_1m.tif",
+  "source": "Google Open Buildings 2.5D Temporal Dataset v1 (Earth Engine id GOOGLE/Research/open-buildings-temporal/v1)",
+  "licence": "CC BY 4.0",
+  "year": 2023,
+  "fetchedAt": "2026-11-30T18:40:33.395Z",
+  "rules": {
+   "INSET": 1.5,
+   "MIN_PIXELS": 4,
+   "MIN_BUILT": 1.5,
+   "MIN_COVER": 0.5,
+   "QUANTILE": 0.5,
+   "MIN_H": 2.5,
+   "MAX_H": 100,
+   "MAX_SLENDER": 5,
+   "REG_CELL": 512,
+   "REG_MIN": 25,
+   "REG_MAX_DEV": 4,
+   "REG_SAMPLE": 80,
+   "REG_RANGE": {
+    "x": [
+     -8,
+     8
+    ],
+    "y": [
+     -4,
+     12
+    ]
+   },
+   "REG_AREA": [
+    60,
+    3000
+   ]
+  },
+  "footprints": {
+   "measured": 53202,
+   "unbuilt": 9358,
+   "implausible": 4372,
+   "none": 0,
+   "taggedKept": 97,
+   "landmark": 4
+  },
+  "sampleModes": {
+   "inset": 48202,
+   "inside": 5000
+  },
+  "registration": {
+   "globalShiftM": {
+    "0": [
+     1,
+     5
+    ],
+    "1": [
+     2,
+     6
+    ],
+    "2": [
+     -2,
+     5
+    ]
+   },
+   "cells": 386,
+   "cellsKept": 385,
+   "note": "raster minus footprint, metres east / north in the raster CRS; per source 0 OSM, 1 Microsoft, 2 Google"
+  }
  },
  "missingLandmarks": [],
  "roadAlignments": [
@@ -293,7 +365,7 @@
   }
  ],
  "chunkBytes": {
-  "total": 11710120,
-  "max": 31055
+  "total": 12187129,
+  "max": 32198
  }
 }

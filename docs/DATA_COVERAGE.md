@@ -43,13 +43,14 @@ Lane counts, turn lanes, kerbs, medians, surface types and markings are essentia
 
 ## Buildings
 
-The world contains **63,263 building footprints**:
+The world contains **63,263 building footprints** (S2; since S1's growth one row north and one column west,
+**66,635**: 9,980 OSM, 35,682 Microsoft, 20,973 Google, per `build-report.json`):
 
 | Source | In the world | Status | Height information |
 |---|---|---|---|
-| OpenStreetMap | 9,902 (includes 1 place-of-worship plot used as an approximate footprint; 19 mapped buildings straddling the area edge are not emitted) | **mapped** by people | `height` on 5, `building:levels` on 92 |
-| Microsoft ML Buildings (via Overture Maps 2026-10-21.0) | 33,542 | **machine-detected** from imagery | none |
-| Google Open Buildings (via Overture Maps 2026-10-21.0) | 19,819 | **machine-detected** from imagery | none |
+| OpenStreetMap | 9,902 (includes 1 place-of-worship plot used as an approximate footprint; 19 mapped buildings straddling the area edge are not emitted) | **mapped** by people | `height` on 5, `building:levels` on 92; since R1 **measured** (Google Open Buildings 2.5D) on 9,577 of S1's 9,980 |
+| Microsoft ML Buildings (via Overture Maps 2026-10-21.0) | 33,542 | **machine-detected** from imagery | none in the source; since R1 **measured** on 31,365 of S1's 35,682 (88 %) |
+| Google Open Buildings (via Overture Maps 2026-10-21.0) | 19,819 | **machine-detected** from imagery | none in the source; since R1 **measured** on 11,875 of S1's 20,973 (57 %) |
 
 So 16 % of the footprints are human-mapped and 84 % are machine-detected. The machine-detected
 ones fill the residential districts where OSM has roads but no buildings; the historic centre and
@@ -109,6 +110,33 @@ Estimated-height defaults (used only when neither `height` nor `building:levels`
 
 Each building in the chunk files carries its height provenance (`hs`: 0 tagged, 1 from levels,
 2 estimated) and its footprint source (`s`).
+
+### Measured heights (R1, flag `heights`)
+
+Since R1 (2026-12-01) the build samples **Google Open Buildings 2.5D Temporal, 2023** (`building_height`, metres above
+ground, 0.5 m pixels with an effective resolution of about 4 m; read from the public bucket at 1 m, see
+`GEOGRAPHIC_SOURCES.md` section 3c) under every footprint and stores the result as `oh` where the height was a default.
+Of the **66,635** footprints in the world:
+
+| | Footprints | Share |
+|---|---|---|
+| Measured height applied (`oh`, `?heights` on) | 52,817 | 79.3 % |
+| Tagged in OSM (`height` 5, `building:levels` 92): tag kept | 97 | 0.1 % |
+| Open Buildings sees no building (under half the inner pixels built, >= 1.5 m) | 9,367 | 14.1 % |
+| Implausible: median under 2.5 m (sheds, carports, blurred small houses) | 4,369 | 6.6 % |
+| Implausible: too slender for its footprint (over 5 x the square root of the area) | 16 | 0.02 % |
+| Landmark sites (never sampled) | 4 | |
+
+The groups are from `tools/dev/r1-heights.mts`, which re-samples the chunk files' centimetre outlines; it finds 52,782
+valid heights where the build, sampling the unrounded outlines, stored 52,817 (35 footprints on a threshold).
+
+The four groups without a measurement keep the guess below. By source: OSM 9,577 of 9,980 measured (96 %),
+Microsoft 31,365 of 35,682 (88 %), Google 11,875 of 20,973 (57 %; Google's footprints include many very small
+outlines, 70 % of them under 50 m2). The raster is co-registered to the footprints first: it sits 1 m east / 5 m north
+of the OSM outlines, 2 m east / 6 m north of Microsoft's and 2 m west / 5 m north of Google's (citywide), with a shift
+of its own for 385 of 386 cells of 512 m x 512 m; without that, 70.8 % of the footprints got a valid height. The
+spot check against the OSM tags, the height histogram before and after, and the method are in
+`docs/realism/r1/NOTES.md` (numbers in `docs/realism/r1/heights.json`, from `tools/dev/r1-heights.mts`).
 
 OSM footprint vertex error after generation: max 7.05 mm, RMS 4.07 mm over 50,615 vertices of 9,889 buildings
 (verified). Machine-detected footprints: every emitted vertex is within 7.06 mm of a source vertex (258,591

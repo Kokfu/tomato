@@ -41,8 +41,18 @@ export interface BuildingData {
   r: number[][];
   /** Height in centimetres. */
   h: number;
-  /** Height source: 0 = height tag (OSM height / Overture height), 1 = derived from building:levels / Overture num_floors, 2 = estimated default. */
-  hs: 0 | 1 | 2;
+  /**
+   * Height source: 0 = height tag (OSM height / Overture height), 1 = derived from building:levels / Overture num_floors,
+   * 2 = estimated default, 3 = measured by Google Open Buildings 2.5D Temporal (set at load from `oh`, world/heights.ts;
+   * never stored in a chunk file).
+   */
+  hs: 0 | 1 | 2 | 3;
+  /**
+   * R1: height in centimetres measured by Google Open Buildings 2.5D Temporal (2023) over this footprint
+   * (tools/generate-world/openbuildings.ts). Present only where the sample is valid and plausible and the height was a
+   * default (`hs` 2); never on landmark sites. Applied at load with `?heights` on (world/heights.ts).
+   */
+  oh?: number;
   /** Kind: index into BUILDING_KINDS. */
   k: number;
   /** Index into ChunkData.names. */

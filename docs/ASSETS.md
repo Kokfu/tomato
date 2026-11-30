@@ -296,3 +296,15 @@ night-3 merge. The in-game credits page does not list any of this table's photog
 Saradise: no usable licensed photograph was found (Wikimedia Commons, Openverse, Mapillary; one Mapillary sequence was
 looked at and not used). No Google imagery was used.
 
+
+## R1 (2026-12-01): measured building heights (data, not a shipped asset)
+
+| Item | Source | Licence | Where it ends up |
+|---|---|---|---|
+| `building_height` band, 2023, of the Google Open Buildings 2.5D Temporal Dataset v1 (Earth Engine `GOOGLE/Research/open-buildings-temporal/v1`; public bucket `gs://open-buildings-temporal-data/v1`) | Google | Offered under **CC BY 4.0 or ODbL 1.0**, at the user's choice; **this project uses CC BY 4.0** (the same licence under which Overture already passes on Google's footprints, so one credit line covers both) | Read at build time from `data-src/openbuildings/building_height_2023_1m.tif` (gitignored, 22.8 MB, fetched by `tools/extract-map-data/fetch-openbuildings.ts`); only one number per footprint reaches the game, `oh` in the chunk files (about +0.48 MB over 1,316 chunks, +3.5 %) |
+
+Attribution: "Building heights: Google Open Buildings 2.5D Temporal Dataset (2023), CC BY 4.0" in the credits panel
+(`src/ui/Credits.ts`), on the start screen (`index.html`), in `manifest.json`'s attribution list and in `README.md`.
+Google asks for the citation W. Sirko et al., "High-Resolution Building and Road Detection from Sentinel-2",
+arXiv:2310.11622, 2023 (in `README.md` and `docs/GEOGRAPHIC_SOURCES.md` section 3c). No Google imagery is used; the
+heights are model predictions from Sentinel-2. No download for the player: nothing new is shipped besides `oh`.

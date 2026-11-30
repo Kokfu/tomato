@@ -94,6 +94,19 @@ Overture buildings theme). If you redistribute them, keep the attribution lines 
 - **Not used**: Google Maps / Google Places data or imagery of any kind. The app only links out to
   Google Maps.
 
+## 3c. Google Open Buildings 2.5D Temporal (building heights, R1)
+
+| | |
+|---|---|
+| Dataset | Google Open Buildings 2.5D Temporal Dataset v1 (Earth Engine id `GOOGLE/Research/open-buildings-temporal/v1`), band `building_height`: height above the terrain in metres (0-100 m, capped at 100), predicted from stacks of Sentinel-2 images around 30 June of each year |
+| Year used | 2023 (the latest), imagery 2023-01-01 to 2023-12-27 per the tile manifests |
+| Used for | A measured height (`oh` in the chunk files) for every footprint whose height was a default: 52,817 of the 66,635 footprints in the world. OSM `height` / `building:levels` tags still win; landmark sites are never sampled. Applied at load with `?heights` (on by default) |
+| Access method | Public Google Cloud Storage bucket `open-buildings-temporal-data` (no Earth Engine account, no key): `v1/manifests/<s2cell>_EPSG_32649_2023_06_30.json` lists the Cloud-Optimised GeoTIFF tiles; `tools/extract-map-data/fetch-openbuildings.ts` reads band 1 of the six tiles that cross the area from each tile's 1 m overview (a 2x2 mean of the 0.5 m pixels) with HTTP range requests and writes `data-src/openbuildings/building_height_2023_1m.tif` (Int16 decimetres, UTM 49N, 22.8 MB, gitignored) and `openbuildings.meta.json`; the browser never contacts Google |
+| Resolution and accuracy | Pixels 0.5 m, **effective resolution about 4 m** (Google). Google states a mean absolute error of 1.5 m, evaluated only in North America, Europe and Japan (no ground truth in the Global South; tall buildings may have large errors). Our own spot check against the OSM tags here: `docs/realism/r1/NOTES.md` |
+| Sampling | `tools/generate-world/openbuildings.ts`: the raster is co-registered to the footprints per 512 m cell and per footprint source (it sits 3.5-6.5 m north of them), then the median of the built pixels at least 1.5 m inside each outline, with validity and plausibility rules; rounded to storeys at run time |
+| Licence | Dual: CC BY 4.0 **or** ODbL 1.0, at the user's choice. **This project uses it under CC BY 4.0**, as Overture already distributes Google's footprints under CC BY 4.0 |
+| Attribution | "Google Open Buildings 2.5D Temporal Dataset (CC BY 4.0)" on the start screen credits line with Google's footprints, in `docs/ASSETS.md` and in `README.md`; citation requested by Google: W. Sirko et al., "High-Resolution Building and Road Detection from Sentinel-2", arXiv:2310.11622, 2023 |
+
 ## 4. Reference material for landmark models
 
 Landmark models are original procedural geometry. Their positions and footprints come from OSM;
@@ -114,7 +127,7 @@ See `ASSETS.md` for the source, author and licence of the player character.
 | Sidewalks | Only mapped footways are drawn; none are invented. OSM has no `footway=sidewalk` ways in this area |
 | Lane centre dashes | **Decorative**, not mapped |
 | Building footprints | Mapped (OSM) for 3,603 buildings; **machine-detected** (Microsoft / Google via Overture, lower quality, labelled per building) for 25,990 |
-| Building heights | Mapped for 3 buildings (`height`), **derived** for 51 (`building:levels` x 3.3 m + 1 m), **estimated** by type and footprint area for the rest, including every machine-detected footprint (footprint area only) |
+| Building heights | Mapped for 5 buildings (`height`), **derived** for 92 (`building:levels` x 3.3 m + 1 m); since R1 **measured** for 52,817 (Google Open Buildings 2.5D Temporal 2023, effective resolution about 4 m, rounded to whole storeys of the building type); **estimated** by type and footprint for the remaining 13,717 (no valid or plausible measurement) and with `?heights=0` |
 | Roof shapes, facades, colours | **Procedural**, not mapped |
 | River and water outlines | Mapped (OSM) |
 | Bridge positions and alignment | Mapped (OSM) |
