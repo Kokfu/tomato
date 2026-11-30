@@ -1,0 +1,2147 @@
+[
+ {
+  "n": 1,
+  "ids": [
+   263172781
+  ],
+  "name": "Jalan Ong Guan Poh × Jalan Nanas Barat × Lorong Nanas Barat 1",
+  "unnamed": true,
+  "streets": [
+   "Jalan Ong Guan Poh",
+   "Jalan Nanas Barat",
+   "Lorong Nanas Barat 1"
+  ],
+  "type": "residential",
+  "widthM": 5.6,
+  "diamM": 23.3,
+  "x": -1756.3,
+  "z": 996.9,
+  "lat": 1.54948,
+  "lon": 110.32872,
+  "ex": 23.5,
+  "ez": 23.1,
+  "isNew": "",
+  "arms": 8,
+  "approach": {
+   "x": -1787.341042292993,
+   "z": 995.300227124913,
+   "street": "Jalan Nanas Barat",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 238,
+  "splitters": 3,
+  "giveWays": 4,
+  "edge": ""
+ },
+ {
+  "n": 2,
+  "ids": [
+   71163272
+  ],
+  "name": "no named road",
+  "unnamed": true,
+  "streets": [],
+  "type": "residential",
+  "widthM": 5.6,
+  "diamM": 14.9,
+  "x": 1283.5,
+  "z": 409.5,
+  "lat": 1.5548,
+  "lon": 110.35603,
+  "ex": 15,
+  "ez": 14.9,
+  "isNew": "",
+  "arms": 5,
+  "approach": {
+   "x": 1257.1733729496207,
+   "z": 424.3320759866655,
+   "street": "unnamed residential",
+   "backM": 23
+  },
+  "islands": 2,
+  "islandM2": 65,
+  "splitters": 0,
+  "giveWays": 3,
+  "edge": ""
+ },
+ {
+  "n": 3,
+  "ids": [
+   71043076
+  ],
+  "name": "no named road",
+  "unnamed": true,
+  "streets": [],
+  "type": "tertiary",
+  "widthM": 6,
+  "diamM": 28.4,
+  "x": 783.7,
+  "z": 375.3,
+  "lat": 1.55511,
+  "lon": 110.35154,
+  "ex": 28.5,
+  "ez": 28.4,
+  "isNew": "",
+  "arms": 5,
+  "approach": {
+   "x": 815.1571739440445,
+   "z": 384.5148996642771,
+   "street": "unnamed tertiary",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 388,
+  "splitters": 2,
+  "giveWays": 2,
+  "edge": ""
+ },
+ {
+  "n": 4,
+  "ids": [
+   233940806
+  ],
+  "name": "Jalan Hospital",
+  "unnamed": false,
+  "streets": [
+   "Jalan Hospital",
+   "Jalan Hokkien"
+  ],
+  "type": "tertiary",
+  "widthM": 6,
+  "diamM": 23.7,
+  "x": -576.6,
+  "z": 1503.6,
+  "lat": 1.5449,
+  "lon": 110.33932,
+  "ex": 23.7,
+  "ez": 23.6,
+  "isNew": "",
+  "arms": 6,
+  "approach": {
+   "x": -609.0158017340822,
+   "z": 1501.3271075295293,
+   "street": "Jalan Hospital",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 236,
+  "splitters": 1,
+  "giveWays": 4,
+  "edge": ""
+ },
+ {
+  "n": 5,
+  "ids": [
+   129145587
+  ],
+  "name": "Jalan Matang",
+  "unnamed": true,
+  "streets": [
+   "Jalan Matang"
+  ],
+  "type": "primary",
+  "widthM": 6.6,
+  "diamM": 67.4,
+  "x": -2248,
+  "z": 236,
+  "lat": 1.55637,
+  "lon": 110.3243,
+  "ex": 67.5,
+  "ez": 67.3,
+  "isNew": "",
+  "arms": 6,
+  "approach": {
+   "x": -2224.5853883928276,
+   "z": 285.37250084464324,
+   "street": "Jalan Matang",
+   "backM": 24
+  },
+  "islands": 2,
+  "islandM2": 2901,
+  "splitters": 5,
+  "giveWays": 3,
+  "edge": ""
+ },
+ {
+  "n": 6,
+  "ids": [
+   68323813
+  ],
+  "name": "Jalan Tan Sri Datuk Ong Kee Hui × Jalan Taman Budaya",
+  "unnamed": true,
+  "streets": [
+   "Jalan Tan Sri Datuk Ong Kee Hui",
+   "Jalan Taman Budaya"
+  ],
+  "type": "secondary",
+  "widthM": 6.6,
+  "diamM": 50.8,
+  "x": 87.1,
+  "z": 1096.8,
+  "lat": 1.54858,
+  "lon": 110.34528,
+  "ex": 50.9,
+  "ez": 50.6,
+  "isNew": "",
+  "arms": 6,
+  "approach": {
+   "x": 90.26329019281845,
+   "z": 1057.6347269491037,
+   "street": "unnamed secondary",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 1507,
+  "splitters": 6,
+  "giveWays": 3,
+  "edge": ""
+ },
+ {
+  "n": 7,
+  "ids": [
+   654986526
+  ],
+  "name": "no named road",
+  "unnamed": true,
+  "streets": [],
+  "type": "residential",
+  "widthM": 5.6,
+  "diamM": 11.9,
+  "x": 1977.9,
+  "z": 2182.1,
+  "lat": 1.53877,
+  "lon": 110.36227,
+  "ex": 12,
+  "ez": 11.9,
+  "isNew": "",
+  "arms": 2,
+  "approach": {
+   "x": 1949.660063278666,
+   "z": 2181.9268631320856,
+   "street": "unnamed residential",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 31,
+  "splitters": 0,
+  "giveWays": 2,
+  "edge": ""
+ },
+ {
+  "n": 8,
+  "ids": [
+   637464804
+  ],
+  "name": "no named road",
+  "unnamed": true,
+  "streets": [],
+  "type": "residential",
+  "widthM": 5.6,
+  "diamM": 16.9,
+  "x": 774.7,
+  "z": -165.5,
+  "lat": 1.56,
+  "lon": 110.35146,
+  "ex": 16.9,
+  "ez": 16.8,
+  "isNew": "",
+  "arms": 5,
+  "approach": {
+   "x": 803.9205319104612,
+   "z": -170.3214669176131,
+   "street": "unnamed residential",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 95,
+  "splitters": 1,
+  "giveWays": 4,
+  "edge": ""
+ },
+ {
+  "n": 9,
+  "ids": [
+   69063568,
+   1198221689,
+   1198221690,
+   1198221691,
+   1198221694,
+   1368595980,
+   1368616469,
+   1368616470
+  ],
+  "name": "Jalan Abell × Jalan Padungan × Jalan Central Timur",
+  "unnamed": true,
+  "streets": [
+   "Jalan Abell",
+   "Jalan Padungan",
+   "Jalan Central Timur"
+  ],
+  "type": "primary",
+  "widthM": 9.9,
+  "diamM": 105.3,
+  "x": 1643.4,
+  "z": 546.2,
+  "lat": 1.55356,
+  "lon": 110.35927,
+  "ex": 99.1,
+  "ez": 111.4,
+  "isNew": "",
+  "arms": 14,
+  "approach": {
+   "x": 1707.5106153036102,
+   "z": 615.043929227935,
+   "street": "Jalan Padungan",
+   "backM": 38
+  },
+  "islands": 6,
+  "islandM2": 5671,
+  "splitters": 6,
+  "giveWays": 7,
+  "edge": ""
+ },
+ {
+  "n": 10,
+  "ids": [
+   234205228
+  ],
+  "name": "Lorong Satok 7 × Lorong Rubber 10",
+  "unnamed": true,
+  "streets": [
+   "Lorong Satok 7",
+   "Lorong Rubber 10"
+  ],
+  "type": "residential",
+  "widthM": 5.6,
+  "diamM": 14.7,
+  "x": -1038.3,
+  "z": 700.7,
+  "lat": 1.55216,
+  "lon": 110.33517,
+  "ex": 14.8,
+  "ez": 14.6,
+  "isNew": "",
+  "arms": 5,
+  "approach": {
+   "x": -1034.2822493490742,
+   "z": 670.7828458477769,
+   "street": "Lorong Satok 7",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 62,
+  "splitters": 0,
+  "giveWays": 4,
+  "edge": ""
+ },
+ {
+  "n": 11,
+  "ids": [
+   69353531
+  ],
+  "name": "Lorong Nanas No. 4 × Jalan Rambutan × Lorong Rubber 3",
+  "unnamed": true,
+  "streets": [
+   "Lorong Nanas No. 4",
+   "Jalan Rambutan",
+   "Lorong Rubber 3"
+  ],
+  "type": "residential",
+  "widthM": 5.6,
+  "diamM": 23.6,
+  "x": -929.9,
+  "z": 931.5,
+  "lat": 1.55008,
+  "lon": 110.33614,
+  "ex": 23.8,
+  "ez": 23.5,
+  "isNew": "",
+  "arms": 8,
+  "approach": {
+   "x": -896.0746546594337,
+   "z": 935.713505416626,
+   "street": "Jalan Rambutan",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 250,
+  "splitters": 3,
+  "giveWays": 4,
+  "edge": ""
+ },
+ {
+  "n": 12,
+  "ids": [
+   233689881,
+   1368595533,
+   1368595534,
+   1368595535
+  ],
+  "name": "Bulatan Engleham",
+  "unnamed": false,
+  "streets": [
+   "Jalan Tabuan",
+   "Jalan Ban Hock",
+   "Persiaran Ban Hock"
+  ],
+  "type": "primary",
+  "widthM": 9.9,
+  "diamM": 148.3,
+  "x": 529.1,
+  "z": 664.1,
+  "lat": 1.55249,
+  "lon": 110.34925,
+  "ex": 132.6,
+  "ez": 164,
+  "isNew": "",
+  "arms": 13,
+  "approach": {
+   "x": 568.6170153314114,
+   "z": 763.7908930151573,
+   "street": "Jalan Tabuan",
+   "backM": 39
+  },
+  "islands": 3,
+  "islandM2": 11418,
+  "splitters": 1,
+  "giveWays": 5,
+  "edge": ""
+ },
+ {
+  "n": 13,
+  "ids": [
+   234855089,
+   1287446898,
+   1287446899
+  ],
+  "name": "no named road",
+  "unnamed": true,
+  "streets": [],
+  "type": "tertiary",
+  "widthM": 6,
+  "diamM": 32.1,
+  "x": -2097.9,
+  "z": -84.5,
+  "lat": 1.55926,
+  "lon": 110.32565,
+  "ex": 32.2,
+  "ez": 32,
+  "isNew": "",
+  "arms": 6,
+  "approach": {
+   "x": -2088.662086893796,
+   "z": -120.89798211194983,
+   "street": "unnamed tertiary",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 525,
+  "splitters": 2,
+  "giveWays": 3,
+  "edge": ""
+ },
+ {
+  "n": 14,
+  "ids": [
+   235320887
+  ],
+  "name": "Jalan Petanak × Jalan Blacksmith",
+  "unnamed": true,
+  "streets": [
+   "Jalan Petanak",
+   "Jalan Blacksmith"
+  ],
+  "type": "tertiary",
+  "widthM": 6,
+  "diamM": 47.4,
+  "x": 1920.8,
+  "z": 319.6,
+  "lat": 1.55561,
+  "lon": 110.36176,
+  "ex": 40,
+  "ez": 54.8,
+  "isNew": "",
+  "arms": 6,
+  "approach": {
+   "x": 1893.037701306704,
+   "z": 284.1635034827263,
+   "street": "Jalan Petanak",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 1184,
+  "splitters": 5,
+  "giveWays": 3,
+  "edge": ""
+ },
+ {
+  "n": 15,
+  "ids": [
+   243958214
+  ],
+  "name": "Jalan Ang Cheng Ho",
+  "unnamed": true,
+  "streets": [
+   "Jalan Ang Cheng Ho"
+  ],
+  "type": "residential",
+  "widthM": 5.6,
+  "diamM": 13.6,
+  "x": 2075.9,
+  "z": 591,
+  "lat": 1.55315,
+  "lon": 110.36315,
+  "ex": 13.6,
+  "ez": 13.5,
+  "isNew": "",
+  "arms": 6,
+  "approach": {
+   "x": 2048.493263796999,
+   "z": 583.6592188301282,
+   "street": "Jalan Ang Cheng Ho",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 46,
+  "splitters": 3,
+  "giveWays": 3,
+  "edge": ""
+ },
+ {
+  "n": 16,
+  "ids": [
+   102631452
+  ],
+  "name": "Jalan Demak × Jalan Tun Salahuddin",
+  "unnamed": true,
+  "streets": [
+   "Jalan Demak",
+   "Jalan Tun Salahuddin"
+  ],
+  "type": "trunk",
+  "widthM": 9.9,
+  "diamM": 137.8,
+  "x": 1318.4,
+  "z": -832.4,
+  "lat": 1.56603,
+  "lon": 110.35635,
+  "ex": 138.3,
+  "ez": 137.3,
+  "isNew": "",
+  "arms": 8,
+  "approach": {
+   "x": 1379.4440872121932,
+   "z": -768.2009294314582,
+   "street": "Jalan Tun Salahuddin",
+   "backM": 39
+  },
+  "islands": 2,
+  "islandM2": 12811,
+  "splitters": 0,
+  "giveWays": 3,
+  "edge": ""
+ },
+ {
+  "n": 17,
+  "ids": [
+   243958287
+  ],
+  "name": "Jalan Ang Cheng Ho × Lorong Ang Cheng Ho 7",
+  "unnamed": true,
+  "streets": [
+   "Jalan Ang Cheng Ho",
+   "Lorong Ang Cheng Ho 7"
+  ],
+  "type": "residential",
+  "widthM": 5.6,
+  "diamM": 14.2,
+  "x": 2254.9,
+  "z": 600.2,
+  "lat": 1.55307,
+  "lon": 110.36476,
+  "ex": 14.3,
+  "ez": 14.2,
+  "isNew": "",
+  "arms": 8,
+  "approach": {
+   "x": 2284.536224582067,
+   "z": 601.1862351543804,
+   "street": "Jalan Ang Cheng Ho",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 56,
+  "splitters": 0,
+  "giveWays": 4,
+  "edge": ""
+ },
+ {
+  "n": 18,
+  "ids": [
+   640004980
+  ],
+  "name": "no named road",
+  "unnamed": true,
+  "streets": [],
+  "type": "service",
+  "widthM": 4.5,
+  "diamM": 20.2,
+  "x": 1328,
+  "z": -1024.2,
+  "lat": 1.56776,
+  "lon": 110.35643,
+  "ex": 20.2,
+  "ez": 20.1,
+  "isNew": "",
+  "arms": 2,
+  "approach": {
+   "x": 1301.562113234445,
+   "z": -1006.7103988759534,
+   "street": "unnamed service",
+   "backM": 22
+  },
+  "islands": 2,
+  "islandM2": 188,
+  "splitters": 0,
+  "giveWays": 2,
+  "edge": ""
+ },
+ {
+  "n": 19,
+  "ids": [
+   129145455
+  ],
+  "name": "Bulatan Datuk Patinggi Abang Haji Abdillah bin Datuk Bandar Abang Haji Mohammad Kassim",
+  "unnamed": false,
+  "streets": [
+   "Jalan Tun Salahuddin",
+   "Jalan Astana",
+   "Jalan Siol Kandis"
+  ],
+  "type": "primary",
+  "widthM": 9.9,
+  "diamM": 163.4,
+  "x": 754.1,
+  "z": -1452.8,
+  "lat": 1.57164,
+  "lon": 110.35128,
+  "ex": 164,
+  "ez": 162.8,
+  "isNew": "",
+  "arms": 12,
+  "approach": {
+   "x": 813.8200223640293,
+   "z": -1538.3772749077289,
+   "street": "Jalan Tun Salahuddin",
+   "backM": 39
+  },
+  "islands": 2,
+  "islandM2": 18479,
+  "splitters": 0,
+  "giveWays": 6,
+  "edge": ""
+ },
+ {
+  "n": 20,
+  "ids": [
+   54244417
+  ],
+  "name": "Bulatan Datuk Temenggong Abang Kipali bin Abang Akip",
+  "unnamed": false,
+  "streets": [
+   "Jalan Menggris",
+   "Jalan Tun Abdul Rahman Ya'kub"
+  ],
+  "type": "trunk",
+  "widthM": 9.9,
+  "diamM": 174.3,
+  "x": -2623.9,
+  "z": -1149.3,
+  "lat": 1.56889,
+  "lon": 110.32092,
+  "ex": 158,
+  "ez": 190.5,
+  "isNew": "",
+  "arms": 12,
+  "approach": {
+   "x": -2599.9216796556175,
+   "z": -1025.8637934293026,
+   "street": "unnamed trunk",
+   "backM": 39
+  },
+  "islands": 2,
+  "islandM2": 15702,
+  "splitters": 0,
+  "giveWays": 6,
+  "edge": ""
+ },
+ {
+  "n": 21,
+  "ids": [
+   1270315300
+  ],
+  "name": "Lorong Darul Hana Utara 2 × Lorong Darul Hana Utara 2A × Lorong Darul Hana Utara 2B",
+  "unnamed": true,
+  "streets": [
+   "Lorong Darul Hana Utara 2",
+   "Lorong Darul Hana Utara 2A",
+   "Lorong Darul Hana Utara 2B"
+  ],
+  "type": "residential",
+  "widthM": 6.6,
+  "diamM": 16.6,
+  "x": 2435.9,
+  "z": -956.3,
+  "lat": 1.56715,
+  "lon": 110.36639,
+  "ex": 16.7,
+  "ez": 16.6,
+  "isNew": "",
+  "arms": 4,
+  "approach": {
+   "x": 2438.4545477620086,
+   "z": -925.6348656771356,
+   "street": "Lorong Darul Hana Utara 2B",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 76,
+  "splitters": 1,
+  "giveWays": 3,
+  "edge": ""
+ },
+ {
+  "n": 22,
+  "ids": [
+   1270318171
+  ],
+  "name": "Lorong Darul Hana Utara 2A × Lorong Darul Hana Utara 2A 4 × Lorong Darul Hana Utara 2A 1",
+  "unnamed": true,
+  "streets": [
+   "Lorong Darul Hana Utara 2A",
+   "Lorong Darul Hana Utara 2A 4",
+   "Lorong Darul Hana Utara 2A 1"
+  ],
+  "type": "residential",
+  "widthM": 6.6,
+  "diamM": 14.8,
+  "x": 2451.7,
+  "z": -1086.9,
+  "lat": 1.56833,
+  "lon": 110.36653,
+  "ex": 14.9,
+  "ez": 14.8,
+  "isNew": "",
+  "arms": 4,
+  "approach": {
+   "x": 2447.8621482610038,
+   "z": -1056.3967356660926,
+   "street": "Lorong Darul Hana Utara 2A",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 49,
+  "splitters": 0,
+  "giveWays": 4,
+  "edge": ""
+ },
+ {
+  "n": 23,
+  "ids": [
+   1270320592
+  ],
+  "name": "Lorong Darul Hana Utara 2A × Lorong Darul Hana Utara 2A 6 × Lorong Darul Hana Utara 2A 3",
+  "unnamed": true,
+  "streets": [
+   "Lorong Darul Hana Utara 2A",
+   "Lorong Darul Hana Utara 2A 6",
+   "Lorong Darul Hana Utara 2A 3"
+  ],
+  "type": "residential",
+  "widthM": 6.6,
+  "diamM": 17.9,
+  "x": 2456.7,
+  "z": -1147.3,
+  "lat": 1.56888,
+  "lon": 110.36658,
+  "ex": 18,
+  "ez": 17.8,
+  "isNew": "",
+  "arms": 4,
+  "approach": {
+   "x": 2488.7914888648957,
+   "z": -1142.9056372539021,
+   "street": "Lorong Darul Hana Utara 2A 6",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 95,
+  "splitters": 0,
+  "giveWays": 4,
+  "edge": ""
+ },
+ {
+  "n": 24,
+  "ids": [
+   1186659753
+  ],
+  "name": "Lorong Darul Hana Utara 2B 6 × Lorong Darul Hana Utara 2A 2B",
+  "unnamed": true,
+  "streets": [
+   "Lorong Darul Hana Utara 2B 6",
+   "Lorong Darul Hana Utara 2A 2B"
+  ],
+  "type": "residential",
+  "widthM": 6.6,
+  "diamM": 15.1,
+  "x": 2805.4,
+  "z": -705.7,
+  "lat": 1.56488,
+  "lon": 110.36971,
+  "ex": 15.1,
+  "ez": 15.1,
+  "isNew": "",
+  "arms": 3,
+  "approach": {
+   "x": 2775.81497123926,
+   "z": -704.8005695551615,
+   "street": "Lorong Darul Hana Utara 2B 6",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 55,
+  "splitters": 0,
+  "giveWays": 3,
+  "edge": ""
+ },
+ {
+  "n": 25,
+  "ids": [
+   1270358627
+  ],
+  "name": "Lorong Darul Hana Utara 2A 10 × Lorong Darul Hana Utara 2A 8 × Lorong Darul Hana Utara 2A",
+  "unnamed": true,
+  "streets": [
+   "Lorong Darul Hana Utara 2A 10",
+   "Lorong Darul Hana Utara 2A 8",
+   "Lorong Darul Hana Utara 2A",
+   "Lorong Darul Hana Utara 2A 5",
+   "Lorong Darul Hana Utara 2A 7"
+  ],
+  "type": "residential",
+  "widthM": 6.6,
+  "diamM": 24.6,
+  "x": 2463.9,
+  "z": -1222.5,
+  "lat": 1.56956,
+  "lon": 110.36664,
+  "ex": 16.7,
+  "ez": 32.5,
+  "isNew": "",
+  "arms": 8,
+  "approach": {
+   "x": 2495.3282186088118,
+   "z": -1232.6302195065102,
+   "street": "Lorong Darul Hana Utara 2A 10",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 200,
+  "splitters": 2,
+  "giveWays": 6,
+  "edge": ""
+ },
+ {
+  "n": 26,
+  "ids": [
+   1270362185
+  ],
+  "name": "Lorong Darul Hana Utara 2A 2B × Lorong Darul Hana Utara 2B 1",
+  "unnamed": true,
+  "streets": [
+   "Lorong Darul Hana Utara 2A 2B",
+   "Lorong Darul Hana Utara 2B 1"
+  ],
+  "type": "residential",
+  "widthM": 6.6,
+  "diamM": 14.8,
+  "x": 2772.7,
+  "z": -864.3,
+  "lat": 1.56632,
+  "lon": 110.36942,
+  "ex": 14.9,
+  "ez": 14.7,
+  "isNew": "",
+  "arms": 3,
+  "approach": {
+   "x": 2742.4000634846843,
+   "z": -869.8933865275575,
+   "street": "Lorong Darul Hana Utara 2B 1",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 51,
+  "splitters": 0,
+  "giveWays": 3,
+  "edge": ""
+ },
+ {
+  "n": 27,
+  "ids": [
+   1270356141
+  ],
+  "name": "Lorong Darul Hana Utara 2A × Lorong Darul Hana Utara 2A 12 × Lorong Darul Hana Utara 2A 9",
+  "unnamed": true,
+  "streets": [
+   "Lorong Darul Hana Utara 2A",
+   "Lorong Darul Hana Utara 2A 12",
+   "Lorong Darul Hana Utara 2A 9"
+  ],
+  "type": "residential",
+  "widthM": 6.6,
+  "diamM": 17.8,
+  "x": 2469.1,
+  "z": -1300.3,
+  "lat": 1.57026,
+  "lon": 110.36669,
+  "ex": 17.8,
+  "ez": 17.7,
+  "isNew": "",
+  "arms": 4,
+  "approach": {
+   "x": 2501.129788991824,
+   "z": -1296.3324816410334,
+   "street": "Lorong Darul Hana Utara 2A 12",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 93,
+  "splitters": 0,
+  "giveWays": 4,
+  "edge": ""
+ },
+ {
+  "n": 28,
+  "ids": [
+   1270362184
+  ],
+  "name": "Lorong Darul Hana Utara 2A 2B × Lorong Darul Hana Utara 2A 2 × Lorong Darul Hana Utara 2A 2A",
+  "unnamed": true,
+  "streets": [
+   "Lorong Darul Hana Utara 2A 2B",
+   "Lorong Darul Hana Utara 2A 2",
+   "Lorong Darul Hana Utara 2A 2A"
+  ],
+  "type": "residential",
+  "widthM": 6.6,
+  "diamM": 15,
+  "x": 2785.4,
+  "z": -1003.1,
+  "lat": 1.56757,
+  "lon": 110.36953,
+  "ex": 15.1,
+  "ez": 15,
+  "isNew": "",
+  "arms": 3,
+  "approach": {
+   "x": 2796.077502281922,
+   "z": -1031.8064856798,
+   "street": "Lorong Darul Hana Utara 2A 2A",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 53,
+  "splitters": 0,
+  "giveWays": 3,
+  "edge": ""
+ },
+ {
+  "n": 29,
+  "ids": [
+   1270356148
+  ],
+  "name": "Lorong Darul Hana Utara 2A × Lorong Darul Hana Utara 2A 14 × Lorong Darul Hana Utara 2A 11",
+  "unnamed": true,
+  "streets": [
+   "Lorong Darul Hana Utara 2A",
+   "Lorong Darul Hana Utara 2A 14",
+   "Lorong Darul Hana Utara 2A 11"
+  ],
+  "type": "residential",
+  "widthM": 6.6,
+  "diamM": 17.2,
+  "x": 2474.4,
+  "z": -1363.1,
+  "lat": 1.57083,
+  "lon": 110.36674,
+  "ex": 17.3,
+  "ez": 17.1,
+  "isNew": "",
+  "arms": 4,
+  "approach": {
+   "x": 2506.211650076978,
+   "z": -1358.921096610752,
+   "street": "Lorong Darul Hana Utara 2A 14",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 85,
+  "splitters": 0,
+  "giveWays": 4,
+  "edge": ""
+ },
+ {
+  "n": 30,
+  "ids": [
+   187775282
+  ],
+  "name": "Jalan Pending",
+  "unnamed": true,
+  "streets": [
+   "Jalan Pending"
+  ],
+  "type": "primary",
+  "widthM": 6.6,
+  "diamM": 29.1,
+  "x": 3138.2,
+  "z": 898.9,
+  "lat": 1.55037,
+  "lon": 110.3727,
+  "ex": 32.9,
+  "ez": 25.2,
+  "isNew": "",
+  "arms": 6,
+  "approach": {
+   "x": 3168.512291138375,
+   "z": 911.4583846110397,
+   "street": "Jalan Pending",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 374,
+  "splitters": 4,
+  "giveWays": 3,
+  "edge": ""
+ },
+ {
+  "n": 31,
+  "ids": [
+   129613881
+  ],
+  "name": "no named road",
+  "unnamed": true,
+  "streets": [],
+  "type": "residential",
+  "widthM": 5.6,
+  "diamM": 46.3,
+  "x": 232.7,
+  "z": -2377.5,
+  "lat": 1.58,
+  "lon": 110.34659,
+  "ex": 46.6,
+  "ez": 46,
+  "isNew": "",
+  "arms": 6,
+  "approach": {
+   "x": 204.4364588329752,
+   "z": -2346.837747730857,
+   "street": "unnamed trunk",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 1288,
+  "splitters": 3,
+  "giveWays": 3,
+  "edge": ""
+ },
+ {
+  "n": 32,
+  "ids": [
+   1270356150
+  ],
+  "name": "Lorong Darul Hana Utara 2A × Lorong Darul Hana Utara 2A 16 × Lorong Darul Hana Utara 2A 13",
+  "unnamed": true,
+  "streets": [
+   "Lorong Darul Hana Utara 2A",
+   "Lorong Darul Hana Utara 2A 16",
+   "Lorong Darul Hana Utara 2A 13"
+  ],
+  "type": "residential",
+  "widthM": 6.6,
+  "diamM": 17.2,
+  "x": 2479.6,
+  "z": -1426.2,
+  "lat": 1.5714,
+  "lon": 110.36678,
+  "ex": 17.3,
+  "ez": 17.2,
+  "isNew": "",
+  "arms": 4,
+  "approach": {
+   "x": 2511.2563983694367,
+   "z": -1425.1578654123232,
+   "street": "Lorong Darul Hana Utara 2A 16",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 85,
+  "splitters": 0,
+  "giveWays": 4,
+  "edge": ""
+ },
+ {
+  "n": 33,
+  "ids": [
+   1270358626
+  ],
+  "name": "Lorong Darul Hana Utara 2A 12 × Lorong Darul Hana Utara 2A 10B",
+  "unnamed": true,
+  "streets": [
+   "Lorong Darul Hana Utara 2A 12",
+   "Lorong Darul Hana Utara 2A 10B"
+  ],
+  "type": "residential",
+  "widthM": 6.6,
+  "diamM": 14.7,
+  "x": 2640.4,
+  "z": -1287.6,
+  "lat": 1.57014,
+  "lon": 110.36823,
+  "ex": 14.8,
+  "ez": 14.6,
+  "isNew": "",
+  "arms": 4,
+  "approach": {
+   "x": 2609.878648589016,
+   "z": -1291.5732148218403,
+   "street": "Lorong Darul Hana Utara 2A 12",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 48,
+  "splitters": 0,
+  "giveWays": 4,
+  "edge": ""
+ },
+ {
+  "n": 34,
+  "ids": [
+   1270358625
+  ],
+  "name": "Lorong Darul Hana Utara 2A 14 × Lorong Darul Hana Utara 2A 10B",
+  "unnamed": true,
+  "streets": [
+   "Lorong Darul Hana Utara 2A 14",
+   "Lorong Darul Hana Utara 2A 10B"
+  ],
+  "type": "residential",
+  "widthM": 6.6,
+  "diamM": 14.5,
+  "x": 2645.4,
+  "z": -1351.1,
+  "lat": 1.57072,
+  "lon": 110.36827,
+  "ex": 14.5,
+  "ez": 14.5,
+  "isNew": "",
+  "arms": 4,
+  "approach": {
+   "x": 2615.0329764637563,
+   "z": -1354.7970826242256,
+   "street": "Lorong Darul Hana Utara 2A 14",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 47,
+  "splitters": 0,
+  "giveWays": 4,
+  "edge": ""
+ },
+ {
+  "n": 35,
+  "ids": [
+   129613869
+  ],
+  "name": "Bulatan Datuk Menteri Abang Haji Mohammad Zin bin Haji Salleh",
+  "unnamed": false,
+  "streets": [
+   "Jln Tun Datuk Patinggi Hj. Abdul Rahman Ya'akub",
+   "Jalan Semariang"
+  ],
+  "type": "trunk",
+  "widthM": 9.9,
+  "diamM": 170.4,
+  "x": -1324.3,
+  "z": -2174.2,
+  "lat": 1.57816,
+  "lon": 110.3326,
+  "ex": 195.6,
+  "ez": 145.1,
+  "isNew": "",
+  "arms": 8,
+  "approach": {
+   "x": -1219.2692344698446,
+   "z": -2139.311819217679,
+   "street": "Jln Tun Datuk Patinggi Hj. Abdul Rahman Ya'akub",
+   "backM": 39
+  },
+  "islands": 2,
+  "islandM2": 20086,
+  "splitters": 0,
+  "giveWays": 2,
+  "edge": ""
+ },
+ {
+  "n": 36,
+  "ids": [
+   54254288
+  ],
+  "name": "Bulatan Datuk Amar Abang Haji Suleiman bin Haji Taha",
+  "unnamed": false,
+  "streets": [
+   "Jalan Tun Salahuddin",
+   "Jln Tun Datuk Patinggi Hj. Abdul Rahman Ya'akub",
+   "Jalan Stadium",
+   "Jalan Bako"
+  ],
+  "type": "trunk",
+  "widthM": 9.9,
+  "diamM": 171.9,
+  "x": 756.5,
+  "z": -2361,
+  "lat": 1.57985,
+  "lon": 110.3513,
+  "ex": 193.3,
+  "ez": 150.6,
+  "isNew": "",
+  "arms": 8,
+  "approach": {
+   "x": 875.5479469356706,
+   "z": -2386.2681795859057,
+   "street": "Jalan Bako",
+   "backM": 39
+  },
+  "islands": 4,
+  "islandM2": 20351,
+  "splitters": 0,
+  "giveWays": 3,
+  "edge": ""
+ },
+ {
+  "n": 37,
+  "ids": [
+   1270358624
+  ],
+  "name": "Lorong Darul Hana Utara 2A 2A × Lorong Darul Hana Utara 2A 16",
+  "unnamed": true,
+  "streets": [
+   "Lorong Darul Hana Utara 2A 2A",
+   "Lorong Darul Hana Utara 2A 16"
+  ],
+  "type": "residential",
+  "widthM": 6.6,
+  "diamM": 15,
+  "x": 2751.2,
+  "z": -1410.1,
+  "lat": 1.57125,
+  "lon": 110.36922,
+  "ex": 15.1,
+  "ez": 14.9,
+  "isNew": "",
+  "arms": 3,
+  "approach": {
+   "x": 2753.9568400619323,
+   "z": -1379.8236636856693,
+   "street": "Lorong Darul Hana Utara 2A 2A",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 52,
+  "splitters": 0,
+  "giveWays": 3,
+  "edge": ""
+ },
+ {
+  "n": 38,
+  "ids": [
+   833615114,
+   1420647637
+  ],
+  "name": "Jalan Datuk Abang Abdul Rahim",
+  "unnamed": true,
+  "streets": [
+   "Jalan Datuk Abang Abdul Rahim"
+  ],
+  "type": "tertiary",
+  "widthM": 6,
+  "diamM": 27.8,
+  "x": 3399.9,
+  "z": 668.7,
+  "lat": 1.55245,
+  "lon": 110.37505,
+  "ex": 26.1,
+  "ez": 29.6,
+  "isNew": "",
+  "arms": 8,
+  "approach": {
+   "x": 3370.18194231236,
+   "z": 653.7116584535761,
+   "street": "Jalan Datuk Abang Abdul Rahim",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 362,
+  "splitters": 3,
+  "giveWays": 5,
+  "edge": ""
+ },
+ {
+  "n": 39,
+  "ids": [
+   828966941
+  ],
+  "name": "no named road",
+  "unnamed": true,
+  "streets": [],
+  "type": "residential",
+  "widthM": 5.6,
+  "diamM": 16.9,
+  "x": 3385,
+  "z": -1439.8,
+  "lat": 1.57152,
+  "lon": 110.37492,
+  "ex": 17.1,
+  "ez": 16.8,
+  "isNew": "",
+  "arms": 4,
+  "approach": {
+   "x": 3354.2510797366735,
+   "z": -1433.6820187207313,
+   "street": "unnamed residential",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 97,
+  "splitters": 1,
+  "giveWays": 3,
+  "edge": ""
+ },
+ {
+  "n": 40,
+  "ids": [
+   129613946
+  ],
+  "name": "Jalan Tan Sri Abang Ikhwan Zaini",
+  "unnamed": true,
+  "streets": [
+   "Jalan Tan Sri Abang Ikhwan Zaini"
+  ],
+  "type": "secondary",
+  "widthM": 6.6,
+  "diamM": 89.7,
+  "x": -3052.9,
+  "z": -2803.9,
+  "lat": 1.58386,
+  "lon": 110.31706,
+  "ex": 89.9,
+  "ez": 89.4,
+  "isNew": "S2 north",
+  "arms": 5,
+  "approach": {
+   "x": -3006.1615023192708,
+   "z": -2844.628732760671,
+   "street": "Jalan Tan Sri Abang Ikhwan Zaini",
+   "backM": 30
+  },
+  "islands": 1,
+  "islandM2": 2842,
+  "splitters": 0,
+  "giveWays": 1,
+  "edge": "cut by the map edge"
+ },
+ {
+  "n": 41,
+  "ids": [
+   129613891
+  ],
+  "name": "Jalan Semariang",
+  "unnamed": true,
+  "streets": [
+   "Jalan Semariang"
+  ],
+  "type": "primary",
+  "widthM": 6.6,
+  "diamM": 70.2,
+  "x": -1325.8,
+  "z": -2797.5,
+  "lat": 1.5838,
+  "lon": 110.33259,
+  "ex": 70.5,
+  "ez": 69.9,
+  "isNew": "S2 north",
+  "arms": 4,
+  "approach": {
+   "x": -1368.6381038324832,
+   "z": -2769.2179470823394,
+   "street": "unnamed primary",
+   "backM": 24
+  },
+  "islands": 1,
+  "islandM2": 2673,
+  "splitters": 0,
+  "giveWays": 2,
+  "edge": "cut by the map edge"
+ },
+ {
+  "n": 42,
+  "ids": [
+   129145462
+  ],
+  "name": "Jalan Bako × Jalan Demak × Jalan Diplomatik",
+  "unnamed": true,
+  "streets": [
+   "Jalan Bako",
+   "Jalan Demak",
+   "Jalan Diplomatik"
+  ],
+  "type": "trunk",
+  "widthM": 9.9,
+  "diamM": 131.1,
+  "x": 2918,
+  "z": -2484.6,
+  "lat": 1.58097,
+  "lon": 110.37072,
+  "ex": 131.5,
+  "ez": 130.7,
+  "isNew": "S2 north",
+  "arms": 8,
+  "approach": {
+   "x": 2832.32757195025,
+   "z": -2522.557066214046,
+   "street": "Jalan Bako",
+   "backM": 39
+  },
+  "islands": 1,
+  "islandM2": 11509,
+  "splitters": 0,
+  "giveWays": 3,
+  "edge": ""
+ },
+ {
+  "n": 43,
+  "ids": [
+   832758437
+  ],
+  "name": "no named road",
+  "unnamed": true,
+  "streets": [],
+  "type": "tertiary",
+  "widthM": 6,
+  "diamM": 36.9,
+  "x": -57,
+  "z": 2800.6,
+  "lat": 1.53317,
+  "lon": 110.34399,
+  "ex": 36.9,
+  "ez": 36.9,
+  "isNew": "S2 south",
+  "arms": 7,
+  "approach": {
+   "x": -86.70099253589962,
+   "z": 2825.1625583557475,
+   "street": "unnamed tertiary",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 733,
+  "splitters": 5,
+  "giveWays": 4,
+  "edge": ""
+ },
+ {
+  "n": 44,
+  "ids": [
+   272510294
+  ],
+  "name": "no named road",
+  "unnamed": true,
+  "streets": [],
+  "type": "residential",
+  "widthM": 5.6,
+  "diamM": 25,
+  "x": 318,
+  "z": 3027.4,
+  "lat": 1.53112,
+  "lon": 110.34736,
+  "ex": 25.1,
+  "ez": 24.9,
+  "isNew": "S2 south",
+  "arms": 6,
+  "approach": {
+   "x": 352.2806253868014,
+   "z": 3020.5690044360563,
+   "street": "unnamed residential",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 286,
+  "splitters": 3,
+  "giveWays": 3,
+  "edge": ""
+ },
+ {
+  "n": 45,
+  "ids": [
+   646362902
+  ],
+  "name": "no named road",
+  "unnamed": true,
+  "streets": [],
+  "type": "residential",
+  "widthM": 5.6,
+  "diamM": 14.3,
+  "x": 2392.3,
+  "z": 3065.7,
+  "lat": 1.53078,
+  "lon": 110.366,
+  "ex": 14.2,
+  "ez": 14.5,
+  "isNew": "S2 south",
+  "arms": 3,
+  "approach": {
+   "x": 2368.0718991422245,
+   "z": 3047.7137873109746,
+   "street": "unnamed residential",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 57,
+  "splitters": 0,
+  "giveWays": 3,
+  "edge": ""
+ },
+ {
+  "n": 46,
+  "ids": [
+   69424498
+  ],
+  "name": "Bulatan Uplands",
+  "unnamed": false,
+  "streets": [
+   "Jalan Ong Tiang Swee",
+   "Jalan Simpang Tiga",
+   "Jalan Wan Alwi"
+  ],
+  "type": "primary",
+  "widthM": 9.9,
+  "diamM": 214,
+  "x": 1638.4,
+  "z": 3103.8,
+  "lat": 1.53043,
+  "lon": 110.35922,
+  "ex": 207.3,
+  "ez": 220.7,
+  "isNew": "S2 south",
+  "arms": 12,
+  "approach": {
+   "x": 1701.4733645933836,
+   "z": 3211.4350638388487,
+   "street": "Jalan Wan Alwi",
+   "backM": 39
+  },
+  "islands": 2,
+  "islandM2": 32462,
+  "splitters": 0,
+  "giveWays": 6,
+  "edge": ""
+ },
+ {
+  "n": 47,
+  "ids": [
+   272513005
+  ],
+  "name": "no named road",
+  "unnamed": true,
+  "streets": [],
+  "type": "residential",
+  "widthM": 5.6,
+  "diamM": 24.2,
+  "x": 320.1,
+  "z": 3136.8,
+  "lat": 1.53013,
+  "lon": 110.34738,
+  "ex": 24.3,
+  "ez": 24.1,
+  "isNew": "S2 south",
+  "arms": 8,
+  "approach": {
+   "x": 320.14236729591084,
+   "z": 3167.42440327776,
+   "street": "unnamed residential",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 262,
+  "splitters": 3,
+  "giveWays": 4,
+  "edge": ""
+ },
+ {
+  "n": 48,
+  "ids": [
+   833973488
+  ],
+  "name": "no named road",
+  "unnamed": true,
+  "streets": [],
+  "type": "service",
+  "widthM": 4.5,
+  "diamM": 15.4,
+  "x": 2921.9,
+  "z": 3314.5,
+  "lat": 1.52852,
+  "lon": 110.37076,
+  "ex": 15.5,
+  "ez": 15.3,
+  "isNew": "S2 south",
+  "arms": 4,
+  "approach": {
+   "x": 2892.535352712367,
+   "z": 3311.178442918616,
+   "street": "unnamed service",
+   "backM": 22
+  },
+  "islands": 1,
+  "islandM2": 90,
+  "splitters": 2,
+  "giveWays": 2,
+  "edge": ""
+ },
+ {
+  "n": 49,
+  "ids": [
+   644888081
+  ],
+  "name": "no named road",
+  "unnamed": true,
+  "streets": [],
+  "type": "service",
+  "widthM": 4.5,
+  "diamM": 18.6,
+  "x": 2537.5,
+  "z": 3525.6,
+  "lat": 1.52662,
+  "lon": 110.3673,
+  "ex": 18.4,
+  "ez": 18.7,
+  "isNew": "S2 south",
+  "arms": 5,
+  "approach": {
+   "x": 2543.254470934549,
+   "z": 3495.0797610408877,
+   "street": "unnamed service",
+   "backM": 22
+  },
+  "islands": 1,
+  "islandM2": 150,
+  "splitters": 1,
+  "giveWays": 4,
+  "edge": ""
+ },
+ {
+  "n": 50,
+  "ids": [
+   644850765
+  ],
+  "name": "no named road",
+  "unnamed": true,
+  "streets": [],
+  "type": "service",
+  "widthM": 4.5,
+  "diamM": 5.3,
+  "x": 398.3,
+  "z": 3637.7,
+  "lat": 1.5256,
+  "lon": 110.34808,
+  "ex": 5.3,
+  "ez": 5.4,
+  "isNew": "S2 south",
+  "arms": 2,
+  "approach": {
+   "x": 373.52826430104767,
+   "z": 3635.9100079543114,
+   "street": "unnamed service",
+   "backM": 22
+  },
+  "islands": 0,
+  "islandM2": 0,
+  "splitters": 0,
+  "giveWays": 2,
+  "edge": ""
+ },
+ {
+  "n": 51,
+  "ids": [
+   68194492,
+   848919585,
+   848919586,
+   848919587,
+   848919588,
+   848919589,
+   848919590,
+   848919591,
+   848919592,
+   848919593
+  ],
+  "name": "Bulatan Batu Tiga",
+  "unnamed": false,
+  "streets": [
+   "Jalan Sherip Masahor"
+  ],
+  "type": "trunk",
+  "widthM": 9.9,
+  "diamM": 173.1,
+  "x": -882.6,
+  "z": 4158.4,
+  "lat": 1.52089,
+  "lon": 110.33657,
+  "ex": 187.5,
+  "ez": 158.7,
+  "isNew": "S2 south",
+  "arms": 12,
+  "approach": {
+   "x": -785.2000444088239,
+   "z": 4214.409485071053,
+   "street": "Jalan Sherip Masahor",
+   "backM": 39
+  },
+  "islands": 2,
+  "islandM2": 20508,
+  "splitters": 0,
+  "giveWays": 6,
+  "edge": ""
+ },
+ {
+  "n": 52,
+  "ids": [
+   835848794
+  ],
+  "name": "no named road",
+  "unnamed": true,
+  "streets": [],
+  "type": "service",
+  "widthM": 4.5,
+  "diamM": 13,
+  "x": -1566.4,
+  "z": 4487.4,
+  "lat": 1.51792,
+  "lon": 110.33042,
+  "ex": 13.1,
+  "ez": 12.9,
+  "isNew": "S2 south",
+  "arms": 2,
+  "approach": {
+   "x": -1540.19037039108,
+   "z": 4483.480436178883,
+   "street": "unnamed service",
+   "backM": 22
+  },
+  "islands": 1,
+  "islandM2": 51,
+  "splitters": 0,
+  "giveWays": 1,
+  "edge": ""
+ },
+ {
+  "n": 53,
+  "ids": [
+   269786448
+  ],
+  "name": "no named road",
+  "unnamed": true,
+  "streets": [],
+  "type": "service",
+  "widthM": 4.5,
+  "diamM": 11.8,
+  "x": -3274,
+  "z": 4720,
+  "lat": 1.51581,
+  "lon": 110.31508,
+  "ex": 11.9,
+  "ez": 11.8,
+  "isNew": "S2 south",
+  "arms": 3,
+  "approach": {
+   "x": -3246.4864101591183,
+   "z": 4713.814358172324,
+   "street": "unnamed service",
+   "backM": 22
+  },
+  "islands": 0,
+  "islandM2": 0,
+  "splitters": 0,
+  "giveWays": 0,
+  "edge": "outside the built map"
+ },
+ {
+  "n": 54,
+  "ids": [
+   172052001
+  ],
+  "name": "Lorong Song 1B2A",
+  "unnamed": false,
+  "streets": [
+   "Lorong Song 1B2A"
+  ],
+  "type": "residential",
+  "widthM": 5.6,
+  "diamM": 23.8,
+  "x": 3251,
+  "z": 5052.4,
+  "lat": 1.51281,
+  "lon": 110.37371,
+  "ex": 23.9,
+  "ez": 23.7,
+  "isNew": "S2 south",
+  "arms": 4,
+  "approach": {
+   "x": 3284.416725025393,
+   "z": 5059.218049432503,
+   "street": "Lorong Song 1B2A",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 254,
+  "splitters": 0,
+  "giveWays": 4,
+  "edge": ""
+ },
+ {
+  "n": 55,
+  "ids": [
+   68024679
+  ],
+  "name": "Bulatan Taman Hui Sing",
+  "unnamed": false,
+  "streets": [
+   "Jalan Sherip Masahor"
+  ],
+  "type": "trunk",
+  "widthM": 9.9,
+  "diamM": 92.4,
+  "x": -91.6,
+  "z": 5105.9,
+  "lat": 1.51232,
+  "lon": 110.34368,
+  "ex": 92.7,
+  "ez": 92.1,
+  "isNew": "S2 south",
+  "arms": 8,
+  "approach": {
+   "x": -68.07780343905877,
+   "z": 5168.217912504568,
+   "street": "Jalan Sherip Masahor",
+   "backM": 33
+  },
+  "islands": 2,
+  "islandM2": 5575,
+  "splitters": 1,
+  "giveWays": 3,
+  "edge": ""
+ },
+ {
+  "n": 56,
+  "ids": [
+   836529329
+  ],
+  "name": "no named road",
+  "unnamed": true,
+  "streets": [],
+  "type": "residential",
+  "widthM": 5.6,
+  "diamM": 16.9,
+  "x": 1089.5,
+  "z": 5268.2,
+  "lat": 1.51086,
+  "lon": 110.35429,
+  "ex": 17,
+  "ez": 16.8,
+  "isNew": "S2 south",
+  "arms": 8,
+  "approach": {
+   "x": 1062.4781467583787,
+   "z": 5274.568907048703,
+   "street": "unnamed residential",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 94,
+  "splitters": 2,
+  "giveWays": 4,
+  "edge": ""
+ },
+ {
+  "n": 57,
+  "ids": [
+   352467724
+  ],
+  "name": "Jalan Dogan × Jalan Arang × Lorong Arang 13",
+  "unnamed": true,
+  "streets": [
+   "Jalan Dogan",
+   "Jalan Arang",
+   "Lorong Arang 13"
+  ],
+  "type": "residential",
+  "widthM": 5.6,
+  "diamM": 17.1,
+  "x": -1867.3,
+  "z": 5322.5,
+  "lat": 1.51037,
+  "lon": 110.32772,
+  "ex": 17.1,
+  "ez": 17.1,
+  "isNew": "S2 south",
+  "arms": 4,
+  "approach": {
+   "x": -1868.5946824492676,
+   "z": 5353.808402296155,
+   "street": "Lorong Arang 13",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 99,
+  "splitters": 0,
+  "giveWays": 4,
+  "edge": ""
+ },
+ {
+  "n": 58,
+  "ids": [
+   69354461
+  ],
+  "name": "Jalan Stutong × Jalan Stutong Baru × Jalan Setia Raja",
+  "unnamed": true,
+  "streets": [
+   "Jalan Stutong",
+   "Jalan Stutong Baru",
+   "Jalan Setia Raja"
+  ],
+  "type": "primary",
+  "widthM": 6.6,
+  "diamM": 101.6,
+  "x": 3257.6,
+  "z": 5908.2,
+  "lat": 1.50507,
+  "lon": 110.37377,
+  "ex": 107,
+  "ez": 96.2,
+  "isNew": "S2 south",
+  "arms": 8,
+  "approach": {
+   "x": 3184.907584798404,
+   "z": 5888.244396542063,
+   "street": "Jalan Stutong",
+   "backM": 35
+  },
+  "islands": 2,
+  "islandM2": 6972,
+  "splitters": 2,
+  "giveWays": 4,
+  "edge": ""
+ },
+ {
+  "n": 59,
+  "ids": [
+   190532532
+  ],
+  "name": "Bulatan Kenyalang",
+  "unnamed": false,
+  "streets": [
+   "Jalan Stutong",
+   "Jalan Sherip Masahor"
+  ],
+  "type": "trunk",
+  "widthM": 9.9,
+  "diamM": 198.8,
+  "x": 400.1,
+  "z": 6031.6,
+  "lat": 1.50395,
+  "lon": 110.3481,
+  "ex": 200,
+  "ez": 197.7,
+  "isNew": "S2 south",
+  "arms": 10,
+  "approach": {
+   "x": 349.4624822906223,
+   "z": 5940.388277865182,
+   "street": "Jalan Sherip Masahor",
+   "backM": 39
+  },
+  "islands": 1,
+  "islandM2": 27770,
+  "splitters": 0,
+  "giveWays": 4,
+  "edge": ""
+ },
+ {
+  "n": 60,
+  "ids": [
+   566860316
+  ],
+  "name": "Jalan Saradise",
+  "unnamed": true,
+  "streets": [
+   "Jalan Saradise"
+  ],
+  "type": "secondary",
+  "widthM": 6.6,
+  "diamM": 28.2,
+  "x": 1811.5,
+  "z": 6036.1,
+  "lat": 1.50391,
+  "lon": 110.36078,
+  "ex": 28.4,
+  "ez": 28.1,
+  "isNew": "S2 south",
+  "arms": 6,
+  "approach": {
+   "x": 1809.7989319092185,
+   "z": 6002.955070902702,
+   "street": "Jalan Saradise",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 359,
+  "splitters": 4,
+  "giveWays": 3,
+  "edge": ""
+ },
+ {
+  "n": 61,
+  "ids": [
+   739841104
+  ],
+  "name": "no named road",
+  "unnamed": true,
+  "streets": [],
+  "type": "residential",
+  "widthM": 5.6,
+  "diamM": 26.8,
+  "x": -695.3,
+  "z": 6309.6,
+  "lat": 1.50144,
+  "lon": 110.33825,
+  "ex": 26.3,
+  "ez": 27.3,
+  "isNew": "S2 south",
+  "arms": 6,
+  "approach": {
+   "x": -665.0739608808916,
+   "z": 6289.712066002515,
+   "street": "unnamed residential",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 262,
+  "splitters": 0,
+  "giveWays": 4,
+  "edge": ""
+ },
+ {
+  "n": 62,
+  "ids": [
+   274928894
+  ],
+  "name": "Lorong Kampung Cemerlang 1",
+  "unnamed": true,
+  "streets": [
+   "Lorong Kampung Cemerlang 1"
+  ],
+  "type": "residential",
+  "widthM": 5.6,
+  "diamM": 25.9,
+  "x": 703.1,
+  "z": 6407,
+  "lat": 1.50056,
+  "lon": 110.35082,
+  "ex": 25.9,
+  "ez": 25.8,
+  "isNew": "S2 south",
+  "arms": 3,
+  "approach": {
+   "x": 667.7026136570327,
+   "z": 6402.415813849365,
+   "street": "Lorong Kampung Cemerlang 1",
+   "backM": 23
+  },
+  "islands": 2,
+  "islandM2": 313,
+  "splitters": 0,
+  "giveWays": 3,
+  "edge": ""
+ },
+ {
+  "n": 63,
+  "ids": [
+   836831083
+  ],
+  "name": "no named road",
+  "unnamed": true,
+  "streets": [],
+  "type": "tertiary",
+  "widthM": 6,
+  "diamM": 22.1,
+  "x": 1710.4,
+  "z": 6570.9,
+  "lat": 1.49908,
+  "lon": 110.35987,
+  "ex": 22.2,
+  "ez": 22,
+  "isNew": "S2 south",
+  "arms": 4,
+  "approach": {
+   "x": 1712.085990512596,
+   "z": 6544.04383672239,
+   "street": "unnamed tertiary",
+   "backM": 23
+  },
+  "islands": 1,
+  "islandM2": 196,
+  "splitters": 2,
+  "giveWays": 2,
+  "edge": ""
+ },
+ {
+  "n": 64,
+  "ids": [
+   233129195
+  ],
+  "name": "no named road",
+  "unnamed": true,
+  "streets": [],
+  "type": "service",
+  "widthM": 4.5,
+  "diamM": 27.7,
+  "x": -584.3,
+  "z": 8722.3,
+  "lat": 1.47962,
+  "lon": 110.33925,
+  "ex": 27.6,
+  "ez": 27.9,
+  "isNew": "S2 south",
+  "arms": 4,
+  "approach": {
+   "x": -552.2955236994895,
+   "z": 8733.051306385432,
+   "street": "unnamed service",
+   "backM": 22
+  },
+  "islands": 1,
+  "islandM2": 409,
+  "splitters": 1,
+  "giveWays": 3,
+  "edge": ""
+ }
+]

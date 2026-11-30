@@ -3,16 +3,16 @@
   "roads": 14907,
   "roadKm": 1571.7,
   "roadWidthTagged": 21,
-  "buildings": 63263,
+  "buildings": 63258,
   "buildingsOsm": 9902,
   "buildingsMicrosoft": 33542,
-  "buildingsGoogle": 19819,
+  "buildingsGoogle": 19814,
   "bHeightTag": 5,
   "bLevelsTag": 92,
-  "bEstimated": 63166,
+  "bEstimated": 63161,
   "waterPolys": 22,
   "mappedTrees": 24,
-  "proceduralTrees": 41564,
+  "proceduralTrees": 41565,
   "bridges": 163,
   "footwayKm": 34.6,
   "sidewalkKm": 0,
@@ -35,6 +35,8 @@
   "overtureDroppedDuplicateOfMl": 483,
   "overtureHeightTag": 0,
   "overtureHeightFloors": 0,
+  "roundaboutBuildingsTrimmed": 23,
+  "roundaboutBuildingsDropped": 5,
   "demRiverLevelCm": 0,
   "terrainMaxCm": 3936,
   "untaggedWaterCrossings": 21,
@@ -87,10 +89,140 @@
    "lengthM": 108.1
   }
  ],
+ "openCutWays": [
+  599189068,
+  599190450,
+  599191341,
+  599192885,
+  782023513
+ ],
+ "roundaboutClear": {
+  "trimmed": [
+   {
+    "id": 1055706257,
+    "cutM2": 177.4
+   },
+   {
+    "id": 234242419,
+    "cutM2": 12.7
+   },
+   {
+    "id": 4558157719761016,
+    "cutM2": 3.9
+   },
+   {
+    "id": 4568003715501801,
+    "cutM2": 29.9
+   },
+   {
+    "id": 4577258595561989,
+    "cutM2": 7.4
+   },
+   {
+    "id": 4626200056320192,
+    "cutM2": 9.8
+   },
+   {
+    "id": 4642245503683264,
+    "cutM2": 1.4
+   },
+   {
+    "id": 4685412500342629,
+    "cutM2": 2.3
+   },
+   {
+    "id": 4700545472656337,
+    "cutM2": 16.6
+   },
+   {
+    "id": 4732121913054603,
+    "cutM2": 8.6
+   },
+   {
+    "id": 4738990879326225,
+    "cutM2": 4
+   },
+   {
+    "id": 4508107197876246,
+    "cutM2": 40
+   },
+   {
+    "id": 4509301925347488,
+    "cutM2": 4.2
+   },
+   {
+    "id": 4563582052481576,
+    "cutM2": 7.7
+   },
+   {
+    "id": 4578544082905712,
+    "cutM2": 4.9
+   },
+   {
+    "id": 4606074515611867,
+    "cutM2": 12.6
+   },
+   {
+    "id": 4634537997008554,
+    "cutM2": 11.9
+   },
+   {
+    "id": 4634783379893144,
+    "cutM2": 24.2
+   },
+   {
+    "id": 4660609309698853,
+    "cutM2": 2.9
+   },
+   {
+    "id": 4703381413588987,
+    "cutM2": 22.2
+   },
+   {
+    "id": 4714661975413729,
+    "cutM2": 6.7
+   },
+   {
+    "id": 4739216920190288,
+    "cutM2": 14.1
+   },
+   {
+    "id": 4747334826808084,
+    "cutM2": 13.9
+   }
+  ],
+  "dropped": [
+   {
+    "id": 4503790272728968,
+    "s": 2,
+    "reason": "inRing"
+   },
+   {
+    "id": 4506907434026639,
+    "s": 2,
+    "reason": "inRing"
+   },
+   {
+    "id": 4525871771412841,
+    "s": 2,
+    "reason": "inRing"
+   },
+   {
+    "id": 4538280589450630,
+    "s": 2,
+    "reason": "inRing"
+   },
+   {
+    "id": 4593878437474268,
+    "s": 2,
+    "reason": "mostlyOnRoad"
+   }
+  ]
+ },
  "architecture": {
   "commercial:tag": 386,
   "mosque:tag": 23,
-  "unknown:default": 61766,
+  "unknown:default": 61761,
   "open_roof:tag": 36,
   "residential:tag": 1298,
   "industrial:tag": 5,
@@ -161,7 +293,7 @@
   }
  ],
  "chunkBytes": {
-  "total": 11172461,
+  "total": 11173491,
   "max": 31055
  }
 }

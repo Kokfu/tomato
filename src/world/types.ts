@@ -148,6 +148,14 @@ export interface ChunkData {
   med?: number[][][];
   /** N2-M2 (?roads=1): roundabout give-way lines, 4 ints each [ax, az, bx, bz] (cm, left-to-right of approach). */
   gwl?: number[];
+  /** S1 (?roads=1): mini-roundabouts (rings too small for an island), 3 ints each [x, z, radius] (cm): a flush white disc. */
+  mrb?: number[];
+  /**
+   * S1 (?roads=1): painted ("ghost") splitter islands where a roundabout's entry and exit are too close for a kerbed one:
+   * [fill, outline?] rings (cm, chunk-local, may reach past the chunk edge): the fill is surfaced like the carriageway, the
+   * outline is painted white.
+   */
+  gis?: number[][][];
   /** N2-M2 (?roads=1): underground road tunnel portals, 6 ints each [x, z, dx*1000, dz*1000, hwCm, lenCm]. */
   tpr?: number[];
   /** N3-M2: neighbouring-chunk context for the building-type rules (see EdgeContext). */

@@ -1,5 +1,5 @@
 {
- "generatedAt": "2026-11-28T13:57:11.810Z",
+ "generatedAt": "2026-11-30T05:02:56.290Z",
  "osmTimestamp": "2026-11-28T13:25:20Z",
  "overtureRelease": "2026-10-21.0",
  "checks": [
@@ -25,21 +25,21 @@
   {
    "name": "building footprints preserved",
    "pass": true,
-   "detail": "9889 buildings, 50615 vertices, max error 7.05 mm, rms 4.07 mm; 19 source buildings near the area edge not emitted; 3 footprints subdivided by landmark sites (17 vertices checked against the pieces' outlines)",
+   "detail": "9889 buildings, 50596 vertices, max error 7.05 mm, rms 4.07 mm; 19 source buildings near the area edge not emitted; 3 footprints subdivided by landmark sites (17 vertices checked against the pieces' outlines); 2 trimmed off a roundabout ring (S1), checked to lie inside the mapped outline (worst 4.70 mm outside, largest area change -12.92 m2)",
    "value": 0.007048647835307074,
    "limit": 0.0185
   },
   {
    "name": "overture footprints match source",
    "pass": true,
-   "detail": "53361 machine-detected footprints (Microsoft 33542, Google 19819) vs Overture 2026-10-21.0; 0 not found in source, 0 with wrong source label, 0 id clashes with OSM; emitted vertices: 258591, max 7.06 mm from a source vertex (limit 7.5 mm); source outline vertices: 259455, max 30.4 cm, rms 1.0 cm from the emitted outline (limit 31.5 cm = 0.3 m simplification + quantisation)",
+   "detail": "53356 machine-detected footprints (Microsoft 33542, Google 19814) vs Overture 2026-10-21.0; 0 not found in source, 0 with wrong source label, 0 id clashes with OSM; emitted vertices: 258462, max 7.06 mm from a source vertex (limit 7.5 mm); source outline vertices: 259324, max 30.4 cm, rms 1.0 cm from the emitted outline (limit 31.5 cm = 0.3 m simplification + quantisation); 21 trimmed at a roundabout (S1), inside their source outline within 0.7 cm",
    "value": 0.3038733407725749,
    "limit": 0.315
   },
   {
    "name": "overture footprints clear of OSM buildings",
    "pass": true,
-   "detail": "0 of 53361 machine-detected footprints have their centroid inside an OSM building footprint",
+   "detail": "0 of 53356 machine-detected footprints have their centroid inside an OSM building footprint",
    "value": 0,
    "limit": 0
   },

@@ -51,6 +51,7 @@ export function loadOsm(path = 'data-src/osm/kuching.json'): { elements: OsmEl[]
   }
   // Derived local corrections of street centre lines (see road-alignments.ts); junction nodes stay put.
   roadAlignments = applyRoadAlignments(json.elements);
+  openCutWays = markOpenCuts(json.elements);
   return { elements: json.elements, timestamp: json.osm3s?.timestamp_osm_base ?? null };
 }
 
@@ -168,6 +169,55 @@ export function isBridge(tags: Record<string, string>): boolean {
 }
 export function isTunnel(tags: Record<string, string>): boolean {
   return (!!tags.tunnel && tags.tunnel !== 'no') || tags.covered === 'yes';
+}
+const isDeepTunnelTags = (t: Record<string, string>) => t.tunnel === 'yes' && parseInt(t.layer ?? '0', 10) <= -1;
+
+/** S1: ways that the last loadOsm() call took to be the open cut of an underpass (see markOpenCuts). */
+export let openCutWays: number[] = [];
+
+/**
+ * S1 (roundabout #20, Bulatan Abang Kipali): an underpass is often mapped as two `tunnel=yes, layer=-1` sections
+ * under the ring with plain, untagged carriageways between them, the open cut in the middle of the island. The
+ * generator draws untagged ways at grade, so they crossed the island as road strips with tunnel portals at both ends.
+ * A small group of surface carriageways that is reachable only through deep tunnels (it touches deep tunnel ways at
+ * two or more nodes and shares no node with the rest of the street network) is taken to be that open cut and tagged
+ * like the tunnels around it: it is part of the underpass and is not drawn on the surface. Inferred, never mapped.
+ */
+function markOpenCuts(elements: OsmEl[]): number[] {
+  const drivable = elements.filter((e) => {
+    if (e.type !== 'way' || !e.tags?.highway || !e.nodes) return false;
+    const type = roadTypeOf(e.tags);
+    return !!type && ROAD_STYLE[type].group >= 2;
+  });
+  const deepNodes = new Set<number>();
+  for (const w of drivable) if (isDeepTunnelTags(w.tags!)) for (const n of w.nodes!) deepNodes.add(n);
+  if (!deepNodes.size) return [];
+  // Connectivity counts every carriageway that is not a deep tunnel (covered ways and shallow tunnels too), but only
+  // untagged surface ways are re-tagged.
+  const surface = drivable.filter((w) => !isDeepTunnelTags(w.tags!));
+  const byNode = new Map<number, OsmEl[]>();
+  for (const w of surface) for (const n of w.nodes!) { let l = byNode.get(n); if (!l) byNode.set(n, (l = [])); l.push(w); }
+  const seen = new Set<OsmEl>(), marked: number[] = [];
+  for (const w of surface) {
+    if (seen.has(w)) continue;
+    const comp: OsmEl[] = [], stack = [w];
+    seen.add(w);
+    while (stack.length) {
+      const c = stack.pop()!;
+      comp.push(c);
+      for (const n of c.nodes!) for (const o of byNode.get(n) ?? []) if (!seen.has(o)) { seen.add(o); stack.push(o); }
+    }
+    if (comp.length > 12) continue;
+    const touches = new Set<number>();
+    for (const c of comp) for (const n of c.nodes!) if (deepNodes.has(n)) touches.add(n);
+    if (touches.size < 2) continue;
+    if (comp.some((c) => isTunnel(c.tags!))) continue;
+    for (const c of comp) {
+      c.tags = { ...c.tags!, tunnel: 'yes', layer: '-1', 'k3d:open_cut': 'yes' };
+      marked.push(c.id);
+    }
+  }
+  return marked.sort((a, b) => a - b);
 }
 
 /** Road width in metres (Night 1 / ?roads=0); `inferred` is false only when OSM carries an explicit width. */

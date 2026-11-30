@@ -114,6 +114,13 @@ function hash(x: number, z: number): number {
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
+/** S1: smooth value noise in [0, 1) (bilinear between integer lattice hashes, smoothstep weights). */
+function smoothNoise(x: number, z: number): number {
+  const ix = Math.floor(x), iz = Math.floor(z), fx = x - ix, fz = z - iz;
+  const u = fx * fx * (3 - 2 * fx), v = fz * fz * (3 - 2 * fz);
+  const a = hash(ix + 101, iz + 7), b = hash(ix + 102, iz + 7), c = hash(ix + 101, iz + 8), d = hash(ix + 102, iz + 8);
+  return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
+}
 
 /** Spacing in metres of roadside trees by road type (inferred planting; no tree register is mapped). */
 const ROADSIDE: Partial<Record<RoadType, number>> = { trunk: 24, primary: 24, secondary: 26, tertiary: 28, residential: 34 };
@@ -238,17 +245,28 @@ export function treeSites(data: ChunkData, ctx: BuildContext): TreeSite[] {
       }
       if (clearInIsland(sx, sz, poly, 0.9)) {
         const k = hash(Math.round((ox + sx) * 5), Math.round((oz + sz) * 5));
-        out.push({ x: sx, z: sz, kind: TREE.palm, a: k, b: hash(Math.round((oz + sz) * 7), Math.round((ox + sx) * 3)) });
+        // S1: on a small island (the residential rings, about 4 m across) a palm's crown covered the whole island and its
+        // kerb; it gets a low shrub instead.
+        const edge = x0 < 0.05 || z0 < 0.05 || x1 > CHUNK_SIZE - 0.05 || z1 > CHUNK_SIZE - 0.05; // a piece cut by the chunk border
+        const small = !edge && (x1 - x0) * (z1 - z0) < 110;
+        out.push({ x: sx, z: sz, kind: small ? TREE.small : TREE.palm, a: small ? k * 0.4 : k, b: small ? 0.1 * hash(Math.round((oz + sz) * 7), Math.round((ox + sx) * 3)) : hash(Math.round((oz + sz) * 7), Math.round((ox + sx) * 3)) });
       }
       const step = 13;
+      // S1: a large island planted on an even grid looked machine-made (#16, #19, #35, #46, #59 ...). There the grid
+      // is thinned by a smooth 45 m noise into clumps with open lawn between them, and each clump gets a rain tree.
+      // (a piece cut by a chunk border counts as large, so one island is never planted two ways on the two sides)
+      const large = (x1 - x0) * (z1 - z0) > 2500 || x0 < 0.05 || z0 < 0.05 || x1 > CHUNK_SIZE - 0.05 || z1 > CHUNK_SIZE - 0.05;
       for (let gz = Math.floor((oz + z0) / step); gz <= Math.floor((oz + z1) / step); gz++) {
         for (let gx = Math.floor((ox + x0) / step); gx <= Math.floor((ox + x1) / step); gx++) {
           const k = hash(gx * 7 + 3, gz * 11 + 5);
           if (density < 1 && k > density + 0.15) continue;
           const wx = (gx + 0.2 + 0.6 * hash(gx, gz + 19)) * step, wz = (gz + 0.2 + 0.6 * hash(gx + 23, gz)) * step;
+          const clump = large ? smoothNoise(wx / 45, wz / 45) : 1;
+          if (clump < 0.48) continue;
           const lx = wx - ox, lz = wz - oz;
-          if (Math.hypot(lx - sx, lz - sz) < 5.5 || !clearInIsland(lx, lz, poly, 1.5)) continue;
-          out.push({ x: lx, z: lz, kind: k < 0.68 ? TREE.palm : TREE.small, a: hash(gx + 5, gz), b: hash(gx, gz + 9) });
+          if (Math.hypot(lx - sx, lz - sz) < 5.5 || !clearInIsland(lx, lz, poly, large && clump > 0.72 && k < 0.3 ? 5 : 1.5)) continue;
+          const kind = large && clump > 0.72 && k < 0.3 ? TREE.rain : k < 0.68 ? TREE.palm : TREE.small;
+          out.push({ x: lx, z: lz, kind, a: hash(gx + 5, gz), b: hash(gx, gz + 9) });
         }
       }
     }

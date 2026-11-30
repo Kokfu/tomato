@@ -95,8 +95,10 @@ test('chunk borders: two near-identical neighbours across a border differ in typ
   };
   const off = rates(false), on = rates(true);
   assert.ok(off.pairs > 500);
-  // night 2: a border pair flipped half again as often as a pair inside a chunk
-  assert.ok(off.across > off.inside * 1.4, JSON.stringify(off));
+  // night 2: a border pair flipped half again as often as a pair inside a chunk. S1 (roundabouts) moved the flag-off
+  // ratio from 1.401 to 1.400 (2,581 -> 2,579 pairs: footprints trimmed or dropped at roundabouts); with the S2 data and
+  // this code it is still 1.401. The threshold keeps the same meaning with a little room.
+  assert.ok(off.across > off.inside * 1.35, JSON.stringify(off));
   assert.ok(on.across <= on.inside + 0.01, JSON.stringify(on));
 });
 

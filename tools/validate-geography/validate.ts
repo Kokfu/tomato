@@ -12,6 +12,18 @@ import type { OsmEl } from '../generate-world/osm.ts';
 import { readOverture, ringCentroid, OVERTURE_FILE, OVERTURE_ID_BASE, ML_SIMPLIFY_TOL } from '../generate-world/overture.ts';
 
 const OUT = 'public/data/kuching';
+// S1: footprints that build.ts trimmed off a roundabout's ring or approaches (build-report.json `roundaboutClear`). Their
+// cut edges are new vertices, so instead of a vertex match they must lie inside the source outline and not be larger.
+const trimmedAtRoundabouts = new Set<number>(existsSync(`${OUT}/build-report.json`) ? (JSON.parse(readFileSync(`${OUT}/build-report.json`, 'utf8')).roundaboutClear?.trimmed ?? []).map((t: { id: number }) => t.id) : []);
+/** Worst distance (m) of a trimmed footprint's vertices outside its source outline, and its area over the source's. */
+function trimmedInside(emitted: number[][][], source: number[][][]): { out: number; grow: number } {
+  const pin = (x: number, z: number, r: number[][]) => { let i2 = false; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { if (r[i][1] > z !== r[j][1] > z && x < ((r[j][0] - r[i][0]) * (z - r[i][1])) / (r[j][1] - r[i][1]) + r[i][0]) i2 = !i2; } return i2; };
+  const dRing = (x: number, z: number, r: number[][]) => { let b = Infinity; for (let i = 0, j = r.length - 1; i < r.length; j = i++) { const vx = r[i][0] - r[j][0], vz = r[i][1] - r[j][1], l2 = vx * vx + vz * vz; const t = l2 > 0 ? Math.max(0, Math.min(1, ((x - r[j][0]) * vx + (z - r[j][1]) * vz) / l2)) : 0; b = Math.min(b, Math.hypot(r[j][0] + vx * t - x, r[j][1] + vz * t - z)); } return b; };
+  const area = (r: number[][]) => { let a = 0; for (let i = 0, j = r.length - 1; i < r.length; j = i++) a += r[j][0] * r[i][1] - r[i][0] * r[j][1]; return Math.abs(a / 2); };
+  let out = 0;
+  for (const [x, z] of emitted[0]) if (!pin(x, z, source[0])) out = Math.max(out, dRing(x, z, source[0]));
+  return { out, grow: area(emitted[0]) - area(source[0]) };
+}
 if (!existsSync('data-src/osm/kuching.json')) {
   console.error('Source OSM cache missing (data-src/osm/kuching.json). Run: npm run data:fetch');
   process.exit(2);
@@ -118,6 +130,7 @@ const QTOL = 0.0075; // 0.5 cm quantisation per axis -> 0.71 cm worst case
     return best;
   };
   const errs: number[] = [];
+  const trimmedOsm: { id: number; src: number[][][] }[] = [];
   let n = 0, missing = 0, carvedVerts = 0;
   for (const el of elements) {
     if (!el.tags?.building || el.tags.building === 'no' || el.type === 'node') continue;
@@ -128,6 +141,7 @@ const QTOL = 0.0075; // 0.5 cm quantisation per axis -> 0.71 cm worst case
     const c0 = polys[0][0][0];
     if (!list) { if (has(c0[0], c0[1])) missing++; continue; }
     n++;
+    if (trimmedAtRoundabouts.has(id)) { trimmedOsm.push({ id, src: polys[0] }); continue; }
     for (const poly of polys) {
       // A multi-part building can straddle the edge of the prepared area: judge only parts inside it.
       let bx0 = Infinity, bx1 = -Infinity, bz0 = Infinity, bz1 = -Infinity;
@@ -141,8 +155,17 @@ const QTOL = 0.0075; // 0.5 cm quantisation per axis -> 0.71 cm worst case
       }
     }
   }
+  // Trimmed at a roundabout: inside the mapped outline (within quantisation) and no larger.
+  let tOut = 0, tGrow = -Infinity;
+  for (const t of trimmedOsm) {
+    let em: number[][][] | null = null;
+    for (const c of chunks.values()) { const b = c.buildings.find((q) => q.id === t.id); if (b) { em = b.r.map((r) => { const o: number[][] = []; for (let i = 0; i < r.length; i += 2) o.push([c.cx * CHUNK_SIZE + r[i] / QUANT, c.cz * CHUNK_SIZE + r[i + 1] / QUANT]); return o; }); break; } }
+    if (!em) continue;
+    const r = trimmedInside(em, t.src); tOut = Math.max(tOut, r.out); tGrow = Math.max(tGrow, r.grow);
+  }
+  if (trimmedOsm.length) errs.push(tOut);
   const s = stat(errs);
-  add('building footprints preserved', s.max <= QTOL + 0.011, `${n} buildings, ${s.n} vertices, max error ${(s.max * 1000).toFixed(2)} mm, rms ${(s.rms * 1000).toFixed(2)} mm; ${missing} source buildings near the area edge not emitted; ${carved.size} footprints subdivided by landmark sites (${carvedVerts} vertices checked against the pieces' outlines)`, s.max, QTOL + 0.011);
+  add('building footprints preserved', s.max <= QTOL + 0.011 && (!trimmedOsm.length || tGrow <= 0.05), `${n} buildings, ${s.n} vertices, max error ${(s.max * 1000).toFixed(2)} mm, rms ${(s.rms * 1000).toFixed(2)} mm; ${missing} source buildings near the area edge not emitted; ${carved.size} footprints subdivided by landmark sites (${carvedVerts} vertices checked against the pieces' outlines); ${trimmedOsm.length} trimmed off a roundabout ring (S1), checked to lie inside the mapped outline (worst ${(tOut * 1000).toFixed(2)} mm outside, ${trimmedOsm.length ? `largest area change ${tGrow.toFixed(2)} m2` : 'none'})`, s.max, QTOL + 0.011);
 }
 
 // 3b. Machine-detected footprints (Overture Maps: Microsoft ML Buildings, Google Open Buildings) ----
@@ -193,12 +216,17 @@ const QTOL = 0.0075; // 0.5 cm quantisation per axis -> 0.71 cm worst case
     const osmIds = new Set<number>();
     for (const c of chunks.values()) for (const b of c.buildings) if (!b.s) osmIds.add(b.id);
     const bySrc = [0, 0, 0];
+    let mlTrimmed = 0, mlTrimOut = 0, mlTrimGrow = -Infinity;
     for (const o of ml) {
       bySrc[o.s]++;
       if (o.id < OVERTURE_ID_BASE || osmIds.has(o.id)) idClash++;
       const f = byId.get(o.id);
       if (!f) { unknown++; continue; }
       if (f.src !== o.s) wrongSource++;
+      if (trimmedAtRoundabouts.has(o.id)) {
+        const r = trimmedInside(o.rings, f.poly); mlTrimmed++; mlTrimOut = Math.max(mlTrimOut, r.out); mlTrimGrow = Math.max(mlTrimGrow, r.grow);
+        continue;
+      }
       const all = f.poly.flat();
       for (const ring of o.rings) for (const [x, z] of ring) {
         let best = Infinity;
@@ -209,10 +237,12 @@ const QTOL = 0.0075; // 0.5 cm quantisation per axis -> 0.71 cm worst case
     }
     const a = stat(vErr), b2 = stat(sErr);
     const SLIM = ML_SIMPLIFY_TOL + 2 * QTOL;
-    add('overture footprints match source', unknown === 0 && wrongSource === 0 && idClash === 0 && a.max <= QTOL && b2.max <= SLIM,
+    // (a trimmed footprint is simplified first, so its vertices may stand up to the simplification tolerance outside the source)
+    add('overture footprints match source', unknown === 0 && wrongSource === 0 && idClash === 0 && a.max <= QTOL && b2.max <= SLIM && mlTrimOut <= SLIM && (!mlTrimmed || mlTrimGrow <= 1),
       `${ml.length} machine-detected footprints (Microsoft ${bySrc[1]}, Google ${bySrc[2]}) vs Overture ${src.release ?? 'release unknown'}; ${unknown} not found in source, ${wrongSource} with wrong source label, ${idClash} id clashes with OSM; ` +
       `emitted vertices: ${a.n}, max ${(a.max * 1000).toFixed(2)} mm from a source vertex (limit ${(QTOL * 1000).toFixed(1)} mm); ` +
-      `source outline vertices: ${b2.n}, max ${(b2.max * 100).toFixed(1)} cm, rms ${(b2.rms * 100).toFixed(1)} cm from the emitted outline (limit ${(SLIM * 100).toFixed(1)} cm = ${ML_SIMPLIFY_TOL} m simplification + quantisation)`,
+      `source outline vertices: ${b2.n}, max ${(b2.max * 100).toFixed(1)} cm, rms ${(b2.rms * 100).toFixed(1)} cm from the emitted outline (limit ${(SLIM * 100).toFixed(1)} cm = ${ML_SIMPLIFY_TOL} m simplification + quantisation); ` +
+      `${mlTrimmed} trimmed at a roundabout (S1), inside their source outline within ${(mlTrimOut * 100).toFixed(1)} cm`,
       b2.max, SLIM);
     // (b) No machine-detected footprint has its centroid inside an OSM building.
     const pin = (x: number, z: number, ring: number[][]) => {

@@ -250,8 +250,14 @@ function bridgeStructure(buf: GeoBuf, pts: Sample[], hw: number, ox: number, oz:
 }
 
 /** Raised Malaysian black-and-white kerbed island (`grassTop` = roundabout/median turf; false = splitter paving). */
+/**
+ * S1: roundabout islands get a taller kerb with a wider top than medians and splitters (a 0.13 m kerb under a palm read
+ * as a flat green dot on the small residential rings). Typical half-batter island kerb, not surveyed.
+ */
+const ISLAND_KERB_H = 0.22, ISLAND_KERB_W = 0.3;
 function buildKerbedPolys(
   polys: number[][][], ox: number, oz: number, ctx: BuildContext, structure: GeoBuf, turfBuf: GeoBuf, grassTop: boolean, low: boolean,
+  kerbH = KERB_H, kw = 0.2,
 ): void {
   const gAt = (x: number, z: number) => ctx.height.sample(ox + x, oz + z);
   for (const poly of polys) {
@@ -270,7 +276,7 @@ function buildKerbedPolys(
     const allPts: [number, number][] = outerVec.map((v) => [v.x, v.y]);
     for (const h of holesVec) for (const v of h) allPts.push([v.x, v.y]);
     const base = capBuf.count;
-    const topH = KERB_H - 0.008;
+    const topH = kerbH - 0.008;
     for (const [x, z] of allPts) capBuf.vert(x, gAt(x, z) + topH, z, ...UP, capCol);
     for (const t of ids) capBuf.triUp(base + t[0], base + t[1], base + t[2]);
 
@@ -286,7 +292,6 @@ function buildKerbedPolys(
       }
       const sign = (ringCm === poly[0] ? 1 : -1) * (rArea >= 0 ? 1 : -1);
       let acc = 0;
-      const kw = 0.2;
       for (let i = 0; i < n; i++) {
         const j = (i + 1) % n;
         const ax = ringCm[i * 2] / QUANT, az = ringCm[i * 2 + 1] / QUANT;
@@ -302,18 +307,18 @@ function buildKerbedPolys(
         const dx = (bx - ax) / len, dz = (bz - az) / len;
         const inX = -dz * sign, inZ = dx * sign;
         const ga = gAt(ax, az), gb = gAt(bx, bz);
-        quad(structure, ax, ga - 0.02, ga + KERB_H, az, bx, gb - 0.02, gb + KERB_H, bz, baseKerbCol);
-        const v0 = structure.vert(ax, ga + KERB_H, az, ...UP, baseKerbCol);
-        const v1 = structure.vert(bx, gb + KERB_H, bz, ...UP, baseKerbCol);
-        const v2 = structure.vert(bx + inX * kw, gAt(bx + inX * kw, bz + inZ * kw) + KERB_H, bz + inZ * kw, ...UP, baseKerbCol);
-        const v3 = structure.vert(ax + inX * kw, gAt(ax + inX * kw, az + inZ * kw) + KERB_H, az + inZ * kw, ...UP, baseKerbCol);
+        quad(structure, ax, ga - 0.02, ga + kerbH, az, bx, gb - 0.02, gb + kerbH, bz, baseKerbCol);
+        const v0 = structure.vert(ax, ga + kerbH, az, ...UP, baseKerbCol);
+        const v1 = structure.vert(bx, gb + kerbH, bz, ...UP, baseKerbCol);
+        const v2 = structure.vert(bx + inX * kw, gAt(bx + inX * kw, bz + inZ * kw) + kerbH, bz + inZ * kw, ...UP, baseKerbCol);
+        const v3 = structure.vert(ax + inX * kw, gAt(ax + inX * kw, az + inZ * kw) + kerbH, az + inZ * kw, ...UP, baseKerbCol);
         structure.triUp(v0, v1, v2); structure.triUp(v0, v2, v3);
         if (paintBlocks) {
           for (let s = Math.ceil((acc - 1.2) / 2.4) * 2.4 - acc; s < len; s += 2.4) {
             const s0 = Math.max(0, s), s1 = Math.min(len, s + 1.2);
             if (s1 - s0 < 0.15) continue;
             const x0 = ax + dx * s0, z0 = az + dz * s0, x1 = ax + dx * s1, z1 = az + dz * s1;
-            const y0 = gAt(x0, z0) + KERB_H + 0.004, y1 = gAt(x1, z1) + KERB_H + 0.004;
+            const y0 = gAt(x0, z0) + kerbH + 0.004, y1 = gAt(x1, z1) + kerbH + 0.004;
             const b0 = structure.vert(x0, y0, z0, ...UP, KERB_BLACK_C);
             const b1 = structure.vert(x1, y1, z1, ...UP, KERB_BLACK_C);
             const b2 = structure.vert(x1 + inX * kw, y1, z1 + inZ * kw, ...UP, KERB_BLACK_C);
@@ -343,7 +348,8 @@ export function* buildRoads(data: ChunkData, ctx: BuildContext, structure: GeoBu
   // Spatial lookup for precomputed N2-M2 islands/medians (so StreetEdges suppresses inner roundabout drains & duplicate kerbs).
   const islandPolys: { x0: number; z0: number; x1: number; z1: number; poly: number[][] }[] = [];
   if (trueRoads && high) {
-    for (const poly of [...(data.rbi ?? []), ...(data.med ?? []), ...(data.spl ?? [])]) {
+    // (S1: a painted island's fill too, so the arms' inner kerbs and drains are not built inside it)
+    for (const poly of [...(data.rbi ?? []), ...(data.med ?? []), ...(data.spl ?? []), ...(data.gis ?? []).map((g) => [g[0]])]) {
       if (!poly.length) continue;
       let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
       for (let i = 0; i < poly[0].length; i += 2) {
@@ -486,9 +492,50 @@ export function* buildRoads(data: ChunkData, ctx: BuildContext, structure: GeoBu
   // junction kerb corner radii, and underground road tunnel portals.
   if (trueRoads && high) {
     const lowQ = ctx.quality.name === 'low';
-    if (data.rbi?.length) buildKerbedPolys(data.rbi, ox, oz, ctx, structure, bufs[0], true, lowQ);
+    if (data.rbi?.length) buildKerbedPolys(data.rbi, ox, oz, ctx, structure, bufs[0], true, lowQ, ISLAND_KERB_H, ISLAND_KERB_W);
     if (data.med?.length) buildKerbedPolys(data.med, ox, oz, ctx, structure, bufs[0], true, lowQ);
     if (data.spl?.length) buildKerbedPolys(data.spl, ox, oz, ctx, structure, bufs[0], false, lowQ);
+
+    // S1: a ring too small for an island is a mini-roundabout: a flush white disc in its centre.
+    const mrb = data.mrb ?? [];
+    for (let i = 0; i + 2 < mrb.length; i += 3) {
+      const cx = mrb[i] / QUANT, cz = mrb[i + 1] / QUANT, r = mrb[i + 2] / QUANT;
+      const c = marks.vert(cx, ctx.height.sample(ox + cx, oz + cz) + 0.1, cz, ...UP, PAINT_WHITE);
+      const SEG = lowQ ? 10 : 16;
+      let prev = -1, first = -1;
+      for (let k = 0; k < SEG; k++) {
+        const a = (k / SEG) * Math.PI * 2, x = cx + Math.cos(a) * r, z = cz + Math.sin(a) * r;
+        const v = marks.vert(x, ctx.height.sample(ox + x, oz + z) + 0.1, z, ...UP, PAINT_WHITE);
+        if (prev >= 0) marks.triUp(c, prev, v); else first = v;
+        prev = v;
+      }
+      marks.triUp(c, prev, first);
+    }
+
+    // S1: painted splitter islands: the gap between a close entry and exit surfaced like the carriageway (over the verge
+    // paint), the island's outline painted white.
+    for (const g of data.gis ?? []) {
+      const fill = g[0];
+      if (!fill || fill.length < 6) continue;
+      const pts = toVec2(fill.map((v) => v / QUANT));
+      tmpColor.setHex(UNIFIED_ASPHALT);
+      const base = bufs[3].count;
+      for (const p of pts) bufs[3].vert(p.x, ctx.height.sample(ox + p.x, oz + p.y) + 0.075, p.y, ...UP, tmpColor);
+      for (const t of THREE.ShapeUtils.triangulateShape(pts, [])) bufs[3].triUp(base + t[0], base + t[1], base + t[2]);
+      const ol = g[1];
+      if (!ol || ol.length < 6) continue;
+      const n = ol.length / 2;
+      for (let k = 0; k < n; k++) {
+        const ax = ol[k * 2] / QUANT, az = ol[k * 2 + 1] / QUANT, bx = ol[((k + 1) % n) * 2] / QUANT, bz = ol[((k + 1) % n) * 2 + 1] / QUANT;
+        const l = Math.hypot(bx - ax, bz - az);
+        if (l < 0.05) continue;
+        const nx = (-(bz - az) / l) * 0.06, nz = ((bx - ax) / l) * 0.06;
+        const ya = ctx.height.sample(ox + ax, oz + az) + 0.1, yb = ctx.height.sample(ox + bx, oz + bz) + 0.1;
+        const v0 = marks.vert(ax - nx, ya, az - nz, ...UP, PAINT_WHITE), v1 = marks.vert(ax + nx, ya, az + nz, ...UP, PAINT_WHITE);
+        const v2 = marks.vert(bx + nx, yb, bz + nz, ...UP, PAINT_WHITE), v3 = marks.vert(bx - nx, yb, bz - nz, ...UP, PAINT_WHITE);
+        marks.triUp(v0, v1, v2); marks.triUp(v0, v2, v3);
+      }
+    }
 
     // Give-way lines + yield triangles at every roundabout entry.
     const gwl = data.gwl ?? [];

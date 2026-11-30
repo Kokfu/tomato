@@ -102,7 +102,7 @@ for (const f of readdirSync(DIR)) {
   minCx = Math.min(minCx, d.cx); maxCx = Math.max(maxCx, d.cx);
   minCz = Math.min(minCz, d.cz); maxCz = Math.max(maxCz, d.cz);
   // Idempotent reset of N2-M2 fields and median twin-arm lamps (extra = 2).
-  delete d.rbi; delete d.spl; delete d.med; delete d.gwl; delete d.tpr;
+  delete d.rbi; delete d.spl; delete d.med; delete d.gwl; delete d.tpr; delete d.mrb; delete d.gis;
   if (d.furn?.length) {
     const kept: number[] = [];
     for (let i = 0; i < d.furn.length; i += 5) {
@@ -239,6 +239,25 @@ function nearSegs(x0: number, z0: number, x1: number, z1: number): DrvSeg[] {
   }
   return [...out];
 }
+/** S1: splitter islands smaller or thinner than this are slivers and are not built. */
+const SPLITTER_MIN_M2 = 8, SPLITTER_MIN_W = 1.2;
+/**
+ * How thick a ring is: the smaller of its hull width (the narrowest strip over 36 directions that holds it) and
+ * 4 x area / perimeter (the inscribed circle's diameter for a triangle, twice the width of a long strip), so that a
+ * thin L-shaped or curved sliver with a wide hull is still caught.
+ */
+function thickness(r: Pt[]): number {
+  let per = 0;
+  for (let i = 0, j = r.length - 1; i < r.length; j = i++) per += Math.hypot(r[i][0] - r[j][0], r[i][1] - r[j][1]);
+  let best = per > 0 ? (4 * Math.abs(ringArea(r))) / per : 0;
+  for (let k = 0; k < 36; k++) {
+    const a = (k * Math.PI) / 36, c = Math.cos(a), s = Math.sin(a);
+    let lo = Infinity, hi = -Infinity;
+    for (const [x, z] of r) { const v = -s * x + c * z; lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    best = Math.min(best, hi - lo);
+  }
+  return best;
+}
 function bboxOfRing(r: Pt[]): [number, number, number, number] {
   let x0 = Infinity, z0 = Infinity, x1 = -Infinity, z1 = -Infinity;
   for (const [x, z] of r) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); z0 = Math.min(z0, z); z1 = Math.max(z1, z); }
@@ -268,6 +287,8 @@ for (const w of rbWays) { const g = findRb(w); if (!rbGroups.has(g)) rbGroups.se
 const worldIslands: BoxedPoly[] = [];
 const worldSplitters: BoxedPoly[] = [];
 const worldGiveWays: [number, number, number, number][] = [];
+const worldMinis: [number, number, number][] = [];
+const worldGhosts: { fill: Pt[]; outline: Pt[] | null }[] = [];
 
 // Node -> ways index for finding roundabout arms.
 const waysAtNode = new Map<number, WayRec[]>();
@@ -330,14 +351,23 @@ for (const grp of rbGroups.values()) {
       cutters.push(...ribbonMP([...b.poly[0], b.poly[0][0]], 1.8), toPC(b.poly));
     }
   }
+  let islandPieces = 0;
   try {
     const diff = fromPC(polygonClipping.difference(toPC([ringClosed]) as any, ...(cutters as any)) as unknown as Pt[][][]);
     for (const poly of diff) {
       const simp: Poly = poly.map((r) => simplifyRing(r, 0.2)).filter((r) => r.length >= 3);
       if (!simp.length || Math.abs(ringArea(simp[0])) < 3.5) continue;
       worldIslands.push({ bb: bboxOfRing(simp[0]), poly: simp });
+      islandPieces++;
     }
   } catch { /* skip degenerate ring */ }
+  // S1 (#50): a ring too small for any island (a 5 m service loop) was a blob of asphalt with the ground showing through
+  // a hole in its middle. It is drawn as a mini-roundabout instead: a flush white disc in the centre (inferred).
+  if (!islandPieces && isClosedLoop) {
+    const mcx = ringClosed.reduce((a, p) => a + p[0], 0) / ringClosed.length, mcz = ringClosed.reduce((a, p) => a + p[1], 0) / ringClosed.length;
+    const meanR = ringClosed.reduce((a, p) => a + Math.hypot(p[0] - mcx, p[1] - mcz), 0) / ringClosed.length;
+    if (meanR - hwRing < 1.5) worldMinis.push([mcx, mcz, Math.min(2, Math.max(1, meanR * 0.45))]);
+  }
 
   // Collect entry & exit arms meeting ringNodes.
   interface Arm {
@@ -453,14 +483,89 @@ for (const grp of rbGroups.values()) {
     }
     try {
       const diff = fromPC(polygonClipping.difference(toPC([rawWedge]) as any, ...(cutWedge as any)) as unknown as Pt[][][]);
+      let built = 0, sliver: Pt[] | null = null, sliverA = 0;
       for (const poly of diff) {
         const simp = simplifyRing(poly[0], 0.16);
         const area = Math.abs(ringArea(simp));
-        if (simp.length >= 3 && area >= 1.8 && area <= 450) {
+        // S1: what is left of a wedge after the carriageways are cut out is often a loose sliver that reads as litter
+        // in the asphalt (#1, #25, #56): keep only islands of a real size and thickness.
+        if (simp.length >= 3 && area >= SPLITTER_MIN_M2 && area <= 450 && thickness(simp) >= SPLITTER_MIN_W) {
           worldSplitters.push({ bb: bboxOfRing(simp), poly: [simp] });
-        }
+          built++;
+        } else if (simp.length >= 3 && area > sliverA) { sliver = simp; sliverA = area; }
+      }
+      // S1: with no room for a kerbed island, the gap between the entry and the exit was left to the concrete verge
+      // paint of both arms (a pale triangle loose in the asphalt). It becomes a painted ("ghost") island instead: the
+      // gap is surfaced like the carriageway and the island's outline is painted white (inferred, as on many small
+      // Kuching rings).
+      if (!built) {
+        const fill = fromPC(polygonClipping.difference(toPC([rawWedge]) as any, ...(ribbonMP(isClosedLoop ? ringPolyline : curP, hwRing) as any)) as unknown as Pt[][][]);
+        const big = fill.map((p) => p[0]).sort((a, b) => Math.abs(ringArea(b)) - Math.abs(ringArea(a)))[0];
+        if (big && Math.abs(ringArea(big)) <= 200) worldGhosts.push({ fill: simplifyRing(big, 0.1), outline: sliverA >= 0.8 ? sliver : null });
       }
     } catch { /* skip degenerate wedge */ }
+  }
+}
+
+// =============================================================================================
+// 1b. S1: the ring's own street lamps stand on its outer verge, not on the island
+// =============================================================================================
+// build-streetscape.ts §2a puts a lamp every 32 m on alternating sides of a street, so on a ring every other lamp landed
+// on the central island (#1, #56 and most rings). A lamp inside an island whose nearest carriageway is the ring is
+// mirrored across the ring's centre line to the outer verge (same spacing, so the ring stays lit at night); when that
+// spot is on a carriageway (the ring's own included), on a splitter or painted island, in a building, in water or on
+// another island it is dropped. Lamps of roads that
+// cross a large island stand beside those roads and are left alone.
+const inIslandPoly = (x: number, z: number): boolean => worldIslands.some((m) =>
+  x >= m.bb[0] && x <= m.bb[2] && z >= m.bb[1] && z <= m.bb[3] && pointInRing(x, z, m.poly[0]) && !m.poly.slice(1).some((h) => pointInRing(x, z, h)));
+const segDist = (x: number, z: number, s: DrvSeg) => {
+  const t = Math.max(0, Math.min(s.len, (x - s.ax) * s.dx + (z - s.az) * s.dz));
+  return Math.hypot(s.ax + s.dx * t - x, s.az + s.dz * t - z);
+};
+let islandLampsMoved = 0, islandLampsDropped = 0;
+{
+  const moves: { from: ChunkData; i: number; to: [number, number, number] | null }[] = [];
+  for (const d of chunks.values()) {
+    const ox = d.cx * CHUNK_SIZE, oz = d.cz * CHUNK_SIZE;
+    for (let i = 0; i < (d.furn?.length ?? 0); i += 5) {
+      if (d.furn![i] !== FURN.lamp || d.furn![i + 4] === 2) continue;
+      const x = ox + d.furn![i + 1] / QUANT, z = oz + d.furn![i + 2] / QUANT;
+      if (!inIslandPoly(x, z)) continue;
+      let best: DrvSeg | null = null, bd = Infinity;
+      for (const s of nearSegs(x - 20, z - 20, x + 20, z + 20)) { const dd = segDist(x, z, s); if (dd < bd) { bd = dd; best = s; } }
+      if (!best || !best.way.roundabout) continue;
+      // Signed distance from the ring's centre line (left normal of the segment), then the mirror image.
+      const nx = -best.dz, nz = best.dx, sd = (x - best.ax) * nx + (z - best.az) * nz;
+      const ring = best;
+      const inBox = (px: number, pz: number, m: BoxedPoly) => px >= m.bb[0] && px <= m.bb[2] && pz >= m.bb[1] && pz <= m.bb[3] && pointInRing(px, pz, m.poly[0]);
+      const blocked = (px: number, pz: number) => inIslandPoly(px, pz)
+        || worldSplitters.some((m) => inBox(px, pz, m))
+        || worldGhosts.some((g) => pointInRing(px, pz, g.fill))
+        || nearSegs(px - 15, pz - 15, px + 15, pz + 15).some((s) => segDist(px, pz, s) < s.hw + 0.4)
+        || solidBuildings.some((b) => px >= b.bb[0] && px <= b.bb[2] && pz >= b.bb[1] && pz <= b.bb[3] && pointInRing(px, pz, b.poly[0]))
+        || waterPolys.some((w) => px >= w.bb[0] && px <= w.bb[2] && pz >= w.bb[1] && pz <= w.bb[3] && pointInRing(px, pz, w.poly[0]))
+        || !chunks.has(chunkKey(chunkOf(px), chunkOf(pz)));
+      // The mirror image, or (when an arm joins the ring there) the nearest clear spot up to 9 m round the outer verge,
+      // turning about the island's centre.
+      const isl = worldIslands.find((m) => pointInRing(x, z, m.poly[0]))!;
+      const icx = (isl.bb[0] + isl.bb[2]) / 2, icz = (isl.bb[1] + isl.bb[3]) / 2;
+      const m0x = x - 2 * sd * nx, m0z = z - 2 * sd * nz, rad = Math.hypot(m0x - icx, m0z - icz) || 1;
+      let to: [number, number, number] | null = null;
+      for (const along of [0, 3, -3, 6, -6, 9, -9]) {
+        const a = along / rad, c = Math.cos(a), s = Math.sin(a);
+        const mx = icx + (m0x - icx) * c - (m0z - icz) * s, mz = icz + (m0x - icx) * s + (m0z - icz) * c;
+        if (!blocked(mx, mz)) { to = [mx, mz, Math.round(((d.furn![i + 3] + 180 - (a * 180) / Math.PI) % 360 + 360) % 360)]; break; }
+      }
+      moves.push({ from: d, i, to });
+    }
+  }
+  // Remove from the back so indices stay valid, then add the moved lamps to the chunk they now stand in.
+  for (const m of [...moves].sort((a, b) => b.i - a.i)) {
+    const rec = m.from.furn!.splice(m.i, 5);
+    if (!m.to) { islandLampsDropped++; continue; }
+    const [mx, mz, deg] = m.to, cx = chunkOf(mx), cz = chunkOf(mz), t = chunks.get(chunkKey(cx, cz))!;
+    (t.furn ??= []).push(FURN.lamp, q(mx - cx * CHUNK_SIZE), q(mz - cz * CHUNK_SIZE), deg, rec[4]);
+    islandLampsMoved++;
   }
 }
 
@@ -685,6 +790,24 @@ for (const [ax, az, bx, bz] of worldGiveWays) {
   gwlEmitted++;
 }
 
+let ghostIslands = 0;
+for (const g of worldGhosts) {
+  const mx = g.fill.reduce((a, p) => a + p[0], 0) / g.fill.length, mz = g.fill.reduce((a, p) => a + p[1], 0) / g.fill.length;
+  const cx = chunkOf(mx), cz = chunkOf(mz), d = chunks.get(chunkKey(cx, cz));
+  if (!d) continue;
+  const ox = cx * CHUNK_SIZE, oz = cz * CHUNK_SIZE;
+  (d.gis ??= []).push(g.outline ? [ringQ(g.fill, ox, oz), ringQ(g.outline, ox, oz)] : [ringQ(g.fill, ox, oz)]);
+  ghostIslands++;
+}
+
+let miniRoundabouts = 0;
+for (const [x, z, r] of worldMinis) {
+  const cx = chunkOf(x), cz = chunkOf(z), d = chunks.get(chunkKey(cx, cz));
+  if (!d) continue;
+  (d.mrb ??= []).push(q(x - cx * CHUNK_SIZE), q(z - cz * CHUNK_SIZE), q(r));
+  miniRoundabouts++;
+}
+
 let totalBytes = 0, maxBytes = 0;
 for (const d of chunks.values()) {
   const text = JSON.stringify(d);
@@ -704,8 +827,12 @@ const summary = {
   roundaboutIslands: worldIslands.length,
   roundaboutIslandChunkPieces: rbiChunks,
   splitterIslands: worldSplitters.length,
+  islandLampsMoved,
+  islandLampsDropped,
   splitterChunkPieces: splChunks,
   giveWayLines: gwlEmitted,
+  miniRoundabouts,
+  ghostIslands,
   medianPolygons: worldMedians.length,
   medianChunkPieces: medChunks,
   medianTwinLamps: medianLamps,

@@ -14,12 +14,13 @@ import { classifyArchitecture } from '../../src/world/arch/classify.ts';
 import { SYNTHETIC_ID_BASE } from '../../src/world/landmarks/registry.ts';
 import { deriveSites, carve, siteToWorld } from './landmark-sites.ts';
 import type { ChunkData, RoadData, BuildingData, AreaData, Manifest, RoadType, Landmark } from '../../src/world/types.ts';
-import { roadAlignments } from './osm.ts';
+import { roadAlignments, openCutWays } from './osm.ts';
 import { loadOsm, project, polygonsOf, cleanRing, ringArea, pointInPoly, roadTypeOf, roadWidth, roadWidthTrue, overriddenTags, isBridge, isTunnel, isWalkable, isClosedWay } from './osm.ts';
 import type { OsmEl, Pt } from './osm.ts';
 import { LANDMARK_DEFS } from './landmark-defs.ts';
 import { readOverture, conflate, SOURCE_NAMES, ML_SIMPLIFY_TOL, ML_MIN_AREA } from './overture.ts';
 import type { ConflateRoad } from './overture.ts';
+import { roundaboutZones, clearRoundabouts } from './roundabout-clear.ts';
 
 const OUT = 'public/data/kuching';
 const t0 = Date.now();
@@ -357,6 +358,35 @@ const overtureReport: Record<string, unknown> = { used: false };
     });
     log(`overture ${ov.release ?? '(release unknown)'}: ${ov.total} features, ${ov.features.length} ML candidates -> kept ${stats.overtureKept} (Microsoft ${keptBySource[1]}, Google ${keptBySource[2]}), dropped ${JSON.stringify({ ...res.dropped, outsideArea: outside })}, ${((Date.now() - tc) / 1000).toFixed(1)}s`);
   }
+}
+
+// ---------------------------------------------------------------------------------------------
+// 2c. S1: keep roundabout rings and their approaches clear of buildings (rules: roundabout-clear.ts)
+// ---------------------------------------------------------------------------------------------
+const roundaboutClearReport: { trimmed: { id: number; cutM2: number }[]; dropped: { id: number; s: number; reason: string }[] } = { trimmed: [], dropped: [] };
+{
+  const zones = roundaboutZones(roads);
+  const actions = clearRoundabouts(zones, buildings, KIND('roof'));
+  const signOf = (r: Pt[]) => Math.sign(ringArea(r));
+  const gone = new Set<number>();
+  for (const [i, a] of [...actions.entries()].sort((p, q) => p[0] - q[0])) {
+    const b = buildings[i];
+    if (a.kind === 'drop') { gone.add(i); roundaboutClearReport.dropped.push({ id: b.id, s: b.s, reason: a.reason }); continue; }
+    // Keep the footprint's own winding (outer ring and holes) so nothing downstream sees a flipped outline.
+    const want = signOf(b.poly[0]);
+    const poly = a.poly.map((r, ri) => ((ri === 0 ? signOf(r) === want : signOf(r) !== want) ? r : [...r].reverse()));
+    const { bb, cx, cz } = bboxOf(poly[0]);
+    Object.assign(b, { poly, bb, cx, cz });
+    roundaboutClearReport.trimmed.push({ id: b.id, cutM2: +a.cutM2.toFixed(1) });
+  }
+  if (gone.size) {
+    const kept = buildings.filter((_, i) => !gone.has(i));
+    buildings.length = 0;
+    buildings.push(...kept);
+  }
+  stats.roundaboutBuildingsTrimmed = roundaboutClearReport.trimmed.length;
+  stats.roundaboutBuildingsDropped = roundaboutClearReport.dropped.length;
+  log(`roundabouts: ${zones.length} clear zones, ${roundaboutClearReport.trimmed.length} footprints trimmed, ${roundaboutClearReport.dropped.length} dropped (${roundaboutClearReport.dropped.filter((d) => d.reason === 'inRing').length} machine-detected inside a ring)`);
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -1185,6 +1215,6 @@ const manifest: Manifest = {
   stats,
 };
 writeFileSync(`${OUT}/manifest.json`, JSON.stringify(manifest));
-writeFileSync(`${OUT}/build-report.json`, JSON.stringify({ stats, overture: overtureReport, missingLandmarks: missing, roadAlignments, architecture: archCounts, landmarkSites: sites.map((s) => ({ id: s.def.id, notes: s.notes, checks: s.checks })), chunkBytes: { total: totalBytes, max: maxBytes } }, null, 1));
+writeFileSync(`${OUT}/build-report.json`, JSON.stringify({ stats, overture: overtureReport, missingLandmarks: missing, roadAlignments, openCutWays, roundaboutClear: roundaboutClearReport, architecture: archCounts, landmarkSites: sites.map((s) => ({ id: s.def.id, notes: s.notes, checks: s.checks })), chunkBytes: { total: totalBytes, max: maxBytes } }, null, 1));
 log('stats', JSON.stringify(stats));
 log('done');
