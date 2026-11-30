@@ -14,7 +14,8 @@ to Kuching International Airport.
 - **Walk** the real street network as one of six characters, starting on the Kuching Waterfront.
 - **Drive:** take the car by Jalan China, or any parked car, kapcai motorbike, taxi or pickup placed round the city.
 - **Work:** open the phone (T) for food deliveries and taxi fares between mapped places, follow the GPS, get paid,
-  repair your vehicle. Progress is saved in this browser.
+  repair your vehicle. The phone opens on four apps (Jobs, Vehicles, Map, Wallet); the Wallet lists money in and out
+  by kind. Progress, and where you last stood, is saved in this browser.
 - **See the city live:** a passing day with lit streets at night, occasional tropical rain, traffic keeping left,
   stopping at traffic lights that change colour on the same clock, giving way on roundabouts, and walkers.
 - **Drive real Kuching roads (night 2):** kerbed roundabout islands, splitter islands and give-way lines, grass medians
@@ -57,7 +58,7 @@ under `public/data/kuching/`, so the app runs without fetching anything.
 | Mouse wheel | Camera distance |
 | V | First / third person |
 | M | Map (set a GPS destination) |
-| T | Phone: jobs, wallet, garage, save (since N1-M7) |
+| T | Phone: Jobs, Vehicles, Map, Wallet, save (since N1-M7; apps since E0) |
 | Esc | Pause / release the mouse |
 
 ### Driving
@@ -89,6 +90,7 @@ Everything below is **on by default**; add the parameter to turn it off or to fi
 | Parameter | Effect |
 |---|---|
 | `?m7=0` | No play loop (vehicles to take, jobs, money, phone, collisions, save) |
+| `?econ=0` | No economy: night 2's phone and version 1 save; the version 2 save is left alone |
 | `?life=0` | No traffic or walkers (also removes the parked vehicles) |
 | `?m5=0` | No hero places from night 1 |
 | `?c1=0` | Earlier Upper China Street corner |

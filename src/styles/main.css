@@ -169,6 +169,7 @@ input[type='range'] { width: 100%; accent-color: var(--accent); }
 /* Driving (V8) */
 #car-prompt { position: absolute; left: 50%; bottom: calc(76px + var(--safe-b)); transform: translateX(-50%); padding: 9px 16px; font-weight: 600; font-size: 15px; white-space: nowrap; }
 #car-prompt:hover { border-color: var(--accent); }
+#car-prompt .price { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; opacity: 0.85; text-align: center; }
 #car-prompt kbd { display: inline-block; min-width: 22px; padding: 1px 6px; margin-right: 8px; border-radius: 5px; background: var(--accent); color: var(--accent-ink); font: 700 12px/1.5 system-ui, sans-serif; text-align: center; }
 /* E belongs to the car while it is in reach or being driven. */
 #hud.near-car #place-prompt, #hud.driving #place-prompt { display: none !important; }
@@ -455,7 +456,24 @@ body.touch-drive #hud:has(#gps-panel:not(.hidden)) #wallet { display: none; }
 #phone .ph-btns .ph-row { flex: 1; min-height: 38px; padding: 6px 8px; align-items: center; text-align: center; }
 #phone .ph-btns .ph-label { font-size: 12.5px; }
 #phone .ph-note { color: var(--muted); font-size: 12px; line-height: 1.35; padding: 4px 4px 0; }
-@media (max-height: 520px) { #phone { padding: 6px 8px 8px; border-radius: 18px; } #phone .ph-row, #phone .ph-offer { min-height: 38px; padding: 5px 10px; } }
+/* E0: the grid of apps and the Wallet */
+#phone .ph-apps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; flex: none; }
+#phone .ph-app { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 84px; padding: 8px 6px; text-align: center; border-radius: 16px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.06); }
+#phone .ph-app:hover { border-color: var(--accent); }
+#phone .ph-icon { font-size: 24px; line-height: 1.1; }
+/* E1a: "Find the nearest..." (a grid of the kinds of place) */
+#phone .ph-kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; flex: none; }
+#phone .ph-kind { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 56px; padding: 5px 4px; text-align: center; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.06); touch-action: manipulation; }
+#phone .ph-kind:hover { border-color: var(--accent); }
+#phone .ph-kind .ph-icon { font-size: 18px; }
+#phone .ph-kind .ph-label { font-size: 12.5px; line-height: 1.2; }
+#phone .ph-kind .ph-sub { font-size: 11px; }
+#phone .ph-ledger { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; }
+#phone .ph-ledger th, #phone .ph-ledger td { padding: 4px; text-align: right; font-weight: 400; vertical-align: top; }
+#phone .ph-ledger tr > :first-child { text-align: left; }
+#phone .ph-ledger .ph-cols th { color: var(--muted); font-size: 11px; }
+#phone .ph-ledger .ph-side th { font-weight: 700; color: var(--accent); border-top: 1px solid var(--line); }
+@media (max-height: 520px) { #phone { padding: 6px 8px 8px; border-radius: 18px; } #phone .ph-row, #phone .ph-offer { min-height: 38px; padding: 5px 10px; } #phone .ph-apps { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; } #phone .ph-app { min-height: 66px; padding: 4px; } #phone .ph-kinds { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; } #phone .ph-kind { min-height: 46px; padding: 3px; } #phone .ph-kind .ph-icon { font-size: 15px; } #phone:has(.ph-kinds) { width: min(560px, calc(100vw - 24px)); } }
 /* Touch driving: HORN joins GPS and RESET in the upper row above the steering pad (the lower row ends at the handbrake). */
 #btn-horn { left: calc(152px + var(--safe-l)); bottom: calc(192px + var(--safe-b)); }
 #btn-horn:active { background: rgba(242, 193, 78, 0.85); color: var(--accent-ink); }

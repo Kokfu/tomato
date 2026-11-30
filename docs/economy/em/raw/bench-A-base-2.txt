@@ -1,0 +1,21 @@
+
+=== A stationary cold
+{"camera":{"frames":470,"inside":0,"occluded":0,"wallWithin02":0,"wallWithin04":0,"heightReversals":0,"boomReversals":0,"maxBoomJump":0,"maxHeightJump":0,"angAccMedian":0,"angAccP95":0,"angAccP99":0,"boomMedian":6.68},"frames":470,"seconds":9.9,"avgFps":47.4,"medianMs":20.9,"p95Ms":24.5,"p99Ms":26.5,"worstMs":28.6,"over50":0,"over100":0,"over200":0,"chunkBuilds":0,"buildMsMedian":0,"buildMsMax":0,"decors":0,"decorMsMax":0,"stageMax":{},"worstBuilds":[],"buildTotalMsMax":0,"peakHeapMB":140.3,"maxCalls":289,"avgCalls":257,"maxTrisK":1065,"programs":[87,87],"msPerFrame":{"world.update":0.06,"chunks.update":0.03,"build":0.01,"lmModels":0,"v5.update":0.07,"life":0.19,"play":0.02,"gps":0,"physics":0.13,"camera":0.08,"minimap":0.04,"render":2.36,"pipeline":2.36,"other":18.17},"slowFrameAttribution":{"n":0,"totalMs":0},"gcFrames":0,"gcWorst":[],"compiles":[],"collision":{"stationary":true}}
+  worst {"dt":28.6,"sp":0,"render":5,"pipeline":5,"other":22.9,"newProgs":0,"newGeo":0,"newTex":0,"builtΔ":0}
+  worst {"dt":28.1,"sp":0,"render":2.7,"pipeline":2.7,"other":24.7,"newProgs":0,"newGeo":0,"newTex":0,"builtΔ":0}
+  worst {"dt":27.8,"sp":0,"render":3.4,"pipeline":3.4,"other":24,"newProgs":0,"newGeo":0,"newTex":0,"builtΔ":0}
+  worst {"dt":27.5,"sp":0,"render":4.2,"pipeline":4.2,"other":22.6,"newProgs":0,"newGeo":0,"newTex":0,"builtΔ":0}
+  worst {"dt":26.5,"sp":0,"render":4.5,"pipeline":4.5,"other":21.3,"newProgs":0,"newGeo":0,"newTex":0,"builtΔ":0}
+  adapt {"settledS":0,"enabled":false,"scale":1,"detail":0,"meanMs":0,"windows":0,"log":[]}
+
+=== A stationary warm1
+{"camera":{"frames":487,"inside":0,"occluded":0,"wallWithin02":0,"wallWithin04":0,"heightReversals":0,"boomReversals":0,"maxBoomJump":0,"maxHeightJump":0,"angAccMedian":0,"angAccP95":0,"angAccP99":0,"boomMedian":6.68},"frames":487,"seconds":9.9,"avgFps":49,"medianMs":20,"p95Ms":23.3,"p99Ms":25.3,"worstMs":26.9,"over50":0,"over100":0,"over200":0,"chunkBuilds":0,"buildMsMedian":0,"buildMsMax":0,"decors":0,"decorMsMax":0,"stageMax":{},"worstBuilds":[],"buildTotalMsMax":0,"peakHeapMB":124.1,"maxCalls":289,"avgCalls":256,"maxTrisK":1078,"programs":[87,87],"msPerFrame":{"world.update":0.04,"chunks.update":0.02,"build":0.01,"lmModels":0,"v5.update":0.06,"life":0.2,"play":0.01,"gps":0.01,"physics":0.12,"camera":0.07,"minimap":0.04,"render":2.18,"pipeline":2.19,"other":17.66},"slowFrameAttribution":{"n":0,"totalMs":0},"gcFrames":0,"gcWorst":[],"compiles":[],"collision":{"stationary":true}}
+  worst {"dt":26.9,"sp":0,"render":2,"pipeline":2,"other":24.6,"newProgs":0,"newGeo":0,"newTex":0,"builtΔ":0}
+  worst {"dt":26.8,"sp":0,"render":2.5,"pipeline":2.5,"other":23.8,"newProgs":0,"newGeo":0,"newTex":0,"builtΔ":0}
+  worst {"dt":26.1,"sp":0,"render":3.1,"pipeline":3.1,"other":22.5,"newProgs":0,"newGeo":0,"newTex":0,"builtΔ":0}
+  worst {"dt":25.8,"sp":0,"render":6,"pipeline":6,"other":18.9,"newProgs":0,"newGeo":0,"newTex":0,"builtΔ":0}
+  worst {"dt":25.3,"sp":0,"render":2.9,"pipeline":2.9,"other":21.9,"newProgs":0,"newGeo":0,"newTex":0,"builtΔ":0}
+  adapt {"settledS":0,"enabled":false,"scale":1,"detail":0,"meanMs":0,"windows":0,"log":[]}
+
+meta {"loadMs":5878,"programsAtReady":81,"quality":"medium","pixelRatio":1,"mode":"c","gl":"ANGLE (Intel, Intel(R) UHD Graphics (0x0000A7A8) Direct3D11 vs_5_0 ps_5_0, D3D11)","css":[1920,1080],"dpr":1,"buffer":[1920,1080],"ua":"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36 Edg/158.0.0.0","res":1,"cdp":false,"thermalAtStart":null,"thermalAtEnd":null,"programKeys":"87 keys (dropped)"}
+written C:/Kuching3D-night-builds/em-bench-raw/A-base-2.json

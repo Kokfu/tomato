@@ -1,7 +1,7 @@
 // Flag registry truth table (node --test). N1-M1: v9, ux1, c1 and char are on by default in a browser; ?name=0 turns one off.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { getFlags, parseFlags, resetFlags } from '../../src/flags.ts';
+import { ECON_SYSTEMS, getFlags, parseFlags, resetFlags } from '../../src/flags.ts';
 import { setV9, v9Enabled } from '../../src/world/district/v9flag.ts';
 import { ux1Enabled } from '../../src/ui/QuickGuide.ts';
 import { charEnabled } from '../../src/player/character/CharacterProfile.ts';
@@ -45,7 +45,7 @@ test('the result is frozen; getFlags reads location once; no location means all 
   const had = g.location;
   delete g.location;
   resetFlags();
-  assert.deepEqual({ ...getFlags() }, { v9: false, ux1: false, c1: false, char: false, m5: false, life: false, m7: false, roads: false, signals: false, inferredSignals: false, icons: false, places: false, nightlight: false, malls: false, saradise: false, airport: false, lab: false });
+  assert.deepEqual({ ...getFlags() }, { v9: false, ux1: false, c1: false, char: false, m5: false, life: false, m7: false, roads: false, signals: false, inferredSignals: false, icons: false, places: false, nightlight: false, malls: false, saradise: false, airport: false, econ: false, ...Object.fromEntries(ECON_SYSTEMS.map((n) => [n, false])), lab: false });
   assert.equal(roadsEnabled(), false);
   setRoads(true);
   assert.equal(roadsEnabled(), true);
@@ -74,4 +74,18 @@ test('v9Enabled, ux1Enabled and charEnabled follow the registry', () => {
   }
   setV9(null);
   if (had === undefined) delete g.location; else g.location = had;
+});
+
+test('E0: every economy system is on by default, off with its own flag, and ?econ=0 turns them all off', () => {
+  const on = parseFlags('');
+  assert.equal(on.econ, true);
+  for (const n of ECON_SYSTEMS) assert.equal(on[n], true, n);
+  const off = parseFlags('?econ=0&ride=1');
+  assert.equal(off.econ, false);
+  for (const n of ECON_SYSTEMS) assert.equal(off[n], false, n);
+  assert.equal(off.m7, true, 'the N1-M7 play loop stays');
+  const one = parseFlags('?fuel=0');
+  assert.equal(one.fuel, false);
+  assert.equal(one.econ, true);
+  assert.equal(one.ride, true);
 });

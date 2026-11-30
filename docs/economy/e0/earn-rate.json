@@ -1,0 +1,36 @@
+{
+ "player": {
+  "speed": 8,
+  "stopSeconds": 25,
+  "crashEvery": 5,
+  "crashSpeed": 6
+ },
+ "from": [
+  "waterfront",
+  "india-street",
+  "cat-statue",
+  "kuching-mosque",
+  "old-courthouse",
+  "fort-margherita"
+ ],
+ "delivery": {
+  "offers": 45,
+  "perMinute": 1.68,
+  "best": 3.02,
+  "worst": 1.21,
+  "perMinuteAfterRepairs": 1.21,
+  "fare": 7.3,
+  "approach": 960,
+  "trip": 1663
+ },
+ "taxi": {
+  "offers": 46,
+  "perMinute": 1.98,
+  "best": 3.84,
+  "worst": 1.37,
+  "perMinuteAfterRepairs": 1.52,
+  "fare": 9.2,
+  "approach": 870,
+  "trip": 1628
+ }
+}

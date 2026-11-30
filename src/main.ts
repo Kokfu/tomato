@@ -620,6 +620,20 @@ async function boot(): Promise<void> {
     prepare: (o) => { prepareObject(o); },
   }) : null;
 
+  // E0: a saved game stands the player where they were on foot (not with `?econ=0`; a place without map data is ignored).
+  const resume = play?.resume && world.chunks.hasData(play.resume.x, play.resume.z) ? play.resume : null;
+  if (resume) player.position.set(resume.x, resume.y, resume.z);
+  const standAtResume = () => {
+    if (!resume) return;
+    const c = world.collision, g = c.groundAt(resume.x, resume.z, resume.y + 0.6);
+    // (if the map has changed under the saved place, the player stays at the usual start)
+    if ((!g.deck && c.inWater(resume.x, resume.z)) || c.insideBuilding(resume.x, resume.z, g.h)) return;
+    player.position.set(resume.x, g.h, resume.z);
+    player.heading = resume.heading;
+    tpc.yaw = resume.heading - Math.PI;
+    tpc.snap();
+  };
+
   const placePanel = new PlacePanel({
     places: world.places,
     nearby: () => world.places.near(player.position.x, player.position.z, 7, (cx, cz) => world.chunks.dataAt(cx, cz)),
@@ -770,9 +784,11 @@ async function boot(): Promise<void> {
     if (!spawnReady) {
       // Never let the player move before ground + collision at the spawn point exist.
       const p = world.chunks.progress();
-      spawnReady = world.chunks.isReady(spawn.x, spawn.z) && p > 0.6;
+      const from = resume ?? spawn;
+      spawnReady = world.chunks.isReady(from.x, from.z) && p > 0.6;
       if (spawnReady) {
         resetLocation();
+        standAtResume();
         applyInitialMode();
       } else menu.setLoading(p * 0.95, `Loading Kuching Waterfront… ${Math.round(p * 100)}%`, false);
     }

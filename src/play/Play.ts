@@ -2,6 +2,12 @@
 // vehicle hits something, the horn, the phone and saved progress. The pure parts (jobs, parking places, box tests,
 // the saved value) live beside this file and are unit-tested; this is the glue to the game.
 // Flag `m7` (on by default; `?m7=0` = the N1-M6 game: one car, nothing to earn, nothing collides with the traffic).
+// E0, flag `econ` (on by default): progress is saved as version 2 (save2.ts) with a ledger shown by the phone's Wallet,
+// and the player starts where they last stood. `?econ=0` plays and saves as N1-M7 did (save.ts).
+// E1a, flag `services` (off with `?econ=0`): the places to spend on (services.json) as minimap icons near the player,
+// and "Find the nearest..." on the phone, which sets a GPS route to the nearest of a kind by road.
+// E1b, flag `hire` (off with `?econ=0`): the vehicles parked by the rule are for hire (hire.ts): taking one pays the
+// unlock fee, a meter runs while it is driven and stops when the player gets out; the player's own vehicles are free.
 import * as THREE from 'three';
 import type { WorldManager } from '../world/WorldManager.ts';
 import type { PlayerController } from '../player/PlayerController.ts';
@@ -17,6 +23,7 @@ import { nearestDrivable } from '../vehicle/RoadQuery.ts';
 import { ENTER_RANGE, KIND_NAME } from '../vehicle/Driving.ts';
 import type { Driving } from '../vehicle/Driving.ts';
 import type { DriveKind } from '../vehicle/VehiclePhysics.ts';
+import { CAR_START } from '../vehicle/VehiclePhysics.ts';
 import { KIND, SIZE, rng } from '../life/traffic.ts';
 import type { Obstacle, Vehicle } from '../life/traffic.ts';
 import { PAINTS, TAXI_PAINT } from '../life/LifeRender.ts';
@@ -32,11 +39,19 @@ import { arrive, arrived, formatRM, goalOf, makeOffers, parTime, sen, startJob }
 import type { Job, JobKind, Offer } from './missions.ts';
 import { describeSite, isPublicLandmark, sitesOf } from './sites.ts';
 import type { JobsFile, Site } from './sites.ts';
-import { freshSave, loadSave, writeSave } from './save.ts';
-import type { SaveState } from './save.ts';
+import { loadSave, writeSave } from './save.ts';
+import type { SavedVehicle } from './save.ts';
+import { currentVehicle, freshSave2, loadProgress, migrateV1, setCurrentVehicle, toV1, writeSave2 } from './save2.ts';
+import type { Hire, Owned, Save2, Walker } from './save2.ts';
+import { canHire, hirePrice, meterOwed, meterView, perMinute, unlockFee } from './hire.ts';
+import { emptyLedger, incomeRows, recordIncome, recordSpending, spendingRows, totalIncome, totalSpending } from './ledger.ts';
+import type { IncomeCategory, LedgerRow, SpendCategory } from './ledger.ts';
+import { getFlags } from '../flags.ts';
+import { FINDABLE, SERVICE_KINDS, ServiceGrid, describeService, nearestByRoad, nearestStraight, parseServices } from './services.ts';
+import type { ServiceGroup, ServicePlace, ServicePlaces } from './services.ts';
 
-/** A vehicle standing parked: one placed by the rule (`key`), or one the player left behind. */
-export interface Parked extends ParkedDraw { drive: DriveKind; key: string | null; chunk: string | null }
+/** A vehicle standing parked: one placed by the rule (`key`), or one the player left behind (`owned`: their own). */
+export interface Parked extends ParkedDraw { drive: DriveKind; key: string | null; chunk: string | null; owned?: string | null }
 
 export interface PlayHost {
   world: WorldManager;
@@ -58,7 +73,13 @@ export interface PlayHost {
   prepare(o: THREE.Object3D): void;
 }
 
-const JOB_ID = 'job-goal', TAXI_ID = 'job-taxi';
+const JOB_ID = 'job-goal', TAXI_ID = 'job-taxi', SERVICE_ID = 'service-goal';
+/** E1a: minimap icons are shown for places within this distance (m), at most NEAR_MAX of them, nearest first. */
+const NEAR_R = 400, NEAR_MAX = 24;
+/** E1a: "Find the nearest..." routes to at most this many of the nearest in a straight line, one a frame. */
+const FIND_ROUTES = 6;
+/** E1a: after services.json fails to load, the minimap's lookup asks for it again only after this many seconds. */
+const SERVICES_RETRY = 30;
 const JOB_TITLE: Record<JobKind, string> = { delivery: 'Food delivery', taxi: 'Taxi fare' };
 /** Parked vehicles become walls for the walking player within this distance; the driven vehicle tests boxes within `HIT`. */
 const WALLS = 6, WALL_RANGE = 14, HIT = 9;
@@ -69,8 +90,13 @@ export class Play {
   readonly parked: Parked[] = [];
   readonly sfx = new Sfx();
   readonly phone: Phone;
-  /** Progress as it would be saved now. */
-  readonly stats: SaveState;
+  /** Progress as last loaded or saved (`money` above is the wallet in play). */
+  readonly book: Save2;
+  /** Money in and out since the page was loaded. */
+  readonly session = emptyLedger();
+  /** Where a saved game stands the player at the start (null: the usual start). */
+  readonly resume: Walker | null;
+  private readonly econ = getFlags().econ;
   /** Offers last shown by the phone. */
   offersShown: Offer[] = [];
   /** Collisions that did damage, and the hardest blow (tests and diagnostics). */
@@ -115,19 +141,52 @@ export class Play {
   private shownMoney = '';
   private shownJob = '';
   private draw: Parked[] = [];
+  private readonly servicesOn = getFlags().services;
+  /** E1a: the places to spend on, once services.json has loaded (null before, and always with the flag off). */
+  services: ServicePlaces | null = null;
+  private serviceGrid: ServiceGrid | null = null;
+  private servicesLoading: Promise<ServicePlaces> | null = null;
+  private serviceAcc = 1;
+  /** When (game time) the place data last failed to load: the 4 Hz lookup asks again only after SERVICES_RETRY s. */
+  private servicesFailed = -Infinity;
+  /** E1a: the places near the player (minimap icons), worked out four times a second. */
+  readonly nearPlaces: ServicePlace[] = [];
+  /** E1a: the place "Find the nearest..." last routed to. */
+  serviceGoal: ServicePlace | null = null;
+  private finding = false;
+  private readonly hireOn = getFlags().hire;
+  /** E1b: the hire price of each kind, as the take prompt shows it (worked out once, not every frame). */
+  private readonly prices = { hatch: hirePrice('hatch'), kapcai: hirePrice('kapcai'), taxi: hirePrice('taxi'), pickup: hirePrice('pickup') } satisfies Record<DriveKind, string>;
+  /** E1b: what the meter of the hire in progress has run up so far (taken, or let go while the wallet was empty). */
+  private meterTaken = 0;
+  private meterAcc = 0;
+  private meterDry = false;
+  /** E1b: the player's own vehicles left standing somewhere in a saved game, put back once their ground has loaded. */
+  private restore: Owned[] = [];
   private box: Box = { x: 0, z: 0, heading: 0, half: 1, hw: 1 };
   private other: Box = { x: 0, z: 0, heading: 0, half: 1, hw: 1 };
 
   constructor(host: PlayHost) {
     this.host = host;
     // saved progress: money, jobs done, and the vehicle the player had (put back where it was left)
-    const saved = loadSave();
-    this.stats = saved ?? freshSave();
-    this.money = this.stats.money;
-    if (saved?.vehicle) {
-      const v = saved.vehicle;
-      host.driving.setVehicle(v.kind, v.paint, v.damage);
-      host.driving.start = { x: v.x, z: v.z, heading: v.heading };
+    if (this.econ) {
+      const { save, migrated } = loadProgress();
+      this.book = save;
+      if (migrated) writeSave2(save);
+    } else {
+      const old = loadSave();
+      this.book = old ? migrateV1(old) : freshSave2();
+    }
+    this.money = this.book.money;
+    this.resume = this.econ ? this.book.walker : null;
+    if (this.hireOn) {
+      if (this.book.hire) this.meterTaken = meterOwed(this.book.hire.kind, this.book.hire.minutes);
+      this.restore = this.book.owned.filter((o) => o.id !== this.book.using);
+    }
+    const mine = currentVehicle(this.book);
+    if (mine) {
+      host.driving.setVehicle(mine.kind, mine.paint, mine.damage);
+      if (mine.at) host.driving.start = { ...mine.at };
     }
 
     const hud = document.getElementById('hud')!;
@@ -153,6 +212,7 @@ export class Play {
     host.world.scene.add(this.beacon);
 
     this.phone = new Phone({
+      apps: this.econ,
       canOpen: () => host.canOpenPhone(),
       onOpenChange: (open) => host.onPhone(open),
       status: () => this.status(),
@@ -161,6 +221,9 @@ export class Play {
       cancelJob: () => this.cancelJob(),
       showRoute: () => this.route(),
       findTaxi: () => this.findTaxi(),
+      places: this.servicesOn,
+      placeKinds: () => this.placeKinds(),
+      findNearest: (group) => this.findNearest(group as ServiceGroup),
       repair: () => this.repair(),
       save: () => this.save(),
       openGps: () => host.openGps(),
@@ -185,6 +248,51 @@ export class Play {
     // getting out: a place inside a parked vehicle's outline is not free (their walls are down while driving)
     host.driving.spotTaken = (x, z) => this.draw.some((q) => this.reach(q, x, z) < 0.45);
     this.showMoney();
+    if (this.servicesOn) host.minimap.services = { near: this.nearPlaces, goal: null, goalId: SERVICE_ID };
+    // (the place the player stands is worth keeping: with the economy, a page that is hidden, left or reloaded saves.
+    // Only as it goes out of sight: closing a tab that was already hidden writes nothing, so an old tab cannot put its
+    // progress over a newer one's.)
+    if (this.econ) document.addEventListener('visibilitychange', () => { if (document.hidden && this.time > 0) this.save(); });
+  }
+
+  /** Totals shown by tests and the phone. */
+  get stats(): { delivery: number; taxi: number; earned: number } {
+    return { delivery: this.book.jobs.delivery, taxi: this.book.jobs.taxi, earned: this.book.earned };
+  }
+
+  /** Money in, entered in both ledgers. */
+  credit(category: IncomeCategory, amount: number): void {
+    this.money = sen(this.money + amount);
+    this.book.earned = sen(this.book.earned + amount);
+    recordIncome(this.book.ledger, category, amount);
+    recordIncome(this.session, category, amount);
+    this.showMoney(true);
+  }
+
+  /** Money out, entered in both ledgers. False (and nothing taken) when there is not enough. */
+  debit(category: SpendCategory, amount: number, flash = true): boolean {
+    if (!(amount > 0) || this.money < amount) return false;
+    this.money = sen(this.money - amount);
+    this.book.spent = sen(this.book.spent + amount);
+    recordSpending(this.book.ledger, category, amount);
+    recordSpending(this.session, category, amount);
+    this.showMoney(flash);
+    return true;
+  }
+
+  /** The player's vehicle as it stands (before its area has loaded: where it was saved, or where it starts). */
+  private vehicleNow(): SavedVehicle {
+    const d = this.host.driving, at = d.placed ? d.car : d.start;
+    return { kind: d.kind, x: at.x, z: at.z, heading: at.heading, damage: d.damage, paint: d.paint };
+  }
+
+  /** Where a saved game should stand the player: here on foot, or beside the vehicle being driven. */
+  private walkerNow(): Walker | null {
+    const { player, driving, world } = this.host;
+    if (!driving.active) { const p = player.position; return { x: p.x, y: p.y, z: p.z, heading: player.heading }; }
+    const spot = driving.besideSpot(), car = driving.car;
+    if (!spot) return null;
+    return { x: spot[0], y: world.collision.groundAt(spot[0], spot[1], car.y + 0.6).h, z: spot[1], heading: Math.atan2(car.x - spot[0], car.z - spot[1]) };
   }
 
   /** After the first click: audio may start. */
@@ -281,8 +389,9 @@ export class Play {
     let n = 0;
     for (const p of job.made) {
       if (p.key && this.taken.has(p.key)) continue;
-      // (not on top of the player's own vehicle, wherever that stands)
+      // (not on top of the player's own vehicle, wherever that stands, nor of one the player left standing)
       if (car.placed && Math.hypot(p.x - car.car.x, p.z - car.car.z) < 6) continue;
+      if (this.hireOn && this.parked.some((q) => !q.key && Math.hypot(p.x - q.x, p.z - q.z) < 6)) continue;
       this.parked.push(p);
       n++;
     }
@@ -320,14 +429,23 @@ export class Play {
     if (!p || d.active) return false;
     const i = this.parked.indexOf(p);
     if (i < 0) return false;
+    // E1b: a vehicle that is not the player's own is hired: the unlock fee first, or it stays where it is
+    const hired = this.hireOn && !p.owned, wasHire = this.hireOn ? this.book.hire : null;
+    if (hired && !canHire(this.money, p.drive)) {
+      this.host.toast(`Hiring this ${KIND_NAME[p.drive].toLowerCase()} costs ${formatRM(unlockFee(p.drive))}; you have ${formatRM(this.money)}. Earn it with a delivery first (the phone).`, 4);
+      return false;
+    }
     this.parked.splice(i, 1);
     if (p.key) this.taken.add(p.key);
     {
       // (a vehicle from a saved game whose area has not loaded yet stays where it was saved)
-      const at = d.placed ? d.car : d.start;
-      this.parked.push(this.make(d.kind, d.paint, d.damage, at.x, at.z, at.heading, null, null, d.placed ? d.car.y : undefined));
-      // (no more than three vehicles are left about: the one furthest away goes)
-      const left = this.parked.filter((q) => !q.key);
+      const old = this.vehicleNow();
+      setCurrentVehicle(this.book, this.book.using, old);
+      const behind = this.make(old.kind, old.paint, old.damage, old.x, old.z, old.heading, null, null, d.placed ? d.car.y : undefined);
+      behind.owned = this.book.using;
+      this.parked.push(behind);
+      // (no more than three vehicles are left about: the one furthest away goes. E1b: never one of the player's own)
+      const left = this.parked.filter((q) => !q.key && !(this.hireOn && q.owned));
       if (left.length > 3) {
         const { x, z } = this.host.player.position;
         left.sort((a, b) => Math.hypot(b.x - x, b.z - z) - Math.hypot(a.x - x, a.z - z));
@@ -336,6 +454,16 @@ export class Play {
     }
     d.setVehicle(p.drive, p.paint, p.damage);
     d.adopt(p.x, p.z, p.heading);
+    setCurrentVehicle(this.book, p.owned ?? null, this.vehicleNow());
+    if (hired && this.book.hire) {
+      const fee = unlockFee(p.drive), bike = p.drive === 'kapcai';
+      this.debit('hire', fee);
+      this.book.hire.minutes = 0;
+      this.meterTaken = 0;
+      this.meterAcc = 0;
+      this.meterDry = false;
+      this.host.toast(`${KIND_NAME[p.drive]} hired for ${formatRM(fee)}. The meter runs at ${formatRM(perMinute(p.drive))} a minute while you ${bike ? 'ride' : 'drive'} it, and stops when you get ${bike ? 'off' : 'out'}.`, 4.5);
+    } else if (wasHire && !this.book.hire) this.host.toast(`The ${KIND_NAME[wasHire.kind].toLowerCase()}'s hire has ended. Your own ${KIND_NAME[p.drive].toLowerCase()} costs nothing.`, 3);
     this.near = null;
     this.clearWalls();
     // (the taken vehicle must not be drawn as a parked one for another frame, under the player's own model)
@@ -343,6 +471,37 @@ export class Play {
     const at = this.draw.indexOf(p);
     if (at >= 0) this.draw.splice(at, 1);
     return true;
+  }
+
+  /** E1b: the meter takes what it has run up since the last step; with an empty wallet it lets that step go. */
+  private runMeter(h: Hire): void {
+    const owed = meterOwed(h.kind, h.minutes);
+    if (owed <= this.meterTaken + 1e-9) return;
+    const step = sen(owed - this.meterTaken);
+    this.meterTaken = owed;
+    if (this.debit('hire', step, false)) this.meterDry = false;
+    else if (!this.meterDry) {
+      this.meterDry = true;
+      this.host.toast('Your wallet is empty: the hire company lets the meter run unpaid until you earn again.', 4);
+    }
+    this.phone.refresh();
+  }
+
+  /** E1b: the player's own vehicles that a saved game left standing somewhere, put back once their ground has loaded. */
+  private restoreOwned(): void {
+    const c = this.host.world.collision;
+    for (let i = this.restore.length - 1; i >= 0; i--) {
+      const o = this.restore[i], at = o.at ?? CAR_START;
+      if (!c.isLoaded(at.x, at.z)) continue;
+      this.restore.splice(i, 1);
+      if (this.parked.some((q) => q.owned === o.id)) continue;
+      // (a vehicle placed by the rule that has come to stand there gives way to it)
+      for (let j = this.parked.length - 1; j >= 0; j--) { const r = this.parked[j]; if (r.key && Math.hypot(r.x - at.x, r.z - at.z) < 6) this.parked.splice(j, 1); }
+      const q = this.make(o.kind, o.paint, o.damage, at.x, at.z, at.heading, null, null);
+      q.owned = o.id;
+      this.parked.push(q);
+      this.stale = true;
+    }
   }
 
   private clearWalls(): void {
@@ -432,6 +591,81 @@ export class Play {
     })();
     this.loading.catch(() => { this.loading = null; });
     return this.loading;
+  }
+
+  // ---- places to spend on (E1a) -----------------------------------------------------------------------------------
+
+  /** services.json, fetched once with the build's data hash (it is in `computeDataHash`, vite.config.ts). */
+  private loadServices(): Promise<ServicePlaces> {
+    this.servicesLoading ??= (async () => {
+      const r = await fetch(withDataVersion(`${this.host.baseUrl}${DATA_ROOT}/services.json`));
+      if (!r.ok) throw new Error(`services.json ${r.status}`);
+      const s = parseServices(await r.json());
+      this.services = s;
+      this.serviceGrid = new ServiceGrid(s.places.filter((p) => FINDABLE.includes(p.group)));
+      return s;
+    })();
+    this.servicesLoading.catch((e) => { console.warn('Place data unavailable:', e); this.servicesLoading = null; this.servicesFailed = this.time; });
+    return this.servicesLoading;
+  }
+
+  /** Four times a second: which places stand near the player (the minimap draws their icons). */
+  private lookNear(x: number, z: number): void {
+    if (!this.serviceGrid) {
+      // (a failed fetch is asked again now and then, not four times a second)
+      if (!this.servicesLoading && this.time - this.servicesFailed >= SERVICES_RETRY) void this.loadServices().catch(() => undefined);
+      return;
+    }
+    this.serviceGrid.near(x, z, NEAR_R, this.nearPlaces, NEAR_MAX);
+  }
+
+  /** The phone's list of kinds, each with how far the nearest is in a straight line (once the places are loaded). */
+  private placeKinds(): { group: string; title: string; icon: string; sub: string }[] {
+    const { x, z } = this.host.player.position, s = this.services;
+    if (!s) void this.loadServices().catch(() => undefined);
+    return FINDABLE.map((group) => {
+      const k = SERVICE_KINDS[group], list = s?.byGroup.get(group) ?? [];
+      const near = s ? nearestStraight(list, x, z, 1)[0] : undefined;
+      return { group, title: k.title, icon: k.icon, sub: !s ? '' : near ? `about ${formatDistance(Math.max(10, Math.round(near.d / 10) * 10))}` : 'none mapped' };
+    });
+  }
+
+  /**
+   * "Find the nearest...": of the nearest few of a kind in a straight line, the one nearest by road, and a GPS route
+   * to it. Routes are searched one a frame, only now (a phone action). Resolves to null when routed, else why not.
+   */
+  async findNearest(group: ServiceGroup): Promise<string | null> {
+    if (!this.servicesOn || this.finding) return 'Still looking…';
+    const kind = SERVICE_KINDS[group];
+    this.finding = true;
+    try {
+      let s: ServicePlaces;
+      try { [s] = await Promise.all([this.loadServices(), this.load()]); } catch { return 'Place data could not be loaded.'; }
+      const g = this.graph!, p = this.host.player.position, x0 = p.x, z0 = p.z;
+      const stopping = (e: number) => isStoppingEdge(g, e);
+      const cands = nearestStraight(s.byGroup.get(group) ?? [], x0, z0, FIND_ROUTES);
+      const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
+      let first = true;
+      const found = await nearestByRoad(cands, async (c) => {
+        // (one route a frame: the first now, the rest after the next frames)
+        if (!first) await frame();
+        first = false;
+        return g.route(x0, z0, c.place.x, c.place.z, { maxSnapStart: 250, maxSnap: 160, endEdge: stopping })?.length ?? null;
+      }, FIND_ROUTES);
+      if (!found) return cands.length ? `No ${kind.title.toLowerCase()} can be reached by road from here.` : `No ${kind.title.toLowerCase()} is mapped.`;
+      const place = found.best.place, name = describeService(place);
+      // (the GPS plans its own route to the place: in the next frame)
+      await frame();
+      if (this.host.minimap.services) this.host.minimap.services.goal = place;
+      const nav = await this.host.minimap.routeTo(this.target(SERVICE_ID, name, place.x, place.z));
+      if (!nav) return 'The GPS is busy: try again.';
+      this.serviceGoal = place;
+      // (the GPS starts a drive route only near a road: off it, it says why and points the way)
+      this.host.toast(nav.route ? `GPS: ${name}, ${formatDistance(found.length)} by road.` : `GPS: ${name}. ${nav.reason || 'No road route from here yet.'}`, 4);
+      return null;
+    } finally {
+      this.finding = false;
+    }
   }
 
   /** The mapped street a place stands on (the name of the nearest public carriageway), worked out when it is shown. */
@@ -541,15 +775,13 @@ export class Play {
       return;
     }
     this.job = null;
-    this.money = sen(this.money + pay.total);
-    this.stats.earned = sen(this.stats.earned + pay.total);
-    this.stats[job.offer.kind]++;
+    this.credit(job.offer.kind, pay.total);
+    this.book.jobs[job.offer.kind]++;
     this.paid.push({ kind: job.offer.kind, total: pay.total, tip: pay.tip });
     if (minimap.nav?.target.id === JOB_ID) minimap.clearRoute();
     this.beacon.visible = false; this.beaconAt = null; this.goalStop = null;
     this.sfx.cash();
     this.host.toast(`${job.offer.kind === 'taxi' ? 'Fare paid' : 'Delivered'}: ${formatRM(pay.fare)}${pay.tip > 0 ? ` + ${formatRM(pay.tip)} tip` : ', no tip'}. The phone has more jobs.`, 5);
-    this.showMoney(true);
     this.showJob();
     this.save();
     this.phone.refresh();
@@ -559,27 +791,26 @@ export class Play {
 
   private repair(): void {
     const d = this.host.driving, cost = repairCost(d.damage);
-    if (cost <= 0 || this.money < cost) return;
-    this.money = sen(this.money - cost);
+    if (!this.debit('repair', cost)) return;
     d.repair();
-    this.showMoney(true);
     this.host.toast(`Repaired for ${formatRM(cost)}.`, 2.5);
     this.save();
   }
 
   /** Store the progress. False when the browser would not keep it (the game carries on). */
   save(): boolean {
-    const d = this.host.driving, s = this.stats;
+    const s = this.book;
     s.money = this.money;
-    // (after a reload the vehicle is not stood on its ground until its area has loaded: it is still where it was saved)
-    const at = d.placed ? d.car : d.start;
-    s.vehicle = { kind: d.kind, x: at.x, z: at.z, heading: at.heading, damage: d.damage, paint: d.paint };
-    return writeSave(s);
+    setCurrentVehicle(s, s.using, this.vehicleNow());
+    if (!this.econ) return writeSave(toV1(s));
+    s.walker = this.walkerNow();
+    return writeSave2(s);
   }
 
   private status(): PhoneStatus {
     const d = this.host.driving, job = this.job, cost = repairCost(d.damage);
     const inTaxi = d.active && d.kind === 'taxi';
+    const h = this.hireOn ? this.book.hire : null, mine = this.book.owned[0];
     return {
       money: formatRM(this.money),
       job: job ? {
@@ -588,10 +819,24 @@ export class Play {
         place: describeSite(goalOf(job)),
         pay: `${formatRM(job.offer.fare)} + tip`,
       } : null,
-      vehicle: { name: `${KIND_NAME[d.kind]}${d.active ? '' : ' (parked)'}`, driving: d.active, damage: d.damage, repair: cost > 0 ? formatRM(cost) : null, canRepair: this.money >= cost },
+      vehicle: {
+        name: `${KIND_NAME[d.kind]}${d.active ? '' : ' (parked)'}`, driving: d.active, damage: d.damage, repair: cost > 0 ? formatRM(cost) : null, canRepair: this.money >= cost,
+        hire: h ? { kind: KIND_NAME[h.kind], ...meterView(h.kind, h.minutes) } : null,
+        note: this.hireOn ? `${mine ? `Your own ${KIND_NAME[mine.kind].toLowerCase()} costs nothing. ` : ''}Other parked vehicles are for hire: walk up to one. ${this.prices.kapcai} (a taxi ${formatRM(perMinute('taxi'))} a minute), only while you drive it.` : undefined,
+      },
       stats: `${this.stats.delivery} deliveries · ${this.stats.taxi} fares · ${formatRM(this.stats.earned)} earned`,
+      wallet: this.walletView(),
       taxiBlock: inTaxi ? '' : this.host.life ? 'Fares are driven in a taxi: get into one first.' : 'Fares are driven in a taxi, and no vehicles stand parked with ?life=0.',
       taxiNear: inTaxi ? null : this.taxiNear(),
+    };
+  }
+
+  private walletView(): PhoneStatus['wallet'] {
+    const all = this.book.ledger, now = this.session;
+    const view = (rows: LedgerRow[]) => rows.map((r) => ({ id: r.id, label: r.label, session: formatRM(r.session), all: formatRM(r.all) }));
+    return {
+      income: { rows: view(incomeRows(now, all)), session: formatRM(totalIncome(now)), all: formatRM(totalIncome(all)) },
+      spending: { rows: view(spendingRows(now, all)), session: formatRM(totalSpending(now)), all: formatRM(totalSpending(all)) },
     };
   }
 
@@ -619,7 +864,15 @@ export class Play {
     if (!running) { if (this.hornHeld) { this.hornHeld = false; this.sfx.hornOff(); } return; }
     this.time += dt;
     const p = player.position;
+    // E1b: the hire meter runs while the hired vehicle is driven (the money is taken in steps, four checks a second)
+    const hired = this.hireOn ? this.book.hire : null;
+    if (hired && driving.active) {
+      hired.minutes += dt / 60;
+      if ((this.meterAcc += dt) >= 0.25) { this.meterAcc = 0; this.runMeter(hired); }
+    }
     if (this.job?.stage === 'dropoff') this.job.time += dt;
+    // E1a: the places near the player, four times a second (a grid lookup; nothing else of the places runs a frame)
+    if (this.servicesOn && (this.serviceAcc += dt) >= 0.25) { this.serviceAcc = 0; this.lookNear(p.x, p.z); }
 
     // the horn
     const want = (this.hornKey || this.hornTouch) && driving.active && inputOn;
@@ -632,6 +885,13 @@ export class Play {
     if (driving.active !== this.wasDriving) {
       this.wasDriving = driving.active;
       if (driving.active) this.clearWalls();
+      else if (hired) {
+        // (the step reached since the last check is taken now, so the meter shown is the meter paid)
+        this.runMeter(hired);
+        const m = meterView(hired.kind, hired.minutes);
+        this.host.toast(`Meter stopped at ${m.owed} (${m.time}). It runs again when you ${hired.kind === 'kapcai' ? 'ride' : 'drive'} on.`, 3);
+        this.phone.refresh();
+      }
       if (driving.active && !this.hinted && !this.job && this.stats.delivery + this.stats.taxi === 0) {
         this.hinted = true;
         this.host.toast(this.host.touch ? 'Tap the phone button for delivery and taxi jobs.' : 'Press T for the phone: delivery and taxi jobs.', 4.5);
@@ -676,6 +936,7 @@ export class Play {
         life.extraObstacles = obs;
       }
     }
+    if (this.restore.length && this.tick % 12 === 5) this.restoreOwned();
     let near: Parked | null = null;
     if (!driving.active) {
       const c = world.collision;
@@ -703,6 +964,7 @@ export class Play {
     this.near = near;
     // (the player's own vehicle, when it is in reach too, is what E gets into)
     driving.nearKind = near && inputOn ? near.drive : null;
+    driving.nearPrice = near && inputOn && this.hireOn && !near.owned ? this.prices[near.drive] : null;
 
     if (this.job) {
       if (this.tick % 15 === 0) this.stepJob();

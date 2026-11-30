@@ -1,0 +1,91 @@
+// E0 (PLAN_ECONOMY.md): every price and rate of the economy, read from economy.json (bundled at build time, so no extra
+// download) and checked when it is loaded: each value must be present, a finite number and inside its range, and a key
+// the game does not know is an error (a misspelt price would otherwise be silently ignored). The unit test runs the same
+// check, so a bad edit fails there first. Pure (no three.js, no DOM). All prices are invented (docs/LIMITATIONS.md).
+import raw from './economy.json' with { type: 'json' };
+
+/** One number between two limits. */
+interface Num { readonly num: readonly [number, number] }
+/** Three prices, one per upgrade tier, each dearer than the one before. */
+interface Tiers { readonly tiers: readonly [number, number] }
+interface Group { readonly [key: string]: Num | Tiers | Group }
+type Values<S> = { readonly [K in keyof S]: S[K] extends Num ? number : S[K] extends Tiers ? readonly [number, number, number] : Values<S[K]> };
+
+const num = (lo: number, hi: number): Num => ({ num: [lo, hi] });
+const tiers = (lo: number, hi: number): Tiers => ({ tiers: [lo, hi] });
+/** An everyday price in ringgit, and a large one (vehicles, a house). */
+const price = num(0.05, 500), big = num(1, 100_000);
+const factor = num(1, 5), share = num(0, 1), count = num(1, 100), hour = num(0, 24), stars = num(1, 5);
+
+const fare = { base: price, perKm: price };
+const par = { seconds: num(0, 600), metresPerSecond: num(1, 50) };
+const tank = { rangeKm: num(1, 1000), perKm: price };
+
+const SPEC = {
+  fares: {
+    delivery: fare, taxi: fare, ride: fare, express: fare,
+    cargo: { ...fare, perLoadUnit: price, dawnFactor: factor, dawnFromHour: hour, dawnToHour: hour },
+    courier: { perDrop: price, perKm: price, roundBonus: share, dropsMin: count, dropsMax: count },
+    tour: { base: price, perStop: price, stops: count },
+  },
+  tips: { delivery: share, taxi: share, express: share, tour: share, perCrash: share, par, expressPar: par },
+  surge: { rain: factor, night: factor, rush: factor, nearHotelsAndMalls: factor, max: factor },
+  rating: { start: stars, min: stars, max: stars, shortOffersBelow: stars },
+  fuel: { hatch: tank, kapcai: tank, pickup: tank },
+  repair: { base: price, perDamage: price, minDamage: share, kapcaiFactor: num(0.1, 5), pickupFactor: num(0.1, 5), mobileFactor: factor, mobileFee: price },
+  upgrades: { engine: tiers(1, 5000), brakes: tiers(1, 5000), tyres: tiers(1, 5000), kapcaiFactor: num(0.1, 5) },
+  paint: { vehicle: price, outfitMin: price, outfitMax: price },
+  hire: { unlock: price, perMinute: price, taxiPerMinute: price },
+  vehicles: { usedKapcai: big, pickup: big, taxi: big, saloon: big, suv: big },
+  home: { roomPerDay: price, housePerDay: price, house: big, roomParking: count, houseParking: count },
+  fines: { redLight: price, oneWay: price, lateFactor: factor, dueDays: count },
+  photo: { landmark: price, artwork: price, setBonus: price },
+  trials: { entry: price, bronze: price, silver: price, gold: price, repeatGold: price },
+  ferry: { perPassenger: price, passengersMin: count, passengersMax: count },
+  upkeep: { roadTax: price, daysPerWeek: count },
+  unlocks: { expressJobs: count, cargoJobs: count, courierJobs: count, tourRating: stars, tourRides: count, tourPhotos: count, houseWeeksRentPaid: count },
+} satisfies Group;
+
+export type Economy = Values<typeof SPEC>;
+
+function inRange(v: unknown, [lo, hi]: readonly [number, number], path: string): number {
+  if (typeof v !== 'number' || !Number.isFinite(v) || v < lo || v > hi) throw new Error(`economy.json: ${path} must be a number from ${lo} to ${hi}, not ${JSON.stringify(v)}`);
+  return v;
+}
+
+function read(spec: Num | Tiers | Group, v: unknown, path: string): unknown {
+  if ('num' in spec) return inRange(v, (spec as Num).num, path);
+  if ('tiers' in spec) {
+    if (!Array.isArray(v) || v.length !== 3) throw new Error(`economy.json: ${path} must be a list of three prices`);
+    const list = v.map((x, i) => inRange(x, (spec as Tiers).tiers, `${path}[${i}]`));
+    if (!(list[0] < list[1] && list[1] < list[2])) throw new Error(`economy.json: ${path} must rise from tier to tier`);
+    return Object.freeze(list);
+  }
+  if (!v || typeof v !== 'object' || Array.isArray(v)) throw new Error(`economy.json: ${path} is missing`);
+  const o = v as Record<string, unknown>, group = spec as Group;
+  for (const key of Object.keys(o)) if (!Object.hasOwn(group, key)) throw new Error(`economy.json: ${path}.${key} is not a known value`);
+  return Object.freeze(Object.fromEntries(Object.entries(group).map(([key, s]) => [key, read(s, o[key], `${path}.${key}`)])));
+}
+
+/** A tuning value checked and frozen. Throws, naming the value, on anything missing, unknown or out of range. */
+export function parseEconomy(data: unknown): Economy {
+  const e = read(SPEC, data, 'economy') as Economy;
+  const check = (ok: boolean, what: string) => { if (!ok) throw new Error(`economy.json: ${what}`); };
+  const { fares, surge, rating, trials, ferry, paint, unlocks } = e;
+  check(fares.cargo.dawnFromHour < fares.cargo.dawnToHour, 'the dawn market run must end after it begins');
+  check(fares.courier.dropsMin <= fares.courier.dropsMax, 'a courier round has at least as many drops at most as at least');
+  check([surge.rain, surge.night, surge.rush, surge.nearHotelsAndMalls].every((f) => f <= surge.max), 'no single surge factor may pass surge.max');
+  check(rating.min <= rating.start && rating.start <= rating.max, 'the starting rating must lie between rating.min and rating.max');
+  check(unlocks.tourRating <= rating.max, 'the tour rating cannot be above rating.max');
+  check(trials.bronze <= trials.silver && trials.silver <= trials.gold, 'medals must pay more the better they are');
+  check(ferry.passengersMin <= ferry.passengersMax, 'ferry.passengersMin must not pass passengersMax');
+  check(paint.outfitMin <= paint.outfitMax, 'paint.outfitMin must not pass outfitMax');
+  return e;
+}
+
+const ECONOMY = parseEconomy(raw);
+
+/** One section of the tuning file: `tuning('fares').taxi.perKm`. */
+export function tuning<K extends keyof Economy>(section: K): Economy[K] {
+  return ECONOMY[section];
+}

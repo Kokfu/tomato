@@ -1,0 +1,984 @@
+{
+ "baseline": "production build of eb521e8 (night 2; later night-2 commits change only docs and tests)",
+ "candidate": "production build of E0",
+ "setup": "drive-bench --mobile --quality=low --cpu=4 --scenarios=A,C,E --runs=2, emulated phone on Intel UHD, five alternating pairs",
+ "noise": "pairs 1-3 ran with other sessions loading the machine (CPU 24-100 %) and are kept but not compared; pairs 4-5 waited for CPU under 35 % (base 4 began at 43 %). The check for other bench processes failed with a quoting error, so quiet means CPU load only",
+ "quietMean": [
+  {
+   "scenario": "A stationary cold",
+   "base": {
+    "avgFps": 59.8,
+    "medianMs": 16.7,
+    "p95Ms": 18.4,
+    "over50": 0,
+    "maxCalls": 123,
+    "maxTrisK": 445,
+    "peakHeapMB": 243.1
+   },
+   "e0": {
+    "avgFps": 59.8,
+    "medianMs": 16.7,
+    "p95Ms": 18.3,
+    "over50": 0,
+    "maxCalls": 123,
+    "maxTrisK": 445,
+    "peakHeapMB": 238
+   }
+  },
+  {
+   "scenario": "C block loop cold",
+   "base": {
+    "avgFps": 58.1,
+    "medianMs": 16.7,
+    "p95Ms": 19.9,
+    "over50": 5.5,
+    "maxCalls": 161,
+    "maxTrisK": 487,
+    "peakHeapMB": 131.7
+   },
+   "e0": {
+    "avgFps": 59.7,
+    "medianMs": 16.7,
+    "p95Ms": 18.1,
+    "over50": 0,
+    "maxCalls": 161,
+    "maxTrisK": 487,
+    "peakHeapMB": 130.7
+   }
+  },
+  {
+   "scenario": "E central loop cold",
+   "base": {
+    "avgFps": 58.7,
+    "medianMs": 16.7,
+    "p95Ms": 18.7,
+    "over50": 30,
+    "maxCalls": 176,
+    "maxTrisK": 575,
+    "peakHeapMB": 182
+   },
+   "e0": {
+    "avgFps": 59.6,
+    "medianMs": 16.7,
+    "p95Ms": 18,
+    "over50": 9,
+    "maxCalls": 177,
+    "maxTrisK": 576,
+    "peakHeapMB": 166.9
+   }
+  },
+  {
+   "scenario": "A stationary warm1",
+   "base": {
+    "avgFps": 59.9,
+    "medianMs": 16.7,
+    "p95Ms": 18.1,
+    "over50": 0,
+    "maxCalls": 145,
+    "maxTrisK": 466,
+    "peakHeapMB": 145.7
+   },
+   "e0": {
+    "avgFps": 59.7,
+    "medianMs": 16.7,
+    "p95Ms": 18,
+    "over50": 0.5,
+    "maxCalls": 152,
+    "maxTrisK": 474,
+    "peakHeapMB": 164.8
+   }
+  },
+  {
+   "scenario": "C block loop warm1",
+   "base": {
+    "avgFps": 54,
+    "medianMs": 16.7,
+    "p95Ms": 28.7,
+    "over50": 55,
+    "maxCalls": 165,
+    "maxTrisK": 488,
+    "peakHeapMB": 130.8
+   },
+   "e0": {
+    "avgFps": 59.7,
+    "medianMs": 16.7,
+    "p95Ms": 18,
+    "over50": 0,
+    "maxCalls": 165,
+    "maxTrisK": 489,
+    "peakHeapMB": 124.2
+   }
+  },
+  {
+   "scenario": "E central loop warm1",
+   "base": {
+    "avgFps": 59.8,
+    "medianMs": 16.7,
+    "p95Ms": 17.8,
+    "over50": 5.5,
+    "maxCalls": 176,
+    "maxTrisK": 574,
+    "peakHeapMB": 167.5
+   },
+   "e0": {
+    "avgFps": 59.6,
+    "medianMs": 16.7,
+    "p95Ms": 17.9,
+    "over50": 14.5,
+    "maxCalls": 176,
+    "maxTrisK": 574,
+    "peakHeapMB": 155.5
+   }
+  }
+ ],
+ "allRuns": {
+  "base A stationary cold": [
+   {
+    "run": 1,
+    "avgFps": 49.3,
+    "p95Ms": 34.3,
+    "maxCalls": 123,
+    "maxTrisK": 445,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 0
+   },
+   {
+    "run": 2,
+    "avgFps": 53.1,
+    "p95Ms": 28.9,
+    "maxCalls": 123,
+    "maxTrisK": 445,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 0
+   },
+   {
+    "run": 3,
+    "avgFps": 39.6,
+    "p95Ms": 39.9,
+    "maxCalls": 123,
+    "maxTrisK": 446,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 0
+   },
+   {
+    "run": 4,
+    "avgFps": 59.9,
+    "p95Ms": 18.7,
+    "maxCalls": 123,
+    "maxTrisK": 445,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 0
+   },
+   {
+    "run": 5,
+    "avgFps": 59.7,
+    "p95Ms": 18.1,
+    "maxCalls": 123,
+    "maxTrisK": 445,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 0
+   }
+  ],
+  "e0 A stationary cold": [
+   {
+    "run": 1,
+    "avgFps": 27.1,
+    "p95Ms": 76.8,
+    "maxCalls": 123,
+    "maxTrisK": 444,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 0
+   },
+   {
+    "run": 2,
+    "avgFps": 59.8,
+    "p95Ms": 18,
+    "maxCalls": 123,
+    "maxTrisK": 445,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 0
+   },
+   {
+    "run": 3,
+    "avgFps": 35.6,
+    "p95Ms": 49,
+    "maxCalls": 123,
+    "maxTrisK": 446,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 0
+   },
+   {
+    "run": 4,
+    "avgFps": 59.8,
+    "p95Ms": 18.1,
+    "maxCalls": 123,
+    "maxTrisK": 445,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 0
+   },
+   {
+    "run": 5,
+    "avgFps": 59.8,
+    "p95Ms": 18.5,
+    "maxCalls": 123,
+    "maxTrisK": 445,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 0
+   }
+  ],
+  "base C block loop cold": [
+   {
+    "run": 1,
+    "avgFps": 51,
+    "p95Ms": 32,
+    "maxCalls": 161,
+    "maxTrisK": 487,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 2,
+    "avgFps": 56.5,
+    "p95Ms": 25.8,
+    "maxCalls": 161,
+    "maxTrisK": 486,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 3,
+    "avgFps": 36.6,
+    "p95Ms": 52.7,
+    "maxCalls": 161,
+    "maxTrisK": 487,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 4,
+    "avgFps": 56.4,
+    "p95Ms": 22,
+    "maxCalls": 161,
+    "maxTrisK": 486,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 5,
+    "avgFps": 59.7,
+    "p95Ms": 17.7,
+    "maxCalls": 161,
+    "maxTrisK": 487,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 1
+   }
+  ],
+  "e0 C block loop cold": [
+   {
+    "run": 1,
+    "avgFps": 17.5,
+    "p95Ms": 117.5,
+    "maxCalls": 160,
+    "maxTrisK": 482,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 2,
+    "avgFps": 59.3,
+    "p95Ms": 19,
+    "maxCalls": 161,
+    "maxTrisK": 485,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 3,
+    "avgFps": 22,
+    "p95Ms": 132.1,
+    "maxCalls": 161,
+    "maxTrisK": 487,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 4,
+    "avgFps": 59.7,
+    "p95Ms": 18,
+    "maxCalls": 161,
+    "maxTrisK": 487,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 5,
+    "avgFps": 59.7,
+    "p95Ms": 18.1,
+    "maxCalls": 161,
+    "maxTrisK": 485,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 1
+   }
+  ],
+  "base E central loop cold": [
+   {
+    "run": 1,
+    "avgFps": 53.3,
+    "p95Ms": 30.8,
+    "maxCalls": 177,
+    "maxTrisK": 576,
+    "programs": [
+     66,
+     66
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 2,
+    "avgFps": 48.3,
+    "p95Ms": 42.2,
+    "maxCalls": 176,
+    "maxTrisK": 575,
+    "programs": [
+     66,
+     66
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 3,
+    "avgFps": 46,
+    "p95Ms": 39.8,
+    "maxCalls": 176,
+    "maxTrisK": 575,
+    "programs": [
+     66,
+     66
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 4,
+    "avgFps": 58.4,
+    "p95Ms": 19.2,
+    "maxCalls": 176,
+    "maxTrisK": 572,
+    "programs": [
+     66,
+     66
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 5,
+    "avgFps": 59,
+    "p95Ms": 18.1,
+    "maxCalls": 176,
+    "maxTrisK": 575,
+    "programs": [
+     66,
+     66
+    ],
+    "compiles": 1
+   }
+  ],
+  "e0 E central loop cold": [
+   {
+    "run": 1,
+    "avgFps": 25.9,
+    "p95Ms": 86.8,
+    "maxCalls": 172,
+    "maxTrisK": 572,
+    "programs": [
+     66,
+     66
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 2,
+    "avgFps": 53.6,
+    "p95Ms": 29.4,
+    "maxCalls": 176,
+    "maxTrisK": 572,
+    "programs": [
+     66,
+     66
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 3,
+    "avgFps": 33.5,
+    "p95Ms": 67.2,
+    "maxCalls": 176,
+    "maxTrisK": 573,
+    "programs": [
+     66,
+     66
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 4,
+    "avgFps": 59.4,
+    "p95Ms": 18,
+    "maxCalls": 176,
+    "maxTrisK": 576,
+    "programs": [
+     66,
+     66
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 5,
+    "avgFps": 59.8,
+    "p95Ms": 17.9,
+    "maxCalls": 177,
+    "maxTrisK": 575,
+    "programs": [
+     66,
+     66
+    ],
+    "compiles": 1
+   }
+  ],
+  "base A stationary warm1": [
+   {
+    "run": 1,
+    "avgFps": 45.5,
+    "p95Ms": 38,
+    "maxCalls": 145,
+    "maxTrisK": 466,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 0
+   },
+   {
+    "run": 2,
+    "avgFps": 21.2,
+    "p95Ms": 69.2,
+    "maxCalls": 145,
+    "maxTrisK": 467,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 0
+   },
+   {
+    "run": 3,
+    "avgFps": 59.6,
+    "p95Ms": 17.8,
+    "maxCalls": 145,
+    "maxTrisK": 466,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 0
+   },
+   {
+    "run": 4,
+    "avgFps": 59.7,
+    "p95Ms": 18.6,
+    "maxCalls": 145,
+    "maxTrisK": 465,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 0
+   },
+   {
+    "run": 5,
+    "avgFps": 60,
+    "p95Ms": 17.6,
+    "maxCalls": 145,
+    "maxTrisK": 466,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 0
+   }
+  ],
+  "e0 A stationary warm1": [
+   {
+    "run": 1,
+    "avgFps": 18.4,
+    "p95Ms": 92.6,
+    "maxCalls": 145,
+    "maxTrisK": 466,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 0
+   },
+   {
+    "run": 2,
+    "avgFps": 59.4,
+    "p95Ms": 19.4,
+    "maxCalls": 145,
+    "maxTrisK": 465,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 0
+   },
+   {
+    "run": 3,
+    "avgFps": 43.6,
+    "p95Ms": 31.2,
+    "maxCalls": 145,
+    "maxTrisK": 464,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 0
+   },
+   {
+    "run": 4,
+    "avgFps": 59.8,
+    "p95Ms": 17.7,
+    "maxCalls": 152,
+    "maxTrisK": 474,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 0
+   },
+   {
+    "run": 5,
+    "avgFps": 59.6,
+    "p95Ms": 18.2,
+    "maxCalls": 152,
+    "maxTrisK": 473,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 0
+   }
+  ],
+  "base C block loop warm1": [
+   {
+    "run": 1,
+    "avgFps": 49.2,
+    "p95Ms": 34,
+    "maxCalls": 165,
+    "maxTrisK": 486,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 2,
+    "avgFps": 24,
+    "p95Ms": 68.8,
+    "maxCalls": 163,
+    "maxTrisK": 486,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 3,
+    "avgFps": 49.6,
+    "p95Ms": 34.9,
+    "maxCalls": 165,
+    "maxTrisK": 487,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 4,
+    "avgFps": 53.3,
+    "p95Ms": 30.8,
+    "maxCalls": 165,
+    "maxTrisK": 487,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 5,
+    "avgFps": 54.7,
+    "p95Ms": 26.6,
+    "maxCalls": 165,
+    "maxTrisK": 488,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 1
+   }
+  ],
+  "e0 C block loop warm1": [
+   {
+    "run": 1,
+    "avgFps": 26.3,
+    "p95Ms": 91.6,
+    "maxCalls": 165,
+    "maxTrisK": 488,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 2,
+    "avgFps": 31.1,
+    "p95Ms": 88.6,
+    "maxCalls": 164,
+    "maxTrisK": 488,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 3,
+    "avgFps": 28.8,
+    "p95Ms": 74.2,
+    "maxCalls": 165,
+    "maxTrisK": 486,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 4,
+    "avgFps": 59.4,
+    "p95Ms": 18.2,
+    "maxCalls": 165,
+    "maxTrisK": 487,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 5,
+    "avgFps": 59.9,
+    "p95Ms": 17.7,
+    "maxCalls": 165,
+    "maxTrisK": 489,
+    "programs": [
+     67,
+     67
+    ],
+    "compiles": 1
+   }
+  ],
+  "base E central loop warm1": [
+   {
+    "run": 1,
+    "avgFps": 48.1,
+    "p95Ms": 35.9,
+    "maxCalls": 176,
+    "maxTrisK": 574,
+    "programs": [
+     66,
+     66
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 2,
+    "avgFps": 55.5,
+    "p95Ms": 25.1,
+    "maxCalls": 176,
+    "maxTrisK": 575,
+    "programs": [
+     66,
+     66
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 3,
+    "avgFps": 29.4,
+    "p95Ms": 77.3,
+    "maxCalls": 172,
+    "maxTrisK": 572,
+    "programs": [
+     66,
+     66
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 4,
+    "avgFps": 59.8,
+    "p95Ms": 17.9,
+    "maxCalls": 176,
+    "maxTrisK": 573,
+    "programs": [
+     66,
+     66
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 5,
+    "avgFps": 59.8,
+    "p95Ms": 17.7,
+    "maxCalls": 176,
+    "maxTrisK": 574,
+    "programs": [
+     66,
+     66
+    ],
+    "compiles": 1
+   }
+  ],
+  "e0 E central loop warm1": [
+   {
+    "run": 1,
+    "avgFps": 55.7,
+    "p95Ms": 25.4,
+    "maxCalls": 176,
+    "maxTrisK": 575,
+    "programs": [
+     66,
+     66
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 2,
+    "avgFps": 39.8,
+    "p95Ms": 52.3,
+    "maxCalls": 176,
+    "maxTrisK": 576,
+    "programs": [
+     66,
+     66
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 3,
+    "avgFps": 28.8,
+    "p95Ms": 80.1,
+    "maxCalls": 176,
+    "maxTrisK": 573,
+    "programs": [
+     66,
+     66
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 4,
+    "avgFps": 59.4,
+    "p95Ms": 17.9,
+    "maxCalls": 176,
+    "maxTrisK": 572,
+    "programs": [
+     66,
+     66
+    ],
+    "compiles": 1
+   },
+   {
+    "run": 5,
+    "avgFps": 59.7,
+    "p95Ms": 17.9,
+    "maxCalls": 176,
+    "maxTrisK": 574,
+    "programs": [
+     66,
+     66
+    ],
+    "compiles": 1
+   }
+  ]
+ },
+ "bundle": {
+  "indexJsRaw": [
+   1127009,
+   1141394
+  ],
+  "indexJsGzip": [
+   349033,
+   354613
+  ],
+  "cssRaw": [
+   41770,
+   42712
+  ],
+  "cssGzip": [
+   8756,
+   8906
+  ]
+ },
+ "loadProbe": [
+  {
+   "dist": "economy-baseline",
+   "run": 1,
+   "loadMs": 8363,
+   "interactiveMs": 8642,
+   "progsReady": 78,
+   "pan": {
+    "worst": 264,
+    "over50": 18,
+    "over200": 1,
+    "slowMs": 1957,
+    "progs": 83
+   }
+  },
+  {
+   "dist": "economy-e0",
+   "run": 1,
+   "loadMs": 7340,
+   "interactiveMs": 7689,
+   "progsReady": 80,
+   "pan": {
+    "worst": 780,
+    "over50": 12,
+    "over200": 4,
+    "slowMs": 3095,
+    "progs": 82
+   }
+  },
+  {
+   "dist": "economy-baseline",
+   "run": 2,
+   "loadMs": 6579,
+   "interactiveMs": 6729,
+   "progsReady": 80,
+   "pan": {
+    "worst": 195,
+    "over50": 21,
+    "over200": 0,
+    "slowMs": 1900,
+    "progs": 85
+   }
+  },
+  {
+   "dist": "economy-e0",
+   "run": 2,
+   "loadMs": 6272,
+   "interactiveMs": 6668,
+   "progsReady": 84,
+   "pan": {
+    "worst": 174,
+    "over50": 7,
+    "over200": 0,
+    "slowMs": 821,
+    "progs": 85
+   }
+  },
+  {
+   "dist": "economy-baseline",
+   "run": 3,
+   "loadMs": 7771,
+   "interactiveMs": 7938,
+   "progsReady": 80,
+   "pan": {
+    "worst": 666,
+    "over50": 24,
+    "over200": 6,
+    "slowMs": 3411,
+    "progs": 85
+   }
+  },
+  {
+   "dist": "economy-e0",
+   "run": 3,
+   "loadMs": 7259,
+   "interactiveMs": 7538,
+   "progsReady": 80,
+   "pan": {
+    "worst": 255,
+    "over50": 8,
+    "over200": 1,
+    "slowMs": 1018,
+    "progs": 82
+   }
+  }
+ ]
+}

@@ -1,0 +1,233 @@
+// E0 (PLAN_ECONOMY.md): saved progress, version 2, under its own key. The version 1 key (save.ts) is read once, to
+// migrate it, and never written from here, so an older build or `?econ=0` can never overwrite this progress, and this
+// progress can never break them. With `?econ=0` the game holds the same state in memory and stores it as version 1.
+// Pure apart from the storage it is handed. Nothing in a stored value is trusted: unknown fields are dropped and every
+// number has a range. Fields that later milestones fill (home, photos, trials, fines, outfit) are kept here so that
+// they need no further version.
+import { START_PAINT } from '../vehicle/VehiclePhysics.ts';
+import type { DriveKind } from '../vehicle/VehiclePhysics.ts';
+import { tuning } from './economy.ts';
+import { emptyLedger, parseLedger, recordIncome, recordSpending } from './ledger.ts';
+import type { Ledger } from './ledger.ts';
+import { loadSave, SAVE_VERSION } from './save.ts';
+import type { SavedVehicle, SaveState, Store } from './save.ts';
+
+export const SAVE2_KEY = 'k3d.save2';
+
+export const JOB_NAMES = ['delivery', 'taxi', 'ride', 'express', 'cargo', 'courier', 'tour', 'ferry'] as const;
+export type JobName = (typeof JOB_NAMES)[number];
+
+export interface Pose { x: number; z: number; heading: number }
+export interface VehicleState { kind: DriveKind; paint: number; damage: number; /** 0..1 of a tank. */ fuel: number }
+/** A vehicle of the player's own. `at` null: at home (until there is a home, where the first car waits in Jalan China). */
+export interface Owned extends VehicleState { id: string; upgrades: { engine: number; brakes: number; tyres: number }; at: Pose | null }
+/** A vehicle in use that is not the player's own (hired; until E1, simply taken), with the hire's minutes so far. */
+export interface Hire extends VehicleState { at: Pose; minutes: number }
+/** Where the player stood on foot. */
+export interface Walker { x: number; y: number; z: number; heading: number }
+export interface Home { x: number; z: number; tier: 'room' | 'house'; owned: boolean; /** Rent paid up to this game day. */ paidTo: number }
+export interface Fine { kind: 'redLight' | 'oneWay'; amount: number; day: number }
+
+export interface Save2 {
+  v: 2;
+  /** Ringgit in the wallet, and everything ever earned and spent. */
+  money: number;
+  earned: number;
+  spent: number;
+  ledger: Ledger;
+  jobs: Record<JobName, number>;
+  rating: number;
+  owned: Owned[];
+  /** The id of the owned vehicle in use; null while the one in use is not the player's own (`hire`). */
+  using: string | null;
+  hire: Hire | null;
+  home: Home | null;
+  /** Game days played. */
+  day: number;
+  photos: string[];
+  /** Best time of each time trial course, seconds. */
+  trials: Record<string, number>;
+  fines: Fine[];
+  /** Clothes colours (sRGB hex) by part. */
+  outfit: Record<string, number>;
+  walker: Walker | null;
+}
+
+const noUpgrades = () => ({ engine: 0, brakes: 0, tyres: 0 });
+const noJobs = () => Object.fromEntries(JOB_NAMES.map((n) => [n, 0])) as Record<JobName, number>;
+
+/** A new player: no money, and the hatchback that waits in Jalan China is theirs. */
+export function freshSave2(): Save2 {
+  return {
+    v: 2, money: 0, earned: 0, spent: 0, ledger: emptyLedger(), jobs: noJobs(), rating: tuning('rating').start,
+    owned: [{ id: 'hatch', kind: 'hatch', paint: START_PAINT, damage: 0, fuel: 1, upgrades: noUpgrades(), at: null }], using: 'hatch', hire: null,
+    home: null, day: 0, photos: [], trials: {}, fines: [], outfit: {}, walker: null,
+  };
+}
+
+/**
+ * Version 1 carried over: the money, the total earned and the two job counts, and its vehicle as one of the player's own,
+ * where it was left (the hatchback, or, as a gift, whatever kind had been taken), with its paint and damage and a full
+ * tank. In version 1 only repairs cost money, but it kept no record of them: what is missing from the total earned goes
+ * into the ledger as spent "before the Wallet".
+ */
+export function migrateV1(old: SaveState): Save2 {
+  const s = freshSave2();
+  s.money = old.money;
+  s.earned = old.earned;
+  s.spent = Math.max(0, Math.round((old.earned - old.money) * 10) / 10);
+  recordIncome(s.ledger, 'earlier', s.earned);
+  recordSpending(s.ledger, 'earlier', s.spent);
+  s.jobs.delivery = old.delivery;
+  s.jobs.taxi = old.taxi;
+  const v = old.vehicle;
+  if (v) {
+    s.owned = [{ id: v.kind, kind: v.kind, paint: v.paint, damage: v.damage, fuel: 1, upgrades: noUpgrades(), at: { x: v.x, z: v.z, heading: v.heading } }];
+    s.using = v.kind;
+  }
+  return s;
+}
+
+/** The vehicle the player has: the hire in progress, or the owned vehicle in use. `at` null: at its starting place. */
+export function currentVehicle(s: Save2): (VehicleState & { at: Pose | null }) | null {
+  return s.hire ?? s.owned.find((o) => o.id === s.using) ?? null;
+}
+
+/** The player's vehicle as it is now: the owned one with this id, or (null) one that is not the player's own. */
+export function setCurrentVehicle(s: Save2, ownedId: string | null, v: SavedVehicle): void {
+  const at = { x: v.x, z: v.z, heading: v.heading };
+  const own = ownedId === null ? undefined : s.owned.find((o) => o.id === ownedId);
+  if (own) {
+    Object.assign(own, { kind: v.kind, paint: v.paint, damage: v.damage, at });
+    s.using = own.id;
+    s.hire = null;
+    return;
+  }
+  const same = s.hire?.kind === v.kind && s.hire.paint === v.paint ? s.hire : null;
+  s.using = null;
+  s.hire = { kind: v.kind, paint: v.paint, damage: v.damage, fuel: same?.fuel ?? 1, minutes: same?.minutes ?? 0, at };
+}
+
+/** The same progress as version 1 stores it (`?econ=0`): money, earned, the two job counts and the vehicle. */
+export function toV1(s: Save2): SaveState {
+  const v = currentVehicle(s);
+  return {
+    v: SAVE_VERSION, money: s.money, earned: s.earned, delivery: s.jobs.delivery, taxi: s.jobs.taxi,
+    vehicle: v?.at ? { kind: v.kind, x: v.at.x, z: v.at.z, heading: v.at.heading, damage: v.damage, paint: v.paint } : null,
+  };
+}
+
+// ---- reading a stored value -----------------------------------------------------------------------------------------
+
+type Raw = Record<string, unknown>;
+const KINDS: readonly string[] = ['hatch', 'kapcai', 'taxi', 'pickup'];
+const ID = /^[a-z0-9][a-z0-9_:-]{0,39}$/i;
+const obj = (v: unknown): Raw | null => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Raw) : null);
+const list = (v: unknown, max: number): unknown[] => (Array.isArray(v) ? v.slice(0, max) : []);
+const num = (v: unknown, lo: number, hi: number): number | null => (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? v : null);
+const whole = (v: unknown, hi: number): number => Math.floor(num(v, 0, hi) ?? 0);
+const ringgit = (v: unknown): number | null => { const n = num(v, 0, 1e9); return n === null ? null : Math.round(n * 10) / 10; };
+
+function pose(v: unknown): Pose | null {
+  const o = obj(v);
+  if (!o) return null;
+  const x = num(o.x, -1e5, 1e5), z = num(o.z, -1e5, 1e5), heading = num(o.heading, -1e3, 1e3);
+  return x === null || z === null || heading === null ? null : { x, z, heading };
+}
+
+function vehicle(o: Raw): VehicleState | null {
+  const paint = num(o.paint, 0, 0xffffff), damage = num(o.damage, 0, 1);
+  if (paint === null || damage === null || typeof o.kind !== 'string' || !KINDS.includes(o.kind)) return null;
+  return { kind: o.kind as DriveKind, paint: Math.round(paint), damage, fuel: num(o.fuel, 0, 1) ?? 1 };
+}
+
+function owned(v: unknown): Owned[] {
+  const out: Owned[] = [];
+  for (const item of list(v, 32)) {
+    const o = obj(item), base = o && vehicle(o);
+    if (!o || !base || typeof o.id !== 'string' || !ID.test(o.id) || out.some((q) => q.id === o.id)) continue;
+    // (a vehicle whose place cannot be read is at home)
+    const u = obj(o.upgrades) ?? {};
+    out.push({ ...base, id: o.id, upgrades: { engine: whole(u.engine, 3), brakes: whole(u.brakes, 3), tyres: whole(u.tyres, 3) }, at: pose(o.at) });
+  }
+  return out;
+}
+
+function hire(v: unknown): Hire | null {
+  const o = obj(v), base = o && vehicle(o), at = o && pose(o.at);
+  return o && base && at ? { ...base, at, minutes: num(o.minutes, 0, 1e7) ?? 0 } : null;
+}
+
+function walker(v: unknown): Walker | null {
+  const p = pose(v), y = num(obj(v)?.y, -100, 1000);
+  return p && y !== null ? { x: p.x, y, z: p.z, heading: p.heading } : null;
+}
+
+function home(v: unknown): Home | null {
+  const o = obj(v);
+  if (!o) return null;
+  const x = num(o.x, -1e5, 1e5), z = num(o.z, -1e5, 1e5);
+  if (x === null || z === null || (o.tier !== 'room' && o.tier !== 'house')) return null;
+  return { x, z, tier: o.tier, owned: o.owned === true, paidTo: whole(o.paidTo, 1e7) };
+}
+
+function numbers(v: unknown, hi: number): Record<string, number> {
+  const out: Record<string, number> = {};
+  for (const [key, x] of Object.entries(obj(v) ?? {}).slice(0, 64)) { const n = num(x, 0, hi); if (ID.test(key) && n !== null) out[key] = n; }
+  return out;
+}
+
+/** A stored version 2 value read back, or null when it is absent, damaged (no usable money) or of another version. */
+export function parseSave2(text: string | null | undefined): Save2 | null {
+  if (!text) return null;
+  let value: unknown;
+  try { value = JSON.parse(text); } catch { return null; }
+  const r = obj(value);
+  if (!r || r.v !== 2) return null;
+  const money = ringgit(r.money), earned = ringgit(r.earned), spent = ringgit(r.spent);
+  if (money === null || earned === null || spent === null) return null;
+  const mine = owned(r.owned), hired = hire(r.hire), counts = obj(r.jobs) ?? {};
+  // (with neither a readable hire nor a readable owned vehicle in use, the player is at the wheel of their first own one,
+  // never of a vehicle of nobody's: E1b would otherwise put that first one back beside a second, unowned copy)
+  const using = hired ? null : typeof r.using === 'string' && mine.some((o) => o.id === r.using) ? r.using : mine[0]?.id ?? null;
+  const { min, max, start } = tuning('rating');
+  const fines: Fine[] = [];
+  for (const item of list(r.fines, 100)) {
+    const o = obj(item), amount = o && ringgit(o.amount);
+    if (o && amount != null && (o.kind === 'redLight' || o.kind === 'oneWay')) fines.push({ kind: o.kind, amount, day: whole(o.day, 1e7) });
+  }
+  return {
+    v: 2, money, earned, spent, ledger: parseLedger(r.ledger),
+    jobs: Object.fromEntries(JOB_NAMES.map((n) => [n, whole(counts[n], 1e7)])) as Record<JobName, number>,
+    rating: num(r.rating, min, max) ?? start,
+    owned: mine, using, hire: hired, home: home(r.home), day: whole(r.day, 1e7),
+    photos: [...new Set(list(r.photos, 500).filter((p): p is string => typeof p === 'string' && ID.test(p)))],
+    trials: numbers(r.trials, 1e5), fines, outfit: numbers(r.outfit, 0xffffff), walker: walker(r.walker),
+  };
+}
+
+function storage(): Store | null {
+  try { return typeof localStorage === 'undefined' ? null : localStorage; } catch { return null; }
+}
+
+/**
+ * The progress to play from. A stored version 2 value if there is one (a damaged one gives a fresh start, as in version
+ * 1); otherwise the version 1 progress, migrated (`migrated`: store it now); otherwise a fresh start. Never throws.
+ */
+export function loadProgress(store: Store | null = storage()): { save: Save2; migrated: boolean } {
+  try {
+    const text = store?.getItem(SAVE2_KEY);
+    if (text != null) return { save: parseSave2(text) ?? freshSave2(), migrated: false };
+  } catch { return { save: freshSave2(), migrated: false }; }
+  const old = loadSave(store);
+  return old ? { save: migrateV1(old), migrated: true } : { save: freshSave2(), migrated: false };
+}
+
+/** Write the progress. False when it could not be stored (the game carries on without saving). Never throws. */
+export function writeSave2(state: Save2, store: Store | null = storage()): boolean {
+  try {
+    if (!store) return false;
+    store.setItem(SAVE2_KEY, JSON.stringify(state));
+    return true;
+  } catch { return false; }
+}

@@ -1,5 +1,6 @@
 // N1-M7 the play loop in the real game (desktop): four kinds of vehicle to take, the horn, collisions with a damage
 // tint and a repair, and one whole job from the phone (accepted, driven by GPS, paid, saved and loaded).
+// E0: this spec runs with ?econ=0, which is night 2's game and its version 1 save: the economy has its own specs.
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { watch, start, seedCharacter, frames } from './helpers.ts';
@@ -14,7 +15,7 @@ const CHINA_LANE: [number, number][] = ([[60, 0], [30, 0], [-4.5, 0], [-3.5, 8],
 
 async function ready(page: Page): Promise<void> {
   await seedCharacter(page);
-  await page.goto('./');
+  await page.goto('./?econ=0');
   await start(page, { navigate: false });
   await page.waitForFunction(() => { const k = (window as any).__k3d; return k.driving.placed && k.life?.active && k.life.render.walkerTriangles > 0 && k.life.render.group.children.every((o: any) => o.name === 'life-headlights' || o.visible || o.count === 0); }, null, { timeout: 60_000 });
   // the three starters stand on the riverside footpath of Jalan Main Bazaar once their chunk has been worked out

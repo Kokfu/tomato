@@ -1,0 +1,8 @@
+(node:6976) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+{"dist":"economy-baseline","run":1,"loadMs":8363,"interactiveMs":8642,"progsReady":78,"pan":{"worst":264,"over50":18,"over200":1,"slowMs":1957,"progs":83}}
+{"dist":"economy-e0","run":1,"loadMs":7340,"interactiveMs":7689,"progsReady":80,"pan":{"worst":780,"over50":12,"over200":4,"slowMs":3095,"progs":82}}
+{"dist":"economy-baseline","run":2,"loadMs":6579,"interactiveMs":6729,"progsReady":80,"pan":{"worst":195,"over50":21,"over200":0,"slowMs":1900,"progs":85}}
+{"dist":"economy-e0","run":2,"loadMs":6272,"interactiveMs":6668,"progsReady":84,"pan":{"worst":174,"over50":7,"over200":0,"slowMs":821,"progs":85}}
+{"dist":"economy-baseline","run":3,"loadMs":7771,"interactiveMs":7938,"progsReady":80,"pan":{"worst":666,"over50":24,"over200":6,"slowMs":3411,"progs":85}}
+{"dist":"economy-e0","run":3,"loadMs":7259,"interactiveMs":7538,"progsReady":80,"pan":{"worst":255,"over50":8,"over200":1,"slowMs":1018,"progs":82}}

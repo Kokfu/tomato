@@ -1,0 +1,43 @@
+
+Running 14 tests using 1 worker
+
+[1/14] [desktop-1920] › tests\e2e\econ-e0.spec.ts:9:3 › E0 economy core › a night-2 save is carried over; a fare shows in the Wallet; the walking place survives a reload
+[2/14] [desktop-1920] › tests\e2e\econ-e0.spec.ts:95:3 › E0 economy core › ?econ=0 plays and saves as night 2 did, and leaves the new save alone
+[3/14] [desktop-1920] › tests\e2e\econ-e1b.spec.ts:12:3 › E1b hire and own › the starter kapcai is hired for the fee; the meter runs while ridden and stops off it; the own hatch is free
+[4/14] [desktop-1920] › tests\e2e\econ-e1b.spec.ts:90:3 › E1b hire and own › a hire in progress and the hatch left behind survive a reload; the meter does not charge twice
+[5/14] [desktop-1920] › tests\e2e\econ-e1b.spec.ts:129:3 › E1b hire and own › an empty wallet cannot hire: the vehicle stays put and the player is told the price
+  1) [desktop-1920] › tests\e2e\econ-e1b.spec.ts:129:3 › E1b hire and own › an empty wallet cannot hire: the vehicle stays put and the player is told the price 
+
+    Test timeout of 180000ms exceeded.
+
+    Error: page.addInitScript: Test timeout of 180000ms exceeded.
+
+       at helpers.ts:37
+
+      35 |  */
+      36 | export async function seedCharacter(page: Page): Promise<void> {
+    > 37 |   await page.addInitScript(() => { try { if (!localStorage.getItem('k3d.character')) localStorage.setItem('k3d.character', 'man'); } catch { /* ignore */ } });
+         |   ^
+      38 | }
+      39 |
+      40 | /** Load the app and press Start. `navigate: false` when the test has already opened the page. */
+        at seedCharacter (C:\New Project Kuching\.claude\worktrees\econ-e1b-8a15d8\tests\e2e\helpers.ts:37:3)
+        at openWith (C:\New Project Kuching\.claude\worktrees\econ-e1b-8a15d8\tests\e2e\econ-helpers.ts:18:3)
+        at C:\New Project Kuching\.claude\worktrees\econ-e1b-8a15d8\tests\e2e\econ-e1b.spec.ts:131:5
+
+    Error Context: test-results\econ-e1b-E1b-hire-and-own--138f8-he-player-is-told-the-price-desktop-1920\error-context.md
+
+
+[6/14] [desktop-1920] › tests\e2e\econ-e1b.spec.ts:143:5 › E1b hire and own › econ=0: any parked vehicle is taken for free, as in night 2
+[7/14] [desktop-1920] › tests\e2e\econ-e1b.spec.ts:143:5 › E1b hire and own › hire=0: any parked vehicle is taken for free, as in night 2
+[8/14] [desktop-1920] › tests\e2e\m7-play.spec.ts:56:3 › N1-M7 play loop › any parked vehicle can be taken: car, kapcai, taxi and pickup; horn, collision, damage and repair
+[9/14] [desktop-1920] › tests\e2e\m7-play.spec.ts:230:3 › N1-M7 play loop › a new player finishes a food delivery: phone, GPS to the pick-up and the drop-off, money, save and load
+[10/14] [desktop-1920] › tests\e2e\m7-play.spec.ts:342:3 › N1-M7 play loop › taxi fares are driven in the taxi: the way to one, the passenger rule, the fare paid at the drop-off
+[11/14] [mobile-390] › tests\e2e\econ-e0-touch.spec.ts:12:3 › E0 economy core by touch › a night-2 save is carried over; a taxi fare by touch shows in the Wallet; the walking place survives a reload
+[12/14] [mobile-390] › tests\e2e\econ-e0-touch.spec.ts:96:3 › E0 economy core by touch › ?econ=0: the night-2 phone, and the new save is left alone
+[13/14] [mobile-390] › tests\e2e\econ-e1b-touch.spec.ts:30:3 › E1b hire and own by touch › hire the starter kapcai by taps: the fee, the meter while ridden, stopped at EXIT; the own hatch is free
+[14/14] [mobile-390] › tests\e2e\econ-e1b-touch.spec.ts:83:3 › E1b hire and own by touch › ?econ=0: the kapcai is taken for free by a tap
+  1 failed
+    [desktop-1920] › tests\e2e\econ-e1b.spec.ts:129:3 › E1b hire and own › an empty wallet cannot hire: the vehicle stays put and the player is told the price 
+  13 passed (11.6m)
+EXIT 1

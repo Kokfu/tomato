@@ -8,6 +8,7 @@ import { Kit, hex } from '../v5/kit.ts';
 import type { Buf } from '../v5/kit.ts';
 import { vehicle, vehicleWheels, wheel, kapcai, kapcaiWheel, KAPCAI_AXLES, KAPCAI_WHEEL } from '../v5/vehicles.ts';
 import type { VehicleKind } from '../v5/vehicles.ts';
+import { START_PAINT } from './VehiclePhysics.ts';
 import type { DriveKind, VehicleBody } from './VehiclePhysics.ts';
 import { litAtNight } from '../world/nightRain.ts';
 
@@ -77,8 +78,7 @@ function shadowTexture(): THREE.Texture {
 
 /** Body style of the kit for each kind the player can drive (the kapcai has its own builder). */
 const STYLE: Record<Exclude<DriveKind, 'kapcai'>, VehicleKind> = { hatch: 'hatch', taxi: 'saloon', pickup: 'pickup' };
-/** The paint of the car that has waited in Jalan China since V8. */
-export const START_PAINT = 0xf2b632;
+export { START_PAINT };
 
 export class CarModel {
   /** Position, heading and ground attitude. Local +Z is forward, +X the left side. */

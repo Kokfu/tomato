@@ -7,7 +7,9 @@
 //   N1-M7: `m7` (the play loop: vehicles to take, jobs, money, the phone, collisions with the traffic) likewise.
 //   Icons Q1-Q3: `icons` (bronze crocodiles, the real banana fritter cart, the Great Cat's blue eyes and festival outfits) likewise.
 //   N3-M3: `nightlight` (lamp, shop and headlight light on walls and people, rain stopped by roofs, wet-road glints) likewise.
-//   - ?v9=0 / ?ux1=0 / ?c1=0 / ?char=0 / ?m5=0 / ?life=0 / ?m7=0 -> that feature off (the previous accepted build); any other value (or none) = on
+//   E0 (PLAN_ECONOMY.md): `econ` (the economy: save version 2, the Wallet, the app-grid phone) likewise, with one flag
+//   per later economy system; `?econ=0` turns all of them off together (night 2's game, saving as N1-M7 did).
+//   - ?v9=0 / ?ux1=0 / ?c1=0 / ?char=0 / ?m5=0 / ?life=0 / ?m7=0 / ?econ=0 / ?icons=0 / ?places=0 / ?nightlight=0 -> that feature off (the previous accepted build); any other value (or none) = on
 //   - no `location` (node unit tests, tools) -> everything off, so the tables stay at their V8.6 values
 //   - ?lab=1 is kept as a harmless alias (it no longer changes anything)
 // `?char=<id>` is still a developer link for one character (see CharacterProfile.ts).
@@ -29,16 +31,40 @@ export interface Flags {
   readonly malls: boolean;
   readonly saradise: boolean;
   readonly airport: boolean;
+  readonly econ: boolean;
+  // the later economy systems (PLAN_ECONOMY.md E1-E9); each is off whenever `econ` is off
+  readonly services: boolean;
+  readonly hire: boolean;
+  readonly fuel: boolean;
+  readonly workshops: boolean;
+  readonly paint: boolean;
+  readonly ride: boolean;
+  readonly express: boolean;
+  readonly cargo: boolean;
+  readonly dealer: boolean;
+  readonly home: boolean;
+  readonly courier: boolean;
+  readonly photo: boolean;
+  readonly tour: boolean;
+  readonly trials: boolean;
+  readonly fines: boolean;
+  readonly ferry: boolean;
+  readonly clothes: boolean;
   readonly lab: boolean;
 }
 
+/** The economy systems that `?econ=0` turns off together. */
+export const ECON_SYSTEMS = ['services', 'hire', 'fuel', 'workshops', 'paint', 'ride', 'express', 'cargo', 'dealer', 'home', 'courier', 'photo', 'tour', 'trials', 'fines', 'ferry', 'clothes'] as const;
+
 /** Flags that ?lab=1 switches on. Add a name here only when the owner approves it for the preview. */
-export const LAB_FLAGS = ['v9', 'ux1', 'c1', 'char', 'm5', 'life', 'm7', 'roads', 'signals', 'inferredSignals', 'icons', 'places', 'nightlight', 'malls', 'saradise', 'airport'] as const;
+export const LAB_FLAGS = ['v9', 'ux1', 'c1', 'char', 'm5', 'life', 'm7', 'roads', 'signals', 'inferredSignals', 'icons', 'places', 'nightlight', 'malls', 'saradise', 'airport', 'econ', ...ECON_SYSTEMS] as const;
 
 /** Pure: parse a query string such as "?v9=0". `defaultOn` is what a flag without a parameter means. */
 export function parseFlags(search: string, defaultOn = true): Flags {
   const q = new URLSearchParams(search);
   const resolve = (name: (typeof LAB_FLAGS)[number]): boolean => (q.has(name) ? q.get(name) !== '0' : defaultOn);
+  const econ = resolve('econ');
+  const systems = Object.fromEntries(ECON_SYSTEMS.map((n) => [n, econ && resolve(n)])) as Record<(typeof ECON_SYSTEMS)[number], boolean>;
   return Object.freeze({
     v9: resolve('v9'),
     ux1: resolve('ux1'),
@@ -56,6 +82,8 @@ export function parseFlags(search: string, defaultOn = true): Flags {
     malls: resolve('malls'), // S3a: The Spring all round (car parks, entrances, height) and Vivacity Megamall
     saradise: resolve('saradise'), // S3b: Saradise's four shop-office blocks, their car parks and the mapped shops' boards
     airport: resolve('airport'), // S3c: Kuching International Airport (airfield paint and markings, terminal, tower, fence, aircraft, car park)
+    econ,
+    ...systems,
     lab: q.get('lab') === '1',
   });
 }
