@@ -22,6 +22,20 @@ sheets are kept; `tools/dev/roundabouts-s0.mts shoot` re-makes the rest).
 | 50 | P2: 5 m ring, a blob with a dot | A 5.3 m `service` loop: no room for an island, the "dot" was ground showing through a 0.4 m hole in the asphalt | A ring with no island becomes a mini-roundabout: a flush white disc (new chunk field `mrb`, `RoadBuilder.ts`) |
 | 16, 19, 35, 42, 46, 51, 58, 59 | P3: machine-like planting | A 13 m jittered grid over every large island | Islands > 2,500 m2 are thinned by a smooth 45 m noise into clumps (each with a rain tree) and open lawn (`VegetationBuilder.ts`) |
 
+## Owner's agreement (2026-12-01)
+
+The owner looked at all five before/after sheets (`sheet-1.jpg` to `sheet-5.jpg`: the 21 fixes in ca4a679 and 40, 41,
+53 after the map growth in 048b408) and answered **"Agree, close S1"**. S1 is closed; nothing was pushed or merged.
+
+**Still open after S1:**
+- **Traffic unit-test host:** in `traffic`'s "a signal at every junction" test, two approaches can get green into the
+  same street at once (signal nodes take no hold). S1's fix stops the deadlock breaker from making it worse; the merge
+  itself is a follow-up. In the game, signals come from `signals.json` junction boxes.
+- **#41's island is bare grass** where the cut-off version (before the growth) had palms: the whole island's planting
+  now follows the island rules. The owner was told and asked for no change.
+- **Phone A/C stay above S2** by about 1.1-1.7 ms on the S0, ca4a679 and grown builds alike, each benched the same day
+  as the others: a note on the phone's condition since S2's evening, not an S1 cost.
+
 ## What is left, and why
 
 - **40, 41, 53: fixed by growing the map (owner: "Grow both (c)")**, see "Map growth" below. Before, the chunk grid
