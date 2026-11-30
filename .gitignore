@@ -9,3 +9,5 @@ playwright-report/
 .env
 .env.local
 tools/landmarks/.survey.json
+# R3 photo-match: downloaded Mapillary photos and bare renders (only attributed pairs are committed)
+docs/realism/photo-match/_cache/
