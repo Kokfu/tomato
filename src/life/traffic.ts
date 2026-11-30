@@ -86,6 +86,8 @@ export interface Vehicle {
   /** Seconds standing behind a vehicle that is itself blocked; seconds left of ignoring vehicles after such a deadlock. */
   stuck: number;
   ghost: number;
+  /** The vehicles of that deadlock: the only ones a ghost drives through (it still brakes for every other one). */
+  through: number[];
   /** The vehicle it brakes for (0 = none), and seconds spent waiting to be let into a junction. */
   blocker: number;
   waited: number;
@@ -565,8 +567,8 @@ export class Traffic {
     const hx = Math.sin(v.heading), hz = Math.cos(v.heading), reach = look + 8;
     let gap = Infinity, lead = 0;
     v.blocker = 0;
-    if (v.ghost <= 0) for (const w of this.vehicles) {
-      if (w === v || w.dead || Math.abs(w.x - v.x) > reach || Math.abs(w.z - v.z) > reach) continue;
+    for (const w of this.vehicles) {
+      if (w === v || w.dead || (v.ghost > 0 && v.through.includes(w.id)) || Math.abs(w.x - v.x) > reach || Math.abs(w.z - v.z) > reach) continue;
       const wh = SIZE[w.kind], r = wh.hw + hw * 0.6 + 0.15, wx = Math.sin(w.heading), wz = Math.cos(w.heading);
       // a vehicle is long: its middle and both ends
       let d = Infinity;
@@ -649,7 +651,7 @@ export class Traffic {
       if (this.vehicles.some((w) => Math.hypot(w.x - x, w.z - z) < 16)) continue;
       const v: Vehicle = {
         id: this.nextId++, kind, tint: Math.floor(this.rand() * o.tints), prev: null, cur, next: this.choose(cur, kind), s,
-        v: 0, pace: 0.82 + this.rand() * 0.3, x, y: -1e6, z, heading: 0, pitch: 0, gy: 0, gp: 0, braking: false, why: '', stuck: 0, ghost: 0, blocker: 0, waited: 0, held: 0, past: 0, holds: -1, dead: false, cap: 0, since: this.rand() * THINK, halt: 0, horn: -1,
+        v: 0, pace: 0.82 + this.rand() * 0.3, x, y: -1e6, z, heading: 0, pitch: 0, gy: 0, gp: 0, braking: false, why: '', stuck: 0, ghost: 0, through: [], blocker: 0, waited: 0, held: 0, past: 0, holds: -1, dead: false, cap: 0, since: this.rand() * THINK, halt: 0, horn: -1,
       };
       // (it appears already moving, but never too fast to stop at the junction ahead)
       v.v = v.cap = Math.min((SPEED[g.typeOf(e)] ?? 8) * v.pace * 0.7, Math.sqrt(2 * B_EASY * Math.max(0, len - s - Math.min(7, len * 0.4) - 1)));
@@ -687,16 +689,26 @@ export class Traffic {
         v.cap = cap;
         // A deadlock is broken by letting one vehicle through: only a real one, where the chain of who waits for whom
         // comes back to this vehicle (a queue at a red light or behind a parked car is not a deadlock).
-        let ring = false;
+        // S1: only one vehicle of the ring is let through, and only through the ring: it still brakes for the others
+        // (two vehicles merged side by side at a red light were both let through, into the one waiting at the line).
+        let ring: Vehicle[] | null = null;
         if (v.v < 0.15 && v.why === 'follow' && v.blocker) {
+          const chain: Vehicle[] = [];
           let w = list.find((q) => q.id === v.blocker);
           for (let hop = 0; hop < 6 && w && w.v < 0.15 && w.why === 'follow' && w.blocker; hop++) {
-            if (w.blocker === v.id) { ring = true; break; }
+            chain.push(w);
+            if (w.blocker === v.id) { ring = chain; break; }
             const next = w.blocker;
             w = list.find((q) => q.id === next);
           }
         }
-        if (ring) { v.stuck += this.step; if (v.stuck > 8) { v.stuck = 0; v.ghost = 3.5; } } else v.stuck = 0;
+        if (ring) {
+          v.stuck += this.step;
+          if (v.stuck > 8) {
+            v.stuck = 0; v.ghost = 3.5; v.through = ring.map((w) => w.id);
+            for (const w of ring) w.stuck = 0;
+          }
+        } else v.stuck = 0;
       }
       // N1-M7: run into by the player: it stands for a moment, its driver hoots, then it drives on past whatever is in the way
       if (v.halt > 0) {

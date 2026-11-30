@@ -1,0 +1,67 @@
+== phone-res1-1 21:15:08
+=== A stationary cold
+  median 23.2 p95 34.9 p99 36.2 worst 39.3 >50 0 >100 0
+  adapt {"settledS":43,"enabled":true,"scale":0.75,"detail":1,"meanMs":23.9,"windows":15,"log":[{"t":8.2,"scale":0.95,"detail":0,"meanMs":28.9,"why":"over"},{"t":12.2,"scale":0.9,"detail":0,"meanMs":2
+  thermal {"before":{"at":"2026-11-30T13:21:28.558Z","battery":36,"level":100,"gpu":50,"cluster0":48,"shell_frame":35.736,"cluster1":49,"thermalStatus":0},"after":{"at":"2026-11-30T13:22:23.413Z","bat
+=== C block loop cold
+  median 20.3 p95 33.1 p99 37.2 worst 95.8 >50 10 >100 0
+  adapt {"settledS":16,"enabled":true,"scale":0.75,"detail":1,"meanMs":24.6,"windows":49,"log":[{"t":8.2,"scale":0.95,"detail":0,"meanMs":28.9,"why":"over"},{"t":12.2,"scale":0.9,"detail":0,"meanMs":2
+  thermal {"before":{"at":"2026-11-30T13:22:24.248Z","battery":37,"level":100,"gpu":61,"cluster0":55,"shell_frame":37.622,"cluster1":58,"thermalStatus":0},"after":{"at":"2026-11-30T13:24:05.812Z","bat
+=== E central loop cold
+  median 18.1 p95 30.3 p99 34.9 worst 105 >50 23 >100 2
+  adapt {"settledS":55,"enabled":true,"scale":0.8,"detail":0,"meanMs":20.1,"windows":158,"log":[{"t":8.2,"scale":0.95,"detail":0,"meanMs":28.9,"why":"over"},{"t":12.2,"scale":0.9,"detail":0,"meanMs":2
+  thermal {"before":{"at":"2026-11-30T13:24:07.943Z","battery":38,"level":100,"gpu":61,"cluster0":58,"shell_frame":39.496,"cluster1":60,"thermalStatus":0},"after":{"at":"2026-11-30T13:29:56.072Z","bat
+=== F fast trunk cold
+  median 18.1 p95 29.4 p99 34 worst 84.5 >50 9 >100 0
+  adapt {"settledS":16,"enabled":true,"scale":0.85,"detail":0,"meanMs":19.4,"windows":202,"log":[{"t":8.2,"scale":0.95,"detail":0,"meanMs":28.9,"why":"over"},{"t":12.2,"scale":0.9,"detail":0,"meanMs":
+  thermal {"before":{"at":"2026-11-30T13:29:58.656Z","battery":39,"level":100,"gpu":60,"cluster0":57,"shell_frame":40.117,"cluster1":59,"thermalStatus":0},"after":{"at":"2026-11-30T13:32:15.418Z","bat
+=== G airport cold
+  median 18 p95 29.3 p99 34.7 worst 98.8 >50 53 >100 0
+  adapt {"settledS":16,"enabled":true,"scale":0.85,"detail":0,"meanMs":20.7,"windows":400,"log":[{"t":8.2,"scale":0.95,"detail":0,"meanMs":28.9,"why":"over"},{"t":12.2,"scale":0.9,"detail":0,"meanMs":
+  thermal {"before":{"at":"2026-11-30T13:32:21.721Z","battery":40,"level":100,"gpu":61,"cluster0":57,"shell_frame":40.503,"cluster1":59,"thermalStatus":0},"after":{"at":"2026-11-30T13:42:28.301Z","bat
+meta {"loadMs":6890,"programsAtReady":67,"quality":"low","pixelRatio":1.0625,"mode":"c","gl":"ANGLE (ARM, Mali-G51, OpenGL ES 3.2)","css":[360,700],"dpr":3,"buffer":[382,743],"ua":"Mozilla/5.0 (Linux;
+== phone-res1-2 21:42:29
+=== A stationary cold
+  median 22.6 p95 34.6 p99 35.9 worst 61.2 >50 1 >100 0
+  adapt {"settledS":43,"enabled":true,"scale":0.75,"detail":1,"meanMs":24,"windows":15,"log":[{"t":7.3,"scale":0.95,"detail":0,"meanMs":29.1,"why":"over"},{"t":11.4,"scale":0.9,"detail":0,"meanMs":27.
+  thermal {"before":{"at":"2026-11-30T13:49:05.245Z","battery":36,"level":100,"gpu":49,"cluster0":47,"shell_frame":35.748,"cluster1":49,"thermalStatus":0},"after":{"at":"2026-11-30T13:50:00.161Z","bat
+=== C block loop cold
+  median 20.5 p95 32.9 p99 37.4 worst 102.8 >50 11 >100 1
+  adapt {"settledS":15,"enabled":true,"scale":0.75,"detail":1,"meanMs":24.3,"windows":49,"log":[{"t":7.3,"scale":0.95,"detail":0,"meanMs":29.1,"why":"over"},{"t":11.4,"scale":0.9,"detail":0,"meanMs":2
+  thermal {"before":{"at":"2026-11-30T13:50:02.782Z","battery":37,"level":100,"gpu":61,"cluster0":55,"shell_frame":37.722,"cluster1":58,"thermalStatus":0},"after":{"at":"2026-11-30T13:51:43.711Z","bat
+=== E central loop cold
+  median 18.1 p95 30.3 p99 34.3 worst 116.1 >50 18 >100 1
+  adapt {"settledS":53,"enabled":true,"scale":0.8,"detail":0,"meanMs":19.6,"windows":169,"log":[{"t":7.3,"scale":0.95,"detail":0,"meanMs":29.1,"why":"over"},{"t":11.4,"scale":0.9,"detail":0,"meanMs":2
+  thermal {"before":{"at":"2026-11-30T13:51:47.749Z","battery":38,"level":100,"gpu":61,"cluster0":57,"shell_frame":39.561,"cluster1":58,"thermalStatus":0},"after":{"at":"2026-11-30T13:58:06.710Z","bat
+=== F fast trunk cold
+  median 17.8 p95 28.8 p99 32.7 worst 64.4 >50 7 >100 0
+  adapt {"settledS":16,"enabled":true,"scale":0.8,"detail":0,"meanMs":19.1,"windows":219,"log":[{"t":7.3,"scale":0.95,"detail":0,"meanMs":29.1,"why":"over"},{"t":11.4,"scale":0.9,"detail":0,"meanMs":2
+  thermal {"before":{"at":"2026-11-30T13:58:09.286Z","battery":39,"level":100,"gpu":60,"cluster0":57,"shell_frame":40.303,"cluster1":59,"thermalStatus":0},"after":{"at":"2026-11-30T14:00:47.479Z","bat
+=== G airport cold
+  median 18.3 p95 29.7 p99 35.4 worst 100.4 >50 52 >100 1
+  adapt {"settledS":16,"enabled":true,"scale":0.85,"detail":0,"meanMs":20.1,"windows":418,"log":[{"t":7.3,"scale":0.95,"detail":0,"meanMs":29.1,"why":"over"},{"t":11.4,"scale":0.9,"detail":0,"meanMs":
+  thermal {"before":{"at":"2026-11-30T14:00:52.254Z","battery":39,"level":100,"gpu":61,"cluster0":62,"shell_frame":40.665,"cluster1":66,"thermalStatus":0},"after":{"at":"2026-11-30T14:10:59.151Z","bat
+meta {"loadMs":7926,"programsAtReady":67,"quality":"low","pixelRatio":1.0625,"mode":"c","gl":"ANGLE (ARM, Mali-G51, OpenGL ES 3.2)","css":[360,700],"dpr":3,"buffer":[382,743],"ua":"Mozilla/5.0 (Linux;
+== phone-res1-3 22:11:00
+=== A stationary cold
+  median 23.5 p95 34.9 p99 36.5 worst 45.9 >50 0 >100 0
+  adapt {"settledS":44,"enabled":true,"scale":0.75,"detail":1,"meanMs":24.1,"windows":15,"log":[{"t":7.9,"scale":0.95,"detail":0,"meanMs":29.9,"why":"over"},{"t":11.9,"scale":0.9,"detail":0,"meanMs":2
+  thermal {"before":{"at":"2026-11-30T14:18:06.524Z","battery":36,"level":100,"gpu":52,"cluster0":48,"shell_frame":35.956,"cluster1":51,"thermalStatus":0},"after":{"at":"2026-11-30T14:19:03.150Z","bat
+=== C block loop cold
+  median 20.2 p95 33.2 p99 38.3 worst 84.5 >50 13 >100 0
+  adapt {"settledS":15,"enabled":true,"scale":0.75,"detail":1,"meanMs":24.8,"windows":49,"log":[{"t":7.9,"scale":0.95,"detail":0,"meanMs":29.9,"why":"over"},{"t":11.9,"scale":0.9,"detail":0,"meanMs":2
+  thermal {"before":{"at":"2026-11-30T14:19:03.929Z","battery":37,"level":100,"gpu":62,"cluster0":56,"shell_frame":37.916,"cluster1":58,"thermalStatus":0},"after":{"at":"2026-11-30T14:20:44.796Z","bat
+=== E central loop cold
+  median 18.1 p95 30.1 p99 34.3 worst 131.7 >50 20 >100 1
+  adapt {"settledS":44,"enabled":true,"scale":0.85,"detail":0,"meanMs":21.3,"windows":161,"log":[{"t":7.9,"scale":0.95,"detail":0,"meanMs":29.9,"why":"over"},{"t":11.9,"scale":0.9,"detail":0,"meanMs":
+  thermal {"before":{"at":"2026-11-30T14:20:48.147Z","battery":38,"level":100,"gpu":61,"cluster0":57,"shell_frame":39.612,"cluster1":58,"thermalStatus":0},"after":{"at":"2026-11-30T14:26:41.752Z","bat
+=== F fast trunk cold
+  median 18.5 p95 29.3 p99 33 worst 66.9 >50 5 >100 0
+  adapt {"settledS":18,"enabled":true,"scale":0.85,"detail":0,"meanMs":19.9,"windows":221,"log":[{"t":7.9,"scale":0.95,"detail":0,"meanMs":29.9,"why":"over"},{"t":11.9,"scale":0.9,"detail":0,"meanMs":
+  thermal {"before":{"at":"2026-11-30T14:26:44.354Z","battery":39,"level":100,"gpu":60,"cluster0":57,"shell_frame":40.299,"cluster1":58,"thermalStatus":0},"after":{"at":"2026-11-30T14:29:47.755Z","bat
+=== G airport cold
+  median 17.9 p95 29.4 p99 34.1 worst 84 >50 48 >100 0
+  adapt {"settledS":16,"enabled":true,"scale":0.8,"detail":0,"meanMs":19.2,"windows":421,"log":[{"t":7.9,"scale":0.95,"detail":0,"meanMs":29.9,"why":"over"},{"t":11.9,"scale":0.9,"detail":0,"meanMs":2
+  thermal {"before":{"at":"2026-11-30T14:29:51.727Z","battery":39,"level":100,"gpu":59,"cluster0":57,"shell_frame":40.564,"cluster1":58,"thermalStatus":0},"after":{"at":"2026-11-30T14:40:06.353Z","bat
+meta {"loadMs":7537,"programsAtReady":67,"quality":"low","pixelRatio":1,"mode":"c","gl":"ANGLE (ARM, Mali-G51, OpenGL ES 3.2)","css":[360,700],"dpr":3,"buffer":[360,700],"ua":"Mozilla/5.0 (Linux; Andr
+== done 22:40:07

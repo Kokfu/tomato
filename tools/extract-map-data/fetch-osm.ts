@@ -7,6 +7,7 @@
 // (to continue after an Overpass time-out) instead of fetching them again.
 import { mkdirSync, existsSync, writeFileSync, readFileSync, statSync } from 'node:fs';
 import { DATA_BBOX } from '../../src/world/config.ts';
+import { ENDPOINTS as endpoints, GROUPS, groupQuery, minBase, overpass } from './overpass-queries.ts';
 
 const OUT_DIR = 'data-src/osm';
 const PART_DIR = `${OUT_DIR}/parts`;
@@ -19,59 +20,12 @@ if (existsSync(OUT) && !force && !resume) {
   process.exit(0);
 }
 
-const GROUPS: Record<string, string[]> = {
-  roads: ['way["highway"]', 'way["bridge"]', 'way["railway"]', 'node["highway"~"crossing|traffic_signals"]'],
-  buildings: ['way["building"]', 'relation["building"]', 'way["building:part"]'],
-  nature: [
-    'way["natural"]', 'relation["natural"]', 'way["waterway"]', 'relation["waterway"]',
-    'way["landuse"]', 'relation["landuse"]', 'way["leisure"]', 'relation["leisure"]', 'node["natural"="tree"]',
-  ],
-  poi: [
-    'way["man_made"]', 'way["amenity"]', 'way["tourism"]', 'way["historic"]', 'relation["tourism"]', 'relation["historic"]',
-    'node["tourism"]', 'node["historic"]', 'node["amenity"="place_of_worship"]', 'node["place"]',
-    // S2: the airport's runway, taxiways, apron, terminal and gates, for S3 (the generator does not draw aeroway=* yet)
-    'way["aeroway"]', 'relation["aeroway"]', 'node["aeroway"]',
-  ],
-};
 // Tile size kept near the original 3 x 2 tiles of the 1.535-1.580 N map (0.0217 x 0.0225 degrees).
 const NX = Math.max(1, Math.ceil((DATA_BBOX.east - DATA_BBOX.west) / 0.0217 - 1e-6));
 const NY = Math.max(1, Math.ceil((DATA_BBOX.north - DATA_BBOX.south) / 0.0225 - 1e-6));
-const endpoints = [
-  'https://overpass-api.de/api/interpreter',
-  'https://maps.mail.ru/osm/tools/overpass/api/interpreter', // S2: the others were at capacity on 2026-11-28
-  'https://overpass.kumi.systems/api/interpreter',
-  'https://overpass.private.coffee/api/interpreter',
-];
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
-/** Oldest acceptable OSM base timestamp: --min-base=ISO, default three days before now. */
-const MIN_BASE = process.argv.find((a) => a.startsWith('--min-base='))?.slice(11) ?? new Date(Date.now() - 3 * 864e5).toISOString().slice(0, 19) + 'Z';
-
-async function run(query: string): Promise<any> {
-  let lastErr: Error | null = null;
-  for (let attempt = 0; attempt < 6; attempt++) {
-    const url = endpoints[attempt % endpoints.length];
-    try {
-      const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'osm-city-extract/0.1 (one-time cached fetch)' },
-        body: 'data=' + encodeURIComponent(query),
-        signal: AbortSignal.timeout(240000),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status} from ${url}`);
-      const json = JSON.parse(await res.text());
-      if (json.remark && /error|timed out/i.test(json.remark)) throw new Error(json.remark);
-      // S2: a mirror can lag by months (three tiles came back with July data on 2026-11-28): refuse stale answers.
-      const base = json.osm3s?.timestamp_osm_base;
-      if (base && base < MIN_BASE) throw new Error(`stale data (OSM base ${base}) from ${url}`);
-      return json;
-    } catch (e) {
-      lastErr = e as Error;
-      console.warn(`    retry (${lastErr.message})`);
-      await sleep(4000 + attempt * 4000);
-    }
-  }
-  throw lastErr;
-}
+const MIN_BASE = minBase(process.argv);
+const run = (query: string) => overpass(query, { min: MIN_BASE });
 
 mkdirSync(PART_DIR, { recursive: true });
 const seen = new Set<string>();
@@ -79,7 +33,7 @@ const elements: any[] = [];
 let osmBase: string | null = null, oldestBase: string | null = null;
 const dLat = (DATA_BBOX.north - DATA_BBOX.south) / NY;
 const dLon = (DATA_BBOX.east - DATA_BBOX.west) / NX;
-for (const [group, filters] of Object.entries(GROUPS)) {
+for (const group of Object.keys(GROUPS)) {
   for (let iy = 0; iy < NY; iy++) {
     for (let ix = 0; ix < NX; ix++) {
       const s = DATA_BBOX.south + iy * dLat, w = DATA_BBOX.west + ix * dLon;
@@ -90,7 +44,7 @@ for (const [group, filters] of Object.entries(GROUPS)) {
       if (cached && !((cached.osm3s?.timestamp_osm_base ?? '') < MIN_BASE)) {
         json = cached;
       } else {
-        const q = `[out:json][timeout:180];\n(\n${filters.map((f) => `  ${f}(${bb});`).join('\n')}\n);\nout body geom;`;
+        const q = groupQuery(group, bb);
         console.log(`Fetching ${group} tile ${ix},${iy} ...`);
         json = await run(q);
         writeFileSync(part, JSON.stringify(json));

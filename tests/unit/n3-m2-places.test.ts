@@ -97,8 +97,10 @@ test('chunk borders: two near-identical neighbours across a border differ in typ
   assert.ok(off.pairs > 500);
   // night 2: a border pair flipped half again as often as a pair inside a chunk. S1 (roundabouts) moved the flag-off
   // ratio from 1.401 to 1.400 (2,581 -> 2,579 pairs: footprints trimmed or dropped at roundabouts); with the S2 data and
-  // this code it is still 1.401. The threshold keeps the same meaning with a little room.
-  assert.ok(off.across > off.inside * 1.35, JSON.stringify(off));
+  // this code it is still 1.401. The threshold keeps the same meaning with a little room. S1's map growth (one chunk row
+  // north, one column west: 2,579 -> 2,764 pairs, mostly kampung and estates) moved it to 1.340; on the ca4a679 data this
+  // code still gives 1.400 (checked 2026-11-30). The flag-on bound below is the one the fix answers for.
+  assert.ok(off.across > off.inside * 1.3, JSON.stringify(off));
   assert.ok(on.across <= on.inside + 0.01, JSON.stringify(on));
 });
 

@@ -71,7 +71,7 @@ test.describe('N2-M3 traffic signals and road rules', () => {
         cur: { e: appEdge, fwd: true, off, len },
         next: nextEdge >= 0 ? { e: nextEdge, fwd: true, off: t.laneOffset(nextEdge, 0), len: g.elen[nextEdge] } : null,
         s, v: 7.5, pace: 1, x: -328, y: 0, z: 1150, heading: Math.PI, pitch: 0, gy: 0, gp: 0,
-        braking: false, cap: 7.5, since: 0.1, why: '', stuck: 0, ghost: 0, blocker: 0, waited: 0,
+        braking: false, cap: 7.5, since: 0.1, why: '', stuck: 0, ghost: 0, through: [], blocker: 0, waited: 0,
         held: 0, past: 0, holds: -1, dead: false, halt: 0, horn: -1,
       };
       t.vehicles.push(v);

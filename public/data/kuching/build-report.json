@@ -1,38 +1,38 @@
 {
  "stats": {
-  "roads": 14907,
-  "roadKm": 1571.7,
+  "roads": 15563,
+  "roadKm": 1652.9,
   "roadWidthTagged": 21,
-  "buildings": 63258,
-  "buildingsOsm": 9902,
-  "buildingsMicrosoft": 33542,
-  "buildingsGoogle": 19814,
+  "buildings": 66635,
+  "buildingsOsm": 9980,
+  "buildingsMicrosoft": 35682,
+  "buildingsGoogle": 20973,
   "bHeightTag": 5,
   "bLevelsTag": 92,
-  "bEstimated": 63161,
-  "waterPolys": 22,
+  "bEstimated": 66538,
+  "waterPolys": 24,
   "mappedTrees": 24,
-  "proceduralTrees": 41565,
-  "bridges": 163,
-  "footwayKm": 34.6,
+  "proceduralTrees": 41877,
+  "bridges": 164,
+  "footwayKm": 35.9,
   "sidewalkKm": 0,
-  "areas": 1699,
+  "areas": 1753,
   "landmarkSites": 4,
   "worshipPlotsAsBuildings": 1,
-  "overtureInFile": 69045,
-  "overtureFromOsmSkipped": 10335,
-  "overtureMlCandidates": 58710,
-  "overtureKept": 53361,
-  "overtureKeptMicrosoft": 33542,
-  "overtureKeptGoogle": 19819,
-  "overtureDroppedOutsideArea": 3457,
-  "overtureDroppedTooSmall": 1193,
+  "overtureInFile": 70451,
+  "overtureFromOsmSkipped": 10358,
+  "overtureMlCandidates": 60093,
+  "overtureKept": 56660,
+  "overtureKeptMicrosoft": 35682,
+  "overtureKeptGoogle": 20978,
+  "overtureDroppedOutsideArea": 1491,
+  "overtureDroppedTooSmall": 1224,
   "overtureDroppedDegenerate": 0,
   "overtureDroppedDuplicateOfOsm": 7,
-  "overtureDroppedOnRoad": 176,
+  "overtureDroppedOnRoad": 181,
   "overtureDroppedCrossedByMappedWay": 14,
   "overtureDroppedInWater": 19,
-  "overtureDroppedDuplicateOfMl": 483,
+  "overtureDroppedDuplicateOfMl": 497,
   "overtureHeightTag": 0,
   "overtureHeightFloors": 0,
   "roundaboutBuildingsTrimmed": 23,
@@ -40,45 +40,45 @@
   "demRiverLevelCm": 0,
   "terrainMaxCm": 3936,
   "untaggedWaterCrossings": 21,
-  "buildingPassages": 57
+  "buildingPassages": 58
  },
  "overture": {
   "used": true,
   "release": "2026-10-21.0",
-  "featuresInFile": 69045,
+  "featuresInFile": 70451,
   "bySourceInFile": {
-   "Microsoft ML Buildings": 36011,
-   "Google Open Buildings": 22699,
-   "OpenStreetMap": 10335
+   "Microsoft ML Buildings": 36841,
+   "Google Open Buildings": 23252,
+   "OpenStreetMap": 10358
   },
-  "skippedOpenStreetMapSourced": 10335,
-  "mlCandidates": 58710,
+  "skippedOpenStreetMapSourced": 10358,
+  "mlCandidates": 60093,
   "kept": {
-   "total": 53361,
-   "Microsoft ML Buildings": 33542,
-   "Google Open Buildings": 19819
+   "total": 56660,
+   "Microsoft ML Buildings": 35682,
+   "Google Open Buildings": 20978
   },
   "dropped": {
-   "tooSmall": 1193,
+   "tooSmall": 1224,
    "degenerate": 0,
    "duplicateOfOsm": 7,
-   "onRoad": 176,
+   "onRoad": 181,
    "crossedByMappedWay": 14,
    "inWater": 19,
-   "duplicateOfMl": 483,
-   "outsideArea": 3457
+   "duplicateOfMl": 497,
+   "outsideArea": 1491
   },
   "multiPolygonPartsIgnored": 1,
   "idCollisions": 0,
   "heights": {
    "fromHeight": 0,
    "fromNumFloors": 0,
-   "estimated": 53361
+   "estimated": 56660
   },
   "simplifyToleranceM": 0.3,
   "minAreaM2": 12,
-  "verticesBeforeSimplify": 276124,
-  "verticesAfterSimplify": 275189
+  "verticesBeforeSimplify": 282376,
+  "verticesAfterSimplify": 281423
  },
  "missingLandmarks": [],
  "roadAlignments": [
@@ -220,18 +220,18 @@
   ]
  },
  "architecture": {
-  "commercial:tag": 386,
-  "mosque:tag": 23,
-  "unknown:default": 61761,
+  "commercial:tag": 387,
+  "mosque:tag": 24,
+  "unknown:default": 65068,
   "open_roof:tag": 36,
-  "residential:tag": 1298,
+  "residential:tag": 1309,
   "industrial:tag": 5,
   "church:tag": 9,
   "other_worship:tag": 6,
   "market:tag": 3,
-  "civic:tag": 140,
+  "civic:tag": 141,
   "food_court:tag": 3,
-  "government:tag": 16,
+  "government:tag": 17,
   "chinese_temple:inferred": 3,
   "utility:tag": 8,
   "museum:tag": 7,
@@ -293,7 +293,7 @@
   }
  ],
  "chunkBytes": {
-  "total": 11173491,
+  "total": 11710120,
   "max": 31055
  }
 }

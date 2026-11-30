@@ -1,0 +1,12 @@
+{"n":1,"vehiclesNear":12,"throughRing":10,"stuck":0,"longestWaitS":13}
+{"n":20,"vehiclesNear":30,"throughRing":25,"stuck":0,"longestWaitS":18}
+{"n":25,"vehiclesNear":9,"throughRing":8,"stuck":0,"longestWaitS":13}
+{"n":40,"vehiclesNear":16,"throughRing":2,"stuck":0,"longestWaitS":20}
+{"n":41,"vehiclesNear":21,"throughRing":4,"stuck":0,"longestWaitS":13}
+{"n":45,"vehiclesNear":3,"throughRing":1,"stuck":0,"longestWaitS":8}
+{"n":50,"vehiclesNear":0,"throughRing":0,"stuck":0,"longestWaitS":0}
+{"n":51,"vehiclesNear":26,"throughRing":22,"stuck":0,"longestWaitS":3}
+{"n":52,"vehiclesNear":4,"throughRing":0,"stuck":0,"longestWaitS":13}
+{"n":53,"vehiclesNear":0,"throughRing":0,"stuck":0,"longestWaitS":0}
+{"n":56,"vehiclesNear":7,"throughRing":7,"stuck":0,"longestWaitS":3}
+{"n":62,"vehiclesNear":4,"throughRing":2,"stuck":0,"longestWaitS":13}

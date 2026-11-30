@@ -41,7 +41,9 @@ const V86_CHUNK_0_1 = { hash: '4690de4a9d0b435e845a25d9008d182f4ad8500f1461c75e6
 // S1 (roundabouts): re-pinned again; on the S2 data '470ac458afb8ccbbb1dd354da318602d6bf50ab4d24bf1fc325c525d448f90fb' still
 // holds with this code (checked 2026-11-30). S1's generator trims or drops footprints over a roundabout's ring and its
 // first 35 m of approaches (tools/generate-world/roundabout-clear.ts: 23 trimmed, 5 dropped), so the input moved.
-const V86_ALL_CHUNKS = '0dffeb45858234817db905e5346e20d485f54f95571149997dbcb2951bef165a';
+// S1 map growth (owner: "Grow both": 1,316 chunks, one row north and one column west): re-pinned; on the ca4a679 data
+// '0dffeb45858234817db905e5346e20d485f54f95571149997dbcb2951bef165a' still holds with this code (checked 2026-11-30).
+const V86_ALL_CHUNKS = '9c46b1452e495e3c6e853c38fbd637c52d19ae607a3766bfe68df23f5f37c453';
 
 test('v9flag: false when location is undefined, true only for ?v9=1, read once', () => {
   assert.equal(typeof (globalThis as { location?: unknown }).location, 'undefined');

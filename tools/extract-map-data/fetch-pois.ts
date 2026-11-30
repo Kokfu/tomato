@@ -4,6 +4,7 @@
 // Usage: node tools/extract-map-data/fetch-pois.ts [--force]
 import { mkdirSync, existsSync, writeFileSync, statSync } from 'node:fs';
 import { DATA_BBOX } from '../../src/world/config.ts';
+import { overpass, poiQuery } from './overpass-queries.ts';
 
 const OUT_DIR = 'data-src/osm';
 const OUT = `${OUT_DIR}/pois.json`;
@@ -11,31 +12,11 @@ if (existsSync(OUT) && !process.argv.includes('--force')) {
   console.log(`POI cache exists (${(statSync(OUT).size / 1e6).toFixed(2)} MB). Use --force to refresh.`);
   process.exit(0);
 }
-const KEYS = ['shop', 'amenity', 'tourism', 'office', 'craft', 'leisure', 'healthcare'];
 const b = DATA_BBOX;
 const bbox = `${b.south},${b.west},${b.north},${b.east}`;
-const query = `[out:json][timeout:180];(${KEYS.map((k) => `nwr["${k}"]["name"](${bbox});`).join('')}node["highway"="traffic_signals"](${bbox});node["highway"="street_lamp"](${bbox});node["amenity"="bench"](${bbox});node["barrier"="bollard"](${bbox});node["highway"="crossing"](${bbox}););out center meta;`;
-const endpoints = ['https://overpass-api.de/api/interpreter', 'https://maps.mail.ru/osm/tools/overpass/api/interpreter', 'https://overpass.kumi.systems/api/interpreter', 'https://overpass.private.coffee/api/interpreter'];
+const query = poiQuery(bbox);
 
-let json: any = null;
-for (let attempt = 0; attempt < 6 && !json; attempt++) {
-  const url = endpoints[attempt % endpoints.length];
-  try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'User-Agent': 'osm-city-extract/0.1 (one-time cached fetch)' },
-      body: 'data=' + encodeURIComponent(query),
-      signal: AbortSignal.timeout(240000),
-    });
-    if (!res.ok) throw new Error(`HTTP ${res.status} from ${url}`);
-    json = JSON.parse(await res.text());
-    if (json.remark && /error|timed out/i.test(json.remark)) { const r = json.remark; json = null; throw new Error(r); }
-  } catch (e) {
-    console.warn(`  retry (${(e as Error).message})`);
-    await new Promise((r) => setTimeout(r, 4000 + attempt * 4000));
-  }
-}
-if (!json) throw new Error('Overpass request failed on every endpoint');
+const json = await overpass(query, { attempts: 6, timeoutMs: 240000 });
 mkdirSync(OUT_DIR, { recursive: true });
 writeFileSync(OUT, JSON.stringify(json));
 writeFileSync(`${OUT_DIR}/pois.meta.json`, JSON.stringify({

@@ -13,7 +13,9 @@ export const BANK_LEVEL = 1.8;
 
 /** Geographic extent of the prepared data set (WGS84 degrees). */
 // S2 (2026-11-28) grew the map south to the airport and a little north (Bulatan Suleiman whole); it was 1.535-1.580 N.
-export const DATA_BBOX = { south: 1.476, west: 110.315, north: 1.584, east: 110.38 };
+// S1 (2026-11-30, owner: "Grow both") added one chunk row north (1.584 -> 1.5863) and one column west (110.315 -> 110.3145) for
+// roundabouts 40, 41 and 53: 1,242 -> 1,316 chunks; the caches were grown by strips (tools/extract-map-data/grow-strips.ts).
+export const DATA_BBOX = { south: 1.476, west: 110.3145, north: 1.5863, east: 110.38 };
 
 /** Default spawn: Kuching Waterfront promenade (validated against walkable data at build time). */
 export const SPAWN_GEO = { lat: 1.5602, lon: 110.3462 };

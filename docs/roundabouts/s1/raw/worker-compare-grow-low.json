@@ -1,0 +1,13176 @@
+{
+ "a": {
+  "q": "worker=0",
+  "worker": "off",
+  "errors": []
+ },
+ "b": {
+  "q": "",
+  "worker": "on",
+  "errors": [],
+  "prof": {
+   "terrain": 1063.199998497963,
+   "roads": 7485.399999022484,
+   "shore": 400.70000100135803,
+   "buildings": 2826.8000007867813,
+   "landmarks": 727.3000005483627,
+   "serialize": 486.89999651908875,
+   "decor": 8289.19999885559,
+   "labels": 10749.50000166893
+  }
+ },
+ "same": 172,
+ "diff": 103,
+ "report": [
+  {
+   "key": "0_-1/high",
+   "meshesA": 23,
+   "meshesB": 23,
+   "diffs": [
+    {
+     "i": 22,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       108,
+       15132,
+       3816
+      ],
+      "attrs": {
+       "position": [
+        72,
+        3,
+        81325.4,
+        20220.2
+       ],
+       "normal": [
+        72,
+        3,
+        -42.9,
+        97.4
+       ],
+       "uv": [
+        72,
+        2,
+        260.4,
+        64.9
+       ]
+      },
+      "sphere": [
+       136.84,
+       7.12,
+       164.24,
+       92.72
+      ],
+      "tex": [
+       1024,
+       256,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       108,
+       15132,
+       3816
+      ],
+      "attrs": {
+       "position": [
+        72,
+        3,
+        81325.4,
+        20220.2
+       ],
+       "normal": [
+        72,
+        3,
+        -42.9,
+        97.4
+       ],
+       "uv": [
+        72,
+        2,
+        260.4,
+        64.9
+       ]
+      },
+      "sphere": [
+       136.84,
+       7.12,
+       164.24,
+       92.72
+      ],
+      "tex": [
+       1024,
+       256,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-1_-1/high",
+   "meshesA": 16,
+   "meshesB": 16,
+   "diffs": [
+    {
+     "i": 15,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       420,
+       235200,
+       58520
+      ],
+      "attrs": {
+       "position": [
+        280,
+        3,
+        335131.2,
+        83800.3
+       ],
+       "normal": [
+        280,
+        3,
+        137.7,
+        345
+       ],
+       "uv": [
+        280,
+        2,
+        1173.9,
+        293.2
+       ]
+      },
+      "sphere": [
+       140.78,
+       6.97,
+       176.93,
+       183
+      ],
+      "tex": [
+       1024,
+       2048,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       420,
+       235200,
+       58520
+      ],
+      "attrs": {
+       "position": [
+        280,
+        3,
+        335131.2,
+        83800.3
+       ],
+       "normal": [
+        280,
+        3,
+        137.7,
+        345
+       ],
+       "uv": [
+        280,
+        2,
+        1173.9,
+        293.2
+       ]
+      },
+      "sphere": [
+       140.78,
+       6.97,
+       176.93,
+       183
+      ],
+      "tex": [
+       1024,
+       2048,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "0_0/high",
+   "meshesA": 15,
+   "meshesB": 15,
+   "diffs": [
+    {
+     "i": 14,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       108,
+       15132,
+       3816
+      ],
+      "attrs": {
+       "position": [
+        72,
+        3,
+        40987.8,
+        10108.5
+       ],
+       "normal": [
+        72,
+        3,
+        -7.1,
+        97.6
+       ],
+       "uv": [
+        72,
+        2,
+        308.4,
+        77.5
+       ]
+      },
+      "sphere": [
+       64.42,
+       9.38,
+       60.29,
+       78.54
+      ],
+      "tex": [
+       1024,
+       512,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       108,
+       15132,
+       3816
+      ],
+      "attrs": {
+       "position": [
+        72,
+        3,
+        40987.8,
+        10108.5
+       ],
+       "normal": [
+        72,
+        3,
+        -7.1,
+        97.6
+       ],
+       "uv": [
+        72,
+        2,
+        308.4,
+        77.5
+       ]
+      },
+      "sphere": [
+       64.42,
+       9.38,
+       60.29,
+       78.54
+      ],
+      "tex": [
+       1024,
+       512,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-1_0/high",
+   "meshesA": 14,
+   "meshesB": 14,
+   "diffs": [
+    {
+     "i": 1,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.0",
+      "ro": 1,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       5184,
+       20027584,
+       5007852
+      ],
+      "attrs": {
+       "position": [
+        1932,
+        3,
+        2000194.3,
+        500178.7
+       ],
+       "normal": [
+        1932,
+        3,
+        7728,
+        1932
+       ],
+       "color": [
+        1932,
+        3,
+        1410.1,
+        352.2
+       ]
+      },
+      "sphere": [
+       130.08,
+       5.12,
+       127.52,
+       170.72
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.0",
+      "ro": 1,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       5166,
+       19914236,
+       4976649
+      ],
+      "attrs": {
+       "position": [
+        1926,
+        3,
+        1998112.3,
+        500006.6
+       ],
+       "normal": [
+        1926,
+        3,
+        7702,
+        1926
+       ],
+       "color": [
+        1926,
+        3,
+        1402.8,
+        351.2
+       ]
+      },
+      "sphere": [
+       129.58,
+       5.12,
+       127.52,
+       171.97
+      ]
+     }
+    },
+    {
+     "i": 2,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.1",
+      "ro": 2,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       2232,
+       3679901,
+       919782
+      ],
+      "attrs": {
+       "position": [
+        834,
+        3,
+        866681.6,
+        216778.5
+       ],
+       "normal": [
+        834,
+        3,
+        3334,
+        834
+       ],
+       "color": [
+        834,
+        3,
+        4267.7,
+        1067.7
+       ]
+      },
+      "sphere": [
+       130.45,
+       5.34,
+       127.63,
+       180.73
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.1",
+      "ro": 2,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       2238,
+       3713926,
+       928695
+      ],
+      "attrs": {
+       "position": [
+        838,
+        3,
+        864766.9,
+        216882.3
+       ],
+       "normal": [
+        838,
+        3,
+        3351,
+        838
+       ],
+       "color": [
+        838,
+        3,
+        4289.9,
+        1072.6
+       ]
+      },
+      "sphere": [
+       129.47,
+       5.34,
+       127.63,
+       180.03
+      ]
+     }
+    },
+    {
+     "i": 5,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "structure",
+      "ro": 0,
+      "cs": true,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       9828,
+       77483958,
+       19366983
+      ],
+      "attrs": {
+       "position": [
+        4012,
+        3,
+        4188564.6,
+        1047663.1
+       ],
+       "normal": [
+        4012,
+        3,
+        7852.7,
+        4700.7
+       ],
+       "color": [
+        4012,
+        3,
+        14535.3,
+        3634.9
+       ]
+      },
+      "sphere": [
+       130.09,
+       5.21,
+       127.5,
+       170.83
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "structure",
+      "ro": 0,
+      "cs": true,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       9774,
+       76444908,
+       19112218
+      ],
+      "attrs": {
+       "position": [
+        3986,
+        3,
+        4185527.5,
+        1046975
+       ],
+       "normal": [
+        3986,
+        3,
+        7790.5,
+        4672.3
+       ],
+       "color": [
+        3986,
+        3,
+        14434.6,
+        3607.8
+       ]
+      },
+      "sphere": [
+       129.59,
+       5.21,
+       127.5,
+       172.08
+      ]
+     }
+    },
+    {
+     "i": 13,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       156,
+       31937,
+       8008
+      ],
+      "attrs": {
+       "position": [
+        104,
+        3,
+        100725.2,
+        25121.7
+       ],
+       "normal": [
+        104,
+        3,
+        70,
+        137.4
+       ],
+       "uv": [
+        104,
+        2,
+        390.1,
+        98
+       ]
+      },
+      "sphere": [
+       139.9,
+       7.39,
+       105.69,
+       134.02
+      ],
+      "tex": [
+       1024,
+       512,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       156,
+       31937,
+       8008
+      ],
+      "attrs": {
+       "position": [
+        104,
+        3,
+        100725.2,
+        25121.7
+       ],
+       "normal": [
+        104,
+        3,
+        70,
+        137.4
+       ],
+       "uv": [
+        104,
+        2,
+        390.1,
+        98
+       ]
+      },
+      "sphere": [
+       139.9,
+       7.39,
+       105.69,
+       134.02
+      ],
+      "tex": [
+       1024,
+       512,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "1_0/high",
+   "meshesA": 22,
+   "meshesB": 22,
+   "diffs": [
+    {
+     "i": 21,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       390,
+       201500,
+       50440
+      ],
+      "attrs": {
+       "position": [
+        260,
+        3,
+        281108.4,
+        70284
+       ],
+       "normal": [
+        260,
+        3,
+        192.6,
+        344.2
+       ],
+       "uv": [
+        260,
+        2,
+        1030.3,
+        258.2
+       ]
+      },
+      "sphere": [
+       145.53,
+       8.06,
+       122.59,
+       179.18
+      ],
+      "tex": [
+       1024,
+       2048,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       390,
+       201500,
+       50440
+      ],
+      "attrs": {
+       "position": [
+        260,
+        3,
+        281108.4,
+        70284
+       ],
+       "normal": [
+        260,
+        3,
+        192.6,
+        344.2
+       ],
+       "uv": [
+        260,
+        2,
+        1030.3,
+        258.2
+       ]
+      },
+      "sphere": [
+       145.53,
+       8.06,
+       122.59,
+       179.18
+      ],
+      "tex": [
+       1024,
+       2048,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-1_1/high",
+   "meshesA": 15,
+   "meshesB": 15,
+   "diffs": [
+    {
+     "i": 14,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       54,
+       3708,
+       936
+      ],
+      "attrs": {
+       "position": [
+        36,
+        3,
+        28757.6,
+        7442.8
+       ],
+       "normal": [
+        36,
+        3,
+        -23.7,
+        47.9
+       ],
+       "uv": [
+        36,
+        2,
+        119.6,
+        30
+       ]
+      },
+      "sphere": [
+       151.16,
+       10.29,
+       71.41,
+       77.28
+      ],
+      "tex": [
+       1024,
+       256,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       54,
+       3708,
+       936
+      ],
+      "attrs": {
+       "position": [
+        36,
+        3,
+        28757.6,
+        7442.8
+       ],
+       "normal": [
+        36,
+        3,
+        -23.7,
+        47.9
+       ],
+       "uv": [
+        36,
+        2,
+        119.6,
+        30
+       ]
+      },
+      "sphere": [
+       151.16,
+       10.29,
+       71.41,
+       77.28
+      ],
+      "tex": [
+       1024,
+       256,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "1_1/high",
+   "meshesA": 15,
+   "meshesB": 15,
+   "diffs": [
+    {
+     "i": 14,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       204,
+       55084,
+       13736
+      ],
+      "attrs": {
+       "position": [
+        136,
+        3,
+        123791.6,
+        31068.8
+       ],
+       "normal": [
+        136,
+        3,
+        -252.5,
+        173
+       ],
+       "uv": [
+        136,
+        2,
+        565.8,
+        142.5
+       ]
+      },
+      "sphere": [
+       134.45,
+       11.94,
+       112.5,
+       151.33
+      ],
+      "tex": [
+       1024,
+       1024,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       204,
+       55084,
+       13736
+      ],
+      "attrs": {
+       "position": [
+        136,
+        3,
+        123791.6,
+        31068.8
+       ],
+       "normal": [
+        136,
+        3,
+        -252.5,
+        173
+       ],
+       "uv": [
+        136,
+        2,
+        565.8,
+        142.5
+       ]
+      },
+      "sphere": [
+       134.45,
+       11.94,
+       112.5,
+       151.33
+      ],
+      "tex": [
+       1024,
+       1024,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "4_0/high",
+   "meshesA": 15,
+   "meshesB": 15,
+   "diffs": [
+    {
+     "i": 10,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "furniture",
+      "ro": 0,
+      "cs": false,
+      "rs": false,
+      "vis": true,
+      "idx": [
+       10656,
+       200728310,
+       50184480
+      ],
+      "attrs": {
+       "position": [
+        9472,
+        3,
+        10145433.6,
+        2536540.6
+       ],
+       "normal": [
+        9472,
+        3,
+        21809.7,
+        14583.1
+       ],
+       "color": [
+        9472,
+        3,
+        18641.6,
+        4660.3
+       ]
+      },
+      "sphere": [
+       125.91,
+       12.69,
+       197.71,
+       125.1
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "furniture",
+      "ro": 0,
+      "cs": false,
+      "rs": false,
+      "vis": true,
+      "idx": [
+       9108,
+       142273739,
+       35566482
+      ],
+      "attrs": {
+       "position": [
+        7988,
+        3,
+        8484328.6,
+        2121272
+       ],
+       "normal": [
+        7988,
+        3,
+        17761.5,
+        12297.7
+       ],
+       "color": [
+        7988,
+        3,
+        15777.2,
+        3944.2
+       ]
+      },
+      "sphere": [
+       125.91,
+       12.69,
+       195.45,
+       125.45
+      ]
+     }
+    },
+    {
+     "i": 14,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       354,
+       165675,
+       41536
+      ],
+      "attrs": {
+       "position": [
+        236,
+        3,
+        278574.5,
+        69586.3
+       ],
+       "normal": [
+        236,
+        3,
+        107.7,
+        281.5
+       ],
+       "uv": [
+        236,
+        2,
+        975.7,
+        244.2
+       ]
+      },
+      "sphere": [
+       124.26,
+       7.59,
+       150.59,
+       160.58
+      ],
+      "tex": [
+       1024,
+       2048,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       354,
+       165675,
+       41536
+      ],
+      "attrs": {
+       "position": [
+        236,
+        3,
+        278574.5,
+        69586.3
+       ],
+       "normal": [
+        236,
+        3,
+        107.7,
+        281.5
+       ],
+       "uv": [
+        236,
+        2,
+        975.7,
+        244.2
+       ]
+      },
+      "sphere": [
+       124.26,
+       7.59,
+       150.59,
+       160.58
+      ],
+      "tex": [
+       1024,
+       2048,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "4_-1/high",
+   "meshesA": 15,
+   "meshesB": 15,
+   "diffs": [
+    {
+     "i": 14,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       12,
+       152,
+       40
+      ],
+      "attrs": {
+       "position": [
+        8,
+        3,
+        1242.6,
+        329.7
+       ],
+       "normal": [
+        8,
+        3,
+        -0.9,
+        8.5
+       ],
+       "uv": [
+        8,
+        2,
+        20.6,
+        5
+       ]
+      },
+      "sphere": [
+       13.35,
+       4.53,
+       23.33,
+       0.51
+      ],
+      "tex": [
+       1024,
+       64,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       12,
+       152,
+       40
+      ],
+      "attrs": {
+       "position": [
+        8,
+        3,
+        1242.6,
+        329.7
+       ],
+       "normal": [
+        8,
+        3,
+        -0.9,
+        8.5
+       ],
+       "uv": [
+        8,
+        2,
+        20.6,
+        5
+       ]
+      },
+      "sphere": [
+       13.35,
+       4.53,
+       23.33,
+       0.51
+      ],
+      "tex": [
+       1024,
+       64,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "3_0/high",
+   "meshesA": 15,
+   "meshesB": 15,
+   "diffs": [
+    {
+     "i": 14,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       234,
+       72084,
+       18096
+      ],
+      "attrs": {
+       "position": [
+        156,
+        3,
+        199892.4,
+        49445.6
+       ],
+       "normal": [
+        156,
+        3,
+        -28,
+        202.1
+       ],
+       "uv": [
+        156,
+        2,
+        562.3,
+        141.2
+       ]
+      },
+      "sphere": [
+       134.7,
+       12.73,
+       120.75,
+       171.9
+      ],
+      "tex": [
+       1024,
+       1024,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       234,
+       72084,
+       18096
+      ],
+      "attrs": {
+       "position": [
+        156,
+        3,
+        199892.4,
+        49445.6
+       ],
+       "normal": [
+        156,
+        3,
+        -28,
+        202.1
+       ],
+       "uv": [
+        156,
+        2,
+        562.3,
+        141.2
+       ]
+      },
+      "sphere": [
+       134.7,
+       12.73,
+       120.75,
+       171.9
+      ],
+      "tex": [
+       1024,
+       1024,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "5_0/high",
+   "meshesA": 15,
+   "meshesB": 15,
+   "diffs": [
+    {
+     "i": 2,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.0",
+      "ro": 1,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       3534,
+       9642918,
+       2410393
+      ],
+      "attrs": {
+       "position": [
+        1368,
+        3,
+        1651919.8,
+        412922.4
+       ],
+       "normal": [
+        1368,
+        3,
+        5468,
+        1368
+       ],
+       "color": [
+        1368,
+        3,
+        1022.5,
+        255.5
+       ]
+      },
+      "sphere": [
+       126.38,
+       3.96,
+       140.09,
+       165.37
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.0",
+      "ro": 1,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       3570,
+       9852283,
+       2461675
+      ],
+      "attrs": {
+       "position": [
+        1386,
+        3,
+        1673575.8,
+        418281.3
+       ],
+       "normal": [
+        1386,
+        3,
+        5544,
+        1386
+       ],
+       "color": [
+        1386,
+        3,
+        1036.5,
+        258.8
+       ]
+      },
+      "sphere": [
+       126.38,
+       3.96,
+       140.09,
+       165.37
+      ]
+     }
+    },
+    {
+     "i": 3,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.1",
+      "ro": 2,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       552,
+       240329,
+       60022
+      ],
+      "attrs": {
+       "position": [
+        220,
+        3,
+        267182.4,
+        67214.4
+       ],
+       "normal": [
+        220,
+        3,
+        876,
+        220
+       ],
+       "color": [
+        220,
+        3,
+        1059.8,
+        265.5
+       ]
+      },
+      "sphere": [
+       126.6,
+       4.09,
+       125.45,
+       176.22
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.1",
+      "ro": 2,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       564,
+       251169,
+       62908
+      ],
+      "attrs": {
+       "position": [
+        226,
+        3,
+        274812.4,
+        68992.3
+       ],
+       "normal": [
+        226,
+        3,
+        903,
+        226
+       ],
+       "color": [
+        226,
+        3,
+        1090.2,
+        272.9
+       ]
+      },
+      "sphere": [
+       126.6,
+       4.09,
+       125.45,
+       176.22
+      ]
+     }
+    },
+    {
+     "i": 6,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "structure",
+      "ro": 0,
+      "cs": true,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       7656,
+       48618822,
+       12155546
+      ],
+      "attrs": {
+       "position": [
+        3432,
+        3,
+        3999052.3,
+        1000417.1
+       ],
+       "normal": [
+        3432,
+        3,
+        6531,
+        3866.1
+       ],
+       "color": [
+        3432,
+        3,
+        13295.4,
+        3324.3
+       ]
+      },
+      "sphere": [
+       126.5,
+       2.46,
+       125.8,
+       176.19
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "structure",
+      "ro": 0,
+      "cs": true,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       7716,
+       49417872,
+       12355316
+      ],
+      "attrs": {
+       "position": [
+        3462,
+        3,
+        4035177.8,
+        1009321.8
+       ],
+       "normal": [
+        3462,
+        3,
+        6554,
+        3903
+       ],
+       "color": [
+        3462,
+        3,
+        13395.6,
+        3349.2
+       ]
+      },
+      "sphere": [
+       126.5,
+       2.46,
+       125.8,
+       176.19
+      ]
+     }
+    },
+    {
+     "i": 14,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       168,
+       37632,
+       9296
+      ],
+      "attrs": {
+       "position": [
+        112,
+        3,
+        141140.5,
+        35562.6
+       ],
+       "normal": [
+        112,
+        3,
+        -34.3,
+        147.8
+       ],
+       "uv": [
+        112,
+        2,
+        408.5,
+        102.7
+       ]
+      },
+      "sphere": [
+       116.33,
+       7.53,
+       173.48,
+       113.51
+      ],
+      "tex": [
+       1024,
+       512,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       168,
+       37632,
+       9296
+      ],
+      "attrs": {
+       "position": [
+        112,
+        3,
+        141140.5,
+        35562.6
+       ],
+       "normal": [
+        112,
+        3,
+        -34.3,
+        147.8
+       ],
+       "uv": [
+        112,
+        2,
+        408.5,
+        102.7
+       ]
+      },
+      "sphere": [
+       116.33,
+       7.53,
+       173.48,
+       113.51
+      ],
+      "tex": [
+       1024,
+       512,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "4_1/high",
+   "meshesA": 14,
+   "meshesB": 14,
+   "diffs": [
+    {
+     "i": 1,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.0",
+      "ro": 1,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       2559,
+       5248345,
+       1312577
+      ],
+      "attrs": {
+       "position": [
+        1015,
+        3,
+        1231298.6,
+        308251.6
+       ],
+       "normal": [
+        1015,
+        3,
+        4060,
+        1015
+       ],
+       "color": [
+        1015,
+        3,
+        769.8,
+        192.6
+       ]
+      },
+      "sphere": [
+       127.82,
+       5.14,
+       125.86,
+       178.56
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.0",
+      "ro": 1,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       2577,
+       5322188,
+       1330298
+      ],
+      "attrs": {
+       "position": [
+        1021,
+        3,
+        1239468.2,
+        309997.1
+       ],
+       "normal": [
+        1021,
+        3,
+        4082,
+        1021
+       ],
+       "color": [
+        1021,
+        3,
+        774,
+        193.7
+       ]
+      },
+      "sphere": [
+       127.95,
+       5.14,
+       125.86,
+       178.65
+      ]
+     }
+    },
+    {
+     "i": 2,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.1",
+      "ro": 2,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       498,
+       194101,
+       48471
+      ],
+      "attrs": {
+       "position": [
+        200,
+        3,
+        148302.2,
+        37076.1
+       ],
+       "normal": [
+        200,
+        3,
+        796,
+        200
+       ],
+       "color": [
+        200,
+        3,
+        947.5,
+        237.4
+       ]
+      },
+      "sphere": [
+       127.85,
+       5.93,
+       58.77,
+       139.72
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.1",
+      "ro": 2,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       510,
+       204660,
+       51129
+      ],
+      "attrs": {
+       "position": [
+        206,
+        3,
+        154282.2,
+        38846.5
+       ],
+       "normal": [
+        206,
+        3,
+        820,
+        206
+       ],
+       "color": [
+        206,
+        3,
+        976.6,
+        244.9
+       ]
+      },
+      "sphere": [
+       127.96,
+       5.93,
+       58.77,
+       139.83
+      ]
+     }
+    },
+    {
+     "i": 5,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "structure",
+      "ro": 0,
+      "cs": true,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       6780,
+       41343307,
+       10337518
+      ],
+      "attrs": {
+       "position": [
+        3410,
+        3,
+        3569481,
+        894718.7
+       ],
+       "normal": [
+        3410,
+        3,
+        3906,
+        3917.9
+       ],
+       "color": [
+        3410,
+        3,
+        11327.4,
+        2834
+       ]
+      },
+      "sphere": [
+       132.95,
+       6.67,
+       116.77,
+       177.6
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "structure",
+      "ro": 0,
+      "cs": true,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       6798,
+       41471085,
+       10366899
+      ],
+      "attrs": {
+       "position": [
+        3412,
+        3,
+        3573428,
+        895233.7
+       ],
+       "normal": [
+        3412,
+        3,
+        3877.7,
+        3921.3
+       ],
+       "color": [
+        3412,
+        3,
+        11359.1,
+        2832.9
+       ]
+      },
+      "sphere": [
+       132.95,
+       6.67,
+       116.77,
+       177.6
+      ]
+     }
+    },
+    {
+     "i": 13,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       198,
+       51621,
+       12936
+      ],
+      "attrs": {
+       "position": [
+        132,
+        3,
+        95193.2,
+        24647.2
+       ],
+       "normal": [
+        132,
+        3,
+        -170.8,
+        166.7
+       ],
+       "uv": [
+        132,
+        2,
+        554.7,
+        139.6
+       ]
+      },
+      "sphere": [
+       121.6,
+       9.05,
+       93.4,
+       151.33
+      ],
+      "tex": [
+       1024,
+       1024,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       198,
+       51621,
+       12936
+      ],
+      "attrs": {
+       "position": [
+        132,
+        3,
+        95193.2,
+        24647.2
+       ],
+       "normal": [
+        132,
+        3,
+        -170.8,
+        166.7
+       ],
+       "uv": [
+        132,
+        2,
+        554.7,
+        139.6
+       ]
+      },
+      "sphere": [
+       121.6,
+       9.05,
+       93.4,
+       151.33
+      ],
+      "tex": [
+       1024,
+       1024,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "3_-1/high",
+   "meshesA": 14,
+   "meshesB": 14,
+   "diffs": [
+    {
+     "i": 13,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       6,
+       36,
+       8
+      ],
+      "attrs": {
+       "position": [
+        4,
+        3,
+        4573.4,
+        1154.9
+       ],
+       "normal": [
+        4,
+        3,
+        -11.4,
+        4.7
+       ],
+       "uv": [
+        4,
+        2,
+        8.5,
+        2.4
+       ]
+      },
+      "sphere": [
+       27.49,
+       4.9,
+       256.34,
+       0.97
+      ],
+      "tex": [
+       1024,
+       64,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       6,
+       36,
+       8
+      ],
+      "attrs": {
+       "position": [
+        4,
+        3,
+        4573.4,
+        1154.9
+       ],
+       "normal": [
+        4,
+        3,
+        -11.4,
+        4.7
+       ],
+       "uv": [
+        4,
+        2,
+        8.5,
+        2.4
+       ]
+      },
+      "sphere": [
+       27.49,
+       4.9,
+       256.34,
+       0.97
+      ],
+      "tex": [
+       1024,
+       64,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "3_1/high",
+   "meshesA": 14,
+   "meshesB": 14,
+   "diffs": [
+    {
+     "i": 13,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       174,
+       40020,
+       9976
+      ],
+      "attrs": {
+       "position": [
+        116,
+        3,
+        134769.3,
+        33882.5
+       ],
+       "normal": [
+        116,
+        3,
+        30.9,
+        136.9
+       ],
+       "uv": [
+        116,
+        2,
+        499.2,
+        124.3
+       ]
+      },
+      "sphere": [
+       141.04,
+       15.01,
+       86.09,
+       145.39
+      ],
+      "tex": [
+       1024,
+       1024,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       174,
+       40020,
+       9976
+      ],
+      "attrs": {
+       "position": [
+        116,
+        3,
+        134769.3,
+        33882.5
+       ],
+       "normal": [
+        116,
+        3,
+        30.9,
+        136.9
+       ],
+       "uv": [
+        116,
+        2,
+        499.2,
+        124.3
+       ]
+      },
+      "sphere": [
+       141.04,
+       15.01,
+       86.09,
+       145.39
+      ],
+      "tex": [
+       1024,
+       1024,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "5_1/high",
+   "meshesA": 14,
+   "meshesB": 14,
+   "diffs": [
+    {
+     "i": 13,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       192,
+       48396,
+       12160
+      ],
+      "attrs": {
+       "position": [
+        128,
+        3,
+        129588.6,
+        32497.1
+       ],
+       "normal": [
+        128,
+        3,
+        5.1,
+        178
+       ],
+       "uv": [
+        128,
+        2,
+        521.4,
+        129.8
+       ]
+      },
+      "sphere": [
+       130.98,
+       8.79,
+       131,
+       190.54
+      ],
+      "tex": [
+       1024,
+       1024,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       192,
+       48396,
+       12160
+      ],
+      "attrs": {
+       "position": [
+        128,
+        3,
+        129588.6,
+        32497.1
+       ],
+       "normal": [
+        128,
+        3,
+        5.1,
+        178
+       ],
+       "uv": [
+        128,
+        2,
+        521.4,
+        129.8
+       ]
+      },
+      "sphere": [
+       130.98,
+       8.79,
+       131,
+       190.54
+      ],
+      "tex": [
+       1024,
+       1024,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "2_0/high",
+   "meshesA": 14,
+   "meshesB": 14,
+   "diffs": [
+    {
+     "i": 13,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       108,
+       15132,
+       3816
+      ],
+      "attrs": {
+       "position": [
+        72,
+        3,
+        109747.8,
+        27532.6
+       ],
+       "normal": [
+        72,
+        3,
+        70.7,
+        84.9
+       ],
+       "uv": [
+        72,
+        2,
+        275.7,
+        69.5
+       ]
+      },
+      "sphere": [
+       143.43,
+       12.74,
+       147.8,
+       118.59
+      ],
+      "tex": [
+       1024,
+       512,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       108,
+       15132,
+       3816
+      ],
+      "attrs": {
+       "position": [
+        72,
+        3,
+        109747.8,
+        27532.6
+       ],
+       "normal": [
+        72,
+        3,
+        70.7,
+        84.9
+       ],
+       "uv": [
+        72,
+        2,
+        275.7,
+        69.5
+       ]
+      },
+      "sphere": [
+       143.43,
+       12.74,
+       147.8,
+       118.59
+      ],
+      "tex": [
+       1024,
+       512,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "2_1/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       42,
+       2352,
+       560
+      ],
+      "attrs": {
+       "position": [
+        28,
+        3,
+        29874.1,
+        7520.1
+       ],
+       "normal": [
+        28,
+        3,
+        -17.3,
+        31.7
+       ],
+       "uv": [
+        28,
+        2,
+        108.9,
+        27.6
+       ]
+      },
+      "sphere": [
+       149.61,
+       17.08,
+       123.73,
+       163.69
+      ],
+      "tex": [
+       1024,
+       256,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       42,
+       2352,
+       560
+      ],
+      "attrs": {
+       "position": [
+        28,
+        3,
+        29874.1,
+        7520.1
+       ],
+       "normal": [
+        28,
+        3,
+        -17.3,
+        31.7
+       ],
+       "uv": [
+        28,
+        2,
+        108.9,
+        27.6
+       ]
+      },
+      "sphere": [
+       149.61,
+       17.08,
+       123.73,
+       163.69
+      ],
+      "tex": [
+       1024,
+       256,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-2_-1/high",
+   "meshesA": 18,
+   "meshesB": 18,
+   "diffs": [
+    {
+     "i": 17,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       84,
+       9408,
+       2296
+      ],
+      "attrs": {
+       "position": [
+        56,
+        3,
+        82139.5,
+        20505.5
+       ],
+       "normal": [
+        56,
+        3,
+        1.2,
+        74.9
+       ],
+       "uv": [
+        56,
+        2,
+        171.1,
+        43.6
+       ]
+      },
+      "sphere": [
+       217.24,
+       6.27,
+       150.25,
+       74.05
+      ],
+      "tex": [
+       1024,
+       256,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       84,
+       9408,
+       2296
+      ],
+      "attrs": {
+       "position": [
+        56,
+        3,
+        82139.5,
+        20505.5
+       ],
+       "normal": [
+        56,
+        3,
+        1.2,
+        74.9
+       ],
+       "uv": [
+        56,
+        2,
+        171.1,
+        43.6
+       ]
+      },
+      "sphere": [
+       217.24,
+       6.27,
+       150.25,
+       74.05
+      ],
+      "tex": [
+       1024,
+       256,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-2_-2/high",
+   "meshesA": 14,
+   "meshesB": 14,
+   "diffs": [
+    {
+     "i": 2,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.0",
+      "ro": 1,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       3528,
+       9526244,
+       2380176
+      ],
+      "attrs": {
+       "position": [
+        1380,
+        3,
+        875063.3,
+        219225.6
+       ],
+       "normal": [
+        1380,
+        3,
+        5518,
+        1380
+       ],
+       "color": [
+        1380,
+        3,
+        1006,
+        251.6
+       ]
+      },
+      "sphere": [
+       126.96,
+       3.14,
+       63.39,
+       142.23
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.0",
+      "ro": 1,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       3600,
+       9894931,
+       2474100
+      ],
+      "attrs": {
+       "position": [
+        1404,
+        3,
+        886449.4,
+        221964.2
+       ],
+       "normal": [
+        1404,
+        3,
+        5612,
+        1404
+       ],
+       "color": [
+        1404,
+        3,
+        1022.8,
+        256
+       ]
+      },
+      "sphere": [
+       126.96,
+       3.14,
+       63.39,
+       142.23
+      ]
+     }
+    },
+    {
+     "i": 6,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "structure",
+      "ro": 0,
+      "cs": true,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       7200,
+       43083658,
+       10772540
+      ],
+      "attrs": {
+       "position": [
+        3180,
+        3,
+        2078408.6,
+        520160.3
+       ],
+       "normal": [
+        3180,
+        3,
+        6897.8,
+        3648.4
+       ],
+       "color": [
+        3180,
+        3,
+        11793.8,
+        2948.4
+       ]
+      },
+      "sphere": [
+       126.93,
+       1.64,
+       90.94,
+       158.36
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "structure",
+      "ro": 0,
+      "cs": true,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       7332,
+       44592769,
+       11149800
+      ],
+      "attrs": {
+       "position": [
+        3228,
+        3,
+        2100020.9,
+        525534.7
+       ],
+       "normal": [
+        3228,
+        3,
+        7001.3,
+        3700.6
+       ],
+       "color": [
+        3228,
+        3,
+        11961.2,
+        2991
+       ]
+      },
+      "sphere": [
+       126.93,
+       1.64,
+       90.94,
+       158.36
+      ]
+     }
+    },
+    {
+     "i": 13,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       24,
+       684,
+       176
+      ],
+      "attrs": {
+       "position": [
+        16,
+        3,
+        10028.6,
+        2530.5
+       ],
+       "normal": [
+        16,
+        3,
+        -9,
+        19.5
+       ],
+       "uv": [
+        16,
+        2,
+        52.6,
+        14.3
+       ]
+      },
+      "sphere": [
+       81.62,
+       4.61,
+       71.78,
+       72.4
+      ],
+      "tex": [
+       1024,
+       64,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       24,
+       684,
+       176
+      ],
+      "attrs": {
+       "position": [
+        16,
+        3,
+        10028.6,
+        2530.5
+       ],
+       "normal": [
+        16,
+        3,
+        -9,
+        19.5
+       ],
+       "uv": [
+        16,
+        2,
+        52.6,
+        14.3
+       ]
+      },
+      "sphere": [
+       81.62,
+       4.61,
+       71.78,
+       72.4
+      ],
+      "tex": [
+       1024,
+       64,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-2_0/high",
+   "meshesA": 14,
+   "meshesB": 14,
+   "diffs": [
+    {
+     "i": 13,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       156,
+       31937,
+       8008
+      ],
+      "attrs": {
+       "position": [
+        104,
+        3,
+        108891.3,
+        27527.9
+       ],
+       "normal": [
+        104,
+        3,
+        78.4,
+        132.7
+       ],
+       "uv": [
+        104,
+        2,
+        396,
+        99.5
+       ]
+      },
+      "sphere": [
+       119.19,
+       7.9,
+       143.8,
+       153.38
+      ],
+      "tex": [
+       1024,
+       512,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       156,
+       31937,
+       8008
+      ],
+      "attrs": {
+       "position": [
+        104,
+        3,
+        108891.3,
+        27527.9
+       ],
+       "normal": [
+        104,
+        3,
+        78.4,
+        132.7
+       ],
+       "uv": [
+        104,
+        2,
+        396,
+        99.5
+       ]
+      },
+      "sphere": [
+       119.19,
+       7.9,
+       143.8,
+       153.38
+      ],
+      "tex": [
+       1024,
+       512,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-3_0/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       168,
+       37632,
+       9296
+      ],
+      "attrs": {
+       "position": [
+        112,
+        3,
+        91412.9,
+        22948.1
+       ],
+       "normal": [
+        112,
+        3,
+        -5.5,
+        132.4
+       ],
+       "uv": [
+        112,
+        2,
+        390,
+        98.1
+       ]
+      },
+      "sphere": [
+       94.8,
+       7.01,
+       143.59,
+       112.69
+      ],
+      "tex": [
+       1024,
+       512,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       168,
+       37632,
+       9296
+      ],
+      "attrs": {
+       "position": [
+        112,
+        3,
+        91412.9,
+        22948.1
+       ],
+       "normal": [
+        112,
+        3,
+        -5.5,
+        132.4
+       ],
+       "uv": [
+        112,
+        2,
+        390,
+        98.1
+       ]
+      },
+      "sphere": [
+       94.8,
+       7.01,
+       143.59,
+       112.69
+      ],
+      "tex": [
+       1024,
+       512,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-2_1/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       60,
+       4563,
+       1160
+      ],
+      "attrs": {
+       "position": [
+        40,
+        3,
+        42212.2,
+        10643.9
+       ],
+       "normal": [
+        40,
+        3,
+        -48.5,
+        48.7
+       ],
+       "uv": [
+        40,
+        2,
+        130.1,
+        32.9
+       ]
+      },
+      "sphere": [
+       90.76,
+       7.96,
+       194.83,
+       96.41
+      ],
+      "tex": [
+       1024,
+       256,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       60,
+       4563,
+       1160
+      ],
+      "attrs": {
+       "position": [
+        40,
+        3,
+        42212.2,
+        10643.9
+       ],
+       "normal": [
+        40,
+        3,
+        -48.5,
+        48.7
+       ],
+       "uv": [
+        40,
+        2,
+        130.1,
+        32.9
+       ]
+      },
+      "sphere": [
+       90.76,
+       7.96,
+       194.83,
+       96.41
+      ],
+      "tex": [
+       1024,
+       256,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-3_1/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       108,
+       15132,
+       3816
+      ],
+      "attrs": {
+       "position": [
+        72,
+        3,
+        73820.9,
+        18256.5
+       ],
+       "normal": [
+        72,
+        3,
+        149.3,
+        84.9
+       ],
+       "uv": [
+        72,
+        2,
+        281.9,
+        71.2
+       ]
+      },
+      "sphere": [
+       90.97,
+       6.52,
+       142.7,
+       122.02
+      ],
+      "tex": [
+       1024,
+       512,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       108,
+       15132,
+       3816
+      ],
+      "attrs": {
+       "position": [
+        72,
+        3,
+        73820.9,
+        18256.5
+       ],
+       "normal": [
+        72,
+        3,
+        149.3,
+        84.9
+       ],
+       "uv": [
+        72,
+        2,
+        281.9,
+        71.2
+       ]
+      },
+      "sphere": [
+       90.97,
+       6.52,
+       142.7,
+       122.02
+      ],
+      "tex": [
+       1024,
+       512,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "2_-2/high",
+   "meshesA": 12,
+   "meshesB": 12,
+   "diffs": [
+    {
+     "i": 1,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.0",
+      "ro": 1,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       3456,
+       8585663,
+       2146716
+      ],
+      "attrs": {
+       "position": [
+        1242,
+        3,
+        1482953.7,
+        370790.7
+       ],
+       "normal": [
+        1242,
+        3,
+        4964,
+        1242
+       ],
+       "color": [
+        1242,
+        3,
+        905.6,
+        226.4
+       ]
+      },
+      "sphere": [
+       142.78,
+       13.34,
+       128.18,
+       172.77
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.0",
+      "ro": 1,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       3564,
+       9082159,
+       2270214
+      ],
+      "attrs": {
+       "position": [
+        1272,
+        3,
+        1539225.3,
+        385022.8
+       ],
+       "normal": [
+        1272,
+        3,
+        5087,
+        1272
+       ],
+       "color": [
+        1272,
+        3,
+        928.1,
+        231.9
+       ]
+      },
+      "sphere": [
+       142.78,
+       13.22,
+       128.18,
+       172.78
+      ]
+     }
+    },
+    {
+     "i": 5,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "structure",
+      "ro": 0,
+      "cs": true,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       6588,
+       33929830,
+       8481822
+      ],
+      "attrs": {
+       "position": [
+        2622,
+        3,
+        3159079.8,
+        789179.6
+       ],
+       "normal": [
+        2622,
+        3,
+        5398.2,
+        3028.1
+       ],
+       "color": [
+        2622,
+        3,
+        9494.9,
+        2374.5
+       ]
+      },
+      "sphere": [
+       142.77,
+       13.35,
+       128.19,
+       172.84
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "structure",
+      "ro": 0,
+      "cs": true,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       6774,
+       35655933,
+       8914652
+      ],
+      "attrs": {
+       "position": [
+        2676,
+        3,
+        3260088.5,
+        814849.6
+       ],
+       "normal": [
+        2676,
+        3,
+        5439.3,
+        3090
+       ],
+       "color": [
+        2676,
+        3,
+        9678.4,
+        2420.6
+       ]
+      },
+      "sphere": [
+       142.77,
+       13.23,
+       128.19,
+       172.84
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-7_3/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       120,
+       18964,
+       4720
+      ],
+      "attrs": {
+       "position": [
+        80,
+        3,
+        93337.7,
+        23203.4
+       ],
+       "normal": [
+        80,
+        3,
+        -5.4,
+        84.1
+       ],
+       "uv": [
+        80,
+        2,
+        343.7,
+        86.1
+       ]
+      },
+      "sphere": [
+       143.62,
+       7.67,
+       124.26,
+       145.18
+      ],
+      "tex": [
+       1024,
+       512,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       120,
+       18964,
+       4720
+      ],
+      "attrs": {
+       "position": [
+        80,
+        3,
+        93337.7,
+        23203.4
+       ],
+       "normal": [
+        80,
+        3,
+        -5.4,
+        84.1
+       ],
+       "uv": [
+        80,
+        2,
+        343.7,
+        86.1
+       ]
+      },
+      "sphere": [
+       143.62,
+       7.67,
+       124.26,
+       145.18
+      ],
+      "tex": [
+       1024,
+       512,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-7_2/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       156,
+       31937,
+       8008
+      ],
+      "attrs": {
+       "position": [
+        104,
+        3,
+        103159.6,
+        25700.3
+       ],
+       "normal": [
+        104,
+        3,
+        32.7,
+        116.2
+       ],
+       "uv": [
+        104,
+        2,
+        339.9,
+        85.5
+       ]
+      },
+      "sphere": [
+       152,
+       8.56,
+       91.88,
+       108.55
+      ],
+      "tex": [
+       1024,
+       512,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       156,
+       31937,
+       8008
+      ],
+      "attrs": {
+       "position": [
+        104,
+        3,
+        103159.6,
+        25700.3
+       ],
+       "normal": [
+        104,
+        3,
+        32.7,
+        116.2
+       ],
+       "uv": [
+        104,
+        2,
+        339.9,
+        85.5
+       ]
+      },
+      "sphere": [
+       152,
+       8.56,
+       91.88,
+       108.55
+      ],
+      "tex": [
+       1024,
+       512,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-8_3/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       84,
+       9408,
+       2296
+      ],
+      "attrs": {
+       "position": [
+        56,
+        3,
+        65252.2,
+        16287.7
+       ],
+       "normal": [
+        56,
+        3,
+        -4.4,
+        58.8
+       ],
+       "uv": [
+        56,
+        2,
+        204,
+        51.3
+       ]
+      },
+      "sphere": [
+       109.41,
+       7.56,
+       118.06,
+       142.56
+      ],
+      "tex": [
+       1024,
+       256,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       84,
+       9408,
+       2296
+      ],
+      "attrs": {
+       "position": [
+        56,
+        3,
+        65252.2,
+        16287.7
+       ],
+       "normal": [
+        56,
+        3,
+        -4.4,
+        58.8
+       ],
+       "uv": [
+        56,
+        2,
+        204,
+        51.3
+       ]
+      },
+      "sphere": [
+       109.41,
+       7.56,
+       118.06,
+       142.56
+      ],
+      "tex": [
+       1024,
+       256,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-6_3/high",
+   "meshesA": 14,
+   "meshesB": 14,
+   "diffs": [
+    {
+     "i": 13,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       180,
+       42600,
+       10680
+      ],
+      "attrs": {
+       "position": [
+        120,
+        3,
+        130513.2,
+        32694.1
+       ],
+       "normal": [
+        120,
+        3,
+        -21.4,
+        133.5
+       ],
+       "uv": [
+        120,
+        2,
+        518.4,
+        129.5
+       ]
+      },
+      "sphere": [
+       129.07,
+       7.77,
+       133.05,
+       167.89
+      ],
+      "tex": [
+       1024,
+       512,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       180,
+       42600,
+       10680
+      ],
+      "attrs": {
+       "position": [
+        120,
+        3,
+        130513.2,
+        32694.1
+       ],
+       "normal": [
+        120,
+        3,
+        -21.4,
+        133.5
+       ],
+       "uv": [
+        120,
+        2,
+        518.4,
+        129.5
+       ]
+      },
+      "sphere": [
+       129.07,
+       7.77,
+       133.05,
+       167.89
+      ],
+      "tex": [
+       1024,
+       512,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-7_4/high",
+   "meshesA": 12,
+   "meshesB": 12,
+   "diffs": [
+    {
+     "i": 1,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.0",
+      "ro": 1,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       5400,
+       21414189,
+       5354532
+      ],
+      "attrs": {
+       "position": [
+        2010,
+        3,
+        2294600.2,
+        573964.9
+       ],
+       "normal": [
+        2010,
+        3,
+        8038,
+        2010
+       ],
+       "color": [
+        2010,
+        3,
+        1466,
+        366.5
+       ]
+      },
+      "sphere": [
+       128.81,
+       5.49,
+       127.21,
+       155.92
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.0",
+      "ro": 1,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       5454,
+       21825748,
+       5455917
+      ],
+      "attrs": {
+       "position": [
+        2028,
+        3,
+        2329178.5,
+        582483.3
+       ],
+       "normal": [
+        2028,
+        3,
+        8111,
+        2028
+       ],
+       "color": [
+        2028,
+        3,
+        1479.5,
+        369.8
+       ]
+      },
+      "sphere": [
+       128.81,
+       5.49,
+       127.37,
+       156.05
+      ]
+     }
+    },
+    {
+     "i": 4,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "structure",
+      "ro": 0,
+      "cs": true,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       10506,
+       88711882,
+       22176896
+      ],
+      "attrs": {
+       "position": [
+        4354,
+        3,
+        5007005.2,
+        1251649.5
+       ],
+       "normal": [
+        4354,
+        3,
+        9017.3,
+        4670.3
+       ],
+       "color": [
+        4354,
+        3,
+        15987,
+        3997.4
+       ]
+      },
+      "sphere": [
+       128.83,
+       5.49,
+       127.18,
+       155.93
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "structure",
+      "ro": 0,
+      "cs": true,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       10602,
+       90207547,
+       22554103
+      ],
+      "attrs": {
+       "position": [
+        4388,
+        3,
+        5069902.8,
+        1267715.5
+       ],
+       "normal": [
+        4388,
+        3,
+        9088.7,
+        4705.8
+       ],
+       "color": [
+        4388,
+        3,
+        16102.6,
+        4027
+       ]
+      },
+      "sphere": [
+       128.83,
+       5.49,
+       127.35,
+       156.07
+      ]
+     }
+    },
+    {
+     "i": 11,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       12,
+       152,
+       40
+      ],
+      "attrs": {
+       "position": [
+        8,
+        3,
+        8381.2,
+        2205.4
+       ],
+       "normal": [
+        8,
+        3,
+        -1.1,
+        8.9
+       ],
+       "uv": [
+        8,
+        2,
+        23,
+        5.6
+       ]
+      },
+      "sphere": [
+       75.44,
+       7.58,
+       192.65,
+       0.76
+      ],
+      "tex": [
+       1024,
+       64,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       12,
+       152,
+       40
+      ],
+      "attrs": {
+       "position": [
+        8,
+        3,
+        8381.2,
+        2205.4
+       ],
+       "normal": [
+        8,
+        3,
+        -1.1,
+        8.9
+       ],
+       "uv": [
+        8,
+        2,
+        23,
+        5.6
+       ]
+      },
+      "sphere": [
+       75.44,
+       7.58,
+       192.65,
+       0.76
+      ],
+      "tex": [
+       1024,
+       64,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-8_2/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       72,
+       6681,
+       1680
+      ],
+      "attrs": {
+       "position": [
+        48,
+        3,
+        33935.5,
+        8581.8
+       ],
+       "normal": [
+        48,
+        3,
+        5.3,
+        51.2
+       ],
+       "uv": [
+        48,
+        2,
+        198.3,
+        50.1
+       ]
+      },
+      "sphere": [
+       77.71,
+       6.73,
+       131.79,
+       131.17
+      ],
+      "tex": [
+       1024,
+       256,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       72,
+       6681,
+       1680
+      ],
+      "attrs": {
+       "position": [
+        48,
+        3,
+        33935.5,
+        8581.8
+       ],
+       "normal": [
+        48,
+        3,
+        5.3,
+        51.2
+       ],
+       "uv": [
+        48,
+        2,
+        198.3,
+        50.1
+       ]
+      },
+      "sphere": [
+       77.71,
+       6.73,
+       131.79,
+       131.17
+      ],
+      "tex": [
+       1024,
+       256,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-6_2/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       42,
+       2352,
+       560
+      ],
+      "attrs": {
+       "position": [
+        28,
+        3,
+        22176,
+        5566
+       ],
+       "normal": [
+        28,
+        3,
+        105.1,
+        29.7
+       ],
+       "uv": [
+        28,
+        2,
+        120.4,
+        30.5
+       ]
+      },
+      "sphere": [
+       175.27,
+       8.77,
+       35.12,
+       92.35
+      ],
+      "tex": [
+       1024,
+       256,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       42,
+       2352,
+       560
+      ],
+      "attrs": {
+       "position": [
+        28,
+        3,
+        22176,
+        5566
+       ],
+       "normal": [
+        28,
+        3,
+        105.1,
+        29.7
+       ],
+       "uv": [
+        28,
+        2,
+        120.4,
+        30.5
+       ]
+      },
+      "sphere": [
+       175.27,
+       8.77,
+       35.12,
+       92.35
+      ],
+      "tex": [
+       1024,
+       256,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-8_4/high",
+   "meshesA": 12,
+   "meshesB": 12,
+   "diffs": [
+    {
+     "i": 11,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       48,
+       2976,
+       736
+      ],
+      "attrs": {
+       "position": [
+        32,
+        3,
+        39334.4,
+        9884.9
+       ],
+       "normal": [
+        32,
+        3,
+        -1.6,
+        33.8
+       ],
+       "uv": [
+        32,
+        2,
+        134,
+        33.5
+       ]
+      },
+      "sphere": [
+       138.02,
+       7.87,
+       140.44,
+       80.41
+      ],
+      "tex": [
+       1024,
+       128,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       48,
+       2976,
+       736
+      ],
+      "attrs": {
+       "position": [
+        32,
+        3,
+        39334.4,
+        9884.9
+       ],
+       "normal": [
+        32,
+        3,
+        -1.6,
+        33.8
+       ],
+       "uv": [
+        32,
+        2,
+        134,
+        33.5
+       ]
+      },
+      "sphere": [
+       138.02,
+       7.87,
+       140.44,
+       80.41
+      ],
+      "tex": [
+       1024,
+       128,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-6_4/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       48,
+       2976,
+       736
+      ],
+      "attrs": {
+       "position": [
+        32,
+        3,
+        23808.2,
+        6017.4
+       ],
+       "normal": [
+        32,
+        3,
+        1.5,
+        38.6
+       ],
+       "uv": [
+        32,
+        2,
+        127,
+        31.8
+       ]
+      },
+      "sphere": [
+       170.44,
+       7.97,
+       66.47,
+       95.89
+      ],
+      "tex": [
+       1024,
+       128,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       48,
+       2976,
+       736
+      ],
+      "attrs": {
+       "position": [
+        32,
+        3,
+        23808.2,
+        6017.4
+       ],
+       "normal": [
+        32,
+        3,
+        1.5,
+        38.6
+       ],
+       "uv": [
+        32,
+        2,
+        127,
+        31.8
+       ]
+      },
+      "sphere": [
+       170.44,
+       7.97,
+       66.47,
+       95.89
+      ],
+      "tex": [
+       1024,
+       128,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-11_-5/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       108,
+       15132,
+       3816
+      ],
+      "attrs": {
+       "position": [
+        72,
+        3,
+        91784.6,
+        23326.3
+       ],
+       "normal": [
+        72,
+        3,
+        -8.4,
+        88.9
+       ],
+       "uv": [
+        72,
+        2,
+        306,
+        76.8
+       ]
+      },
+      "sphere": [
+       203.8,
+       10.17,
+       121.49,
+       121.67
+      ],
+      "tex": [
+       1024,
+       512,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       108,
+       15132,
+       3816
+      ],
+      "attrs": {
+       "position": [
+        72,
+        3,
+        91784.6,
+        23326.3
+       ],
+       "normal": [
+        72,
+        3,
+        -8.4,
+        88.9
+       ],
+       "uv": [
+        72,
+        2,
+        306,
+        76.8
+       ]
+      },
+      "sphere": [
+       203.8,
+       10.17,
+       121.49,
+       121.67
+      ],
+      "tex": [
+       1024,
+       512,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-11_-6/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       36,
+       1660,
+       408
+      ],
+      "attrs": {
+       "position": [
+        24,
+        3,
+        22473.7,
+        5601.5
+       ],
+       "normal": [
+        24,
+        3,
+        -8.2,
+        33.8
+       ],
+       "uv": [
+        24,
+        2,
+        80.7,
+        20.9
+       ]
+      },
+      "sphere": [
+       84.81,
+       11.03,
+       174.29,
+       96.56
+      ],
+      "tex": [
+       1024,
+       128,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       36,
+       1660,
+       408
+      ],
+      "attrs": {
+       "position": [
+        24,
+        3,
+        22473.7,
+        5601.5
+       ],
+       "normal": [
+        24,
+        3,
+        -8.2,
+        33.8
+       ],
+       "uv": [
+        24,
+        2,
+        80.7,
+        20.9
+       ]
+      },
+      "sphere": [
+       84.81,
+       11.03,
+       174.29,
+       96.56
+      ],
+      "tex": [
+       1024,
+       128,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-12_-5/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       48,
+       2976,
+       736
+      ],
+      "attrs": {
+       "position": [
+        32,
+        3,
+        25266.6,
+        6367.7
+       ],
+       "normal": [
+        32,
+        3,
+        -5.4,
+        44.2
+       ],
+       "uv": [
+        32,
+        2,
+        128.7,
+        32.2
+       ]
+      },
+      "sphere": [
+       70.63,
+       10.85,
+       151.24,
+       99.02
+      ],
+      "tex": [
+       1024,
+       128,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       48,
+       2976,
+       736
+      ],
+      "attrs": {
+       "position": [
+        32,
+        3,
+        25266.6,
+        6367.7
+       ],
+       "normal": [
+        32,
+        3,
+        -5.4,
+        44.2
+       ],
+       "uv": [
+        32,
+        2,
+        128.7,
+        32.2
+       ]
+      },
+      "sphere": [
+       70.63,
+       10.85,
+       151.24,
+       99.02
+      ],
+      "tex": [
+       1024,
+       128,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-10_-5/high",
+   "meshesA": 14,
+   "meshesB": 14,
+   "diffs": [
+    {
+     "i": 1,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.0",
+      "ro": 1,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       6159,
+       28703212,
+       7175222
+      ],
+      "attrs": {
+       "position": [
+        2349,
+        3,
+        2607168.6,
+        652081.3
+       ],
+       "normal": [
+        2349,
+        3,
+        9392,
+        2349
+       ],
+       "color": [
+        2349,
+        3,
+        1718.9,
+        430.1
+       ]
+      },
+      "sphere": [
+       126.46,
+       7.35,
+       127,
+       183.21
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.0",
+      "ro": 1,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       6177,
+       28851726,
+       7214111
+      ],
+      "attrs": {
+       "position": [
+        2355,
+        3,
+        2615299.1,
+        654185.8
+       ],
+       "normal": [
+        2355,
+        3,
+        9416,
+        2355
+       ],
+       "color": [
+        2355,
+        3,
+        1724,
+        431.2
+       ]
+      },
+      "sphere": [
+       126.46,
+       7.34,
+       127.23,
+       183.37
+      ]
+     }
+    },
+    {
+     "i": 5,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "structure",
+      "ro": 0,
+      "cs": true,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       11856,
+       114844606,
+       28712429
+      ],
+      "attrs": {
+       "position": [
+        4984,
+        3,
+        5619779,
+        1404252.3
+       ],
+       "normal": [
+        4984,
+        3,
+        9898.1,
+        5728.9
+       ],
+       "color": [
+        4984,
+        3,
+        18238.9,
+        4558.4
+       ]
+      },
+      "sphere": [
+       126.46,
+       7.38,
+       127,
+       183.33
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "structure",
+      "ro": 0,
+      "cs": true,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       11892,
+       115531246,
+       28881586
+      ],
+      "attrs": {
+       "position": [
+        4998,
+        3,
+        5639280.8,
+        1409162
+       ],
+       "normal": [
+        4998,
+        3,
+        9916,
+        5745.4
+       ],
+       "color": [
+        4998,
+        3,
+        18289.6,
+        4571.4
+       ]
+      },
+      "sphere": [
+       126.46,
+       7.37,
+       127.23,
+       183.5
+      ]
+     }
+    },
+    {
+     "i": 13,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       72,
+       6681,
+       1680
+      ],
+      "attrs": {
+       "position": [
+        48,
+        3,
+        58815.1,
+        15152.1
+       ],
+       "normal": [
+        48,
+        3,
+        8.8,
+        59.9
+       ],
+       "uv": [
+        48,
+        2,
+        201.7,
+        51.1
+       ]
+      },
+      "sphere": [
+       138.74,
+       9.45,
+       133.76,
+       141.77
+      ],
+      "tex": [
+       1024,
+       256,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       72,
+       6681,
+       1680
+      ],
+      "attrs": {
+       "position": [
+        48,
+        3,
+        58815.1,
+        15152.1
+       ],
+       "normal": [
+        48,
+        3,
+        8.8,
+        59.9
+       ],
+       "uv": [
+        48,
+        2,
+        201.7,
+        51.1
+       ]
+      },
+      "sphere": [
+       138.74,
+       9.45,
+       133.76,
+       141.77
+      ],
+      "tex": [
+       1024,
+       256,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-11_-4/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       24,
+       684,
+       176
+      ],
+      "attrs": {
+       "position": [
+        16,
+        3,
+        17234.5,
+        4538.7
+       ],
+       "normal": [
+        16,
+        3,
+        7.4,
+        18.3
+       ],
+       "uv": [
+        16,
+        2,
+        50.9,
+        13.9
+       ]
+      },
+      "sphere": [
+       188.8,
+       9.24,
+       85.69,
+       104.69
+      ],
+      "tex": [
+       1024,
+       64,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       24,
+       684,
+       176
+      ],
+      "attrs": {
+       "position": [
+        16,
+        3,
+        17234.5,
+        4538.7
+       ],
+       "normal": [
+        16,
+        3,
+        7.4,
+        18.3
+       ],
+       "uv": [
+        16,
+        2,
+        50.9,
+        13.9
+       ]
+      },
+      "sphere": [
+       188.8,
+       9.24,
+       85.69,
+       104.69
+      ],
+      "tex": [
+       1024,
+       64,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-12_-6/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       72,
+       6681,
+       1680
+      ],
+      "attrs": {
+       "position": [
+        48,
+        3,
+        59282.4,
+        14939.9
+       ],
+       "normal": [
+        48,
+        3,
+        -7.7,
+        66
+       ],
+       "uv": [
+        48,
+        2,
+        194.2,
+        48.7
+       ]
+      },
+      "sphere": [
+       106.94,
+       10.95,
+       114.31,
+       153.36
+      ],
+      "tex": [
+       1024,
+       256,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       72,
+       6681,
+       1680
+      ],
+      "attrs": {
+       "position": [
+        48,
+        3,
+        59282.4,
+        14939.9
+       ],
+       "normal": [
+        48,
+        3,
+        -7.7,
+        66
+       ],
+       "uv": [
+        48,
+        2,
+        194.2,
+        48.7
+       ]
+      },
+      "sphere": [
+       106.94,
+       10.95,
+       114.31,
+       153.36
+      ],
+      "tex": [
+       1024,
+       256,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-10_-6/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       72,
+       6681,
+       1680
+      ],
+      "attrs": {
+       "position": [
+        48,
+        3,
+        47645.3,
+        12002.3
+       ],
+       "normal": [
+        48,
+        3,
+        -0.7,
+        64.9
+       ],
+       "uv": [
+        48,
+        2,
+        192.8,
+        48.2
+       ]
+      },
+      "sphere": [
+       107.79,
+       10.8,
+       125.68,
+       93.89
+      ],
+      "tex": [
+       1024,
+       256,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       72,
+       6681,
+       1680
+      ],
+      "attrs": {
+       "position": [
+        48,
+        3,
+        47645.3,
+        12002.3
+       ],
+       "normal": [
+        48,
+        3,
+        -0.7,
+        64.9
+       ],
+       "uv": [
+        48,
+        2,
+        192.8,
+        48.2
+       ]
+      },
+      "sphere": [
+       107.79,
+       10.8,
+       125.68,
+       93.89
+      ],
+      "tex": [
+       1024,
+       256,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-12_-4/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       12,
+       152,
+       40
+      ],
+      "attrs": {
+       "position": [
+        8,
+        3,
+        4362.5,
+        1164.3
+       ],
+       "normal": [
+        8,
+        3,
+        1.4,
+        11.1
+       ],
+       "uv": [
+        8,
+        2,
+        22,
+        5.3
+       ]
+      },
+      "sphere": [
+       72.46,
+       10.18,
+       62.9,
+       0.66
+      ],
+      "tex": [
+       1024,
+       64,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       12,
+       152,
+       40
+      ],
+      "attrs": {
+       "position": [
+        8,
+        3,
+        4362.5,
+        1164.3
+       ],
+       "normal": [
+        8,
+        3,
+        1.4,
+        11.1
+       ],
+       "uv": [
+        8,
+        2,
+        22,
+        5.3
+       ]
+      },
+      "sphere": [
+       72.46,
+       10.18,
+       62.9,
+       0.66
+      ],
+      "tex": [
+       1024,
+       64,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-10_-4/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       72,
+       6681,
+       1680
+      ],
+      "attrs": {
+       "position": [
+        48,
+        3,
+        61627.3,
+        15371.5
+       ],
+       "normal": [
+        48,
+        3,
+        5.1,
+        52.5
+       ],
+       "uv": [
+        48,
+        2,
+        188.5,
+        47.2
+       ]
+      },
+      "sphere": [
+       110.49,
+       8.08,
+       196.86,
+       109.64
+      ],
+      "tex": [
+       1024,
+       256,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       72,
+       6681,
+       1680
+      ],
+      "attrs": {
+       "position": [
+        48,
+        3,
+        61627.3,
+        15371.5
+       ],
+       "normal": [
+        48,
+        3,
+        5.1,
+        52.5
+       ],
+       "uv": [
+        48,
+        2,
+        188.5,
+        47.2
+       ]
+      },
+      "sphere": [
+       110.49,
+       8.08,
+       196.86,
+       109.64
+      ],
+      "tex": [
+       1024,
+       256,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "9_-5/high",
+   "meshesA": 12,
+   "meshesB": 12,
+   "diffs": [
+    {
+     "i": 11,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       156,
+       31937,
+       8008
+      ],
+      "attrs": {
+       "position": [
+        104,
+        3,
+        125963.1,
+        31608.5
+       ],
+       "normal": [
+        104,
+        3,
+        -9.2,
+        111.3
+       ],
+       "uv": [
+        104,
+        2,
+        400.9,
+        100.6
+       ]
+      },
+      "sphere": [
+       154.22,
+       13.81,
+       147.62,
+       110.22
+      ],
+      "tex": [
+       1024,
+       512,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       156,
+       31937,
+       8008
+      ],
+      "attrs": {
+       "position": [
+        104,
+        3,
+        125963.1,
+        31608.5
+       ],
+       "normal": [
+        104,
+        3,
+        -9.2,
+        111.3
+       ],
+       "uv": [
+        104,
+        2,
+        400.9,
+        100.6
+       ]
+      },
+      "sphere": [
+       154.22,
+       13.81,
+       147.62,
+       110.22
+      ],
+      "tex": [
+       1024,
+       512,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "9_-6/high",
+   "meshesA": 12,
+   "meshesB": 12,
+   "diffs": [
+    {
+     "i": 11,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       180,
+       42600,
+       10680
+      ],
+      "attrs": {
+       "position": [
+        120,
+        3,
+        155828.5,
+        39267.3
+       ],
+       "normal": [
+        120,
+        3,
+        29.6,
+        128.2
+       ],
+       "uv": [
+        120,
+        2,
+        434.3,
+        108.8
+       ]
+      },
+      "sphere": [
+       170.26,
+       8.55,
+       145.34,
+       110.92
+      ],
+      "tex": [
+       1024,
+       512,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       180,
+       42600,
+       10680
+      ],
+      "attrs": {
+       "position": [
+        120,
+        3,
+        155828.5,
+        39267.3
+       ],
+       "normal": [
+        120,
+        3,
+        29.6,
+        128.2
+       ],
+       "uv": [
+        120,
+        2,
+        434.3,
+        108.8
+       ]
+      },
+      "sphere": [
+       170.26,
+       8.55,
+       145.34,
+       110.92
+      ],
+      "tex": [
+       1024,
+       512,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "10_-5/high",
+   "meshesA": 12,
+   "meshesB": 12,
+   "diffs": [
+    {
+     "i": 11,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       120,
+       18964,
+       4720
+      ],
+      "attrs": {
+       "position": [
+        80,
+        3,
+        81908.1,
+        20600.7
+       ],
+       "normal": [
+        80,
+        3,
+        -11.8,
+        90.2
+       ],
+       "uv": [
+        80,
+        2,
+        344,
+        86.3
+       ]
+      },
+      "sphere": [
+       156.54,
+       7.79,
+       110.07,
+       134.23
+      ],
+      "tex": [
+       1024,
+       512,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       120,
+       18964,
+       4720
+      ],
+      "attrs": {
+       "position": [
+        80,
+        3,
+        81908.1,
+        20600.7
+       ],
+       "normal": [
+        80,
+        3,
+        -11.8,
+        90.2
+       ],
+       "uv": [
+        80,
+        2,
+        344,
+        86.3
+       ]
+      },
+      "sphere": [
+       156.54,
+       7.79,
+       110.07,
+       134.23
+      ],
+      "tex": [
+       1024,
+       512,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "9_-4/high",
+   "meshesA": 12,
+   "meshesB": 12,
+   "diffs": [
+    {
+     "i": 11,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       114,
+       16957,
+       4256
+      ],
+      "attrs": {
+       "position": [
+        76,
+        3,
+        66716.6,
+        16934.4
+       ],
+       "normal": [
+        76,
+        3,
+        -9.9,
+        81.7
+       ],
+       "uv": [
+        76,
+        2,
+        332.4,
+        83.7
+       ]
+      },
+      "sphere": [
+       104.77,
+       17.08,
+       150.17,
+       128.24
+      ],
+      "tex": [
+       1024,
+       512,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       114,
+       16957,
+       4256
+      ],
+      "attrs": {
+       "position": [
+        76,
+        3,
+        66716.6,
+        16934.4
+       ],
+       "normal": [
+        76,
+        3,
+        -9.9,
+        81.7
+       ],
+       "uv": [
+        76,
+        2,
+        332.4,
+        83.7
+       ]
+      },
+      "sphere": [
+       104.77,
+       17.08,
+       150.17,
+       128.24
+      ],
+      "tex": [
+       1024,
+       512,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "10_-6/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       144,
+       27075,
+       6816
+      ],
+      "attrs": {
+       "position": [
+        96,
+        3,
+        117230.2,
+        29430.3
+       ],
+       "normal": [
+        96,
+        3,
+        -27.2,
+        102.8
+       ],
+       "uv": [
+        96,
+        2,
+        388.8,
+        97.5
+       ]
+      },
+      "sphere": [
+       130.92,
+       6.33,
+       179.94,
+       99.02
+      ],
+      "tex": [
+       1024,
+       512,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       144,
+       27075,
+       6816
+      ],
+      "attrs": {
+       "position": [
+        96,
+        3,
+        117230.2,
+        29430.3
+       ],
+       "normal": [
+        96,
+        3,
+        -27.2,
+        102.8
+       ],
+       "uv": [
+        96,
+        2,
+        388.8,
+        97.5
+       ]
+      },
+      "sphere": [
+       130.92,
+       6.33,
+       179.94,
+       99.02
+      ],
+      "tex": [
+       1024,
+       512,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "10_-4/high",
+   "meshesA": 12,
+   "meshesB": 12,
+   "diffs": [
+    {
+     "i": 11,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       108,
+       15132,
+       3816
+      ],
+      "attrs": {
+       "position": [
+        72,
+        3,
+        96378.7,
+        24280.1
+       ],
+       "normal": [
+        72,
+        3,
+        6.7,
+        81.1
+       ],
+       "uv": [
+        72,
+        2,
+        311.1,
+        78.1
+       ]
+      },
+      "sphere": [
+       168.94,
+       12.42,
+       115.19,
+       128.55
+      ],
+      "tex": [
+       1024,
+       512,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       108,
+       15132,
+       3816
+      ],
+      "attrs": {
+       "position": [
+        72,
+        3,
+        96378.7,
+        24280.1
+       ],
+       "normal": [
+        72,
+        3,
+        6.7,
+        81.1
+       ],
+       "uv": [
+        72,
+        2,
+        311.1,
+        78.1
+       ]
+      },
+      "sphere": [
+       168.94,
+       12.42,
+       115.19,
+       128.55
+      ],
+      "tex": [
+       1024,
+       512,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "9_11/high",
+   "meshesA": 12,
+   "meshesB": 12,
+   "diffs": [
+    {
+     "i": 11,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       84,
+       9408,
+       2296
+      ],
+      "attrs": {
+       "position": [
+        56,
+        3,
+        51361.2,
+        12641.2
+       ],
+       "normal": [
+        56,
+        3,
+        3,
+        63.3
+       ],
+       "uv": [
+        56,
+        2,
+        200.1,
+        50.4
+       ]
+      },
+      "sphere": [
+       112.46,
+       9.02,
+       98.68,
+       107.49
+      ],
+      "tex": [
+       1024,
+       256,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       84,
+       9408,
+       2296
+      ],
+      "attrs": {
+       "position": [
+        56,
+        3,
+        51361.2,
+        12641.2
+       ],
+       "normal": [
+        56,
+        3,
+        3,
+        63.3
+       ],
+       "uv": [
+        56,
+        2,
+        200.1,
+        50.4
+       ]
+      },
+      "sphere": [
+       112.46,
+       9.02,
+       98.68,
+       107.49
+      ],
+      "tex": [
+       1024,
+       256,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "9_10/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       24,
+       684,
+       176
+      ],
+      "attrs": {
+       "position": [
+        16,
+        3,
+        19109.1,
+        4894.1
+       ],
+       "normal": [
+        16,
+        3,
+        -8.3,
+        19.1
+       ],
+       "uv": [
+        16,
+        2,
+        50.4,
+        13.7
+       ]
+      },
+      "sphere": [
+       113.23,
+       13.7,
+       178.77,
+       75.54
+      ],
+      "tex": [
+       1024,
+       64,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       24,
+       684,
+       176
+      ],
+      "attrs": {
+       "position": [
+        16,
+        3,
+        19109.1,
+        4894.1
+       ],
+       "normal": [
+        16,
+        3,
+        -8.3,
+        19.1
+       ],
+       "uv": [
+        16,
+        2,
+        50.4,
+        13.7
+       ]
+      },
+      "sphere": [
+       113.23,
+       13.7,
+       178.77,
+       75.54
+      ],
+      "tex": [
+       1024,
+       64,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "8_11/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       36,
+       1660,
+       408
+      ],
+      "attrs": {
+       "position": [
+        24,
+        3,
+        33111.1,
+        8332.9
+       ],
+       "normal": [
+        24,
+        3,
+        12.7,
+        29.5
+       ],
+       "uv": [
+        24,
+        2,
+        83.7,
+        21.6
+       ]
+      },
+      "sphere": [
+       171.58,
+       10.42,
+       168.52,
+       30.25
+      ],
+      "tex": [
+       1024,
+       128,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       36,
+       1660,
+       408
+      ],
+      "attrs": {
+       "position": [
+        24,
+        3,
+        33111.1,
+        8332.9
+       ],
+       "normal": [
+        24,
+        3,
+        12.7,
+        29.5
+       ],
+       "uv": [
+        24,
+        2,
+        83.7,
+        21.6
+       ]
+      },
+      "sphere": [
+       171.58,
+       10.42,
+       168.52,
+       30.25
+      ],
+      "tex": [
+       1024,
+       128,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "10_11/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       102,
+       13467,
+       3400
+      ],
+      "attrs": {
+       "position": [
+        68,
+        3,
+        61788.9,
+        15756.2
+       ],
+       "normal": [
+        68,
+        3,
+        26.9,
+        72
+       ],
+       "uv": [
+        68,
+        2,
+        294.2,
+        73.6
+       ]
+      },
+      "sphere": [
+       33.59,
+       7.96,
+       143.69,
+       117.39
+      ],
+      "tex": [
+       1024,
+       512,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       102,
+       13467,
+       3400
+      ],
+      "attrs": {
+       "position": [
+        68,
+        3,
+        61788.9,
+        15756.2
+       ],
+       "normal": [
+        68,
+        3,
+        26.9,
+        72
+       ],
+       "uv": [
+        68,
+        2,
+        294.2,
+        73.6
+       ]
+      },
+      "sphere": [
+       33.59,
+       7.96,
+       143.69,
+       117.39
+      ],
+      "tex": [
+       1024,
+       512,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "9_12/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       48,
+       2976,
+       736
+      ],
+      "attrs": {
+       "position": [
+        32,
+        3,
+        25509.5,
+        6359.8
+       ],
+       "normal": [
+        32,
+        3,
+        12.9,
+        36.5
+       ],
+       "uv": [
+        32,
+        2,
+        113.3,
+        28.5
+       ]
+      },
+      "sphere": [
+       120.36,
+       7.85,
+       120.63,
+       138.93
+      ],
+      "tex": [
+       1024,
+       128,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       48,
+       2976,
+       736
+      ],
+      "attrs": {
+       "position": [
+        32,
+        3,
+        25509.5,
+        6359.8
+       ],
+       "normal": [
+        32,
+        3,
+        12.9,
+        36.5
+       ],
+       "uv": [
+        32,
+        2,
+        113.3,
+        28.5
+       ]
+      },
+      "sphere": [
+       120.36,
+       7.85,
+       120.63,
+       138.93
+      ],
+      "tex": [
+       1024,
+       128,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "8_10/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       48,
+       2976,
+       736
+      ],
+      "attrs": {
+       "position": [
+        32,
+        3,
+        42499.2,
+        10695.8
+       ],
+       "normal": [
+        32,
+        3,
+        -8.8,
+        39.1
+       ],
+       "uv": [
+        32,
+        2,
+        113.3,
+        28.5
+       ]
+      },
+      "sphere": [
+       166.33,
+       18.25,
+       126.22,
+       107.92
+      ],
+      "tex": [
+       1024,
+       128,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       48,
+       2976,
+       736
+      ],
+      "attrs": {
+       "position": [
+        32,
+        3,
+        42499.2,
+        10695.8
+       ],
+       "normal": [
+        32,
+        3,
+        -8.8,
+        39.1
+       ],
+       "uv": [
+        32,
+        2,
+        113.3,
+        28.5
+       ]
+      },
+      "sphere": [
+       166.33,
+       18.25,
+       126.22,
+       107.92
+      ],
+      "tex": [
+       1024,
+       128,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "10_10/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       84,
+       9408,
+       2296
+      ],
+      "attrs": {
+       "position": [
+        56,
+        3,
+        53724.7,
+        13192.7
+       ],
+       "normal": [
+        56,
+        3,
+        3.1,
+        62.4
+       ],
+       "uv": [
+        56,
+        2,
+        200.1,
+        50.4
+       ]
+      },
+      "sphere": [
+       143.8,
+       8.44,
+       126.25,
+       137.93
+      ],
+      "tex": [
+       1024,
+       256,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       84,
+       9408,
+       2296
+      ],
+      "attrs": {
+       "position": [
+        56,
+        3,
+        53724.7,
+        13192.7
+       ],
+       "normal": [
+        56,
+        3,
+        3.1,
+        62.4
+       ],
+       "uv": [
+        56,
+        2,
+        200.1,
+        50.4
+       ]
+      },
+      "sphere": [
+       143.8,
+       8.44,
+       126.25,
+       137.93
+      ],
+      "tex": [
+       1024,
+       256,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "8_12/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       96,
+       11968,
+       3008
+      ],
+      "attrs": {
+       "position": [
+        64,
+        3,
+        90961.7,
+        22740.5
+       ],
+       "normal": [
+        64,
+        3,
+        -10,
+        75.1
+       ],
+       "uv": [
+        64,
+        2,
+        218.3,
+        54.9
+       ]
+      },
+      "sphere": [
+       148.5,
+       9.21,
+       138.41,
+       144.3
+      ],
+      "tex": [
+       1024,
+       256,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       96,
+       11968,
+       3008
+      ],
+      "attrs": {
+       "position": [
+        64,
+        3,
+        90961.7,
+        22740.5
+       ],
+       "normal": [
+        64,
+        3,
+        -10,
+        75.1
+       ],
+       "uv": [
+        64,
+        2,
+        218.3,
+        54.9
+       ]
+      },
+      "sphere": [
+       148.5,
+       9.21,
+       138.41,
+       144.3
+      ],
+      "tex": [
+       1024,
+       256,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "10_12/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       54,
+       3708,
+       936
+      ],
+      "attrs": {
+       "position": [
+        36,
+        3,
+        35455.3,
+        8958.3
+       ],
+       "normal": [
+        36,
+        3,
+        -7.4,
+        42.4
+       ],
+       "uv": [
+        36,
+        2,
+        137.9,
+        35.1
+       ]
+      },
+      "sphere": [
+       87.64,
+       7.93,
+       143.15,
+       134.68
+      ],
+      "tex": [
+       1024,
+       128,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       54,
+       3708,
+       936
+      ],
+      "attrs": {
+       "position": [
+        36,
+        3,
+        35455.3,
+        8958.3
+       ],
+       "normal": [
+        36,
+        3,
+        -7.4,
+        42.4
+       ],
+       "uv": [
+        36,
+        2,
+        137.9,
+        35.1
+       ]
+      },
+      "sphere": [
+       87.64,
+       7.93,
+       143.15,
+       134.68
+      ],
+      "tex": [
+       1024,
+       128,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-4_16/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       198,
+       51621,
+       12936
+      ],
+      "attrs": {
+       "position": [
+        132,
+        3,
+        128331.9,
+        31951.6
+       ],
+       "normal": [
+        132,
+        3,
+        -45.2,
+        163.7
+       ],
+       "uv": [
+        132,
+        2,
+        552.9,
+        139
+       ]
+      },
+      "sphere": [
+       123.48,
+       9.9,
+       127.58,
+       160.38
+      ],
+      "tex": [
+       1024,
+       1024,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       198,
+       51621,
+       12936
+      ],
+      "attrs": {
+       "position": [
+        132,
+        3,
+        128331.9,
+        31951.6
+       ],
+       "normal": [
+        132,
+        3,
+        -45.2,
+        163.7
+       ],
+       "uv": [
+        132,
+        2,
+        552.9,
+        139
+       ]
+      },
+      "sphere": [
+       123.48,
+       9.9,
+       127.58,
+       160.38
+      ],
+      "tex": [
+       1024,
+       1024,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-4_15/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       168,
+       37632,
+       9296
+      ],
+      "attrs": {
+       "position": [
+        112,
+        3,
+        113175.1,
+        28219.5
+       ],
+       "normal": [
+        112,
+        3,
+        234,
+        126.4
+       ],
+       "uv": [
+        112,
+        2,
+        474.2,
+        118.6
+       ]
+      },
+      "sphere": [
+       109.86,
+       9.04,
+       137.63,
+       130.26
+      ],
+      "tex": [
+       1024,
+       1024,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       168,
+       37632,
+       9296
+      ],
+      "attrs": {
+       "position": [
+        112,
+        3,
+        113175.1,
+        28219.5
+       ],
+       "normal": [
+        112,
+        3,
+        234,
+        126.4
+       ],
+       "uv": [
+        112,
+        2,
+        474.2,
+        118.6
+       ]
+      },
+      "sphere": [
+       109.86,
+       9.04,
+       137.63,
+       130.26
+      ],
+      "tex": [
+       1024,
+       1024,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-5_16/high",
+   "meshesA": 14,
+   "meshesB": 14,
+   "diffs": [
+    {
+     "i": 1,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.0",
+      "ro": 1,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       3516,
+       9294759,
+       2324008
+      ],
+      "attrs": {
+       "position": [
+        1344,
+        3,
+        1274145.1,
+        318950.1
+       ],
+       "normal": [
+        1344,
+        3,
+        5376,
+        1344
+       ],
+       "color": [
+        1344,
+        3,
+        1000.5,
+        249.9
+       ]
+      },
+      "sphere": [
+       124.38,
+       10.43,
+       130.97,
+       165.69
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.0",
+      "ro": 1,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       3588,
+       9693467,
+       2424052
+      ],
+      "attrs": {
+       "position": [
+        1374,
+        3,
+        1290398.9,
+        322967.7
+       ],
+       "normal": [
+        1374,
+        3,
+        5495,
+        1374
+       ],
+       "color": [
+        1374,
+        3,
+        1021.4,
+        255.4
+       ]
+      },
+      "sphere": [
+       124.38,
+       10.43,
+       130.3,
+       166.13
+      ]
+     }
+    },
+    {
+     "i": 5,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "structure",
+      "ro": 0,
+      "cs": true,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       7272,
+       43434384,
+       10857810
+      ],
+      "attrs": {
+       "position": [
+        3208,
+        3,
+        3087186.8,
+        772116.7
+       ],
+       "normal": [
+        3208,
+        3,
+        6536.3,
+        3595.8
+       ],
+       "color": [
+        3208,
+        3,
+        12433.4,
+        3105.9
+       ]
+      },
+      "sphere": [
+       130.81,
+       10.31,
+       131.01,
+       162.34
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "structure",
+      "ro": 0,
+      "cs": true,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       7416,
+       45234275,
+       11310218
+      ],
+      "attrs": {
+       "position": [
+        3274,
+        3,
+        3123869.6,
+        780950.4
+       ],
+       "normal": [
+        3274,
+        3,
+        6623.1,
+        3672.2
+       ],
+       "color": [
+        3274,
+        3,
+        12665.2,
+        3166.2
+       ]
+      },
+      "sphere": [
+       130.81,
+       10.31,
+       130.31,
+       162.74
+      ]
+     }
+    },
+    {
+     "i": 13,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       180,
+       42600,
+       10680
+      ],
+      "attrs": {
+       "position": [
+        120,
+        3,
+        138462.1,
+        34716.6
+       ],
+       "normal": [
+        120,
+        3,
+        124.4,
+        138.2
+       ],
+       "uv": [
+        120,
+        2,
+        527.8,
+        132
+       ]
+      },
+      "sphere": [
+       156.53,
+       13.35,
+       127.2,
+       154.96
+      ],
+      "tex": [
+       1024,
+       1024,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       180,
+       42600,
+       10680
+      ],
+      "attrs": {
+       "position": [
+        120,
+        3,
+        138462.1,
+        34716.6
+       ],
+       "normal": [
+        120,
+        3,
+        124.4,
+        138.2
+       ],
+       "uv": [
+        120,
+        2,
+        527.8,
+        132
+       ]
+      },
+      "sphere": [
+       156.53,
+       13.35,
+       127.2,
+       154.96
+      ],
+      "tex": [
+       1024,
+       1024,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-3_16/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       138,
+       24932,
+       6256
+      ],
+      "attrs": {
+       "position": [
+        92,
+        3,
+        102419.5,
+        25807.1
+       ],
+       "normal": [
+        92,
+        3,
+        -39.5,
+        115
+       ],
+       "uv": [
+        92,
+        2,
+        411,
+        104.5
+       ]
+      },
+      "sphere": [
+       133.42,
+       8.97,
+       132.36,
+       152.82
+      ],
+      "tex": [
+       1024,
+       512,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       138,
+       24932,
+       6256
+      ],
+      "attrs": {
+       "position": [
+        92,
+        3,
+        102419.5,
+        25807.1
+       ],
+       "normal": [
+        92,
+        3,
+        -39.5,
+        115
+       ],
+       "uv": [
+        92,
+        2,
+        411,
+        104.5
+       ]
+      },
+      "sphere": [
+       133.42,
+       8.97,
+       132.36,
+       152.82
+      ],
+      "tex": [
+       1024,
+       512,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-4_17/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       60,
+       4563,
+       1160
+      ],
+      "attrs": {
+       "position": [
+        40,
+        3,
+        41660,
+        10568.6
+       ],
+       "normal": [
+        40,
+        3,
+        2.8,
+        45.2
+       ],
+       "uv": [
+        40,
+        2,
+        153.6,
+        38.9
+       ]
+      },
+      "sphere": [
+       134.7,
+       12,
+       135.68,
+       81.56
+      ],
+      "tex": [
+       1024,
+       256,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       60,
+       4563,
+       1160
+      ],
+      "attrs": {
+       "position": [
+        40,
+        3,
+        41660,
+        10568.6
+       ],
+       "normal": [
+        40,
+        3,
+        2.8,
+        45.2
+       ],
+       "uv": [
+        40,
+        2,
+        153.6,
+        38.9
+       ]
+      },
+      "sphere": [
+       134.7,
+       12,
+       135.68,
+       81.56
+      ],
+      "tex": [
+       1024,
+       256,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-5_15/high",
+   "meshesA": 12,
+   "meshesB": 12,
+   "diffs": [
+    {
+     "i": 11,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       36,
+       1660,
+       408
+      ],
+      "attrs": {
+       "position": [
+        24,
+        3,
+        23626.7,
+        5901.8
+       ],
+       "normal": [
+        24,
+        3,
+        12.2,
+        26.2
+       ],
+       "uv": [
+        24,
+        2,
+        93,
+        23.8
+       ]
+      },
+      "sphere": [
+       139.5,
+       10.02,
+       85.46,
+       41.15
+      ],
+      "tex": [
+       1024,
+       64,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       36,
+       1660,
+       408
+      ],
+      "attrs": {
+       "position": [
+        24,
+        3,
+        23626.7,
+        5901.8
+       ],
+       "normal": [
+        24,
+        3,
+        12.2,
+        26.2
+       ],
+       "uv": [
+        24,
+        2,
+        93,
+        23.8
+       ]
+      },
+      "sphere": [
+       139.5,
+       10.02,
+       85.46,
+       41.15
+      ],
+      "tex": [
+       1024,
+       64,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-3_15/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       174,
+       40020,
+       9976
+      ],
+      "attrs": {
+       "position": [
+        116,
+        3,
+        137113.8,
+        34381.9
+       ],
+       "normal": [
+        116,
+        3,
+        248.8,
+        150
+       ],
+       "uv": [
+        116,
+        2,
+        503.2,
+        126.1
+       ]
+      },
+      "sphere": [
+       131.77,
+       8.94,
+       139.67,
+       150.88
+      ],
+      "tex": [
+       1024,
+       1024,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       174,
+       40020,
+       9976
+      ],
+      "attrs": {
+       "position": [
+        116,
+        3,
+        137113.8,
+        34381.9
+       ],
+       "normal": [
+        116,
+        3,
+        248.8,
+        150
+       ],
+       "uv": [
+        116,
+        2,
+        503.2,
+        126.1
+       ]
+      },
+      "sphere": [
+       131.77,
+       8.94,
+       139.67,
+       150.88
+      ],
+      "tex": [
+       1024,
+       1024,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-5_17/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       30,
+       1109,
+       280
+      ],
+      "attrs": {
+       "position": [
+        20,
+        3,
+        15666.1,
+        4171.3
+       ],
+       "normal": [
+        20,
+        3,
+        61.7,
+        23.2
+       ],
+       "uv": [
+        20,
+        2,
+        68.9,
+        18.3
+       ]
+      },
+      "sphere": [
+       50.71,
+       14.67,
+       119.14,
+       120.31
+      ],
+      "tex": [
+       1024,
+       128,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       30,
+       1109,
+       280
+      ],
+      "attrs": {
+       "position": [
+        20,
+        3,
+        15666.1,
+        4171.3
+       ],
+       "normal": [
+        20,
+        3,
+        61.7,
+        23.2
+       ],
+       "uv": [
+        20,
+        2,
+        68.9,
+        18.3
+       ]
+      },
+      "sphere": [
+       50.71,
+       14.67,
+       119.14,
+       120.31
+      ],
+      "tex": [
+       1024,
+       128,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-3_17/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       108,
+       15132,
+       3816
+      ],
+      "attrs": {
+       "position": [
+        72,
+        3,
+        88884.5,
+        22347.4
+       ],
+       "normal": [
+        72,
+        3,
+        -1.6,
+        98.2
+       ],
+       "uv": [
+        72,
+        2,
+        308,
+        77.3
+       ]
+      },
+      "sphere": [
+       151.06,
+       10.69,
+       122.46,
+       122.87
+      ],
+      "tex": [
+       1024,
+       512,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       108,
+       15132,
+       3816
+      ],
+      "attrs": {
+       "position": [
+        72,
+        3,
+        88884.5,
+        22347.4
+       ],
+       "normal": [
+        72,
+        3,
+        -1.6,
+        98.2
+       ],
+       "uv": [
+        72,
+        2,
+        308,
+        77.3
+       ]
+      },
+      "sphere": [
+       151.06,
+       10.69,
+       122.46,
+       122.87
+      ],
+      "tex": [
+       1024,
+       512,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "4_20/high",
+   "meshesA": 12,
+   "meshesB": 12,
+   "diffs": [
+    {
+     "i": 11,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       60,
+       4563,
+       1160
+      ],
+      "attrs": {
+       "position": [
+        40,
+        3,
+        29434.9,
+        7407.1
+       ],
+       "normal": [
+        40,
+        3,
+        -77.1,
+        50.2
+       ],
+       "uv": [
+        40,
+        2,
+        141.3,
+        35.5
+       ]
+      },
+      "sphere": [
+       52.45,
+       13.96,
+       119.98,
+       58.81
+      ],
+      "tex": [
+       1024,
+       256,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       60,
+       4563,
+       1160
+      ],
+      "attrs": {
+       "position": [
+        40,
+        3,
+        29434.9,
+        7407.1
+       ],
+       "normal": [
+        40,
+        3,
+        -77.1,
+        50.2
+       ],
+       "uv": [
+        40,
+        2,
+        141.3,
+        35.5
+       ]
+      },
+      "sphere": [
+       52.45,
+       13.96,
+       119.98,
+       58.81
+      ],
+      "tex": [
+       1024,
+       256,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "4_19/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       300,
+       119400,
+       29800
+      ],
+      "attrs": {
+       "position": [
+        200,
+        3,
+        192202.3,
+        48019.1
+       ],
+       "normal": [
+        200,
+        3,
+        199,
+        270.6
+       ],
+       "uv": [
+        200,
+        2,
+        711.3,
+        179.7
+       ]
+      },
+      "sphere": [
+       125.88,
+       13.97,
+       141.89,
+       171.44
+      ],
+      "tex": [
+       1024,
+       1024,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       300,
+       119400,
+       29800
+      ],
+      "attrs": {
+       "position": [
+        200,
+        3,
+        192202.3,
+        48019.1
+       ],
+       "normal": [
+        200,
+        3,
+        199,
+        270.6
+       ],
+       "uv": [
+        200,
+        2,
+        711.3,
+        179.7
+       ]
+      },
+      "sphere": [
+       125.88,
+       13.97,
+       141.89,
+       171.44
+      ],
+      "tex": [
+       1024,
+       1024,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "3_20/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 1,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.0",
+      "ro": 1,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       11916,
+       104931678,
+       26233998
+      ],
+      "attrs": {
+       "position": [
+        4442,
+        3,
+        4431215.2,
+        1107859.2
+       ],
+       "normal": [
+        4442,
+        3,
+        17764,
+        4442
+       ],
+       "color": [
+        4442,
+        3,
+        3246.1,
+        811.5
+       ]
+      },
+      "sphere": [
+       126.37,
+       10.92,
+       127.06,
+       177.62
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.0",
+      "ro": 1,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       12042,
+       107328594,
+       26833227
+      ],
+      "attrs": {
+       "position": [
+        4496,
+        3,
+        4455127.5,
+        1114226.7
+       ],
+       "normal": [
+        4496,
+        3,
+        17983,
+        4496
+       ],
+       "color": [
+        4496,
+        3,
+        3284.9,
+        821.4
+       ]
+      },
+      "sphere": [
+       126.37,
+       10.92,
+       126.9,
+       177.73
+      ]
+     }
+    },
+    {
+     "i": 5,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "structure",
+      "ro": 0,
+      "cs": true,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       23793,
+       457555286,
+       114378802
+      ],
+      "attrs": {
+       "position": [
+        10003,
+        3,
+        9961819.1,
+        2491554.7
+       ],
+       "normal": [
+        10003,
+        3,
+        19542.9,
+        11419.1
+       ],
+       "color": [
+        10003,
+        3,
+        37441.8,
+        9357.1
+       ]
+      },
+      "sphere": [
+       126.37,
+       10.92,
+       127.03,
+       177.69
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "structure",
+      "ro": 0,
+      "cs": true,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       24027,
+       467064321,
+       116771115
+      ],
+      "attrs": {
+       "position": [
+        10109,
+        3,
+        10005849.5,
+        2503749.3
+       ],
+       "normal": [
+        10109,
+        3,
+        19853.5,
+        11535.4
+       ],
+       "color": [
+        10109,
+        3,
+        37803.3,
+        9450.6
+       ]
+      },
+      "sphere": [
+       126.37,
+       10.92,
+       126.87,
+       177.8
+      ]
+     }
+    },
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       318,
+       133572,
+       33496
+      ],
+      "attrs": {
+       "position": [
+        212,
+        3,
+        215081.6,
+        53545.5
+       ],
+       "normal": [
+        212,
+        3,
+        -220.4,
+        280.2
+       ],
+       "uv": [
+        212,
+        2,
+        939.2,
+        235
+       ]
+      },
+      "sphere": [
+       136.56,
+       13.6,
+       120.95,
+       159.99
+      ],
+      "tex": [
+       1024,
+       2048,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       318,
+       133572,
+       33496
+      ],
+      "attrs": {
+       "position": [
+        212,
+        3,
+        215081.6,
+        53545.5
+       ],
+       "normal": [
+        212,
+        3,
+        -220.4,
+        280.2
+       ],
+       "uv": [
+        212,
+        2,
+        939.2,
+        235
+       ]
+      },
+      "sphere": [
+       136.56,
+       13.6,
+       120.95,
+       159.99
+      ],
+      "tex": [
+       1024,
+       2048,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "5_20/high",
+   "meshesA": 12,
+   "meshesB": 12,
+   "diffs": [
+    {
+     "i": 1,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.0",
+      "ro": 1,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       6426,
+       30937045,
+       7731855
+      ],
+      "attrs": {
+       "position": [
+        2406,
+        3,
+        2775197.3,
+        694308.7
+       ],
+       "normal": [
+        2406,
+        3,
+        9623,
+        2406
+       ],
+       "color": [
+        2406,
+        3,
+        1753.5,
+        438.7
+       ]
+      },
+      "sphere": [
+       126.86,
+       15.48,
+       127.96,
+       180.67
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.0",
+      "ro": 1,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       6444,
+       31078871,
+       7770942
+      ],
+      "attrs": {
+       "position": [
+        2412,
+        3,
+        2791453.9,
+        697383.1
+       ],
+       "normal": [
+        2412,
+        3,
+        9644,
+        2412
+       ],
+       "color": [
+        2412,
+        3,
+        1758.6,
+        439.8
+       ]
+      },
+      "sphere": [
+       126.86,
+       15.49,
+       127.96,
+       180.67
+      ]
+     }
+    },
+    {
+     "i": 4,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "structure",
+      "ro": 0,
+      "cs": true,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       12666,
+       131160726,
+       32792837
+      ],
+      "attrs": {
+       "position": [
+        5302,
+        3,
+        6167122.8,
+        1541867.2
+       ],
+       "normal": [
+        5302,
+        3,
+        10705.9,
+        6065
+       ],
+       "color": [
+        5302,
+        3,
+        19621.5,
+        4905.8
+       ]
+      },
+      "sphere": [
+       126.83,
+       15.48,
+       127.95,
+       180.69
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "structure",
+      "ro": 0,
+      "cs": true,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       12702,
+       131872863,
+       32970874
+      ],
+      "attrs": {
+       "position": [
+        5316,
+        3,
+        6195365,
+        1548977.1
+       ],
+       "normal": [
+        5316,
+        3,
+        10744,
+        6080.9
+       ],
+       "color": [
+        5316,
+        3,
+        19672.9,
+        4918.8
+       ]
+      },
+      "sphere": [
+       126.83,
+       15.49,
+       127.95,
+       180.69
+      ]
+     }
+    },
+    {
+     "i": 11,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       120,
+       18964,
+       4720
+      ],
+      "attrs": {
+       "position": [
+        80,
+        3,
+        104966,
+        26314.4
+       ],
+       "normal": [
+        80,
+        3,
+        28.9,
+        103.7
+       ],
+       "uv": [
+        80,
+        2,
+        354.2,
+        88.8
+       ]
+      },
+      "sphere": [
+       139.54,
+       17.86,
+       136.98,
+       122.48
+      ],
+      "tex": [
+       1024,
+       512,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       120,
+       18964,
+       4720
+      ],
+      "attrs": {
+       "position": [
+        80,
+        3,
+        104966,
+        26314.4
+       ],
+       "normal": [
+        80,
+        3,
+        28.9,
+        103.7
+       ],
+       "uv": [
+        80,
+        2,
+        354.2,
+        88.8
+       ]
+      },
+      "sphere": [
+       139.54,
+       17.86,
+       136.98,
+       122.48
+      ],
+      "tex": [
+       1024,
+       512,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "4_21/high",
+   "meshesA": 12,
+   "meshesB": 12,
+   "diffs": [
+    {
+     "i": 11,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       108,
+       15132,
+       3816
+      ],
+      "attrs": {
+       "position": [
+        72,
+        3,
+        74709.7,
+        18793.4
+       ],
+       "normal": [
+        72,
+        3,
+        5.8,
+        93.5
+       ],
+       "uv": [
+        72,
+        2,
+        311.1,
+        78.1
+       ]
+      },
+      "sphere": [
+       113.8,
+       16.25,
+       111.93,
+       139.79
+      ],
+      "tex": [
+       1024,
+       512,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       108,
+       15132,
+       3816
+      ],
+      "attrs": {
+       "position": [
+        72,
+        3,
+        74709.7,
+        18793.4
+       ],
+       "normal": [
+        72,
+        3,
+        5.8,
+        93.5
+       ],
+       "uv": [
+        72,
+        2,
+        311.1,
+        78.1
+       ]
+      },
+      "sphere": [
+       113.8,
+       16.25,
+       111.93,
+       139.79
+      ],
+      "tex": [
+       1024,
+       512,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "3_19/high",
+   "meshesA": 14,
+   "meshesB": 14,
+   "diffs": [
+    {
+     "i": 13,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       132,
+       22968,
+       5720
+      ],
+      "attrs": {
+       "position": [
+        88,
+        3,
+        108742.9,
+        27202.5
+       ],
+       "normal": [
+        88,
+        3,
+        90.2,
+        110.8
+       ],
+       "uv": [
+        88,
+        2,
+        346.6,
+        86.8
+       ]
+      },
+      "sphere": [
+       132.14,
+       12.46,
+       130.18,
+       133.37
+      ],
+      "tex": [
+       1024,
+       512,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       132,
+       22968,
+       5720
+      ],
+      "attrs": {
+       "position": [
+        88,
+        3,
+        108742.9,
+        27202.5
+       ],
+       "normal": [
+        88,
+        3,
+        90.2,
+        110.8
+       ],
+       "uv": [
+        88,
+        2,
+        346.6,
+        86.8
+       ]
+      },
+      "sphere": [
+       132.14,
+       12.46,
+       130.18,
+       133.37
+      ],
+      "tex": [
+       1024,
+       512,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "5_19/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       60,
+       4563,
+       1160
+      ],
+      "attrs": {
+       "position": [
+        40,
+        3,
+        35523.3,
+        9123.3
+       ],
+       "normal": [
+        40,
+        3,
+        3.8,
+        54.4
+       ],
+       "uv": [
+        40,
+        2,
+        163.8,
+        40.9
+       ]
+      },
+      "sphere": [
+       117.92,
+       15.2,
+       138.59,
+       149.96
+      ],
+      "tex": [
+       1024,
+       128,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       60,
+       4563,
+       1160
+      ],
+      "attrs": {
+       "position": [
+        40,
+        3,
+        35523.3,
+        9123.3
+       ],
+       "normal": [
+        40,
+        3,
+        3.8,
+        54.4
+       ],
+       "uv": [
+        40,
+        2,
+        163.8,
+        40.9
+       ]
+      },
+      "sphere": [
+       117.92,
+       15.2,
+       138.59,
+       149.96
+      ],
+      "tex": [
+       1024,
+       128,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "3_21/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       72,
+       6681,
+       1680
+      ],
+      "attrs": {
+       "position": [
+        48,
+        3,
+        26078,
+        6812.7
+       ],
+       "normal": [
+        48,
+        3,
+        -75.2,
+        62.5
+       ],
+       "uv": [
+        48,
+        2,
+        202.2,
+        51.1
+       ]
+      },
+      "sphere": [
+       118.9,
+       13.35,
+       56.73,
+       144.02
+      ],
+      "tex": [
+       1024,
+       256,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       72,
+       6681,
+       1680
+      ],
+      "attrs": {
+       "position": [
+        48,
+        3,
+        26078,
+        6812.7
+       ],
+       "normal": [
+        48,
+        3,
+        -75.2,
+        62.5
+       ],
+       "uv": [
+        48,
+        2,
+        202.2,
+        51.1
+       ]
+      },
+      "sphere": [
+       118.9,
+       13.35,
+       56.73,
+       144.02
+      ],
+      "tex": [
+       1024,
+       256,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "5_21/high",
+   "meshesA": 12,
+   "meshesB": 12,
+   "diffs": [
+    {
+     "i": 11,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       108,
+       15132,
+       3816
+      ],
+      "attrs": {
+       "position": [
+        72,
+        3,
+        95818.4,
+        24237.7
+       ],
+       "normal": [
+        72,
+        3,
+        18.9,
+        91.9
+       ],
+       "uv": [
+        72,
+        2,
+        314.2,
+        79.4
+       ]
+      },
+      "sphere": [
+       149.84,
+       20.59,
+       146.38,
+       124.63
+      ],
+      "tex": [
+       1024,
+       256,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       108,
+       15132,
+       3816
+      ],
+      "attrs": {
+       "position": [
+        72,
+        3,
+        95818.4,
+        24237.7
+       ],
+       "normal": [
+        72,
+        3,
+        18.9,
+        91.9
+       ],
+       "uv": [
+        72,
+        2,
+        314.2,
+        79.4
+       ]
+      },
+      "sphere": [
+       149.84,
+       20.59,
+       146.38,
+       124.63
+      ],
+      "tex": [
+       1024,
+       256,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "2_25/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 1,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.0",
+      "ro": 1,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       4941,
+       17234967,
+       4308259
+      ],
+      "attrs": {
+       "position": [
+        1781,
+        3,
+        1706178.7,
+        426710.7
+       ],
+       "normal": [
+        1781,
+        3,
+        7120,
+        1781
+       ],
+       "color": [
+        1781,
+        3,
+        1311.8,
+        328.2
+       ]
+      },
+      "sphere": [
+       129.13,
+       18.33,
+       129.21,
+       181.74
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.0",
+      "ro": 1,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       5085,
+       18144652,
+       4537093
+      ],
+      "attrs": {
+       "position": [
+        1811,
+        3,
+        1719938,
+        430148.1
+       ],
+       "normal": [
+        1811,
+        3,
+        7243,
+        1811
+       ],
+       "color": [
+        1811,
+        3,
+        1334.3,
+        333.7
+       ]
+      },
+      "sphere": [
+       129.13,
+       18.33,
+       129.21,
+       181.74
+      ]
+     }
+    },
+    {
+     "i": 5,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "structure",
+      "ro": 0,
+      "cs": true,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       9480,
+       68747404,
+       17187822
+      ],
+      "attrs": {
+       "position": [
+        3814,
+        3,
+        3608238.8,
+        902715.9
+       ],
+       "normal": [
+        3814,
+        3,
+        7613.5,
+        3897.6
+       ],
+       "color": [
+        3814,
+        3,
+        14011.7,
+        3503.4
+       ]
+      },
+      "sphere": [
+       129.16,
+       18.32,
+       129.24,
+       181.87
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "structure",
+      "ro": 0,
+      "cs": true,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       9714,
+       71701525,
+       17926348
+      ],
+      "attrs": {
+       "position": [
+        3860,
+        3,
+        3633517.8,
+        908089.5
+       ],
+       "normal": [
+        3860,
+        3,
+        7813.5,
+        3943.7
+       ],
+       "color": [
+        3860,
+        3,
+        14147.5,
+        3536.1
+       ]
+      },
+      "sphere": [
+       129.16,
+       18.32,
+       129.24,
+       181.87
+      ]
+     }
+    },
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       12,
+       152,
+       40
+      ],
+      "attrs": {
+       "position": [
+        8,
+        3,
+        5778.6,
+        1582.7
+       ],
+       "normal": [
+        8,
+        3,
+        1,
+        8
+       ],
+       "uv": [
+        8,
+        2,
+        23,
+        5.6
+       ]
+      },
+      "sphere": [
+       169.09,
+       21.14,
+       7.61,
+       0.76
+      ],
+      "tex": [
+       1024,
+       64,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       12,
+       152,
+       40
+      ],
+      "attrs": {
+       "position": [
+        8,
+        3,
+        5778.6,
+        1582.7
+       ],
+       "normal": [
+        8,
+        3,
+        1,
+        8
+       ],
+       "uv": [
+        8,
+        2,
+        23,
+        5.6
+       ]
+      },
+      "sphere": [
+       169.09,
+       21.14,
+       7.61,
+       0.76
+      ],
+      "tex": [
+       1024,
+       64,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "1_25/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       48,
+       2976,
+       736
+      ],
+      "attrs": {
+       "position": [
+        32,
+        3,
+        44485.5,
+        11065.3
+       ],
+       "normal": [
+        32,
+        3,
+        -2.9,
+        33.1
+       ],
+       "uv": [
+        32,
+        2,
+        113.3,
+        28.5
+       ]
+      },
+      "sphere": [
+       164.96,
+       21.33,
+       122.11,
+       146.61
+      ],
+      "tex": [
+       1024,
+       128,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       48,
+       2976,
+       736
+      ],
+      "attrs": {
+       "position": [
+        32,
+        3,
+        44485.5,
+        11065.3
+       ],
+       "normal": [
+        32,
+        3,
+        -2.9,
+        33.1
+       ],
+       "uv": [
+        32,
+        2,
+        113.3,
+        28.5
+       ]
+      },
+      "sphere": [
+       164.96,
+       21.33,
+       122.11,
+       146.61
+      ],
+      "tex": [
+       1024,
+       128,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "3_25/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       30,
+       1109,
+       280
+      ],
+      "attrs": {
+       "position": [
+        20,
+        3,
+        22380.3,
+        5725.8
+       ],
+       "normal": [
+        20,
+        3,
+        28,
+        22.8
+       ],
+       "uv": [
+        20,
+        2,
+        68.6,
+        18
+       ]
+      },
+      "sphere": [
+       135.86,
+       21.76,
+       107.02,
+       123.21
+      ],
+      "tex": [
+       1024,
+       128,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       30,
+       1109,
+       280
+      ],
+      "attrs": {
+       "position": [
+        20,
+        3,
+        22380.3,
+        5725.8
+       ],
+       "normal": [
+        20,
+        3,
+        28,
+        22.8
+       ],
+       "uv": [
+        20,
+        2,
+        68.6,
+        18
+       ]
+      },
+      "sphere": [
+       135.86,
+       21.76,
+       107.02,
+       123.21
+      ],
+      "tex": [
+       1024,
+       128,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "2_26/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       60,
+       4563,
+       1160
+      ],
+      "attrs": {
+       "position": [
+        40,
+        3,
+        49293.3,
+        12241.1
+       ],
+       "normal": [
+        40,
+        3,
+        -1.1,
+        41.3
+       ],
+       "uv": [
+        40,
+        2,
+        164.1,
+        41.1
+       ]
+      },
+      "sphere": [
+       131.18,
+       18.31,
+       124.82,
+       132.12
+      ],
+      "tex": [
+       1024,
+       256,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       60,
+       4563,
+       1160
+      ],
+      "attrs": {
+       "position": [
+        40,
+        3,
+        49293.3,
+        12241.1
+       ],
+       "normal": [
+        40,
+        3,
+        -1.1,
+        41.3
+       ],
+       "uv": [
+        40,
+        2,
+        164.1,
+        41.1
+       ]
+      },
+      "sphere": [
+       131.18,
+       18.31,
+       124.82,
+       132.12
+      ],
+      "tex": [
+       1024,
+       256,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "1_24/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       246,
+       80200,
+       20008
+      ],
+      "attrs": {
+       "position": [
+        164,
+        3,
+        173963.9,
+        43454.2
+       ],
+       "normal": [
+        164,
+        3,
+        -46.7,
+        180.7
+       ],
+       "uv": [
+        164,
+        2,
+        672.8,
+        168.5
+       ]
+      },
+      "sphere": [
+       122.66,
+       20.97,
+       136.96,
+       171.37
+      ],
+      "tex": [
+       1024,
+       1024,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       246,
+       80200,
+       20008
+      ],
+      "attrs": {
+       "position": [
+        164,
+        3,
+        173963.9,
+        43454.2
+       ],
+       "normal": [
+        164,
+        3,
+        -46.7,
+        180.7
+       ],
+       "uv": [
+        164,
+        2,
+        672.8,
+        168.5
+       ]
+      },
+      "sphere": [
+       122.66,
+       20.97,
+       136.96,
+       171.37
+      ],
+      "tex": [
+       1024,
+       1024,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "3_24/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       60,
+       4563,
+       1160
+      ],
+      "attrs": {
+       "position": [
+        40,
+        3,
+        41428.4,
+        10360.8
+       ],
+       "normal": [
+        40,
+        3,
+        -2.7,
+        42.7
+       ],
+       "uv": [
+        40,
+        2,
+        163.5,
+        40.9
+       ]
+      },
+      "sphere": [
+       190.95,
+       20.46,
+       62.18,
+       77.41
+      ],
+      "tex": [
+       1024,
+       256,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       60,
+       4563,
+       1160
+      ],
+      "attrs": {
+       "position": [
+        40,
+        3,
+        41428.4,
+        10360.8
+       ],
+       "normal": [
+        40,
+        3,
+        -2.7,
+        42.7
+       ],
+       "uv": [
+        40,
+        2,
+        163.5,
+        40.9
+       ]
+      },
+      "sphere": [
+       190.95,
+       20.46,
+       62.18,
+       77.41
+      ],
+      "tex": [
+       1024,
+       256,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "1_26/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       60,
+       4563,
+       1160
+      ],
+      "attrs": {
+       "position": [
+        40,
+        3,
+        47022.9,
+        11677.4
+       ],
+       "normal": [
+        40,
+        3,
+        0.8,
+        42.9
+       ],
+       "uv": [
+        40,
+        2,
+        164.1,
+        41.1
+       ]
+      },
+      "sphere": [
+       156.58,
+       18.08,
+       142.12,
+       129.47
+      ],
+      "tex": [
+       1024,
+       256,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       60,
+       4563,
+       1160
+      ],
+      "attrs": {
+       "position": [
+        40,
+        3,
+        47022.9,
+        11677.4
+       ],
+       "normal": [
+        40,
+        3,
+        0.8,
+        42.9
+       ],
+       "uv": [
+        40,
+        2,
+        164.1,
+        41.1
+       ]
+      },
+      "sphere": [
+       156.58,
+       18.08,
+       142.12,
+       129.47
+      ],
+      "tex": [
+       1024,
+       256,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "3_26/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       48,
+       2976,
+       736
+      ],
+      "attrs": {
+       "position": [
+        32,
+        3,
+        32253.4,
+        8180.3
+       ],
+       "normal": [
+        32,
+        3,
+        9,
+        39.1
+       ],
+       "uv": [
+        32,
+        2,
+        113.3,
+        28.5
+       ]
+      },
+      "sphere": [
+       131.33,
+       19.56,
+       126.89,
+       137.88
+      ],
+      "tex": [
+       1024,
+       128,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       48,
+       2976,
+       736
+      ],
+      "attrs": {
+       "position": [
+        32,
+        3,
+        32253.4,
+        8180.3
+       ],
+       "normal": [
+        32,
+        3,
+        9,
+        39.1
+       ],
+       "uv": [
+        32,
+        2,
+        113.3,
+        28.5
+       ]
+      },
+      "sphere": [
+       131.33,
+       19.56,
+       126.89,
+       137.88
+      ],
+      "tex": [
+       1024,
+       128,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-12_-11/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 1,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.0",
+      "ro": 1,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       3228,
+       7656487,
+       1913851
+      ],
+      "attrs": {
+       "position": [
+        1180,
+        3,
+        1152084.7,
+        288521.1
+       ],
+       "normal": [
+        1180,
+        3,
+        4716,
+        1180
+       ],
+       "color": [
+        1180,
+        3,
+        873.7,
+        218.4
+       ]
+      },
+      "sphere": [
+       129.9,
+       7.84,
+       98.55,
+       163.06
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.0",
+      "ro": 1,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       3174,
+       7413087,
+       1853830
+      ],
+      "attrs": {
+       "position": [
+        1162,
+        3,
+        1141832.1,
+        285505.1
+       ],
+       "normal": [
+        1162,
+        3,
+        4648,
+        1162
+       ],
+       "color": [
+        1162,
+        3,
+        860.6,
+        215.1
+       ]
+      },
+      "sphere": [
+       129.9,
+       7.84,
+       100.17,
+       164.04
+      ]
+     }
+    },
+    {
+     "i": 5,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "structure",
+      "ro": 0,
+      "cs": true,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       6078,
+       29020397,
+       7255699
+      ],
+      "attrs": {
+       "position": [
+        2452,
+        3,
+        2378812,
+        595025.7
+       ],
+       "normal": [
+        2452,
+        3,
+        4395.1,
+        2880.1
+       ],
+       "color": [
+        2452,
+        3,
+        8943.2,
+        2235.6
+       ]
+      },
+      "sphere": [
+       129.94,
+       7.77,
+       98.54,
+       159.96
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "structure",
+      "ro": 0,
+      "cs": true,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       5994,
+       28336934,
+       7084827
+      ],
+      "attrs": {
+       "position": [
+        2426,
+        3,
+        2363343.8,
+        590656.7
+       ],
+       "normal": [
+        2426,
+        3,
+        4346.3,
+        2850.5
+       ],
+       "color": [
+        2426,
+        3,
+        8867.1,
+        2217.4
+       ]
+      },
+      "sphere": [
+       129.94,
+       7.77,
+       100.22,
+       158.99
+      ]
+     }
+    },
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       12,
+       152,
+       40
+      ],
+      "attrs": {
+       "position": [
+        8,
+        3,
+        5623.9,
+        1513.4
+       ],
+       "normal": [
+        8,
+        3,
+        -0.1,
+        11.3
+       ],
+       "uv": [
+        8,
+        2,
+        20.3,
+        5
+       ]
+      },
+      "sphere": [
+       114.75,
+       10.02,
+       64.4,
+       0.48
+      ],
+      "tex": [
+       1024,
+       64,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       12,
+       152,
+       40
+      ],
+      "attrs": {
+       "position": [
+        8,
+        3,
+        5623.9,
+        1513.4
+       ],
+       "normal": [
+        8,
+        3,
+        -0.1,
+        11.3
+       ],
+       "uv": [
+        8,
+        2,
+        20.3,
+        5
+       ]
+      },
+      "sphere": [
+       114.75,
+       10.02,
+       64.4,
+       0.48
+      ],
+      "tex": [
+       1024,
+       64,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-12_-12/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 1,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.0",
+      "ro": 1,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       6393,
+       29364043,
+       7341578
+      ],
+      "attrs": {
+       "position": [
+        2341,
+        3,
+        2725445.3,
+        681244.1
+       ],
+       "normal": [
+        2341,
+        3,
+        9360,
+        2341
+       ],
+       "color": [
+        2341,
+        3,
+        1730.4,
+        433.1
+       ]
+      },
+      "sphere": [
+       128.21,
+       7.94,
+       126.78,
+       182.03
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.0",
+      "ro": 1,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       6465,
+       30027926,
+       7508150
+      ],
+      "attrs": {
+       "position": [
+        2365,
+        3,
+        2763366.9,
+        690570.7
+       ],
+       "normal": [
+        2365,
+        3,
+        9458,
+        2365
+       ],
+       "color": [
+        2365,
+        3,
+        1748.1,
+        437.5
+       ]
+      },
+      "sphere": [
+       128.21,
+       7.94,
+       126.78,
+       182.03
+      ]
+     }
+    },
+    {
+     "i": 5,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "structure",
+      "ro": 0,
+      "cs": true,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       12441,
+       121317381,
+       30330652
+      ],
+      "attrs": {
+       "position": [
+        5119,
+        3,
+        5964786.4,
+        1491932.4
+       ],
+       "normal": [
+        5119,
+        3,
+        10427.6,
+        6044.9
+       ],
+       "color": [
+        5119,
+        3,
+        19026.6,
+        4755.2
+       ]
+      },
+      "sphere": [
+       128.23,
+       7.93,
+       126.74,
+       173.77
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "structure",
+      "ro": 0,
+      "cs": true,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       12573,
+       123914712,
+       30977408
+      ],
+      "attrs": {
+       "position": [
+        5167,
+        3,
+        6041890.8,
+        1510842.3
+       ],
+       "normal": [
+        5167,
+        3,
+        10532.9,
+        6102.8
+       ],
+       "color": [
+        5167,
+        3,
+        19197.4,
+        4797.8
+       ]
+      },
+      "sphere": [
+       128.23,
+       7.93,
+       126.74,
+       173.77
+      ]
+     }
+    },
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       24,
+       684,
+       176
+      ],
+      "attrs": {
+       "position": [
+        16,
+        3,
+        18249.4,
+        4571.3
+       ],
+       "normal": [
+        16,
+        3,
+        1,
+        19.3
+       ],
+       "uv": [
+        16,
+        2,
+        52.6,
+        14.3
+       ]
+      },
+      "sphere": [
+       42.74,
+       10.51,
+       232.36,
+       30.07
+      ],
+      "tex": [
+       1024,
+       64,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       24,
+       684,
+       176
+      ],
+      "attrs": {
+       "position": [
+        16,
+        3,
+        18249.4,
+        4571.3
+       ],
+       "normal": [
+        16,
+        3,
+        1,
+        19.3
+       ],
+       "uv": [
+        16,
+        2,
+        52.6,
+        14.3
+       ]
+      },
+      "sphere": [
+       42.74,
+       10.51,
+       232.36,
+       30.07
+      ],
+      "tex": [
+       1024,
+       64,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-13_-11/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 1,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.0",
+      "ro": 1,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       4473,
+       14035070,
+       3507195
+      ],
+      "attrs": {
+       "position": [
+        1601,
+        3,
+        1503620.4,
+        376191.1
+       ],
+       "normal": [
+        1601,
+        3,
+        6403,
+        1601
+       ],
+       "color": [
+        1601,
+        3,
+        1177.1,
+        294.1
+       ]
+      },
+      "sphere": [
+       128.95,
+       8.82,
+       126.88,
+       179.56
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "roads.0",
+      "ro": 1,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       4491,
+       14138489,
+       3535428
+      ],
+      "attrs": {
+       "position": [
+        1607,
+        3,
+        1504361.5,
+        376612.6
+       ],
+       "normal": [
+        1607,
+        3,
+        6424,
+        1607
+       ],
+       "color": [
+        1607,
+        3,
+        1179.4,
+        295.2
+       ]
+      },
+      "sphere": [
+       128.95,
+       8.82,
+       126.75,
+       179.46
+      ]
+     }
+    },
+    {
+     "i": 5,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "structure",
+      "ro": 0,
+      "cs": true,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       8478,
+       53750277,
+       13436735
+      ],
+      "attrs": {
+       "position": [
+        3362,
+        3,
+        3065899.3,
+        765436.2
+       ],
+       "normal": [
+        3362,
+        3,
+        6800.9,
+        3879.9
+       ],
+       "color": [
+        3362,
+        3,
+        12257.2,
+        3065.9
+       ]
+      },
+      "sphere": [
+       128.96,
+       8.85,
+       126.85,
+       165.68
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "structure",
+      "ro": 0,
+      "cs": true,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       8514,
+       54211810,
+       13553800
+      ],
+      "attrs": {
+       "position": [
+        3376,
+        3,
+        3069659.8,
+        766430.7
+       ],
+       "normal": [
+        3376,
+        3,
+        6834.3,
+        3896.4
+       ],
+       "color": [
+        3376,
+        3,
+        12308.6,
+        3078.9
+       ]
+      },
+      "sphere": [
+       128.96,
+       8.85,
+       126.71,
+       165.57
+      ]
+     }
+    },
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       48,
+       2976,
+       736
+      ],
+      "attrs": {
+       "position": [
+        32,
+        3,
+        24787.6,
+        6319.2
+       ],
+       "normal": [
+        32,
+        3,
+        8.7,
+        41.8
+       ],
+       "uv": [
+        32,
+        2,
+        112,
+        28.2
+       ]
+      },
+      "sphere": [
+       150.36,
+       11.16,
+       118.72,
+       157.43
+      ],
+      "tex": [
+       1024,
+       128,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       48,
+       2976,
+       736
+      ],
+      "attrs": {
+       "position": [
+        32,
+        3,
+        24787.6,
+        6319.2
+       ],
+       "normal": [
+        32,
+        3,
+        8.7,
+        41.8
+       ],
+       "uv": [
+        32,
+        2,
+        112,
+        28.2
+       ]
+      },
+      "sphere": [
+       150.36,
+       11.16,
+       118.72,
+       157.43
+      ],
+      "tex": [
+       1024,
+       128,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-11_-11/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       24,
+       684,
+       176
+      ],
+      "attrs": {
+       "position": [
+        16,
+        3,
+        17833.7,
+        4567.9
+       ],
+       "normal": [
+        16,
+        3,
+        -0.7,
+        22.6
+       ],
+       "uv": [
+        16,
+        2,
+        52.6,
+        14.3
+       ]
+      },
+      "sphere": [
+       181.77,
+       10.83,
+       92.92,
+       77.96
+      ],
+      "tex": [
+       1024,
+       64,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       24,
+       684,
+       176
+      ],
+      "attrs": {
+       "position": [
+        16,
+        3,
+        17833.7,
+        4567.9
+       ],
+       "normal": [
+        16,
+        3,
+        -0.7,
+        22.6
+       ],
+       "uv": [
+        16,
+        2,
+        52.6,
+        14.3
+       ]
+      },
+      "sphere": [
+       181.77,
+       10.83,
+       92.92,
+       77.96
+      ],
+      "tex": [
+       1024,
+       64,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-13_-12/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       96,
+       11968,
+       3008
+      ],
+      "attrs": {
+       "position": [
+        64,
+        3,
+        57850.1,
+        14910.1
+       ],
+       "normal": [
+        64,
+        3,
+        27.8,
+        89
+       ],
+       "uv": [
+        64,
+        2,
+        278.5,
+        70.2
+       ]
+      },
+      "sphere": [
+       108.06,
+       10.91,
+       114.57,
+       126.33
+      ],
+      "tex": [
+       1024,
+       256,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       96,
+       11968,
+       3008
+      ],
+      "attrs": {
+       "position": [
+        64,
+        3,
+        57850.1,
+        14910.1
+       ],
+       "normal": [
+        64,
+        3,
+        27.8,
+        89
+       ],
+       "uv": [
+        64,
+        2,
+        278.5,
+        70.2
+       ]
+      },
+      "sphere": [
+       108.06,
+       10.91,
+       114.57,
+       126.33
+      ],
+      "tex": [
+       1024,
+       256,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-11_-12/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       72,
+       6681,
+       1680
+      ],
+      "attrs": {
+       "position": [
+        48,
+        3,
+        51644.7,
+        13154.9
+       ],
+       "normal": [
+        48,
+        3,
+        -21.1,
+        67.7
+       ],
+       "uv": [
+        48,
+        2,
+        194.6,
+        48.8
+       ]
+      },
+      "sphere": [
+       126.78,
+       9.95,
+       108.28,
+       134.05
+      ],
+      "tex": [
+       1024,
+       256,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       72,
+       6681,
+       1680
+      ],
+      "attrs": {
+       "position": [
+        48,
+        3,
+        51644.7,
+        13154.9
+       ],
+       "normal": [
+        48,
+        3,
+        -21.1,
+        67.7
+       ],
+       "uv": [
+        48,
+        2,
+        194.6,
+        48.8
+       ]
+      },
+      "sphere": [
+       126.78,
+       9.95,
+       108.28,
+       134.05
+      ],
+      "tex": [
+       1024,
+       256,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-13_-10/high",
+   "meshesA": 11,
+   "meshesB": 11,
+   "diffs": [
+    {
+     "i": 10,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       12,
+       152,
+       40
+      ],
+      "attrs": {
+       "position": [
+        8,
+        3,
+        7963.3,
+        2070.1
+       ],
+       "normal": [
+        8,
+        3,
+        -1.1,
+        8.7
+       ],
+       "uv": [
+        8,
+        2,
+        23,
+        5.6
+       ]
+      },
+      "sphere": [
+       19.84,
+       12.24,
+       226.68,
+       0.76
+      ],
+      "tex": [
+       1024,
+       64,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       12,
+       152,
+       40
+      ],
+      "attrs": {
+       "position": [
+        8,
+        3,
+        7963.3,
+        2070.1
+       ],
+       "normal": [
+        8,
+        3,
+        -1.1,
+        8.7
+       ],
+       "uv": [
+        8,
+        2,
+        23,
+        5.6
+       ]
+      },
+      "sphere": [
+       19.84,
+       12.24,
+       226.68,
+       0.76
+      ],
+      "tex": [
+       1024,
+       64,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-11_-10/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       12,
+       152,
+       40
+      ],
+      "attrs": {
+       "position": [
+        8,
+        3,
+        11158.7,
+        2991.4
+       ],
+       "normal": [
+        8,
+        3,
+        1.4,
+        11.2
+       ],
+       "uv": [
+        8,
+        2,
+        21.9,
+        5.3
+       ]
+      },
+      "sphere": [
+       214.18,
+       10.46,
+       149.29,
+       0.65
+      ],
+      "tex": [
+       1024,
+       64,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       12,
+       152,
+       40
+      ],
+      "attrs": {
+       "position": [
+        8,
+        3,
+        11158.7,
+        2991.4
+       ],
+       "normal": [
+        8,
+        3,
+        1.4,
+        11.2
+       ],
+       "uv": [
+        8,
+        2,
+        21.9,
+        5.3
+       ]
+      },
+      "sphere": [
+       214.18,
+       10.46,
+       149.29,
+       0.65
+      ],
+      "tex": [
+       1024,
+       64,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-6_-11/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       12,
+       152,
+       40
+      ],
+      "attrs": {
+       "position": [
+        8,
+        3,
+        8316.3,
+        2255.9
+       ],
+       "normal": [
+        8,
+        3,
+        1.4,
+        11
+       ],
+       "uv": [
+        8,
+        2,
+        22,
+        5.3
+       ]
+      },
+      "sphere": [
+       211.15,
+       9.02,
+       61.83,
+       0.66
+      ],
+      "tex": [
+       1024,
+       64,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       12,
+       152,
+       40
+      ],
+      "attrs": {
+       "position": [
+        8,
+        3,
+        8316.3,
+        2255.9
+       ],
+       "normal": [
+        8,
+        3,
+        1.4,
+        11
+       ],
+       "uv": [
+        8,
+        2,
+        22,
+        5.3
+       ]
+      },
+      "sphere": [
+       211.15,
+       9.02,
+       61.83,
+       0.66
+      ],
+      "tex": [
+       1024,
+       64,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-6_-12/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       12,
+       152,
+       40
+      ],
+      "attrs": {
+       "position": [
+        8,
+        3,
+        13290.5,
+        3533
+       ],
+       "normal": [
+        8,
+        3,
+        0.9,
+        8.5
+       ],
+       "uv": [
+        8,
+        2,
+        22,
+        5.3
+       ]
+      },
+      "sphere": [
+       196.76,
+       10.16,
+       234.71,
+       0.66
+      ],
+      "tex": [
+       1024,
+       64,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       12,
+       152,
+       40
+      ],
+      "attrs": {
+       "position": [
+        8,
+        3,
+        13290.5,
+        3533
+       ],
+       "normal": [
+        8,
+        3,
+        0.9,
+        8.5
+       ],
+       "uv": [
+        8,
+        2,
+        22,
+        5.3
+       ]
+      },
+      "sphere": [
+       196.76,
+       10.16,
+       234.71,
+       0.66
+      ],
+      "tex": [
+       1024,
+       64,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-7_-11/high",
+   "meshesA": 12,
+   "meshesB": 12,
+   "diffs": [
+    {
+     "i": 11,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       24,
+       684,
+       176
+      ],
+      "attrs": {
+       "position": [
+        16,
+        3,
+        10458.3,
+        2695.1
+       ],
+       "normal": [
+        16,
+        3,
+        6.3,
+        18.3
+       ],
+       "uv": [
+        16,
+        2,
+        52.6,
+        14.3
+       ]
+      },
+      "sphere": [
+       103.96,
+       8.8,
+       55.7,
+       43.72
+      ],
+      "tex": [
+       1024,
+       64,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       24,
+       684,
+       176
+      ],
+      "attrs": {
+       "position": [
+        16,
+        3,
+        10458.3,
+        2695.1
+       ],
+       "normal": [
+        16,
+        3,
+        6.3,
+        18.3
+       ],
+       "uv": [
+        16,
+        2,
+        52.6,
+        14.3
+       ]
+      },
+      "sphere": [
+       103.96,
+       8.8,
+       55.7,
+       43.72
+      ],
+      "tex": [
+       1024,
+       64,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-6_-10/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       12,
+       152,
+       40
+      ],
+      "attrs": {
+       "position": [
+        8,
+        3,
+        12205,
+        3260
+       ],
+       "normal": [
+        8,
+        3,
+        -1.3,
+        10.7
+       ],
+       "uv": [
+        8,
+        2,
+        23,
+        5.6
+       ]
+      },
+      "sphere": [
+       205.36,
+       9.31,
+       192.83,
+       0.76
+      ],
+      "tex": [
+       1024,
+       64,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       12,
+       152,
+       40
+      ],
+      "attrs": {
+       "position": [
+        8,
+        3,
+        12205,
+        3260
+       ],
+       "normal": [
+        8,
+        3,
+        -1.3,
+        10.7
+       ],
+       "uv": [
+        8,
+        2,
+        23,
+        5.6
+       ]
+      },
+      "sphere": [
+       205.36,
+       9.31,
+       192.83,
+       0.76
+      ],
+      "tex": [
+       1024,
+       64,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-7_-12/high",
+   "meshesA": 12,
+   "meshesB": 12,
+   "diffs": [
+    {
+     "i": 11,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       24,
+       684,
+       176
+      ],
+      "attrs": {
+       "position": [
+        16,
+        3,
+        16450,
+        4268.7
+       ],
+       "normal": [
+        16,
+        3,
+        -7.8,
+        18.6
+       ],
+       "uv": [
+        16,
+        2,
+        52.6,
+        14.3
+       ]
+      },
+      "sphere": [
+       215.39,
+       8.17,
+       42.68,
+       8.6
+      ],
+      "tex": [
+       1024,
+       64,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       24,
+       684,
+       176
+      ],
+      "attrs": {
+       "position": [
+        16,
+        3,
+        16450,
+        4268.7
+       ],
+       "normal": [
+        16,
+        3,
+        -7.8,
+        18.6
+       ],
+       "uv": [
+        16,
+        2,
+        52.6,
+        14.3
+       ]
+      },
+      "sphere": [
+       215.39,
+       8.17,
+       42.68,
+       8.6
+      ],
+      "tex": [
+       1024,
+       64,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-5_-10/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       48,
+       2976,
+       736
+      ],
+      "attrs": {
+       "position": [
+        32,
+        3,
+        33347,
+        8383.1
+       ],
+       "normal": [
+        32,
+        3,
+        6.8,
+        39
+       ],
+       "uv": [
+        32,
+        2,
+        109.4,
+        27.5
+       ]
+      },
+      "sphere": [
+       93.55,
+       7.76,
+       160.71,
+       66.49
+      ],
+      "tex": [
+       1024,
+       128,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       48,
+       2976,
+       736
+      ],
+      "attrs": {
+       "position": [
+        32,
+        3,
+        33347,
+        8383.1
+       ],
+       "normal": [
+        32,
+        3,
+        6.8,
+        39
+       ],
+       "uv": [
+        32,
+        2,
+        109.4,
+        27.5
+       ]
+      },
+      "sphere": [
+       93.55,
+       7.76,
+       160.71,
+       66.49
+      ],
+      "tex": [
+       1024,
+       128,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-13_18/high",
+   "meshesA": 14,
+   "meshesB": 14,
+   "diffs": [
+    {
+     "i": 13,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       96,
+       11968,
+       3008
+      ],
+      "attrs": {
+       "position": [
+        64,
+        3,
+        99882.9,
+        25347.6
+       ],
+       "normal": [
+        64,
+        3,
+        15.3,
+        82.3
+       ],
+       "uv": [
+        64,
+        2,
+        240,
+        59.3
+       ]
+      },
+      "sphere": [
+       200.19,
+       10.92,
+       161.14,
+       101.41
+      ],
+      "tex": [
+       1024,
+       256,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       96,
+       11968,
+       3008
+      ],
+      "attrs": {
+       "position": [
+        64,
+        3,
+        99882.9,
+        25347.6
+       ],
+       "normal": [
+        64,
+        3,
+        15.3,
+        82.3
+       ],
+       "uv": [
+        64,
+        2,
+        240,
+        59.3
+       ]
+      },
+      "sphere": [
+       200.19,
+       10.92,
+       161.14,
+       101.41
+      ],
+      "tex": [
+       1024,
+       256,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-13_17/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 8,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "furniture",
+      "ro": 0,
+      "cs": false,
+      "rs": false,
+      "vis": true,
+      "idx": [
+       25908,
+       1148141578,
+       287029722
+      ],
+      "attrs": {
+       "position": [
+        22566,
+        3,
+        23166731.7,
+        5791943.3
+       ],
+       "normal": [
+        22566,
+        3,
+        44987.9,
+        34694.5
+       ],
+       "color": [
+        22566,
+        3,
+        44049.8,
+        11012.3
+       ]
+      },
+      "sphere": [
+       127.98,
+       15.82,
+       130.36,
+       158.13
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "furniture",
+      "ro": 0,
+      "cs": false,
+      "rs": false,
+      "vis": true,
+      "idx": [
+       25572,
+       1116541799,
+       279129858
+      ],
+      "attrs": {
+       "position": [
+        22252,
+        3,
+        22900117.2,
+        5725264.8
+       ],
+       "normal": [
+        22252,
+        3,
+        44213.5,
+        34239.5
+       ],
+       "color": [
+        22252,
+        3,
+        43213,
+        10805.2
+       ]
+      },
+      "sphere": [
+       127.98,
+       15.82,
+       139.08,
+       162.07
+      ]
+     }
+    },
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       60,
+       4563,
+       1160
+      ],
+      "attrs": {
+       "position": [
+        40,
+        3,
+        36466.8,
+        9192.6
+       ],
+       "normal": [
+        40,
+        3,
+        5.8,
+        49.7
+       ],
+       "uv": [
+        40,
+        2,
+        147.6,
+        37.6
+       ]
+      },
+      "sphere": [
+       74.95,
+       11.33,
+       124.55,
+       102.41
+      ],
+      "tex": [
+       1024,
+       128,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       60,
+       4563,
+       1160
+      ],
+      "attrs": {
+       "position": [
+        40,
+        3,
+        36466.8,
+        9192.6
+       ],
+       "normal": [
+        40,
+        3,
+        5.8,
+        49.7
+       ],
+       "uv": [
+        40,
+        2,
+        147.6,
+        37.6
+       ]
+      },
+      "sphere": [
+       74.95,
+       11.33,
+       124.55,
+       102.41
+      ],
+      "tex": [
+       1024,
+       128,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-12_18/high",
+   "meshesA": 13,
+   "meshesB": 13,
+   "diffs": [
+    {
+     "i": 12,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       84,
+       9408,
+       2296
+      ],
+      "attrs": {
+       "position": [
+        56,
+        3,
+        45785.1,
+        11445.4
+       ],
+       "normal": [
+        56,
+        3,
+        4.1,
+        70.7
+       ],
+       "uv": [
+        56,
+        2,
+        237.4,
+        58.8
+       ]
+      },
+      "sphere": [
+       111.52,
+       11.67,
+       112.96,
+       96.4
+      ],
+      "tex": [
+       1024,
+       256,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       84,
+       9408,
+       2296
+      ],
+      "attrs": {
+       "position": [
+        56,
+        3,
+        45785.1,
+        11445.4
+       ],
+       "normal": [
+        56,
+        3,
+        4.1,
+        70.7
+       ],
+       "uv": [
+        56,
+        2,
+        237.4,
+        58.8
+       ]
+      },
+      "sphere": [
+       111.52,
+       11.67,
+       112.96,
+       96.4
+      ],
+      "tex": [
+       1024,
+       256,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-13_19/high",
+   "meshesA": 11,
+   "meshesB": 11,
+   "diffs": [
+    {
+     "i": 10,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       24,
+       684,
+       176
+      ],
+      "attrs": {
+       "position": [
+        16,
+        3,
+        11239.6,
+        2914.9
+       ],
+       "normal": [
+        16,
+        3,
+        -1.6,
+        20.3
+       ],
+       "uv": [
+        16,
+        2,
+        48.8,
+        13.3
+       ]
+      },
+      "sphere": [
+       166.28,
+       10.32,
+       5.57,
+       27.2
+      ],
+      "tex": [
+       1024,
+       64,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       24,
+       684,
+       176
+      ],
+      "attrs": {
+       "position": [
+        16,
+        3,
+        11239.6,
+        2914.9
+       ],
+       "normal": [
+        16,
+        3,
+        -1.6,
+        20.3
+       ],
+       "uv": [
+        16,
+        2,
+        48.8,
+        13.3
+       ]
+      },
+      "sphere": [
+       166.28,
+       10.32,
+       5.57,
+       27.2
+      ],
+      "tex": [
+       1024,
+       64,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-12_17/high",
+   "meshesA": 12,
+   "meshesB": 12,
+   "diffs": [
+    {
+     "i": 11,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       24,
+       684,
+       176
+      ],
+      "attrs": {
+       "position": [
+        16,
+        3,
+        14114.6,
+        3473.4
+       ],
+       "normal": [
+        16,
+        3,
+        2,
+        20
+       ],
+       "uv": [
+        16,
+        2,
+        52.6,
+        14.3
+       ]
+      },
+      "sphere": [
+       16.45,
+       11.83,
+       188.82,
+       27.3
+      ],
+      "tex": [
+       1024,
+       64,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       24,
+       684,
+       176
+      ],
+      "attrs": {
+       "position": [
+        16,
+        3,
+        14114.6,
+        3473.4
+       ],
+       "normal": [
+        16,
+        3,
+        2,
+        20
+       ],
+       "uv": [
+        16,
+        2,
+        52.6,
+        14.3
+       ]
+      },
+      "sphere": [
+       16.45,
+       11.83,
+       188.82,
+       27.3
+      ],
+      "tex": [
+       1024,
+       64,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "key": "-12_19/high",
+   "meshesA": 12,
+   "meshesB": 12,
+   "diffs": [
+    {
+     "i": 11,
+     "a": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       12,
+       152,
+       40
+      ],
+      "attrs": {
+       "position": [
+        8,
+        3,
+        7197.4,
+        1925.7
+       ],
+       "normal": [
+        8,
+        3,
+        -1.3,
+        10.2
+       ],
+       "uv": [
+        8,
+        2,
+        22.7,
+        5.5
+       ]
+      },
+      "sphere": [
+       123.15,
+       11.37,
+       106.19,
+       0.73
+      ],
+      "tex": [
+       1024,
+       64,
+       true,
+       "srgb"
+      ]
+     },
+     "b": {
+      "path": "Mesh",
+      "type": "Mesh",
+      "mat": "MeshLambertMaterial+map",
+      "ro": 0,
+      "cs": false,
+      "rs": true,
+      "vis": true,
+      "idx": [
+       12,
+       152,
+       40
+      ],
+      "attrs": {
+       "position": [
+        8,
+        3,
+        7197.4,
+        1925.7
+       ],
+       "normal": [
+        8,
+        3,
+        -1.3,
+        10.2
+       ],
+       "uv": [
+        8,
+        2,
+        22.7,
+        5.5
+       ]
+      },
+      "sphere": [
+       123.15,
+       11.37,
+       106.19,
+       0.73
+      ],
+      "tex": [
+       1024,
+       64,
+       false,
+       "srgb"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

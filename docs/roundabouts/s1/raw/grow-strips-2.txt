@@ -1,0 +1,70 @@
+strip north: 1.584000,110.314500,1.586300,110.380000
+strip west: 1.476000,110.314500,1.584000,110.315000
+  roads north 1.584000,110.314500,1.586300,110.330875: 103 elements, 77 new (base 2026-11-30T09:53:57Z)
+  roads north 1.584000,110.330875,1.586300,110.347250: 59 elements, 50 new (base 2026-11-30T09:53:57Z)
+  roads north 1.584000,110.347250,1.586300,110.363625: 71 elements, 62 new (base 2026-11-30T09:54:58Z)
+  roads north 1.584000,110.363625,1.586300,110.380000: 37 elements, 30 new (base 2026-11-30T09:56:01Z)
+  roads west 1.476000,110.314500,1.497600,110.315000: 32 elements, 14 new (base 2026-11-30T09:56:01Z)
+  roads west 1.497600,110.314500,1.519200,110.315000: 40 elements, 15 new (base 2026-11-30T09:57:02Z)
+  roads west 1.519200,110.314500,1.540800,110.315000: 43 elements, 22 new (base 2026-11-30T09:57:02Z)
+  roads west 1.540800,110.314500,1.562400,110.315000: 43 elements, 25 new (base 2026-11-30T09:58:01Z)
+  roads west 1.562400,110.314500,1.584000,110.315000: 56 elements, 25 new (base 2026-11-30T09:58:01Z)
+  buildings north 1.584000,110.314500,1.586300,110.330875: 1 elements, 1 new (base 2026-11-30T09:58:01Z)
+  buildings north 1.584000,110.330875,1.586300,110.347250: 2 elements, 1 new (base 2026-11-30T09:58:59Z)
+  buildings north 1.584000,110.347250,1.586300,110.363625: 1 elements, 1 new (base 2026-11-30T10:00:05Z)
+  buildings north 1.584000,110.363625,1.586300,110.380000: 3 elements, 2 new (base 2026-11-30T10:00:05Z)
+  buildings west 1.476000,110.314500,1.497600,110.315000: 15 elements, 12 new (base 2026-11-30T10:01:03Z)
+  buildings west 1.497600,110.314500,1.519200,110.315000: 1 elements, 0 new (base 2026-11-30T10:01:59Z)
+  buildings west 1.519200,110.314500,1.540800,110.315000: 0 elements, 0 new (base 2026-11-30T10:01:59Z)
+  buildings west 1.540800,110.314500,1.562400,110.315000: 4 elements, 2 new (base 2026-11-30T10:03:05Z)
+  buildings west 1.562400,110.314500,1.584000,110.315000: 4 elements, 4 new (base 2026-11-30T10:03:05Z)
+  nature north 1.584000,110.314500,1.586300,110.330875: 1 elements, 0 new (base 2026-11-30T10:04:08Z)
+  nature north 1.584000,110.330875,1.586300,110.347250: 10 elements, 5 new (base 2026-11-30T10:04:08Z)
+  nature north 1.584000,110.347250,1.586300,110.363625: 7 elements, 4 new (base 2026-11-30T10:04:08Z)
+  nature north 1.584000,110.363625,1.586300,110.380000: 0 elements, 0 new (base 2026-11-30T10:05:09Z)
+  nature west 1.476000,110.314500,1.497600,110.315000: 0 elements, 0 new (base 2026-11-30T10:06:14Z)
+  nature west 1.497600,110.314500,1.519200,110.315000: 3 elements, 1 new (base 2026-11-30T10:06:14Z)
+  nature west 1.519200,110.314500,1.540800,110.315000: 5 elements, 3 new (base 2026-11-30T10:06:14Z)
+  nature west 1.540800,110.314500,1.562400,110.315000: 4 elements, 0 new (base 2026-11-30T10:16:18Z)
+  nature west 1.562400,110.314500,1.584000,110.315000: 1 elements, 1 new (base 2026-11-30T10:16:18Z)
+  poi north 1.584000,110.314500,1.586300,110.330875: 0 elements, 0 new (base 2026-11-30T10:17:19Z)
+Fetching poi north 1.584000,110.330875,1.586300,110.347250 ...
+  poi north 1.584000,110.330875,1.586300,110.347250: 2 elements, 1 new (base 2026-11-30T10:27:24Z)
+Fetching poi north 1.584000,110.347250,1.586300,110.363625 ...
+  poi north 1.584000,110.347250,1.586300,110.363625: 3 elements, 3 new (base 2026-11-30T10:28:32Z)
+Fetching poi north 1.584000,110.363625,1.586300,110.380000 ...
+  poi north 1.584000,110.363625,1.586300,110.380000: 1 elements, 1 new (base 2026-11-30T10:28:32Z)
+Fetching poi west 1.476000,110.314500,1.497600,110.315000 ...
+  poi west 1.476000,110.314500,1.497600,110.315000: 0 elements, 0 new (base 2026-11-30T10:29:36Z)
+Fetching poi west 1.497600,110.314500,1.519200,110.315000 ...
+    retry (HTTP 502 from https://overpass-api.de/api/interpreter)
+  poi west 1.497600,110.314500,1.519200,110.315000: 1 elements, 0 new (base 2026-11-30T10:30:36Z)
+Fetching poi west 1.519200,110.314500,1.540800,110.315000 ...
+  poi west 1.519200,110.314500,1.540800,110.315000: 0 elements, 0 new (base 2026-11-30T10:30:36Z)
+Fetching poi west 1.540800,110.314500,1.562400,110.315000 ...
+    retry (HTTP 502 from https://overpass-api.de/api/interpreter)
+  poi west 1.540800,110.314500,1.562400,110.315000: 3 elements, 0 new (base 2026-11-30T10:30:36Z)
+Fetching poi west 1.562400,110.314500,1.584000,110.315000 ...
+  poi west 1.562400,110.314500,1.584000,110.315000: 1 elements, 1 new (base 2026-11-30T10:31:36Z)
+kuching.json: 27419 -> 27782 elements (strip bases 2026-11-30T09:53:57Z .. 2026-11-30T10:31:36Z)
+    retry (HTTP 502 from https://overpass-api.de/api/interpreter)
+pois.json: 3263 -> 3290 elements
+    retry (HTTP 502 from https://overpass-api.de/api/interpreter)
+street.json: 55 -> 55 elements
+Running C:/New Project Kuching/data-src/venv/Scripts/overturemaps.exe download --bbox=110.3145,1.584,110.38,1.5863 -f geojsonseq --type=building -r 2026-10-21.0 -o data-src/overture/grow-tmp/buildings-north.geojsonl ...
+Downloading: 0 rows [00:00, ? rows/s]Downloading: 210 rows [00:03, 52.73 rows/s]Downloading: 956 rows [00:04, 238.70 rows/s]
+State saved to data-src\overture\grow-tmp\buildings-north.geojsonl.state
+Running C:/New Project Kuching/data-src/venv/Scripts/overturemaps.exe download --bbox=110.3145,1.476,110.315,1.584 -f geojsonseq --type=building -r 2026-10-21.0 -o data-src/overture/grow-tmp/buildings-west.geojsonl ...
+Downloading: 0 rows [00:00, ? rows/s]Downloading: 459 rows [00:03, 128.43 rows/s]Downloading: 679 rows [00:03, 189.26 rows/s]
+State saved to data-src\overture\grow-tmp\buildings-west.geojsonl.state
+buildings.geojsonl: 69045 -> 70451 features (release 2026-10-21.0)
+Running C:/New Project Kuching/data-src/venv/Scripts/overturemaps.exe download --bbox=110.3145,1.584,110.38,1.5863 -f geojsonseq --type=place -r 2026-10-21.0 -o data-src/overture/grow-tmp/places-north.geojsonl ...
+Downloading: 0 rows [00:00, ? rows/s]Downloading: 57 rows [00:02, 26.61 rows/s]Downloading: 57 rows [00:02, 26.47 rows/s]
+State saved to data-src\overture\grow-tmp\places-north.geojsonl.state
+Running C:/New Project Kuching/data-src/venv/Scripts/overturemaps.exe download --bbox=110.3145,1.476,110.315,1.584 -f geojsonseq --type=place -r 2026-10-21.0 -o data-src/overture/grow-tmp/places-west.geojsonl ...
+Downloading: 0 rows [00:00, ? rows/s]Downloading: 13 rows [00:03,  3.43 rows/s]Downloading: 40 rows [00:03, 10.52 rows/s]
+State saved to data-src\overture\grow-tmp\places-west.geojsonl.state
+places.geojsonl: 14603 -> 14696 features (release 2026-10-21.0)
+Overture cache exists (39.4 MB). Use --force to refresh.
+Overture extract: 70451 features, release 2026-10-21.0, by source {"Microsoft ML Buildings":36841,"Google Open Buildings":23252,"OpenStreetMap":10358}. Meta: data-src/overture/buildings.meta.json
+Done: data-src/grow-report.json. Next: npm run data:build.

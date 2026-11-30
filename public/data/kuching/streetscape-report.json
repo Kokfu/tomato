@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T04:40:52.538Z",
+  "generatedAt": "2026-11-30T10:36:25.797Z",
   "heritageStreets": [
     "Jalan Main Bazaar",
     "Jalan Gambier",
@@ -22,21 +22,21 @@
   ],
   "shophouseHeightM": 8.2,
   "stats": {
-    "protectedFromShopfronts": 1528,
+    "protectedFromShopfronts": 1570,
     "heritageBuildings": 123,
     "frontageEdges": 185,
     "frontageMetres": 4715,
     "estimatedUnits": 905,
-    "lamps": 27269,
-    "signals": 171,
-    "streetSigns": 3533,
+    "lamps": 28646,
+    "signals": 185,
+    "streetSigns": 3677,
     "benches": 5,
-    "bollards": 13,
-    "railMetres": 6402,
-    "zebras": 34,
-    "boxJunctions": 71,
+    "bollards": 15,
+    "railMetres": 6575,
+    "zebras": 37,
+    "boxJunctions": 76,
     "busStops": 50,
     "mouthBollards": 4,
-    "boards": 4034
+    "boards": 4233
   }
 }

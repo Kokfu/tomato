@@ -1,0 +1,61 @@
+
+> kuching-3d@0.1.0 data:build
+> node tools/generate-world/build.ts && npm run data:streetscape && npm run data:graph && npm run data:places && npm run data:jobs
+
+[0.2s] OSM elements: 27782, base timestamp 2026-11-28T13:25:20Z
+[0.2s]   road alignment way/196054157: 3 derived vertices on a 108.1 m segment, centre line moved up to 4.33 m
+[0.2s] Chunks x -13..14, z -12..34 (1316 chunks), area 7.168 x 12.032 km
+[0.4s]   landmark site hiang-thian-siang-ti-temple: 10.4 x 29.7 m, 306 m2; front edge of way/1388134054 facing Jalan Carpenter (4.0 m from its centre line), mapped plot 8.87 x 29.66 m
+[0.4s]   landmark site lau-ya-keng-food-court: 9.6 x 14.0 m, 134 m2; axis of hiang-thian-siang-ti-temple meets way/233690735 8.10 m from that landmark's front; site = 9.6 m wide, 0 m to 14 behind the street wall
+[0.4s]     cross-check node/4989957225 Lau Ya Keng Foodcourt: inside the derived site
+[0.4s]   landmark site yang-choon-tai-opera-stage: 9.6 x 14.9 m, 143 m2; axis of hiang-thian-siang-ti-temple meets way/233690735 8.10 m from that landmark's front; site = 9.6 m wide, 14 m to the back of the footprint behind the street wall
+[0.4s]     cross-check node/12779002958 阳春台: inside the derived site
+[0.4s]   landmark site carpenter-street-harmony-arch: 11.2 x 4.9 m, 54 m2; mapped footprint way/1388134059 used as is (11.23 x 4.88 m); front = long side nearest Jalan Tun Abang Haji Openg (24.1 m from its centre line)
+[0.4s]   worship plot used as approximate footprint: way 269781302 Tua Pek Kong Temple (433 m2)
+[0.4s] roads 15873, buildings 10378, areas 753, water polys 28, mapped trees 24, pier polys 42
+[0.4s] water: 28 source polygons -> 24 merged, 2451 vertices
+[16.5s] overture 2026-10-21.0: 70451 features, 60093 ML candidates -> kept 56660 (Microsoft 35682, Google 20978), dropped {"tooSmall":1224,"degenerate":0,"duplicateOfOsm":7,"onRoad":181,"crossedByMappedWay":14,"inWater":19,"duplicateOfMl":497,"outsideArea":1491}, 15.6s
+[17.6s] roundabouts: 65 clear zones, 23 footprints trimmed, 5 dropped (4 machine-detected inside a ring)
+[21.1s] height grid 449 x 753, DEM river level 0.00 m, max terrain 39.4 m
+[45.0s] chunks written: 1316, total 11.7 MB, avg 9 KB, max 30 KB
+[45.1s] landmarks matched: 34/34
+[45.3s] spawn: 1.560042, 110.346162 (18.0 m from configured point)
+[45.3s] stats {"roads":15563,"roadKm":1652.9,"roadWidthTagged":21,"buildings":66635,"buildingsOsm":9980,"buildingsMicrosoft":35682,"buildingsGoogle":20973,"bHeightTag":5,"bLevelsTag":92,"bEstimated":66538,"waterPolys":24,"mappedTrees":24,"proceduralTrees":41877,"bridges":164,"footwayKm":35.9,"sidewalkKm":0,"areas":1753,"landmarkSites":4,"worshipPlotsAsBuildings":1,"overtureInFile":70451,"overtureFromOsmSkipped":10358,"overtureMlCandidates":60093,"overtureKept":56660,"overtureKeptMicrosoft":35682,"overtureKeptGoogle":20978,"overtureDroppedOutsideArea":1491,"overtureDroppedTooSmall":1224,"overtureDroppedDegenerate":0,"overtureDroppedDuplicateOfOsm":7,"overtureDroppedOnRoad":181,"overtureDroppedCrossedByMappedWay":14,"overtureDroppedInWater":19,"overtureDroppedDuplicateOfMl":497,"overtureHeightTag":0,"overtureHeightFloors":0,"roundaboutBuildingsTrimmed":23,"roundaboutBuildingsDropped":5,"demRiverLevelCm":0,"terrainMaxCm":3936,"untaggedWaterCrossings":21,"buildingPassages":58}
+[45.3s] done
+
+> kuching-3d@0.1.0 data:streetscape
+> node tools/generate-world/build-streetscape.ts && node tools/generate-world/build-roads-true.ts && node tools/generate-world/build-signals.ts && node tools/generate-world/build-context.ts
+
+streetscape: {"protectedFromShopfronts":1570,"heritageBuildings":123,"frontageEdges":185,"frontageMetres":4715,"estimatedUnits":905,"lamps":28646,"signals":185,"streetSigns":3677,"benches":5,"bollards":15,"railMetres":6575,"zebras":37,"boxJunctions":76,"busStops":50,"mouthBollards":4,"boards":4233}
+roads-true: {"generatedAt":"2026-11-30T10:36:32.288Z","elapsedS":6.28,"roundaboutGroups":65,"roundaboutIslands":66,"roundaboutIslandChunkPieces":90,"splitterIslands":54,"islandLampsMoved":104,"islandLampsDropped":11,"splitterChunkPieces":60,"giveWayLines":232,"miniRoundabouts":1,"ghostIslands":29,"medianPolygons":563,"medianChunkPieces":992,"medianTwinLamps":2074,"tunnelPortals":13,"chunkBytes":{"total":12589560,"avgKiB":9.34,"maxKiB":31.43},"mainRoadsUsingClassDefaults":156,"hash":"d23fdf3753"}
+signals: {"mappedJunctions":73,"inferredJunctions":14,"totalJunctions":87,"placedPoles":335,"mappedPoles":276,"inferredPoles":59,"wideMastPoles":20,"chunkAvgKiB":9.35,"hash":"4c7a88e755"}
+context: {"chunks":1316,"withCtx":1311,"lines":{"m":10167,"d":24525,"s":823,"k":303},"points":125162,"cleared":[{"landmark":"kuching-mosque","id":4587874195737327,"chunk":"-2_-1","dist":2.7},{"landmark":"kuching-mosque","id":4687613026037806,"chunk":"-2_0","dist":10.8},{"landmark":"kuching-mosque","id":4742712752714496,"chunk":"-2_0","dist":6.3}],"chunkAvgKiB":10.12,"ctxAvgKiB":0.77,"hash":"f568c1d5e4"}
+
+> kuching-3d@0.1.0 data:graph
+> node tools/generate-world/build-graph.ts --decks && node tools/generate-world/build-graph.ts --drive
+
+[graph 1.3s] area {"minX":-3328,"maxX":3840,"minZ":-3072,"maxZ":8960}, 151 chunks with water, 66597 solid buildings
+[graph 2.5s] stats {"ways":15027,"segments":65751,"untaggedDeckSegments":57,"droppedWater":2,"droppedBuilding":261,"droppedOutside":3349,"bridgeSegments":493,"nodes":21600,"edges":26581,"shapeVertices":32287,"bridgeEdges":195,"names":2184,"lengthKm":1532.9,"edgesTouchingObstacleAfterQuantisation":3,"bytes":1097562}
+[graph 2.5s] wrote public/data/kuching/graph.json (1072 KiB)
+[graph 1.9s] area {"minX":-3328,"maxX":3840,"minZ":-3072,"maxZ":8960}, 151 chunks with water, 66597 solid buildings
+[graph 3.3s] stats {"ways":14513,"segments":62429,"untaggedDeckSegments":0,"droppedWater":2,"droppedBuilding":209,"droppedOutside":3205,"bridgeSegments":361,"excludedAccess":359,"excludedNarrow":0,"onewayWays":4439,"nodes":20756,"edges":25390,"shapeVertices":30318,"bridgeEdges":126,"names":2178,"lengthKm":1481.3,"edgesTouchingObstacleAfterQuantisation":3,"bytes":1046941}
+[graph 3.3s] wrote public/data/kuching/drive-graph.json (1022 KiB)
+
+> kuching-3d@0.1.0 data:places
+> node tools/generate-world/build-places.ts
+
+places: {"osm":2999,"overture":4801,"overtureDroppedLowConfidence":8796,"overtureDroppedDuplicateOfOsm":1097,"manual":0,"removedByOverride":0,"associatedInside":3854,"inLandmarkSites":7,"associatedAdjacent":818,"unassociated":3128,"signs":1792,"total":7800,"files":819,"bytes":1981337}
+
+> kuching-3d@0.1.0 data:jobs
+> node tools/generate-world/build-jobs.ts
+
+jobs.json: 3302 places of 4139 in the job groups (610 not within 60 m of a public road) {
+  sight: 164,
+  food: 1545,
+  care: 164,
+  worship: 172,
+  stay: 279,
+  office: 254,
+  school: 177,
+  shop: 547
+}

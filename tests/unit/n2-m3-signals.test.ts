@@ -233,7 +233,7 @@ test('roundabout priority: entry vehicle gives way to circulating vehicle regard
     cur: { e, fwd: true, off: t.laneOffset(e, KIND.hatch), len: g.elen[e] },
     next: { e: nextE, fwd: true, off: t.laneOffset(nextE, KIND.hatch), len: g.elen[nextE] },
     s, v, pace: 1, x: 0, y: 0, z: 0, heading: 0, pitch: 0, gy: 0, gp: 0, braking: false, cap: v, since: 0.1,
-    why: '', stuck: 0, ghost: 0, blocker: 0, waited: 0, held: 0, past: 0, holds: -1, dead: false, halt: 0, horn: -1,
+    why: '', stuck: 0, ghost: 0, through: [], blocker: 0, waited: 0, held: 0, past: 0, holds: -1, dead: false, halt: 0, horn: -1,
   });
   const ringCar = mkVeh(1, 3, 0, g.elen[3] - 18, 8);
   const entryCar = mkVeh(2, 4, 0, g.elen[4] - 12, 8);
@@ -272,7 +272,7 @@ test('a junction box stops traffic at its first node on red, even where that nod
     cur: { e, fwd: true, off: t.laneOffset(e, KIND.hatch), len: g.elen[e] },
     next: { e: nextE, fwd: true, off: t.laneOffset(nextE, KIND.hatch), len: g.elen[nextE] },
     s, v: 8, pace: 1, x: 0, y: 0, z: 0, heading: 0, pitch: 0, gy: 0, gp: 0, braking: false, cap: 8, since: 0.1,
-    why: '', stuck: 0, ghost: 0, blocker: 0, waited: 0, held: 0, past: 0, holds: -1, dead: false, halt: 0, horn: -1,
+    why: '', stuck: 0, ghost: 0, through: [], blocker: 0, waited: 0, held: 0, past: 0, holds: -1, dead: false, halt: 0, horn: -1,
   });
   const arriving = mk(1, 0, 1, g.elen[0] - 20), inside = mk(2, 1, 2, 2);
   t.vehicles.push(arriving, inside);
