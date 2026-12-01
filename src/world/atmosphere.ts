@@ -75,6 +75,13 @@ for (const lib of [THREE.UniformsLib.fog, ...Object.values(THREE.ShaderLib).map(
   if (lib && 'fogColor' in lib) Object.assign(lib, SKY_FOG);
 }
 
+/**
+ * Bench switch for the haze colour (phone A/B only, not a feature flag): `?skyhaze=all` works the sky colour out for
+ * every vertex (the R1 fix round as first built), `?skyhaze=off` uses the horizon colour everywhere (only the
+ * double-encode fix); anything else is the shipped behaviour (hazed vertices only).
+ */
+const SKY_HAZE = typeof location === 'undefined' ? '' : new URLSearchParams(location.search).get('skyhaze') ?? '';
+
 THREE.ShaderChunk.fog_pars_vertex = /* glsl */ `
 #ifdef USE_FOG
   varying float vFogDepth;
@@ -85,10 +92,16 @@ THREE.ShaderChunk.fog_pars_vertex = /* glsl */ `
   uniform vec4 fogDeck;
   uniform vec3 fogSunCol;
   uniform vec3 fogSunDir;
+  #ifdef FOG_EXP2
+    uniform float fogDensity;
+  #else
+    uniform float fogNear;
+    uniform float fogFar;
+  #endif
   // The sky dome's colour in the world direction d (unit), without its disc, stars and single clouds.
   vec3 kFogSky( vec3 d ) {
     if ( fogHorizon.r + fogHorizon.g + fogHorizon.b <= 0.0 ) return fogColor;
-    if ( d.y <= 0.0 ) return fogHorizon;
+    if ( d.y <= 0.0${SKY_HAZE === 'off' ? ' || true' : ''} ) return fogHorizon;
     float up = 1.0 - exp( - d.y * 2.6 );
     vec3 col = mix( fogHorizon, fogZenith.rgb, up * up * ( 3.0 - 2.0 * up ) );
     float s = max( dot( d, fogSunDir ), 1e-4 );
@@ -111,11 +124,21 @@ THREE.ShaderChunk.fog_pars_fragment = /* glsl */ `
 #endif
 `;
 // Distance from the eye, not depth along the view axis: the haze must close at the same range in the corners of the screen.
-// The haze colour for the direction is worked out per vertex (it changes slowly over the screen; R1-b).
+// The haze colour for the direction is worked out per vertex (it changes slowly over the screen; R1-b), and only where
+// there is haze to colour: on the real phone (Mali-G51) working it out for every vertex cost 19-37 % of p95 frame time
+// (docs/realism/phone-check/NOTES.md). Below 1 % haze (density x distance < 0.1, inside 0.6 of the reach) the colour
+// cannot show, and the vertex takes the horizon colour without the work. That is about 80 m in clear daytime air.
 THREE.ShaderChunk.fog_vertex = /* glsl */ `
 #ifdef USE_FOG
   vFogDepth = length( mvPosition.xyz );
-  vFogSky = kFogSky( ( vec4( mvPosition.xyz, 0.0 ) * viewMatrix ).xyz / max( vFogDepth, 1e-4 ) );
+  #ifdef FOG_EXP2
+    bool kFogNear = fogDensity * vFogDepth < 0.1;
+  #else
+    bool kFogNear = fogNear * vFogDepth < 0.1 && vFogDepth < fogFar * 0.6;
+  #endif
+  ${SKY_HAZE === 'all' ? 'kFogNear = false;' : ''}
+  vFogSky = kFogNear ? fogHorizon : kFogSky( ( vec4( mvPosition.xyz, 0.0 ) * viewMatrix ).xyz / max( vFogDepth, 1e-4 ) );
+  if ( kFogNear && fogHorizon.r + fogHorizon.g + fogHorizon.b <= 0.0 ) vFogSky = fogColor;
 #endif
 `;
 // three.js mixes the fog colour in after tone mapping and output encoding, so a fog colour never matched the sky dome

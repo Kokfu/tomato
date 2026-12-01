@@ -24,7 +24,11 @@ test('every hazed shader carries the sky-haze uniforms, shared by reference', ()
   assert.equal(merged.fogHorizon.value, SKY_FOG.fogHorizon.value, 'a ShaderMaterial made from UniformsLib.fog shares them too');
   // the haze colour comes from the per-vertex sky colour, from the linear horizon (not fogColor, sRGB on the canvas)
   assert.match(THREE.ShaderChunk.fog_fragment, /kFogColor = vFogSky/);
-  assert.match(THREE.ShaderChunk.fog_vertex, /vFogSky = kFogSky\(/);
+  assert.match(THREE.ShaderChunk.fog_vertex, /vFogSky = kFogNear \? fogHorizon : kFogSky\(/);
+  // phone fix: only hazed vertices work the sky colour out (under 1 % haze it cannot show)
+  assert.match(THREE.ShaderChunk.fog_vertex, /bool kFogNear = fogNear \* vFogDepth < 0\.1 && vFogDepth < fogFar \* 0\.6;/);
+  assert.match(THREE.ShaderChunk.fog_pars_vertex, /uniform float fogNear;/);
+  assert.doesNotMatch(THREE.ShaderChunk.fog_vertex, /kFogNear = false;/, 'the bench switch is off without a page');
   assert.match(THREE.ShaderChunk.fog_pars_vertex, /if \( d\.y <= 0\.0 \) return fogHorizon;/);
   assert.match(THREE.ShaderChunk.fog_pars_vertex, /<= 0\.0 \) return fogColor;/, 'a program without the uniforms keeps the old haze');
 });

@@ -376,6 +376,8 @@ export class Materials {
     // R1-a: the upper storeys of far buildings of FAR_WINDOWS storeys or more carry (bay, -1 - storey - 100 x style) in
     // uv (TypedBuilding.ts), and get a cheap window pattern by day as well, in the style of their atlas row (punched
     // windows, a ribbon or a curtain wall), lit by the same cells at night. Walls with v >= 0 are drawn as before.
+    // `?farwin=0` (phone bench A/B only, not a feature flag) leaves the R1-a day windows out of far walls.
+    const FAR_WIN = typeof location === 'undefined' || new URLSearchParams(location.search).get('farwin') !== '0';
     this.wallsPlain = patch(new THREE.MeshLambertMaterial({ vertexColors: true }), 'k3d-farwalls', (shader) => {
       Object.assign(shader.uniforms, ENV);
       shader.vertexShader = shader.vertexShader
@@ -383,7 +385,8 @@ export class Materials {
         .replace('#include <project_vertex>', '#include <project_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz; vWn = normalize(mat3(modelMatrix) * objectNormal); vK3W = uv;');
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>\nvarying vec3 vWp;\nvarying vec3 vWn;\nvarying vec2 vK3W;${ENV_PARS}`)
-        .replace('#include <color_fragment>', `#include <color_fragment>
+        .replace('#include <color_fragment>', !FAR_WIN ? `#include <color_fragment>
+          float k3on = 0.0, k3m = 0.0, k3mean = 0.0, k3aa = 0.0; vec2 k3c = vec2(0.0);` : `#include <color_fragment>
           // (no branch: fwidth needs every pixel of the quad)
           float k3on = step(vK3W.y, -0.5), k3st = floor(max(-vK3W.y - 0.5, 0.0) / 100.0);
           vec2 k3c = vec2(vK3W.x, -vK3W.y - 1.0 - 100.0 * k3st), k3f = fract(k3c);
