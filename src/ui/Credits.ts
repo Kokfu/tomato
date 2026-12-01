@@ -38,6 +38,7 @@ export const MAP_DATA_CREDITS: readonly CreditEntry[] = [
   { item: 'Global ML Building Footprints (via Overture Maps)', author: 'Microsoft', licence: 'ODbL 1.0', url: 'https://github.com/microsoft/GlobalMLBuildingFootprints' },
   { item: 'Open Buildings footprints (via Overture Maps)', author: 'Google', licence: 'CC BY 4.0', url: 'https://sites.research.google/open-buildings/' },
   { item: 'Building heights: Open Buildings 2.5D Temporal Dataset, 2023 (used under CC BY 4.0 of its CC BY 4.0 / ODbL choice)', author: 'Google', licence: 'CC BY 4.0', url: 'https://sites.research.google/gr/open-buildings/temporal' },
+  { item: 'Tree positions and heights: High Resolution Canopy Height Maps v2 (CHMv2), cut to the area and turned into tree crowns; source imagery © Vantor', author: 'Meta and World Resources Institute (WRI)', licence: 'CC BY 4.0', url: 'https://registry.opendata.aws/dataforgood-fb-forestsv2/' },
   { item: 'Copernicus DEM GLO-30 elevation', author: 'DLR e.V. (2010–2014) & Airbus Defence and Space GmbH (2014–2018), EU / ESA COPERNICUS', licence: 'Copernicus DEM Licence', url: 'https://spacedata.copernicus.eu/' },
 ];
 

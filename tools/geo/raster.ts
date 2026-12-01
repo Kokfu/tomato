@@ -56,6 +56,20 @@ export function lonLatToUtm(lat: number, lon: number, zone = utmZone(lon)): [num
   return [x, y];
 }
 
+/** WGS84 degrees -> web mercator (EPSG:3857) [x, y] in projected metres (true metres x 1/cos(latitude)). */
+export function lonLatToMercator(lat: number, lon: number): [number, number] {
+  return [(A * lon * Math.PI) / 180, A * Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360))];
+}
+
+/** The quadkey of the web-mercator tile at `zoom` that holds a point (the naming of many global tile sets). */
+export function mercatorQuadkey(lat: number, lon: number, zoom: number): string {
+  const n = 2 ** zoom, [x, y] = lonLatToMercator(lat, lon), half = Math.PI * A;
+  const tx = Math.floor(((x + half) / (2 * half)) * n), ty = Math.floor(((half - y) / (2 * half)) * n);
+  let q = '';
+  for (let i = zoom - 1; i >= 0; i--) q += ((tx >> i) & 1) + 2 * ((ty >> i) & 1);
+  return q;
+}
+
 // ---- GeoTIFF in and out ------------------------------------------------------------------------------------------
 
 /** Read one band (default the first) of a north-up GeoTIFF file. `scale` is applied by the sampling helpers. */

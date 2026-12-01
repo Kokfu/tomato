@@ -1,0 +1,8 @@
+[
+ { "name": "r2-a-street-east-suburb", "x": 3718.3, "z": 1422.9, "yaw": 1.857, "pitch": 0.04, "fp": true, "wait": 4000 },
+ { "name": "r2-b-street-south-west", "x": -2939.4, "z": 5545.4, "yaw": 3.103, "pitch": 0.04, "fp": true, "wait": 4000 },
+ { "name": "r2-c-road-by-airport", "x": 3348.9, "z": 7918.7, "yaw": -0.039, "pitch": 0.04, "fp": true, "wait": 4000 },
+ { "name": "r2-d-street-museum-hill", "x": 70.1, "z": 1256.6, "yaw": -0.391, "pitch": 0.08, "fp": true, "wait": 4000 },
+ { "name": "r2-e-hill-elevated", "x": 120, "z": 1180, "yaw": 0.6, "pitch": 0.42, "dist": 190, "fp": false, "wait": 5000 },
+ { "name": "r2-f-suburb-elevated", "x": 2276.2, "z": 3916.2, "yaw": -0.8, "pitch": 0.42, "dist": 190, "fp": false, "wait": 5000 }
+]

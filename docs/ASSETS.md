@@ -308,3 +308,15 @@ Attribution: "Building heights: Google Open Buildings 2.5D Temporal Dataset (202
 Google asks for the citation W. Sirko et al., "High-Resolution Building and Road Detection from Sentinel-2",
 arXiv:2310.11622, 2023 (in `README.md` and `docs/GEOGRAPHIC_SOURCES.md` section 3c). No Google imagery is used; the
 heights are model predictions from Sentinel-2. No download for the player: nothing new is shipped besides `oh`.
+
+## R2 (2026-12-01): trees from measured canopy (data, not a shipped asset)
+
+| Item | Source | Licence | Where it ends up |
+|---|---|---|---|
+| High Resolution Canopy Height Maps **v2** (CHMv2), tile `1322333023` (AWS Open Data, public bucket `dataforgood-fb-data`, `forests/v2/global/dinov3_global_chm_v2_ml3/`), canopy height in whole metres at 1.19 m and its observation mask; imagery over the area dated 2019-07-15 | Meta and World Resources Institute (WRI); source imagery © Vantor | **CC BY 4.0** (the AWS Registry of Open Data entry `dataforgood-fb-forestsv2`, read 2026-12-01) | Read at build time from `data-src/canopy/` (gitignored, about 6 MB, fetched by `tools/extract-map-data/fetch-canopy.ts`); only tree crowns reach the game: `ct`, `cm`, `cs` in the chunk files (about +0.97 MB over 1,316 chunks, +6.9 %) |
+
+Attribution: "Canopy heights (tree positions and heights): Meta and World Resources Institute, High Resolution Canopy
+Height Maps v2, CC BY 4.0" in `manifest.json`'s attribution list; the same credit, with "source imagery © Vantor", in the
+credits panel (`src/ui/Credits.ts`), on the start and pause screens (`index.html`) and in `README.md`. Changes made to
+the data: cut to the area, shifted to fit the map, reduced to one position and height per tree. No imagery is used or
+shipped. No download for the player besides the chunk fields.

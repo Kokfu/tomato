@@ -107,6 +107,20 @@ Overture buildings theme). If you redistribute them, keep the attribution lines 
 | Licence | Dual: CC BY 4.0 **or** ODbL 1.0, at the user's choice. **This project uses it under CC BY 4.0**, as Overture already distributes Google's footprints under CC BY 4.0 |
 | Attribution | "Google Open Buildings 2.5D Temporal Dataset (CC BY 4.0)" on the start screen credits line with Google's footprints, in `docs/ASSETS.md` and in `README.md`; citation requested by Google: W. Sirko et al., "High-Resolution Building and Road Detection from Sentinel-2", arXiv:2310.11622, 2023 |
 
+## 3d. Meta / WRI High Resolution Canopy Height Maps v2 (trees, R2)
+
+| | |
+|---|---|
+| Dataset | High Resolution Canopy Height Maps, version 2 (CHMv2), Meta and World Resources Institute: canopy height in whole metres predicted from very-high-resolution satellite imagery (a DINOv3 model trained against airborne and GEDI lidar), with a mask of unobserved pixels |
+| Release chosen | v2 (2026) over v1 (2024): the same licence, newer model, Cloud-Optimised tiles with overviews (v1's tile for Kuching is 428 MB in 1-row strips). No spot check against ground truth was possible here |
+| Access method | AWS Open Data, no account: `https://dataforgood-fb-data.s3.amazonaws.com/forests/v2/global/dinov3_global_chm_v2_ml3/chm/1322333023.tif` (292 MB). `tools/extract-map-data/fetch-canopy.ts` reads only the blocks over the area by HTTP range requests (about 2 minutes) and writes `data-src/canopy/canopy_height_v2.tif`, `canopy_mask_v2.tif` (uint8, EPSG:3857, 6,206 x 10,386 px, gitignored) and `canopy.meta.json`; the browser never contacts AWS |
+| Imagery date | 2019-07-15 over the whole area (the tile's `metadata/1322333023.geojson`): trees cleared or planted since are not seen |
+| Resolution and coverage | 1.19 m pixels; 90 % of the area observed, the rest masked (cloud) in rectangular blocks. 21 % of the observed pixels are canopy of 3 m or more |
+| Used for | Tree crowns (`ct` in the chunk files): `tools/generate-world/build-canopy.ts` (`npm run data:canopy`, part of `data:streetscape`). The raster is co-registered first: west of a seam in its imagery (about 110.367 E) it sits 2 m west / 4 m north of the mapped footprints and roads (they are read 2 m west and 4 m north of their place), east of it 1 m west / south. Applied at load with `?canopy` (on by default) |
+| Accuracy | Meta reports its error metrics against lidar elsewhere in the world; none for Sarawak was found. Treat heights as a few metres either way; palms, young trees and dense forest are the harder cases |
+| Licence | **CC BY 4.0** (AWS Registry of Open Data, `dataforgood-fb-forestsv2`) |
+| Attribution | "Meta and World Resources Institute (WRI), High Resolution Canopy Height Maps v2, CC BY 4.0; source imagery © Vantor" (credits panel, start screen, `manifest.json`, `README.md`, `docs/ASSETS.md`). Citation: J. Brandt et al., arXiv:2603.06382 (2026) |
+
 ## 4. Reference material for landmark models
 
 Landmark models are original procedural geometry. Their positions and footprints come from OSM;
@@ -135,6 +149,6 @@ See `ASSETS.md` for the source, author and licence of the player character.
 | Terrain | **Estimated** from a measured 30 m surface model |
 | River bank height (1.8 m), quay walls | **Assumed** constant |
 | Individually mapped trees | Mapped (19 trees) |
-| Other trees | **Procedural** positions inside mapped wood/park polygons |
+| Other trees | Since R2 **measured** positions and heights from the Meta / WRI canopy height map (2019 imagery), forms chosen by rule; **procedural** only in the cells that map did not observe, on roundabout islands and medians, and with `?canopy=0` |
 | Landmark positions | Mapped (centre of the matching OSM feature) |
 | Landmark architecture | **Approximate** original models |

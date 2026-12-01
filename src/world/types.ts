@@ -132,6 +132,15 @@ export interface ChunkData {
   trees: number[];
   /** Procedurally placed trees inside mapped wood/park polygons (inferred, not mapped). */
   ptrees: number[];
+  /**
+   * R2: tree crowns found in the Meta / WRI canopy height map (position and measured height, base64; world/canopy.ts).
+   * Used instead of the invented planting with `?canopy` on.
+   */
+  ct?: string;
+  /** R2: the 16 m cells (16 x 16, base64 bitmap) the canopy source did not observe; the old planting stays there. */
+  cm?: string;
+  /** R2: how much this chunk's crowns were thinned (spacing factor above 1); the game widens them. */
+  cs?: number;
   /** Traversable deck segments, 7 ints each: ax, az, aElev, bx, bz, bElev, halfWidth (cm). */
   decks: number[];
   /** Traversable deck polygons (piers, bridge areas). */

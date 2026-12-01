@@ -168,10 +168,20 @@ vertices) and every source outline vertex is within 30.4 cm (RMS 1.0 cm) of the 
 | `landuse=cemetery` | 12 | |
 | `natural=wetland` | 11 | |
 | Individually mapped trees (`natural=tree`) | 24 | mapped positions |
-| Procedural trees | 41,564 | **inferred**: deterministic positions inside mapped wood (9 m grid) and park (17 m grid) polygons, excluded from roads, buildings and water |
+| Procedural trees | 41,564 | **inferred**: deterministic positions inside mapped wood (9 m grid) and park (17 m grid) polygons, excluded from roads, buildings and water; since R2 drawn only in unobserved cells and with `?canopy=0` |
+| Canopy trees (R2, flag `canopy`) | 234,741 | **measured** position and height (Meta / WRI canopy height map v2, imagery 2019-07-15), form inferred; 1,244 of 1,316 chunks |
 | Airport (`aeroway=*`) | aerodrome, runway 07/25, 81 taxiways, 6 aprons, 5 terminals, 19 hangars, 10 gates, 13 jet bridges | drawn since S3c (`?airport=0` turns it off); hangars are still ordinary buildings |
 
 Land-use mapping is sparse; unmapped ground is drawn in a neutral colour rather than guessed.
+
+### Trees from measured canopy (R2)
+
+The canopy raster has 12,418,912 observed pixels (1.19 m) of 3 m or more, 21 % of the observed area; 10 % of the area is
+masked (34,519 cells of 16 m in 320 chunks, where the old invented planting stays). Crown extraction finds 398,140
+trees; the cap of 320 a chunk thins 408 chunks (crowns widened to keep the cover) and leaves **234,741**. By measured
+height: 3-6 m 64,252, 6-9 m 76,812, 9-12 m 44,917, 12-15 m 24,942, 15-20 m 18,437, 20-30 m 5,140, 30 m and over 241.
+What each preset draws, and the same for the old planting, is in `docs/realism/r2/trees.json`
+(`tools/dev/r2-trees.mts`); method and checks in `docs/realism/r2/NOTES.md`.
 
 ## The hand-built places in the south (S3a-S3c)
 

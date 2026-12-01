@@ -1,0 +1,182 @@
+{
+ "00-warm": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 40
+ },
+ "01-waterfront": {
+  "median": 60,
+  "min": 60,
+  "max": 60.1,
+  "n": 40
+ },
+ "02-main-bazaar": {
+  "median": 60,
+  "min": 60,
+  "max": 60.1,
+  "n": 40
+ },
+ "03-carpenter-street": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 40
+ },
+ "04-india-street": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 40
+ },
+ "05-jalan-gambier": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 40
+ },
+ "06-plaza-merdeka": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 40
+ },
+ "07-padungan-cat-statue": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 40
+ },
+ "08-kuching-mosque": {
+  "median": 60,
+  "min": 60,
+  "max": 60.1,
+  "n": 40
+ },
+ "09-satok": {
+  "median": 60,
+  "min": 60,
+  "max": 60.1,
+  "n": 40
+ },
+ "10-the-spring": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 40
+ },
+ "11-residential-overture": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 40
+ },
+ "12-trunk-road-openg": {
+  "median": 60,
+  "min": 59.9,
+  "max": 60.1,
+  "n": 40
+ },
+ "13-river-to-dun": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 40
+ },
+ "14-jalan-china-control": {
+  "median": 58,
+  "min": 51.6,
+  "max": 60.1,
+  "n": 40
+ },
+ "15-vivacity": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 40
+ },
+ "16-the-spring-west": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 40
+ },
+ "17-saradise-d1-plaza": {
+  "median": 60,
+  "min": 59.9,
+  "max": 60.1,
+  "n": 40
+ },
+ "18-saradise-a2-front": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 40
+ },
+ "19-airport-kerb": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 40
+ },
+ "r1-a-padungan-hotels": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 40
+ },
+ "r1-b-petra-jaya": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 40
+ },
+ "r1-c-satok": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 40
+ },
+ "r1-d-south-suburbs": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 40
+ },
+ "r2-a-street-east-suburb": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 40
+ },
+ "r2-b-street-south-west": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 40
+ },
+ "r2-c-road-by-airport": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 40
+ },
+ "r2-d-street-museum-hill": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 40
+ },
+ "r2-e-hill-elevated": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 40
+ },
+ "r2-f-suburb-elevated": {
+  "median": 60,
+  "min": 60,
+  "max": 60,
+  "n": 40
+ }
+}

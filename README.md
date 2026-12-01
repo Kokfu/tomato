@@ -195,6 +195,9 @@ Earlier documents:
 - Building heights (R1): [Google Open Buildings 2.5D Temporal Dataset](https://sites.research.google/gr/open-buildings/temporal)
   (2023), offered under CC BY 4.0 or ODbL and used here under **CC BY 4.0**; W. Sirko et al., "High-Resolution
   Building and Road Detection from Sentinel-2", arXiv:2310.11622, 2023.
+- Trees (R2): [High Resolution Canopy Height Maps v2](https://registry.opendata.aws/dataforgood-fb-forestsv2/),
+  Meta and World Resources Institute (WRI), **CC BY 4.0**; source imagery (c) Vantor. J. Brandt et al., "CHMv2:
+  Improvements in Global Canopy Height Mapping using DINOv3", arXiv:2603.06382, 2026.
 - Elevation: Copernicus DEM GLO-30, (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH
   2014-2018, provided under COPERNICUS by the European Union and ESA; all rights reserved.
 - Three.js (MIT).

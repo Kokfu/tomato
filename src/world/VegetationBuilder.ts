@@ -16,11 +16,25 @@ import { crocKeepOut } from './icons/places.ts';
 const keepOut = (x: number, z: number): boolean => statueKeepOut(x, z) || (iconsEnabled() && crocKeepOut(x, z));
 import { roadsEnabled, roadWidthCm, ROAD_DEEP_TUNNEL, ROAD_ROUNDABOUT } from './roadsFlag.ts';
 import { v5Exclusion } from '../v5/geo.ts';
+import { canopyEnabled, canopyUnseen, crownRadius, decodeCanopy } from './canopy.ts';
 
 /** Tree forms (N1-M2). Species are not mapped anywhere: the mix stands in for Kuching's planting (inferred appearance). */
 export const TREE = { rain: 0, palm: 1, small: 2, forest: 3 } as const;
-/** One tree: chunk-local metres, form, and two random numbers in [0, 1) for its size and colour. */
-export interface TreeSite { x: number; z: number; kind: number; a: number; b: number }
+/**
+ * One tree: chunk-local metres, form, and two random numbers in [0, 1) for its size and colour. A tree from the canopy
+ * height map (R2) also has its measured height `top` and the factor `wide` its crown is widened by where trees were
+ * thinned; without `top` the size is invented from `a` and `b`.
+ */
+export interface TreeSite { x: number; z: number; kind: number; a: number; b: number; top?: number; wide?: number }
+
+/** R2: the share of a chunk's canopy crowns each preset draws near the camera (a prefix of the evenly ordered list). */
+export const CANOPY_SHARE = { low: 0.4, medium: 0.7, high: 1 } as const;
+/** R2: the most canopy crowns a distant chunk draws (eight triangles each). */
+export const CANOPY_FAR = { low: 60, medium: 90, high: 130 } as const;
+/** R2: drawn crown radius as a share of crownRadius(), and the most a thinned crown is widened near and far. */
+export const CANOPY_DRAWN = 0.85, CANOPY_WIDE = { near: 1.25, far: 1.6 } as const;
+/** R2: a canopy crown with no other crown within this many metres may be a palm. */
+export const PALM_ROOM = 6;
 
 interface Kit {
   trunk: THREE.BufferGeometry; crown: THREE.BufferGeometry; palmTrunk: THREE.BufferGeometry; fronds: THREE.BufferGeometry;
@@ -134,8 +148,12 @@ const NO_LOT_TREES = new Set(['parking', 'plaza', 'pitch', 'sand', 'commercial',
  *  - N1-M2, inferred: trees along the kerb of the larger roads (rain trees, or palms on some roads) and scattered
  *    trees on open green ground, never on a carriageway, in a building, in water or inside a hand-built street.
  */
-export function treeSites(data: ChunkData, ctx: BuildContext): TreeSite[] {
+export function treeSites(data: ChunkData, ctx: BuildContext, far = false): TreeSite[] {
   const density = ctx.quality.treeDensity, out: TreeSite[] = [];
+  // R2: with measured canopy (?canopy), the invented planting (wood and park scatter, kerbside rows, lot trees) is only
+  // kept in the cells the source did not observe (`cm`); elsewhere the trees are the canopy's (canopySites below).
+  const canopy = canopyEnabled() && data.ct !== undefined, invent = !canopy || data.cm !== undefined;
+  const plant = (t: TreeSite): void => { if (!canopy || canopyUnseen(data.cm, t.x, t.z)) out.push(t); };
   const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE;
   for (let i = 0; i < data.trees.length; i += 2) {
     const x = data.trees[i] / QUANT, z = data.trees[i + 1] / QUANT;
@@ -144,10 +162,10 @@ export function treeSites(data: ChunkData, ctx: BuildContext): TreeSite[] {
     const h = hash(data.trees[i] + 91, data.trees[i + 1] + 13);
     out.push({ x, z, kind: h < 0.24 ? TREE.palm : h < 0.6 ? TREE.rain : TREE.small, a: hash(data.trees[i], data.trees[i + 1]), b: hash(data.trees[i + 1] + 17, data.trees[i] - 5) });
   }
-  for (let i = 0; i < data.ptrees.length; i += 2) {
+  for (let i = 0; invent && i < data.ptrees.length; i += 2) {
     if (density < 1 && hash(data.ptrees[i], data.ptrees[i + 1]) > density) continue;
     const h = hash(data.ptrees[i] + 91, data.ptrees[i + 1] + 13);
-    out.push({ x: data.ptrees[i] / QUANT, z: data.ptrees[i + 1] / QUANT, kind: h < 0.2 ? TREE.palm : TREE.forest, a: hash(data.ptrees[i], data.ptrees[i + 1]), b: hash(data.ptrees[i + 1] + 17, data.ptrees[i] - 5) });
+    plant({ x: data.ptrees[i] / QUANT, z: data.ptrees[i + 1] / QUANT, kind: h < 0.2 ? TREE.palm : TREE.forest, a: hash(data.ptrees[i], data.ptrees[i + 1]), b: hash(data.ptrees[i + 1] + 17, data.ptrees[i] - 5) });
   }
 
   // --- inferred planting ---
@@ -197,7 +215,7 @@ export function treeSites(data: ChunkData, ctx: BuildContext): TreeSite[] {
     for (let k = 1; k < poly.length; k++) if (pointInRing(xCm, zCm, poly[k])) return false;
     return true;
   };
-  for (const r of data.roads) {
+  for (const r of invent ? data.roads : []) {
     const type = ROAD_TYPES[r.t], step = ROADSIDE[type];
     if (!step || r.f & 3 || (trueRoads && (r.f & (ROAD_DEEP_TUNNEL | ROAD_ROUNDABOUT)))) continue;
     const minor = type === 'residential', off = roadWidthCm(r) / QUANT / 2 + (minor ? 2.6 : 3.4), palms = hash(r.id, 7) < 0.28;
@@ -210,7 +228,7 @@ export function treeSites(data: ChunkData, ctx: BuildContext): TreeSite[] {
         if (trueRoads && data.med?.some((m) => inPolyLocal(x * QUANT, z * QUANT, m))) continue; // medians get their own row below
         const k = hash(Math.round((ox + x) * 4), Math.round((oz + z) * 4));
         if (k > (minor ? 0.5 : 0.92) * Math.min(1, density + 0.25)) continue;
-        if (free(x, z, minor ? 1.4 : 1.9)) out.push({ x, z, kind: minor ? (k < 0.2 ? TREE.palm : TREE.small) : palms ? TREE.palm : TREE.rain, a: hash(Math.round(x * 9) + 5, Math.round(z * 9)), b: hash(Math.round(z * 7), Math.round(x * 7) + 3) });
+        if (free(x, z, minor ? 1.4 : 1.9)) plant({ x, z, kind: minor ? (k < 0.2 ? TREE.palm : TREE.small) : palms ? TREE.palm : TREE.rain, a: hash(Math.round(x * 9) + 5, Math.round(z * 9)), b: hash(Math.round(z * 7), Math.round(x * 7) + 3) });
       }
       run -= len;
     }
@@ -294,27 +312,89 @@ export function treeSites(data: ChunkData, ctx: BuildContext): TreeSite[] {
   // Scattered on open green ground: one candidate per 30 m cell.
   const paved = data.areas.filter((a) => NO_LOT_TREES.has(AREA_KINDS[a.k]));
   const CELL = 30, cells = Math.ceil(CHUNK_SIZE / CELL);
-  for (let j = 0; j < cells; j++) for (let i = 0; i < cells; i++) {
+  for (let j = 0; invent && j < cells; j++) for (let i = 0; i < cells; i++) {
     const gx = data.cx * cells + i, gz = data.cz * cells + j, k = hash(gx * 3 + 1, gz * 5 + 2);
     if (k > 0.5 * density) continue;
     const x = (i + 0.1 + 0.8 * hash(gx, gz + 77)) * CELL, z = (j + 0.1 + 0.8 * hash(gx + 31, gz)) * CELL;
     if (paved.some((a) => pointInRing(x * QUANT, z * QUANT, a.r[0])) || !free(x, z, 2.6)) continue;
     const s = hash(gx + 9, gz + 4);
-    out.push({ x, z, kind: s < 0.22 ? TREE.rain : s < 0.5 ? TREE.palm : TREE.small, a: hash(gx + 2, gz), b: hash(gx, gz + 2) });
+    plant({ x, z, kind: s < 0.22 ? TREE.rain : s < 0.5 ? TREE.palm : TREE.small, a: hash(gx + 2, gz), b: hash(gx, gz + 2) });
+  }
+  if (canopy) {
+    for (const t of canopySites(data, ctx.quality.name, far)) {
+      const wx = ox + t.x, wz = oz + t.z;
+      if (!inDistrict(wx, wz) && !(v5Exclusion.active && v5Exclusion.inCorridor(wx, wz)) && !keepOut(wx, wz)) out.push(t);
+    }
   }
   // S3c: nothing grows on the airfield (inside the aerodrome outline; district/airport.ts, ?airport=1)
   if (airportEnabled()) { const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE; return out.filter((t) => !onAirfield(ox + t.x, oz + t.z)); }
   return out;
 }
 
-/** Size of a tree: trunk (or clear stem) height and crown radius in metres. */
-function measure(t: TreeSite): { h: number; r: number } {
-  switch (t.kind) {
-    case TREE.rain: return { h: 10 + t.a * 5, r: 6 + t.b * 3.5 };
-    case TREE.palm: return { h: 6 + t.a * 5.5, r: 2.6 + t.b * 1.1 };
-    case TREE.small: return { h: 2.2 + t.a * 1.4, r: 1.7 + t.b * 1.1 };
-    default: return { h: 3.2 + t.a * 3.2, r: 2.8 + t.b * 2.4 };
+/**
+ * R2: the canopy trees of a chunk (world/canopy.ts), without keep-outs. The offline pass (tools/generate-world/
+ * build-canopy.ts) already kept the trunks off roads, buildings, water and the hand-built places. The height is the
+ * measured one; the form is not mapped and is chosen here (inferred): rain trees for most tall crowns beside the larger
+ * roads, palms only where a crown stands alone (a palm in a clump pokes through its neighbours), darker round crowns for
+ * the taller trees. A preset or a distant chunk draws a prefix of the list (which covers the chunk evenly) and widens
+ * its crowns a little to keep the cover (more only far away, where the widening cannot be read as one huge tree).
+ */
+export function canopySites(data: ChunkData, preset: keyof typeof CANOPY_SHARE, far = false): TreeSite[] {
+  const all = decodeCanopy(data.ct);
+  if (!all.length) return [];
+  let n = Math.ceil(all.length * CANOPY_SHARE[preset]);
+  if (far) n = Math.min(n, CANOPY_FAR[preset]);
+  const wide = Math.min(far ? CANOPY_WIDE.far : CANOPY_WIDE.near, (data.cs ?? 1) ** 0.7 * (all.length / n) ** 0.35);
+  const big = data.roads.filter((r) => ROADSIDE[ROAD_TYPES[r.t]] !== undefined && ROAD_TYPES[r.t] !== 'residential' && !(r.f & 3));
+  const nearBig = (x: number, z: number): boolean => big.some((r) => {
+    for (let i = 0; i + 3 < r.p.length; i += 2) {
+      const ax = r.p[i] / QUANT, az = r.p[i + 1] / QUANT, dx = r.p[i + 2] / QUANT - ax, dz = r.p[i + 3] / QUANT - az;
+      const u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+      if ((x - ax - dx * u) ** 2 + (z - az - dz * u) ** 2 < 16 * 16) return true;
+    }
+    return false;
+  });
+  const alone = (i: number): boolean => all.every((o, j) => j === i || (o.x - all[i].x) ** 2 + (o.z - all[i].z) ** 2 >= PALM_ROOM * PALM_ROOM);
+  const out: TreeSite[] = [];
+  for (let i = 0; i < n; i++) {
+    const { x, z, h } = all[i];
+    const wx = Math.round((data.cx * CHUNK_SIZE + x) * 2), wz = Math.round((data.cz * CHUNK_SIZE + z) * 2);
+    const s = hash(wx + 31, wz + 57), a = hash(wx, wz), b = hash(wz + 17, wx - 5);
+    const kind = h >= 9 && s < 0.6 && nearBig(x, z) ? TREE.rain : h >= 5 && h <= 15 && s > 0.55 && alone(i) ? TREE.palm : h >= 9 ? TREE.forest : TREE.small;
+    out.push({ x, z, kind, a, b, top: h, wide });
   }
+  return out;
+}
+
+/**
+ * Size of a tree in metres: trunk (or clear stem) height `h`, crown radius `r`, and for a round-headed tree the
+ * crown's vertical radius `ry`, its centre's height `cy` and the trunk's thickness factor `girth`.
+ */
+export function measure(t: TreeSite): { h: number; r: number; ry: number; cy: number; girth: number } {
+  if (t.top !== undefined) {
+    // R2: the whole tree is the measured height
+    // drawn narrower than the radius the crowns were spaced by (neighbours still meet), and uneven from tree to tree
+    const top = t.top, r = crownRadius(top) * CANOPY_DRAWN * (t.wide ?? 1) * (0.8 + t.b * 0.35);
+    if (t.kind === TREE.rain) return { h: top, r: r * 1.25, ry: 0, cy: 0, girth: 1 };
+    if (t.kind === TREE.palm) { const f = Math.max(2, Math.min(3.6, 0.3 * top)); return { h: Math.max(2, top - 0.45 * f), r: f, ry: 0, cy: 0, girth: 1 }; }
+    // the unit crown reaches 0.85 above its centre and 0.64 below; it fills the upper half to two thirds of the height
+    // (a shallow crown on a long bare trunk reads as a plantation of lollipops)
+    const ry = Math.min(r * 1.6, top * (0.34 + t.a * 0.12)), cy = top - 0.85 * ry;
+    return { h: Math.max(0.6, cy - 0.4 * ry), r, ry, cy, girth: 0.65 + top * 0.05 + t.b * 0.25 };
+  }
+  const [h, r] = t.kind === TREE.rain ? [10 + t.a * 5, 6 + t.b * 3.5] : t.kind === TREE.palm ? [6 + t.a * 5.5, 2.6 + t.b * 1.1]
+    : t.kind === TREE.small ? [2.2 + t.a * 1.4, 1.7 + t.b * 1.1] : [3.2 + t.a * 3.2, 2.8 + t.b * 2.4];
+  return { h, r, ry: r * (0.8 + t.a * 0.3), cy: h + r * 0.5, girth: 1 + t.b * 0.8 };
+}
+/** The height of a drawn tree's top above the ground (metres), for reports and tests. */
+export function treeTop(t: TreeSite): number {
+  const s = measure(t);
+  return t.kind === TREE.rain ? s.h : t.kind === TREE.palm ? s.h + 0.45 * s.r : s.cy + 0.85 * s.ry;
+}
+/** Triangles of one drawn tree of a form near the camera (the far crown is eight). */
+export function treeTriangles(kind: number): number {
+  const k = shared(), n = (g: THREE.BufferGeometry) => (g.index ? g.index.count : g.getAttribute('position').count) / 3;
+  return kind === TREE.rain ? n(k.rainWood) + n(k.rainCrown) : kind === TREE.palm ? n(k.palmTrunk) + n(k.fronds) : n(k.trunk) + n(k.crown);
 }
 function crownColour(t: TreeSite, c: THREE.Color): THREE.Color {
   if (t.kind === TREE.rain) return c.setHSL(0.27 + t.b * 0.04, 0.4 + t.a * 0.12, 0.2 + t.b * 0.07);
@@ -367,7 +447,7 @@ export function buildVegetation(data: ChunkData, ctx: BuildContext): THREE.Objec
     const add = (geo: THREE.BufferGeometry, x: number, y: number, z: number, sx: number, sy: number, sz: number, colour: THREE.Color) =>
       parts.push({ geo, matrix: new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(sx, sy, sz)), colour });
     for (const t of sites) {
-      const { h, r } = measure(t), y = ctx.height.sample(ox + t.x, oz + t.z), leaf = crownColour(t, new THREE.Color());
+      const { h, r, ry, cy, girth } = measure(t), y = ctx.height.sample(ox + t.x, oz + t.z), leaf = crownColour(t, new THREE.Color());
       q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, t.a * 6.283);
       if (t.kind === TREE.rain) {
         add(k.rainWood, t.x, y, t.z, r, h, r, BARK.clone().multiplyScalar(0.55));
@@ -376,8 +456,8 @@ export function buildVegetation(data: ChunkData, ctx: BuildContext): THREE.Objec
         add(k.palmTrunk, t.x, y, t.z, 1, h, 1, BARK);
         add(k.fronds, t.x, y + h, t.z, r, r, r, leaf);
       } else {
-        add(k.trunk, t.x, y, t.z, 1 + t.b * 0.8, h, 1 + t.b * 0.8, BARK.clone().multiplyScalar(0.8));
-        add(k.crown, t.x, y + h + r * 0.5, t.z, r, r * (0.8 + t.a * 0.3), r, leaf);
+        add(k.trunk, t.x, y, t.z, girth, h, girth, BARK.clone().multiplyScalar(0.8));
+        add(k.crown, t.x, y + cy, t.z, r, ry, r, leaf);
       }
     }
     return [bakeTrees(parts, ctx)];
@@ -397,7 +477,7 @@ export function buildVegetation(data: ChunkData, ctx: BuildContext): THREE.Objec
   const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE;
   let it = 0, ip = 0, ir = 0;
   for (const t of sites) {
-    const { h, r } = measure(t), y = ctx.height.sample(ox + t.x, oz + t.z);
+    const { h, r, ry, cy, girth } = measure(t), y = ctx.height.sample(ox + t.x, oz + t.z);
     q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, t.a * 6.283);
     if (t.kind === TREE.rain) {
       m.compose(p.set(t.x, y, t.z), q, s.set(r, h, r));
@@ -415,10 +495,10 @@ export function buildVegetation(data: ChunkData, ctx: BuildContext): THREE.Objec
       fronds.setColorAt(ip, crownColour(t, c));
       ip++;
     } else {
-      m.compose(p.set(t.x, y, t.z), q, s.set(1 + t.b * 0.8, h, 1 + t.b * 0.8));
+      m.compose(p.set(t.x, y, t.z), q, s.set(girth, h, girth));
       trunks.setMatrixAt(it, m);
       trunks.setColorAt(it, c.setRGB(0.72 + t.a * 0.16, 0.64 + t.a * 0.16, 0.56 + t.a * 0.16));
-      m.compose(p.set(t.x, y + h + r * 0.5, t.z), q, s.set(r, r * (0.8 + t.a * 0.3), r));
+      m.compose(p.set(t.x, y + cy, t.z), q, s.set(r, ry, r));
       crowns.setMatrixAt(it, m);
       crowns.setColorAt(it, crownColour(t, c));
       it++;
@@ -443,10 +523,11 @@ export function buildVegetation(data: ChunkData, ctx: BuildContext): THREE.Objec
  */
 export function addFarTrees(data: ChunkData, ctx: BuildContext, buf: GeoBuf): void {
   const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE, top = new THREE.Color(), low = new THREE.Color();
-  for (const t of treeSites(data, ctx)) {
-    const { h, r } = measure(t), y = ctx.height.sample(ox + t.x, oz + t.z);
-    const palm = t.kind === TREE.palm, rain = t.kind === TREE.rain;
-    const w = palm ? r * 0.75 : rain ? r * 1.05 : r, cy = palm ? y + h : rain ? y + h * 0.82 : y + h + r * 0.4, up = palm ? r * 0.3 : rain ? h * 0.14 : r * 0.75, down = rain ? h * 0.1 : up * 0.8;
+  for (const t of treeSites(data, ctx, true)) {
+    const { h, r, ry, cy: mid } = measure(t), y = ctx.height.sample(ox + t.x, oz + t.z);
+    const palm = t.kind === TREE.palm, rain = t.kind === TREE.rain, real = t.top !== undefined;
+    const w = palm ? r * 0.75 : rain ? r * 1.05 : r, cy = palm ? y + h : rain ? y + h * 0.82 : real ? y + mid - 0.1 * ry : y + h + r * 0.4;
+    const up = palm ? r * 0.3 : rain ? h * 0.14 : real ? ry * 0.95 : r * 0.75, down = rain ? h * 0.1 : up * 0.8;
     crownColour(t, top); low.copy(top).multiplyScalar(0.55);
     const a0 = t.a * 6.283, n = buf.count;
     buf.vert(t.x, cy + up, t.z, 0, 1, 0, top);

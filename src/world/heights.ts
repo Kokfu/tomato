@@ -37,7 +37,7 @@ export function heightsEnabled(): boolean { return override !== null ? override 
  * Buildings a landmark model or a hand-built place draws or sizes itself (every `buildingIds` of
  * landmarks/index.ts, plus the V5 section's blocks): their data height, which collision still reads, stays as it was.
  */
-const HAND_BUILT = new Set<number>([
+export const HAND_BUILT = new Set<number>([
   ...V5_BUILDING_IDS, ...CHINA_BUILDING_IDS, SPRING_WAY, VIVACITY_ID, ...SARADISE_IDS, ...EDGE_IDS, ...Object.values(TERMINAL_IDS), TOWER.id,
   DUN_BUILDING, FORT_MARGHERITA_BUILDING, ASTANA_BUILDING, TUA_PEK_KONG_BUILDING, BORNEO_CULTURES_MUSEUM_BUILDING, SQUARE_TOWER_BUILDING,
   OLD_COURTHOUSE_BUILDING, FLOATING_MOSQUE_BUILDING, CITY_MOSQUE_BUILDING, PAIFANG_ID, ...SATOK_HALL_IDS,
