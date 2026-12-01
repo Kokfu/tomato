@@ -1,0 +1,132 @@
+{
+ "pair-01": {
+  "view": "p-13-river-to-dun",
+  "A": "fix",
+  "B": "base"
+ },
+ "pair-02": {
+  "view": "d-r1-a-padungan-hotels-night",
+  "A": "fix",
+  "B": "base"
+ },
+ "pair-03": {
+  "view": "d-01-waterfront",
+  "A": "base",
+  "B": "fix"
+ },
+ "pair-04": {
+  "view": "p-12-trunk-road-openg",
+  "A": "fix",
+  "B": "base"
+ },
+ "pair-05": {
+  "view": "p-r1-a-padungan-hotels-dusk",
+  "A": "fix",
+  "B": "base"
+ },
+ "pair-06": {
+  "view": "p-r1-b-petra-jaya",
+  "A": "fix",
+  "B": "base"
+ },
+ "pair-07": {
+  "view": "p-r1-a-padungan-hotels-night",
+  "A": "base",
+  "B": "fix"
+ },
+ "pair-08": {
+  "view": "p-09-satok",
+  "A": "fix",
+  "B": "base"
+ },
+ "pair-09": {
+  "view": "d-r1-a-padungan-hotels-rain",
+  "A": "base",
+  "B": "fix"
+ },
+ "pair-10": {
+  "view": "d-r1-b-petra-jaya",
+  "A": "fix",
+  "B": "base"
+ },
+ "pair-11": {
+  "view": "p-r1-c-satok",
+  "A": "fix",
+  "B": "base"
+ },
+ "pair-12": {
+  "view": "d-r1-b-petra-jaya-night",
+  "A": "fix",
+  "B": "base"
+ },
+ "pair-13": {
+  "view": "d-r1-b-petra-jaya-dusk",
+  "A": "fix",
+  "B": "base"
+ },
+ "pair-14": {
+  "view": "d-r1-a-padungan-hotels",
+  "A": "fix",
+  "B": "base"
+ },
+ "pair-15": {
+  "view": "d-r1-a-padungan-hotels-dusk",
+  "A": "fix",
+  "B": "base"
+ },
+ "pair-16": {
+  "view": "p-01-waterfront",
+  "A": "base",
+  "B": "fix"
+ },
+ "pair-17": {
+  "view": "p-r1-b-petra-jaya-dusk",
+  "A": "fix",
+  "B": "base"
+ },
+ "pair-18": {
+  "view": "p-r1-a-padungan-hotels-rain",
+  "A": "base",
+  "B": "fix"
+ },
+ "pair-19": {
+  "view": "d-r1-b-petra-jaya-rain",
+  "A": "base",
+  "B": "fix"
+ },
+ "pair-20": {
+  "view": "d-r1-c-satok",
+  "A": "fix",
+  "B": "base"
+ },
+ "pair-21": {
+  "view": "d-12-trunk-road-openg",
+  "A": "fix",
+  "B": "base"
+ },
+ "pair-22": {
+  "view": "d-13-river-to-dun",
+  "A": "base",
+  "B": "fix"
+ },
+ "pair-23": {
+  "view": "p-r1-b-petra-jaya-night",
+  "A": "base",
+  "B": "fix"
+ },
+ "pair-24": {
+  "view": "p-r1-b-petra-jaya-rain",
+  "A": "fix",
+  "B": "base"
+ },
+ "pair-25": {
+  "view": "p-r1-a-padungan-hotels",
+  "A": "fix",
+  "B": "base"
+ },
+ "pair-26": {
+  "view": "d-09-satok",
+  "A": "fix",
+  "B": "base"
+ }
+}

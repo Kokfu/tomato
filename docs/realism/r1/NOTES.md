@@ -182,10 +182,12 @@ three-storey buildings read about 9.5 m, i.e. low) suggests the measurement may 
 
 Worst problems the review found, all made more visible by tall buildings rather than caused by the heights:
 1. **Fog-coloured "ghost slabs"**: distant towers poke above the haze as flat pale rectangles with hard edges (R1-b
-   desktop centre, R1-b phone upper left, R1-c phone). Not investigated; most likely fully fogged far-chunk walls, which
+   desktop centre, R1-b phone upper left, R1-c phone). **Fixed in the fix round below** (the cause was a fog colour
+   brighter than the sky). First guess at the time: most likely fully fogged far-chunk walls, which
    were hidden below the horizon line while nothing was taller than 40 m. Follow-up: look at how the haze treats tall
    far geometry against the sky.
-2. **An untextured tower** (R1-a, left of the cluster): a far-chunk building in the plain wall material, no windows.
+2. **An untextured tower** (R1-a, left of the cluster): a far-chunk building in the plain wall material, no windows. **Fixed
+   in the fix round below.**
 3. **A 2-3 storey long block on the kampung bank** left of the DUN (view 13): measured, but it reads wrong; unverified.
 4. **A lone 25-storey tower** behind the Satok slab (R1-c): real per the measurement (71 m, unnamed), but isolated.
 
@@ -207,9 +209,84 @@ Worst problems the review found, all made more visible by tall buildings rather 
 
 Not measured: the real phone (no device on adb this session), so the phone numbers are the emulated profile only.
 
+## Fix round: ghost slabs and plain far towers (owner-approved follow-up)
+
+The review above found two rendering faults that tall measured buildings exposed. Both are fixed at the cause, with
+no new draw call, mesh, texture or shader program (the existing programs change source).
+
+**1. Ghost slabs: the haze was brighter than the sky behind it.** Probed in the running game (`tools/dev/r1-fog-probe.mts`):
+- three.js uploads `fogColor` **sRGB-encoded when it draws straight to the canvas** (Low and Medium; its "unlit uniform"
+  colour space), and our fog chunk (atmosphere.ts) tone-maps and encodes it again; the sky dome gets the same horizon
+  colour as a plain uniform, linear. Measured at R1-b: fog 0.788 vs sky horizon 0.584 (green 0.847 vs 0.687), so
+  fully hazed geometry came out clearly lighter than the sky right behind it. While nothing stood taller than 40 m it
+  only showed as a pale band where the streamed world ends; 80 m towers made it a pale flat slab with hard edges.
+  On High (drawn into a render target for GTAO) three.js hands the colour over linear, which is why High never had it.
+- The haze also had one colour, the horizon's, while the dome above the horizon turns bluer, gets the sun's glow and
+  carries clouds.
+
+Fix (`src/world/atmosphere.ts`, `WorldManager.applyLight`): the haze takes **the dome's own colour in the direction
+you look**, worked out per vertex from the *linear* horizon: the dome's horizon-to-zenith gradient, the broad glow
+around the sun and the mean of its clouds (mean cover and brightness per cloud-cover setting, measured offline from
+the dome's own noise; not the disc, stars or single clouds). Below the horizon it is the linear horizon colour. The
+values (`SKY_FOG`: horizon, zenith + cover, cloud mean, sun glow and direction) are shared by reference by every
+program that draws with haze: they are added to every built-in shader's uniforms and to `UniformsLib.fog` (water),
+and a program without them reads zeros and keeps the old colour. Cost: a few ALU per vertex, one more varying, no
+per-pixel work beyond what was there. Result: a fully hazed tower is the colour of the sky behind it, so distant
+towers fade out instead of standing as slabs, and the haze band at the edge of the world is gone; within the haze
+ramp (60-100 % of the reach) towers keep a fading silhouette and facade. The whole haze is a touch darker and bluer
+on Low and Medium than before (it now matches High and the sky).
+
+**2. Plain far towers.** Far chunks (beyond the full-detail ring) draw walls in the plain far-wall material, one quad
+per wall, no atlas. Fix (`src/world/arch/TypedBuilding.ts`, `Materials.wallsPlain`): in far chunks a typed building of
+`FAR_WINDOWS` (4) storeys or more gets three quads per wall, a plain ground storey, the upper storeys and the parapet;
+the upper-storeys quad carries `(bay, -1 - storey - 100 x style)` in uv (plain walls keep uv 0). The far-wall shader,
+already compiled, draws a cheap window grid from it by day (style from the building's atlas row: punched windows, a
+ribbon, or a curtain wall of glass and spandrels, colours taken from the atlas paint), fading to its mean when a window
+is smaller than a pixel, and lights the same cells at night (before, far walls had only a world-position grid at night
+and nothing by day). Cost: 21,472 more triangles over all 1,316 chunks' far builds (+2.0 % of far building
+triangles; worst chunk 3_0, +508), measured offline with the same builder.
+
+Re-shot (Medium 1366x768 and phone Low 390x844, baseline = dfee09f build, after = this commit): R1-a/b/c and the tour
+views with a distant skyline (01, 09, 12, 13) by day, and R1-a/b at dusk (18:36), night (21:30) and in rain, in
+`docs/realism/r1/fix/` (`desktop-base/`, `desktop-fix/`, `phone-base/`, `phone-fix/`; blind key `blind-key.json`).
+High was checked on R1-a/b (no change of note: that path was already linear).
+
+**Blind A/B** (a reviewer agent, 26 shuffled pairs, told only that the two differ in how distant scenery is drawn):
+the fix was preferred in 15 pairs, the same in 11, **never worse**. Every fault it named (flat pale boxes, a pale band
+along the horizon, a blank grey far tower, pale slabs behind the waterfront cluster) was on the dfee09f side.
+
+| View | Desktop dfee09f -> fix | Phone dfee09f -> fix |
+|---|---|---|
+| R1-a Padungan riverfront | 3.0 -> 3.5 | 3.5 -> 3.5 |
+| R1-b Petra Jaya | 2.5 -> 3.5 | 2.0 -> 3.0 |
+| R1-c Satok tower | 3.0 -> 3.5 | 3.5 -> 3.5 |
+| R1-a / R1-b at dusk | 3.0 -> 3.5 / 1.5 -> 3.0 | 2.0 -> 3.0 / 1.0 -> 3.0 |
+| R1-a / R1-b at night | 2.5 -> 3.0 / 1.5 -> 3.0 | 2.5 -> 3.0 / 1.0 -> 3.0 |
+| R1-a / R1-b in rain | 2.5 -> 3.5 / 2.0 -> 3.5 | 2.5 -> 3.5 / 2.0 -> 3.5 |
+| Tour 01 / 09 / 12 / 13 | 3.5 / 3.5 / 3.5 / 3.5, unchanged | 01: 3.0 -> 3.5 (a ghost-like pale landmark shape behind the bridge before); 09, 12, 13 unchanged at 3.0 |
+
+Means: R1-a/b/c by day 2.83 -> 3.50 (desktop), 3.00 -> 3.33 (phone); dusk / night / rain 2.17 -> 3.25 (desktop),
+1.83 -> 3.17 (phone); all 26 pairs 2.60 -> 3.29. (The blind scores of the first R1 round are a different reviewer
+and set; compare within a round.) Remaining nits it named: the far curtain-wall tower in R1-a reads "a little too
+crisp for its distance".
+
+**Verification and budgets of the fix round** (numbers in `docs/realism/r1/fix/perf.json`):
+
+| Check | Result |
+|---|---|
+| `npm run typecheck`, `npm test` | clean; **469 / 469** (466 + 3 in `tests/unit/r1-haze-far.test.ts`: uniforms shared by reference in every hazed shader and in UniformsLib.fog, linear-horizon fallback, cloud means, far window marks only on 4+ storeys in far chunks) |
+| e2e (own server) | **23 / 23**: shader-prep, landmarks, district, gameplay, production, m5-padungan (desktop-1920) |
+| Draw calls, programs | no new mesh, material, texture or program; the far-wall and fog shaders changed source only. Late compiles during the phone bench: the same one Lambert variant at Main Bazaar in both builds (4 per build), none new |
+| Emulated phone, `drive-bench --mobile --quality=low --cpu=4`, A/C/E/F cold + warm, 2 alternating pairs vs dfee09f (limit +15 %) | change of the median p95 per scenario run **-34.5 % to +13.2 %**; mean p95 over all 16 runs 61.2 ms (dfee09f) vs 53.6 ms (fix). The PC was loaded by other sessions during this run (dfee09f's own runs of one scenario spread 47-103 ms; frames over 200 ms: 126 dfee09f, 88 fix), so read it as "no measurable cost", not as a speed-up |
+| Desktop FPS, 1366x768 Medium, R1-a/b/c/d and tour 01, 05, 13, 15, 2 alternating pairs | median 60 in every view for both builds; lowest sample 58 (fix) / 52 (dfee09f) |
+| Triangles | far builds +2.0 % citywide (+21,472 over 1,316 chunks), worst chunk +508 (3_0); near chunks unchanged |
+| High preset | R1-a/b checked: no change of note (already linear) |
+
+Not measured: the real phone (the R2 session held it during this round; the emulated profile only).
+
 ## Not done / follow-ups
 
-- Ghost slabs of tall far towers in the haze (above); an untextured far tower.
+- (Fixed in the fix round above: ghost slabs of tall far towers, untextured far towers.)
 - `building_presence` was not used: built pixels are those of 1.5 m or more. Google recommends masking with presence;
   a second band from the same tiles would cost one more fetch and could rescue some of the 9,367 "no building" cases.
 - The measurement compresses 1-storey (high) and 3-storey (low) buildings; a per-type correction would need

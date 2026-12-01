@@ -37,10 +37,85 @@ export class Haze extends THREE.Fog {
   set reach(v: number) { this.far = v; }
 }
 
+/**
+ * R1-b: the haze takes the colour of the sky dome behind it. Distant towers that stood above the horizon line showed
+ * as pale flat slabs, for two reasons: three.js hands `fogColor` to the shaders sRGB-encoded when it draws straight to
+ * the canvas (Low and Medium), so the fog chunk below encoded it twice and fully hazed geometry came out brighter than
+ * the sky's own horizon (which gets the same colour linear); and the dome turns bluer and cloudier above the horizon
+ * while the haze kept one colour. Now the haze is the dome's colour in the direction you look, from the linear
+ * horizon: its horizon-to-zenith gradient, the broad glow around the sun and the mean of its clouds (not the disc,
+ * the stars or single clouds). Below the horizon it is the horizon colour. Distant towers fade into the sky behind them.
+ *
+ * These values are shared by reference by every program that draws with haze (the loop below puts them in every
+ * built-in shader's uniforms and in UniformsLib.fog): WorldManager writes them with the sky's uniforms. Plain objects,
+ * not THREE.Color / Vector4, because three.js clones those per material. A program whose uniforms lack them reads
+ * zeros, and then falls back to `fogColor` (the old haze).
+ */
+export const SKY_FOG = {
+  /** The dome's horizon colour, linear (three.js hands fogColor to the shaders sRGB-encoded when drawing to the canvas). */
+  fogHorizon: { value: { x: 0, y: 0, z: 0 } },
+  /** rgb: the dome's zenith colour; w: its cloud cover (uCover). */
+  fogZenith: { value: { x: 0, y: 0, z: 0, w: 0 } },
+  /** rgb: the mean colour of the dome's clouds; w: their mean weight. */
+  fogDeck: { value: { x: 0, y: 0, z: 0, w: 0 } },
+  /** rgb: the sun's (or moon's) glow colour, already dimmed by cloud cover. */
+  fogSunCol: { value: { x: 0, y: 0, z: 0 } },
+  fogSunDir: { value: { x: 0, y: 1, z: 0 } },
+};
+
+/** Mean cover and brightness of the sky dome's clouds for a cloud cover uCover (WorldManager SKY_FRAG, measured offline). */
+export function meanClouds(cover: number): { weight: number; lit: number } {
+  const W = [0.138, 0.413, 0.736, 0.941, 0.996], L = [0.821, 0.772, 0.75, 0.744, 0.743];
+  const t = Math.min(4, Math.max(0, cover * 4)), i = Math.min(3, Math.floor(t)), f = t - i;
+  return { weight: (W[i] + (W[i + 1] - W[i]) * f) * (0.85 + 0.15 * cover), lit: L[i] + (L[i + 1] - L[i]) * f };
+}
+
+// Every built-in shader that draws with haze, and every ShaderMaterial made later from UniformsLib.fog, carries them.
+for (const lib of [THREE.UniformsLib.fog, ...Object.values(THREE.ShaderLib).map((s) => s.uniforms)]) {
+  if (lib && 'fogColor' in lib) Object.assign(lib, SKY_FOG);
+}
+
+THREE.ShaderChunk.fog_pars_vertex = /* glsl */ `
+#ifdef USE_FOG
+  varying float vFogDepth;
+  varying vec3 vFogSky;
+  uniform vec3 fogColor;
+  uniform vec3 fogHorizon;
+  uniform vec4 fogZenith;
+  uniform vec4 fogDeck;
+  uniform vec3 fogSunCol;
+  uniform vec3 fogSunDir;
+  // The sky dome's colour in the world direction d (unit), without its disc, stars and single clouds.
+  vec3 kFogSky( vec3 d ) {
+    if ( fogHorizon.r + fogHorizon.g + fogHorizon.b <= 0.0 ) return fogColor;
+    if ( d.y <= 0.0 ) return fogHorizon;
+    float up = 1.0 - exp( - d.y * 2.6 );
+    vec3 col = mix( fogHorizon, fogZenith.rgb, up * up * ( 3.0 - 2.0 * up ) );
+    float s = max( dot( d, fogSunDir ), 1e-4 );
+    col += fogSunCol * ( pow( s, 6.0 ) * 0.16 * exp( - d.y * 2.0 ) + pow( s, 64.0 ) * 0.25 );
+    return mix( col, fogDeck.rgb, fogDeck.a * smoothstep( 0.03 - 0.03 * fogZenith.a, 0.24 - 0.2 * fogZenith.a, d.y ) );
+  }
+#endif
+`;
+THREE.ShaderChunk.fog_pars_fragment = /* glsl */ `
+#ifdef USE_FOG
+  uniform vec3 fogColor;
+  varying float vFogDepth;
+  varying vec3 vFogSky;
+  #ifdef FOG_EXP2
+    uniform float fogDensity;
+  #else
+    uniform float fogNear;
+    uniform float fogFar;
+  #endif
+#endif
+`;
 // Distance from the eye, not depth along the view axis: the haze must close at the same range in the corners of the screen.
+// The haze colour for the direction is worked out per vertex (it changes slowly over the screen; R1-b).
 THREE.ShaderChunk.fog_vertex = /* glsl */ `
 #ifdef USE_FOG
   vFogDepth = length( mvPosition.xyz );
+  vFogSky = kFogSky( ( vec4( mvPosition.xyz, 0.0 ) * viewMatrix ).xyz / max( vFogDepth, 1e-4 ) );
 #endif
 `;
 // three.js mixes the fog colour in after tone mapping and output encoding, so a fog colour never matched the sky dome
@@ -54,7 +129,7 @@ THREE.ShaderChunk.fog_fragment = /* glsl */ `
   #else
     float fogFactor = max( 1.0 - exp( - fogNear * fogNear * vFogDepth * vFogDepth ), smoothstep( fogFar * 0.6, fogFar, vFogDepth ) );
   #endif
-  vec3 kFogColor = fogColor;
+  vec3 kFogColor = vFogSky;
   #ifdef TONE_MAPPING
     kFogColor = toneMapping( kFogColor );
   #endif
