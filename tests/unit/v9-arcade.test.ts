@@ -33,7 +33,10 @@ const INNER = process.env.V9_INNER === '1';
 // N1-M6 re-pinned the two hashes on 2026-11-26 (were 9fb34e18..., 74136e24...): the u of every typed wall carries a whole
 // number of atlas repeats more (the bay number that says which windows are lit at night). Positions, normals, colours,
 // indices and the triangle count are unchanged.
-const V86_CHUNK_0_1 = { hash: '4690de4a9d0b435e845a25d9008d182f4ad8500f1461c75e6a4016a875461196', tris: 55667 };
+// 2026-12-01 corner fix (HeritageRow planRow/addHeritageRoof): the two corner lots of adjacent district frontages share
+// one height and no gable fin is drawn up the hip, so chunk 0_1 (was 4690de4a..., 55667 tris), R2_OTHER_LOTS (was
+// f376179c...) and the 1A hashes of corner lots No 49 and No 64 (were 12676946..., ce096558...) were re-pinned.
+const V86_CHUNK_0_1 = { hash: '79ca850a2587cf40c4265436da9d53476ad97f1c5a21b8e29cf70660967ea465', tris: 56073 };
 /** sha256 over (chunk key + chunk hash), keys sorted, of every chunk that contains buildings (503 before S2). */
 // S2: re-pinned on the grown map (1,242 chunks, OSM of 2026-11-28). On the pre-S2 data the V8.6 digest
 // '06e1f363be50d495e358d58b6f224039594d0c8ad3db03a4d0399de779eb7119' still holds with this code (checked 2026-11-28):
@@ -43,7 +46,8 @@ const V86_CHUNK_0_1 = { hash: '4690de4a9d0b435e845a25d9008d182f4ad8500f1461c75e6
 // first 35 m of approaches (tools/generate-world/roundabout-clear.ts: 23 trimmed, 5 dropped), so the input moved.
 // S1 map growth (owner: "Grow both": 1,316 chunks, one row north and one column west): re-pinned; on the ca4a679 data
 // '0dffeb45858234817db905e5346e20d485f54f95571149997dbcb2951bef165a' still holds with this code (checked 2026-11-30).
-const V86_ALL_CHUNKS = '9c46b1452e495e3c6e853c38fbd637c52d19ae607a3766bfe68df23f5f37c453';
+// 2026-12-01 corner fix: re-pinned (was 9c46b145...); on the same data only the district corner lots changed.
+const V86_ALL_CHUNKS = 'f510e66453a4af31022497cdd301f911ca6611b8ea6e5c679150d9553b01955d';
 
 test('v9flag: false when location is undefined, true only for ?v9=1, read once', () => {
   assert.equal(typeof (globalThis as { location?: unknown }).location, 'undefined');
@@ -877,7 +881,7 @@ if (!INNER) {
    * 1A (ac4a58a, V9-P2 as accepted), flag on, mock terrain: per-lot geometry hash (position, normal, uv, index; not colour, which V9-P3
    * repaints on every lot) of the Main Bazaar lots without a corner clip, and the plan hash (x, z, normal, uv, index) of No 2.
    */
-  const P2_LOT_GEOM: Record<number, string> = { 3: 'ece9eec4c3020b70', 4: '41e6f5c45a8baacd', 5: 'bc66bec3522eb098', 6: '66f86a8b063a8d54', 7: '67fe3257c9dbe894', 8: '29f3f632e64b8313', 9: '908aacb832678a3d', 10: '9bedc5853ee2202f', 11: 'd30bee367cdda300', 12: '5e38c635ce192dee', 13: '3edb8cb4f29efc54', 14: 'f9ebd0ea4e1a1bc5', 15: 'c5fb04a753908041', 16: '12d0f60847e94169', 17: 'b815eeed11225f9d', 18: 'ecd7c23376349798', 19: '99b192e7afb1630a', 20: 'ffa4abf48dea7162', 21: 'b31dae803172c31a', 24: '15f2ebb4369dabae', 25: '727d5720b5c720c4', 26: '34bb1657401a5935', 27: '64592e2acb8b1911', 28: 'dbe8215b0b7e1de8', 29: '647ddbfcdb6da9d1', 30: 'ae2b5be4f6059137', 31: '63ca46cc987b8380', 32: '436b3892069e912b', 33: 'dfbd2a91232f140c', 34: '32e0be992a5cb346', 35: '544d148ecccb9e27', 36: '48433596103e940c', 37: 'f94acc79a8192a5b', 38: '2cef83438d988842', 41: '6018a49ab38b4770', 42: 'd465e0483e8913b8', 43: '877733c2ad1a23b9', 44: '2ec8058a678376a4', 45: 'ba655597ea1072eb', 46: '49d34b35ded3daa4', 47: 'ea17d517e963ff0e', 48: 'e3a55d37a6a788e8', 49: '126769464835287d', 50: 'e86dfa6e91eafcdf', 51: '5d1fc0333bc7f04a', 52: '1467011e969b4d32', 53: '37d79a16036ae642', 54: '127ac94ccd62d612', 55: '98d85a0533c9ac60', 56: '14a8389228ca3eab', 57: 'fbacec47cc91d598', 58: '5dc4b3147b07ec87', 59: 'e41e429782621eb2', 60: 'f0a6b03815f092fa', 61: '21f8b5baa9129f17', 62: '4ab0366d60bc17cc', 63: 'f3e813ab3947b3fe', 64: 'ce096558a181fd94', 65: 'cc035002b274a17b', 66: '47851a75c5778cc3', 67: 'd10e96ac81a107de', 68: 'f37cd879261a6291', 69: 'eede01d103a1eb5e', 70: 'a743df181fb47f00' };
+  const P2_LOT_GEOM: Record<number, string> = { 3: 'ece9eec4c3020b70', 4: '41e6f5c45a8baacd', 5: 'bc66bec3522eb098', 6: '66f86a8b063a8d54', 7: '67fe3257c9dbe894', 8: '29f3f632e64b8313', 9: '908aacb832678a3d', 10: '9bedc5853ee2202f', 11: 'd30bee367cdda300', 12: '5e38c635ce192dee', 13: '3edb8cb4f29efc54', 14: 'f9ebd0ea4e1a1bc5', 15: 'c5fb04a753908041', 16: '12d0f60847e94169', 17: 'b815eeed11225f9d', 18: 'ecd7c23376349798', 19: '99b192e7afb1630a', 20: 'ffa4abf48dea7162', 21: 'b31dae803172c31a', 24: '15f2ebb4369dabae', 25: '727d5720b5c720c4', 26: '34bb1657401a5935', 27: '64592e2acb8b1911', 28: 'dbe8215b0b7e1de8', 29: '647ddbfcdb6da9d1', 30: 'ae2b5be4f6059137', 31: '63ca46cc987b8380', 32: '436b3892069e912b', 33: 'dfbd2a91232f140c', 34: '32e0be992a5cb346', 35: '544d148ecccb9e27', 36: '48433596103e940c', 37: 'f94acc79a8192a5b', 38: '2cef83438d988842', 41: '6018a49ab38b4770', 42: 'd465e0483e8913b8', 43: '877733c2ad1a23b9', 44: '2ec8058a678376a4', 45: 'ba655597ea1072eb', 46: '49d34b35ded3daa4', 47: 'ea17d517e963ff0e', 48: 'e3a55d37a6a788e8', 49: '7390e4ddcdfdc5e1', 50: 'e86dfa6e91eafcdf', 51: '5d1fc0333bc7f04a', 52: '1467011e969b4d32', 53: '37d79a16036ae642', 54: '127ac94ccd62d612', 55: '98d85a0533c9ac60', 56: '14a8389228ca3eab', 57: 'fbacec47cc91d598', 58: '5dc4b3147b07ec87', 59: 'e41e429782621eb2', 60: 'f0a6b03815f092fa', 61: '21f8b5baa9129f17', 62: '4ab0366d60bc17cc', 63: 'f3e813ab3947b3fe', 64: 'f8933f9a1df978bf', 65: 'cc035002b274a17b', 66: '47851a75c5778cc3', 67: 'd10e96ac81a107de', 68: 'f37cd879261a6291', 69: 'eede01d103a1eb5e', 70: 'a743df181fb47f00' };
   const P2_NO2_PLAN = '1a5821bbfbf8c5f0';
   const geomHash = (r: Row, l: LotRec, plan = false) => {
     const h = createHash('sha256'), pos = r.buf.pos.slice(l.v[0] * 3, l.v[1] * 3);
@@ -957,7 +961,7 @@ if (!INNER) {
    * Flag on, mock terrain, V9-P3 round 2 (diff 04d61d71, before the trim): digest of the hash of every lot of the five blocks except the
    * two lots at the M2 corner. The round-2 tree rebuilt for C:\Kuching3D-evidence\v9-p3\round3 gives the same digest.
    */
-  const R2_OTHER_LOTS = 'f376179cbe9863aac71d07ab69b74af3c9ceb6fc91142ff3ad1630805b2b0d16';
+  const R2_OTHER_LOTS = 'aa923f88bb7fb6d26863f974abcf95a24e7b5e07b1cc7156d66396439bbe7f36';
   const M2_LOTS = ['233690737:0:3', '233690737:1:0'];
   const otherLots = () => {
     const h = createHash('sha256');

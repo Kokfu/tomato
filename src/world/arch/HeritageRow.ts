@@ -489,6 +489,17 @@ export function planRow(b: BuildingData, fr: RowFrame): Map<number, Lot[]> {
     const len = Math.hypot(fr.ring[j * 2] - fr.ring[i * 2], fr.ring[j * 2 + 1] - fr.ring[i * 2 + 1]);
     if (len >= 0.02) plans.set(i, planFront(b.id, i, len));
   }
+  // A street corner is one building wrapping both frontages: the corner lots of two adjacent front
+  // edges take one height, so their roofs meet in a clean hip (otherwise each side was planned on its
+  // own and the corner showed a step wall, or a gable fin, up the hip). Paint and style stay per lot.
+  for (const [i, lots] of plans) {
+    const next = plans.get((i + 1) % n);
+    if (!next || next === lots || !lots.length || !next.length) continue;
+    const a = lots[lots.length - 1], c = next[0];
+    if (a.storeys === c.storeys || (a.described && c.described)) continue;
+    const [src, dst] = a.described ? [a, c] : c.described ? [c, a] : a.storeys >= c.storeys ? [a, c] : [c, a];
+    dst.storeys = src.storeys;
+  }
   return plans;
 }
 
@@ -719,8 +730,14 @@ export function addHeritageRoof(b: BuildingData, row: HeritageRow, roofs: GeoBuf
         walls.tri(a, c, c2); walls.tri(a, c2, a2); walls.tri(c, d, d2); walls.tri(c, d2, c2);
       };
       const prevEdgeFront = isFront.has((i + n - 1) % n), nextEdgeFront = isFront.has(j);
-      sideWall(t0, u > 0 ? lots[u - 1] : undefined, -1, !prevEdgeFront);
-      sideWall(t1, u < lots.length - 1 ? lots[u + 1] : undefined, 1, !nextEdgeFront);
+      // At a street corner the neighbour is the corner lot of the adjacent front edge: the two roofs
+      // meet along the hip, so only a step between different heights needs a wall (no gable fin).
+      const prevPlans = prevEdgeFront ? plans.get((i + n - 1) % n) : undefined, nextPlans = nextEdgeFront ? plans.get(j) : undefined;
+      const prevCorner = prevPlans?.[prevPlans.length - 1], nextCorner = nextPlans?.[0];
+      if (u > 0) sideWall(t0, lots[u - 1], -1, false);
+      else if (!prevEdgeFront || prevCorner) sideWall(t0, prevCorner, -1, !prevEdgeFront);
+      if (u < lots.length - 1) sideWall(t1, lots[u + 1], 1, false);
+      else if (!nextEdgeFront || nextCorner) sideWall(t1, nextCorner, 1, !nextEdgeFront);
     });
   }
   // Rear of the block: zinc roofing a little below the eaves line.

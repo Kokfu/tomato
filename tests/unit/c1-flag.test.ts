@@ -42,7 +42,8 @@ test('budget: chunk 0_0 grows by at most +16,487 tris (< 12 % of the 137,397 V8.
   // N1-M6 lamp-light pools (one fan of 30 triangles under each lamp, drawn only at night) add 144.
   // S2: OSM of 2026-11-28 has two new landuse polygons in chunk 0_0 (mapped after 2026-11-14), -604 (on the pre-S2
   // data the sum without this term still holds with this code).
-  assert.equal(off, 137397 + 10636 + 545 + 2922 + 144 - 604, 'flag-off chunk 0_0 baseline moved');
+  // 2026-12-01 corner fix: district corner lots share one height and lose the gable fin up the hip, +78.
+  assert.equal(off, 137397 + 10636 + 545 + 2922 + 144 - 604 + 78, 'flag-off chunk 0_0 baseline moved');
   assert.ok(on - off <= 16487, `delta ${on - off}`);
   assert.ok(on - off < 0.12 * 137397);
   assert.deepEqual(ON.perChunk['0_-1'], OFF.perChunk['0_-1'], 'chunk 0_-1 must not change');
