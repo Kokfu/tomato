@@ -134,3 +134,43 @@ gates. Every run has data, thermal status 0, no late compile, no frame over 100 
   Worth trying: a real `if` that gives near vertices a uniform-only path for both, or less work per vertex.
 
 File: `bench-fix2-a.json`.
+
+## Haze fix 3 `0e807e6`: routes A, C, E, F and museum hill (2026-12-02)
+
+**Result: PASS.** All five are within +15 % of `55f8e57`, and no late shader compile is over 50 ms.
+
+`0e807e6` = `f27cff8` + no tone mapping per vertex either (pre-mapped sky parts are blended); only `atmosphere.ts` and
+its unit test changed. Production build `pc-fix3`, same setup and gates as above. Route A first (2 alternating rounds),
+then 3 alternating pairs of C, E, F and of museum hill, baseline first. Every run has data, thermal status 0.
+PC **not idle**: mean CPU 35 % over the session (max 100 %); per run, C/E/F 27 / 31 %, 38 / 47 %, 25 / 41 %
+(base / fix, pairs 1-3).
+
+### p95 frame time, ms
+
+| Scenario | `55f8e57` runs | `0e807e6` runs | base -> fix | change | limit +15 % |
+|---|---|---|---|---|---|
+| A stationary, old town (mean of 2) | 39.5 / 39.6 | 43.9 / 42.2 | 39.6 -> 43.1 | **+8.8 %** | pass |
+| C old-town block loop (median of 3) | 37.2 / 37.2 / 37.0 | 38.6 / 38.3 / 38.3 | 37.2 -> 38.3 | **+3.0 %** | pass |
+| E central loop (median of 3) | 31.5 / 31.2 / 31.0 | 33.3 / 31.8 / 32.1 | 31.2 -> 32.1 | **+2.9 %** | pass |
+| F fast trunk road (median of 3) | 29.5 / 29.5 / 29.3 | 32.7 / 30.3 / 29.6 | 29.5 -> 30.3 | **+2.7 %** | pass |
+| M museum hill (median of 3) | 28.3 / 28.1 / 29.2 | 28.1 / 29.4 / 28.3 | 28.3 -> 28.3 | **+0.0 %** | pass |
+
+Median frame (ms, runs): A 29.4/29.5 -> 30.3/30.4; C 25.7/25.5/25.5 -> 27.0/26.9/26.8;
+E 19.0/18.9/18.8 -> 20.4/19.5/19.6; F 18.5/18.4/18.4 -> 20.5/18.8/18.8; M 17.7/17.8/17.7 -> 18.7/19.0/18.9.
+
+### Stalls
+
+| | A | C | E | F | M |
+|---|---|---|---|---|---|
+| Slowest late compile, base / fix (ms) | none / none | 28.4 / 43.2 | 48.7 / 49.1 | none / none | none / none |
+| Frames > 100 ms, base / fix | 0 / 0 | 2 / 3 | 0 / 2 | 0 / 0 | 0 / 0 |
+| Frames > 200 ms, base / fix | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+
+- A passes with less room than the routes (+8.8 %, 2 runs each); its p95 is above P3's 33 ms line in the baseline too, as
+  is C's.
+- Fix run 1 of E and F is slower than its other two runs (F 32.7 against 30.3 / 29.6); not explained. The medians of
+  three are used.
+- Not run on `0e807e6`: `skyhaze=off` / `all` (only planned if A failed). Frame times only; the look of the haze was
+  not checked.
+
+Files: `bench-fix3-a.json`, `bench-fix3-routes.json`, `bench-fix3-museum.json`.
