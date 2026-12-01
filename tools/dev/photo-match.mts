@@ -1,7 +1,7 @@
 // R3 photo-match: real street photos (Mapillary, CC BY-SA 4.0) next to game renders taken from the same position
 // and heading. Usage and licence notes: docs/realism/photo-match/README.md.
 //   node tools/dev/photo-match.mts --street="Main Bazaar" [--street=...] | --bbox=south,west,north,east | --points=f.json
-//        [--spacing=50] [--max=12] [--near=20] [--eye=2] [--pitch=0] [--time=10] [--quality=high] [--run=<id>]
+//        [--spacing=50] [--max=12] [--near=20] [--eye=2] [--pitch=<deg>] [--time=10] [--quality=high] [--run=<id>]
 //        [--any-time] [--no-life-wait] [--url=http://...] [--dry-run]
 // The token is MAPILLARY_TOKEN in .env.local (this checkout's or the main checkout's). --dry-run needs none: it renders
 // camera positions along the street (or at the points) with an empty photo panel.
@@ -13,7 +13,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { worldToGeo } from '../../src/world/GeoProjection.ts';
 import {
-  compassToYaw, geoToWorld, horizontalFov, isDaylight, jpegSize, localHour, nearestOnLines, offAxis, selectPhotos, verticalFov,
+  compassToYaw, geoToWorld, horizontalFov, isDaylight, jpegSize, localHour, nearestOnLines, offAxis, parseToken, pitchFromRotation, selectPhotos,
+  verticalFov,
   type Lines,
 } from './photo-match-lib.ts';
 
@@ -23,7 +24,7 @@ const OUT = 'docs/realism/photo-match';
 const CACHE = `${OUT}/_cache`; // gitignored: downloaded photos and bare game renders
 const LICENCE = { name: 'CC BY-SA 4.0', url: 'https://creativecommons.org/licenses/by-sa/4.0/' };
 const API = 'https://graph.mapillary.com/images';
-const FIELDS = 'id,geometry,computed_geometry,compass_angle,computed_compass_angle,captured_at,creator,camera_type,camera_parameters,is_pano,sequence,thumb_1024_url';
+const FIELDS = 'id,geometry,computed_geometry,compass_angle,computed_compass_angle,computed_rotation,captured_at,creator,camera_type,camera_parameters,is_pano,sequence,thumb_1024_url';
 
 const argv = process.argv.slice(2);
 const opts = (k: string) => argv.filter((a) => a.startsWith(`--${k}=`)).map((a) => a.slice(k.length + 3));
@@ -38,7 +39,7 @@ for (const a of argv) if (!(KNOWN.some((k) => a.startsWith(`--${k}=`)) || FLAGS.
 
 const streets = opts('street'), bboxArg = opt('bbox', ''), pointsArg = opt('points', '');
 if ([streets.length > 0, !!bboxArg, !!pointsArg].filter(Boolean).length !== 1) fail('Give exactly one of --street="Name" (repeatable), --bbox=south,west,north,east or --points=file.json');
-const spacing = num('spacing', 50), max = num('max', 12), near = num('near', 20), eye = num('eye', 2), pitchDeg = num('pitch', 0);
+const spacing = num('spacing', 50), max = num('max', 12), near = num('near', 20), eye = num('eye', 2), pitchArg = opts('pitch').length ? num('pitch', 0) : null; // null: each photo's own tilt
 const hour = num('time', 10), quality = opt('quality', 'high'), dryRun = flag('dry-run'), daylight = !flag('any-time');
 const slug = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'run';
 const stamp = new Date().toISOString().slice(0, 16).replace(/[-:]/g, '').replace('T', '-');
@@ -75,8 +76,8 @@ function readToken(): string | null {
   for (const d of dirs) {
     const f = join(d, '.env.local');
     if (!existsSync(f)) continue;
-    const m = /^\s*MAPILLARY_TOKEN\s*=\s*["']?([^"'\r\n]+?)["']?\s*$/m.exec(readFileSync(f, 'utf8'));
-    if (m) return m[1];
+    const t = parseToken(readFileSync(f, 'utf8'));
+    if (t) return t;
   }
   return null;
 }
@@ -89,7 +90,7 @@ Then run the same command again. (--dry-run renders the game side without a toke
 
 interface Photo {
   id: string; x: number; z: number; lat: number; lon: number; heading: number; capturedAt: number; computed: boolean;
-  creator: string; cameraType?: string; params?: number[]; sequence?: string; thumb?: string; street?: string; dist?: number; bearing?: number;
+  creator: string; pitch?: number | null; offAxis?: number; cameraType?: string; params?: number[]; sequence?: string; thumb?: string; street?: string; dist?: number; bearing?: number;
 }
 type Box = [number, number, number, number]; // west, south, east, north
 let skippedPano = 0, skippedNoHeading = 0;
@@ -127,6 +128,7 @@ function toPhoto(d: any): Photo | null {
     capturedAt: typeof d.captured_at === 'number' ? d.captured_at : Date.parse(d.captured_at),
     computed: !!(d.computed_geometry && d.computed_compass_angle !== undefined),
     creator: d.creator?.username ?? `user ${d.creator?.id ?? 'unknown'}`,
+    pitch: pitchFromRotation(d.computed_rotation, heading),
     cameraType: d.camera_type, params: d.camera_parameters, sequence: d.sequence, thumb: d.thumb_1024_url,
   };
 }
@@ -177,7 +179,7 @@ if (streets.length) {
   for (const wanted of streets) {
     const s = streetLines(wanted);
     const all = dryRun ? synthetic(s.lines) : await search(boxAround(s.lines, near), token, (x, z) => nearestOnLines(x, z, s.lines).d);
-    const on = all.flatMap((p) => { const { d, bearing } = nearestOnLines(p.x, p.z, s.lines); return d <= near ? [{ ...p, street: s.name, dist: d, bearing }] : []; });
+    const on = all.flatMap((p) => { const { d, bearing } = nearestOnLines(p.x, p.z, s.lines); return d <= near ? [{ ...p, street: s.name, dist: d, bearing, offAxis: offAxis(p.heading, bearing) }] : []; });
     console.log(`${s.name}: ${on.length} usable photos within ${near} m, ${on.filter((p) => isDaylight(p.capturedAt)).length} in daylight, ${pick(on).length} chosen`);
   }
 } else if (bboxArg) {
@@ -226,6 +228,7 @@ for (const [i, p] of chosen.entries()) {
   }
   const f = horizontalFov(p.cameraType, p.params, aspect), vfov = Math.max(20, Math.min(100, verticalFov(f.hfov, aspect)));
   const size = aspect >= 1 ? [960, Math.round(960 / aspect)] : [Math.round(960 * aspect), 960];
+  const pitch = pitchArg ?? p.pitch ?? 0, pitchSource = pitchArg !== null ? 'option' : p.pitch == null ? 'level' : 'camera';
   items.push({
     index: i + 1, name, street: p.street ?? null,
     image: p.thumb ? {
@@ -234,8 +237,8 @@ for (const [i, p] of chosen.entries()) {
       cameraType: p.cameraType ?? null, cameraParameters: p.params ?? null,
     } : null,
     position: { lat: +p.lat.toFixed(7), lon: +p.lon.toFixed(7), heading: +p.heading.toFixed(2), computed: p.computed },
-    camera: { x: +p.x.toFixed(2), z: +p.z.toFixed(2), eye, yaw: +compassToYaw(p.heading).toFixed(5), pitch: +((pitchDeg * Math.PI) / 180).toFixed(5), hfov: +f.hfov.toFixed(2), vfov: +vfov.toFixed(2), fovSource: f.source, size },
-    street_fit: p.bearing === undefined ? null : { distance: +p.dist!.toFixed(1), headingOffAxis: +offAxis(p.heading, p.bearing).toFixed(1) },
+    camera: { x: +p.x.toFixed(2), z: +p.z.toFixed(2), eye, yaw: +compassToYaw(p.heading).toFixed(5), pitch: +((pitch * Math.PI) / 180).toFixed(5), pitchSource, hfov: +f.hfov.toFixed(2), vfov: +vfov.toFixed(2), fovSource: f.source, size },
+    street_fit: p.bearing === undefined ? null : { distance: +p.dist!.toFixed(1), headingOffAxis: +p.offAxis!.toFixed(1) },
     files: { photo: photoFile, render: `${renderDir}/${name}.jpg`, pair: `${runDir}/pairs/${name}.jpg` },
   });
 }
@@ -286,7 +289,7 @@ for (const it of items) {
   await page.setContent(`<body style="margin:0;background:#111;color:#eee;font:13px/1.45 sans-serif"><div id="pair" style="width:1284px">
     <div style="display:flex;gap:4px">${photo}${img(dataUrl(it.files.render))}</div>
     <div style="display:flex;gap:4px"><div style="width:640px;padding:3px 0 4px"><div style="padding:0 6px">${who}</div></div>
-    <div style="width:640px;padding:3px 0 4px"><div style="padding:0 6px">Game ${esc(commit)} · ${esc(it.street ?? '')} · x ${c.x} z ${c.z} · heading ${it.position.heading.toFixed(0)}° · hfov ${c.hfov.toFixed(0)}° (${c.fovSource}) · © OpenStreetMap contributors, Overture Maps</div></div></div></div></body>`);
+    <div style="width:640px;padding:3px 0 4px"><div style="padding:0 6px">Game ${esc(commit)} · ${esc(it.street ?? '')} · x ${c.x} z ${c.z} · heading ${it.position.heading.toFixed(0)}° · hfov ${c.hfov.toFixed(0)}° (${c.fovSource}) · pitch ${((c.pitch * 180) / Math.PI).toFixed(0)}° · © OpenStreetMap contributors, Overture Maps</div></div></div></div></body>`);
   await page.evaluate(() => Promise.all([...document.images].map((i) => i.decode())));
   await page.locator('#pair').screenshot({ path: it.files.pair, type: 'jpeg', quality: 82 });
   done.push(it);
@@ -297,7 +300,7 @@ const sheet = `${runDir}/sheet.jpg`;
 await run(['tools/dev/contact-sheet.ts', `${runDir}/pairs`, sheet, '--cell=800', '--cols=2', '--label-top']);
 writeFileSync(`${runDir}/manifest.json`, JSON.stringify({
   run: runId, createdAt: new Date().toISOString(), gameCommit: commit, dryRun,
-  options: { streets, bbox: bboxArg || null, points: pointsArg || null, spacing, max, near, eye, pitch: pitchDeg, time: hour, quality, preferDaylight: daylight },
+  options: { streets, bbox: bboxArg || null, points: pointsArg || null, spacing, max, near, eye, pitch: pitchArg, time: hour, quality, preferDaylight: daylight },
   photoLicence: { ...LICENCE, note: 'Photos from Mapillary (https://www.mapillary.com), each by the creator named; resized and set beside a game render.' },
   sheet, items: done,
 }, null, 1) + '\n');

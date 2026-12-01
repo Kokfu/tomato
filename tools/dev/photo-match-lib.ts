@@ -42,6 +42,23 @@ export function horizontalFov(cameraType: string | undefined, parameters: number
   return { hfov: f, source: 'default' };
 }
 
+/**
+ * Camera pitch (degrees up) from Mapillary's `computed_rotation`: the angle-axis rotation from the world (east, north,
+ * up) to the camera (right, down, forward). Null without one, when it disagrees with the compass angle by more than
+ * 3 degrees (not a rotation of this convention), or when it is steeper than a street photo should be.
+ */
+export function pitchFromRotation(rotation: number[] | undefined, compass: number): number | null {
+  if (rotation?.length !== 3 || !rotation.every(Number.isFinite)) return null;
+  const angle = Math.hypot(...rotation);
+  if (!angle) return null;
+  const [kx, ky, kz] = rotation.map((v) => v / angle), c = Math.cos(angle), s = Math.sin(angle), t = 1 - c;
+  // the rotation matrix's third row is the camera's forward axis in world coordinates
+  const east = t * kz * kx - s * ky, north = t * kz * ky + s * kx, up = c + t * kz * kz;
+  const off = ((((Math.atan2(east, north) / DEG - compass) % 360) + 540) % 360) - 180;
+  const pitch = Math.asin(Math.max(-1, Math.min(1, up))) / DEG;
+  return Math.abs(off) <= 3 && Math.abs(pitch) <= 20 ? pitch : null;
+}
+
 /** Horizontal -> vertical field of view (three.js cameras take the vertical one), degrees. */
 export function verticalFov(hfovDeg: number, aspect: number): number {
   return (2 * Math.atan(Math.tan((hfovDeg * DEG) / 2) / aspect)) / DEG;
@@ -85,7 +102,12 @@ export interface Candidate {
   capturedAt: number;
   /** Position and heading are Mapillary's corrected ("computed") ones, not the raw GPS and compass. */
   computed: boolean;
+  /** Angle between the photo's heading and its street, degrees; absent when there is no street (box, point). */
+  offAxis?: number;
 }
+
+/** A photo looking within this angle of its street counts as looking along it. */
+export const ALONG_STREET_DEG = 30;
 
 export interface SelectOptions {
   spacing: number;
@@ -93,10 +115,14 @@ export interface SelectOptions {
   daylight?: boolean;
 }
 
-/** Best first: daylight, then corrected geometry, then the most recent. */
+/**
+ * Best first: daylight, then looking along the street (a few metres of GPS error across the street ruin a side view but
+ * hardly move an along-street one), then corrected geometry, then the most recent.
+ */
 export function rankPhotos<T extends Candidate>(list: T[], daylight = true): T[] {
   const day = (c: T) => (daylight && isDaylight(c.capturedAt) ? 1 : 0);
-  return [...list].sort((a, b) => day(b) - day(a) || Number(b.computed) - Number(a.computed) || b.capturedAt - a.capturedAt);
+  const along = (c: T) => Number((c.offAxis ?? 0) <= ALONG_STREET_DEG);
+  return [...list].sort((a, b) => day(b) - day(a) || along(b) - along(a) || Number(b.computed) - Number(a.computed) || b.capturedAt - a.capturedAt);
 }
 
 /**
@@ -118,6 +144,12 @@ export function selectPhotos<T extends Candidate>(list: T[], o: SelectOptions, t
     out.push(kept.splice(bi, 1)[0]);
   }
   return out;
+}
+
+/** The Mapillary token in the text of a .env.local: a MAPILLARY_TOKEN= line, or a line holding just an `MLY|...` token. */
+export function parseToken(env: string): string | null {
+  const named = /^\s*MAPILLARY_TOKEN\s*=\s*["']?([^"'\r\n]+?)["']?\s*$/m.exec(env);
+  return (named ?? /^\s*(MLY\|\d+\|[0-9a-fA-F]+)\s*$/m.exec(env))?.[1] ?? null;
 }
 
 /** Width and height of a JPEG (from its start-of-frame marker), or null if the bytes are not a JPEG. */

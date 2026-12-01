@@ -12,6 +12,8 @@ reality in batches. Google Street View and Google 3D Tiles are not used (docs/MA
 
        MAPILLARY_TOKEN=MLY|...
 
+   (A line holding only the token also works.)
+
 ## Run
 
     node tools/dev/photo-match.mts --street="Main Bazaar" --street="Jalan Padungan" --max=10
@@ -30,7 +32,7 @@ One of:
 | `--max` | 12 | photos per street (or per box), spread along it |
 | `--near` | 20 | how far from the street's centre line a photo may be, metres |
 | `--eye` | 2 | camera height above the ground, metres (a car-mounted camera is assumed) |
-| `--pitch` | 0 | camera pitch, degrees up |
+| `--pitch` | the photo's | camera pitch, degrees up, for every view |
 | `--time` | 10 | game clock, hour; rain is off |
 | `--quality` | high | game graphics preset |
 | `--run` | date, time and street | name of the output folder |
@@ -39,7 +41,8 @@ One of:
 | `--url` | | use a running app instead of starting a server |
 | `--dry-run` | | no token, no photos: renders camera positions along the street (to try the game side) |
 
-Photos are ranked daylight first, then Mapillary's corrected ("computed") position and heading, then the most recent.
+Photos are ranked daylight first, then looking along the street (within 30°), then Mapillary's corrected ("computed")
+position and heading, then the most recent. Side views and crossing streets appear only where nothing else is near.
 Panoramas are skipped.
 
 ## Output
@@ -54,11 +57,15 @@ looks along the street; near 90° it looks at one side (a real side-facing camer
 
 ## Reading the pairs
 
-- Position and heading are Mapillary's. Its error is typically a few metres and a few degrees, more where only raw GPS
-  and compass exist (`position.computed: false`).
+- Position and heading are Mapillary's and differ in quality between contributors. On Main Bazaar and Jalan Padungan
+  (December 2026), the two main contributors' photos driving along a road sat a median 0-1.3 m beside the game's road
+  line and within about 3° of its direction. No constant offset was found. Two other contributors sat 3-9 m off, and
+  single photos can be 5 m to one side. That hardly shows in a view along the street, but it can put the camera of a
+  side view against, or inside, a shopfront: do not judge a side view whose game panel is much closer than the photo.
 - The field of view comes from the photo's camera model (focal length; lens distortion is not reproduced, so wide
   fisheye pictures bend where the game does not). Without one, 70° across the longer side (`fovSource: "default"`).
-- The game camera is level and `--eye` metres up; a photo's real tilt and height differ, which moves the horizon.
+- The game camera takes the photo's pitch from Mapillary's camera rotation (level if there is none: `pitchSource` in
+  the manifest). Roll (a few degrees) and the real camera height are not reproduced (`--eye`).
 - The game's traffic, people and weather are its own.
 
 ## Licence
@@ -67,3 +74,5 @@ The photos are © their Mapillary creators, [CC BY-SA 4.0](https://creativecommo
 carries the image id, creator and date; `manifest.json` links every image. The pairs and sheets (resized photo set
 beside a game render) are shared under the same licence. Commit only attributed pairs, and only small sample runs; add
 each committed run to `docs/ASSETS.md`. Never commit `_cache/`.
+
+Committed sample: [`r3-sample/sheet.jpg`](r3-sample/sheet.jpg) (Main Bazaar and Jalan Padungan, 18 pairs).
