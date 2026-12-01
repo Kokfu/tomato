@@ -27,17 +27,20 @@ test('every hazed shader carries the sky-haze uniforms, shared by reference', ()
   // canvas path: tone mapped and encoded per vertex, never per pixel (the real phone's p95, docs/realism/phone-check)
   assert.match(THREE.ShaderChunk.fog_fragment, /#ifdef TONE_MAPPING\s+vec3 kFogColor = vFogOut;/);
   assert.doesNotMatch(THREE.ShaderChunk.fog_fragment, /toneMapping\(/);
-  assert.match(THREE.ShaderChunk.fog_vertex, /vFogOut = kFogOutput\( vFogSky \);/);
+  // canvas path: the sky's parts are tone mapped on uniforms only (once per draw) and blended per vertex, never tone
+  // mapped per vertex (+26 % p95 on the real phone)
+  assert.match(THREE.ShaderChunk.fog_vertex, /vFogOut = kFogSkyOf\( d, kFogHOut, kFogOutput\( fogZenith\.rgb \), kFogOutput\( fogHorizon \+ g \) - kFogHOut, kFogOutput\( fogDeck\.rgb \) \);/);
+  assert.doesNotMatch(THREE.ShaderChunk.fog_vertex, /kFogOutput\( (vFogSky|d|col)/);
   // per vertex with three.js's own tone mapping, picked by the renderer's mode for the frame (fogTone.x, main.ts)
   assert.match(THREE.ShaderChunk.fog_pars_vertex, /#include <tonemapping_pars_fragment>/);
   assert.ok(THREE.ShaderChunk.fog_pars_vertex.includes(`fogTone.x == ${THREE.AgXToneMapping}.0 ? AgXToneMapping( color ) : fogTone.x == ${THREE.NeutralToneMapping}.0 ? NeutralToneMapping( color )`));
-  assert.match(THREE.ShaderChunk.fog_vertex, /vFogSky = kFogNear \? fogHorizon : kFogSky\(/);
+  assert.match(THREE.ShaderChunk.fog_vertex, /if \( ! kFogNear && ! kFogOld \) \{/);
   // phone fix: only hazed vertices work the sky colour out (under 1 % haze it cannot show)
   assert.match(THREE.ShaderChunk.fog_vertex, /bool kFogNear = fogNear \* vFogDepth < 0\.1 && vFogDepth < fogFar \* 0\.6;/);
   assert.match(THREE.ShaderChunk.fog_pars_vertex, /uniform float fogNear;/);
   assert.doesNotMatch(THREE.ShaderChunk.fog_vertex, /kFogNear = false;/, 'the bench switch is off without a page');
-  assert.match(THREE.ShaderChunk.fog_pars_vertex, /if \( d\.y <= 0\.0 \) return fogHorizon;/);
-  assert.match(THREE.ShaderChunk.fog_pars_vertex, /<= 0\.0 \) return fogColor;/, 'a program without the uniforms keeps the old haze');
+  assert.match(THREE.ShaderChunk.fog_pars_vertex, /if \( d\.y <= 0\.0 \) return h;/);
+  assert.match(THREE.ShaderChunk.fog_vertex, /vec3 kFogH = kFogOld \? fogColor : fogHorizon/, 'a program without the uniforms keeps the old haze');
 });
 
 test('mean cloud weight of the dome grows with cover and stays within 0..1', () => {

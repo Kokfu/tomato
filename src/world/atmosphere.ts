@@ -104,18 +104,20 @@ THREE.ShaderChunk.fog_pars_vertex = /* glsl */ `
     uniform float fogNear;
     uniform float fogFar;
   #endif
-  // The sky dome's colour in the world direction d (unit), without its disc, stars and single clouds.
-  vec3 kFogSky( vec3 d ) {
-    if ( fogHorizon.r + fogHorizon.g + fogHorizon.b <= 0.0 ) return fogColor;
-    if ( d.y <= 0.0${SKY_HAZE === 'off' ? ' || true' : ''} ) return fogHorizon;
+  // The sky dome's colour in the world direction d (unit), without its disc, stars and single clouds, from its parts in
+  // one colour space: h the horizon, z the zenith, g the sun's (or moon's) glow at full strength, k the cloud deck.
+  // Built from the parts so that the canvas path can blend parts that were tone mapped once per draw (fog_vertex).
+  vec3 kFogSkyOf( vec3 d, vec3 h, vec3 z, vec3 g, vec3 k ) {
+    if ( d.y <= 0.0 ) return h;
     float up = 1.0 - exp( - d.y * 2.6 );
-    vec3 col = mix( fogHorizon, fogZenith.rgb, up * up * ( 3.0 - 2.0 * up ) );
-    float s = max( dot( d, fogSunDir ), 1e-4 );
-    col += fogSunCol * ( pow( s, 6.0 ) * 0.16 * exp( - d.y * 2.0 ) + pow( s, 64.0 ) * 0.25 );
-    return mix( col, fogDeck.rgb, fogDeck.a * smoothstep( 0.03 - 0.03 * fogZenith.a, 0.24 - 0.2 * fogZenith.a, d.y ) );
+    vec3 col = mix( h, z, up * up * ( 3.0 - 2.0 * up ) );
+    float s = max( dot( d, fogSunDir ), 1e-4 ), s2 = s * s, s4 = s2 * s2, s8 = s4 * s4, s16 = s8 * s8, s64 = s16 * s16 * s16 * s16;
+    // glow weight 0..1: the broad glow (pow 6, 0.16) and the tight one round the disc (pow 64, 0.25), out of 0.41
+    col += g * ( ( s4 * s2 * 0.16 * exp( - d.y * 2.0 ) + s64 * 0.25 ) / 0.41 );
+    return mix( col, k, fogDeck.a * smoothstep( 0.03 - 0.03 * fogZenith.a, 0.24 - 0.2 * fogZenith.a, d.y ) );
   }
-  // three.js's own tone mapping and sRGB encoding (the fragment chunks, included in the vertex shader for this), per
-  // vertex: what the canvas path does to a colour per pixel. fogTone.x is renderer.toneMapping (Neutral on Low and
+  // three.js's own tone mapping and sRGB encoding (the fragment chunks, included in the vertex shader for this): what
+  // the canvas path does to a colour per pixel. Called on uniforms only, so the GPU can work it out once per draw. fogTone.x is renderer.toneMapping (Neutral on Low and
   // Medium, AgX while the V5 look draws straight to the canvas), written before each frame (main.ts).
   vec3 kFogOutput( vec3 color ) {
     color = fogTone.x == ${THREE.AgXToneMapping}.0 ? AgXToneMapping( color ) : fogTone.x == ${THREE.NeutralToneMapping}.0 ? NeutralToneMapping( color ) : color;
@@ -145,6 +147,8 @@ THREE.ShaderChunk.fog_pars_fragment = /* glsl */ `
 // there is haze to colour: on the real phone (Mali-G51) working it out for every vertex cost 19-37 % of p95 frame time
 // (docs/realism/phone-check/NOTES.md). Below 1 % haze (density x distance < 0.1, inside 0.6 of the reach) the colour
 // cannot show, and the vertex takes the horizon colour without the work. That is about 80 m in clear daytime air.
+// On the canvas path no colour is tone mapped per vertex either: the parts of the sky (horizon, zenith, glow, cloud
+// deck) are tone mapped and encoded from uniforms only, which the GPU works out once per draw, and blended per vertex.
 THREE.ShaderChunk.fog_vertex = /* glsl */ `
 #ifdef USE_FOG
   vFogDepth = length( mvPosition.xyz );
@@ -153,10 +157,20 @@ THREE.ShaderChunk.fog_vertex = /* glsl */ `
   #else
     bool kFogNear = fogNear * vFogDepth < 0.1 && vFogDepth < fogFar * 0.6;
   #endif
-  ${SKY_HAZE === 'all' ? 'kFogNear = false;' : ''}
-  vFogSky = kFogNear ? fogHorizon : kFogSky( ( vec4( mvPosition.xyz, 0.0 ) * viewMatrix ).xyz / max( vFogDepth, 1e-4 ) );
-  if ( kFogNear && fogHorizon.r + fogHorizon.g + fogHorizon.b <= 0.0 ) vFogSky = fogColor;
-  vFogOut = kFogOutput( vFogSky );
+  ${SKY_HAZE === 'all' ? 'kFogNear = false;' : SKY_HAZE === 'off' ? 'kFogNear = true;' : ''}
+  // Uniform-only parts first (worked out once per draw); a program without the sky uniforms keeps the old haze.
+  bool kFogOld = fogHorizon.r + fogHorizon.g + fogHorizon.b <= 0.0;
+  vec3 kFogH = kFogOld ? fogColor : fogHorizon, kFogHOut = kFogOutput( kFogH );
+  vFogSky = kFogH;
+  vFogOut = kFogHOut;
+  if ( ! kFogNear && ! kFogOld ) {
+    vec3 d = ( vec4( mvPosition.xyz, 0.0 ) * viewMatrix ).xyz / max( vFogDepth, 1e-4 );
+    vec3 g = fogSunCol * 0.41;
+    vFogSky = kFogSkyOf( d, fogHorizon, fogZenith.rgb, g, fogDeck.rgb );
+    // the canvas path blends the parts after tone mapping (no tone mapping per vertex): on the real phone that cost
+    // +26 % p95 on route A (docs/realism/phone-check/NOTES.md)
+    vFogOut = kFogSkyOf( d, kFogHOut, kFogOutput( fogZenith.rgb ), kFogOutput( fogHorizon + g ) - kFogHOut, kFogOutput( fogDeck.rgb ) );
+  }
 #endif
 `;
 // three.js mixes the fog colour in after tone mapping and output encoding, so a fog colour never matched the sky dome
