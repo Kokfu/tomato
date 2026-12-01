@@ -36,6 +36,7 @@ import { ControlsHelp } from './ui/ControlsHelp.ts';
 import { QuickGuide, enterCarToast, ux1Enabled } from './ui/QuickGuide.ts';
 import type { ControlsContext } from './ui/ControlsHelp.ts';
 import { startModes } from './world/dayCycle.ts';
+import { SKY_FOG } from './world/atmosphere.ts';
 import type { RainMode, TimeMode } from './world/dayCycle.ts';
 import { RainSound } from './world/Rain.ts';
 import { headlightGeometry } from './world/StreetFurniture.ts';
@@ -881,6 +882,7 @@ async function boot(): Promise<void> {
     }
     renderer.info.reset();
     renderer.toneMappingExposure = world.exposure;
+    SKY_FOG.fogTone.value.x = renderer.toneMapping; // the haze colour is tone mapped per vertex (atmosphere.ts)
     // After a preset change the previous frame stays on screen until the new program variants have compiled.
     if (holdDraw || startHold) { /* compiling */ } else if (v5?.usesPipeline) v5.pipeline.render();
     else renderer.render(world.scene, camera);

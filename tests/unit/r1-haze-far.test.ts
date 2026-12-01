@@ -23,7 +23,14 @@ test('every hazed shader carries the sky-haze uniforms, shared by reference', ()
   const merged = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 } }]);
   assert.equal(merged.fogHorizon.value, SKY_FOG.fogHorizon.value, 'a ShaderMaterial made from UniformsLib.fog shares them too');
   // the haze colour comes from the per-vertex sky colour, from the linear horizon (not fogColor, sRGB on the canvas)
-  assert.match(THREE.ShaderChunk.fog_fragment, /kFogColor = vFogSky/);
+  assert.match(THREE.ShaderChunk.fog_fragment, /kFogColor = linearToOutputTexel\( vec4\( vFogSky, 1\.0 \) \)/);
+  // canvas path: tone mapped and encoded per vertex, never per pixel (the real phone's p95, docs/realism/phone-check)
+  assert.match(THREE.ShaderChunk.fog_fragment, /#ifdef TONE_MAPPING\s+vec3 kFogColor = vFogOut;/);
+  assert.doesNotMatch(THREE.ShaderChunk.fog_fragment, /toneMapping\(/);
+  assert.match(THREE.ShaderChunk.fog_vertex, /vFogOut = kFogOutput\( vFogSky \);/);
+  // per vertex with three.js's own tone mapping, picked by the renderer's mode for the frame (fogTone.x, main.ts)
+  assert.match(THREE.ShaderChunk.fog_pars_vertex, /#include <tonemapping_pars_fragment>/);
+  assert.ok(THREE.ShaderChunk.fog_pars_vertex.includes(`fogTone.x == ${THREE.AgXToneMapping}.0 ? AgXToneMapping( color ) : fogTone.x == ${THREE.NeutralToneMapping}.0 ? NeutralToneMapping( color )`));
   assert.match(THREE.ShaderChunk.fog_vertex, /vFogSky = kFogNear \? fogHorizon : kFogSky\(/);
   // phone fix: only hazed vertices work the sky colour out (under 1 % haze it cannot show)
   assert.match(THREE.ShaderChunk.fog_vertex, /bool kFogNear = fogNear \* vFogDepth < 0\.1 && vFogDepth < fogFar \* 0\.6;/);

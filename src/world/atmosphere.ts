@@ -61,6 +61,8 @@ export const SKY_FOG = {
   /** rgb: the sun's (or moon's) glow colour, already dimmed by cloud cover. */
   fogSunCol: { value: { x: 0, y: 0, z: 0 } },
   fogSunDir: { value: { x: 0, y: 1, z: 0 } },
+  /** x: the renderer's toneMapping for the frame being drawn (the haze colour is tone mapped per vertex; main.ts). */
+  fogTone: { value: { x: 0, y: 0 } },
 };
 
 /** Mean cover and brightness of the sky dome's clouds for a cloud cover uCover (WorldManager SKY_FRAG, measured offline). */
@@ -86,6 +88,10 @@ THREE.ShaderChunk.fog_pars_vertex = /* glsl */ `
 #ifdef USE_FOG
   varying float vFogDepth;
   varying vec3 vFogSky;
+  varying vec3 vFogOut;
+  uniform vec2 fogTone;
+  #include <tonemapping_pars_fragment>
+  #include <colorspace_pars_fragment>
   uniform vec3 fogColor;
   uniform vec3 fogHorizon;
   uniform vec4 fogZenith;
@@ -108,13 +114,24 @@ THREE.ShaderChunk.fog_pars_vertex = /* glsl */ `
     col += fogSunCol * ( pow( s, 6.0 ) * 0.16 * exp( - d.y * 2.0 ) + pow( s, 64.0 ) * 0.25 );
     return mix( col, fogDeck.rgb, fogDeck.a * smoothstep( 0.03 - 0.03 * fogZenith.a, 0.24 - 0.2 * fogZenith.a, d.y ) );
   }
+  // three.js's own tone mapping and sRGB encoding (the fragment chunks, included in the vertex shader for this), per
+  // vertex: what the canvas path does to a colour per pixel. fogTone.x is renderer.toneMapping (Neutral on Low and
+  // Medium, AgX while the V5 look draws straight to the canvas), written before each frame (main.ts).
+  vec3 kFogOutput( vec3 color ) {
+    color = fogTone.x == ${THREE.AgXToneMapping}.0 ? AgXToneMapping( color ) : fogTone.x == ${THREE.NeutralToneMapping}.0 ? NeutralToneMapping( color ) : color;
+    return sRGBTransferOETF( vec4( color, 1.0 ) ).rgb;
+  }
 #endif
 `;
 THREE.ShaderChunk.fog_pars_fragment = /* glsl */ `
 #ifdef USE_FOG
   uniform vec3 fogColor;
   varying float vFogDepth;
-  varying vec3 vFogSky;
+  #ifdef TONE_MAPPING
+    varying vec3 vFogOut;
+  #else
+    varying vec3 vFogSky;
+  #endif
   #ifdef FOG_EXP2
     uniform float fogDensity;
   #else
@@ -139,12 +156,17 @@ THREE.ShaderChunk.fog_vertex = /* glsl */ `
   ${SKY_HAZE === 'all' ? 'kFogNear = false;' : ''}
   vFogSky = kFogNear ? fogHorizon : kFogSky( ( vec4( mvPosition.xyz, 0.0 ) * viewMatrix ).xyz / max( vFogDepth, 1e-4 ) );
   if ( kFogNear && fogHorizon.r + fogHorizon.g + fogHorizon.b <= 0.0 ) vFogSky = fogColor;
+  vFogOut = kFogOutput( vFogSky );
 #endif
 `;
 // three.js mixes the fog colour in after tone mapping and output encoding, so a fog colour never matched the sky dome
 // (which is tone mapped): the far ground ended in a band of a different colour. Here the fog colour goes through the
 // same tone mapping and encoding as the surface it covers, in both render paths (straight to the canvas, or into the
 // HDR target where neither is applied yet), so fogged ground and the sky's horizon are the same colour.
+// On the canvas path the tone mapping and encoding of the haze colour are done per vertex (vFogOut): per pixel, on a
+// colour that varies (since R1-b), they cost the real phone 39-44 % of p95 frame time on route A, where on the old
+// uniform fogColor the GPU did them once per draw (docs/realism/phone-check/NOTES.md). The HDR target path encodes
+// linearly, which costs nothing.
 THREE.ShaderChunk.fog_fragment = /* glsl */ `
 #ifdef USE_FOG
   #ifdef FOG_EXP2
@@ -152,11 +174,11 @@ THREE.ShaderChunk.fog_fragment = /* glsl */ `
   #else
     float fogFactor = max( 1.0 - exp( - fogNear * fogNear * vFogDepth * vFogDepth ), smoothstep( fogFar * 0.6, fogFar, vFogDepth ) );
   #endif
-  vec3 kFogColor = vFogSky;
   #ifdef TONE_MAPPING
-    kFogColor = toneMapping( kFogColor );
+    vec3 kFogColor = vFogOut;
+  #else
+    vec3 kFogColor = linearToOutputTexel( vec4( vFogSky, 1.0 ) ).rgb;
   #endif
-  kFogColor = linearToOutputTexel( vec4( kFogColor, 1.0 ) ).rgb;
   gl_FragColor.rgb = mix( gl_FragColor.rgb, kFogColor, fogFactor );
 #endif
 `;
