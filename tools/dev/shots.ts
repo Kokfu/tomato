@@ -3,12 +3,15 @@
 //        [--quality=low|medium|high] [--jpeg] [--fps[=ms]]  (--fps: sample __k3d.fps for 5 s per view, writes <outDir>/fps.json)
 //        [--time=<hour 0..24>|day|evening|night] [--rain=<0..1>]  (N1-M6: the clock is stopped there; default a dry day at 09:40)
 //        [--cdp=http://localhost:9222]  (P0: the real phone's Chrome over adb; the viewport is the phone's own)
+// R3 (photo-match.mts): <json views> may be `@file.json`. `--clean`: only the world is shot (no HUD, no player's car).
+//        A view's `cam: { x, z, eye, yaw, pitch, fov }` places the inspection camera exactly (`eye` metres above the
+//        ground, vertical `fov`); `size: [w, h]` sets the viewport; `clear: r` waits for traffic to leave the camera.
 // A view: { name, lm?: landmarkId, lat?, lon?, yaw?, pitch?, dist?, fp?: boolean, map?: boolean, wait?: ms, time?, rain?,
 //           car?: heading (N3-M3: drive the player's car from x, z),
 //           signal?: { jct, group, redFor }, probe?: [x, z, r], until?: 'yield'|'signal', untilMs? }  (N2-M3: phase `group` of junction `jct` has been red
 //           `redFor` s at the shot; probe logs the vehicles within r m and why the stopped ones stopped)
 import { chromium } from '@playwright/test';
-import { mkdirSync } from 'node:fs';
+import { mkdirSync, readFileSync } from 'node:fs';
 
 const [outDir, viewsJson, ...rest] = process.argv.slice(2);
 const opt = (k: string, d: string) => rest.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d; // N3-M2: keep any '=' in the value (a --url with ?flag=0 lost its '=0')
@@ -28,7 +31,8 @@ const setSky = (time: string | number | undefined, rain: string | number | undef
 }, [time, rain] as const);
 const settleS = +opt('settle', '0');
 const fpsOut: Record<string, any> = {};
-const views = JSON.parse(viewsJson);
+const views = JSON.parse(viewsJson.startsWith('@') ? readFileSync(viewsJson.slice(1), 'utf8') : viewsJson);
+const clean = rest.includes('--clean');
 mkdirSync(outDir, { recursive: true });
 
 // P0: --cdp=http://localhost:9222 shoots on an already-running Chrome (the real phone over adb: `adb reverse` for the
@@ -50,9 +54,12 @@ if (quality) await page.evaluate((q) => (document.querySelector(`#quality-seg [d
 await setSky(timeOpt, rainOpt);
 // N1-M6: the traffic and the walkers are loaded after `ready`
 await page.waitForFunction(() => { const l = (window as any).__k3d.life; return !l || (l.active && l.render.walkerTriangles > 0); }, null, { timeout: 30000 }).catch(() => errors.push('life not started'));
+if (clean) await page.addStyleTag({ content: '* { visibility: hidden !important } canvas#scene { visibility: visible !important }' });
 for (const v of views) {
-  await page.evaluate((v) => {
+  if (v.size) await page.setViewportSize({ width: v.size[0], height: v.size[1] });
+  await page.evaluate(([v, clean]) => {
     const k = (window as any).__k3d;
+    if (clean) k.driving.model.root.visible = false;
     if (k.driving.active && !v.car) k.driving.exit(k.player, true);
     if (v.lm) { const l = k.world.landmarks.landmarks.find((x: any) => x.id === v.lm); k.player.teleport(l.x + (v.dx ?? 0), l.z + (v.dz ?? 0)); }
     else if (v.lat !== undefined) k.teleportGeo(v.lat, v.lon);
@@ -65,7 +72,9 @@ for (const v of views) {
     if (v.quality) (document.querySelector(`#quality-seg [data-q="${v.quality}"]`) as HTMLElement).click();
     // N3-M3: `car: <heading>` stands the player's car at (x, z) facing that way and gets in (headlights, chase camera)
     if (v.car !== undefined && v.x !== undefined) { k.driving.adopt(v.x, v.z, v.car); k.driving.enter(k.player); }
-  }, v);
+    if (v.cam) { const c = v.cam; if (![c.x, c.z, c.eye, c.yaw, c.pitch, c.fov].every(Number.isFinite)) throw new Error(`${v.name}: cam needs numbers x, z, eye, yaw, pitch, fov`); k.fly.applyView({ name: v.name, x: c.x, y: k.world.height.sample(c.x, c.z) + c.eye, z: c.z, lat: 0, lon: 0, yaw: c.yaw, pitch: c.pitch, fov: c.fov }); }
+  }, [v, clean] as const);
+  if (v.cam) await page.waitForTimeout(400); // the world starts streaming around the camera on the next frames
   if (v.time !== undefined || v.rain !== undefined) await setSky(v.time, v.rain);
   await page.waitForFunction(() => (window as any).__k3d.world.chunks.progress() >= 0.999, null, { timeout: 60000 }).catch(() => errors.push('chunk load timeout'));
   await page.waitForFunction(() => (window as any).__k3d.world.landmarkModels?.settled !== false, null, { timeout: 30000 }).catch(() => errors.push('landmark model load timeout'));
@@ -77,7 +86,11 @@ for (const v of views) {
     const { jct, group, redFor } = v.signal, cycle = 36, at = 17 + redFor - jct * 7.3 + group * (cycle / 2) - (v.wait ?? 700) / 1000;
     t.time += (((at - t.time) % cycle) + cycle) % cycle; // forward only: the traffic's own timers compare against this clock
   }, v);
+  // (the ground under the camera, now that its chunk and any deck are there)
+  if (v.cam) await page.evaluate((c) => { const k = (window as any).__k3d; k.fly.position.y = k.world.collision.groundAt(c.x, c.z, k.world.height.sample(c.x, c.z) + 0.5).h + c.eye; }, v.cam);
   await page.waitForTimeout(v.wait ?? 700);
+  if (v.cam && v.clear) await page.waitForFunction(([c, r]) => !((window as any).__k3d.life?.traffic?.vehicles ?? []).some((q: any) => !q.dead && Math.hypot(q.x - c.x, q.z - c.z) < r), [v.cam, v.clear] as const, { timeout: 15000, polling: 100 })
+    .catch(() => console.log(`  ${v.name}: a vehicle stayed within ${v.clear} m of the camera`));
   // P3: `--settle=60` (with `?adapt=1` in --url): wait, at most that many seconds, until the adaptive quality has made no
   // change for 15 s, then shoot at what it settled on.
   if (settleS) {

@@ -1,0 +1,966 @@
+{
+ "run": "r3-sample",
+ "createdAt": "2026-12-01T03:56:47.907Z",
+ "gameCommit": "9921411",
+ "dryRun": false,
+ "options": {
+  "streets": [
+   "Main Bazaar",
+   "Jalan Padungan"
+  ],
+  "bbox": null,
+  "points": null,
+  "spacing": 50,
+  "max": 11,
+  "near": 20,
+  "eye": 2,
+  "pitch": null,
+  "time": 10,
+  "quality": "high",
+  "preferDaylight": true
+ },
+ "photoLicence": {
+  "name": "CC BY-SA 4.0",
+  "url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "note": "Photos from Mapillary (https://www.mapillary.com), each by the creator named; resized and set beside a game render."
+ },
+ "sheet": "docs/realism/photo-match/r3-sample/sheet.jpg",
+ "items": [
+  {
+   "index": 1,
+   "name": "01-jalan-main-bazaar-164990805577940",
+   "street": "Jalan Main Bazaar",
+   "image": {
+    "id": "164990805577940",
+    "url": "https://www.mapillary.com/app/?pKey=164990805577940",
+    "creator": "ronny_mile",
+    "capturedAt": "2018-05-21T05:13:01.876Z",
+    "localHour": 13.22,
+    "sequence": "fuyXOc2ISkNwD4wIZlnNfw",
+    "licence": "CC BY-SA 4.0",
+    "width": 1024,
+    "height": 768,
+    "cameraType": "perspective",
+    "cameraParameters": [
+     0.84998994180426,
+     0.000023308837613864,
+     -0.0000020755071526186
+    ]
+   },
+   "position": {
+    "lat": 1.5597322,
+    "lon": 110.3456879,
+    "heading": 121.58,
+    "computed": true
+   },
+   "camera": {
+    "x": 132.19,
+    "z": -136.25,
+    "eye": 2,
+    "yaw": -2.12194,
+    "pitch": 0.06162,
+    "pitchSource": "camera",
+    "hfov": 60.93,
+    "vfov": 47.61,
+    "fovSource": "camera",
+    "size": [
+     960,
+     720
+    ]
+   },
+   "street_fit": {
+    "distance": 1.5,
+    "headingOffAxis": 3.4
+   },
+   "files": {
+    "photo": "docs/realism/photo-match/_cache/photos/164990805577940.jpg",
+    "render": "docs/realism/photo-match/_cache/render/r3-sample/01-jalan-main-bazaar-164990805577940.jpg",
+    "pair": "docs/realism/photo-match/r3-sample/pairs/01-jalan-main-bazaar-164990805577940.jpg"
+   }
+  },
+  {
+   "index": 2,
+   "name": "02-jalan-main-bazaar-308371670899304",
+   "street": "Jalan Main Bazaar",
+   "image": {
+    "id": "308371670899304",
+    "url": "https://www.mapillary.com/app/?pKey=308371670899304",
+    "creator": "ronny_mile",
+    "capturedAt": "2018-05-21T05:13:07.866Z",
+    "localHour": 13.22,
+    "sequence": "fuyXOc2ISkNwD4wIZlnNfw",
+    "licence": "CC BY-SA 4.0",
+    "width": 1024,
+    "height": 768,
+    "cameraType": "perspective",
+    "cameraParameters": [
+     0.85000199388686,
+     -0.000018456624177917,
+     -0.000012206269944435
+    ]
+   },
+   "position": {
+    "lat": 1.5594898,
+    "lon": 110.3460722,
+    "heading": 125.87,
+    "computed": true
+   },
+   "camera": {
+    "x": 174.95,
+    "z": -109.45,
+    "eye": 2,
+    "yaw": -2.19684,
+    "pitch": 0.06512,
+    "pitchSource": "camera",
+    "hfov": 60.93,
+    "vfov": 47.61,
+    "fovSource": "camera",
+    "size": [
+     960,
+     720
+    ]
+   },
+   "street_fit": {
+    "distance": 1,
+    "headingOffAxis": 0.9
+   },
+   "files": {
+    "photo": "docs/realism/photo-match/_cache/photos/308371670899304.jpg",
+    "render": "docs/realism/photo-match/_cache/render/r3-sample/02-jalan-main-bazaar-308371670899304.jpg",
+    "pair": "docs/realism/photo-match/r3-sample/pairs/02-jalan-main-bazaar-308371670899304.jpg"
+   }
+  },
+  {
+   "index": 3,
+   "name": "03-jalan-main-bazaar-204178978210354",
+   "street": "Jalan Main Bazaar",
+   "image": {
+    "id": "204178978210354",
+    "url": "https://www.mapillary.com/app/?pKey=204178978210354",
+    "creator": "ronny_mile",
+    "capturedAt": "2018-05-21T05:13:14.254Z",
+    "localHour": 13.22,
+    "sequence": "fuyXOc2ISkNwD4wIZlnNfw",
+    "licence": "CC BY-SA 4.0",
+    "width": 1024,
+    "height": 768,
+    "cameraType": "perspective",
+    "cameraParameters": [
+     0.85000564130934,
+     -0.00014742929490722,
+     -0.00010990030539447
+    ]
+   },
+   "position": {
+    "lat": 1.5591737,
+    "lon": 110.3465339,
+    "heading": 126.6,
+    "computed": true
+   },
+   "camera": {
+    "x": 226.33,
+    "z": -74.49,
+    "eye": 2,
+    "yaw": -2.2096,
+    "pitch": 0.04397,
+    "pitchSource": "camera",
+    "hfov": 60.93,
+    "vfov": 47.61,
+    "fovSource": "camera",
+    "size": [
+     960,
+     720
+    ]
+   },
+   "street_fit": {
+    "distance": 1.8,
+    "headingOffAxis": 1.7
+   },
+   "files": {
+    "photo": "docs/realism/photo-match/_cache/photos/204178978210354.jpg",
+    "render": "docs/realism/photo-match/_cache/render/r3-sample/03-jalan-main-bazaar-204178978210354.jpg",
+    "pair": "docs/realism/photo-match/r3-sample/pairs/03-jalan-main-bazaar-204178978210354.jpg"
+   }
+  },
+  {
+   "index": 4,
+   "name": "04-jalan-main-bazaar-1917737385057870",
+   "street": "Jalan Main Bazaar",
+   "image": {
+    "id": "1917737385057870",
+    "url": "https://www.mapillary.com/app/?pKey=1917737385057870",
+    "creator": "ronny_mile",
+    "capturedAt": "2018-05-21T05:13:23.889Z",
+    "localHour": 13.22,
+    "sequence": "fuyXOc2ISkNwD4wIZlnNfw",
+    "licence": "CC BY-SA 4.0",
+    "width": 1024,
+    "height": 768,
+    "cameraType": "perspective",
+    "cameraParameters": [
+     0.84997980088289,
+     -0.000072725630316137,
+     -0.000094845292340861
+    ]
+   },
+   "position": {
+    "lat": 1.5588865,
+    "lon": 110.3469345,
+    "heading": 126.08,
+    "computed": true
+   },
+   "camera": {
+    "x": 270.91,
+    "z": -42.73,
+    "eye": 2,
+    "yaw": -2.20055,
+    "pitch": 0.05181,
+    "pitchSource": "camera",
+    "hfov": 60.93,
+    "vfov": 47.61,
+    "fovSource": "camera",
+    "size": [
+     960,
+     720
+    ]
+   },
+   "street_fit": {
+    "distance": 1.3,
+    "headingOffAxis": 1.1
+   },
+   "files": {
+    "photo": "docs/realism/photo-match/_cache/photos/1917737385057870.jpg",
+    "render": "docs/realism/photo-match/_cache/render/r3-sample/04-jalan-main-bazaar-1917737385057870.jpg",
+    "pair": "docs/realism/photo-match/r3-sample/pairs/04-jalan-main-bazaar-1917737385057870.jpg"
+   }
+  },
+  {
+   "index": 5,
+   "name": "05-jalan-main-bazaar-901500843743326",
+   "street": "Jalan Main Bazaar",
+   "image": {
+    "id": "901500843743326",
+    "url": "https://www.mapillary.com/app/?pKey=901500843743326",
+    "creator": "ronny_mile",
+    "capturedAt": "2018-05-21T05:13:35.684Z",
+    "localHour": 13.23,
+    "sequence": "fuyXOc2ISkNwD4wIZlnNfw",
+    "licence": "CC BY-SA 4.0",
+    "width": 1024,
+    "height": 768,
+    "cameraType": "perspective",
+    "cameraParameters": [
+     0.85,
+     0,
+     0
+    ]
+   },
+   "position": {
+    "lat": 1.5585998,
+    "lon": 110.3473496,
+    "heading": 124.51,
+    "computed": true
+   },
+   "camera": {
+    "x": 317.1,
+    "z": -11.04,
+    "eye": 2,
+    "yaw": -2.17307,
+    "pitch": 0.08017,
+    "pitchSource": "camera",
+    "hfov": 60.93,
+    "vfov": 47.61,
+    "fovSource": "camera",
+    "size": [
+     960,
+     720
+    ]
+   },
+   "street_fit": {
+    "distance": 0.3,
+    "headingOffAxis": 2.6
+   },
+   "files": {
+    "photo": "docs/realism/photo-match/_cache/photos/901500843743326.jpg",
+    "render": "docs/realism/photo-match/_cache/render/r3-sample/05-jalan-main-bazaar-901500843743326.jpg",
+    "pair": "docs/realism/photo-match/r3-sample/pairs/05-jalan-main-bazaar-901500843743326.jpg"
+   }
+  },
+  {
+   "index": 6,
+   "name": "06-jalan-main-bazaar-4317038535018910",
+   "street": "Jalan Main Bazaar",
+   "image": {
+    "id": "4317038535018910",
+    "url": "https://www.mapillary.com/app/?pKey=4317038535018910",
+    "creator": "ronny_mile",
+    "capturedAt": "2018-05-21T05:13:42.174Z",
+    "localHour": 13.23,
+    "sequence": "fuyXOc2ISkNwD4wIZlnNfw",
+    "licence": "CC BY-SA 4.0",
+    "width": 1024,
+    "height": 768,
+    "cameraType": "perspective",
+    "cameraParameters": [
+     0.85007644136735,
+     -0.0000061875072960713,
+     0.0000013896519888995
+    ]
+   },
+   "position": {
+    "lat": 1.5583053,
+    "lon": 110.3478794,
+    "heading": 116.67,
+    "computed": true
+   },
+   "camera": {
+    "x": 376.05,
+    "z": 21.53,
+    "eye": 2,
+    "yaw": -2.03624,
+    "pitch": 0.06641,
+    "pitchSource": "camera",
+    "hfov": 60.93,
+    "vfov": 47.61,
+    "fovSource": "camera",
+    "size": [
+     960,
+     720
+    ]
+   },
+   "street_fit": {
+    "distance": 2.4,
+    "headingOffAxis": 5.3
+   },
+   "files": {
+    "photo": "docs/realism/photo-match/_cache/photos/4317038535018910.jpg",
+    "render": "docs/realism/photo-match/_cache/render/r3-sample/06-jalan-main-bazaar-4317038535018910.jpg",
+    "pair": "docs/realism/photo-match/r3-sample/pairs/06-jalan-main-bazaar-4317038535018910.jpg"
+   }
+  },
+  {
+   "index": 7,
+   "name": "07-jalan-main-bazaar-2057967998053425",
+   "street": "Jalan Main Bazaar",
+   "image": {
+    "id": "2057967998053425",
+    "url": "https://www.mapillary.com/app/?pKey=2057967998053425",
+    "creator": "filipb",
+    "capturedAt": "2024-09-26T06:16:24.249Z",
+    "localHour": 14.27,
+    "sequence": "gqvVZdMywopFALNstSCYkh",
+    "licence": "CC BY-SA 4.0",
+    "width": 1024,
+    "height": 768,
+    "cameraType": "perspective",
+    "cameraParameters": [
+     0.65179934115272,
+     -0.0095091163015168,
+     -0.0040318822949678
+    ]
+   },
+   "position": {
+    "lat": 1.5578193,
+    "lon": 110.3482981,
+    "heading": 302.88,
+    "computed": true
+   },
+   "camera": {
+    "x": 422.65,
+    "z": 75.26,
+    "eye": 2,
+    "yaw": 0.99691,
+    "pitch": 0.15373,
+    "pitchSource": "camera",
+    "hfov": 74.98,
+    "vfov": 59.83,
+    "fovSource": "camera",
+    "size": [
+     960,
+     720
+    ]
+   },
+   "street_fit": {
+    "distance": 16.6,
+    "headingOffAxis": 18.6
+   },
+   "files": {
+    "photo": "docs/realism/photo-match/_cache/photos/2057967998053425.jpg",
+    "render": "docs/realism/photo-match/_cache/render/r3-sample/07-jalan-main-bazaar-2057967998053425.jpg",
+    "pair": "docs/realism/photo-match/r3-sample/pairs/07-jalan-main-bazaar-2057967998053425.jpg"
+   }
+  },
+  {
+   "index": 8,
+   "name": "08-jalan-padungan-479041276710535",
+   "street": "Jalan Padungan",
+   "image": {
+    "id": "479041276710535",
+    "url": "https://www.mapillary.com/app/?pKey=479041276710535",
+    "creator": "ronny_mile",
+    "capturedAt": "2018-05-21T05:16:11.844Z",
+    "localHour": 13.27,
+    "sequence": "fuyXOc2ISkNwD4wIZlnNfw",
+    "licence": "CC BY-SA 4.0",
+    "width": 1024,
+    "height": 768,
+    "cameraType": "perspective",
+    "cameraParameters": [
+     0.74087359552833,
+     0.0034735616990129,
+     0.00083687544463192
+    ]
+   },
+   "position": {
+    "lat": 1.5563893,
+    "lon": 110.3541025,
+    "heading": 286.92,
+    "computed": true
+   },
+   "camera": {
+    "x": 1068.55,
+    "z": 233.39,
+    "eye": 2,
+    "yaw": 1.2755,
+    "pitch": 0.07627,
+    "pitchSource": "camera",
+    "hfov": 68.03,
+    "vfov": 53.69,
+    "fovSource": "camera",
+    "size": [
+     960,
+     720
+    ]
+   },
+   "street_fit": {
+    "distance": 2.3,
+    "headingOffAxis": 7.9
+   },
+   "files": {
+    "photo": "docs/realism/photo-match/_cache/photos/479041276710535.jpg",
+    "render": "docs/realism/photo-match/_cache/render/r3-sample/08-jalan-padungan-479041276710535.jpg",
+    "pair": "docs/realism/photo-match/r3-sample/pairs/08-jalan-padungan-479041276710535.jpg"
+   }
+  },
+  {
+   "index": 9,
+   "name": "09-jalan-padungan-532709494405697",
+   "street": "Jalan Padungan",
+   "image": {
+    "id": "532709494405697",
+    "url": "https://www.mapillary.com/app/?pKey=532709494405697",
+    "creator": "evelyn_kong",
+    "capturedAt": "2018-05-23T06:59:37.557Z",
+    "localHour": 14.99,
+    "sequence": "6c18799a-6f83-4c0a-b1f9-569cd673062f",
+    "licence": "CC BY-SA 4.0",
+    "width": 1024,
+    "height": 768,
+    "cameraType": "perspective",
+    "cameraParameters": [
+     0.70196519101864,
+     0.011069498162679,
+     -0.018882191609832
+    ]
+   },
+   "position": {
+    "lat": 1.5538357,
+    "lon": 110.3580136,
+    "heading": 123.36,
+    "computed": true
+   },
+   "camera": {
+    "x": 1503.78,
+    "z": 515.75,
+    "eye": 2,
+    "yaw": -2.15302,
+    "pitch": 0.08752,
+    "pitchSource": "camera",
+    "hfov": 70.92,
+    "vfov": 56.22,
+    "fovSource": "camera",
+    "size": [
+     960,
+     720
+    ]
+   },
+   "street_fit": {
+    "distance": 4.3,
+    "headingOffAxis": 7.8
+   },
+   "files": {
+    "photo": "docs/realism/photo-match/_cache/photos/532709494405697.jpg",
+    "render": "docs/realism/photo-match/_cache/render/r3-sample/09-jalan-padungan-532709494405697.jpg",
+    "pair": "docs/realism/photo-match/r3-sample/pairs/09-jalan-padungan-532709494405697.jpg"
+   }
+  },
+  {
+   "index": 10,
+   "name": "10-jalan-padungan-378771380172619",
+   "street": "Jalan Padungan",
+   "image": {
+    "id": "378771380172619",
+    "url": "https://www.mapillary.com/app/?pKey=378771380172619",
+    "creator": "addx",
+    "capturedAt": "2019-07-09T04:04:42.317Z",
+    "localHour": 12.08,
+    "sequence": "hp7q5wgyjdto5viz6gecfg",
+    "licence": "CC BY-SA 4.0",
+    "width": 1024,
+    "height": 576,
+    "cameraType": "perspective",
+    "cameraParameters": [
+     0.72497258331533,
+     0.014409826130947,
+     -0.039961259248558
+    ]
+   },
+   "position": {
+    "lat": 1.5540638,
+    "lon": 110.3592845,
+    "heading": 90.47,
+    "computed": true
+   },
+   "camera": {
+    "x": 1645.2,
+    "z": 490.53,
+    "eye": 2,
+    "yaw": -1.57908,
+    "pitch": 0.21843,
+    "pitchSource": "camera",
+    "hfov": 69.19,
+    "vfov": 42.41,
+    "fovSource": "camera",
+    "size": [
+     960,
+     540
+    ]
+   },
+   "street_fit": {
+    "distance": 17.4,
+    "headingOffAxis": 59.7
+   },
+   "files": {
+    "photo": "docs/realism/photo-match/_cache/photos/378771380172619.jpg",
+    "render": "docs/realism/photo-match/_cache/render/r3-sample/10-jalan-padungan-378771380172619.jpg",
+    "pair": "docs/realism/photo-match/r3-sample/pairs/10-jalan-padungan-378771380172619.jpg"
+   }
+  },
+  {
+   "index": 11,
+   "name": "11-jalan-padungan-500379007772429",
+   "street": "Jalan Padungan",
+   "image": {
+    "id": "500379007772429",
+    "url": "https://www.mapillary.com/app/?pKey=500379007772429",
+    "creator": "addx",
+    "capturedAt": "2019-07-08T05:07:13.149Z",
+    "localHour": 13.12,
+    "sequence": "3y1j7cpgoh754w4l4x83ct",
+    "licence": "CC BY-SA 4.0",
+    "width": 1024,
+    "height": 576,
+    "cameraType": "perspective",
+    "cameraParameters": [
+     1.0035754848313,
+     0.0091433155925498,
+     0.00041764227297875
+    ]
+   },
+   "position": {
+    "lat": 1.5530212,
+    "lon": 110.3595355,
+    "heading": 281.67,
+    "computed": true
+   },
+   "camera": {
+    "x": 1673.13,
+    "z": 605.82,
+    "eye": 2,
+    "yaw": 1.36718,
+    "pitch": 0.13184,
+    "pitchSource": "camera",
+    "hfov": 52.97,
+    "vfov": 31.31,
+    "fovSource": "camera",
+    "size": [
+     960,
+     540
+    ]
+   },
+   "street_fit": {
+    "distance": 13.7,
+    "headingOffAxis": 26
+   },
+   "files": {
+    "photo": "docs/realism/photo-match/_cache/photos/500379007772429.jpg",
+    "render": "docs/realism/photo-match/_cache/render/r3-sample/11-jalan-padungan-500379007772429.jpg",
+    "pair": "docs/realism/photo-match/r3-sample/pairs/11-jalan-padungan-500379007772429.jpg"
+   }
+  },
+  {
+   "index": 12,
+   "name": "12-jalan-padungan-161278229265696",
+   "street": "Jalan Padungan",
+   "image": {
+    "id": "161278229265696",
+    "url": "https://www.mapillary.com/app/?pKey=161278229265696",
+    "creator": "addx",
+    "capturedAt": "2019-07-09T04:05:15.366Z",
+    "localHour": 12.09,
+    "sequence": "hp7q5wgyjdto5viz6gecfg",
+    "licence": "CC BY-SA 4.0",
+    "width": 1024,
+    "height": 576,
+    "cameraType": "perspective",
+    "cameraParameters": [
+     0.72497258331533,
+     0.014409826130947,
+     -0.039961259248558
+    ]
+   },
+   "position": {
+    "lat": 1.5525903,
+    "lon": 110.3610831,
+    "heading": 96.55,
+    "computed": true
+   },
+   "camera": {
+    "x": 1845.35,
+    "z": 653.46,
+    "eye": 2,
+    "yaw": -1.68508,
+    "pitch": 0.1958,
+    "pitchSource": "camera",
+    "hfov": 69.19,
+    "vfov": 42.41,
+    "fovSource": "camera",
+    "size": [
+     960,
+     540
+    ]
+   },
+   "street_fit": {
+    "distance": 1.2,
+    "headingOffAxis": 1.4
+   },
+   "files": {
+    "photo": "docs/realism/photo-match/_cache/photos/161278229265696.jpg",
+    "render": "docs/realism/photo-match/_cache/render/r3-sample/12-jalan-padungan-161278229265696.jpg",
+    "pair": "docs/realism/photo-match/r3-sample/pairs/12-jalan-padungan-161278229265696.jpg"
+   }
+  },
+  {
+   "index": 13,
+   "name": "13-jalan-padungan-330796228465936",
+   "street": "Jalan Padungan",
+   "image": {
+    "id": "330796228465936",
+    "url": "https://www.mapillary.com/app/?pKey=330796228465936",
+    "creator": "addx",
+    "capturedAt": "2019-07-09T04:05:27.337Z",
+    "localHour": 12.09,
+    "sequence": "hp7q5wgyjdto5viz6gecfg",
+    "licence": "CC BY-SA 4.0",
+    "width": 1024,
+    "height": 576,
+    "cameraType": "perspective",
+    "cameraParameters": [
+     0.9340340261059,
+     -0.0017109248146809,
+     -0.0015183515469996
+    ]
+   },
+   "position": {
+    "lat": 1.5524526,
+    "lon": 110.3624765,
+    "heading": 91.52,
+    "computed": true
+   },
+   "camera": {
+    "x": 2000.41,
+    "z": 668.68,
+    "eye": 2,
+    "yaw": -1.59735,
+    "pitch": 0.1719,
+    "pitchSource": "camera",
+    "hfov": 56.32,
+    "vfov": 33.52,
+    "fovSource": "camera",
+    "size": [
+     960,
+     540
+    ]
+   },
+   "street_fit": {
+    "distance": 2.8,
+    "headingOffAxis": 4.3
+   },
+   "files": {
+    "photo": "docs/realism/photo-match/_cache/photos/330796228465936.jpg",
+    "render": "docs/realism/photo-match/_cache/render/r3-sample/13-jalan-padungan-330796228465936.jpg",
+    "pair": "docs/realism/photo-match/r3-sample/pairs/13-jalan-padungan-330796228465936.jpg"
+   }
+  },
+  {
+   "index": 14,
+   "name": "14-jalan-padungan-227266232066014",
+   "street": "Jalan Padungan",
+   "image": {
+    "id": "227266232066014",
+    "url": "https://www.mapillary.com/app/?pKey=227266232066014",
+    "creator": "addx",
+    "capturedAt": "2019-07-09T04:06:08.425Z",
+    "localHour": 12.1,
+    "sequence": "hp7q5wgyjdto5viz6gecfg",
+    "licence": "CC BY-SA 4.0",
+    "width": 1024,
+    "height": 576,
+    "cameraType": "perspective",
+    "cameraParameters": [
+     0.75587841305505,
+     0.00013310075157121,
+     -0.0078915121322806
+    ]
+   },
+   "position": {
+    "lat": 1.5523218,
+    "lon": 110.3639723,
+    "heading": 91.13,
+    "computed": true
+   },
+   "camera": {
+    "x": 2166.85,
+    "z": 683.15,
+    "eye": 2,
+    "yaw": -1.5906,
+    "pitch": 0.21037,
+    "pitchSource": "camera",
+    "hfov": 66.97,
+    "vfov": 40.82,
+    "fovSource": "camera",
+    "size": [
+     960,
+     540
+    ]
+   },
+   "street_fit": {
+    "distance": 3.8,
+    "headingOffAxis": 3.2
+   },
+   "files": {
+    "photo": "docs/realism/photo-match/_cache/photos/227266232066014.jpg",
+    "render": "docs/realism/photo-match/_cache/render/r3-sample/14-jalan-padungan-227266232066014.jpg",
+    "pair": "docs/realism/photo-match/r3-sample/pairs/14-jalan-padungan-227266232066014.jpg"
+   }
+  },
+  {
+   "index": 15,
+   "name": "15-jalan-padungan-526005831745776",
+   "street": "Jalan Padungan",
+   "image": {
+    "id": "526005831745776",
+    "url": "https://www.mapillary.com/app/?pKey=526005831745776",
+    "creator": "addx",
+    "capturedAt": "2019-07-09T04:06:21.234Z",
+    "localHour": 12.11,
+    "sequence": "hp7q5wgyjdto5viz6gecfg",
+    "licence": "CC BY-SA 4.0",
+    "width": 1024,
+    "height": 576,
+    "cameraType": "perspective",
+    "cameraParameters": [
+     0.75587841305505,
+     0.00013310075157121,
+     -0.0078915121322806
+    ]
+   },
+   "position": {
+    "lat": 1.5523057,
+    "lon": 110.3649289,
+    "heading": 84.73,
+    "computed": true
+   },
+   "camera": {
+    "x": 2273.3,
+    "z": 684.92,
+    "eye": 2,
+    "yaw": -1.47879,
+    "pitch": 0.21126,
+    "pitchSource": "camera",
+    "hfov": 66.97,
+    "vfov": 40.82,
+    "fovSource": "camera",
+    "size": [
+     960,
+     540
+    ]
+   },
+   "street_fit": {
+    "distance": 9.2,
+    "headingOffAxis": 12
+   },
+   "files": {
+    "photo": "docs/realism/photo-match/_cache/photos/526005831745776.jpg",
+    "render": "docs/realism/photo-match/_cache/render/r3-sample/15-jalan-padungan-526005831745776.jpg",
+    "pair": "docs/realism/photo-match/r3-sample/pairs/15-jalan-padungan-526005831745776.jpg"
+   }
+  },
+  {
+   "index": 16,
+   "name": "16-jalan-padungan-774566259895165",
+   "street": "Jalan Padungan",
+   "image": {
+    "id": "774566259895165",
+    "url": "https://www.mapillary.com/app/?pKey=774566259895165",
+    "creator": "addx",
+    "capturedAt": "2019-07-09T04:06:33.326Z",
+    "localHour": 12.11,
+    "sequence": "hp7q5wgyjdto5viz6gecfg",
+    "licence": "CC BY-SA 4.0",
+    "width": 1024,
+    "height": 576,
+    "cameraType": "perspective",
+    "cameraParameters": [
+     0.75587841305505,
+     0.00013310075157121,
+     -0.0078915121322806
+    ]
+   },
+   "position": {
+    "lat": 1.552333,
+    "lon": 110.3659314,
+    "heading": 85.89,
+    "computed": true
+   },
+   "camera": {
+    "x": 2384.87,
+    "z": 681.91,
+    "eye": 2,
+    "yaw": -1.49898,
+    "pitch": 0.2127,
+    "pitchSource": "camera",
+    "hfov": 66.97,
+    "vfov": 40.82,
+    "fovSource": "camera",
+    "size": [
+     960,
+     540
+    ]
+   },
+   "street_fit": {
+    "distance": 17.4,
+    "headingOffAxis": 15.9
+   },
+   "files": {
+    "photo": "docs/realism/photo-match/_cache/photos/774566259895165.jpg",
+    "render": "docs/realism/photo-match/_cache/render/r3-sample/16-jalan-padungan-774566259895165.jpg",
+    "pair": "docs/realism/photo-match/r3-sample/pairs/16-jalan-padungan-774566259895165.jpg"
+   }
+  },
+  {
+   "index": 17,
+   "name": "17-jalan-padungan-828383044432715",
+   "street": "Jalan Padungan",
+   "image": {
+    "id": "828383044432715",
+    "url": "https://www.mapillary.com/app/?pKey=828383044432715",
+    "creator": "ronny_mile",
+    "capturedAt": "2018-05-25T01:15:16.704Z",
+    "localHour": 9.25,
+    "sequence": "d8b473e9-98a4-44bb-a5ef-aaa247f995b7",
+    "licence": "CC BY-SA 4.0",
+    "width": 1024,
+    "height": 768,
+    "cameraType": "perspective",
+    "cameraParameters": [
+     0.76382889215438,
+     -0.000012155571939142,
+     -0.0016890219009143
+    ]
+   },
+   "position": {
+    "lat": 1.5508606,
+    "lon": 110.3669188,
+    "heading": 328.5,
+    "computed": true
+   },
+   "camera": {
+    "x": 2494.74,
+    "z": 844.72,
+    "eye": 2,
+    "yaw": 0.54971,
+    "pitch": 0.03166,
+    "pitchSource": "camera",
+    "hfov": 66.42,
+    "vfov": 52.3,
+    "fovSource": "camera",
+    "size": [
+     960,
+     720
+    ]
+   },
+   "street_fit": {
+    "distance": 4,
+    "headingOffAxis": 2.4
+   },
+   "files": {
+    "photo": "docs/realism/photo-match/_cache/photos/828383044432715.jpg",
+    "render": "docs/realism/photo-match/_cache/render/r3-sample/17-jalan-padungan-828383044432715.jpg",
+    "pair": "docs/realism/photo-match/r3-sample/pairs/17-jalan-padungan-828383044432715.jpg"
+   }
+  },
+  {
+   "index": 18,
+   "name": "18-jalan-padungan-175886937873918",
+   "street": "Jalan Padungan",
+   "image": {
+    "id": "175886937873918",
+    "url": "https://www.mapillary.com/app/?pKey=175886937873918",
+    "creator": "ronny_mile",
+    "capturedAt": "2018-05-25T01:14:56.492Z",
+    "localHour": 9.25,
+    "sequence": "d8b473e9-98a4-44bb-a5ef-aaa247f995b7",
+    "licence": "CC BY-SA 4.0",
+    "width": 1024,
+    "height": 768,
+    "cameraType": "perspective",
+    "cameraParameters": [
+     0.76382889215438,
+     -0.000012155571939142,
+     -0.0016890219009143
+    ]
+   },
+   "position": {
+    "lat": 1.5496222,
+    "lon": 110.368082,
+    "heading": 305.32,
+    "computed": true
+   },
+   "camera": {
+    "x": 2624.19,
+    "z": 981.64,
+    "eye": 2,
+    "yaw": 0.95431,
+    "pitch": 0.07377,
+    "pitchSource": "camera",
+    "hfov": 66.42,
+    "vfov": 52.3,
+    "fovSource": "camera",
+    "size": [
+     960,
+     720
+    ]
+   },
+   "street_fit": {
+    "distance": 1.6,
+    "headingOffAxis": 3.4
+   },
+   "files": {
+    "photo": "docs/realism/photo-match/_cache/photos/175886937873918.jpg",
+    "render": "docs/realism/photo-match/_cache/render/r3-sample/18-jalan-padungan-175886937873918.jpg",
+    "pair": "docs/realism/photo-match/r3-sample/pairs/18-jalan-padungan-175886937873918.jpg"
+   }
+  }
+ ]
+}

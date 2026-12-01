@@ -320,3 +320,28 @@ Height Maps v2, CC BY 4.0" in `manifest.json`'s attribution list; the same credi
 credits panel (`src/ui/Credits.ts`), on the start and pause screens (`index.html`) and in `README.md`. Changes made to
 the data: cut to the area, shifted to fit the map, reduced to one position and height per tree. No imagery is used or
 shipped. No download for the player besides the chunk fields.
+
+## R3 photo-match sample: `docs/realism/photo-match/r3-sample/` (2026-12-01)
+
+Real-versus-game comparison pairs and their contact sheet. Not shipped with the game. The photos are from Mapillary (https://www.mapillary.com), © their creators, CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), resized and set beside a game render; the pairs and the sheet are shared under the same licence. Each pair carries its attribution; `manifest.json` has the coordinates and headings.
+
+| Mapillary image | creator | captured | street |
+|---|---|---|---|
+| https://www.mapillary.com/app/?pKey=164990805577940 | ronny_mile | 2018-05-21 | Jalan Main Bazaar |
+| https://www.mapillary.com/app/?pKey=308371670899304 | ronny_mile | 2018-05-21 | Jalan Main Bazaar |
+| https://www.mapillary.com/app/?pKey=204178978210354 | ronny_mile | 2018-05-21 | Jalan Main Bazaar |
+| https://www.mapillary.com/app/?pKey=1917737385057870 | ronny_mile | 2018-05-21 | Jalan Main Bazaar |
+| https://www.mapillary.com/app/?pKey=901500843743326 | ronny_mile | 2018-05-21 | Jalan Main Bazaar |
+| https://www.mapillary.com/app/?pKey=4317038535018910 | ronny_mile | 2018-05-21 | Jalan Main Bazaar |
+| https://www.mapillary.com/app/?pKey=2057967998053425 | filipb | 2024-09-26 | Jalan Main Bazaar |
+| https://www.mapillary.com/app/?pKey=479041276710535 | ronny_mile | 2018-05-21 | Jalan Padungan |
+| https://www.mapillary.com/app/?pKey=532709494405697 | evelyn_kong | 2018-05-23 | Jalan Padungan |
+| https://www.mapillary.com/app/?pKey=378771380172619 | addx | 2019-07-09 | Jalan Padungan |
+| https://www.mapillary.com/app/?pKey=500379007772429 | addx | 2019-07-08 | Jalan Padungan |
+| https://www.mapillary.com/app/?pKey=161278229265696 | addx | 2019-07-09 | Jalan Padungan |
+| https://www.mapillary.com/app/?pKey=330796228465936 | addx | 2019-07-09 | Jalan Padungan |
+| https://www.mapillary.com/app/?pKey=227266232066014 | addx | 2019-07-09 | Jalan Padungan |
+| https://www.mapillary.com/app/?pKey=526005831745776 | addx | 2019-07-09 | Jalan Padungan |
+| https://www.mapillary.com/app/?pKey=774566259895165 | addx | 2019-07-09 | Jalan Padungan |
+| https://www.mapillary.com/app/?pKey=828383044432715 | ronny_mile | 2018-05-25 | Jalan Padungan |
+| https://www.mapillary.com/app/?pKey=175886937873918 | ronny_mile | 2018-05-25 | Jalan Padungan |
