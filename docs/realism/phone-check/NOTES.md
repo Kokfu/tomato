@@ -65,7 +65,7 @@ straight after a 203.5 ms frame that compiled nothing. Seen once in three runs.
 slowdown arrives between `5f36d6b` and `6852418`. The only game-code change there is `e36dbbb` (R3 adds a tool).
 It was measured only on the emulated phone.
 
-**Inference, not tested:** the likelier part of `e36dbbb` is the sky-coloured haze (`atmosphere.ts` `SKY_FOG`), which
+**Inference, not tested (not supported by the later run below):** the likelier part of `e36dbbb` is the sky-coloured haze (`atmosphere.ts` `SKY_FOG`), which
 runs in every fogged material's fragment shader; the far-tower windows (`Materials.ts` `wallsPlain`) touch only far
 walls. Only A was run against `5f36d6b`; C, E, F and M were not.
 
@@ -80,3 +80,32 @@ in these runs.
 
 `bench-routes.json`, `bench-museum-hill.json`, `bench-a-vs-5f36d6b.json` (compact, from
 `tools/dev/r2-bench-summary.mts`; `base` is the first build of each pair, so `5f36d6b` in the last file).
+
+## Haze fix `47ae188`, route A only (2026-12-02)
+
+**Result: FAIL, the fix does not recover the time** (+44 % against `55f8e57`). Stopped after route A as planned: C, E,
+F and museum hill were not run on `47ae188`.
+
+`47ae188` = `6852418` + `cdcccec` (heritage corner roofs, +78 triangles) + the cheaper haze. Same setup and gates as
+above, 2 alternating rounds, production build `pc-fix`. Every run has data, thermal status 0, no late compile.
+PC mean CPU 20 % (max 45 %); another project's test processes were still present.
+
+| Variant | p95 runs | p95 mean | change | median frame |
+|---|---|---|---|---|
+| `55f8e57` | 39.5 / 39.0 | 39.3 | | 29.2 / 29.4 |
+| `47ae188` | 59.2 / 54.1 | 56.7 | **+44 %** | 35.1 / 36.0 |
+| `47ae188` `farwin=0` | 59.4 / 59.2 | 59.3 | +51 % | 35.4 / 35.7 |
+| `47ae188` `skyhaze=all` | 55.1 / 53.9 | 54.5 | +39 % | 35.2 / 35.4 |
+
+The three `47ae188` variants do not differ beyond run-to-run spread (p95 flips between about 54 and 59), and match
+`6852418` earlier (54.2). So neither the far-tower windows nor the per-vertex sky colour is what costs the time on A.
+
+**Likely cause, from reading the shader, not tested:** `e36dbbb` also changed `fog_fragment`. Before it, the colour
+that is tone mapped and sRGB encoded there came from the uniform `fogColor`; since it, from the varying `vFogSky`. So
+`toneMapping()` and `linearToOutputTexel()` now run on a value that differs per pixel, in every fogged material. With a
+uniform input the Mali compiler can plausibly do that once per draw; with a varying it cannot. This also replaces the
+suspicion above (the per-vertex haze colour), which this run does not support. `skyhaze=off` was not run and would not
+test it, since the varying stays. A test: do the tone mapping and encoding of the haze colour in the vertex shader (or
+mix with the uniform where the haze is thin) and run A again.
+
+File: `bench-fix-a.json`.
