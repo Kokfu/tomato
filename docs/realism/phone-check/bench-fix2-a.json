@@ -1,0 +1,254 @@
+[
+ {
+  "build": "base",
+  "round": 1,
+  "when": "2026-12-01T16:24:27.659Z",
+  "name": "A stationary cold",
+  "medianMs": 29.7,
+  "p95Ms": 38.8,
+  "p99Ms": 41.2,
+  "worstMs": 56.6,
+  "over100": 0,
+  "over200": 0,
+  "maxTrisK": 422,
+  "maxCalls": 115,
+  "thermal": {
+   "before": {
+    "at": "2026-12-01T16:24:15.276Z",
+    "battery": 31,
+    "level": 100,
+    "gpu": 45,
+    "cluster0": 44,
+    "shell_frame": 31.203,
+    "cluster1": 45,
+    "thermalStatus": 0
+   },
+   "after": {
+    "at": "2026-12-01T16:24:27.378Z",
+    "battery": 31,
+    "level": 100,
+    "gpu": 53,
+    "cluster0": 47,
+    "shell_frame": 31.624,
+    "cluster1": 49,
+    "thermalStatus": 0
+   }
+  }
+ },
+ {
+  "build": "fix2",
+  "round": 1,
+  "when": "2026-12-01T16:24:57.478Z",
+  "name": "A stationary cold",
+  "medianMs": 32.6,
+  "p95Ms": 48.4,
+  "p99Ms": 54.2,
+  "worstMs": 60.9,
+  "over100": 0,
+  "over200": 0,
+  "maxTrisK": 428,
+  "maxCalls": 114,
+  "thermal": {
+   "before": {
+    "at": "2026-12-01T16:24:45.104Z",
+    "battery": 31,
+    "level": 100,
+    "gpu": 47,
+    "cluster0": 46,
+    "shell_frame": 31.73,
+    "cluster1": 47,
+    "thermalStatus": 0
+   },
+   "after": {
+    "at": "2026-12-01T16:24:57.161Z",
+    "battery": 31,
+    "level": 100,
+    "gpu": 55,
+    "cluster0": 48,
+    "shell_frame": 32.518,
+    "cluster1": 51,
+    "thermalStatus": 0
+   }
+  }
+ },
+ {
+  "build": "base",
+  "round": 2,
+  "when": "2026-12-01T16:25:34.214Z",
+  "name": "A stationary cold",
+  "medianMs": 29.2,
+  "p95Ms": 39.5,
+  "p99Ms": 45.5,
+  "worstMs": 48.9,
+  "over100": 0,
+  "over200": 0,
+  "maxTrisK": 422,
+  "maxCalls": 115,
+  "thermal": {
+   "before": {
+    "at": "2026-12-01T16:25:21.879Z",
+    "battery": 32,
+    "level": 100,
+    "gpu": 48,
+    "cluster0": 47,
+    "shell_frame": 32.981,
+    "cluster1": 48,
+    "thermalStatus": 0
+   },
+   "after": {
+    "at": "2026-12-01T16:25:33.937Z",
+    "battery": 32,
+    "level": 100,
+    "gpu": 55,
+    "cluster0": 49,
+    "shell_frame": 33.658,
+    "cluster1": 52,
+    "thermalStatus": 0
+   }
+  }
+ },
+ {
+  "build": "fix2",
+  "round": 2,
+  "when": "2026-12-01T16:26:11.275Z",
+  "name": "A stationary cold",
+  "medianMs": 32.4,
+  "p95Ms": 50.1,
+  "p99Ms": 56.4,
+  "worstMs": 68.3,
+  "over100": 0,
+  "over200": 0,
+  "maxTrisK": 428,
+  "maxCalls": 114,
+  "thermal": {
+   "before": {
+    "at": "2026-12-01T16:25:58.899Z",
+    "battery": 32,
+    "level": 100,
+    "gpu": 47,
+    "cluster0": 46,
+    "shell_frame": 33.276,
+    "cluster1": 47,
+    "thermalStatus": 0
+   },
+   "after": {
+    "at": "2026-12-01T16:26:10.986Z",
+    "battery": 32,
+    "level": 100,
+    "gpu": 55,
+    "cluster0": 49,
+    "shell_frame": 33.918,
+    "cluster1": 51,
+    "thermalStatus": 0
+   }
+  }
+ },
+ {
+  "build": "base",
+  "round": 3,
+  "when": "2026-12-01T16:26:48.409Z",
+  "name": "A stationary cold",
+  "medianMs": 29.3,
+  "p95Ms": 39.6,
+  "p99Ms": 44.5,
+  "worstMs": 51.1,
+  "over100": 0,
+  "over200": 0,
+  "maxTrisK": 422,
+  "maxCalls": 115,
+  "thermal": {
+   "before": {
+    "at": "2026-12-01T16:26:36.077Z",
+    "battery": 32,
+    "level": 100,
+    "gpu": 46,
+    "cluster0": 45,
+    "shell_frame": 33.373,
+    "cluster1": 47,
+    "thermalStatus": 0
+   },
+   "after": {
+    "at": "2026-12-01T16:26:48.136Z",
+    "battery": 32,
+    "level": 100,
+    "gpu": 56,
+    "cluster0": 49,
+    "shell_frame": 33.853,
+    "cluster1": 52,
+    "thermalStatus": 0
+   }
+  }
+ },
+ {
+  "build": "fix2",
+  "round": 3,
+  "when": "2026-12-01T16:27:25.355Z",
+  "name": "A stationary cold",
+  "medianMs": 32.1,
+  "p95Ms": 48,
+  "p99Ms": 52.7,
+  "worstMs": 54.4,
+  "over100": 0,
+  "over200": 0,
+  "maxTrisK": 429,
+  "maxCalls": 114,
+  "thermal": {
+   "before": {
+    "at": "2026-12-01T16:27:12.973Z",
+    "battery": 32,
+    "level": 100,
+    "gpu": 49,
+    "cluster0": 47,
+    "shell_frame": 33.414,
+    "cluster1": 48,
+    "thermalStatus": 0
+   },
+   "after": {
+    "at": "2026-12-01T16:27:25.079Z",
+    "battery": 33,
+    "level": 100,
+    "gpu": 55,
+    "cluster0": 49,
+    "shell_frame": 34.244,
+    "cluster1": 51,
+    "thermalStatus": 0
+   }
+  }
+ },
+ {
+  "build": "skyoff",
+  "round": 3,
+  "when": "2026-12-01T16:28:08.441Z",
+  "name": "A stationary cold",
+  "medianMs": 29.7,
+  "p95Ms": 39.6,
+  "p99Ms": 44.6,
+  "worstMs": 52.1,
+  "over100": 0,
+  "over200": 0,
+  "maxTrisK": 428,
+  "maxCalls": 114,
+  "thermal": {
+   "before": {
+    "at": "2026-12-01T16:27:56.070Z",
+    "battery": 33,
+    "level": 100,
+    "gpu": 48,
+    "cluster0": 47,
+    "shell_frame": 34.036,
+    "cluster1": 48,
+    "thermalStatus": 0
+   },
+   "after": {
+    "at": "2026-12-01T16:28:08.162Z",
+    "battery": 33,
+    "level": 100,
+    "gpu": 57,
+    "cluster0": 50,
+    "shell_frame": 34.442,
+    "cluster1": 53,
+    "thermalStatus": 0
+   }
+  }
+ }
+]

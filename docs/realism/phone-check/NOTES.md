@@ -109,3 +109,28 @@ test it, since the varying stays. A test: do the tone mapping and encoding of th
 mix with the uniform where the haze is thin) and run A again.
 
 File: `bench-fix-a.json`.
+
+## Haze fix 2 `f27cff8`, route A only (2026-12-02)
+
+**Result: FAIL, +26 % against `55f8e57`** (better than `47ae188`'s +44 %, still over +15 %). C, E, F and museum hill
+were not run on `f27cff8`. One extra round shows that with `?skyhaze=off` A is at the baseline.
+
+`f27cff8` = `47ae188` + haze colour tone mapped and encoded per vertex. Production build `pc-fix2`, same setup and
+gates. Every run has data, thermal status 0, no late compile, no frame over 100 ms. PC mean CPU 20 % (max 39 %).
+
+| Variant | round 1 | round 2 | rounds 1-2 mean | change | extra round 3 | median frame |
+|---|---|---|---|---|---|---|
+| `55f8e57` | 38.8 | 39.5 | 39.2 | | 39.6 | 29.7 / 29.2 / 29.3 |
+| `f27cff8` | 48.4 | 50.1 | 49.3 | **+26 %** | 48.0 (+21 %) | 32.6 / 32.4 / 32.1 |
+| `f27cff8` `skyhaze=off` | | | | | **39.6 (+0 %, one run)** | 29.7 |
+
+- The per-pixel tone mapping was a large part of the cost: p95 56.7 -> 49.3 and median frame about 35.5 -> 32.4 ms
+  (compared across the two sessions of the same night).
+- What is left is haze-related: `skyhaze=off` brings p95 and median frame back to the baseline.
+- **Inference, not tested:** `skyhaze=off` makes `kFogSky` return the uniform horizon colour at once, so the compiler
+  can probably drop both the sky-colour maths and, the input now being uniform, the per-vertex tone mapping. The run
+  does not separate those two. `fog_vertex` calls `kFogOutput` for every vertex, near ones too, and the Mali compiler
+  may evaluate both sides of the `kFogNear ? ... : kFogSky(...)` choice, in which case the near skip saves nothing.
+  Worth trying: a real `if` that gives near vertices a uniform-only path for both, or less work per vertex.
+
+File: `bench-fix2-a.json`.
