@@ -3,7 +3,7 @@
 // (tests/e2e/driving-helpers.ts driveRoute, real time) and records every frame.
 //
 // Usage: node tools/dev/drive-bench.ts [--dist=dist] [--port=4181] [--out=test-results/drive-bench.json]
-//        [--scenarios=A,B,C,D,E,F,G,H,V]  (S3a: H, V stand at the mall tour cameras 16 and 15; S3b: S at Saradise, view 17; S3c: K at the airport kerb, view 19) [--quality=medium] [--runs=2]
+//        [--scenarios=A,B,C,D,E,F,G,H,V]  (S3a: H, V stand at the mall tour cameras 16 and 15; S3b: S at Saradise, view 17; S3c: K at the airport kerb, view 19; R2: M in the densest canopy, view r2-d) [--quality=medium] [--runs=2]
 // Scenarios: A stationary at Jalan China, B the 88 m Jalan China lane, C the block loop (Carpenter, Bishopgate,
 // Main Bazaar), D the 2 km high-speed run on Jalan Tun Abang Haji Openg (crosses many chunk borders),
 // E the central-city loop (Main Bazaar -> India Street south edge -> City Mosque -> Jalan Gambier -> Main Bazaar -> Padungan),
@@ -29,8 +29,8 @@ const DIST = opt('dist', 'dist'), PORT = +opt('port', '4181'), OUT = opt('out', 
 /** --mobile: V8.5 phone emulation (390x844 CSS px, DPR 3, touch, mobile viewport); pair with --quality=low --cpu=4. Emulated, not a real phone. */
 const MOBILE = process.argv.includes('--mobile');
 /** S3a/S3b/S3c: standing scenes at tour cameras: x, z, yaw, pitch (tools/dev/city-tour.json views 16, 15, 17 and 19). */
-const STAND_NAME: Record<string, string> = { H: 'The Spring west', V: 'Vivacity', S: 'Saradise', K: 'Airport kerb' };
-const STAND: Record<string, [number, number, number, number]> = { H: [1343.1, 2470, -2.103, 0], V: [2600, 3398, -2.3, -0.12], S: [2003, 5940.5, 1.64, 0.02], K: [-440, 7858, -1.7, -0.17] };
+const STAND_NAME: Record<string, string> = { H: 'The Spring west', V: 'Vivacity', S: 'Saradise', K: 'Airport kerb', M: 'Museum hill canopy' };
+const STAND: Record<string, [number, number, number, number]> = { H: [1343.1, 2470, -2.103, 0], V: [2600, 3398, -2.3, -0.12], S: [2003, 5940.5, 1.64, 0.02], K: [-440, 7858, -1.7, -0.17], M: [70.1, 1256.6, -0.391, 0.08] };
 const SCEN = opt('scenarios', MOBILE ? 'A,C,E' : 'A,B,C,D,E').split(','), QUALITY = opt('quality', 'medium'), RUNS = +opt('runs', '2');
 /** --dev: run against the Vite dev server (as the e2e suite does) instead of a production build. */
 const DEV = process.argv.includes('--dev');
@@ -523,6 +523,9 @@ try {
   await page.addInitScript(([q, host]) => { if (location.host !== host) return; try { localStorage.setItem('k3d.quality', q); } catch { /* ignore */ } }, [QUALITY, `localhost:${PORT}`]);
   await page.addInitScript((host) => { if (location.host !== host) return; try { if (!localStorage.getItem('k3d.character')) localStorage.setItem('k3d.character', 'man'); } catch { /* ignore */ } }, `localhost:${PORT}`); // N1-M1: skip the first-launch character picker
   if (CPU > 1) { const cdp = await ctx.newCDPSession(page); await cdp.send('Emulation.setCPUThrottlingRate', { rate: CPU }); }
+  // R2: the game saves where the player stood. After a standing scenario far from the car, the next load of this origin
+  // restored that spot, the car was never placed and the run timed out; every run starts without a saved game.
+  await page.addInitScript((host) => { if (location.host !== host) return; try { for (const k of ['k3d.save', 'k3d.save2']) localStorage.removeItem(k); } catch { /* ignore */ } }, `localhost:${PORT}`);
   page.on('console', (m) => { if (m.type() === 'error' || m.text().startsWith('bench')) console.log('[page]', m.text()); });
   const thermalAtStart = thermal();
   const tLoad = Date.now();
@@ -637,6 +640,9 @@ try {
   writeFileSync(OUT, JSON.stringify({ meta, dist: DIST, when: new Date().toISOString(), results }, null, 1));
   if (process.argv.includes('--who-render')) for (const d of await page.evaluate(() => (window as any).__prof.drawn)) console.log('  drawn-new-program', d);
   console.log('\nmeta', JSON.stringify(meta), '\nwritten', OUT);
+} catch (e) {
+  console.error('bench failed:', e); // (the `finally` below ends with process.exit, which would swallow it)
+  process.exitCode = 1;
 } finally {
   // Over --cdp only the bench's own tab is closed; closing the connection leaves the phone's Chrome running.
   if (CDP) await benchPage?.close().catch(() => { /* gone */ });
@@ -648,5 +654,5 @@ try {
       for (const pid of [server.pid, ...pids]) try { execSync(`taskkill /pid ${pid} /T /F`, { stdio: 'ignore' }); } catch { /* gone */ }
     } else server.kill();
   }
-  process.exit(0);
+  process.exit(process.exitCode ?? 0);
 }

@@ -1,5 +1,7 @@
 # R2: trees from measured canopy (Meta / WRI High Resolution Canopy Height Map v2)
 
+The figures up to the first "Not done" are the first R2 build (`5c581a6`); the later fixes are in "Second pass" at the end.
+
 Branch `claude/modest-williams-d1fcdd`, on R1's `dfee09f`. Flag `canopy` (`?canopy=0` is R1's planting). Local commit
 only: not pushed, not merged.
 
@@ -73,9 +75,9 @@ summed over every chunk (`trees.json`, the game's own `treeSites`):
 
 | Preset | Near trees `?canopy=0` -> on | Distant | Median / p90 / max per chunk, on | Tree triangles per near chunk, mean (max) |
 |---|---|---|---|---|
-| High | 88,087 -> **244,159** | 88,087 -> 143,524 | 179 / 315 / 645 | 11,539 -> 21,957 (62,016 -> 82,968) |
-| Medium | 75,697 -> **173,164** | 75,697 -> 101,569 | 126 / 221 / 502 | 10,225 -> 15,668 (51,804 -> 64,360) |
-| Low | 37,318 -> **98,602** | 37,318 -> 64,160 | 72 / 126 / 242 | 5,274 -> 8,946 (24,792 -> 31,588) |
+| High | 88,087 -> **244,159** | 88,087 -> 143,524 | 179 / 315 / 645 | 11,539 -> 22,536 (62,016 -> 92,720) |
+| Medium | 75,697 -> **173,164** | 75,697 -> 101,569 | 126 / 221 / 502 | 10,225 -> 16,086 (51,804 -> 70,872) |
+| Low | 37,318 -> **98,602** | 37,318 -> 64,160 | 72 / 126 / 242 | 5,274 -> 9,196 (24,792 -> 34,850) |
 
 Drawn height (top of the tree), Medium, all chunks:
 
@@ -206,3 +208,103 @@ Tour triangles per view: on the phone (stable) median 99,902 -> 117,631, maximum
 
 `data-src/` (copied from R1's worktree, plus `data-src/canopy/`), builds `C:/Kuching3D-night-builds/r2-base`, `r2`,
 `r2b`, `r2c` (the final one).
+
+## Second pass: the street-level views that got worse (owner: "Yes, fix them")
+
+### Causes
+- **Waterfront (01):** the measured 12-16 m trees on the lawn by Jalan Gambier, drawn as solid rain trees, hid the DUN
+  and the Darul Hana bridge.
+- **Plaza Merdeka (06), The Spring west (16), Saradise A2 (18):** the earlier planting by rule had gone, and the 2019
+  imagery shows little or nothing there (Saradise is newer than the imagery); at The Spring a measured tree also stood in
+  front of the name.
+- **Street, south-west (R2-b):** a very large mapped commercial polygon is painted as paving, so real scrub and woodland
+  stood on bare tan ground.
+- **Thinned woods:** equal round crowns on bare poles, like a timber plantation.
+
+### Fix
+- `tools/generate-world/canopy-keep.ts` (new): round four hand-built places **no canopy is read and the earlier planting
+  stays** (their 16 m cells are set in `cm`, as unobserved cells are): the Waterfront (the Jalan Gambier lawn and 40 m
+  round the paved walk), Plaza Merdeka's entrance (48 m), The Spring (90 m round its car parks and walk), Saradise (80 m
+  round its plots). 1,584 cells in 24 chunks (waterfront 291, plaza 27, Spring 358, Saradise 908). The extents are
+  chosen by hand. This trades measured trees for composed views in these places.
+- `TerrainBuilder.ts`: the ground under measured crowns is painted rough grass (a soft rim and a fuller centre), under
+  the roads and building aprons. All 1,243 chunks with canopy; no triangles, no new texture.
+- `VegetationBuilder.ts`, woods (`CANOPY_WOOD`): a round crown with 3 or more others within 2.7 crown radii (x the
+  thinning) is drawn up to 14 % above or below its measured height, with a 1.2 x thicker trunk and its own shade; its
+  crown reaches further down and varies more in width in proportion to its distance from a carriageway (nothing at 8 m,
+  all of it from 24 m), so roadsides keep their clear trunks. On Medium 90,500 of 164,506 canopy trees (55 %); their
+  mean drawn height equals the mean measured one (9.37 m). Same meshes and triangles. **This departs from "drawn height =
+  measured height"** for those trees.
+  A first version (crowns lowered to 0.76 x only) was dropped: its rule caught 3 of the 67 tall trees on the museum hill,
+  and a looser road rule walled in streets.
+
+Data: 234,741 -> **234,199** stored crowns (397,597 found), 1,243 chunks with canopy trees; only the 24 chunk files and
+the manifest hash change. Drawn trees (High / Medium / Low): 244,014 / 173,143 / 98,588 near, 143,463 / 101,608 /
+64,171 distant. Tree triangles per near chunk, mean (max): 22,553 (92,720) / 16,119 (70,872) / 9,212 (34,850). Drawn
+height, Medium: 3-6 m 54,073, 6-9 m 51,852, 9-12 m 32,024, 12-15 m 18,967, 15-20 m 12,235, 20-30 m 3,793, 30 m + 199.
+
+### Blind review, three versions side by side
+A new reviewer saw each of 35 views as three panels (R1 `dfee09f`, first R2 `5c581a6`, final), order shuffled per
+view, told only that they may differ in trees and ground (`raw/blind-review-3.json`, key beside it). This reviewer
+scores differently from the first two, so compare along the rows only.
+
+| Views | n | R1 | First R2 | Final | Final vs R1: up / down / same | Final vs first R2 |
+|---|---|---|---|---|---|---|
+| All | 35 | 2.50 | 2.66 | **2.81** | 18 / 3 / 14 | 8 / 0 / 27 |
+| Desktop | 18 | 2.42 | 2.69 | 2.86 | 11 / 0 / 7 | 4 / 0 / 14 |
+| Phone | 17 | 2.59 | 2.62 | 2.76 | 7 / 3 / 7 | 4 / 0 / 13 |
+| Street level | 24 | 2.54 | 2.54 | **2.77** | 9 / 2 / 13 | 8 / 0 / 16 |
+| Elevated | 11 | 2.41 | 2.91 | 2.91 | 9 / 1 / 1 | 0 / 0 / 11 |
+
+| View (desktop / phone) | R1 | First R2 | Final |
+|---|---|---|---|
+| 01 Waterfront | 3.0 / 3.0 | 2.0 / 2.0 | **3.0 / 3.0** |
+| 06 Plaza Merdeka | 2.5 / 2.0 | 2.5 / 2.0 | **2.5 / 2.0** |
+| 16 The Spring west | 2.5 / 3.0 | 2.0 / 2.5 | 2.5 / 3.0 |
+| 18 Saradise A2 | 3.0 / 3.0 | 2.5 / 2.5 | 3.0 / 3.0 |
+| R2-b Street, south-west | 1.5 / 2.0 | 2.0 / 2.5 | 3.0 / 3.0 |
+| R2-e Hill, elevated | 2.0 / 2.5 | 3.0 / 3.0 | 3.0 / 3.0 |
+
+- **Still below R1** (3 of 35, all phone, 3.0 -> 2.5): 11 residential (one large faceted crown at the edge), R1-c Satok
+  from above (repeated umbrella crowns), R2-a street, east suburb (like crowns on thick poles hide the shophouses).
+- **The wood change is not confirmed by the score:** by eye the museum hill now reads as a dense, uneven wood, but the
+  reviewer gave R2-e the same 3.0 as the first R2 and still noted pole-like trunks in both.
+- Reviewers differ: an intermediate round of this pass (another reviewer, before the wood rule was corrected) gave
+  2.54 / 2.60 / 2.77.
+
+Pictures: `desktop-fix/`, `phone-fix/`, `sheet-desktop-fix.jpg`, `sheet-phone-fix.jpg` (first R2 | final). Build
+`C:/Kuching3D-night-builds/r2h`.
+
+### Phone at the densest canopy (museum hill, view R2-d)
+New standing scenario `M` of `drive-bench.ts`; Mali-G51, Low, cold page, 3 alternating pairs, battery gate 36 C
+(`perf/bench-museum-hill.json`). Limit: p95 <= R1 + 15 %.
+
+| Build | p95 ms, each run | p95 median | median frame | triangles in view | draw calls |
+|---|---|---|---|---|---|
+| R1 `dfee09f` | 28.6 / 27.9 / 27.5 | 27.9 | 17.7 | 66 k | 74 |
+| Final | 29.0 / 27.5 / 27.8 | **27.8 (-0.4 %)** | 18.4 (+4 %) | 131 k | 75 |
+
+No frame over 100 ms; one over 50 ms in one run of the final build (60.6 ms), none in R1's.
+
+Two faults of the bench found on the way, fixed in `drive-bench.ts`: a failed run exited 0 with an empty log
+(`process.exit` in `finally`), and the game's saved position on the bench origin put the player at the last standing
+scene, so the car was never placed and every run after the first timed out. Runs now start without a saved game.
+
+### Verification of the second pass (kuching-verify; baseline = R1 `dfee09f`)
+
+| Check | Result |
+|---|---|
+| `npm run typecheck` | clean |
+| `npm test` | **476 / 476** (2 new: the kept places, the wood rule) |
+| `?canopy=0` | all 1,316 chunk files equal `dfee09f`'s once `ct`, `cm`, `cs` are removed |
+| e2e (the same 10 specs, own server) | 31 / 32 on the final code; "the river blocks walking" timed out waiting for the start screen while another session was benchmarking on this PC, and passed when run again alone (40 s) |
+| Triangles per full-detail chunk (493 sampled) | Medium +24.8 %, Low +26.8 % mean (limit +60 %); 146 / 142 light chunks still over +60 % |
+| Desktop 1366x768 Medium, 29 tour views | every view at 0.85 x R1 or better and at 50 fps or more. The two lowest: view 14 (44.8 R1, 50.8 final) and view 03 (59.9 R1, 54.0 final), with another session loading the PC (`perf/desktop-second-pass.json`) |
+| Start-up (`load-probe`, 4 alternating runs; limit +20 %) | `ready` median 6.97 s -> 7.16 s (+2.7 %), interactive 7.01 -> 7.63 s (+8.9 %); no frame over 200 ms in the look-round |
+| Phone, museum hill | p95 -0.4 % (table above) |
+| Phone, routes A/C/E/F | **not repeated** for this pass (the figures above are the first R2 build's): the pass changes tree shapes, 24 chunks and the ground painting done while a chunk is built, which runs in the chunk worker, off the main thread; its cost on the drive routes is not measured |
+
+### Not done / follow-ups
+- Large faceted crowns near the camera; rows of like crowns on thick poles in suburbs (the three phone views below R1).
+- Species are still invented; the 10 % unobserved area still has the invented planting.
+- Phone drive routes on this build (see above).

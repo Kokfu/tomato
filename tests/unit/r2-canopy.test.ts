@@ -4,10 +4,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { canopyUnseen, crownRadius, decodeCanopy, encodeCanopy, encodeCells, canopyEnabled, setCanopy } from '../../src/world/canopy.ts';
 import { CANOPY_RULES, Mask, findCrowns, spacing, type CanopyGrid } from '../../tools/generate-world/canopy.ts';
-import { CANOPY_FAR, CANOPY_SHARE, TREE, canopySites, measure, treeSites, treeTop } from '../../src/world/VegetationBuilder.ts';
+import { CANOPY_FAR, CANOPY_SHARE, CANOPY_WOOD, TREE, canopySites, measure, treeSites, treeTop } from '../../src/world/VegetationBuilder.ts';
 import type { BuildContext } from '../../src/world/ChunkManager.ts';
 import { lonLatToMercator, mercatorQuadkey } from '../../tools/geo/raster.ts';
 import { parseFlags } from '../../src/flags.ts';
+import { KEEP_RULES, keepZones, keptPlace } from '../../tools/generate-world/canopy-keep.ts';
+import { SPRING_WALK } from '../../src/world/district/malls.ts';
+import { SARADISE_PLOTS } from '../../src/world/district/saradise.ts';
 import type { ChunkData } from '../../src/world/types.ts';
 
 const N = 80;
@@ -137,6 +140,42 @@ test('flag: off, the planting is unchanged by the canopy fields; on, canopy tree
     assert.ok(half.length > 1 && half.length < before.length);
     assert.ok(half.every((t) => t.x < 128 || (t.x === 50 && t.z === 50)));
   } finally { setCanopy(null); }
+});
+
+test('woods: trees among others are drawn uneven, with crowns reaching low away from roads; open ones keep the measured height', () => {
+  const wood = chunk({ ct: encodeCanopy(Array.from({ length: 100 }, (_, k) => ({ x: 20 + (k % 10) * 5.5, z: 20 + Math.floor(k / 10) * 5.5, h: 14 }))) });
+  const open = chunk({ ct: encodeCanopy(Array.from({ length: 100 }, (_, k) => ({ x: 5 + (k % 10) * 24, z: 5 + Math.floor(k / 10) * 24, h: 14 }))) });
+  assert.ok(canopySites(open, 'high').every((t) => t.wood === undefined));
+  const inside = canopySites(wood, 'high').filter((t) => t.wood === 1 && t.kind === TREE.forest);
+  assert.ok(inside.length > 40, `${inside.length}`);
+  const tops = inside.map(treeTop);
+  const lo = 14 * (1 - CANOPY_WOOD.spread), hi = 14 * (1 + CANOPY_WOOD.spread), mean = tops.reduce((s, v) => s + v, 0) / tops.length;
+  assert.ok(Math.max(...tops) <= hi + 0.001 && Math.min(...tops) >= lo - 0.001 && Math.max(...tops) - Math.min(...tops) > 2);
+  assert.ok(Math.abs(mean - 14) < 0.7, `mean height ${mean}`);
+  for (const t of inside) {
+    const m = measure(t), clear = m.cy - 0.64 * m.ry;
+    assert.ok(clear > 0 && clear < 0.35 * treeTop(t), `clear trunk ${clear} of ${treeTop(t)}`);
+  }
+  assert.deepEqual(canopySites(wood, 'low')[0], { ...canopySites(wood, 'high')[0], wide: canopySites(wood, 'low')[0].wide }, 'a wood on every preset');
+  // the same wood astride the chunk's road: by the carriageway the clear trunk stays as in the open
+  const astride = canopySites(chunk({ ct: encodeCanopy(Array.from({ length: 100 }, (_, k) => ({ x: 20 + (k % 10) * 5.5, z: 103 + Math.floor(k / 10) * 5.5, h: 14 }))) }), 'high');
+  const kerb = astride.filter((t) => t.wood !== undefined && Math.abs(t.z - 128) <= CANOPY_WOOD.kerb);
+  assert.ok(kerb.length > 5 && kerb.every((t) => t.wood === 0));
+  assert.ok(astride.some((t) => t.wood !== undefined && t.wood > 0.5));
+  for (const t of kerb.filter((q) => q.kind === TREE.forest)) assert.ok(measure(t).ry <= treeTop(t) * 0.461);
+});
+
+test('hand-built places that keep their planting: inside a ring or near it, near an open line, and nowhere else', () => {
+  const zones = keepZones([[1000, 1000, 1100, 1000]], [[500, 500]]);
+  const [x0, z0, x1, z1] = KEEP_RULES.gambierLawn;
+  assert.equal(keptPlace(zones, (x0 + x1) / 2, (z0 + z1) / 2), 'waterfront');
+  assert.equal(keptPlace(zones, x0 - 1, (z0 + z1) / 2), null, 'the lawn has no margin');
+  assert.equal(keptPlace(zones, 1050, 1000 + KEEP_RULES.walk - 1), 'waterfront');
+  assert.equal(keptPlace(zones, 1050, 1000 + KEEP_RULES.walk + 1), null);
+  assert.equal(keptPlace(zones, 500, 500 + KEEP_RULES.plaza - 1), 'plaza-merdeka');
+  assert.equal(keptPlace(zones, SPRING_WALK[0], SPRING_WALK[1]), 'the-spring');
+  assert.equal(keptPlace(zones, SARADISE_PLOTS[0][0], SARADISE_PLOTS[0][1] - KEEP_RULES.saradise + 5), 'saradise');
+  assert.equal(keptPlace(zones, -5000, -5000), null);
 });
 
 test('presets and far chunks draw an even prefix and widen the crowns that remain', () => {

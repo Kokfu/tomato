@@ -2,7 +2,8 @@
 // the Meta / WRI High Resolution Canopy Height Map v2 (tools/extract-map-data/fetch-canopy.ts; CC BY 4.0).
 //
 // Per chunk it writes `ct` (crowns: position and measured height, src/world/canopy.ts), `cs` (the thinning factor, only
-// when the cap bit) and `cm` (the 16 m cells the source did not observe, only when there are any). The game uses them
+// when the cap bit) and `cm` (the 16 m cells that keep the previous planting, because the source did not observe them
+// or a hand-built place keeps its own; only when there are any). The game uses them
 // only with `?canopy` on; nothing else in a chunk file changes. Steps:
 //   1. Co-registration. The raster does not sit on the mapped city: west of a seam in its imagery it lies about 2 m west
 //      and 4 m north of the footprints and roads, east of it it fits (tools/dev/r2-offset.mts). The two shifts are the
@@ -11,6 +12,7 @@
 //   2. A 1 m height grid per chunk (with a margin), read through that shift; unobserved pixels count as no canopy.
 //   3. Where no trunk may stand: roads, footprints (further from landmarks and hand-built blocks), water, pier decks,
 //      pitches, roundabout islands and medians (planted by rule since N2-M2 / S1), the hand-built places, mapped trees.
+//      Round four hand-built places no canopy is read at all and the previous planting stays (canopy-keep.ts).
 //   4. Crowns (canopy.ts findCrowns), capped per chunk.
 // The pass is idempotent. It does not touch jobs.json, the drive graph or the places.
 // Usage: node tools/generate-world/build-canopy.ts [--dry] [--cap=N] [--report=docs/realism/r2/canopy.json]
@@ -34,6 +36,7 @@ import { MARKET_RING } from '../../src/world/district/satok.ts';
 import { AERODROME, CAR_PARK } from '../../src/world/district/airportData.ts';
 import { lonLatToMercator, readGeoTiff, samplePoint } from '../geo/raster.ts';
 import { CANOPY_RULES, Mask, findCrowns, spacing } from './canopy.ts';
+import { KEEP_RULES, keepZones, keptPlace } from './canopy-keep.ts';
 
 export const BUILD_RULES = {
   /** Most crowns a chunk stores (the High preset draws all of them, the others a share: VegetationBuilder.ts). */
@@ -146,6 +149,16 @@ for (const k of keys) {
 const M = BUILD_RULES.margin, N = CHUNK_SIZE + 2 * M;
 const plazaSpots: number[][] = [];
 for (const d of chunks.values()) { const e = plazaEntrance(d); if (e) plazaSpots.push([e.x, e.z]); }
+// The 16 m cells (the chunks' own grid, in world metres) of the hand-built places that keep their planting.
+const keep = keepZones([...chunks.values()].flatMap((d) => promenadeWalk(d).map((run) => run.flatMap((a) => [a.x, a.z]))), plazaSpots);
+const keptCells = new Map<string, string | null>();
+/** The hand-built place whose cell holds a world point, or null. */
+const kept = (x: number, z: number): string | null => {
+  const gx = Math.floor(x / CANOPY_CELL), gz = Math.floor(z / CANOPY_CELL), key = `${gx}_${gz}`;
+  let v = keptCells.get(key);
+  if (v === undefined) keptCells.set(key, (v = keptPlace(keep, (gx + 0.5) * CANOPY_CELL, (gz + 0.5) * CANOPY_CELL)));
+  return v;
+};
 const placeRings: [number[], number][] = [...SPRING_PARKS.map((p): [number[], number] => [p.ring, 1]), [SPRING_WALK, 0.5], ...SARADISE_PLOTS.map((p): [number[], number] => [p, 0]), [CAR_PARK.r, 1], [MARKET_RING, 1], [AERODROME, 0]];
 const ringBox = (r: number[]) => { let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity; for (let i = 0; i < r.length; i += 2) { x0 = Math.min(x0, r[i]); x1 = Math.max(x1, r[i]); z0 = Math.min(z0, r[i + 1]); z1 = Math.max(z1, r[i + 1]); } return [x0, z0, x1, z1]; };
 const placeBoxes = placeRings.map(([r]) => ringBox(r));
@@ -182,7 +195,7 @@ function exclusions(d: ChunkData, mask: Mask): void {
 }
 
 const stats = {
-  chunks: 0, withTrees: 0, trees: 0, uncapped: 0, thinned: 0, maxSpread: 1, cellsUnseen: 0, chunksUnseen: 0,
+  chunks: 0, withTrees: 0, trees: 0, uncapped: 0, thinned: 0, maxSpread: 1, cellsUnseen: 0, chunksUnseen: 0, chunksKept: 0, keptByPlace: {} as Record<string, number>,
   perChunk: [] as number[], heights: new Array(64).fill(0) as number[], eastChunks: 0,
 };
 const content = createHash('sha256');
@@ -200,8 +213,9 @@ for (const k of keys) {
     const ax = c00[0] + (c01[0] - c00[0]) * v, ay = c00[1] + (c01[1] - c00[1]) * v, bx = c10[0] + (c11[0] - c10[0]) * v, by = c10[1] + (c11[1] - c10[1]) * v;
     for (let i = 0; i < N; i++) {
       const u = (i + 0.5) / N, mx = ax + (bx - ax) * u + shift[0], my = ay + (by - ay) * u + shift[1];
-      if (samplePoint(seen, mx, my) === 1) h[j * N + i] = Math.min(63, samplePoint(ras, mx, my) ?? 0);
-      else if (i >= M && i < M + CHUNK_SIZE && j >= M && j < M + CHUNK_SIZE) unseen[(((j - M) / CANOPY_CELL) | 0) * cellN + (((i - M) / CANOPY_CELL) | 0)]++;
+      const observed = samplePoint(seen, mx, my) === 1;
+      if (observed && !kept(x0 + i + 0.5, z0 + j + 0.5)) h[j * N + i] = Math.min(63, samplePoint(ras, mx, my) ?? 0);
+      else if (!observed && i >= M && i < M + CHUNK_SIZE && j >= M && j < M + CHUNK_SIZE) unseen[(((j - M) / CANOPY_CELL) | 0) * cellN + (((i - M) / CANOPY_CELL) | 0)]++;
     }
   }
   const mask = new Mask(N, x0, z0);
@@ -209,9 +223,14 @@ for (const k of keys) {
   const found = findCrowns({ n: N, h, allowed: mask.allowed }, M, M + CHUNK_SIZE, cap, [x0, z0]);
   d.ct = encodeCanopy(found.crowns.map((t) => ({ x: Math.min(CHUNK_SIZE - 0.5, t.i + 0.5 - M), z: Math.min(CHUNK_SIZE - 0.5, t.j + 0.5 - M), h: t.h })));
   if (found.spread > 1) d.cs = Math.round(found.spread * 100) / 100;
-  const bits = Array.from(unseen, (v) => v > (CANOPY_CELL * CANOPY_CELL) / 2);
-  const cm = encodeCells(bits);
-  if (cm) { d.cm = cm; stats.chunksUnseen++; stats.cellsUnseen += bits.filter(Boolean).length; }
+  // `cm`: the cells that keep the previous planting, because the source observed nothing there or a hand-built place does
+  const blind = Array.from(unseen, (v) => v > (CANOPY_CELL * CANOPY_CELL) / 2);
+  const place = blind.map((_, c) => kept(ox + ((c % cellN) + 0.5) * CANOPY_CELL, oz + (((c / cellN) | 0) + 0.5) * CANOPY_CELL));
+  const cm = encodeCells(blind.map((b, c) => b || place[c] !== null));
+  if (cm) d.cm = cm;
+  if (blind.some(Boolean)) { stats.chunksUnseen++; stats.cellsUnseen += blind.filter(Boolean).length; }
+  if (place.some((p) => p !== null)) stats.chunksKept++;
+  for (const p of place) if (p !== null) stats.keptByPlace[p] = (stats.keptByPlace[p] ?? 0) + 1;
   stats.chunks++;
   if (found.crowns.length) stats.withTrees++;
   stats.trees += found.crowns.length; stats.uncapped += found.candidates;
@@ -244,6 +263,7 @@ const report = {
   registration: { west, east, eastChunks: stats.eastChunks, chunks: stats.chunks, note: 'raster minus map, metres east / north in EPSG:3857' },
   trees: { total: stats.trees, beforeCap: stats.uncapped, chunksWithTrees: stats.withTrees, chunksThinned: stats.thinned, maxSpread: +stats.maxSpread.toFixed(2), perChunk: { median: q(0.5), p90: q(0.9), p99: q(0.99), max: q(1) }, byHeightMetres: stats.heights },
   unobserved: { chunks: stats.chunksUnseen, cells16m: stats.cellsUnseen, share: +(stats.cellsUnseen / (stats.chunks * 256)).toFixed(4) },
+  handBuiltPlanting: { rules: KEEP_RULES, chunks: stats.chunksKept, cells16mByPlace: stats.keptByPlace },
   bytes: { chunkJson: totalBytes, added: addedBytes, addedShare: +(addedBytes / (totalBytes - addedBytes)).toFixed(4), maxChunk: maxBytes },
   seam: seamMap, hash: manifest.hash,
 };

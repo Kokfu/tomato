@@ -1,0 +1,216 @@
+{
+ "device": "Mali-G51, Chrome, quality low, time=day rain=off",
+ "tool": "tools/dev/phone-bench.sh SCEN=M RES=1 COOL=36",
+ "runs": [
+  {
+   "build": "r1-dfee09f",
+   "run": 1,
+   "scenario": "M Museum hill canopy standing cold",
+   "medianMs": 17.6,
+   "p95Ms": 28.6,
+   "p99Ms": 31.4,
+   "worstMs": 32.7,
+   "over50": 0,
+   "over100": 0,
+   "maxTrisK": 66,
+   "maxCalls": 74,
+   "thermal": {
+    "before": {
+     "at": "2026-12-01T09:12:09.075Z",
+     "battery": 33,
+     "level": 100,
+     "gpu": 52,
+     "cluster0": 46,
+     "shell_frame": 32.483,
+     "cluster1": 48,
+     "thermalStatus": 0
+    },
+    "after": {
+     "at": "2026-12-01T09:12:19.835Z",
+     "battery": 33,
+     "level": 100,
+     "gpu": 54,
+     "cluster0": 48,
+     "shell_frame": 32.778,
+     "cluster1": 51,
+     "thermalStatus": 0
+    }
+   }
+  },
+  {
+   "build": "r1-dfee09f",
+   "run": 2,
+   "scenario": "M Museum hill canopy standing cold",
+   "medianMs": 17.8,
+   "p95Ms": 27.9,
+   "p99Ms": 30.3,
+   "worstMs": 35.1,
+   "over50": 0,
+   "over100": 0,
+   "maxTrisK": 66,
+   "maxCalls": 74,
+   "thermal": {
+    "before": {
+     "at": "2026-12-01T09:13:34.002Z",
+     "battery": 33,
+     "level": 100,
+     "gpu": 55,
+     "cluster0": 48,
+     "shell_frame": 34.436,
+     "cluster1": 51,
+     "thermalStatus": 0
+    },
+    "after": {
+     "at": "2026-12-01T09:13:44.876Z",
+     "battery": 33,
+     "level": 100,
+     "gpu": 57,
+     "cluster0": 50,
+     "shell_frame": 34.885,
+     "cluster1": 53,
+     "thermalStatus": 0
+    }
+   }
+  },
+  {
+   "build": "r1-dfee09f",
+   "run": 3,
+   "scenario": "M Museum hill canopy standing cold",
+   "medianMs": 17.7,
+   "p95Ms": 27.5,
+   "p99Ms": 30.6,
+   "worstMs": 33,
+   "over50": 0,
+   "over100": 0,
+   "maxTrisK": 66,
+   "maxCalls": 74,
+   "thermal": {
+    "before": {
+     "at": "2026-12-01T09:14:58.674Z",
+     "battery": 34,
+     "level": 100,
+     "gpu": 56,
+     "cluster0": 50,
+     "shell_frame": 34.849,
+     "cluster1": 52,
+     "thermalStatus": 0
+    },
+    "after": {
+     "at": "2026-12-01T09:15:09.642Z",
+     "battery": 34,
+     "level": 100,
+     "gpu": 58,
+     "cluster0": 52,
+     "shell_frame": 35.443,
+     "cluster1": 54,
+     "thermalStatus": 0
+    }
+   }
+  },
+  {
+   "build": "final",
+   "run": 1,
+   "scenario": "M Museum hill canopy standing cold",
+   "medianMs": 18.4,
+   "p95Ms": 29,
+   "p99Ms": 32.5,
+   "worstMs": 36.6,
+   "over50": 0,
+   "over100": 0,
+   "maxTrisK": 130,
+   "maxCalls": 75,
+   "thermal": {
+    "before": {
+     "at": "2026-12-01T09:12:51.006Z",
+     "battery": 33,
+     "level": 100,
+     "gpu": 56,
+     "cluster0": 49,
+     "shell_frame": 33.821,
+     "cluster1": 52,
+     "thermalStatus": 0
+    },
+    "after": {
+     "at": "2026-12-01T09:13:04.014Z",
+     "battery": 33,
+     "level": 100,
+     "gpu": 57,
+     "cluster0": 51,
+     "shell_frame": 34.141,
+     "cluster1": 53,
+     "thermalStatus": 0
+    }
+   }
+  },
+  {
+   "build": "final",
+   "run": 2,
+   "scenario": "M Museum hill canopy standing cold",
+   "medianMs": 18.4,
+   "p95Ms": 27.5,
+   "p99Ms": 31.3,
+   "worstMs": 33.6,
+   "over50": 0,
+   "over100": 0,
+   "maxTrisK": 131,
+   "maxCalls": 75,
+   "thermal": {
+    "before": {
+     "at": "2026-12-01T09:14:15.626Z",
+     "battery": 34,
+     "level": 100,
+     "gpu": 56,
+     "cluster0": 50,
+     "shell_frame": 34.542,
+     "cluster1": 52,
+     "thermalStatus": 0
+    },
+    "after": {
+     "at": "2026-12-01T09:14:27.024Z",
+     "battery": 34,
+     "level": 100,
+     "gpu": 58,
+     "cluster0": 51,
+     "shell_frame": 35.115,
+     "cluster1": 54,
+     "thermalStatus": 0
+    }
+   }
+  },
+  {
+   "build": "final",
+   "run": 3,
+   "scenario": "M Museum hill canopy standing cold",
+   "medianMs": 18.3,
+   "p95Ms": 27.8,
+   "p99Ms": 30.5,
+   "worstMs": 60.6,
+   "over50": 1,
+   "over100": 0,
+   "maxTrisK": 131,
+   "maxCalls": 75,
+   "thermal": {
+    "before": {
+     "at": "2026-12-01T09:15:40.190Z",
+     "battery": 34,
+     "level": 100,
+     "gpu": 58,
+     "cluster0": 51,
+     "shell_frame": 35.31,
+     "cluster1": 53,
+     "thermalStatus": 0
+    },
+    "after": {
+     "at": "2026-12-01T09:15:51.111Z",
+     "battery": 34,
+     "level": 100,
+     "gpu": 59,
+     "cluster0": 52,
+     "shell_frame": 35.712,
+     "cluster1": 55,
+     "thermalStatus": 0
+    }
+   }
+  }
+ ]
+}

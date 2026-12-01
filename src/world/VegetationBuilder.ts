@@ -23,9 +23,10 @@ export const TREE = { rain: 0, palm: 1, small: 2, forest: 3 } as const;
 /**
  * One tree: chunk-local metres, form, and two random numbers in [0, 1) for its size and colour. A tree from the canopy
  * height map (R2) also has its measured height `top` and the factor `wide` its crown is widened by where trees were
- * thinned; without `top` the size is invented from `a` and `b`.
+ * thinned, and `wood` where it stands among others: 0 by a road to 1 well away from one; without `top` the size is
+ * invented from `a` and `b`.
  */
-export interface TreeSite { x: number; z: number; kind: number; a: number; b: number; top?: number; wide?: number }
+export interface TreeSite { x: number; z: number; kind: number; a: number; b: number; top?: number; wide?: number; wood?: number }
 
 /** R2: the share of a chunk's canopy crowns each preset draws near the camera (a prefix of the evenly ordered list). */
 export const CANOPY_SHARE = { low: 0.4, medium: 0.7, high: 1 } as const;
@@ -35,6 +36,15 @@ export const CANOPY_FAR = { low: 60, medium: 90, high: 130 } as const;
 export const CANOPY_DRAWN = 0.85, CANOPY_WIDE = { near: 1.25, far: 1.6 } as const;
 /** R2: a canopy crown with no other crown within this many metres may be a palm. */
 export const PALM_ROOM = 6;
+/**
+ * R2: a round-headed crown with at least `neighbours` others within `reach` crown radii (x the chunk's thinning) stands
+ * in a wood. Equal crowns on bare poles read as a timber plantation, so there the trees are drawn uneven: the top up
+ * to `spread` above or below the measured height (the mean stays the measured one), thicker trunks, shades apart.
+ * Away from the road the crown also reaches
+ * further down and varies more in width, from nothing at `kerb` metres to a carriageway's centre line to all of it at
+ * `deep` metres: by the road the clear trunk stays, so no crown walls in the street.
+ */
+export const CANOPY_WOOD = { reach: 2.7, neighbours: 3, kerb: 8, deep: 24, spread: 0.14 } as const;
 
 interface Kit {
   trunk: THREE.BufferGeometry; crown: THREE.BufferGeometry; palmTrunk: THREE.BufferGeometry; fronds: THREE.BufferGeometry;
@@ -346,22 +356,37 @@ export function canopySites(data: ChunkData, preset: keyof typeof CANOPY_SHARE, 
   if (far) n = Math.min(n, CANOPY_FAR[preset]);
   const wide = Math.min(far ? CANOPY_WIDE.far : CANOPY_WIDE.near, (data.cs ?? 1) ** 0.7 * (all.length / n) ** 0.35);
   const big = data.roads.filter((r) => ROADSIDE[ROAD_TYPES[r.t]] !== undefined && ROAD_TYPES[r.t] !== 'residential' && !(r.f & 3));
-  const nearBig = (x: number, z: number): boolean => big.some((r) => {
-    for (let i = 0; i + 3 < r.p.length; i += 2) {
-      const ax = r.p[i] / QUANT, az = r.p[i + 1] / QUANT, dx = r.p[i + 2] / QUANT - ax, dz = r.p[i + 3] / QUANT - az;
-      const u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
-      if ((x - ax - dx * u) ** 2 + (z - az - dz * u) ** 2 < 16 * 16) return true;
+  const streets = data.roads.filter((r) => ROAD_STYLE[ROAD_TYPES[r.t]].group >= 1 && ROAD_TYPES[r.t] !== 'rail' && !(r.f & 2));
+  /** Metres from a point to the nearest of the roads' centre lines, looking no further than `far`. */
+  const roadDistance = (roads: ChunkData['roads'], x: number, z: number, far: number): number => {
+    let best = far * far;
+    for (const r of roads) {
+      for (let i = 0; i + 3 < r.p.length; i += 2) {
+        const ax = r.p[i] / QUANT, az = r.p[i + 1] / QUANT, dx = r.p[i + 2] / QUANT - ax, dz = r.p[i + 3] / QUANT - az;
+        const u = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / (dx * dx + dz * dz || 1)));
+        best = Math.min(best, (x - ax - dx * u) ** 2 + (z - az - dz * u) ** 2);
+      }
     }
-    return false;
-  });
+    return Math.sqrt(best);
+  };
+  const nearBig = (x: number, z: number): boolean => roadDistance(big, x, z, 17) < 16;
   const alone = (i: number): boolean => all.every((o, j) => j === i || (o.x - all[i].x) ** 2 + (o.z - all[i].z) ** 2 >= PALM_ROOM * PALM_ROOM);
+  const inWood = (i: number): boolean => {
+    // counted over the whole stored list, so a tree is in a wood on every preset or on none
+    const reach = (CANOPY_WOOD.reach * crownRadius(all[i].h) * (data.cs ?? 1)) ** 2;
+    for (let j = 0, c = 0; j < all.length; j++) if (j !== i && (all[j].x - all[i].x) ** 2 + (all[j].z - all[i].z) ** 2 <= reach && ++c >= CANOPY_WOOD.neighbours) return true;
+    return false;
+  };
   const out: TreeSite[] = [];
   for (let i = 0; i < n; i++) {
     const { x, z, h } = all[i];
     const wx = Math.round((data.cx * CHUNK_SIZE + x) * 2), wz = Math.round((data.cz * CHUNK_SIZE + z) * 2);
     const s = hash(wx + 31, wz + 57), a = hash(wx, wz), b = hash(wz + 17, wx - 5);
     const kind = h >= 9 && s < 0.6 && nearBig(x, z) ? TREE.rain : h >= 5 && h <= 15 && s > 0.55 && alone(i) ? TREE.palm : h >= 9 ? TREE.forest : TREE.small;
-    out.push({ x, z, kind, a, b, top: h, wide });
+    const round = kind === TREE.small || kind === TREE.forest;
+    if (!round || !inWood(i)) { out.push({ x, z, kind, a, b, top: h, wide }); continue; }
+    const { kerb, deep } = CANOPY_WOOD;
+    out.push({ x, z, kind, a, b, top: h, wide, wood: Math.max(0, Math.min(1, (roadDistance(streets, x, z, deep) - kerb) / (deep - kerb))) });
   }
   return out;
 }
@@ -372,20 +397,24 @@ export function canopySites(data: ChunkData, preset: keyof typeof CANOPY_SHARE, 
  */
 export function measure(t: TreeSite): { h: number; r: number; ry: number; cy: number; girth: number } {
   if (t.top !== undefined) {
-    // R2: the whole tree is the measured height
+    // R2: the whole tree is the measured height; in a wood it varies a little round it (CANOPY_WOOD)
+    const wood = t.wood !== undefined, deep = t.wood ?? 0, v = woodVariation(t), mix = (p: number, q: number) => p + (q - p) * deep;
     // drawn narrower than the radius the crowns were spaced by (neighbours still meet), and uneven from tree to tree
-    const top = t.top, r = crownRadius(top) * CANOPY_DRAWN * (t.wide ?? 1) * (0.8 + t.b * 0.35);
+    const top = wood ? Math.max(3, t.top * (1 + CANOPY_WOOD.spread * (2 * v - 1))) : t.top;
+    const r = crownRadius(top) * CANOPY_DRAWN * (t.wide ?? 1) * mix(0.8 + t.b * 0.35, 0.75 + ((v * 5.7) % 1) * 0.55);
     if (t.kind === TREE.rain) return { h: top, r: r * 1.25, ry: 0, cy: 0, girth: 1 };
     if (t.kind === TREE.palm) { const f = Math.max(2, Math.min(3.6, 0.3 * top)); return { h: Math.max(2, top - 0.45 * f), r: f, ry: 0, cy: 0, girth: 1 }; }
     // the unit crown reaches 0.85 above its centre and 0.64 below; it fills the upper half to two thirds of the height
-    // (a shallow crown on a long bare trunk reads as a plantation of lollipops)
-    const ry = Math.min(r * 1.6, top * (0.34 + t.a * 0.12)), cy = top - 0.85 * ry;
-    return { h: Math.max(0.6, cy - 0.4 * ry), r, ry, cy, girth: 0.65 + top * 0.05 + t.b * 0.25 };
+    // (a shallow crown on a long bare trunk reads as a plantation of lollipops); in a wood it reaches further down
+    const ry = mix(Math.min(r * 1.6, top * (0.34 + t.a * 0.12)), Math.min(r * 2.4, top * (0.5 + t.a * 0.14))), cy = top - 0.85 * ry;
+    return { h: Math.max(0.6, cy - 0.4 * ry), r, ry, cy, girth: (0.65 + top * 0.05 + t.b * 0.25) * (wood ? 1.2 : 1) };
   }
   const [h, r] = t.kind === TREE.rain ? [10 + t.a * 5, 6 + t.b * 3.5] : t.kind === TREE.palm ? [6 + t.a * 5.5, 2.6 + t.b * 1.1]
     : t.kind === TREE.small ? [2.2 + t.a * 1.4, 1.7 + t.b * 1.1] : [3.2 + t.a * 3.2, 2.8 + t.b * 2.4];
   return { h, r, ry: r * (0.8 + t.a * 0.3), cy: h + r * 0.5, girth: 1 + t.b * 0.8 };
 }
+/** A third number in [0, 1) of a wood tree, independent of its turn (`a`) and colour (`b`). */
+const woodVariation = (t: TreeSite): number => (t.a * 13.7 + t.b * 7.3) % 1;
 /** The height of a drawn tree's top above the ground (metres), for reports and tests. */
 export function treeTop(t: TreeSite): number {
   const s = measure(t);
@@ -397,6 +426,11 @@ export function treeTriangles(kind: number): number {
   return kind === TREE.rain ? n(k.rainWood) + n(k.rainCrown) : kind === TREE.palm ? n(k.palmTrunk) + n(k.fronds) : n(k.trunk) + n(k.crown);
 }
 function crownColour(t: TreeSite, c: THREE.Color): THREE.Color {
+  // R2: neighbouring crowns of a wood differ in shade, or they merge into one repeated shape
+  if (t.wood !== undefined) return leafColour(t, c).multiplyScalar(0.78 + ((woodVariation(t) * 3.1) % 1) * 0.4);
+  return leafColour(t, c);
+}
+function leafColour(t: TreeSite, c: THREE.Color): THREE.Color {
   if (t.kind === TREE.rain) return c.setHSL(0.27 + t.b * 0.04, 0.4 + t.a * 0.12, 0.2 + t.b * 0.07);
   if (t.kind === TREE.palm) return c.setHSL(0.25 + t.b * 0.05, 0.5, 0.27 + t.a * 0.08);
   if (t.kind === TREE.small) return c.setHSL(0.24 + t.b * 0.09, 0.48 + t.a * 0.16, 0.26 + t.b * 0.1);

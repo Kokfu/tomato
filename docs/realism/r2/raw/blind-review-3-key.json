@@ -1,0 +1,212 @@
+{
+ "Q01": {
+  "view": "phone/18-saradise-a2-front",
+  "A": "r1",
+  "B": "r2",
+  "C": "fix"
+ },
+ "Q02": {
+  "view": "phone/06-plaza-merdeka",
+  "A": "fix",
+  "B": "r2",
+  "C": "r1"
+ },
+ "Q03": {
+  "view": "phone/08-kuching-mosque",
+  "A": "r2",
+  "B": "r1",
+  "C": "fix"
+ },
+ "Q04": {
+  "view": "phone/r2-b-street-south-west",
+  "A": "fix",
+  "B": "r1",
+  "C": "r2"
+ },
+ "Q05": {
+  "view": "phone/r1-a-padungan-hotels",
+  "A": "r1",
+  "B": "r2",
+  "C": "fix"
+ },
+ "Q06": {
+  "view": "phone/r2-c-road-by-airport",
+  "A": "r2",
+  "B": "r1",
+  "C": "fix"
+ },
+ "Q07": {
+  "view": "phone/r1-c-satok",
+  "A": "r2",
+  "B": "fix",
+  "C": "r1"
+ },
+ "Q08": {
+  "view": "desktop/r2-e-hill-elevated",
+  "A": "r1",
+  "B": "fix",
+  "C": "r2"
+ },
+ "Q09": {
+  "view": "desktop/06-plaza-merdeka",
+  "A": "r1",
+  "B": "fix",
+  "C": "r2"
+ },
+ "Q10": {
+  "view": "phone/r2-a-street-east-suburb",
+  "A": "fix",
+  "B": "r1",
+  "C": "r2"
+ },
+ "Q11": {
+  "view": "phone/15-vivacity",
+  "A": "r1",
+  "B": "r2",
+  "C": "fix"
+ },
+ "Q12": {
+  "view": "desktop/r1-a-padungan-hotels",
+  "A": "r2",
+  "B": "r1",
+  "C": "fix"
+ },
+ "Q13": {
+  "view": "desktop/15-vivacity",
+  "A": "r2",
+  "B": "fix",
+  "C": "r1"
+ },
+ "Q14": {
+  "view": "phone/11-residential-overture",
+  "A": "r2",
+  "B": "r1",
+  "C": "fix"
+ },
+ "Q15": {
+  "view": "desktop/r2-d-street-museum-hill",
+  "A": "fix",
+  "B": "r1",
+  "C": "r2"
+ },
+ "Q16": {
+  "view": "desktop/r1-b-petra-jaya",
+  "A": "r1",
+  "B": "r2",
+  "C": "fix"
+ },
+ "Q17": {
+  "view": "phone/12-trunk-road-openg",
+  "A": "r1",
+  "B": "fix",
+  "C": "r2"
+ },
+ "Q18": {
+  "view": "desktop/12-trunk-road-openg",
+  "A": "r1",
+  "B": "fix",
+  "C": "r2"
+ },
+ "Q19": {
+  "view": "phone/01-waterfront",
+  "A": "fix",
+  "B": "r1",
+  "C": "r2"
+ },
+ "Q20": {
+  "view": "desktop/r2-c-road-by-airport",
+  "A": "r2",
+  "B": "r1",
+  "C": "fix"
+ },
+ "Q21": {
+  "view": "phone/r2-e-hill-elevated",
+  "A": "r2",
+  "B": "r1",
+  "C": "fix"
+ },
+ "Q22": {
+  "view": "desktop/01-waterfront",
+  "A": "r1",
+  "B": "fix",
+  "C": "r2"
+ },
+ "Q23": {
+  "view": "desktop/18-saradise-a2-front",
+  "A": "fix",
+  "B": "r2",
+  "C": "r1"
+ },
+ "Q24": {
+  "view": "phone/r1-b-petra-jaya",
+  "A": "r1",
+  "B": "r2",
+  "C": "fix"
+ },
+ "Q25": {
+  "view": "desktop/r2-b-street-south-west",
+  "A": "fix",
+  "B": "r1",
+  "C": "r2"
+ },
+ "Q26": {
+  "view": "desktop/r1-d-south-suburbs",
+  "A": "r2",
+  "B": "r1",
+  "C": "fix"
+ },
+ "Q27": {
+  "view": "phone/16-the-spring-west",
+  "A": "r2",
+  "B": "r1",
+  "C": "fix"
+ },
+ "Q28": {
+  "view": "desktop/r2-a-street-east-suburb",
+  "A": "r2",
+  "B": "r1",
+  "C": "fix"
+ },
+ "Q29": {
+  "view": "phone/r2-d-street-museum-hill",
+  "A": "r1",
+  "B": "r2",
+  "C": "fix"
+ },
+ "Q30": {
+  "view": "desktop/r1-c-satok",
+  "A": "fix",
+  "B": "r2",
+  "C": "r1"
+ },
+ "Q31": {
+  "view": "desktop/r2-f-suburb-elevated",
+  "A": "r2",
+  "B": "r1",
+  "C": "fix"
+ },
+ "Q32": {
+  "view": "phone/r2-f-suburb-elevated",
+  "A": "r2",
+  "B": "r1",
+  "C": "fix"
+ },
+ "Q33": {
+  "view": "desktop/11-residential-overture",
+  "A": "fix",
+  "B": "r1",
+  "C": "r2"
+ },
+ "Q34": {
+  "view": "desktop/08-kuching-mosque",
+  "A": "r2",
+  "B": "fix",
+  "C": "r1"
+ },
+ "Q35": {
+  "view": "desktop/16-the-spring-west",
+  "A": "fix",
+  "B": "r1",
+  "C": "r2"
+ }
+}

@@ -7,6 +7,7 @@ import { MB_LINE, MB_NORTH } from './district/mainBazaar.ts';
 import { stationOfChunk } from './district/props.ts';
 import { roadsEnabled, roadWidthCm, ROAD_DEEP_TUNNEL } from './roadsFlag.ts';
 import { paintAirfield } from './district/airport.ts';
+import { canopyEnabled, crownRadius, decodeCanopy } from './canopy.ts';
 
 /**
  * Hues of the land-use map (N1-M2). The terrain shader reads the surface from the hue: green = grass, warm = bare earth
@@ -46,6 +47,25 @@ function* groundTexture(data: ChunkData, size: number): Generator<void, THREE.Ca
     for (const a of list) for (const r of a.r) trace(r, true);
     g.fill('evenodd');
     g.globalAlpha = 0.5; g.lineWidth = 2.5; g.stroke(); g.globalAlpha = 1;
+    yield;
+  }
+  // R2 (?canopy): ground under measured canopy is rough grass whatever the land use says (large mapped commercial and
+  // residential polygons also cover scrub and woodland, which then stood on bare paving). A soft rim and a fuller
+  // centre round each crown; the roads and the building aprons are painted over it.
+  if (canopyEnabled() && data.ct) {
+    const crowns = decodeCanopy(data.ct), spread = data.cs ?? 1;
+    g.fillStyle = ROUGH;
+    for (const [grow, alpha] of [[1.8, 0.5], [1.15, 0.85]]) {
+      g.globalAlpha = alpha;
+      g.beginPath();
+      for (const t of crowns) {
+        const x = t.x * QUANT * s, z = t.z * QUANT * s, r = crownRadius(t.h) * spread * grow * QUANT * s;
+        g.moveTo(x + r, z);
+        g.arc(x, z, r, 0, Math.PI * 2);
+      }
+      g.fill();
+    }
+    g.globalAlpha = 1;
     yield;
   }
   // S3c: the airfield (mown grass, taxiways, runway, aprons) over the land use, under the roads (district/airport.ts).

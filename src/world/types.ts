@@ -137,7 +137,8 @@ export interface ChunkData {
    * Used instead of the invented planting with `?canopy` on.
    */
   ct?: string;
-  /** R2: the 16 m cells (16 x 16, base64 bitmap) the canopy source did not observe; the old planting stays there. */
+  /** R2: the 16 m cells (16 x 16, base64 bitmap) that keep the old planting: unobserved by the canopy source, or round
+   * a hand-built place that keeps its own (tools/generate-world/canopy-keep.ts). */
   cm?: string;
   /** R2: how much this chunk's crowns were thinned (spacing factor above 1); the game widens them. */
   cs?: number;

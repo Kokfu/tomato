@@ -94,7 +94,14 @@ This list is deliberately explicit. Nothing here is hidden by decoration in the 
   become a tree. **Species are not known**: round, darker forest, palm and rain-tree forms are chosen by rule from the
   height, the nearness of a larger road and whether a crown stands alone, so real palms and rain trees are generally not
   where the game puts them. Crowns are solid and simple: a measured band of tall trees can hide a view that a real,
-  open crown would not (the Waterfront toward the DUN).
+  open crown would not. **Round four hand-built places the measured trees are not used**: the Waterfront (the lawn by
+  Jalan Gambier and 40 m round the paved walk), Plaza Merdeka's entrance (48 m), The Spring (90 m round its car parks)
+  and Saradise (80 m round its plots) keep the planting by rule, because the measured trees hid the DUN and the
+  Darul Hana bridge or, being older than these places, left them bare. The distances are chosen by hand. The ground
+  under measured crowns is painted as rough grass whatever the mapped land use says (inferred). **In woods the drawn
+  tree is not the measured one**: where three or more crowns stand close, each is drawn up to 14 % taller or shorter
+  than measured (the mean stays), with a thicker trunk and its own shade, and away from roads with a deeper crown, so
+  that a wood does not read as a plantation of equal poles.
   Canopy under 3 m is not drawn. A chunk stores at most 320 crowns (408 dense chunks are thinned and their crowns
   widened); Medium draws 70 % of them, Low 40 %, distant chunks fewer. Trunks are kept off roads, footprints, water,
   pitches, roundabout islands, medians, car parks and the hand-built places, so canopy over those is missing; crowns can

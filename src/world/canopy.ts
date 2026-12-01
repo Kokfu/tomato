@@ -24,10 +24,10 @@ const VAL = new Map<string, number>([...ABC].map((c, i) => [c, i]));
 export const CANOPY_MAX_XY = 511;
 export const CANOPY_MAX_H = 63;
 
-/** Side of a cell of the "not observed" bitmap `cm` (metres): 16 x 16 cells a chunk. */
+/** Side of a cell of the "old planting stays" bitmap `cm` (metres): 16 x 16 cells a chunk. */
 export const CANOPY_CELL = 16;
 
-/** Base64 of the 256-cell bitmap (row-major, cell (i, j) covers x i*16.., z j*16..); '' when every cell was observed. */
+/** Base64 of the 256-cell bitmap (row-major, cell (i, j) covers x i*16.., z j*16..); '' when no cell is set. */
 export function encodeCells(bits: ArrayLike<boolean | number>): string {
   let s = '', any = false;
   for (let k = 0; k < 258; k += 6) {
@@ -38,7 +38,7 @@ export function encodeCells(bits: ArrayLike<boolean | number>): string {
   return any ? s : '';
 }
 
-/** True where the canopy source observed nothing (cloud in its imagery): there the previous planting stays. */
+/** True in a cell where the previous planting stays: nothing observed (cloud in the imagery), or a hand-built place. */
 export function canopyUnseen(cm: string | undefined, x: number, z: number): boolean {
   if (!cm) return false;
   const k = Math.max(0, Math.min(15, Math.floor(z / CANOPY_CELL))) * 16 + Math.max(0, Math.min(15, Math.floor(x / CANOPY_CELL)));

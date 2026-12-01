@@ -1,0 +1,482 @@
+{
+ "fps": {
+  "r1": {
+   "00-warm": {
+    "median": 59.8,
+    "min": 43.4,
+    "max": 60,
+    "n": 40
+   },
+   "01-waterfront": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 40
+   },
+   "02-main-bazaar": {
+    "median": 60,
+    "min": 56.2,
+    "max": 60,
+    "n": 40
+   },
+   "03-carpenter-street": {
+    "median": 59.9,
+    "min": 57.9,
+    "max": 60.3,
+    "n": 40
+   },
+   "04-india-street": {
+    "median": 60,
+    "min": 59.9,
+    "max": 60.1,
+    "n": 40
+   },
+   "05-jalan-gambier": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 40
+   },
+   "06-plaza-merdeka": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 40
+   },
+   "07-padungan-cat-statue": {
+    "median": 60,
+    "min": 59.9,
+    "max": 60.1,
+    "n": 40
+   },
+   "08-kuching-mosque": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 40
+   },
+   "09-satok": {
+    "median": 60,
+    "min": 60,
+    "max": 60.1,
+    "n": 40
+   },
+   "10-the-spring": {
+    "median": 60,
+    "min": 53.6,
+    "max": 60,
+    "n": 40
+   },
+   "11-residential-overture": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 40
+   },
+   "12-trunk-road-openg": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 40
+   },
+   "13-river-to-dun": {
+    "median": 60,
+    "min": 54,
+    "max": 60.6,
+    "n": 40
+   },
+   "14-jalan-china-control": {
+    "median": 44.8,
+    "min": 43,
+    "max": 49.5,
+    "n": 40
+   },
+   "15-vivacity": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 40
+   },
+   "16-the-spring-west": {
+    "median": 60,
+    "min": 53.2,
+    "max": 60,
+    "n": 40
+   },
+   "17-saradise-d1-plaza": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 40
+   },
+   "18-saradise-a2-front": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 40
+   },
+   "19-airport-kerb": {
+    "median": 60,
+    "min": 58,
+    "max": 60,
+    "n": 40
+   },
+   "r1-a-padungan-hotels": {
+    "median": 60,
+    "min": 38.8,
+    "max": 60,
+    "n": 39
+   },
+   "r1-b-petra-jaya": {
+    "median": 54.9,
+    "min": 36,
+    "max": 60.8,
+    "n": 40
+   },
+   "r1-c-satok": {
+    "median": 60,
+    "min": 34,
+    "max": 60.1,
+    "n": 40
+   },
+   "r1-d-south-suburbs": {
+    "median": 60,
+    "min": 59.9,
+    "max": 60.1,
+    "n": 40
+   },
+   "r2-a-street-east-suburb": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 40
+   },
+   "r2-b-street-south-west": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 40
+   },
+   "r2-c-road-by-airport": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 40
+   },
+   "r2-d-street-museum-hill": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 40
+   },
+   "r2-e-hill-elevated": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 40
+   },
+   "r2-f-suburb-elevated": {
+    "median": 60,
+    "min": 59.9,
+    "max": 60.1,
+    "n": 40
+   }
+  },
+  "final": {
+   "00-warm": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 40
+   },
+   "01-waterfront": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 40
+   },
+   "02-main-bazaar": {
+    "median": 60,
+    "min": 58,
+    "max": 60.1,
+    "n": 40
+   },
+   "03-carpenter-street": {
+    "median": 54,
+    "min": 47.1,
+    "max": 60,
+    "n": 40
+   },
+   "04-india-street": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 40
+   },
+   "05-jalan-gambier": {
+    "median": 60,
+    "min": 60,
+    "max": 60.1,
+    "n": 40
+   },
+   "06-plaza-merdeka": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 40
+   },
+   "07-padungan-cat-statue": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 40
+   },
+   "08-kuching-mosque": {
+    "median": 60,
+    "min": 59.9,
+    "max": 60.1,
+    "n": 40
+   },
+   "09-satok": {
+    "median": 60,
+    "min": 48,
+    "max": 60,
+    "n": 40
+   },
+   "10-the-spring": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 40
+   },
+   "11-residential-overture": {
+    "median": 60,
+    "min": 48.6,
+    "max": 60,
+    "n": 40
+   },
+   "12-trunk-road-openg": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 40
+   },
+   "13-river-to-dun": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 40
+   },
+   "14-jalan-china-control": {
+    "median": 50.8,
+    "min": 44.4,
+    "max": 54,
+    "n": 40
+   },
+   "15-vivacity": {
+    "median": 60,
+    "min": 56.7,
+    "max": 60.1,
+    "n": 40
+   },
+   "16-the-spring-west": {
+    "median": 60,
+    "min": 58.4,
+    "max": 60,
+    "n": 40
+   },
+   "17-saradise-d1-plaza": {
+    "median": 60,
+    "min": 52.7,
+    "max": 60.1,
+    "n": 40
+   },
+   "18-saradise-a2-front": {
+    "median": 60,
+    "min": 59.9,
+    "max": 60.1,
+    "n": 40
+   },
+   "19-airport-kerb": {
+    "median": 60,
+    "min": 60,
+    "max": 60.1,
+    "n": 40
+   },
+   "r1-a-padungan-hotels": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 40
+   },
+   "r1-b-petra-jaya": {
+    "median": 60,
+    "min": 52,
+    "max": 60.1,
+    "n": 40
+   },
+   "r1-c-satok": {
+    "median": 60,
+    "min": 59.8,
+    "max": 60,
+    "n": 40
+   },
+   "r1-d-south-suburbs": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 40
+   },
+   "r2-a-street-east-suburb": {
+    "median": 60,
+    "min": 59.9,
+    "max": 60,
+    "n": 40
+   },
+   "r2-b-street-south-west": {
+    "median": 60,
+    "min": 59.9,
+    "max": 60.1,
+    "n": 40
+   },
+   "r2-c-road-by-airport": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 40
+   },
+   "r2-d-street-museum-hill": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 40
+   },
+   "r2-e-hill-elevated": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 40
+   },
+   "r2-f-suburb-elevated": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 40
+   }
+  }
+ },
+ "load": [
+  {
+   "dist": "r2-base",
+   "run": 1,
+   "loadMs": 7918,
+   "interactiveMs": 7977,
+   "progsReady": 81,
+   "pan": {
+    "worst": 176,
+    "over50": 3,
+    "over200": 0,
+    "slowMs": 335,
+    "progs": 86
+   }
+  },
+  {
+   "dist": "r2h",
+   "run": 1,
+   "loadMs": 6910,
+   "interactiveMs": 7397,
+   "progsReady": 84,
+   "pan": {
+    "worst": 176,
+    "over50": 4,
+    "over200": 0,
+    "slowMs": 512,
+    "progs": 86
+   }
+  },
+  {
+   "dist": "r2-base",
+   "run": 2,
+   "loadMs": 6857,
+   "interactiveMs": 6898,
+   "progsReady": 81,
+   "pan": {
+    "worst": 153,
+    "over50": 3,
+    "over200": 0,
+    "slowMs": 289,
+    "progs": 86
+   }
+  },
+  {
+   "dist": "r2h",
+   "run": 2,
+   "loadMs": 7405,
+   "interactiveMs": 7862,
+   "progsReady": 84,
+   "pan": {
+    "worst": 136,
+    "over50": 2,
+    "over200": 0,
+    "slowMs": 255,
+    "progs": 86
+   }
+  },
+  {
+   "dist": "r2-base",
+   "run": 3,
+   "loadMs": 7085,
+   "interactiveMs": 7115,
+   "progsReady": 81,
+   "pan": {
+    "worst": 167,
+    "over50": 2,
+    "over200": 0,
+    "slowMs": 263,
+    "progs": 86
+   }
+  },
+  {
+   "dist": "r2h",
+   "run": 3,
+   "loadMs": 7427,
+   "interactiveMs": 7933,
+   "progsReady": 84,
+   "pan": {
+    "worst": 150,
+    "over50": 4,
+    "over200": 0,
+    "slowMs": 396,
+    "progs": 86
+   }
+  },
+  {
+   "dist": "r2-base",
+   "run": 4,
+   "loadMs": 6376,
+   "interactiveMs": 6869,
+   "progsReady": 84,
+   "pan": {
+    "worst": 176,
+    "over50": 4,
+    "over200": 0,
+    "slowMs": 492,
+    "progs": 86
+   }
+  },
+  {
+   "dist": "r2h",
+   "run": 4,
+   "loadMs": 6369,
+   "interactiveMs": 6920,
+   "progsReady": 84,
+   "pan": {
+    "worst": 149,
+    "over50": 3,
+    "over200": 0,
+    "slowMs": 403,
+    "progs": 86
+   }
+  }
+ ]
+}
