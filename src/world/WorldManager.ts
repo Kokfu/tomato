@@ -11,7 +11,7 @@ import type { Quality } from '../ui/GraphicsSettings.ts';
 import { PlaceIndex } from './places/PlaceIndex.ts';
 import { LandmarkModels } from './landmarks/LandmarkModels.ts';
 import type { LandmarkSite } from './landmarks/LandmarkModels.ts';
-import { Haze } from './atmosphere.ts';
+import { Haze, SKY_FOG, meanClouds } from './atmosphere.ts';
 import { DAY_HOUR, Showers, TIME_HOURS, advanceHour, lightAt, phaseAt, stepWeather, withSmoke, withWeather, wrapHour } from './dayCycle.ts';
 import { iconsEnabled } from './icons/iconsFlag.ts';
 import { pageCalendar } from './icons/calendar.ts';
@@ -311,6 +311,15 @@ export class WorldManager {
     const fog = this.scene.fog as Haze;
     fog.color.copy(horizon);
     fog.density = HAZE_DENSITY * L.fog * p.haze;
+    // R1-b: the haze above the horizon takes the dome's colour in that direction (atmosphere.ts SKY_FOG).
+    const sf = SKY_FOG, cover = u.uCover.value as number, mc = meanClouds(cover), cl = u.uCloud.value as THREE.Color;
+    const sc = u.uSunCol.value as THREE.Color, sd = u.uSunDir.value as THREE.Vector3, glow = 1 - 0.92 * cover;
+    Object.assign(sf.fogHorizon.value, { x: horizon.r, y: horizon.g, z: horizon.b });
+    Object.assign(sf.fogZenith.value, { x: zenith.r, y: zenith.g, z: zenith.b, w: cover });
+    a.copy(horizon).lerp(cl, 0.8).multiplyScalar(mc.lit);
+    Object.assign(sf.fogDeck.value, { x: a.r, y: a.g, z: a.b, w: mc.weight });
+    Object.assign(sf.fogSunCol.value, { x: sc.r * glow, y: sc.g * glow, z: sc.b * glow });
+    Object.assign(sf.fogSunDir.value, { x: sd.x, y: sd.y, z: sd.z });
     (this.scene.background as THREE.Color).copy(horizon);
     this.scene.environmentIntensity = L.env * p.env;
     this.exposure = L.exposure * p.exposure;

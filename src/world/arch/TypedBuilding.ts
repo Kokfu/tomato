@@ -7,6 +7,9 @@ import { ROW, rowV, PLAIN_UV, ROW_TONE } from './CityAtlas.ts';
 import type { BuildingType, TypedBuilding } from './buildingType.ts';
 import { ringArea } from './buildingType.ts';
 
+/** Far chunks draw windows on buildings of this many storeys and more (R1-a); lower ones stay plain colour. */
+export const FAR_WINDOWS = 4;
+
 // Typed building generator, part 2: the geometry (N1-M3). Everything goes into the chunk's two merged meshes (walls,
 // roofs), which share one atlas and one material each across the whole city: a typed building costs triangles, never
 // a draw call. Colours, roof forms and dimensions follow docs/night/refs/STYLE_GUIDE.md, section 1.
@@ -179,6 +182,9 @@ export function addTypedBuilding(t: TypedBuilding, rings: number[][], ox: number
     const A2 = walls.vert(ax, y1, az, nx, 0, nz, c1, u0, v1), B2 = walls.vert(bx, y1, bz, nx, 0, nz, c1, u1, v1);
     if (ccw) { walls.tri(B, A, A2); walls.tri(B, A2, B2); } else { walls.tri(A, B, B2); walls.tri(A, B2, A2); }
   };
+  // far window style (Materials.ts wallsPlain): 0 punched windows, 1 a ribbon, 2 a curtain wall; -1 none
+  const farStyle = near || t.storeys < FAR_WINDOWS || t.stilt ? -1
+    : upperRow === ROW.curtain ? 2 : upperRow === ROW.ribbon || upperRow === ROW.mallClad ? 1 : 0;
   let run = h % 2;
   rings.forEach((r, ri) => {
     const ccw = ringArea(r) > 0 !== ri > 0; // holes face the other way
@@ -188,7 +194,14 @@ export function addTypedBuilding(t: TypedBuilding, rings: number[][], ox: number
       if (len < 0.01) continue;
       const s = ccw ? 1 : -1, nx = ((bz - az) / len) * s, nz = (-(bx - ax) / len) * s;
       if (!near) {
-        quad(ax, az, bx, bz, base, top + st.parapet, nx, nz, ccw, footC, wallC, 0, 0, 0, 0);
+        // R1-a: a far building of FAR_WINDOWS storeys or more keeps its windows (Materials.ts wallsPlain): the upper
+        // storeys carry (bay, -1 - storey - 100 x style) in uv, the ground storey and the parapet stay plain.
+        if (farStyle >= 0 && len >= 1.7) {
+          const y1 = floor + t.ground, bays = Math.max(1, Math.round(len / st.bay)), v0 = -1 - 100 * farStyle;
+          quad(ax, az, bx, bz, base, y1, nx, nz, ccw, footC, wallC, 0, 0, 0, 0);
+          quad(ax, az, bx, bz, y1, top, nx, nz, ccw, wallC, wallC, 0, bays, v0, v0 - (t.storeys - 1));
+          if (st.parapet) quad(ax, az, bx, bz, top, top + st.parapet, nx, nz, ccw, wallC, wallC, 0, 0, 0, 0);
+        } else quad(ax, az, bx, bz, base, top + st.parapet, nx, nz, ccw, footC, wallC, 0, 0, 0, 0);
         continue;
       }
       const blank = len < 1.7;

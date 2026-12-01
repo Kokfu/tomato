@@ -1,0 +1,583 @@
+{
+ "note": "R1 fix round: drive-bench --mobile --quality=low --cpu=4 --scenarios=A,C,E,F --runs=2, alternating dfee09f (base) and the fix, 2 pairs; desktop fps: shots.ts --fps, 1366x768 Medium, 2 alternating pairs",
+ "phone": {
+  "base-1": [
+   {
+    "name": "A stationary cold",
+    "p95Ms": 46.6,
+    "over100": 3,
+    "over200": 3,
+    "lateCompiles": []
+   },
+   {
+    "name": "C block loop cold",
+    "p95Ms": 47.7,
+    "over100": 1,
+    "over200": 0,
+    "lateCompiles": [
+     {
+      "dt": 54.5,
+      "programs": "lambert/highp/srgb",
+      "at": [
+       237,
+       -58
+      ]
+     }
+    ]
+   },
+   {
+    "name": "E central loop cold",
+    "p95Ms": 41.3,
+    "over100": 12,
+    "over200": 4,
+    "lateCompiles": [
+     {
+      "dt": 64.5,
+      "programs": "lambert/highp/srgb",
+      "at": [
+       237,
+       -57
+      ]
+     }
+    ]
+   },
+   {
+    "name": "F fast trunk cold",
+    "p95Ms": 49.9,
+    "over100": 48,
+    "over200": 22,
+    "lateCompiles": []
+   },
+   {
+    "name": "A stationary warm1",
+    "p95Ms": 65.9,
+    "over100": 5,
+    "over200": 2,
+    "lateCompiles": []
+   },
+   {
+    "name": "C block loop warm1",
+    "p95Ms": 86.3,
+    "over100": 82,
+    "over200": 19,
+    "lateCompiles": [
+     {
+      "dt": 53.7,
+      "programs": "lambert/highp/srgb",
+      "at": [
+       237,
+       -58
+      ]
+     }
+    ]
+   },
+   {
+    "name": "E central loop warm1",
+    "p95Ms": 80.1,
+    "over100": 102,
+    "over200": 12,
+    "lateCompiles": [
+     {
+      "dt": 91,
+      "programs": "lambert/highp/srgb",
+      "at": [
+       237,
+       -57
+      ]
+     }
+    ]
+   },
+   {
+    "name": "F fast trunk warm1",
+    "p95Ms": 61.2,
+    "over100": 18,
+    "over200": 6,
+    "lateCompiles": []
+   }
+  ],
+  "base-2": [
+   {
+    "name": "A stationary cold",
+    "p95Ms": 82.6,
+    "over100": 2,
+    "over200": 0,
+    "lateCompiles": []
+   },
+   {
+    "name": "C block loop cold",
+    "p95Ms": 102.8,
+    "over100": 82,
+    "over200": 0,
+    "lateCompiles": [
+     {
+      "dt": 115,
+      "programs": "lambert/highp/srgb",
+      "at": [
+       236,
+       -59
+      ]
+     }
+    ]
+   },
+   {
+    "name": "E central loop cold",
+    "p95Ms": 71.2,
+    "over100": 92,
+    "over200": 31,
+    "lateCompiles": [
+     {
+      "dt": 107.6,
+      "programs": "lambert/highp/srgb",
+      "at": [
+       237,
+       -58
+      ]
+     }
+    ]
+   },
+   {
+    "name": "F fast trunk cold",
+    "p95Ms": 46.9,
+    "over100": 22,
+    "over200": 17,
+    "lateCompiles": []
+   },
+   {
+    "name": "A stationary warm1",
+    "p95Ms": 38.5,
+    "over100": 2,
+    "over200": 1,
+    "lateCompiles": []
+   },
+   {
+    "name": "C block loop warm1",
+    "p95Ms": 60.8,
+    "over100": 3,
+    "over200": 0,
+    "lateCompiles": [
+     {
+      "dt": 76.2,
+      "programs": "lambert/highp/srgb",
+      "at": [
+       236,
+       -58
+      ]
+     }
+    ]
+   },
+   {
+    "name": "E central loop warm1",
+    "p95Ms": 50,
+    "over100": 11,
+    "over200": 5,
+    "lateCompiles": [
+     {
+      "dt": 68.1,
+      "programs": "lambert/highp/srgb",
+      "at": [
+       237,
+       -58
+      ]
+     }
+    ]
+   },
+   {
+    "name": "F fast trunk warm1",
+    "p95Ms": 47.3,
+    "over100": 11,
+    "over200": 4,
+    "lateCompiles": []
+   }
+  ],
+  "fix-1": [
+   {
+    "name": "A stationary cold",
+    "p95Ms": 81,
+    "over100": 5,
+    "over200": 0,
+    "lateCompiles": []
+   },
+   {
+    "name": "C block loop cold",
+    "p95Ms": 70.9,
+    "over100": 46,
+    "over200": 9,
+    "lateCompiles": [
+     {
+      "dt": 91.7,
+      "programs": "lambert/highp/srgb",
+      "at": [
+       236,
+       -58
+      ]
+     }
+    ]
+   },
+   {
+    "name": "E central loop cold",
+    "p95Ms": 52.6,
+    "over100": 51,
+    "over200": 28,
+    "lateCompiles": [
+     {
+      "dt": 76.2,
+      "programs": "lambert/highp/srgb",
+      "at": [
+       237,
+       -57
+      ]
+     }
+    ]
+   },
+   {
+    "name": "F fast trunk cold",
+    "p95Ms": 45.1,
+    "over100": 13,
+    "over200": 3,
+    "lateCompiles": []
+   },
+   {
+    "name": "A stationary warm1",
+    "p95Ms": 43.1,
+    "over100": 0,
+    "over200": 0,
+    "lateCompiles": []
+   },
+   {
+    "name": "C block loop warm1",
+    "p95Ms": 49.3,
+    "over100": 1,
+    "over200": 0,
+    "lateCompiles": [
+     {
+      "dt": 61.4,
+      "programs": "lambert/highp/srgb",
+      "at": [
+       236,
+       -58
+      ]
+     }
+    ]
+   },
+   {
+    "name": "E central loop warm1",
+    "p95Ms": 55.6,
+    "over100": 56,
+    "over200": 17,
+    "lateCompiles": [
+     {
+      "dt": 72.2,
+      "programs": "lambert/highp/srgb",
+      "at": [
+       237,
+       -57
+      ]
+     }
+    ]
+   },
+   {
+    "name": "F fast trunk warm1",
+    "p95Ms": 50.2,
+    "over100": 14,
+    "over200": 6,
+    "lateCompiles": []
+   }
+  ],
+  "fix-2": [
+   {
+    "name": "A stationary cold",
+    "p95Ms": 65.2,
+    "over100": 0,
+    "over200": 0,
+    "lateCompiles": []
+   },
+   {
+    "name": "C block loop cold",
+    "p95Ms": 78.3,
+    "over100": 29,
+    "over200": 2,
+    "lateCompiles": [
+     {
+      "dt": 74.3,
+      "programs": "lambert/highp/srgb",
+      "at": [
+       236,
+       -58
+      ]
+     }
+    ]
+   },
+   {
+    "name": "E central loop cold",
+    "p95Ms": 60,
+    "over100": 40,
+    "over200": 12,
+    "lateCompiles": [
+     {
+      "dt": 91.5,
+      "programs": "lambert/highp/srgb",
+      "at": [
+       237,
+       -58
+      ]
+     }
+    ]
+   },
+   {
+    "name": "F fast trunk cold",
+    "p95Ms": 44,
+    "over100": 20,
+    "over200": 11,
+    "lateCompiles": []
+   },
+   {
+    "name": "A stationary warm1",
+    "p95Ms": 45.5,
+    "over100": 1,
+    "over200": 0,
+    "lateCompiles": []
+   },
+   {
+    "name": "C block loop warm1",
+    "p95Ms": 47,
+    "over100": 1,
+    "over200": 0,
+    "lateCompiles": [
+     {
+      "dt": 60.4,
+      "programs": "lambert/highp/srgb",
+      "at": [
+       237,
+       -58
+      ]
+     }
+    ]
+   },
+   {
+    "name": "E central loop warm1",
+    "p95Ms": 38.9,
+    "over100": 0,
+    "over200": 0,
+    "lateCompiles": [
+     {
+      "dt": 60,
+      "programs": "lambert/highp/srgb",
+      "at": [
+       237,
+       -57
+      ]
+     }
+    ]
+   },
+   {
+    "name": "F fast trunk warm1",
+    "p95Ms": 30.2,
+    "over100": 0,
+    "over200": 0,
+    "lateCompiles": []
+   }
+  ]
+ },
+ "desktopFps": {
+  "base-1": {
+   "01-waterfront": {
+    "median": 60,
+    "min": 59.9,
+    "max": 60.2,
+    "n": 50
+   },
+   "05-jalan-gambier": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 50
+   },
+   "13-river-to-dun": {
+    "median": 60,
+    "min": 52,
+    "max": 60,
+    "n": 50
+   },
+   "15-vivacity": {
+    "median": 60,
+    "min": 59.8,
+    "max": 60.3,
+    "n": 50
+   },
+   "r1-a-padungan-hotels": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 50
+   },
+   "r1-b-petra-jaya": {
+    "median": 60,
+    "min": 59.9,
+    "max": 60.1,
+    "n": 50
+   },
+   "r1-c-satok": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 50
+   },
+   "r1-d-south-suburbs": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 50
+   }
+  },
+  "base-2": {
+   "01-waterfront": {
+    "median": 60,
+    "min": 59.9,
+    "max": 60.1,
+    "n": 50
+   },
+   "05-jalan-gambier": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 50
+   },
+   "13-river-to-dun": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 50
+   },
+   "15-vivacity": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 50
+   },
+   "r1-a-padungan-hotels": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 50
+   },
+   "r1-b-petra-jaya": {
+    "median": 60,
+    "min": 60,
+    "max": 60.1,
+    "n": 50
+   },
+   "r1-c-satok": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 50
+   },
+   "r1-d-south-suburbs": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 50
+   }
+  },
+  "fix-1": {
+   "01-waterfront": {
+    "median": 60,
+    "min": 58.1,
+    "max": 60.1,
+    "n": 50
+   },
+   "05-jalan-gambier": {
+    "median": 60,
+    "min": 58,
+    "max": 60,
+    "n": 50
+   },
+   "13-river-to-dun": {
+    "median": 60,
+    "min": 59.9,
+    "max": 60.1,
+    "n": 50
+   },
+   "15-vivacity": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 50
+   },
+   "r1-a-padungan-hotels": {
+    "median": 60,
+    "min": 60,
+    "max": 60.1,
+    "n": 50
+   },
+   "r1-b-petra-jaya": {
+    "median": 60,
+    "min": 59.9,
+    "max": 60,
+    "n": 50
+   },
+   "r1-c-satok": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 50
+   },
+   "r1-d-south-suburbs": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 50
+   }
+  },
+  "fix-2": {
+   "01-waterfront": {
+    "median": 60,
+    "min": 59,
+    "max": 61,
+    "n": 50
+   },
+   "05-jalan-gambier": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 50
+   },
+   "13-river-to-dun": {
+    "median": 60,
+    "min": 59.9,
+    "max": 60.1,
+    "n": 50
+   },
+   "15-vivacity": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 50
+   },
+   "r1-a-padungan-hotels": {
+    "median": 60,
+    "min": 60,
+    "max": 60.1,
+    "n": 50
+   },
+   "r1-b-petra-jaya": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 50
+   },
+   "r1-c-satok": {
+    "median": 60,
+    "min": 60,
+    "max": 60,
+    "n": 50
+   },
+   "r1-d-south-suburbs": {
+    "median": 60,
+    "min": 60,
+    "max": 60.1,
+    "n": 50
+   }
+  }
+ }
+}

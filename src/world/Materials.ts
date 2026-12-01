@@ -373,19 +373,41 @@ export class Materials {
           }`);
     });
     // Far chunks draw walls without the atlas: at night a plain grid of windows stands in for it, from world position.
+    // R1-a: the upper storeys of far buildings of FAR_WINDOWS storeys or more carry (bay, -1 - storey - 100 x style) in
+    // uv (TypedBuilding.ts), and get a cheap window pattern by day as well, in the style of their atlas row (punched
+    // windows, a ribbon or a curtain wall), lit by the same cells at night. Walls with v >= 0 are drawn as before.
     this.wallsPlain = patch(new THREE.MeshLambertMaterial({ vertexColors: true }), 'k3d-farwalls', (shader) => {
       Object.assign(shader.uniforms, ENV);
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vWp;\nvarying vec3 vWn;')
-        .replace('#include <project_vertex>', '#include <project_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz; vWn = normalize(mat3(modelMatrix) * objectNormal);');
+        .replace('#include <common>', '#include <common>\nvarying vec3 vWp;\nvarying vec3 vWn;\nvarying vec2 vK3W;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvWp = (modelMatrix * vec4(transformed, 1.0)).xyz; vWn = normalize(mat3(modelMatrix) * objectNormal); vK3W = uv;');
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', `#include <common>\nvarying vec3 vWp;\nvarying vec3 vWn;${ENV_PARS}`)
+        .replace('#include <common>', `#include <common>\nvarying vec3 vWp;\nvarying vec3 vWn;\nvarying vec2 vK3W;${ENV_PARS}`)
+        .replace('#include <color_fragment>', `#include <color_fragment>
+          // (no branch: fwidth needs every pixel of the quad)
+          float k3on = step(vK3W.y, -0.5), k3st = floor(max(-vK3W.y - 0.5, 0.0) / 100.0);
+          vec2 k3c = vec2(vK3W.x, -vK3W.y - 1.0 - 100.0 * k3st), k3f = fract(k3c);
+          // window rectangle in the cell (x0, x1, y0, y1: storey fractions from its floor), from the atlas rows
+          vec4 k3r = k3st > 1.5 ? vec4(0.0, 1.0, 0.25, 1.0) : k3st > 0.5 ? vec4(0.0, 1.0, 0.35, 0.74) : vec4(0.15, 0.75, 0.25, 0.8);
+          float k3m = step(k3r.x, k3f.x) * step(k3f.x, k3r.y) * step(k3r.z, k3f.y) * step(k3f.y, k3r.w);
+          float k3mean = (k3r.y - k3r.x) * (k3r.w - k3r.z);
+          // far away a window is smaller than a pixel: the pattern gives way to its mean
+          float k3aa = clamp(max(fwidth(k3c.x), fwidth(k3c.y)) * 1.5, 0.0, 1.0);
+          vec3 k3glass = k3st > 1.5 ? vec3(0.17, 0.27, 0.37) : k3st > 0.5 ? vec3(0.117, 0.195, 0.279) : vec3(0.09, 0.13, 0.17);
+          vec3 k3wall = k3st > 1.5 ? vec3(0.09, 0.14, 0.2) : diffuseColor.rgb; // a curtain wall's spandrels
+          diffuseColor.rgb = mix(diffuseColor.rgb, mix(k3wall, k3glass, mix(k3m, k3mean, k3aa)), k3on);
+          `)
         .replace('#include <emissivemap_fragment>', `
           if (uNight > 0.003 && abs(vWn.y) < 0.02) {
+            if (k3on > 0.5) {
+              float k3r = fract(sin(dot(floor(k3c), vec2(12.9898, 78.233))) * 43758.5453);
+              totalEmissiveRadiance += uNight * 1.3 * mix(k3m * step(0.56, k3r), k3mean * 0.44, k3aa) * mix(vec3(1.0, 0.7, 0.38), vec3(0.78, 0.92, 1.0), step(0.8, k3r));
+            } else {
             vec2 k3c = vec2(dot(vWp.xz, normalize(vec2(-vWn.z, vWn.x))) / 3.4, vWp.y / 3.3), k3i = floor(k3c), k3f = fract(k3c);
             float k3r = fract(sin(dot(k3i, vec2(12.9898, 78.233))) * 43758.5453);
             float k3win = step(0.2, k3f.x) * step(k3f.x, 0.8) * step(0.3, k3f.y) * step(k3f.y, 0.75) * step(0.56, k3r);
             totalEmissiveRadiance += uNight * 1.3 * mix(k3win, 0.1, clamp(fwidth(k3c.x) * 1.5, 0.0, 1.0)) * mix(vec3(1.0, 0.7, 0.38), vec3(0.78, 0.92, 1.0), step(0.8, k3r));
+            }
           }`);
     });
     // Shophouse rows: the glass of the upper windows and the open shop of the ground floor are lit.
