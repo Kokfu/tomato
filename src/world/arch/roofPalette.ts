@@ -19,7 +19,8 @@ export type RoofDistrict = 'oldtown' | 'padungan' | 'northbank' | 'suburbs';
 export const ROOF_MATERIALS: Record<RoofMaterial, { colours: number[]; zinc: boolean; rust: [number, number] }> = {
   greyMetal: { colours: [0x8a8c8e, 0x7f8486, 0x9a9ea0, 0x868a88], zinc: true, rust: [0, 0.2] },
   weathered: { colours: [0x6e6660, 0x5e5650, 0x7a6a5c, 0x6a625a], zinc: true, rust: [0.5, 1] },
-  blueMetal: { colours: [0x6a8db0, 0x55789f, 0x4a6a8e, 0x7895b0], zinc: true, rust: [0, 0.1] },
+  // sun-faded blue (owner review 2026-12-03: the first, saturated blues stood out up close): 40 % toward grey
+  blueMetal: { colours: [0x758a9f, 0x61758d, 0x54687d, 0x8193a2], zinc: true, rust: [0, 0.1] },
   redMetal: { colours: [0xa85048, 0x9c4a40, 0xa65a50, 0x8e4a42], zinc: true, rust: [0, 0.3] },
   mustardMetal: { colours: [0xa89a5c, 0x9a8e58], zinc: true, rust: [0.1, 0.4] },
   greenMetal: { colours: [0x5d7a68, 0x6a8a70, 0xa8b8a8], zinc: true, rust: [0, 0.2] },

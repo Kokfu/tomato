@@ -87,9 +87,10 @@ export const LC_COLOURS = {
   /** Laterite: bare red earth, building sites. */
   bare: [150, 99, 63],
   /** Unmapped built-up ground (replaces the yellow-green "rough grass" default where the chunk has land cover). */
-  built: [144, 139, 126],
+  // Neutral, not beige (owner review 2026-12-03): a warm grey under the concrete photograph read as sand.
+  built: [138, 138, 134],
   /** Ground of OSM residential land use where the chunk has land cover (paved yards and porches, roofs in between). */
-  residential: [142, 140, 134],
+  residential: [136, 137, 134],
 } as const;
 
 /** Vegetation layer colour of a node (RGBA, alpha 0..1): lawn to woodland by tree share, alpha = vegetation cover. */
@@ -98,9 +99,11 @@ export function vegLayer(n: LandCoverNode): [number, number, number, number] {
   const t = Math.min(1, n.tree / 12), L = LC_COLOURS.lawn, W = LC_COLOURS.woodland;
   // NDVI saturates in a wood; the tree share decides how dark. The cover is that of the open ground (the builder
   // unmixes the roofs out of each pixel).
-  // A smoothstep from 0.25 to 0.85 cover: 10 m pixels next to trees read partly green, and paving there must stay
-  // paving; lawns, yards (the builder's unknown cover is 0.62) and woods come through.
-  const c = Math.min(1, Math.max(0, (n.veg / 15 - 0.25) / 0.6)), a = c * c * (3 - 2 * c);
+  // A smoothstep from 0.12 to 0.5 cover. Owner review 2026-12-03: the first ramp (0.25 to 0.85) left the kampung yards
+  // (most nodes there are 0.35 to 0.5 cover: grass between unmapped houses) mostly built-up paint, which the terrain
+  // shader reads as concrete, so they looked like sand lots. Kampung ground is worn grass; the shader's own earth
+  // patches wear it. Paving (under 0.15 cover) stays paving.
+  const c = Math.min(1, Math.max(0, (n.veg / 15 - 0.12) / 0.38)), a = c * c * (3 - 2 * c);
   return [L[0] + (W[0] - L[0]) * t, L[1] + (W[1] - L[1]) * t, L[2] + (W[2] - L[2]) * t, a];
 }
 

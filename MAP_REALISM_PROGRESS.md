@@ -222,6 +222,24 @@ References (`references-landmarks.md`): L1 HannoSEA 2009, CC BY-SA 4.0; L2/L3 Fa
 - **Docs:** this file, `docs/realism/map3/*`.
 - **Not in git:** `data-src/sentinel2/` (fetched), and the `data-src/canopy` and `data-src/osm` junctions to other checkouts.
 
+## Owner review fix (2026-12-03)
+
+The owner reviewed on/off pairs (`docs/realism/map3/review/realmap-review.jpg`: off, first version, fixed; Low, 09:40, dry) and asked for two fixes before accepting:
+- **Kampung yards and verges read as sand lots** (views 01, 02, 05). Most kampung nodes are 0.35 to 0.5 vegetation cover (grass between unmapped houses). The first ramp (0.25 to 0.85) left them mostly the warm built-up colour, which the terrain shader reads as concrete, so they looked beige. Fix: the vegetation layer ramps in from 0.12 to 0.5 cover, and built-up / residential ground is neutral grey instead of beige (`landcover.ts`). Paving under 0.15 cover stays paving. The woodland floor is unchanged.
+- **Blue metal roofs too saturated up close** (view 09). Fix: the four blues move 40 % toward grey, like sun-faded paint (`roofPalette.ts`). The material shares are unchanged.
+
+Satellite check, core, same top-down camera as `core-after` (`shots/compare-core-fix.json`; the PNG is not kept):
+
+| metric | baseline | first version | fixed | Sentinel-2 |
+|---|---|---|---|---|
+| luminance correlation | −0.013 | 0.436 | **0.414** | 1 |
+| greenness correlation | 0.429 | 0.516 | **0.451** | 1 |
+| built − woodland luminance | 0.3 | 27.0 | **25.5** | 56.3 |
+| roof pixels blue | | 3.1 % | **1.5 %** | 0.8 % |
+| roof pixels red/terracotta | 15.9 % | 11.1 % | **10.9 %** | 3.3 % |
+
+The ground gives back a little of its satellite match for a kampung that reads as worn grass at street level. Colours only: no geometry, draw call, texture or shader change. Typecheck clean, unit 496/496.
+
 ## Outstanding defects and limits
 
 1. **Phone stalls:** the real-phone p50/p95 show no regression, but frames over 50 ms rose on E and F (F is outside every changed area, so most likely noise). Only one device was tested, the Mali-G51; no iOS or high-end Android.
