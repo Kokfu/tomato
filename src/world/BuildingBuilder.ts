@@ -15,6 +15,7 @@ import { v5Exclusion } from '../v5/geo.ts';
 import { addFarTrees } from './VegetationBuilder.ts';
 import { typedBuildings } from './arch/buildingType.ts';
 import { addTypedBuilding } from './arch/TypedBuilding.ts';
+import { inFrontageExperiment, streetFrontage } from './arch/frontageRow.ts';
 import { ROW, rowV, PLAIN_UV } from './arch/CityAtlas.ts';
 import { ARCADE_DEPTH, edgeOutward, hash3, ringArea2, unitsAlong } from './arch/frontage.ts';
 import { LIGHT_KIND, nightLightEnabled } from './nightRain.ts';
@@ -384,7 +385,13 @@ export function* buildBuildings(data: ChunkData, ctx: BuildContext): Generator<v
     // Everything else is a typed generic building (N1-M3): kampung house, terrace, shophouse block, mall ...
     const t = typed.get(b.id);
     if (row || !t || t.type === 'open_roof') addBuilding(b, ox, oz, ctx, walls, roofs, row);
-    else addTypedBuilding(t, b.r.map((r) => r.map((v) => v / QUANT)), ox, oz, ctx, walls, roofs);
+    else {
+      const rings = b.r.map((r) => r.map((v) => v / QUANT));
+      // MAP-REALISM-03 phase 2 (?realmap): street frontage lot by lot for shophouse blocks and terrace rows in the
+      // experiment areas (arch/frontageRow.ts); visual only, the footprint and collider are unchanged
+      const front = ctx.detail === 'high' && (t.type === 'shophouse' || t.type === 'terrace') && inFrontageExperiment(ox + t.fp.cx, oz + t.fp.cz) ? streetFrontage(rings[0], data, ox, oz) : undefined;
+      addTypedBuilding(t, rings, ox, oz, ctx, walls, roofs, front);
+    }
   }
   const out: THREE.Object3D[] = [];
   if (shops?.length) { const o = new THREE.Object3D(); o.name = 'shop-lights'; o.userData.lights = shops; out.push(o); }

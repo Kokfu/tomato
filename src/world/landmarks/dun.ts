@@ -9,6 +9,7 @@ import type { LandmarkBuilder } from '../LandmarkManager.ts';
 import { CHUNK_SIZE } from '../config.ts';
 import { ENV, envListeners } from '../env.ts';
 import { Model, col, findBuilding, fitFootprint, centroid, type V3 } from './kit.ts';
+import { realMapEnabled } from '../landcover.ts';
 
 export const DUN_BUILDING = 1357531465;
 
@@ -18,7 +19,7 @@ const GLASS = col(0x7f919e);
 const SPANDREL = col(0xe2c8b4);
 const FRAME = col(0x49535b);
 const STRUT = col(0xd6cdb4);
-const GOLD_DARK = col(0x8f7226);
+const GOLD_DARK = col(realMapEnabled() ? 0x8c7a52 : 0x8f7226); // MAP-REALISM-03: the champagne roof's shadowed ribs
 
 /** Published overall height (mast tip), metres. */
 const TOTAL_HEIGHT = 114;
@@ -52,7 +53,10 @@ export function gold(): THREE.MeshStandardMaterial {
   env.mapping = THREE.EquirectangularReflectionMapping;
   env.magFilter = env.minFilter = THREE.LinearFilter;
   env.needsUpdate = true;
-  goldMat = new THREE.MeshStandardMaterial({ color: 0xdcae3e, metalness: 0.82, roughness: 0.36, envMap: env, envMapIntensity: 1.0, side: THREE.DoubleSide });
+  // MAP-REALISM-03 phase 3 (?realmap): photographs in daylight (Fabio Achilli 2018, CC BY 2.0; HannoSEA 2009,
+  // CC BY-SA 4.0) show a pale champagne / khaki gold, matt rather than mirror-like, not a saturated orange gold.
+  const real = realMapEnabled();
+  goldMat = new THREE.MeshStandardMaterial({ color: real ? 0xd4bd86 : 0xdcae3e, metalness: real ? 0.55 : 0.82, roughness: real ? 0.5 : 0.36, envMap: env, envMapIntensity: 1.0, side: THREE.DoubleSide });
   goldMat.name = 'dun-gold';
   // N1-M6: the roof is floodlit at night (and no longer mirrors a daytime sky then).
   goldMat.emissive.setHex(0x9a6414);

@@ -1,0 +1,49 @@
+
+Running 34 tests using 1 worker
+
+  ok  1 [desktop-1920] › tests\e2e\district.spec.ts:20:3 › Main Bazaar district › the character walks the whole street without leaving the ground or entering a building (29.6s)
+  ok  2 [desktop-1920] › tests\e2e\district.spec.ts:35:3 › Main Bazaar district › the covered five-foot ways of two blocks are walkable end to end between piers and goods (35.2s)
+  ok  3 [desktop-1920] › tests\e2e\district.spec.ts:49:3 › Main Bazaar district › parked cars, piers and shopfronts block the character (21.9s)
+  ok  4 [desktop-1920] › tests\e2e\district.spec.ts:77:3 › Main Bazaar district › pinned verified businesses carry a sign; unverified pinned businesses stay on their lot without one (12.3s)
+  ok  5 [desktop-1920] › tests\e2e\driving.spec.ts:92:3 › V8 driving prototype › default V7: walk to the car, E to get in, drive forward, brake, reverse, stop, E to get out, walk on (49.4s)
+  ok  6 [desktop-1920] › tests\e2e\driving.spec.ts:225:3 › V8 driving prototype › V4: steering, handbrake, off-road note and R back to the road (34.1s)
+  ok  7 [desktop-1920] › tests\e2e\driving.spec.ts:290:3 › V8 driving prototype › V4: collisions: a shophouse wall, a parked car and the river stop the car (18.7s)
+  ok  8 [desktop-1920] › tests\e2e\driving.spec.ts:367:52 › V8 driving prototype › default V7: drives round a real block through four junctions, on the road surface all the way (56.9s)
+  ok  9 [desktop-1920] › tests\e2e\driving.spec.ts:367:52 › V8 driving prototype › V4: drives round a real block through four junctions, on the road surface all the way (38.1s)
+  ok 10 [desktop-1920] › tests\e2e\driving.spec.ts:397:3 › V8 driving prototype › default V7: lane keeping between the two rows of parked cars at 12 km/h (45.8s)
+{"china":{"s":60.13546337818349,"o":0.02023270158818491,"tried":21},"parked":{"from":[61.10918926754327,4.973799150320701e-14],"to":[62.069553054703576,6.394884621840902e-14],"recent":4},"building":{"s":39.98356809392206,"o":-0.27242312371189925,"tried":2},"carpenter":{"x":219.32965172275905,"z":46.82421461223749,"tried":14},"junction":{"x":152.85777210689307,"z":24.38323481528927,"road":"Upper China Street","tried":1},"unloaded":{"first":{"ok":false,"reason":"loading","tried":0},"second":{"ok":true,"pose":{"x":152.85777210689307,"z":24.38323481528927,"heading":-0.5949239578362115},"source":"recent","tried":1}}}
+  ok 11 [desktop-1920] › tests\e2e\driving.spec.ts:448:3 › V8 driving prototype › default V7, V8.2: R puts the car at a verified safe place (Jalan China lane, Jalan Carpenter, a junction, parked cars, a building, unloaded ground) (12.9s)
+  ok 12 [desktop-1920] › tests\e2e\driving.spec.ts:583:3 › V8 driving prototype › default V7 acceptance: pause menu Drive Car, E, hold W: the car pulls out and drives down Jalan China without touching a parked car (17.7s)
+  ok 13 [desktop-1920] › tests\e2e\driving.spec.ts:645:3 › V8 driving prototype › default V7: switching between driving, OP fly mode and walking (18.5s)
+{"road":"Jalan Tun Abang Haji Openg (northbound carriageway)","routeMetres":2119,"drivenMetres":2120,"seconds":95,"maxKmh":92.7,"avgKmh":80.3,"fps":57.5,"maxFrameMs":104.9,"quality":"medium","chunksFetched":125,"chunksBuilt":106,"chunksDisposed":91,"maxChunkMeshes":55,"chunkMeshesAtEnd":52,"chunkDataAtEnd":96,"chunkBuildMsMax":62.2,"geometries":[327,488],"textures":[71,87],"heapMB":[92,114],"unbuiltFrames":0,"blocked":[],"impacts":0,"maxImpact":0,"impactsAt":[],"recoveries":0,"offRoadFrames":0,"frames":5457,"viewport":{"width":1920,"height":1080}}
+  ok 14 [desktop-1920] › tests\e2e\driving.spec.ts:731:3 › V8 driving prototype › high-speed run: chunks stream ahead of the car, nothing is driven on before it is loaded, memory stays bounded (1.8m)
+  ok 15 [desktop-1920] › tests\e2e\gameplay.spec.ts:9:3 › gameplay › spawns on valid walkable ground with collision loaded (12.3s)
+  ok 16 [desktop-1920] › tests\e2e\gameplay.spec.ts:22:3 › gameplay › W/A/S/D move relative to the camera, Shift runs, Space jumps (15.7s)
+  ok 17 [desktop-1920] › tests\e2e\gameplay.spec.ts:80:3 › gameplay › camera follows the character and rotates with the mouse (16.7s)
+  ok 18 [desktop-1920] › tests\e2e\gameplay.spec.ts:116:3 › gameplay › cannot walk through buildings (32.5s)
+  ok 19 [desktop-1920] › tests\e2e\gameplay.spec.ts:145:3 › gameplay › the river blocks walking; only the bridge crosses it (29.9s)
+  ok 20 [desktop-1920] › tests\e2e\gameplay.spec.ts:158:3 › gameplay › Darul Hana Bridge is traversable end to end (44.0s)
+distance in 2.5 s at 15/30/60/144 fps: 11.631 / 11.458 / 11.458 / 11.428 m
+  ok 21 [desktop-1920] › tests\e2e\gameplay.spec.ts:190:3 › gameplay › movement is frame-rate independent (31.1s)
+road length 2740 m, reached=true, fetched 74->116, disposed 100, loaded 42, max build 68.4 ms
+  ok 22 [desktop-1920] › tests\e2e\gameplay.spec.ts:234:3 › gameplay › chunks stream in ahead of the player and old ones are released (2.8m)
+  ok 23 [desktop-1920] › tests\e2e\landmarks.spec.ts:80:3 › landmark models › load only near the landmark, switch LOD with distance and are released far away (8.4s)
+  ok 24 [desktop-1920] › tests\e2e\landmarks.spec.ts:124:3 › landmark models › switching render modes hands the temple-area sites between the renderers, never two copies (9.5s)
+  ok 25 [desktop-1920] › tests\e2e\landmarks.spec.ts:149:3 › landmark models › the player walks into the forecourt and the food court; halls, stalls and the stage block (1.0m)
+  ok 26 [desktop-1920] › tests\e2e\landmarks.spec.ts:179:3 › landmark models › the street past the landmarks stays walkable and chunks keep streaming (12.7s)
+  ok 27 [desktop-1920] › tests\e2e\landmarks.spec.ts:194:3 › landmark models › the Harmony Arch is an open gate: the player walks through it, its columns block (26.5s)
+[WebServer] 12:15:41 pm [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (198,12-86): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value
+[WebServer] (198,12-86): warning X3595: gradient instruction used in a loop with varying iteration; partial derivatives may have undefined value
+[WebServer] (419,1): warning X4000: use of potentially uninitialized variable (f_ApplyFXAA)
+  ok 28 [desktop-1920] › tests\e2e\landmarks.spec.ts:212:3 › landmark models › graphics presets never remove landmark geometry (30.5s)
+  ok 29 [desktop-1920] › tests\e2e\m5-padungan.spec.ts:9:3 › N1-M5 Padungan + Cat Statue › the Cat Column stands on its island: a model about 8 m tall with a solid plinth (12.0s)
+  ok 30 [desktop-1920] › tests\e2e\m5-padungan.spec.ts:33:3 › N1-M5 Padungan + Cat Statue › the paifang is open: a walker passes under it along the carriageway, its piers are solid, the Great Cat stands in front (10.7s)
+  ok 31 [desktop-1920] › tests\e2e\m5-waterfront.spec.ts:16:3 › N1-M5 Kuching Waterfront › Kuching Waterfront: the paved walk behind the railing is walkable from the Square Tower to Jalan China (12.8s)
+  ok 32 [desktop-1920] › tests\e2e\shader-prep.spec.ts:12:3 › V8.6 shader preparation › Low: shadows stay off across a resize, and a look round at the spawn compiles no new program (9.2s)
+  ok 33 [desktop-1920] › tests\e2e\shader-prep.spec.ts:40:3 › V8.6 shader preparation › Low -> Medium -> Low: shadows follow the preset and drawing resumes after the new programs compile (8.2s)
+  ok 34 [desktop-1920] › tests\e2e\shader-prep.spec.ts:57:3 › V8.6 shader preparation › Medium: walking from spawn to the waterfront compiles zero shadow-pass programs (5.6s)
+
+  Slow test file: [desktop-1920] › tests\e2e\driving.spec.ts (6.7m)
+  Slow test file: [desktop-1920] › tests\e2e\gameplay.spec.ts (5.9m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  34 passed (17.8m)

@@ -1,0 +1,140 @@
+{
+ "source": "Copernicus Sentinel-2 Level-2A surface reflectance (Element 84 Earth Search, AWS Open Data)",
+ "attribution": "Contains modified Copernicus Sentinel data 2023, 2024, 2025, 2026",
+ "scenes": [
+  {
+   "id": "S2B_49NDB_20240609_0_L2A",
+   "date": "2024-06-09",
+   "cloud": 5.36,
+   "baseline": "05.10"
+  },
+  {
+   "id": "S2C_49NDB_20250729_0_L2A",
+   "date": "2025-07-29",
+   "cloud": 12.05,
+   "baseline": "05.11"
+  },
+  {
+   "id": "S2B_49NDB_20250724_0_L2A",
+   "date": "2025-07-24",
+   "cloud": 13.44,
+   "baseline": "05.11"
+  },
+  {
+   "id": "S2B_49NDB_20240907_0_L2A",
+   "date": "2024-09-07",
+   "cloud": 14.09,
+   "baseline": "05.11"
+  },
+  {
+   "id": "S2B_49NDB_20250624_0_L2A",
+   "date": "2025-06-24",
+   "cloud": 14.25,
+   "baseline": "05.11"
+  },
+  {
+   "id": "S2B_49NDB_20240719_0_L2A",
+   "date": "2024-07-19",
+   "cloud": 15,
+   "baseline": "05.10"
+  },
+  {
+   "id": "S2A_49NDB_20230531_0_L2A",
+   "date": "2023-05-31",
+   "cloud": 15.27,
+   "baseline": "05.09"
+  },
+  {
+   "id": "S2B_49NDB_20260629_0_L2A",
+   "date": "2026-06-29",
+   "cloud": 16.49,
+   "baseline": "05.12"
+  },
+  {
+   "id": "S2B_49NDB_20260609_0_L2A",
+   "date": "2026-06-09",
+   "cloud": 18,
+   "baseline": "05.12"
+  },
+  {
+   "id": "S2B_49NDB_20260709_0_L2A",
+   "date": "2026-07-09",
+   "cloud": 18.41,
+   "baseline": "05.12"
+  },
+  {
+   "id": "S2B_49NDB_20241027_0_L2A",
+   "date": "2024-10-27",
+   "cloud": 18.58,
+   "baseline": "05.11"
+  },
+  {
+   "id": "S2B_49NDB_20260301_0_L2A",
+   "date": "2026-03-01",
+   "cloud": 18.79,
+   "baseline": "05.12"
+  }
+ ],
+ "rules": {
+  "ndvi0": 0.15,
+  "ndvi1": 0.75,
+  "treeH": 5,
+  "treeR": 4.2,
+  "ndwi": 0.05,
+  "waterNir": 0.06,
+  "redGreen0": 1.08,
+  "redGreen1": 1.35,
+  "bareNdvi": 0.35,
+  "roofCut": 0.35,
+  "explained": 0.1,
+  "unknownVeg": 0.62
+ },
+ "area": "chunks x -1..2, z -3..0",
+ "chunks": 16,
+ "nodes": 16384,
+ "changedFiles": 16,
+ "addedBytes": 34976,
+ "perChunkBytes": 2186,
+ "classShare": {
+  "water": 0.2236,
+  "woodland": 0.135,
+  "sparse": 0.2585,
+  "grass": 0.1752,
+  "bare": 0.0025,
+  "built": 0.2052
+ },
+ "s2MeanSrgb": {
+  "water": [
+   108,
+   111,
+   98
+  ],
+  "woodland": [
+   111,
+   130,
+   104
+  ],
+  "sparse": [
+   157,
+   158,
+   143
+  ],
+  "grass": [
+   129,
+   143,
+   120
+  ],
+  "bare": [
+   184,
+   159,
+   151
+  ],
+  "built": [
+   183,
+   173,
+   168
+  ]
+ },
+ "manifestHash": "9df37e0b97",
+ "ms": 495
+}

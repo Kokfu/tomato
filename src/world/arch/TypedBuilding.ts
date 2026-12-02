@@ -6,6 +6,13 @@ import { toVec2 } from '../RoadBuilder.ts';
 import { ROW, rowV, PLAIN_UV, ROW_TONE } from './CityAtlas.ts';
 import type { BuildingType, TypedBuilding } from './buildingType.ts';
 import { ringArea } from './buildingType.ts';
+import { pickRoof } from './roofPalette.ts';
+import { FRONTAGE, lotsAlong, canopyDepth } from './frontageRow.ts';
+import { hash3 } from './frontage.ts';
+import { realMapEnabled } from '../landcover.ts';
+
+/** ?realmap: brightness of a palette roof colour (plus 0..0.15 by hash); the palette is already as seen from above. */
+const ROOF_TONE = 0.82;
 
 /** Far chunks draw windows on buildings of this many storeys and more (R1-a); lower ones stay plain colour. */
 export const FAR_WINDOWS = 4;
@@ -147,7 +154,7 @@ function flatCap(roofs: GeoBuf, outer: number[], holes: number[][], y: number, c
  * (ox, oz) the chunk origin. Far chunks (`ctx.detail` low) get the same silhouette and colours with one quad per
  * wall, no atlas and no small parts.
  */
-export function addTypedBuilding(t: TypedBuilding, rings: number[][], ox: number, oz: number, ctx: BuildContext, walls: GeoBuf, roofs: GeoBuf): void {
+export function addTypedBuilding(t: TypedBuilding, rings: number[][], ox: number, oz: number, ctx: BuildContext, walls: GeoBuf, roofs: GeoBuf, front?: ReadonlyMap<number, number>): void {
   if (t.type === 'open_roof') return;
   const st = STYLE[t.type], h = t.hash, near = ctx.detail === 'high', fine = near && ctx.quality?.name !== 'low';
   const outer = rings[0], fp = t.fp;
@@ -167,11 +174,16 @@ export function addTypedBuilding(t: TypedBuilding, rings: number[][], ox: number
   wallC.multiplyScalar(0.94 + (((h >>> 16) % 100) / 100) * 0.12);
   if (!near) wallC.multiplyScalar(ROW_TONE);
   footC.copy(wallC).multiplyScalar(t.stilt && !near ? 0.5 : 0.8);
-  const zinc = !!st.zinc || (t.type === 'school' && (h >>> 9) % 3 === 0);
-  const roofList = zinc && !st.zinc ? ZINC_ROOFS : st.roofs;
-  roofC.setHex(roofList[(h >>> 8) % roofList.length]).multiplyScalar((zinc ? 0.84 : 0.68) + ((h >>> 12) % 16) / 100);
+  // MAP-REALISM-03 (?realmap): the roof's material and colour from its district's palette (arch/roofPalette.ts)
+  const pick = realMapEnabled() ? pickRoof(t.type, ox + fp.cx, oz + fp.cz, h) : null;
+  const zinc = pick ? pick.zinc : !!st.zinc || (t.type === 'school' && (h >>> 9) % 3 === 0);
+  if (pick) roofC.setHex(pick.colour).multiplyScalar(ROOF_TONE + ((h >>> 12) % 16) / 100);
+  else {
+    const roofList = zinc && !st.zinc ? ZINC_ROOFS : st.roofs;
+    roofC.setHex(roofList[(h >>> 8) % roofList.length]).multiplyScalar((zinc ? 0.84 : 0.68) + ((h >>> 12) % 16) / 100);
+  }
   const kind = zinc ? ROOF_ZINC : ROOF_TILE;
-  const rust = zinc ? (t.type === 'warehouse' ? 0.25 : 1) * (((h >>> 22) % 10) / 10) : 0;
+  const rust = pick ? pick.rust : zinc ? (t.type === 'warehouse' ? 0.25 : 1) * (((h >>> 22) % 10) / 10) : 0;
 
   // ---- walls: one quad per storey (near), each with its own atlas row ----
   const upperRow = st.upper[(h >>> 10) % st.upper.length];
@@ -202,6 +214,12 @@ export function addTypedBuilding(t: TypedBuilding, rings: number[][], ox: number
           quad(ax, az, bx, bz, y1, top, nx, nz, ccw, wallC, wallC, 0, bays, v0, v0 - (t.storeys - 1));
           if (st.parapet) quad(ax, az, bx, bz, top, top + st.parapet, nx, nz, ccw, wallC, wallC, 0, 0, 0, 0);
         } else quad(ax, az, bx, bz, base, top + st.parapet, nx, nz, ccw, footC, wallC, 0, 0, 0, 0);
+        continue;
+      }
+      // MAP-REALISM-03 phase 2 (?realmap, experiment areas): a street wall of a shophouse block or terrace row is drawn
+      // lot by lot (arch/frontageRow.ts); everything else of the building is drawn as before.
+      if (front && ri === 0 && front.has(j / 2) && len >= 4) {
+        run = frontageWall(t, st, ax, az, bx, bz, nx, nz, ccw, front.get(j / 2)!, base, ground, gMin, floor, top, upperH, fine, run, walls, quad);
         continue;
       }
       const blank = len < 1.7;
@@ -272,14 +290,17 @@ export function addTypedBuilding(t: TypedBuilding, rings: number[][], ox: number
   // ---- roof ----
   const holes = rings.slice(1);
   if (st.roof === 'flat') {
-    flatCap(roofs, outer, holes, top, roofC, ROOF_TILE, 0);
+    flatCap(roofs, outer, holes, top, roofC, pick ? kind : ROOF_TILE, pick ? rust : 0); // ?realmap: a metal-deck flat roof keeps its ribs
     if (fine) roofPlant(t, outer, holes, top, walls);
     return;
   }
   const rise = Math.max(0.5, Math.min(st.maxRise, (fp.short / 2) * st.pitch));
   if (holes.length === 0 && fp.rect >= 0.78 && fp.short >= 2) {
     const hipped = st.roof === 'hip' || (st.roof === 'mixed' && (h >>> 20) % 3 !== 0);
-    pitched(t, hipped && fp.long > fp.short * 1.15 ? 'hip' : hipped ? 'pyramid' : 'gable', top, rise, st.overhang, kind, rust, near, fine, roofs, walls);
+    const form = hipped && fp.long > fp.short * 1.15 ? 'hip' : hipped ? 'pyramid' : 'gable';
+    pitched(t, form, top, rise, st.overhang, kind, rust, near, fine, roofs, walls);
+    // MAP-REALISM-03 phase 2: a terrace row's party walls rise through the roof as fire walls, one per unit boundary
+    if (front?.size && near && t.type === 'terrace' && form === 'gable') fireWalls(t, top, rise, walls);
     return;
   }
   // Irregular outline: slopes rising from every wall to an inset outline, flat on top.
@@ -362,5 +383,97 @@ function roofPlant(t: TypedBuilding, outer: number[], holes: number[][], top: nu
   } else if (t.type === 'mall') {
     propC.setHex(0x9a9c9a);
     for (let k = 0; k < 4; k++) put(-0.6 + k * 0.4, f(3 + k * 5) * 0.8, 3.2, 2.2, top, top + 2.6, propC);
+  }
+}
+
+// ---- MAP-REALISM-03 phase 2: street frontage lot by lot (arch/frontageRow.ts) ----------------------------------------
+type QuadFn = (ax: number, az: number, bx: number, bz: number, y0: number, y1: number, nx: number, nz: number, ccw: boolean, c0: THREE.Color, c1: THREE.Color, u0: number, u1: number, v0: number, v1: number) => void;
+const lotC = new THREE.Color(), lotFoot = new THREE.Color(), pilC = new THREE.Color(), fasciaC = new THREE.Color();
+/** Fascia (signboard band) paints seen on Kuching shop canopies: deep red, green, blue, cream, white, yellow. */
+const FASCIA = [0x8a2f2a, 0x2f5d45, 0x2c4f7c, 0xe8dfc8, 0xf2f0ea, 0xd9b84a, 0x6b2f3a, 0x3d6f73];
+
+/**
+ * One street wall of a shophouse block or terrace row, lot by lot: own paint, window row and parapet per lot, pilasters
+ * on the lot lines, and (shophouses, where the street leaves room) one continuous canopy with a fascia per lot at the
+ * ground-storey head. Returns the running bay count (the atlas u offset), as the plain wall would.
+ */
+function frontageWall(t: TypedBuilding, st: Style, ax: number, az: number, bx: number, bz: number, nx: number, nz: number, ccw: boolean, room: number,
+  base: number, ground: number, gMin: number, floor: number, top: number, upperH: number, fine: boolean, run: number, walls: GeoBuf, quad: QuadFn): number {
+  const len = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / len, dz = (bz - az) / len;
+  const shop = t.type !== 'terrace' && t.type !== 'house';
+  const { count, width } = lotsAlong(len, shop ? FRONTAGE.shopLot : FRONTAGE.terraceUnit);
+  const [pu, pv] = PLAIN_UV;
+  const plinth = !t.stilt && ground - gMin > 0.25;
+  const lotTop: number[] = [];
+  const edgeKey = Math.round(ax * 10) * 31 + Math.round(az * 10);
+  for (let q = 0; q < count; q++) {
+    const lh = hash3(t.hash, edgeKey, q);
+    const x0 = ax + dx * width * q, z0 = az + dz * width * q, x1 = x0 + dx * width, z1 = z0 + dz * width;
+    lotC.setHex(st.walls[lh % st.walls.length]);
+    if (!st.zinc) lotC.lerp(WHITE, 0.22);
+    lotC.multiplyScalar(0.94 + (((lh >>> 16) % 100) / 100) * 0.12);
+    lotFoot.copy(lotC).multiplyScalar(0.8);
+    const bays = Math.max(1, Math.round(width / st.bay));
+    const u0 = run / 2, u1 = (run + bays) / 2;
+    run += bays;
+    const upper = st.upper[(lh >>> 10) % st.upper.length];
+    if (plinth) quad(x0, z0, x1, z1, base, ground, nx, nz, ccw, lotFoot, lotFoot, pu, pu, pv, pv);
+    for (let k = 0; k < t.storeys; k++) {
+      const y0 = k === 0 ? (plinth ? ground : base) : floor + t.ground + (k - 1) * upperH, y1 = floor + t.ground + k * upperH;
+      const v = rowV(k === 0 ? st.ground : upper), uo = ((t.hash >>> 3) % 53) + k * 7;
+      quad(x0, z0, x1, z1, y0, y1, nx, nz, ccw, k === 0 && !t.stilt ? lotFoot : lotC, lotC, u0 + uo, u1 + uo, v[0], v[1]);
+    }
+    // parapet: each lot its own height (flat-roofed rows), so the skyline steps lot by lot
+    const par = st.parapet ? st.parapet + [0, 0.35, 0.7, 0.2][(lh >>> 20) % 4] : 0;
+    lotTop.push(top + par);
+    if (par) {
+      quad(x0, z0, x1, z1, top, top + par, nx, nz, ccw, lotC, lotC, pu, pu, pv, pv);
+      if (fine) quad(x0, z0, x1, z1, top, top + par, -nx, -nz, !ccw, lotFoot, lotFoot, pu, pu, pv, pv);
+    }
+  }
+  if (!fine) return run;
+  // pilasters on the lot lines (party walls), standing a little proud of the wall
+  const hw = FRONTAGE.pilaster / 2, hd = (FRONTAGE.proud + 0.05) / 2, off = (FRONTAGE.proud - 0.05) / 2;
+  pilC.copy(WHITE).multiplyScalar(0.86);
+  for (let q = 0; q <= count; q++) {
+    const px = ax + dx * width * q + nx * off, pz = az + dz * width * q + nz * off;
+    const y1 = Math.max(lotTop[Math.max(0, q - 1)], lotTop[Math.min(count - 1, q)]) + (st.parapet ? 0.08 : 0);
+    box(walls, px, pz, hw, hd, dx, dz, base, y1, pilC, true);
+  }
+  // one canopy along the whole row at the ground-storey head, over the walk outside the footprint
+  const depth = shop ? canopyDepth(room) : 0;
+  const y = floor + t.ground;
+  if (depth > 0 && y - 0.16 - ground >= FRONTAGE.minClear) {
+    const ex = nx * depth, ez = nz * depth;
+    darkC.setHex(0xd8d4ca).multiplyScalar(0.8);
+    face(walls, [[ax, y + 0.22, az], [bx, y + 0.22, bz], [bx + ex, y + 0.22, bz + ez], [ax + ex, y + 0.22, az + ez]], darkC, true, pu, pv);
+    darkC.multiplyScalar(0.55);
+    face(walls, [[ax, y - 0.16, az], [bx, y - 0.16, bz], [bx + ex, y - 0.16, bz + ez], [ax + ex, y - 0.16, az + ez]], darkC, false, pu, pv);
+    for (let q = 0; q < count; q++) {
+      const lh = hash3(t.hash, edgeKey, q);
+      fasciaC.setHex(FASCIA[(lh >>> 7) % FASCIA.length]);
+      const x0 = ax + dx * width * q + ex, z0 = az + dz * width * q + ez, x1 = x0 + dx * width, z1 = z0 + dz * width;
+      face(walls, [[x0, y - 0.16, z0], [x1, y - 0.16, z1], [x1, y + 0.3, z1], [x0, y + 0.3, z0]], fasciaC, null, pu, pv, x0 - nx, z0 - nz);
+    }
+    // the canopy's two open ends
+    darkC.setHex(0xb8b4aa);
+    for (const [px, pz] of [[ax, az], [bx, bz]]) face(walls, [[px, y - 0.16, pz], [px + ex, y - 0.16, pz + ez], [px + ex, y + 0.3, pz + ez], [px, y + 0.3, pz]], darkC, null, pu, pv, (ax + bx) / 2, (az + bz) / 2);
+  }
+  return run;
+}
+
+/** Fire walls of a terrace row: a gable-shaped slab at every unit boundary, standing FRONTAGE.fireWall above the roof. */
+function fireWalls(t: TypedBuilding, top: number, rise: number, walls: GeoBuf): void {
+  const fp = t.fp, L = fp.long / 2, S = fp.short / 2, f = FRONTAGE.fireWall, [pu, pv] = PLAIN_UV;
+  const { count, width } = lotsAlong(fp.long, FRONTAGE.terraceUnit);
+  const at = (l: number, s: number, y: number) => [fp.cx + fp.ax * l - fp.az * s, y, fp.cz + fp.az * l + fp.ax * s];
+  pilC.copy(wallC).multiplyScalar(0.92);
+  for (let q = 1; q < count; q++) {
+    const l = -L + width * q;
+    for (const side of [-0.1, 0.1]) {
+      const c = at(l - side * 4, 0, top);
+      face(walls, [at(l + side, -S, top), at(l + side, S, top), at(l + side, S, top + f), at(l + side, 0, top + rise + f), at(l + side, -S, top + f)], pilC, null, pu, pv, c[0], c[2]);
+    }
+    for (const s of [-1, 1]) face(walls, [at(l - 0.1, s * S, top + f), at(l + 0.1, s * S, top + f), at(l + 0.1, 0, top + rise + f), at(l - 0.1, 0, top + rise + f)], pilC, true, pu, pv);
   }
 }

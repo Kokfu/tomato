@@ -1,0 +1,9 @@
+[
+ {"name":"p1-river-to-dun","x":274.4,"z":-38.7,"yaw":-0.31,"pitch":0.05,"fp":true,"wait":5000},
+ {"name":"p2-waterfront-west","x":-150,"z":30,"yaw":-0.9,"pitch":0.04,"fp":true,"wait":5000},
+ {"name":"p3-kampung-road","cam":{"x":-81,"z":-579,"eye":1.7,"yaw":0.9,"pitch":0.02,"fov":60},"wait":6000},
+ {"name":"p4-kampung-riverside","cam":{"x":-123,"z":-518,"eye":1.7,"yaw":-0.4,"pitch":0.02,"fov":60},"wait":6000},
+ {"name":"p5-northbank-woods","cam":{"x":531,"z":-368,"eye":1.7,"yaw":0.6,"pitch":0.03,"fov":60},"wait":6000},
+ {"name":"a1-aerial-sw","cam":{"x":-250,"z":250,"eye":140,"yaw":0.6,"pitch":-0.35,"fov":55},"wait":7000},
+ {"name":"a2-aerial-north-bank","cam":{"x":250,"z":150,"eye":180,"yaw":-0.15,"pitch":-0.42,"fov":55},"wait":7000}
+]

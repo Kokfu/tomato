@@ -1,0 +1,155 @@
+{
+ "docs/realism/map3/shots/top-before.png": {
+  "renderMean": {
+   "built": [
+    160,
+    144,
+    117
+   ],
+   "sparse": [
+    153,
+    150,
+    101
+   ],
+   "roofs": [
+    162,
+    141,
+    114
+   ],
+   "grass": [
+    150,
+    155,
+    95
+   ],
+   "woodland": [
+    143,
+    155,
+    93
+   ],
+   "bare": [
+    165,
+    142,
+    114
+   ]
+  },
+  "renderShare": {
+   "built": 196186,
+   "sparse": 573125,
+   "roofs": 420821,
+   "grass": 341965,
+   "woodland": 315233,
+   "bare": 5590
+  },
+  "groundBlocks": 11137,
+  "corrLuminance": -0.039,
+  "corrGreenness": 0.545,
+  "builtMinusWoodlandLum": -2.5,
+  "roofFamilies": {
+   "red/terracotta": 0.281,
+   "brown/rust": 0.235,
+   "grey": 0.235,
+   "white/light grey": 0.12,
+   "green": 0.118,
+   "dark grey": 0.007,
+   "blue": 0.003
+  }
+ },
+ "sentinel2": {
+  "mean": {
+   "built": [
+    177,
+    170,
+    164
+   ],
+   "sparse": [
+    153,
+    156,
+    140
+   ],
+   "roofs": [
+    172,
+    165,
+    158
+   ],
+   "grass": [
+    124,
+    141,
+    115
+   ],
+   "woodland": [
+    108,
+    128,
+    102
+   ],
+   "bare": [
+    184,
+    158,
+    150
+   ]
+  },
+  "builtMinusWoodlandLum": 49.2,
+  "roofFamilies": {
+   "grey": 0.413,
+   "white/light grey": 0.329,
+   "brown/rust": 0.171,
+   "green": 0.049,
+   "red/terracotta": 0.033,
+   "blue": 0.005
+  }
+ },
+ "docs/realism/map3/shots/top-after.png": {
+  "renderMean": {
+   "built": [
+    160,
+    148,
+    127
+   ],
+   "sparse": [
+    144,
+    146,
+    109
+   ],
+   "roofs": [
+    164,
+    147,
+    124
+   ],
+   "grass": [
+    132,
+    144,
+    91
+   ],
+   "woodland": [
+    112,
+    134,
+    80
+   ],
+   "bare": [
+    166,
+    145,
+    122
+   ]
+  },
+  "renderShare": {
+   "built": 196186,
+   "sparse": 573125,
+   "roofs": 420821,
+   "grass": 341965,
+   "woodland": 315233,
+   "bare": 5590
+  },
+  "groundBlocks": 11137,
+  "corrLuminance": 0.375,
+  "corrGreenness": 0.605,
+  "builtMinusWoodlandLum": 23.6,
+  "roofFamilies": {
+   "grey": 0.234,
+   "red/terracotta": 0.234,
+   "white/light grey": 0.202,
+   "brown/rust": 0.199,
+   "green": 0.096,
+   "blue": 0.027,
+   "dark grey": 0.007
+  }
+ }
+}

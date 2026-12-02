@@ -142,6 +142,12 @@ export interface ChunkData {
   cm?: string;
   /** R2: how much this chunk's crowns were thinned (spacing factor above 1); the game widens them. */
   cs?: number;
+  /**
+   * MAP-REALISM-03: measured land cover on a 33 x 33 node grid (8 m, chunk corner to chunk corner; world/landcover.ts):
+   * vegetation and tree cover, bare earth, water, from a Sentinel-2 composite and the canopy height map. Painted into the
+   * ground with `?realmap` on.
+   */
+  lc?: string;
   /** Traversable deck segments, 7 ints each: ax, az, aElev, bx, bz, bElev, halfWidth (cm). */
   decks: number[];
   /** Traversable deck polygons (piers, bridge areas). */

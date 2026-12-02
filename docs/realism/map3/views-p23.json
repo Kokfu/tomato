@@ -1,0 +1,110 @@
+[
+ {
+  "name": "f1-shophouse-row-5_3",
+  "cam": {
+   "x": 1317.4,
+   "z": 820.4,
+   "eye": 1.7,
+   "yaw": -0.279,
+   "pitch": 0.06,
+   "fov": 60
+  },
+  "wait": 6000
+ },
+ {
+  "name": "f2-terraces-oblique",
+  "cam": {
+   "x": 1300,
+   "z": 690,
+   "eye": 28,
+   "yaw": 2.273,
+   "pitch": -0.38,
+   "fov": 55
+  },
+  "wait": 7000
+ },
+ {
+  "name": "f3-terrace-row-street",
+  "cam": {
+   "x": 1205,
+   "z": 790,
+   "eye": 1.7,
+   "yaw": -0.686,
+   "pitch": 0.1,
+   "fov": 60
+  },
+  "wait": 6000
+ },
+ {
+  "name": "f6-shophouse-row-oblique",
+  "cam": {
+   "x": 1365,
+   "z": 845,
+   "eye": 22,
+   "yaw": 0.785,
+   "pitch": -0.3,
+   "fov": 55
+  },
+  "wait": 7000
+ },
+ {
+  "name": "f4-shophouse-237530595",
+  "cam": {
+   "x": 1183.8,
+   "z": 648.2,
+   "eye": 1.7,
+   "yaw": 3.093,
+   "pitch": 0.06,
+   "fov": 60
+  },
+  "wait": 6000
+ },
+ {
+  "name": "f5-aerial-experiment",
+  "cam": {
+   "x": 1180,
+   "z": 900,
+   "eye": 90,
+   "yaw": -0.464,
+   "pitch": -0.45,
+   "fov": 55
+  },
+  "wait": 7000
+ },
+ {
+  "name": "l1-deck-to-dun",
+  "cam": {
+   "x": 150,
+   "z": -300,
+   "eye": 15.5,
+   "yaw": -1.246,
+   "pitch": 0.08,
+   "fov": 60
+  },
+  "wait": 7000
+ },
+ {
+  "name": "l2-waterfront-to-bridge",
+  "cam": {
+   "x": 40,
+   "z": -30,
+   "eye": 1.7,
+   "yaw": -0.387,
+   "pitch": 0.12,
+   "fov": 60
+  },
+  "wait": 7000
+ },
+ {
+  "name": "l3-river-to-dun",
+  "cam": {
+   "x": 274.4,
+   "z": -38.7,
+   "eye": 1.7,
+   "yaw": -0.31,
+   "pitch": 0.06,
+   "fov": 60
+  },
+  "wait": 7000
+ }
+]

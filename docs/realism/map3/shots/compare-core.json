@@ -1,0 +1,156 @@
+{
+ "docs/realism/map3/shots/core-before.png": {
+  "renderMean": {
+   "woodland": [
+    144,
+    154,
+    93
+   ],
+   "sparse": [
+    153,
+    149,
+    104
+   ],
+   "built": [
+    158,
+    148,
+    116
+   ],
+   "roofs": [
+    158,
+    146,
+    113
+   ],
+   "grass": [
+    151,
+    152,
+    97
+   ],
+   "bare": [
+    161,
+    152,
+    118
+   ]
+  },
+  "renderShare": {
+   "woodland": 485164,
+   "sparse": 949123,
+   "built": 330410,
+   "roofs": 512943,
+   "grass": 532951,
+   "bare": 10187
+  },
+  "groundBlocks": 75373,
+  "corrLuminance": -0.013,
+  "corrGreenness": 0.429,
+  "builtMinusWoodlandLum": 0.3,
+  "roofFamilies": {
+   "brown/rust": 0.301,
+   "grey": 0.244,
+   "green": 0.224,
+   "red/terracotta": 0.159,
+   "white/light grey": 0.068,
+   "dark grey": 0.005,
+   "blue": 0
+  }
+ },
+ "sentinel2": {
+  "mean": {
+   "woodland": [
+    96,
+    122,
+    95
+   ],
+   "sparse": [
+    152,
+    155,
+    141
+   ],
+   "built": [
+    176,
+    170,
+    164
+   ],
+   "roofs": [
+    170,
+    166,
+    159
+   ],
+   "grass": [
+    123,
+    140,
+    116
+   ],
+   "bare": [
+    188,
+    159,
+    151
+   ]
+  },
+  "builtMinusWoodlandLum": 56.3,
+  "roofFamilies": {
+   "grey": 0.428,
+   "white/light grey": 0.338,
+   "brown/rust": 0.133,
+   "green": 0.059,
+   "red/terracotta": 0.033,
+   "blue": 0.008,
+   "dark grey": 0.001
+  }
+ },
+ "docs/realism/map3/shots/core-after.png": {
+  "renderMean": {
+   "woodland": [
+    110,
+    131,
+    79
+   ],
+   "sparse": [
+    147,
+    147,
+    113
+   ],
+   "built": [
+    157,
+    150,
+    126
+   ],
+   "roofs": [
+    157,
+    150,
+    125
+   ],
+   "grass": [
+    135,
+    144,
+    97
+   ],
+   "bare": [
+    164,
+    152,
+    125
+   ]
+  },
+  "renderShare": {
+   "woodland": 485164,
+   "sparse": 949123,
+   "built": 330410,
+   "roofs": 512943,
+   "grass": 532951,
+   "bare": 10187
+  },
+  "groundBlocks": 75373,
+  "corrLuminance": 0.436,
+  "corrGreenness": 0.516,
+  "builtMinusWoodlandLum": 27,
+  "roofFamilies": {
+   "grey": 0.262,
+   "brown/rust": 0.257,
+   "green": 0.183,
+   "white/light grey": 0.151,
+   "red/terracotta": 0.111,
+   "blue": 0.031,
+   "dark grey": 0.006
+  }
+ }
+}

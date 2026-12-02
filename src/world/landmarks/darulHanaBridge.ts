@@ -10,6 +10,7 @@ import { CHUNK_SIZE, QUANT, WATER_LEVEL } from '../config.ts';
 import type { RoadData } from '../types.ts';
 import type { LandmarkBuilder } from '../LandmarkManager.ts';
 import { Model, col, chunkWaterTest, type V3 } from './kit.ts';
+import { realMapEnabled } from '../landcover.ts';
 
 const MAIN = 568501299;
 const APPROACH = [634697570, 779037132];
@@ -27,6 +28,8 @@ const CASQUE = col(0xd98a2b);
 const MAST_LENGTH = 64; // published (schlaich bergermann partner)
 const MAST_ELEVATION = (48 * Math.PI) / 180; // published inclination, interpreted from horizontal
 const TRUSS_DEPTH = 1.62; // published superstructure depth
+/** ?realmap: the two legs meet at this fraction of the mast length; their feet stand this far either side (m). */
+const MAST = { join: 0.2, splay: 1.7 };
 
 interface P { x: number; z: number; y: number }
 interface Piece { id: number; hw: number; raw: P[]; pts: P[]; left: P[]; right: P[] }
@@ -203,15 +206,35 @@ export const buildDarulHanaBridge: LandmarkBuilder = ({ data, ctx }) => {
     m.lathe(bx, bz, [[2.6, wet ? WATER_LEVEL - 1.5 : footY - 2.5], [2.6, footY - 0.6], [1.5, footY]], 10, CONCRETE, 0, false, true);
     const ce = Math.cos(MAST_ELEVATION), se = Math.sin(MAST_ELEVATION);
     const at = (t: number): V3 => [bx + dx * ce * MAST_LENGTH * t, footY + se * MAST_LENGTH * t, bz + dz * ce * MAST_LENGTH * t];
-    const prof: [number, number][] = [[0, 0.55], [0.2, 0.95], [0.45, 1.15], [0.7, 0.95], [0.9, 0.6], [1, 0.38]];
-    for (let i = 1; i < prof.length; i++) m.tube(at(prof[i - 1][0]), at(prof[i][0]), prof[i - 1][1], prof[i][1], 8, STEEL);
-    // Stylised hornbill head: down-curved beak and a casque on top of it.
     const top = at(1);
-    const b1: V3 = [top[0] + dx * 2.6, top[1] + 0.9, top[2] + dz * 2.6], b2: V3 = [top[0] + dx * 5.4, top[1] - 0.6, top[2] + dz * 5.4], b3: V3 = [top[0] + dx * 7.2, top[1] - 2.8, top[2] + dz * 7.2];
-    m.tube(top, b1, 0.38, 0.62, 6, STEEL);
-    m.tube(b1, b2, 0.62, 0.42, 6, BEAK);
-    m.tube(b2, b3, 0.42, 0, 6, BEAK);
-    m.tube([top[0] + dx * 1.2, top[1] + 1.2, top[2] + dz * 1.2], [top[0] + dx * 4.4, top[1] + 1.5, top[2] + dz * 4.4], 0.34, 0.2, 5, CASQUE, true);
+    if (realMapEnabled()) {
+      // MAP-REALISM-03 phase 3, from photographs (Fabio Achilli 2018, CC BY 2.0; Commons "Sarawak state assembly
+      // building and Darul Hana bridge", CC BY-SA 4.0): the mast stands on its round pier as two legs that meet a
+      // little above the deck, then one white tapering shaft ending in a slim point with a small downward hook.
+      // No coloured head. The base, lean and length are the published / mapped ones above; only the form changes.
+      const join = MAST.join, splay = MAST.splay, px = -dz, pz = dx;
+      for (const sd of [-1, 1]) {
+        const foot: V3 = [bx + px * splay * sd, footY, bz + pz * splay * sd];
+        m.tube(foot, at(join), 0.5, 0.62, 8, STEEL);
+      }
+      // a tie between the legs just above the pier
+      const t0 = at(join * 0.35);
+      m.tube([t0[0] + px * splay * 0.65, t0[1], t0[2] + pz * splay * 0.65], [t0[0] - px * splay * 0.65, t0[1], t0[2] - pz * splay * 0.65], 0.28, 0.28, 6, STEEL);
+      const prof: [number, number][] = [[join, 0.9], [0.45, 0.95], [0.7, 0.75], [0.9, 0.48], [1, 0.3]];
+      for (let i = 1; i < prof.length; i++) m.tube(at(prof[i - 1][0]), at(prof[i][0]), prof[i - 1][1], prof[i][1], 8, STEEL);
+      const h1: V3 = [top[0] + dx * 1.6, top[1] + 0.5, top[2] + dz * 1.6], h2: V3 = [top[0] + dx * 2.6, top[1] - 0.6, top[2] + dz * 2.6];
+      m.tube(top, h1, 0.3, 0.2, 6, STEEL);
+      m.tube(h1, h2, 0.2, 0, 6, STEEL);
+    } else {
+      const prof: [number, number][] = [[0, 0.55], [0.2, 0.95], [0.45, 1.15], [0.7, 0.95], [0.9, 0.6], [1, 0.38]];
+      for (let i = 1; i < prof.length; i++) m.tube(at(prof[i - 1][0]), at(prof[i][0]), prof[i - 1][1], prof[i][1], 8, STEEL);
+      // Stylised hornbill head: down-curved beak and a casque on top of it.
+      const b1: V3 = [top[0] + dx * 2.6, top[1] + 0.9, top[2] + dz * 2.6], b2: V3 = [top[0] + dx * 5.4, top[1] - 0.6, top[2] + dz * 5.4], b3: V3 = [top[0] + dx * 7.2, top[1] - 2.8, top[2] + dz * 7.2];
+      m.tube(top, b1, 0.38, 0.62, 6, STEEL);
+      m.tube(b1, b2, 0.62, 0.42, 6, BEAK);
+      m.tube(b2, b3, 0.42, 0, 6, BEAK);
+      m.tube([top[0] + dx * 1.2, top[1] + 1.2, top[2] + dz * 1.2], [top[0] + dx * 4.4, top[1] + 1.5, top[2] + dz * 4.4], 0.34, 0.2, 5, CASQUE, true);
+    }
 
     // Stay cables: fans from the upper mast to the deck edge on the mast side.
     let host: Piece | null = null, js = 0;

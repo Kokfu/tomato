@@ -8,6 +8,7 @@ import { stationOfChunk } from './district/props.ts';
 import { roadsEnabled, roadWidthCm, ROAD_DEEP_TUNNEL } from './roadsFlag.ts';
 import { paintAirfield } from './district/airport.ts';
 import { canopyEnabled, crownRadius, decodeCanopy } from './canopy.ts';
+import { realMapEnabled, decodeLandCover, vegLayer, bareLayer, builtLayer, LC_COLOURS, LC_NODES, LC_STEP, type LandCoverNode } from './landcover.ts';
 
 /**
  * Hues of the land-use map (N1-M2). The terrain shader reads the surface from the hue: green = grass, warm = bare earth
@@ -29,8 +30,12 @@ function* groundTexture(data: ChunkData, size: number): Generator<void, THREE.Ca
   const c = typeof document !== 'undefined' ? document.createElement('canvas') : (new OffscreenCanvas(size, size) as unknown as HTMLCanvasElement);
   c.width = c.height = size;
   const g = c.getContext('2d')!;
+  // MAP-REALISM-03 (?realmap): a chunk with measured land cover is built-up ground under its land use, not rough grass;
+  // the vegetation and bare earth come from the land-cover layers below.
+  const lc = realMapEnabled() ? decodeLandCover(data.lc) : null;
   g.fillStyle = ROUGH;
   g.fillRect(0, 0, size, size);
+  if (lc) landCoverLayer(g, lc, size, builtLayer); // not where the earlier paint is kept (water, hand-built places)
   const s = size / (CHUNK_SIZE * QUANT);
   g.lineJoin = g.lineCap = 'round';
   const trace = (r: number[], close: boolean) => {
@@ -41,12 +46,27 @@ function* groundTexture(data: ChunkData, size: number): Generator<void, THREE.Ca
   // Mapped land use, one path per kind. A half-transparent outline feathers each edge by a texel or two.
   const byKind = new Map<number, AreaData[]>();
   for (const a of data.areas) { const l = byKind.get(a.k); if (l) l.push(a); else byKind.set(a.k, [a]); }
-  for (const [k, list] of byKind) {
-    g.fillStyle = g.strokeStyle = AREA_TINT[AREA_KINDS[k]] ?? ROUGH;
+  const paintKind = (k: number, list: AreaData[]) => {
+    const kind = AREA_KINDS[k];
+    g.fillStyle = g.strokeStyle = (lc && LC_AREA_TINT[kind]) || (AREA_TINT[kind] ?? ROUGH);
     g.beginPath();
     for (const a of list) for (const r of a.r) trace(r, true);
     g.fill('evenodd');
     g.globalAlpha = 0.5; g.lineWidth = 2.5; g.stroke(); g.globalAlpha = 1;
+  };
+  for (const [k, list] of byKind) {
+    if (lc && LC_CRISP.has(AREA_KINDS[k])) continue; // drawn sharp over the land cover below
+    paintKind(k, list);
+    yield;
+  }
+  if (lc) {
+    // MAP-REALISM-03: measured vegetation (lawn to woodland floor) and bare earth over the land-use paint, as two smooth
+    // layers stretched so that node (i, j) lands on chunk-local (8 i, 8 j): the same samples as the neighbours' edge
+    // nodes, so the ground is continuous across the border. Small mapped surfaces (car parks, plazas, pitches, sand)
+    // are painted crisp on top again.
+    landCoverLayer(g, lc, size, vegLayer);
+    landCoverLayer(g, lc, size, bareLayer);
+    for (const [k, list] of byKind) if (LC_CRISP.has(AREA_KINDS[k])) paintKind(k, list);
     yield;
   }
   // R2 (?canopy): ground under measured canopy is rough grass whatever the land use says (large mapped commercial and
@@ -54,7 +74,7 @@ function* groundTexture(data: ChunkData, size: number): Generator<void, THREE.Ca
   // centre round each crown; the roads and the building aprons are painted over it.
   if (canopyEnabled() && data.ct) {
     const crowns = decodeCanopy(data.ct), spread = data.cs ?? 1;
-    g.fillStyle = ROUGH;
+    g.fillStyle = lc ? hex(LC_COLOURS.woodland) : ROUGH; // ?realmap: the shaded floor under a crown, not rough grass
     for (const [grow, alpha] of [[1.8, 0.5], [1.15, 0.85]]) {
       g.globalAlpha = alpha;
       g.beginPath();
@@ -125,6 +145,35 @@ function* groundTexture(data: ChunkData, size: number): Generator<void, THREE.Ca
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
   return t;
+}
+
+const hex = (c: readonly number[]) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');
+/** ?realmap with land cover: land-use kinds whose own tint changes (built-up ground instead of green). */
+const LC_AREA_TINT: Partial<Record<(typeof AREA_KINDS)[number], string>> = {
+  residential: hex(LC_COLOURS.residential), school: hex(LC_COLOURS.built),
+};
+/** ?realmap with land cover: small exact surfaces painted over the land-cover layers. */
+const LC_CRISP = new Set<string>(['parking', 'plaza', 'pitch', 'sand']);
+
+/**
+ * One land-cover layer (MAP-REALISM-03): an RGBA image of the 33 x 33 nodes, drawn with bilinear smoothing and half a
+ * cell of overhang so that each node's pixel centre sits exactly on its node.
+ */
+function landCoverLayer(g: CanvasRenderingContext2D, nodes: LandCoverNode[], size: number, layer: (n: LandCoverNode) => [number, number, number, number]): void {
+  const src = typeof document !== 'undefined' ? document.createElement('canvas') : (new OffscreenCanvas(LC_NODES, LC_NODES) as unknown as HTMLCanvasElement);
+  src.width = src.height = LC_NODES;
+  const sg = src.getContext('2d')!;
+  const img = sg.createImageData(LC_NODES, LC_NODES);
+  for (let k = 0; k < nodes.length; k++) {
+    const [r, gg, b, a] = layer(nodes[k]);
+    img.data[k * 4] = r; img.data[k * 4 + 1] = gg; img.data[k * 4 + 2] = b; img.data[k * 4 + 3] = Math.round(a * 255);
+  }
+  sg.putImageData(img, 0, 0);
+  const cell = (size * LC_STEP) / CHUNK_SIZE;
+  g.save();
+  g.imageSmoothingEnabled = true;
+  g.drawImage(src, -cell / 2, -cell / 2, cell * LC_NODES, cell * LC_NODES);
+  g.restore();
 }
 
 /**

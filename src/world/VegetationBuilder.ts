@@ -17,6 +17,7 @@ const keepOut = (x: number, z: number): boolean => statueKeepOut(x, z) || (icons
 import { roadsEnabled, roadWidthCm, ROAD_DEEP_TUNNEL, ROAD_ROUNDABOUT } from './roadsFlag.ts';
 import { v5Exclusion } from '../v5/geo.ts';
 import { canopyEnabled, canopyUnseen, crownRadius, decodeCanopy } from './canopy.ts';
+import { treeTone } from './landcover.ts';
 
 /** Tree forms (N1-M2). Species are not mapped anywhere: the mix stands in for Kuching's planting (inferred appearance). */
 export const TREE = { rain: 0, palm: 1, small: 2, forest: 3 } as const;
@@ -425,10 +426,13 @@ export function treeTriangles(kind: number): number {
   const k = shared(), n = (g: THREE.BufferGeometry) => (g.index ? g.index.count : g.getAttribute('position').count) / 3;
   return kind === TREE.rain ? n(k.rainWood) + n(k.rainCrown) : kind === TREE.palm ? n(k.palmTrunk) + n(k.fronds) : n(k.trunk) + n(k.crown);
 }
-function crownColour(t: TreeSite, c: THREE.Color): THREE.Color {
+function crownColour(t: TreeSite, c: THREE.Color, tone: readonly number[] | null): THREE.Color {
   // R2: neighbouring crowns of a wood differ in shade, or they merge into one repeated shape
-  if (t.wood !== undefined) return leafColour(t, c).multiplyScalar(0.78 + ((woodVariation(t) * 3.1) % 1) * 0.4);
-  return leafColour(t, c);
+  if (t.wood !== undefined) leafColour(t, c).multiplyScalar(0.78 + ((woodVariation(t) * 3.1) % 1) * 0.4);
+  else leafColour(t, c);
+  // MAP-REALISM-03 (?realmap, chunks with land cover): crowns toned to the deep green the satellite measures
+  if (tone) { c.r *= tone[0]; c.g *= tone[1]; c.b *= tone[2]; }
+  return c;
 }
 function leafColour(t: TreeSite, c: THREE.Color): THREE.Color {
   if (t.kind === TREE.rain) return c.setHSL(0.27 + t.b * 0.04, 0.4 + t.a * 0.12, 0.2 + t.b * 0.07);
@@ -473,7 +477,9 @@ function bakeTrees(parts: { geo: THREE.BufferGeometry; matrix: THREE.Matrix4; co
 
 /** Trees of a nearby (high-detail) chunk: at most six instanced meshes whatever the number of trees (one baked mesh on Low). */
 export function buildVegetation(data: ChunkData, ctx: BuildContext): THREE.Object3D[] {
-  const sites = treeSites(data, ctx);
+  const sites = treeSites(data, ctx), tone = treeTone(data.lc);
+  // hand-built places and unobserved cells (`cm`) keep their planting's colours too
+  const toneAt = (t: TreeSite) => (tone && !canopyUnseen(data.cm, t.x, t.z) ? tone : null);
   if (!sites.length) return [];
   if (ctx.quality.name === 'low') {
     const k = shared(), parts: { geo: THREE.BufferGeometry; matrix: THREE.Matrix4; colour: THREE.Color }[] = [];
@@ -481,7 +487,7 @@ export function buildVegetation(data: ChunkData, ctx: BuildContext): THREE.Objec
     const add = (geo: THREE.BufferGeometry, x: number, y: number, z: number, sx: number, sy: number, sz: number, colour: THREE.Color) =>
       parts.push({ geo, matrix: new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(sx, sy, sz)), colour });
     for (const t of sites) {
-      const { h, r, ry, cy, girth } = measure(t), y = ctx.height.sample(ox + t.x, oz + t.z), leaf = crownColour(t, new THREE.Color());
+      const { h, r, ry, cy, girth } = measure(t), y = ctx.height.sample(ox + t.x, oz + t.z), leaf = crownColour(t, new THREE.Color(), toneAt(t));
       q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, t.a * 6.283);
       if (t.kind === TREE.rain) {
         add(k.rainWood, t.x, y, t.z, r, h, r, BARK.clone().multiplyScalar(0.55));
@@ -518,7 +524,7 @@ export function buildVegetation(data: ChunkData, ctx: BuildContext): THREE.Objec
       rwood.setMatrixAt(ir, m);
       rwood.setColorAt(ir, c.setRGB(0.5 + t.b * 0.14, 0.47 + t.b * 0.14, 0.46 + t.b * 0.14)); // dark, furrowed bark
       rcrowns.setMatrixAt(ir, m);
-      rcrowns.setColorAt(ir, crownColour(t, c));
+      rcrowns.setColorAt(ir, crownColour(t, c, toneAt(t)));
       ir++;
     } else if (t.kind === TREE.palm) {
       m.compose(p.set(t.x, y, t.z), q, s.set(1, h, 1));
@@ -526,7 +532,7 @@ export function buildVegetation(data: ChunkData, ctx: BuildContext): THREE.Objec
       ptrunks.setColorAt(ip, c.setRGB(0.95 + t.b * 0.1, 0.93 + t.b * 0.1, 0.9 + t.b * 0.1)); // pale grey stem
       m.compose(p.set(t.x, y + h, t.z), q, s.set(r, r, r));
       fronds.setMatrixAt(ip, m);
-      fronds.setColorAt(ip, crownColour(t, c));
+      fronds.setColorAt(ip, crownColour(t, c, toneAt(t)));
       ip++;
     } else {
       m.compose(p.set(t.x, y, t.z), q, s.set(girth, h, girth));
@@ -534,7 +540,7 @@ export function buildVegetation(data: ChunkData, ctx: BuildContext): THREE.Objec
       trunks.setColorAt(it, c.setRGB(0.72 + t.a * 0.16, 0.64 + t.a * 0.16, 0.56 + t.a * 0.16));
       m.compose(p.set(t.x, y + cy, t.z), q, s.set(r, ry, r));
       crowns.setMatrixAt(it, m);
-      crowns.setColorAt(it, crownColour(t, c));
+      crowns.setColorAt(it, crownColour(t, c, toneAt(t)));
       it++;
     }
   }
@@ -556,13 +562,14 @@ export function buildVegetation(data: ChunkData, ctx: BuildContext): THREE.Objec
  * the far city keeps its tree cover without a single extra draw call.
  */
 export function addFarTrees(data: ChunkData, ctx: BuildContext, buf: GeoBuf): void {
+  const tone = treeTone(data.lc), toneAt = (t: TreeSite) => (tone && !canopyUnseen(data.cm, t.x, t.z) ? tone : null);
   const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE, top = new THREE.Color(), low = new THREE.Color();
   for (const t of treeSites(data, ctx, true)) {
     const { h, r, ry, cy: mid } = measure(t), y = ctx.height.sample(ox + t.x, oz + t.z);
     const palm = t.kind === TREE.palm, rain = t.kind === TREE.rain, real = t.top !== undefined;
     const w = palm ? r * 0.75 : rain ? r * 1.05 : r, cy = palm ? y + h : rain ? y + h * 0.82 : real ? y + mid - 0.1 * ry : y + h + r * 0.4;
     const up = palm ? r * 0.3 : rain ? h * 0.14 : real ? ry * 0.95 : r * 0.75, down = rain ? h * 0.1 : up * 0.8;
-    crownColour(t, top); low.copy(top).multiplyScalar(0.55);
+    crownColour(t, top, toneAt(t)); low.copy(top).multiplyScalar(0.55);
     const a0 = t.a * 6.283, n = buf.count;
     buf.vert(t.x, cy + up, t.z, 0, 1, 0, top);
     buf.vert(t.x, cy - down, t.z, 0, -1, 0, low);
