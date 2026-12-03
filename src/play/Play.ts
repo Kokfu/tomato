@@ -29,13 +29,30 @@ import type { Obstacle, Vehicle } from '../life/traffic.ts';
 import { PAINTS, TAXI_PAINT } from '../life/LifeRender.ts';
 import type { ParkedDraw } from '../life/LifeRender.ts';
 import { Phone } from '../ui/Phone.ts';
+import { begin, cancel, respond } from './adventure.ts';
+import { whichCat } from './whichCat.ts';
+import { parseChallenge } from './challenge.ts';
+import { adventureView } from '../ui/AdventureView.ts';
+import { CAT_COLUMN } from '../world/district/padungan.ts';
+import { whichCatStop } from './whichCatStops.ts';
+import { canStamp, collectStamp, recordObservation, stamps } from './passport.ts';
+import { foldLine } from './streetVerse.ts';
+import { availableEncounters, encounters, meet, questionActions } from './encounters.ts';
+import { beginStop, scoreStop, type StopRun } from './precisionStop.ts';
+import { CHINA } from '../v5/geo.ts';
+import { dailyStops, malaysiaDay, visitDaily } from './daily.ts';
+import { plateOrders, pullProof } from './studio.ts';
+import { careerProfile, finishes } from './profile.ts';
+import { tuning } from './economy.ts';
+import { collectStudy, lightAt, studies } from './lightStudy.ts';
+import { echoes, echoScore } from './streetEcho.ts';
 import type { OfferView, PhoneStatus } from '../ui/Phone.ts';
 import { Sfx } from './Sfx.ts';
 import { boxOverlap, closingSpeed, damageFrom, repairCost } from './crash.ts';
 import type { Box } from './crash.ts';
 import { DRIVE_TO_KIND, candidates, fits, parkingSpots } from './parked.ts';
 import type { Pose, Stand } from './parked.ts';
-import { arrive, arrived, formatRM, goalOf, makeOffers, parTime, sen, startJob } from './missions.ts';
+import { arrive, arrived, claimStarter, fareFor, formatRM, goalOf, LANE_ALONG, makeOffers, passengers, parTime, sen, startJob, starterOpen } from './missions.ts';
 import type { Job, JobKind, Offer } from './missions.ts';
 import { describeSite, isPublicLandmark, sitesOf } from './sites.ts';
 import type { JobsFile, Site } from './sites.ts';
@@ -97,6 +114,15 @@ export class Play {
   /** Where a saved game stands the player at the start (null: the usual start). */
   readonly resume: Walker | null;
   private readonly econ = getFlags().econ;
+  private readonly adventureOn = this.econ && getFlags().m5;
+  private readonly sharedClues = parseChallenge(location.hash);
+  private invited = false;
+  private stopRun: StopRun | null = null;
+  private stopMessage = '';
+  private readonly stops: ReturnType<typeof stamps>;
+  private lastStreetArea = '';
+  private streetHints = new Set<string>();
+  private atWrongCat = false;
   /** Offers last shown by the phone. */
   offersShown: Offer[] = [];
   /** Collisions that did damage, and the hardest blow (tests and diagnostics). */
@@ -168,6 +194,7 @@ export class Play {
 
   constructor(host: PlayHost) {
     this.host = host;
+    this.stops = stamps(host.world.manifest.spawn);
     // saved progress: money, jobs done, and the vehicle the player had (put back where it was left)
     if (this.econ) {
       const { save, migrated } = loadProgress();
@@ -213,11 +240,155 @@ export class Play {
 
     this.phone = new Phone({
       apps: this.econ,
+      soundBeat: pitch => this.sfx.streetTap(pitch),
+      echoBest: place => this.book.trials['echo:'+place],
+      finishEcho: (place,taps) => {
+        const pattern = echoes.find(e => e.place===place);
+        if (!pattern || !this.meeting().here(place)) return 'Return to the landmark to play.';
+        const key = 'echo:'+place, previous = this.book.trials[key] ?? 0;
+        const score = echoScore(pattern.gaps,taps);
+        this.book.trials[key] = Math.max(score,previous);
+        const first = previous<75 && score>=75;
+        if (first) this.credit('tour',3);
+        const saved = this.save();
+        return score+'/100 · '+(score<75 ? 'Listen for the different pauses and try again.' : first ? 'Echo collected · +RM 3.' : 'Echo matched.')+(saved ? '' : ' Record held in this tab.');
+      },
+      plates: () => plateOrders(this.book.passport.stamps,this.book.photos),
+      pullProof: (left,right,type) => {
+        if (!this.meeting().here('bazaar')) return 'Visit the Main Bazaar studio counter.';
+        const before = this.book.photos.length;
+        const message = pullProof(this.book.passport.stamps,this.book.photos,left,right,type);
+        return this.book.photos.length !== before && !this.save() ? message+' · Kept in this tab.' : message;
+      },
+      hasPrint: () => this.book.photos.includes('print:river'),
+      buyPrint: () => {
+        if (!this.meeting().here('bazaar')) return 'Visit the Main Bazaar studio counter.';
+        if (this.book.photos.includes('print:river')) return 'River ink is already in your collection.';
+        if (!this.debit('souvenirs',4)) return 'River ink costs RM 4.';
+        this.book.photos.push('print:river');
+        return this.save() ? 'River ink collected. Your observation postcards now carry the studio imprint.' : 'River ink collected in this tab.';
+      },
+      studies: () => studies(this.book.photos),
+      light: () => lightAt(host.world.hour,host.world.weather.rain),
+      observeLight: (id,choice) => {
+        if (!this.meeting().here(id)) return 'Stand at the viewpoint to record it.';
+        const result = collectStudy(this.book.photos,id,lightAt(host.world.hour,host.world.weather.rain),choice);
+        if (!result.added) return 'This view is already in your collection.';
+        const reward = result.first ? tuning('photo').landmark : 0;
+        if (reward) this.credit('photo',reward);
+        const saved = this.save();
+        return 'View collected'+(reward ? ' · +RM '+reward : '')+(saved ? '.' : ' in this tab.');
+      },
+      fleet: () => ({
+        owned:this.book.owned.map(o => ({ id:o.id, name:KIND_NAME[o.kind], selected:o.id===this.book.using })),
+        stock: this.hireOn ? (['kapcai','taxi','pickup'] as const).filter(kind => !this.book.owned.some(v => v.kind === kind)).map(kind => ({
+          name:KIND_NAME[kind], price:tuning('vehicles')[kind === 'kapcai' ? 'usedKapcai' : kind],
+          detail:kind === 'kapcai' ? 'Narrow and quick off the mark' : kind === 'taxi' ? 'Carries fare-paying passengers' : 'Heavier road handling',
+        })) : [],
+        kind:host.driving.kind, price:this.purchasePrice(), affordable:this.money >= (this.purchasePrice() ?? Infinity),
+      }),
+      locateOwned: id => {
+        const o = this.book.owned.find(v => v.id === id);
+        if (!o) return;
+        const p = this.book.using === id ? this.vehicleNow() : o.at ?? CAR_START;
+        void host.minimap.routeTo(this.target('owned-'+id,KIND_NAME[o.kind],p.x,p.z),'walk');
+      },
+      buyHire: (expectedPrice,expectedKind) => {
+        const price = this.purchasePrice(), d = host.driving, s = this.book;
+        if (price === null || price !== expectedPrice || d.kind !== expectedKind || this.movingCar()) return 'Stop your hired vehicle to buy it.';
+        if (!this.debit('vehicles',price)) return 'There is not enough in your wallet.';
+        let id = d.kind+'-owned';
+        while (s.owned.some(o => o.id === id)) id += 'x';
+        s.owned.push({id,kind:d.kind,paint:d.paint,damage:d.damage,fuel:s.hire!.fuel,upgrades:{engine:0,brakes:0,tyres:0},at:null});
+        s.using=id;
+        s.hire=null;
+        return this.save() ? 'Vehicle purchased. The hire meter has stopped.' : 'Vehicle purchased in this tab. Storage unavailable.';
+      },
+      profile: () => ({
+        career: careerProfile(this.book), finishes: finishes(this.book), paint:host.driving.paint, owned:!!this.book.using,
+        days:Object.values(this.book.daily).filter(mask => mask===3).length, best:this.book.trials.precision,
+      }),
+      paint: id => {
+        const finish = finishes(this.book).find(f => f.id === id && f.value >= f.target);
+        if (!finish || !this.book.using || this.movingCar()) return 'Park your own vehicle to apply this finish.';
+        const d = host.driving;
+        d.setVehicle(d.kind,finish.paint,d.damage);
+        return this.save() ? finish.colour+' applied.' : 'Finish applied in this tab.';
+      },
+      daily: () => {
+        const day = malaysiaDay(), mask = this.book.daily[day] ?? 0;
+        return { day, joined:Object.hasOwn(this.book.daily,day), stops: dailyStops(day).map((id,i) => ({
+          id, name:this.stops.find(p => p.id === id)!.name, done:!!(mask & (1<<i)), here:this.meeting().here(id),
+        })) };
+      },
+      dailyVisit: (day,id) => {
+        if (id === 'join' && day === malaysiaDay() && !Object.hasOwn(this.book.daily,day)) {
+          this.book.daily[day] = 0;
+          return this.save() ? 'Daily walk started.' : 'Daily walk started in this tab.';
+        }
+        if (!this.meeting().here(id)) return 'Stop at the landmark to check in.';
+        const result = this.dailyStamp(day,id);
+        if (!result.changed) return 'The daily page has been refreshed.';
+        const saved = this.save();
+        return (result.reward ? 'Both stops visited · +RM 4.' : 'Visit recorded.')+(saved ? '' : ' Progress held in this tab.');
+      },
+      precision: () => ({
+        active: !!this.stopRun, ready: !this.job && host.driving.active && !!beginStop(host.driving.car,this.crashes),
+        best: this.book.trials.precision, message: this.stopMessage,
+      }),
+      precisionAction: () => {
+        if (this.stopRun) { this.endStop('Practice cancelled.'); return; }
+        if (this.job || !host.driving.active) return;
+        this.stopRun = beginStop(host.driving.car,this.crashes);
+        if (!this.stopRun) return;
+        const [x,z] = CHINA.toWorld(this.stopRun.mark,0);
+        this.beaconAt = { x,z };
+        this.beacon.visible = true;
+        this.phone.toggle(false);
+        host.toast('Jalan China practice · stop beneath the marker and hold for one second.',6);
+      },
+      encounters: () => this.streetRequests(),
+      meet: (id, action) => {
+        if (action === 'route') {
+          const request = this.streetRequests().find(e => e.id === id);
+          if (request) {
+            const stop = this.stops.find(s => s.id === request.stop)!;
+            void host.minimap.routeTo(this.target('encounter-goal',stop.name,stop.at.x,stop.at.z),host.driving.active ? 'drive' : 'walk');
+          }
+          return '';
+        }
+        const result = meet(this.book.encounters,id,action,this.meeting());
+        if (result.changed && host.minimap.nav?.target.id === 'encounter-goal') host.minimap.clearRoute();
+        if (result.reward) this.credit(id === 'visitor' || id === 'guide' ? 'tour' : id === 'proof' || id === 'second-look' ? 'stories' : 'courier',result.reward);
+        if (result.changed && !this.save()) return result.message+' · Progress held in this tab.';
+        return result.message;
+      },
+      adventure: () => this.adventureOn ? adventureView(this.book.adventure, this.movingCar(), this.sharedClues, location.href) : null,
+      adventureAction: id => this.adventureAction(id),
+      passport: () => {
+        if (!this.adventureOn) return [];
+        const { position, speed } = this.passportPose();
+        return this.stops.map(s => ({
+          ...s, distance: Math.round(Math.hypot(s.at.x-position.x,s.at.z-position.z)),
+          nearby: canStamp(s, position, speed), collected: this.book.passport.stamps.includes(s.id),
+          observed: this.book.passport.notes.includes(s.id),
+        })).sort((a,b) => a.distance-b.distance);
+      },
+      passportAction: (id, action, answer) => this.passportAction(id, action, answer),
+      verse: () => this.book.passport.verse,
+      discardVerse: () => {
+        this.book.passport.verse.draft = [];
+        return this.save();
+      },
+      findVehicle: () => {
+        const v = this.vehicleNow();
+        void this.host.minimap.routeTo(this.target('parked-vehicle', KIND_NAME[v.kind], v.x, v.z), 'walk');
+      },
       canOpen: () => host.canOpenPhone(),
       onOpenChange: (open) => host.onPhone(open),
       status: () => this.status(),
       offers: (kind) => this.offers(kind).then((list) => list.map((o) => this.view(o))),
-      accept: (id) => { const o = this.offersShown.find((q) => q.id === id); if (o) this.accept(o); },
+      accept: (id,soup) => { const o = this.offersShown.find((q) => q.id === id); if (o) this.accept(soup && !o.via && this.econ && o.kind === 'delivery' ? {...o,soup:true} : o); },
       cancelJob: () => this.cancelJob(),
       showRoute: () => this.route(),
       findTaxi: () => this.findTaxi(),
@@ -247,7 +418,11 @@ export class Play {
     }
     // getting out: a place inside a parked vehicle's outline is not free (their walls are down while driving)
     host.driving.spotTaken = (x, z) => this.draw.some((q) => this.reach(q, x, z) < 0.45);
+    this.job = this.book.activeJob;
+    if (this.job) void this.load().then(() => { if (this.job) this.route(); })
+      .catch(() => host.toast('Job restored. Open Jobs to retry directions.',4));
     this.showMoney();
+    this.showJob();
     if (this.servicesOn) host.minimap.services = { near: this.nearPlaces, goal: null, goalId: SERVICE_ID };
     // (the place the player stands is worth keeping: with the economy, a page that is hidden, left or reloaded saves.
     // Only as it goes out of sight: closing a tab that was already hidden writes nothing, so an old tab cannot put its
@@ -484,7 +659,7 @@ export class Play {
       this.meterDry = true;
       this.host.toast('Your wallet is empty: the hire company lets the meter run unpaid until you earn again.', 4);
     }
-    this.phone.refresh();
+    this.phone.meterTick();
   }
 
   /** E1b: the player's own vehicles that a saved game left standing somewhere, put back once their ground has loaded. */
@@ -560,7 +735,7 @@ export class Play {
     if (this.job?.stage === 'dropoff') this.job.crashes++;
     if (before < 1 && after >= 1) this.host.toast(`Your ${KIND_NAME[d.kind].toLowerCase()} is wrecked: it limps. Repair it from the phone, or take another vehicle.`, 4);
     else if (before < 0.5 && after >= 0.5) this.host.toast('Badly damaged: it is losing power. The phone has a garage.', 3.5);
-    else if (this.job?.stage === 'dropoff') this.host.toast(this.job.offer.kind === 'taxi' ? 'Careful: the passenger tips less after a bump.' : 'Careful: a shaken order means a smaller tip.', 2.2);
+    else if (this.job?.stage === 'dropoff') this.host.toast(this.job.offer.soup ? 'The laksa spilled. Finish the delivery to earn the base fare.' : this.job.offer.kind === 'taxi' ? 'Careful: the passenger tips less after a bump.' : 'Careful: a shaken order means a smaller tip.', 2.2);
   }
 
   private honk(): void {
@@ -684,6 +859,47 @@ export class Play {
       rand: this.rand, nextId: this.nextOffer,
       road: (ax, az, bx, bz) => g.route(ax, az, bx, bz, { maxSnapStart: 250, maxSnap: 160, endEdge: stopping })?.length ?? null,
     });
+    if (this.econ && kind === 'taxi' && list.length) {
+      for (const [i, offer] of list.entries()) offer.passenger = i % 2 ? 'rafi' : 'mei';
+      if (list.length === 1) list.push({ ...list[0], id: this.nextOffer + 1, passenger: 'rafi' });
+      if (this.book.jobs.taxi >= 2) {
+        const long = list[list.length - 1];
+        list.push({ ...long, id: this.nextOffer + list.length, passenger: 'inez', fare: sen(long.fare + 5) });
+      }
+    }
+    if (this.econ && kind === 'delivery' && list.length >= 2) {
+      const [short, other] = list;
+      const leg = (a: Site,b: Site) => g.route(a.x,a.z,b.x,b.z,{maxSnapStart:160,maxSnap:160,endEdge:stopping})?.length;
+      for (const priority of ['hot','fragile'] as const) {
+        const hot = priority === 'hot';
+        const via = hot ? short.to : other.to, to = hot ? other.to : short.to;
+        const firstLeg = hot ? short.trip : leg(short.from,via), lastLeg = leg(via,to);
+        if (!firstLeg || !lastLeg || lastLeg < 80) continue;
+        const trip = firstLeg + lastLeg;
+        list.push({ ...short, id:this.nextOffer+list.length, via, to, priority, firstLeg, trip, fare:sen(fareFor(kind,trip)+4) });
+      }
+    }
+    if (this.econ && kind === 'taxi' && list.length >= 2) {
+      const [short, next] = list;
+      const extension = g.route(short.to.x,short.to.z,next.to.x,next.to.z,{maxSnapStart:160,maxSnap:160,endEdge:stopping})?.length;
+      if (extension && extension >= 80) {
+        const trip = short.trip+extension;
+        list.push({...short, passenger:undefined, via:short.to, to:next.to, trip, firstLeg:short.trip,
+          fare:sen(fareFor('taxi',trip)+3), id:this.nextOffer+list.length});
+      }
+    }
+    // A short starter commission follows the same physical lane as precision practice.
+    const laneStop = (along:number,name:string):Site => {
+      const [x,z] = CHINA.toWorld(along,0);
+      return {x,z,group:'landmark',name};
+    };
+    const from = laneStop(LANE_ALONG[0],'Jalan China · Main Bazaar end');
+    const approach = Math.hypot(p.x-from.x,p.z-from.z);
+    if (this.econ && approach < 120 && starterOpen(this.book.trials,kind)) {
+      const via = laneStop(LANE_ALONG[1],'Jalan China · middle frontage'), to = laneStop(LANE_ALONG[2],'Jalan China · Carpenter end');
+      list.push({id:this.nextOffer+list.length,starter:true,kind,from,via,to,approach,trip:66,firstLeg:33,
+        priority:kind === 'delivery' ? 'hot' : undefined, fare:kind === 'delivery' ? 5 : 6});
+    }
     this.nextOffer += list.length;
     for (const o of list) { this.street(o.from); this.street(o.to); }
     this.offersShown = list;
@@ -692,15 +908,22 @@ export class Play {
 
   private view(o: Offer): OfferView {
     return {
-      id: o.id, from: describeSite(o.from), to: describeSite(o.to),
-      meta: `${formatDistance(o.approach)} away · ${formatDistance(o.trip)} trip`,
+      id: o.id, from: describeSite(o.from), to: o.via ? describeSite(o.via)+' → '+describeSite(o.to) : describeSite(o.to),
+      meta: (o.starter ? 'Once a day · ' : '') + (o.passenger ?passengers[o.passenger]+' · ' : o.via && o.kind === 'taxi' ? 'Shared taxi · two passenger stops · RM 4 clean-run tip · ' : o.via ? 'Two orders · '+(o.priority === 'hot' ? 'Hot lunch first for punctuality' : 'Glass jars first for safe handling')+' · ' : '') + `${formatDistance(o.approach)} away · ${formatDistance(o.trip)} trip`,
       fare: `${formatRM(o.fare)} + tip`,
     };
   }
 
   accept(o: Offer): void {
+    if (o.kind === 'taxi' && !(this.host.driving.active && this.host.driving.kind === 'taxi')) {
+      this.host.toast('Get back into the taxi to take this fare.', 3);
+      return;
+    }
+    if (o.starter && !starterOpen(this.book.trials, o.kind)) return;
+    if (this.stopRun) this.endStop('Practice ended when you took the job.');
     if (this.job) return;
     this.job = startJob(o);
+    this.save();
     this.route();
     const where = describeSite(o.from);
     this.host.toast(o.kind === 'taxi' ? `Fare accepted. Collect the passenger: ${where}.` : `Order accepted. Collect it: ${where}.`, 4);
@@ -710,6 +933,7 @@ export class Play {
   cancelJob(): void {
     if (!this.job) return;
     this.job = null;
+    this.save();
     if (this.host.minimap.nav?.target.id === JOB_ID) this.host.minimap.clearRoute();
     this.beacon.visible = false; this.beaconAt = null; this.goalStop = null;
     this.showJob();
@@ -724,6 +948,10 @@ export class Play {
   route(): void {
     const job = this.job;
     if (!job) return;
+    if (!this.graph) {
+      void this.load().then(() => { if (this.job === job) this.route(); }).catch(() => this.host.toast('Directions unavailable. Try Show the route again.',4));
+      return;
+    }
     const goal = goalOf(job), g = this.graph;
     const snap = g ? g.snap(goal.x, goal.z, 160, undefined, (e) => isStoppingEdge(g, e))[0] : undefined;
     this.goalStop = snap ? { x: snap.x, z: snap.z } : null;
@@ -747,9 +975,10 @@ export class Play {
   /** Four times a second: has the job's place been reached? */
   private stepJob(): void {
     const job = this.job;
-    if (!job) return;
+    if (!job || !this.graph) return;
     const { driving, player, minimap } = this.host, goal = goalOf(job);
-    const nav = minimap.nav?.target.id === JOB_ID ? minimap.nav : null;
+    const currentNav = minimap.nav;
+    const nav = currentNav?.target.id === JOB_ID && currentNav.target.x === goal.x && currentNav.target.z === goal.z ? currentNav : null;
     const p = player.position;
     // The place is reached at the roadside: where the GPS route ends, or (on foot, or with the GPS pointed elsewhere)
     // the nearest point of a public road to it. The marker stands there, not over a building.
@@ -760,28 +989,36 @@ export class Play {
     }
     this.beacon.visible = Math.hypot(at.x - p.x, at.z - p.z) < 400;
     const speed = driving.active ? driving.car.speed : player.speed;
-    if (!arrived(p.x, p.z, speed, goal, nav?.stop ?? null) && !arrived(p.x, p.z, speed, goal, this.goalStop)) return;
+    const reach = job.offer.passenger === 'inez' || (job.offer.passenger === 'rafi' && job.stage === 'pickup') ? 6 : 14;
+    if (!arrived(p.x, p.z, speed, goal, nav?.stop ?? null, reach) && !arrived(p.x, p.z, speed, goal, this.goalStop, reach)) return;
     if (job.offer.kind === 'taxi' && !(driving.active && driving.kind === 'taxi')) {
       this.host.toast('Passengers ride in the taxi: bring the taxi here.', 2.5);
       return;
     }
     const pay = arrive(job);
     if (!pay) {
+      this.save();
       // collected: now to the customer
       this.route();
-      const to = describeSite(job.offer.to), secs = Math.round(parTime(job.offer.trip) / 5) * 5;
-      this.host.toast(job.offer.kind === 'taxi' ? `Passenger aboard. Take them to ${to}. Full tip inside ${secs} s.` : `Order collected. Deliver it to ${to}. Full tip inside ${secs} s.`, 4.5);
+      const to = describeSite(goalOf(job)), secs = Math.round(parTime(job.offer.trip) / 5) * 5;
+      this.host.toast(job.offer.via ? (job.offer.kind === 'taxi' ? (job.firstDone ? 'First passenger alighted' : 'Both passengers aboard') : job.firstDone ? 'First order delivered' : 'Both orders collected')+' · Next stop '+to : job.offer.soup ? `Laksa collected. Deliver to ${to}. Take your time and keep the bowl steady.` : job.offer.passenger ? passengers[job.offer.passenger]+' · Drive to '+to : job.offer.kind === 'taxi' ? `Passenger aboard. Take them to ${to}. Full tip inside ${secs} s.` : `Order collected. Deliver it to ${to}. Full tip inside ${secs} s.`, 4.5);
       this.showJob();
       return;
     }
     this.job = null;
     this.credit(job.offer.kind, pay.total);
     this.book.jobs[job.offer.kind]++;
+    // (claimed when paid, so a round given up can be taken again the same day)
+    if (job.offer.starter) claimStarter(this.book.trials, job.offer.kind);
+    if (job.offer.passenger) {
+      this.book.trials.taxiTip = Math.max(this.book.trials.taxiTip ?? 0, pay.tip);
+      this.book.rating = Math.min(5, Math.max(1, this.book.rating + (job.crashes ? -0.1 : 0.1)));
+    }
     this.paid.push({ kind: job.offer.kind, total: pay.total, tip: pay.tip });
     if (minimap.nav?.target.id === JOB_ID) minimap.clearRoute();
     this.beacon.visible = false; this.beaconAt = null; this.goalStop = null;
     this.sfx.cash();
-    this.host.toast(`${job.offer.kind === 'taxi' ? 'Fare paid' : 'Delivered'}: ${formatRM(pay.fare)}${pay.tip > 0 ? ` + ${formatRM(pay.tip)} tip` : ', no tip'}. The phone has more jobs.`, 5);
+    this.host.toast(`${job.offer.kind === 'taxi' ? 'Fare paid' : 'Delivered'}: ${job.offer.passenger ? (job.crashes ? 'Bumpy ride · ' : 'Comfortable ride · ') : ''}${formatRM(pay.fare)}${pay.tip > 0 ? ` + ${formatRM(pay.tip)} tip` : ', no tip'}. The phone has more jobs.`, 5);
     this.showJob();
     this.save();
     this.phone.refresh();
@@ -800,6 +1037,7 @@ export class Play {
   /** Store the progress. False when the browser would not keep it (the game carries on). */
   save(): boolean {
     const s = this.book;
+    s.activeJob = this.job;
     s.money = this.money;
     setCurrentVehicle(s, s.using, this.vehicleNow());
     if (!this.econ) return writeSave(toV1(s));
@@ -814,10 +1052,10 @@ export class Play {
     return {
       money: formatRM(this.money),
       job: job ? {
-        title: JOB_TITLE[job.offer.kind],
+        title: job.offer.via ? (job.offer.kind === 'taxi' ? 'Shared taxi shuttle' : 'Two-order kitchen round') : job.offer.soup ? 'Laksa delivery' : JOB_TITLE[job.offer.kind],
         step: job.stage === 'pickup' ? (job.offer.kind === 'taxi' ? 'Collect the passenger' : 'Collect the order') : job.offer.kind === 'taxi' ? 'Drive the passenger to' : 'Deliver the order to',
         place: describeSite(goalOf(job)),
-        pay: `${formatRM(job.offer.fare)} + tip`,
+        pay: job.offer.soup ? formatRM(job.offer.fare)+(job.crashes ? ' · bowl spilled' : ' + spill-free tip') : `${formatRM(job.offer.fare)} + tip`,
       } : null,
       vehicle: {
         name: `${KIND_NAME[d.kind]}${d.active ? '' : ' (parked)'}`, driving: d.active, damage: d.damage, repair: cost > 0 ? formatRM(cost) : null, canRepair: this.money >= cost,
@@ -846,10 +1084,201 @@ export class Play {
     if (flash) { this.wallet.classList.remove('flash'); void this.wallet.offsetWidth; this.wallet.classList.add('flash'); }
   }
 
+  private movingCar(): boolean {
+    const d = this.host.driving;
+    return d.active && Math.abs(d.car.speed) > 0.5;
+  }
+
+  private purchasePrice(): number | null {
+    const hire = this.book.hire;
+    if (!this.hireOn || !hire || this.book.owned.some(o => o.kind===hire.kind)) return null;
+    const prices = tuning('vehicles');
+    return hire.kind === 'kapcai' ? prices.usedKapcai : hire.kind === 'pickup' ? prices.pickup : hire.kind === 'taxi' ? prices.taxi : null;
+  }
+
+  private endStop(message: string): void {
+    this.stopRun = null;
+    this.stopMessage = message;
+    this.beaconAt = null;
+    this.beacon.visible = false;
+    this.host.toast(message,6);
+    this.phone.refresh();
+  }
+
+  private passportPose() {
+    const { driving, player } = this.host;
+    return driving.active ? { position: driving.car, speed: driving.car.speed } : { position: player.position, speed: player.speed };
+  }
+
+  private meeting(forHint = false) {
+    const { position, speed } = this.passportPose();
+    const hour=this.host.world.hour;
+    return { wet: this.host.world.weather.rain >= 0.25, evening:hour>=17 && hour<23, now: Date.now(),
+      hasStudy:(id:string) => studies(this.book.photos).some(s => s.place===id), here: (id: string) => {
+      const stop = this.stops.find(p => p.id === id);
+      return !!stop && canStamp(stop, position, forHint ? 0 : speed);
+    } };
+  }
+
+  private streetRequests() {
+    const s = this.book.encounters, m = this.meeting(), a = s.active;
+    const offers = a ? encounters.filter(e => e.id === a.id) : availableEncounters(s,m);
+    return offers.map(e => {
+      const route = e.routes.find(r => r.id === a?.route);
+      const stop = this.stops.find(p => p.id === (route && a ? route.stops[a.step] : e.origin))!;
+      const actions: { id: string; label: string }[] = [];
+      if (!a) actions.push({ id: 'accept', label: 'Hear them out' });
+      else if (m.here(stop.id)) {
+        if (route && e.study && !m.hasStudy(e.study)) actions.push({ id:'study', label:'Choose a line for the picture' });
+        else if (route && e.questions?.[stop.id]) {
+          const q = e.questions[stop.id];
+          actions.push(...questionActions(e.id,stop.id,a.step,q));
+        }
+        else if (route) actions.push({ id: 'deliver-'+a.step, label: 'Hand over at '+stop.name });
+        else for (const r of e.routes) actions.push({ id: r.id, label: r.label+(e.id === 'visitor' ? '' : ' · RM '+r.pay) });
+      } else actions.push({ id: 'route', label: 'Directions to '+stop.name });
+      if (a) actions.push({ id: 'cancel', label: 'Leave this request' });
+      const detail = route && m.here(stop.id) && e.questions?.[stop.id] ? e.questions[stop.id].prompt : route ? 'Next handoff · '+stop.name+' · RM '+route.pay+' on completion' : e.voice;
+      return { id: e.id, title: e.title, detail, stop: stop.id, actions };
+    });
+  }
+
+  private passportAction(id: string, action: 'route' | 'collect' | 'observe' | 'fold', answer?: string): string {
+    const stamp = stamps(this.host.world.manifest.spawn).find(s => s.id === id);
+    if (!stamp || !this.adventureOn) return 'This stamp is unavailable.';
+    const { driving, minimap } = this.host;
+    if (action === 'route') {
+      const goal = driving.active && id === 'great-cat' ? whichCatStop('meeting',true,this.host.world.manifest.spawn)! : stamp.at;
+      void minimap.routeTo(this.target('passport-'+id,stamp.name,goal.x,goal.z),driving.active ? 'drive' : 'walk').then(nav => {
+        if (!nav?.route) this.host.toast('Try the route from a nearby street.',4);
+        else if (driving.active && id === 'waterfront') this.host.toast('Park near Main Bazaar and walk to the promenade.',5);
+      });
+      return '';
+    }
+    const { position, speed } = this.passportPose();
+    if (!canStamp(stamp, position, speed)) return 'Stop within '+(stamp.reach ?? 25)+' m of the landmark.';
+    let message: string;
+    if (action === 'fold') {
+      const book = this.book.passport;
+      if (!book.stamps.includes(id) || (answer !== '0' && answer !== '1') || !foldLine(book.verse,id,Number(answer))) return 'Choose a different stamped stop.';
+      message = book.verse.draft.length ? 'Line folded. Choose another stop.' : 'Your postcard is open.';
+    } else if (action === 'observe') {
+      if (!recordObservation(this.book.passport,stamp,position,speed,answer ?? '')) return 'Look again, then try another answer.';
+      message = 'Cat field note recorded.';
+    } else {
+      const reward = collectStamp(this.book.passport,stamp,position,speed);
+      if (!reward) return 'Already stamped.';
+      this.credit('tour',reward);
+      if (minimap.nav?.target.id === 'passport-'+id) minimap.clearRoute();
+      message = stamp.name+' stamped · +'+formatRM(reward);
+    }
+    const daily = this.dailyStamp(malaysiaDay(),id);
+    if (daily.changed) message += daily.reward ? ' · Daily complete +RM 4' : ' · Daily visit recorded';
+    return this.save() ? message : message+' · Storage unavailable. Progress is held in this tab.';
+  }
+
+  private dailyStamp(day: string, id: string) {
+    const result = visitDaily(this.book.daily,day,id);
+    if (result.reward) this.credit('tour',result.reward);
+    return result;
+  }
+
+  private get objective() {
+    const run = this.book.adventure.run;
+    return run && this.adventureOn ? whichCat.objectives[run.step] : null;
+  }
+
+  private adventureGoal(driving: boolean) {
+    const step = this.objective;
+    return step ? whichCatStop(step.id, driving, this.host.world.manifest.spawn) : null;
+  }
+
+  private clearAdventureRoute(): void {
+    if (this.host.minimap.nav?.target.id === 'adventure-goal') this.host.minimap.clearRoute();
+  }
+
+  private adventureAction(id: string): string {
+    const j = this.book.adventure, step = this.objective;
+    if (!this.adventureOn) return '';
+    if (id === 'gps' && step?.place) {
+      const goal = this.adventureGoal(this.host.driving.active)!;
+      void this.host.minimap.routeTo(this.target('adventure-goal',step.place,goal.x,goal.z)).then(nav => {
+        if (this.objective !== step) this.clearAdventureRoute();
+        else if (!nav?.route) this.host.toast('GPS could not find a route from here. Try from a nearby street.',4);
+      });
+      return '';
+    }
+    if (id === 'start' && !j.run) {
+      if (this.movingCar()) return 'Park first to accept the invitation.';
+      const run = begin(j);
+      if (this.sharedClues) run.requestedClues = [...this.sharedClues];
+    } else if (id === 'dismiss' && !j.run) j.dismissed = true;
+    else if (id === 'cancel' && j.run) { cancel(j); this.clearAdventureRoute(); }
+    else if (step && (step.replies?.some(r => r.id === id) || step.hints?.some(h => h.id === id))) {
+      return this.advanceAdventure(step.id,id);
+    } else return '';
+    this.showJob();
+    return this.save() ? '' : 'Storage unavailable. Progress is held in this tab.';
+  }
+
+  private advanceAdventure(expected: string, action: string): string {
+    const before = this.objective;
+    const result = respond(whichCat,this.book.adventure,expected,action);
+    if (!result.changed) return result.message;
+    if (result.reward) { this.credit('courier',result.reward); this.sfx.cash(); }
+    const next = this.objective;
+    const message = [result.reward ? `Envelope run +RM ${result.reward}.` : '', next?.title ?? 'Adventure complete!'].filter(Boolean).join(' ');
+    if (before !== next) { this.atWrongCat = false; this.clearAdventureRoute(); }
+    const saved = this.save();
+    this.showJob();
+    if (!saved) this.host.toast('Storage unavailable. Adventure progress is held in this tab.',5);
+    else if (before !== next) this.host.toast(message + ' · Open your phone',5);
+    this.phone.refresh();
+    return result.message || (before !== next ? message : '');
+  }
+
+  private stepAdventure(): void {
+    const j = this.book.adventure, d = this.host.driving;
+    // Announce only upon entering another street area or when rain starts. All offer details are evaluated on interaction.
+    const pos = d.active ? d.car : this.host.player.position;
+    const hour=this.host.world.hour;
+    const area = Math.floor(pos.x/24)+','+Math.floor(pos.z/24)+','+(this.host.world.weather.rain >= 0.25)+','+(hour>=17 && hour<23);
+    if (area !== this.lastStreetArea && this.time > 10) {
+      this.lastStreetArea = area;
+      if (!this.book.encounters.active && !j.run && !this.job) {
+        const m = this.meeting(true);
+        const offer = availableEncounters(this.book.encounters,m).find(e => !this.streetHints.has(e.id));
+        if (offer) {
+          this.streetHints.add(offer.id);
+          this.host.toast(offer.title+' · Phone → Nearby activities',5);
+        }
+      }
+    }
+    if (!this.invited && !j.run && !j.last && !j.dismissed && !d.active && !this.job && this.time >= 4) {
+      this.invited = true;
+      this.host.toast('Tap the phone for Nearby activities. Stamp the Waterfront or take the Which Cat? envelope run.',6);
+    }
+    const step = this.objective;
+    if (!step?.place) return;
+    const p = d.active ? d.car : this.host.player.position, goal = this.adventureGoal(d.active)!;
+    if (step.id === 'meeting') {
+      const nearColumn = arrived(p.x,p.z,d.active ? Math.abs(d.car.speed) : this.host.player.speed,CAT_COLUMN,null,18);
+      if (nearColumn && !this.atWrongCat) this.host.toast('“That’s the Cat Column! Keep going east along Padungan.”',5);
+      this.atWrongCat = nearColumn;
+    }
+    // A switched GPS profile can still end at the other approach. Both the
+    // landmark and its verified roadside stop count, including after parking.
+    const speed = d.active ? Math.abs(d.car.speed) : this.host.player.speed;
+    if (this.host.world.collision.isLoaded(p.x,p.z) &&
+        arrived(p.x, p.z, speed, goal, this.adventureGoal(!d.active))) {
+      this.advanceAdventure(step.id,d.active ? 'drive' : 'walk');
+    }
+  }
+
   private showJob(): void {
     const job = this.job;
-    const text = !job ? '' : `${JOB_TITLE[job.offer.kind]}: ${job.stage === 'pickup' ? 'collect at' : 'take to'} ${describeSite(goalOf(job))}`;
-    if (text !== this.shownJob) { this.shownJob = text; this.jobEl.textContent = text; this.wallet.classList.toggle('has-job', !!job); }
+    const text = !job ? (this.objective?.title ?? '') : `${JOB_TITLE[job.offer.kind]}: ${job.stage === 'pickup' ? 'collect at' : 'take to'} ${describeSite(goalOf(job))}`;
+    if (text !== this.shownJob) { this.shownJob = text; this.jobEl.textContent = text; this.wallet.classList.toggle('has-job', !!text); }
   }
 
   // ---- the frame --------------------------------------------------------------------------------------------------
@@ -901,6 +1330,7 @@ export class Play {
     // the parked vehicles: which exist, which are drawn, which block the walker, which one E would take
     const budget = this.budget;
     this.tick++;
+    if (this.adventureOn && inputOn && this.tick % 15 === 0 && this.host.canOpenPhone()) this.stepAdventure();
     if (budget > 0) { if (this.pending) this.settleSome(3); else if (this.tick % 12 === 0) this.scan(p.x, p.z); }
     if (budget <= 0 && this.scanned.size) {
       // (nothing can be drawn just now, e.g. while a new preset's meshes are built: the rule-placed vehicles are worked
@@ -966,8 +1396,19 @@ export class Play {
     driving.nearKind = near && inputOn ? near.drive : null;
     driving.nearPrice = near && inputOn && this.hireOn && !near.owned ? this.prices[near.drive] : null;
 
-    if (this.job) {
-      if (this.tick % 15 === 0) this.stepJob();
+    if (this.stopRun) {
+      if (!driving.active) this.endStop('Practice ended when you left the vehicle.');
+      else if (inputOn) {
+        const score = scoreStop(this.stopRun,driving.car,this.crashes,dt);
+        if (score) {
+          this.book.trials.precision = Math.max(score.total,this.book.trials.precision ?? 0);
+          const saved = this.save();
+          this.endStop(score.total+'/100 · position '+score.accuracy+'/60, alignment '+score.straight+'/20, control '+score.control+'/20.'+(saved ? '' : ' Record held in this tab.'));
+        }
+      }
+    }
+    if (this.job && this.tick % 15 === 0) this.stepJob();
+    if (this.job || this.stopRun) {
       if (this.beacon.visible && this.beaconAt) {
         const b = this.beaconAt, c = world.collision;
         const y = c.isLoaded(b.x, b.z) ? c.groundAt(b.x, b.z, 1e6).h : world.height.sample(b.x, b.z);

@@ -3,12 +3,20 @@
 // Two kinds: a food delivery (collect at a place that serves food, take it to a customer at another mapped place) and
 // a taxi fare (collect a passenger, take them where they want to go). Places are real mapped places (src/play/sites.ts);
 // the customers, the fares and the tips are invented.
+import { malaysiaDay } from './daily.ts';
 import { tuning } from './economy.ts';
 import type { Site } from './sites.ts';
 
 export type JobKind = 'delivery' | 'taxi';
 
 export interface Offer {
+  /** The Jalan China short round (see `starterOpen`). */
+  starter?: boolean;
+  soup?: boolean;
+  passenger?: 'mei' | 'rafi' | 'inez';
+  via?: Site;
+  priority?: 'hot' | 'fragile';
+  firstLeg?: number;
   id: number;
   kind: JobKind;
   from: Site;
@@ -26,6 +34,8 @@ export interface Job {
   /** Seconds since the pick-up, and collisions since then. */
   time: number;
   crashes: number;
+  firstDone?: boolean;
+  firstBonus?: number;
 }
 
 export interface Payout { fare: number; tip: number; total: number; onTime: boolean }
@@ -37,6 +47,23 @@ export const formatRM = (rm: number): string => `RM ${rm.toFixed(2)}`;
 /** Who may start and end each kind of job. A delivery never ends at a place of worship or a park; a fare may. */
 export const FROM: Record<JobKind, readonly string[]> = { delivery: ['food'], taxi: ['stay', 'sight', 'care', 'shop', 'landmark'] };
 export const TO: Record<JobKind, readonly string[]> = { delivery: ['stay', 'office', 'school', 'care', 'shop'], taxi: ['stay', 'sight', 'care', 'shop', 'worship', 'office', 'landmark'] };
+
+/**
+ * The Jalan China short round: pick-up, middle stop and drop-off, in metres along the street (v5/geo.ts). The stops are
+ * more than two arrival reaches apart, so each one has to be driven or walked to.
+ */
+export const LANE_ALONG = [75, 42, 9] as const;
+
+/**
+ * The short round is a starter job: it pays about RM 10 for 66 m, so it is taken once a Malaysia day for each kind.
+ * `trials` (Save2) keeps the number of the day it last paid; a save without it has not taken one.
+ */
+const dayNumber = (now: number): number => Date.parse(malaysiaDay(now) + 'T00:00:00Z') / 86400_000;
+export const starterOpen = (trials: Record<string, number>, kind: JobKind, now = Date.now()): boolean =>
+  (trials['lane:' + kind] ?? 0) < dayNumber(now);
+export function claimStarter(trials: Record<string, number>, kind: JobKind, now = Date.now()): void {
+  trials['lane:' + kind] = dayNumber(now);
+}
 
 /** Fare by road distance: a flag-fall plus a rate per kilometre. */
 export function fareFor(kind: JobKind, tripMetres: number): number {
@@ -57,6 +84,25 @@ export function parTime(tripMetres: number): number {
  */
 export function payout(job: Job): Payout {
   const { offer } = job, par = parTime(offer.trip);
+  if (offer.via && offer.kind === 'taxi') {
+    const tip = Math.max(0,4 - 2*job.crashes);
+    return {fare:offer.fare,tip,total:sen(offer.fare+tip),onTime:job.time<=par};
+  }
+  if (offer.via) {
+    const finalBonus = offer.priority === 'hot' ? Number(job.crashes === 0) * 3 : Number(job.crashes === 0 && job.time <= par) * 2;
+    const tip = (job.firstBonus ?? 0) + finalBonus;
+    return { fare: offer.fare, tip, total: sen(offer.fare + tip), onTime: job.time <= par };
+  }
+  if (offer.passenger) {
+    const comfort = Math.max(0, 1 - job.crashes * 0.5);
+    const maximum = offer.passenger === 'inez' ? 8 : offer.passenger === 'mei' ? 3 : 4;
+    const tip = sen(maximum * comfort);
+    return { fare: offer.fare, tip, total: sen(offer.fare + tip), onTime: job.time <= par };
+  }
+  if (offer.kind === 'delivery' && offer.soup) {
+    const tip = job.crashes === 0 ? sen(offer.fare * tuning('tips').delivery) : 0;
+    return { fare: offer.fare, tip, total: sen(offer.fare + tip), onTime: job.time <= par };
+  }
   const late = Math.max(0, Math.min(1, (job.time - par) / par));
   const tips = tuning('tips');
   const care = Math.max(0, 1 - tips.perCrash * job.crashes);
@@ -118,7 +164,7 @@ export function startJob(offer: Offer): Job {
 
 /** The place the job is heading for now. */
 export function goalOf(job: Job): Site {
-  return job.stage === 'pickup' ? job.offer.from : job.offer.to;
+  return job.stage === 'pickup' ? job.offer.from : job.offer.via && !job.firstDone ? job.offer.via : job.offer.to;
 }
 
 /**
@@ -126,7 +172,7 @@ export function goalOf(job: Job): Site {
  * vehicle, nearly at rest.
  */
 export function arrived(px: number, pz: number, speed: number, goal: { x: number; z: number }, stop: { x: number; z: number } | null, reach = 14): boolean {
-  if (speed > 2.5) return false;
+  if (Math.abs(speed) > 2.5) return false;
   if (stop && Math.hypot(stop.x - px, stop.z - pz) <= reach) return true;
   return Math.hypot(goal.x - px, goal.z - pz) <= reach;
 }
@@ -134,5 +180,41 @@ export function arrived(px: number, pz: number, speed: number, goal: { x: number
 /** Advance a job by one arrival: pick-up becomes drop-off (the clock starts), drop-off ends it (returns the payout). */
 export function arrive(job: Job): Payout | null {
   if (job.stage === 'pickup') { job.stage = 'dropoff'; job.time = 0; job.crashes = 0; return null; }
+  if (job.offer.via && !job.firstDone) {
+    job.firstDone = true;
+    job.firstBonus = job.offer.priority === 'hot' ? Number(job.time <= parTime(job.offer.firstLeg ?? 0) && !job.crashes) * 2 : Number(!job.crashes) * 3;
+    return null;
+  }
   return payout(job);
+}
+
+export const passengers = {
+  mei: 'Mei · quiet ride · RM 3 comfort tip',
+  rafi: 'Rafi · kerbside pickup · stop within 6 m for the passenger with luggage',
+  inez: 'Inez · private print commission · precise stops and RM 8 handling tip',
+} as const;
+
+function savedSite(raw: unknown): Site | null {
+  const s = raw as Partial<Site> | null;
+  if (!s || !s.group || !['food','stay','care','office','school','shop','worship','sight','landmark'].includes(s.group)
+    || typeof s.x !== 'number' || typeof s.z !== 'number' || !Number.isFinite(s.x) || !Number.isFinite(s.z)
+    || Math.max(Math.abs(s.x),Math.abs(s.z)) > 100000) return null;
+  return { x:s.x,z:s.z,group:s.group,name:typeof s.name === 'string' ? s.name.slice(0,120) : undefined,
+    street:typeof s.street === 'string' ? s.street.slice(0,120) : undefined };
+}
+
+export function readJob(raw: unknown): Job | null {
+  const job = raw as Partial<Job> | null, offer = job?.offer;
+  if (!job || !offer || !['pickup','dropoff'].includes(job.stage ?? '') || !['delivery','taxi'].includes(offer.kind)) return null;
+  const from = savedSite(offer.from), to = savedSite(offer.to), via = savedSite(offer.via);
+  if (!from || !to || (offer.via && !via)) return null;
+  const within = (n:unknown,max:number) => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= max;
+  if (!within(offer.trip,100000) || !within(offer.approach,100000) || !within(offer.fare,1000)
+    || !within(job.time,1e8) || !within(job.crashes,1e6)) return null;
+  if (offer.passenger && (offer.kind !== 'taxi' || !Object.hasOwn(passengers,offer.passenger))) return null;
+  if (via && (!within(offer.firstLeg,offer.trip) || (offer.kind === 'delivery' && !['hot','fragile'].includes(offer.priority ?? '')))) return null;
+  return { stage:job.stage!, time:job.time!, crashes:Math.floor(job.crashes!), firstDone:!!via && job.firstDone === true,
+    firstBonus: within(job.firstBonus,3) ? job.firstBonus : 0, offer:{id:0, kind:offer.kind,from,to,via:via ?? undefined,
+      passenger:offer.passenger, soup:offer.soup === true, starter:offer.starter === true, priority:offer.priority,firstLeg:offer.firstLeg,
+      approach:offer.approach,trip:offer.trip,fare:offer.fare} };
 }

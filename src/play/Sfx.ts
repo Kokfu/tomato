@@ -30,6 +30,20 @@ export class Sfx {
 
   private get live(): AudioContext | null { return this.enabled && this.ctx && this.ctx.state === 'running' ? this.ctx : null; }
 
+  /** A short pitched knock for the landmark call-and-response game. */
+  streetTap(pitch: number): void {
+    const ctx = this.live;
+    if (!ctx || !this.master) return;
+    const tone = ctx.createOscillator(), gain = ctx.createGain(), t = ctx.currentTime;
+    tone.type = 'triangle';
+    tone.frequency.setValueAtTime(pitch,t);
+    tone.frequency.exponentialRampToValueAtTime(pitch*.55,t+.09);
+    gain.gain.setValueAtTime(.24,t);
+    gain.gain.exponentialRampToValueAtTime(.001,t+.12);
+    tone.connect(gain); gain.connect(this.master);
+    tone.start(); tone.stop(t+.13);
+  }
+
   /** Two notes a third apart through a low-pass: a car horn. The kapcai's is higher and thinner. */
   private tone(high: boolean, level: number): { gain: GainNode; stop: () => void } | null {
     const ctx = this.live;

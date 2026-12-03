@@ -1,0 +1,78 @@
+import { test, expect } from '@playwright/test';
+import { start, manifest } from './helpers.ts';
+import { loadAt } from './econ-helpers.ts';
+import { CAR_START } from '../../src/vehicle/VehiclePhysics.ts';
+import { GREAT_CAT } from '../../src/world/district/padungan.ts';
+
+test('Which Cat? phone, route, arrival, rewards and replay', async ({ page, browser }) => {
+  test.setTimeout(300_000);
+  const shot = (name: string) => page.screenshot({path: 'reports/which-cat/'+name+'.png'});
+  const journal = async () => {
+    await page.locator('#btn-phone').click();
+    await page.locator('#ph-adventure').click();
+  };
+  const close = () => page.getByRole('button',{name:'Close phone'}).click();
+  await page.goto('./');
+  await start(page,{navigate:false});
+  await page.locator('#char-picker [data-id="man"]').click();
+  await page.locator('#pk-confirm').click();
+  await expect(page.locator('#char-picker')).toBeHidden();
+  await expect(page.locator('#toast')).toContainText('envelope run',{timeout:30_000});
+  await journal();
+  await shot('01-invitation');
+  await page.locator('#adv-start').click();
+  await expect(page.locator('.adv-letter h2')).toHaveText('Collect the envelope');
+  await close();
+  await shot('02-active');
+  await journal();
+  await page.locator('#adv-gps').click();
+  await page.waitForFunction(() => !!(window as any).__k3d.minimap.nav?.route);
+  await loadAt(page,CAR_START.x+4,CAR_START.z);
+  await expect(page.locator('#wallet-money')).toHaveText('RM 4.00');
+  await page.reload();
+  await start(page,{navigate:false});
+  await journal();
+  await page.locator('#adv-column').click();
+  await expect(page.locator('#ph-note')).toContainText('Four cats');
+  await page.locator('#adv-view').click();
+  await shot('03-clues');
+  await page.locator('#adv-great').click();
+  await close();
+  await loadAt(page,GREAT_CAT.x-9,GREAT_CAT.z);
+  await expect(page.locator('#wallet-job')).toHaveText('Spot your friend');
+  await journal();
+  await page.locator('#adv-paifang').click();
+  await expect(page.locator('#ph-money')).toHaveText('RM 14.00');
+  await shot('04-reward');
+  await expect(page.locator('#adv-china')).toBeVisible();
+  await page.locator('#adv-china').click();
+  await page.locator('#adv-river').click();
+  await close();
+  await loadAt(page,manifest.spawn.x,manifest.spawn.z);
+  await expect(page.locator('#wallet-money')).toHaveText('RM 22.00');
+  await page.setViewportSize({width:1366,height:768});
+  await journal();
+  await expect(page.locator('.adv-letter')).toContainText('RM 22 earned');
+  await shot('05-complete');
+  await page.context().grantPermissions(['clipboard-read','clipboard-write']);
+  await page.locator('#adv-share').click();
+  await expect(page.locator('#ph-note')).toHaveText('Challenge link copied.');
+  const link = await page.evaluate(() => navigator.clipboard.readText());
+  expect(new URL(link).hash).toBe('#challenge=which-cat.1.china.river');
+  const receiver = await browser.newPage();
+  try {
+    await receiver.addInitScript(() => localStorage.setItem('k3d.character','man'));
+    await receiver.goto(link);
+    await start(receiver,{navigate:false});
+    await receiver.locator('#btn-phone').click();
+    await receiver.locator('#ph-adventure').click();
+    await expect(receiver.locator('.adv-letter')).toContainText('SHARED CHALLENGE');
+    await receiver.locator('#adv-start').click();
+    await expect(receiver.locator('.adv-letter')).toContainText('Collect the envelope');
+    await expect(receiver.locator('#ph-money')).toHaveText('RM 0.00');
+  } finally { await receiver.close(); }
+  await page.locator('#adv-start').click();
+  await page.locator('#adv-cancel').click();
+  await expect(page.locator('.adv-letter')).toContainText('RM 22 earned');
+});
+

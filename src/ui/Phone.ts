@@ -8,6 +8,10 @@
 // E1b (`hire`): a vehicle on hire shows its meter on the home screen and in the Vehicles app.
 // DOM and text only: what the buttons do lives in src/play/Play.ts.
 import type { JobKind } from '../play/missions.ts';
+import { STAMP_REWARD, type Stamp } from '../play/passport.ts';
+import { VERSES, verseText, type VerseBook } from '../play/streetVerse.ts';
+import { echoes } from '../play/streetEcho.ts';
+type StampView = Stamp & { distance: number; nearby: boolean; collected: boolean; observed: boolean };
 
 export interface OfferView { id: number; from: string; to: string; meta: string; fare: string }
 
@@ -34,14 +38,46 @@ export interface PhoneStatus {
   taxiNear: number | null;
 }
 
+import type { AdventureView } from './AdventureView.ts';
+
+import { blocks, type plateOrders } from '../play/studio.ts';
+
 export interface PhoneHost {
+  plates():ReturnType<typeof plateOrders>;
+  pullProof(left:string,right:string,type:string[]):string;
+  soundBeat(pitch:number):void;
+  echoBest(place:string):number|undefined;
+  finishEcho(place:string,taps:number[]):string;
+  hasPrint():boolean;
+  buyPrint():string;
+  studies(): {key:string; place:string; caption:string}[];
+  light():string;
+  observeLight(id:string,choice:number):string;
+  fleet(): { stock:{name:string; price:number; detail:string}[]; kind:string; owned:{id:string; name:string; selected:boolean}[]; price:number|null; affordable:boolean };
+  locateOwned(id:string):void;
+  buyHire(price:number,kind:string):string;
+  profile(): { career:ReturnType<typeof import('../play/profile.ts').careerProfile>; finishes:ReturnType<typeof import('../play/profile.ts').finishes>; paint:number; owned:boolean; days:number; best?:number };
+  paint(id:string):string;
+  daily(): { day:string; joined:boolean; stops:{id:string; name:string; done:boolean; here:boolean}[] };
+  dailyVisit(day:string,id:string):string;
+  precision(): { active: boolean; ready: boolean; best?: number; message: string };
+  precisionAction(): void;
+  encounters(): { id: string; title: string; detail: string; stop: string; actions: { id: string; label: string }[] }[];
+  meet(id: string, action: string): string;
+  passport(): StampView[];
+  passportAction(id: string, action: 'route' | 'collect' | 'observe' | 'fold', answer?: string): string;
+  verse(): VerseBook;
+  discardVerse(): boolean;
+  findVehicle(): void;
+  adventure?(): AdventureView | null;
+  adventureAction?(id: string): string;
   /** E0: the home screen is a grid of apps. */
   apps: boolean;
   canOpen(): boolean;
   onOpenChange(open: boolean): void;
   status(): PhoneStatus;
   offers(kind: JobKind): Promise<OfferView[]>;
-  accept(id: number): void;
+  accept(id: number, soup?: boolean): void;
   cancelJob(): void;
   showRoute(): void;
   findTaxi(): void;
@@ -66,7 +102,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
   return e;
 }
 
-type Screen = 'home' | JobKind | 'garage' | 'jobs' | 'map' | 'wallet' | 'find';
+type Screen = 'press' | 'shops' | 'home' | JobKind | 'garage' | 'jobs' | 'map' | 'wallet' | 'find' | 'adventure' | 'passport' | 'verse' | 'nearby' | 'daily' | 'profile' | 'studies' | 'echo';
 
 export class Phone {
   open = false;
@@ -77,6 +113,10 @@ export class Phone {
   private money: HTMLElement;
   private back: HTMLButtonElement;
   private screen: Screen = 'home';
+  private pressOrder = 0;
+  private pressType:string[] = [];
+  private stampId = '';
+  private nearbyChild: Screen | null = null;
   private note = '';
   private token = 0;
   /** E1a: how many times the find screen has redrawn itself while the places load. */
@@ -101,7 +141,17 @@ export class Phone {
     this.back = el('button', 'ph-back', '‹');
     this.back.type = 'button';
     this.back.setAttribute('aria-label', 'Back');
-    this.back.addEventListener('click', () => this.show(this.host.apps && (this.screen === 'delivery' || this.screen === 'taxi') ? 'jobs' : this.screen === 'find' ? 'map' : 'home'));
+    this.back.addEventListener('click', () => {
+      this.note = '';
+      if (this.screen === 'verse') this.show('passport');
+      else if (this.screen === 'press') this.show('nearby');
+      else if (this.screen === this.nearbyChild) {
+        this.nearbyChild = null;
+        this.show('nearby');
+      }
+      else if (this.host.apps && (this.screen === 'delivery' || this.screen === 'taxi')) this.show('jobs');
+      else this.show(this.screen === 'find' ? 'map' : 'home');
+    });
     this.title = el('b', 'ph-title', 'Phone');
     this.money = el('span', 'ph-money');
     this.money.id = 'ph-money';
@@ -130,7 +180,7 @@ export class Phone {
     this.root.classList.toggle('hidden', !open);
     this.button.classList.toggle('on', open);
     this.host.onOpenChange(open);
-    if (open) { this.note = ''; this.show('home'); }
+    if (open) { this.note = ''; this.nearbyChild = null; this.show('home'); }
   }
 
   /** Called every frame (cheap): the phone closes itself when it may not be open (menus, the map, OP mode). */
@@ -141,7 +191,27 @@ export class Phone {
   /** Redraw what is on screen (the job changed, money came in). */
   refresh(): void {
     // (not the find screen: a search may be under way on it, and nothing on it shows money or the job)
-    if (this.open && this.screen !== 'find') this.show(this.screen);
+    if (!this.open || this.screen === 'find') return;
+    if (this.screen === 'delivery' || this.screen === 'taxi') {
+      const status = this.host.status();
+      if (!status.job) { this.money.textContent = status.money; return; }
+    }
+    this.show(this.screen);
+  }
+
+  /**
+   * The hire meter stepped. Only its figures change in place: a redraw every few seconds would drop a purchase waiting
+   * for its confirmation, or a game under way on the screen.
+   */
+  meterTick(): void {
+    if (!this.open) return;
+    const st = this.host.status();
+    this.money.textContent = st.money;
+    const card = this.hireCard(st);
+    if (!card) return;
+    this.body.querySelector('#ph-hire')?.replaceWith(card);
+    const sub = this.screen === 'home' && this.host.apps ? this.body.querySelector('#ph-garage .ph-sub') : null;
+    if (sub) sub.textContent = `On hire · ${st.vehicle.hire!.owed}`;
   }
 
   private row(label: string, sub: string, id: string, fn: () => void, primary = false): HTMLButtonElement {
@@ -233,6 +303,19 @@ export class Phone {
     );
     const foot = el('div', 'ph-btns');
     foot.append(this.saveRow(''), this.pauseRow());
+    const story = this.host.adventure?.();
+    const activities = el('div','ph-btns ph-activities');
+    if (story) activities.append(this.row('Which Cat?', story.eyebrow === 'ENVELOPE DELIVERED' ? 'Adventure journal' : story.title === 'Which Cat?' ? 'A message from a friend' : story.title, 'ph-adventure', () => { this.note = ''; this.show('adventure'); }, true));
+    const pages = this.host.passport();
+    if (pages.length) {
+      const next = pages.find(p => !p.collected);
+      activities.prepend(this.row('Nearby activities', next ? next.name+' · '+next.distance+' m' : 'Revisit your discoveries', 'ph-nearby', () => { this.note = ''; this.show('nearby'); }, true));
+      activities.append(this.row('Daily Kuching walk','Two landmarks · RM 4','ph-daily',() => { this.note=''; this.show('daily'); }));
+      activities.append(this.row('Local businesses','Visitor desk and print studio','ph-shops',() => this.show('shops')));
+      activities.append(this.row('Player profile','Achievements and vehicle finishes','ph-profile',() => { this.note=''; this.show('profile'); }));
+      activities.append(this.row('Kuching Passport', next ? next.name+' · '+next.distance+' m' : 'Collection complete', 'ph-passport', () => { this.note=''; this.show('passport'); }));
+    }
+    if (activities.childElementCount) this.body.append(activities);
     this.body.append(grid, foot);
     this.noteLine();
   }
@@ -288,6 +371,175 @@ export class Phone {
     if (kinds.length && !kinds[0].sub && this.findWaits++ < 20) setTimeout(() => { if (token === this.token && this.open && !busy) this.show('find'); }, 400);
   }
 
+  private verseScreen(): void {
+    this.title.textContent = 'Folded street verse';
+    const book = this.host.verse(), pages = this.host.passport();
+    const card = el('article','adv-letter passport-page');
+    const poem = verseText(book);
+    card.append(el('small','',poem ? 'POSTCARD FROM KUCHING' : 'POCKET NOTEBOOK'),el('h2','',poem ? 'Three stops in Kuching' : 'A city in three lines'));
+    if (poem) {
+      for (const line of poem.split('\n')) card.append(el('p','',line));
+      card.append(el('small','',book.postcard.map(f => pages.find(p => p.id === f.place)?.name).join(' · ')));
+    } else card.append(el('p','','Pick a line at three different stamped places. Each line stays folded until you open the finished postcard.'));
+    this.body.append(card);
+    this.noteLine();
+    if (poem) this.body.append(this.row('Copy postcard','','ph-copy-verse',async () => {
+      const text = 'Three stops in Kuching\n'+poem;
+      try {
+        await navigator.clipboard.writeText(text);
+        if (this.open && this.screen === 'verse') { this.note='Postcard copied.'; this.show('verse'); }
+      } catch {
+        if (!this.open || this.screen !== 'verse') return;
+        const field = el('textarea');
+        field.readOnly = true;
+        field.setAttribute('aria-label','Postcard text to copy');
+        field.value = text;
+        this.body.querySelector('#ph-copy-verse')?.replaceWith(field);
+        field.focus();
+        field.select();
+      }
+    }));
+    this.body.append(el('div','ph-step',(poem ? 'Next postcard' : 'Your postcard')+' · '+book.draft.length+' / 3 lines folded'));
+    const unused = pages.filter(p => Object.hasOwn(VERSES,p.id) && !book.draft.some(f => f.place === p.id));
+    const stop = unused.find(p => p.nearby && p.collected);
+    if (stop) {
+      this.body.append(el('div','ph-sub',stop.name+' · Choose a line'));
+      VERSES[stop.id].forEach((line,i) => this.body.append(this.row(line,'','ph-fold-'+i,() => {
+        this.note = this.host.passportAction(stop.id,'fold',String(i));
+        this.show('verse');
+      })));
+    } else if (unused.length) {
+      const next = unused[0];
+      this.body.append(this.row('Visit '+next.name,next.distance+' m · Open stamp page','ph-verse-next',() => {
+        this.stampId=next.id; this.note=''; this.show('passport');
+      }));
+    }
+    if (book.draft.length) this.body.append(this.row('Discard unfinished verse','','ph-verse-discard',() => {
+      this.note = this.host.discardVerse() ? 'Draft discarded.' : 'Draft discarded in this tab. Storage unavailable.';
+      this.show('verse');
+    }));
+  }
+
+  private nearbyScreen(st: PhoneStatus): void {
+    this.title.textContent = 'Nearby activities';
+    this.noteLine();
+    if (this.host.passport().some(p => p.id === 'bazaar' && p.nearby)) {
+      this.body.append(this.row('Work the mirror press','Set two collected seals backwards to print a Kuching street pair.','ph-press',() => {
+        this.pressType=[]; this.note=''; this.show('press');
+      }));
+      const owned = this.host.hasPrint();
+      const print = this.row(owned ? 'River ink · collected' : 'Buy river ink · RM 4','Second Impression Studio · keep the imprint for all your observation postcards.','ph-river-ink',() => {
+        this.note = this.host.buyPrint(); this.show('nearby');
+      });
+      print.disabled = owned;
+      this.body.append(print);
+    }
+    for (const e of this.host.encounters()) {
+      const card = el('article','adv-letter');
+      card.append(el('h2','',e.title),el('p','',e.detail));
+      for (const a of e.actions) card.append(this.row(a.label,'','ph-meet-'+e.id+'-'+a.id,() => {
+        if (a.id === 'study') {
+          this.nearbyChild='studies';
+          this.note='';
+          this.show('studies');
+        } else if (a.id === 'route') {
+          this.host.meet(e.id,'route');
+          this.toggle(false);
+        } else {
+          this.note = this.host.meet(e.id,a.id);
+          this.show('nearby');
+        }
+      }));
+      this.body.append(card);
+    }
+    const open = (screen: Screen) => {
+      this.nearbyChild = screen;
+      this.note = '';
+      this.show(screen);
+    };
+    const story = this.host.adventure?.();
+    const active = story?.actions.some(action => action.id === 'cancel');
+    if (st.job) this.body.append(this.jobCard(st.job));
+    if (active && story) this.body.append(this.row('Continue Which Cat?', story.title, 'ph-near-story', () => open('adventure'), true));
+    const pages = this.host.passport();
+    const first = pages.find(p => !p.collected);
+    this.body.append(this.row('Five-foot-way echoes','Listen at a landmark and tap back its rhythm','ph-echo',() => open('echo')));
+    this.body.append(this.row('Two views of Kuching','Collect the light at two landmarks for a postcard','ph-studies',() => open('studies')));
+    for (const p of pages) {
+      const task = !p.collected ? 'First stamp +RM '+STAMP_REWARD
+        : p.observation && !p.observed ? 'Stamped · field note to find' : 'Stamped';
+      const lead = p === first ? (p.nearby ? 'Start here' : 'Nearest new stamp')+' · ' : '';
+      this.body.append(this.row(p.name, lead+task+' · '+p.distance+' m', 'ph-near-'+p.id, () => {
+        this.stampId = p.id;
+        open('passport');
+      }, p === first));
+    }
+    if (story && !active) {
+      const replay = story.actions.some(action => action.id === 'start') && !!story.share;
+      this.body.append(this.row('Which Cat?', replay ? 'Completed · replay or share' : 'Deliver an envelope · earn up to RM 22', 'ph-near-story', () => open('adventure')));
+    }
+    if (!st.job) this.body.append(this.row('Jobs', 'Choose a delivery or look for a taxi fare', 'ph-near-jobs', () => open('jobs')));
+    const trial = this.host.precision();
+    const card = el('article','adv-letter');
+    card.append(el('h2','','Jalan China precision stop'),el('p','','In-game driving practice. Start parked on Jalan China. Stop under the marker for one second, parallel to the street. Keep under 25 km/h and avoid contact.'));
+    if (trial.best !== undefined) card.append(el('p','','Personal best · '+trial.best+'/100'));
+    if (trial.message) card.append(el('p','',trial.message));
+    if (trial.active || trial.ready) card.append(this.row(trial.active ? 'Cancel practice' : 'Start practice','','ph-precision',() => {
+      this.host.precisionAction();
+      if (this.open) this.show('nearby');
+    }));
+    else card.append(this.row('Find my vehicle', 'Practice starts on Jalan China with no job active.', 'ph-practice-car', () => { this.host.findVehicle(); this.toggle(false); }));
+    this.body.append(card);
+  }
+
+  private echoScreen(token:number): void {
+    this.title.textContent = 'Five-foot-way echoes';
+    this.noteLine();
+    const pages=this.host.passport();
+    for (const e of echoes) {
+      const stop=pages.find(p => p.id===e.place)!;
+      const best=this.host.echoBest(e.place);
+      const card=el('article','adv-letter');
+      card.append(el('small','',stop.name),el('h2','',e.title));
+      if (best !== undefined) card.append(el('p','','Personal best · '+best+'/100'));
+      if (!stop.nearby) {
+        card.append(this.row('Directions',stop.distance+' m','ph-echo-route-'+e.place,() => { this.host.passportAction(e.place,'route'); this.toggle(false); }));
+      } else {
+        card.append(el('p','','Watch or listen to four knocks. Tap the same pauses back. Score 75 to collect the echo and earn RM 3 once.'));
+        const lamp=el('div','echo-lamp','○ ○ ○ ○');
+        const taps:number[]=[];
+        const hit=this.row('Tap back','','ph-echo-tap',() => {
+          taps.push(performance.now());
+          lamp.textContent='● '.repeat(taps.length)+'○ '.repeat(4-taps.length);
+          this.host.soundBeat(e.pitch);
+          if (taps.length===4) {
+            this.note=this.host.finishEcho(e.place,taps);
+            this.show('echo');
+          }
+        });
+        hit.disabled=true;
+        let generation=0;
+        const listen=this.row('Play the call','','ph-echo-listen',() => {
+          const play=++generation;
+          hit.disabled=true;
+          taps.length=0;
+          let elapsed=0;
+          [0,...e.gaps].forEach((gap,i) => {
+            elapsed+=gap;
+            setTimeout(() => {
+              if (play!==generation || !this.open || this.token!==token) return;
+              lamp.textContent=Array.from({length:4},(_,n) => n===i ? '●' : '○').join(' ');
+              this.host.soundBeat(e.pitch);
+              if (i===3) { hit.disabled=false; hit.focus({preventScroll:true}); }
+            },elapsed);
+          });
+        });
+        card.append(lamp,listen,hit);
+      }
+      this.body.append(card);
+    }
+  }
+
   private show(screen: Screen): void {
     this.screen = screen;
     const st = this.host.status(), body = this.body;
@@ -308,6 +560,211 @@ export class Phone {
         this.pauseRow(),
       );
       this.noteLine();
+      return;
+    }
+    if (screen === 'nearby') return this.nearbyScreen(st);
+    if (screen === 'echo') return this.echoScreen(token);
+    if (screen === 'studies') {
+      this.title.textContent = 'Two views of Kuching';
+      const pages=this.host.passport(), views=this.host.studies();
+      const latest=views.at(-1), prior=views.slice().reverse().find(v => v.place!==latest?.place);
+      const name=(place:string) => pages.find(p => p.id===place)!.name;
+      const card=el('article','adv-letter');
+      card.append(el('small','','OBSERVATION POSTCARD'),el('h2','','Two views of Kuching'));
+      const lines=[prior,latest].flatMap(v => v ? [name(v.place)+' · '+v.caption] : []);
+      if (this.host.hasPrint()) {
+        card.classList.add('studio-print');
+        lines.push('≈  Second Impression Studio · Kuching');
+      }
+      for (const line of lines) card.append(el('p','',line));
+      if (!prior) card.append(el('p','','Look around and choose a caption. Pair two different places to finish a postcard. Each new place earns RM 5.'));
+      body.append(card);
+      this.noteLine();
+      if (prior) body.append(this.row('Copy observation postcard','','ph-copy-study',async () => {
+        const text=['Two views of Kuching',...lines].join('\n');
+        try { await navigator.clipboard.writeText(text); this.note='Postcard copied.'; }
+        catch { this.note=text; }
+        if (this.open && this.screen==='studies') this.show('studies');
+      }));
+      for (const p of pages) {
+        if (p.nearby) {
+          body.append(el('p','ph-step',p.name+' · '+this.host.light()));
+          VERSES[p.id].forEach((line,i) => body.append(this.row(line,'Record this view','ph-study-'+p.id+'-'+i,() => {
+            this.note=this.host.observeLight(p.id,i); this.show('studies');
+          })));
+        } else body.append(this.row(p.name,p.distance+' m · Directions','ph-view-'+p.id,() => { this.host.passportAction(p.id,'route'); this.toggle(false); }));
+      }
+      if (views.length) {
+        const archive=el('details');
+        archive.append(el('summary','',views.length+' collected views'));
+        for (const v of views) archive.append(el('p','ph-sub',name(v.place)+' · '+v.caption));
+        body.append(archive);
+      }
+      return;
+    }
+    if (screen === 'press') {
+      this.title.textContent = 'Mirror press';
+      const orders = this.host.plates(), pending = orders.filter(o => !o.printed);
+      const order = pending[this.pressOrder % pending.length];
+      this.noteLine();
+      if (order) {
+        const card = el('article','adv-letter');
+        card.append(el('small','','INEZ’S PROOF ORDER'),el('h2','','Two streets on one sheet'),
+          el('p','','On paper, from left to right: '+blocks[order.left].clue+' / '+blocks[order.right].clue+'.'),
+          el('p','',this.pressType.length ? 'First block set: '+blocks[this.pressType[0]].seal+' · Choose the second.' : 'Ink transfers in reverse. Which block goes in first?'));
+        body.append(card);
+        for (const key of new Set(orders.map(o => o.left))) body.append(this.row(blocks[key].seal+'  '+blocks[key].name,'Set type','ph-type-'+key,() => {
+          this.pressType.push(key);
+          if (this.pressType.length === 2) {
+            this.note=this.host.pullProof(order.left,order.right,this.pressType); this.pressType=[];
+          }
+          this.show('press');
+        }));
+        if (pending.length > 1) body.append(this.row('Choose another order','','ph-next-proof',() => {
+          this.pressOrder++; this.pressType=[]; this.note=''; this.show('press');
+        }));
+      } else body.append(el('p','ph-step',orders.length ? 'Every pair is printed. New stamps add more orders.' : 'Stamp two different Passport pages to cut your first pair of blocks.'));
+      for (const p of orders.filter(o => o.printed)) {
+        const print=el('article',this.host.hasPrint() ? 'adv-letter studio-print' : 'adv-letter');
+        print.append(el('h2','',blocks[p.left].seal+'   '+blocks[p.right].seal),el('p','',blocks[p.left].name+' / '+blocks[p.right].name));
+        body.append(print);
+      }
+      return;
+    }
+    if (screen === 'shops') {
+      this.title.textContent = 'Local businesses';
+      this.noteLine();
+      const pages = this.host.passport(), told = this.host.profile().career.stories;
+      for (const [id,title,detail] of [
+        ['waterfront','River Thread Walks',told.guide ? 'Completed · Mira has the sketch.' : 'Meet Mira and choose a sketch walk.'],
+        ['bazaar','Second Impression Studio',(told.proof ? 'Completed · the missing half is found. ' : '')+'Print street souvenirs with Inez.'],
+      ]) {
+        const p = pages.find(p => p.id === id);
+        if (!p) continue;
+        const card = el('article','adv-letter');
+        card.append(el('small','','FICTIONAL COMMISSION DESK'),el('h2','',title),el('p','',detail));
+        card.append(this.row(p.nearby ? 'Visit desk' : 'Directions to '+p.name,p.distance+' m','ph-shop-'+id,() => {
+          if (p.nearby) this.show('nearby');
+          else { this.host.passportAction(id,'route'); this.toggle(false); }
+        }));
+        body.append(card);
+      }
+      return;
+    }
+    if (screen === 'profile') {
+      this.title.textContent = 'Player profile';
+      const p = this.host.profile();
+      const card = el('article','adv-letter');
+      card.append(el('small','','KUCHING DRIVER'),el('h2','',p.career.reputation),
+        el('p','',p.career.completed+' activities completed · '+p.career.stamps+' places stamped'), el('p','',st.stats), el('p','',p.career.history), el('p','',p.career.next), el('p','',p.career.rating+'/5 passenger rating · Best taxi tip RM '+p.career.taxiTip),el('p','',p.days+' daily walks complete · Precision best '+(p.best ?? '—')+'/100'));
+      body.append(card);
+      this.noteLine();
+      for (const f of p.finishes) {
+        const ready = f.value >= f.target;
+        const detail = ready ? (p.paint === f.paint && p.owned ? 'Applied' : 'Apply '+f.colour+' to your vehicle')
+          : f.task+' · '+f.value+'/'+f.target+' · unlocks '+f.colour;
+        const row = this.row(f.title,detail,'ph-finish-'+f.id,() => { this.note=this.host.paint(f.id); this.show('profile'); });
+        row.disabled = !ready || !p.owned || p.paint===f.paint;
+        body.append(row);
+      }
+      return;
+    }
+    if (screen === 'daily') {
+      const { day,joined,stops } = this.host.daily();
+      this.title.textContent = 'Daily Kuching walk';
+      const code = 'KCH-WALK-1-'+day;
+      body.append(el('p','ph-step',day+' · Malaysia time. Visit both landmarks in either order for RM 4.'));
+      this.noteLine();
+      const visit = (id:string) => { this.note=this.host.dailyVisit(day,id); this.show('daily'); };
+      if (!joined) body.append(this.row('Join today’s walk','','ph-daily-join',() => visit('join'),true));
+      for (const s of stops) {
+        const b = this.row(s.name,s.done ? 'Visited' : s.here ? 'Check in here' : 'Show directions','ph-daily-'+s.id,() => {
+          if (s.here) visit(s.id);
+          else { this.host.passportAction(s.id,'route'); this.toggle(false); }
+        });
+        b.disabled = !joined || s.done;
+        body.append(b);
+      }
+      if (stops.every(s => s.done)) body.append(el('p','ph-step','Walk complete · RM 4 received'));
+      body.append(this.row('Copy daily challenge ID',code,'ph-daily-copy',async () => {
+        try { await navigator.clipboard.writeText(code); this.note='Challenge ID copied.'; }
+        catch { this.note=code; }
+        if (this.open && this.screen === 'daily') this.show('daily');
+      }));
+      return;
+    }
+    if (screen === 'verse') return this.verseScreen();
+    if (screen === 'passport') {
+      this.title.textContent = 'Kuching Passport';
+      const pages = this.host.passport(), selected = pages.find(p => p.id === this.stampId);
+      const count = pages.filter(p => p.collected).length;
+      const card = el('article','adv-letter passport-page');
+      card.append(el('small','',count+' / '+pages.length+' STAMPS'), el('h2','',selected?.name ?? (count === pages.length ? 'Kuching Explorer' : 'Your city stamps')));
+      card.append(el('p','',selected?.line ?? 'Visit a stop and open its page to stamp your book. Each first visit earns RM '+STAMP_REWARD+' for hire or repairs.'));
+      const cats = pages.filter(p => p.observation);
+      card.append(el('small','',cats.every(p => p.observed) ? 'City of Cats · field notes complete' : 'Cat field notes · '+cats.filter(p => p.observed).length+' / '+cats.length));
+      body.append(card);
+      this.noteLine();
+      if (selected) {
+        const s = selected;
+        const act = (action: 'collect' | 'observe' | 'route', answer?: string) => {
+          this.note = this.host.passportAction(s.id,action,answer);
+          if (action === 'route') this.toggle(false);
+          else this.show('passport');
+        };
+        if (!s.collected && s.nearby) body.append(this.row('Stamp this page','+RM '+STAMP_REWARD,'ph-stamp',() => act('collect'),true));
+        if (s.collected) body.append(el('div','passport-seal',s.seal+'   STAMPED'));
+        if (s.nearby && s.collected && s.observation && !s.observed) {
+          body.append(el('p','ph-step',s.observation.question));
+          s.observation.options.forEach((a,i) => body.append(this.row(a,'','ph-answer-'+i,() => act('observe',a))));
+        }
+        if (!s.nearby) body.append(this.row('Directions',s.distance+' m · stop within '+(s.reach ?? 25)+' m','ph-stamp-route',() => act('route'),true));
+        body.append(this.row('All stamps','','ph-stamps',() => { this.stampId=''; this.note=''; this.show('passport'); }));
+      } else for (const p of pages) {
+        body.append(this.row(p.seal+'  '+p.name,(p.collected ? 'Stamped' : p.nearby ? 'Ready to stamp' : 'Undiscovered')+' · '+p.distance+' m','ph-page-'+p.id,() => {
+          this.stampId=p.id; this.note=''; this.show('passport');
+        }));
+      }
+      body.append(this.row('Folded street verse','Make a postcard at three stamped places.','ph-verse',() => { this.note=''; this.show('verse'); }));
+      return;
+    }
+    if (screen === 'adventure') {
+      const view = this.host.adventure?.();
+      if (!view) return this.show('home');
+      this.title.textContent = 'Adventure journal';
+      const card = el('article', 'adv-letter');
+      card.append(el('small','',view.eyebrow),el('h2','',view.title));
+      for (const line of view.lines) card.append(el('p','',line));
+      body.append(card);
+      if (!view.lines.includes(this.note)) this.noteLine();
+      for (const action of view.actions) {
+        const button = this.row(action.label,'','adv-'+action.id,() => {
+          this.note = this.host.adventureAction?.(action.id) ?? '';
+          if (action.id === 'dismiss' || action.id === 'gps') this.toggle(false);
+          else this.show('adventure');
+        },action.id === 'start');
+        button.disabled = !!action.disabled;
+        body.append(button);
+      }
+      if (view.share) {
+        const url = view.share;
+        body.append(this.row('Copy challenge link', 'Invite someone to follow your two return clues.', 'adv-share', async () => {
+          try {
+            await navigator.clipboard.writeText(url);
+            this.note = 'Challenge link copied.';
+            if (this.open && this.screen === 'adventure') this.show('adventure');
+          } catch {
+            if (!this.open || this.screen !== 'adventure') return;
+            const input = el('input');
+            input.readOnly = true;
+            input.setAttribute('aria-label','Challenge link to copy');
+            input.value = url;
+            body.querySelector('#adv-share')?.replaceWith(input);
+            input.focus();
+            input.select();
+          }
+        }));
+      }
       return;
     }
     if (screen === 'jobs') {
@@ -337,8 +794,40 @@ export class Phone {
     if (screen === 'garage') {
       this.title.textContent = this.host.apps ? 'Vehicles' : 'Garage';
       const v = st.vehicle, hire = this.hireCard(st);
+      if (this.host.apps && !v.driving) body.append(this.row('Walk to my vehicle',v.name,'ph-find-vehicle',() => { this.host.findVehicle(); this.toggle(false); }));
       if (hire) body.append(hire);
       body.append(el('div', 'ph-step', v.name), el('div', 'ph-sub', v.damage >= 0.02 ? `Damage ${Math.round(v.damage * 100)}%. A badly damaged vehicle is slow.` : 'No damage.'));
+      if (this.host.apps) {
+        const fleet = this.host.fleet();
+        body.append(el('h3','','Owned vehicles'));
+        body.append(this.row('Vehicle finishes','View earned colours and apply one while parked.','ph-garage-finishes',() => this.show('profile')));
+        for (const o of fleet.owned) {
+          const row = this.row(o.name,o.selected ? 'Current vehicle' : 'Walk to this vehicle to switch','ph-owned-'+o.id,() => {
+            this.host.locateOwned(o.id);
+            this.toggle(false);
+          });
+          row.disabled = v.driving;
+          body.append(row);
+        }
+        if (fleet.stock.length) {
+          const stock=el('details');
+          stock.append(el('summary','','Available vehicles'),el('p','ph-sub','Hire the vehicle and park it to buy.'));
+          for (const v of fleet.stock) stock.append(el('p','ph-sub',v.name+' · RM '+v.price+' · '+v.detail));
+          body.append(stock);
+        }
+        if (fleet.price !== null) {
+          const buy = this.row('Buy this '+v.name.replace(' (parked)','')+' · RM '+fleet.price,
+            fleet.affordable ? 'Own this vehicle and end its hire meter.' : 'Earn more RM to buy this vehicle.','ph-buy-hire',() => {
+              buy.replaceWith(this.row('Confirm purchase · RM '+fleet.price,'Keep the '+v.name+' and end the hire.','ph-confirm-hire',() => {
+                this.note=this.host.buyHire(fleet.price!,fleet.kind); this.show('garage');
+              },true));
+              body.append(this.row('Keep hiring','','ph-keep-hire',() => this.show('garage')));
+            });
+          buy.disabled = !fleet.affordable;
+          body.append(buy);
+        }
+        this.noteLine();
+      }
       if (v.repair) {
         const b = this.row(`Repair for ${v.repair}`, v.canRepair ? 'Done on the spot.' : 'Not enough money: finish a job first.', 'ph-repair', () => { this.host.repair(); this.show('garage'); }, true);
         b.disabled = !v.canRepair;
@@ -361,12 +850,22 @@ export class Phone {
       if (token !== this.token || !this.open) return;
       wait.remove();
       if (!list.length) { body.append(el('div', 'ph-note', 'No jobs near here just now. Try again somewhere else.')); return; }
+      let soup = false;
+      if (this.host.apps && screen === 'delivery') {
+        const select = this.row('Carry a bowl of laksa','Full tip at any pace if you avoid collisions after pickup.','ph-soup',() => {
+          soup = !soup;
+          select.setAttribute('aria-pressed',String(soup));
+          select.querySelector('.ph-label')!.textContent = soup ? '✓ Carrying laksa' : 'Carry a bowl of laksa';
+        });
+        select.setAttribute('aria-pressed','false');
+        body.append(select);
+      }
       for (const o of list) {
         const b = el('button', 'ph-offer');
         b.type = 'button';
         b.dataset.id = String(o.id);
         b.append(el('span', 'ph-from', o.from), el('span', 'ph-to', `to ${o.to}`), el('span', 'ph-sub', o.meta), el('span', 'ph-fare', o.fare));
-        b.addEventListener('click', (e) => { e.stopPropagation(); this.host.accept(o.id); this.toggle(false); });
+        b.addEventListener('click', (e) => { e.stopPropagation(); this.host.accept(o.id,soup); this.toggle(false); });
         body.append(b);
       }
     }, () => { if (token === this.token) wait.textContent = 'Job data could not be loaded.'; });

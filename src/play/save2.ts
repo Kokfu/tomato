@@ -28,7 +28,20 @@ export interface Walker { x: number; y: number; z: number; heading: number }
 export interface Home { x: number; z: number; tier: 'room' | 'house'; owned: boolean; /** Rent paid up to this game day. */ paidTo: number }
 export interface Fine { kind: 'redLight' | 'oneWay'; amount: number; day: number }
 
+import { readJournal, journal, type Journal } from './adventure.ts';
+import { whichCat } from './whichCat.ts';
+import { readPassport, type Passport } from './passport.ts';
+import { readEncounters, type Encounters } from './encounters.ts';
+import { readDaily, type DailyBook } from './daily.ts';
+
+import { readJob, type Job } from './missions.ts';
+
 export interface Save2 {
+  activeJob: Job | null;
+  daily: DailyBook;
+  encounters: Encounters;
+  passport: Passport;
+  adventure: Journal;
   v: 2;
   /** Ringgit in the wallet, and everything ever earned and spent. */
   money: number;
@@ -59,6 +72,10 @@ const noJobs = () => Object.fromEntries(JOB_NAMES.map((n) => [n, 0])) as Record<
 /** A new player: no money, and the hatchback that waits in Jalan China is theirs. */
 export function freshSave2(): Save2 {
   return {
+    activeJob: null, adventure: journal(whichCat),
+    passport: readPassport(),
+    encounters: readEncounters(),
+    daily: {},
     v: 2, money: 0, earned: 0, spent: 0, ledger: emptyLedger(), jobs: noJobs(), rating: tuning('rating').start,
     owned: [{ id: 'hatch', kind: 'hatch', paint: START_PAINT, damage: 0, fuel: 1, upgrades: noUpgrades(), at: null }], using: 'hatch', hire: null,
     home: null, day: 0, photos: [], trials: {}, fines: [], outfit: {}, walker: null,
@@ -197,6 +214,10 @@ export function parseSave2(text: string | null | undefined): Save2 | null {
     if (o && amount != null && (o.kind === 'redLight' || o.kind === 'oneWay')) fines.push({ kind: o.kind, amount, day: whole(o.day, 1e7) });
   }
   return {
+    activeJob: readJob(r.activeJob), adventure: readJournal(whichCat, r.adventure),
+    passport: readPassport(r.passport),
+    encounters: readEncounters(r.encounters),
+    daily: readDaily(r.daily),
     v: 2, money, earned, spent, ledger: parseLedger(r.ledger),
     jobs: Object.fromEntries(JOB_NAMES.map((n) => [n, whole(counts[n], 1e7)])) as Record<JobName, number>,
     rating: num(r.rating, min, max) ?? start,

@@ -1,0 +1,34 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { availableEncounters, meet, readEncounters } from '../../src/play/encounters.ts';
+
+test('weather, handoffs, wrong answers, stale taps and cooldowns', () => {
+  let stop = 'waterfront';
+  const m = { here: (s: string) => s === stop, wet: false, now: 5000 };
+  let s = readEncounters();
+  assert.deepEqual(availableEncounters(s,m).map(e => e.id).sort(),['guide','visitor']);
+  meet(s,'visitor','accept',m);
+  assert.match(meet(s,'visitor','column',m).message,/another one/);
+  assert.equal(meet(s,'visitor','gate',m).reward,3);
+  assert.equal(meet(s,'visitor','gate',m).reward,0);
+  m.wet = true;
+  meet(s,'rain','accept',m);
+  meet(s,'rain','carry',m);
+  m.wet = false;
+  assert.equal(meet(s,'rain','deliver-0',m).changed,false);
+  s = readEncounters(JSON.parse(JSON.stringify(s)));
+  stop = 'bazaar';
+  assert.equal(meet(s,'rain','deliver-0',m).reward,5);
+  meet(s,'fritters','accept',m);
+  meet(s,'fritters','cancel',m);
+  assert.equal(meet(s,'fritters','accept',m).changed,false);
+  m.now += 60_000;
+  meet(s,'fritters','accept',m);
+  meet(s,'fritters','both',m);
+  stop = 'carpenter';
+  assert.equal(meet(s,'fritters','deliver-0',m).changed,true);
+  stop = 'waterfront';
+  assert.equal(meet(s,'fritters','deliver-0',m).changed,false);
+  assert.equal(meet(s,'fritters','deliver-1',m).reward,9);
+  assert.deepEqual(s.done,{visitor:1,rain:1,fritters:1});
+});

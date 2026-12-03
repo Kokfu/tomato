@@ -1,0 +1,99 @@
+// Gameplay-04 perf (scratch, not part of the repo): the phone and job paths, which scenario B never touches.
+// One fresh Edge page per call, Low, 1920x1080, same launch flags as tools/dev/drive-bench.ts.
+// Phases, each 20 s sitting in the parked car at the start (nothing else changes between phases):
+//   car        phone closed, no job (control)
+//   phone      phone open on home (Gameplay-04 activity grid in the working tree)
+//   job+phone  a delivery job accepted, phone open on home
+//   job        the job still active, phone closed
+// Per phase: rAF interval mean/p95 and main-thread time per frame from CDP Performance.getMetrics
+// (TaskDuration, ScriptDuration, LayoutDuration, RecalcStyleDuration deltas / frames).
+// Usage: node probe-g.mts <dist> <out.json> [port=4191]
+import { chromium } from '@playwright/test';
+import { createServer } from 'node:http';
+import { existsSync, readFileSync, statSync, writeFileSync } from 'node:fs';
+import { extname, resolve } from 'node:path';
+
+const [DIST, OUT, PORT_S] = process.argv.slice(2);
+const PORT = +(PORT_S ?? 4191);
+const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.bin': 'application/octet-stream', '.glb': 'model/gltf-binary', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
+const root = resolve(DIST);
+const server = createServer((req, res) => {
+  let rel = decodeURIComponent((req.url ?? '/').split('?')[0]).replace(/^\/+/, '') || 'index.html';
+  if (rel.endsWith('/')) rel += 'index.html';
+  const file = resolve(root, rel);
+  if (!file.startsWith(root) || !existsSync(file) || !statSync(file).isFile()) { res.writeHead(404).end(); return; }
+  res.writeHead(200, { 'Content-Type': MIME[extname(file)] ?? 'application/octet-stream', 'Cache-Control': 'public, max-age=3600' });
+  res.end(readFileSync(file));
+});
+await new Promise<void>((r) => server.listen(PORT, () => r()));
+const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-precise-memory-info'] });
+const out: any = { dist: DIST, when: new Date().toISOString(), phases: [] as any[] };
+try {
+  const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 } });
+  const page = await ctx.newPage();
+  await page.addInitScript(() => { try { localStorage.setItem('k3d.quality', 'low'); localStorage.setItem('k3d.character', 'man'); for (const k of ['k3d.save', 'k3d.save2']) localStorage.removeItem(k); } catch { /* */ } });
+  page.on('console', (m) => { if (m.type() === 'error') console.log('[page]', m.text()); });
+  page.on('pageerror', (e) => console.log('[pageerror]', String(e)));
+  const cdp = await ctx.newCDPSession(page);
+  await cdp.send('Performance.enable');
+  await page.goto(`http://localhost:${PORT}/`);
+  await page.waitForFunction(() => (window as any).__k3d?.ready, null, { timeout: 120_000 });
+  await page.evaluate(() => (document.getElementById('btn-start') as HTMLElement).click());
+  await page.evaluate(() => { const el = document.getElementById('opt-adaptive') as HTMLInputElement | null; if (el?.checked) { el.checked = false; el.dispatchEvent(new Event('change')); } });
+  await page.waitForFunction(() => { const k = (window as any).__k3d; return k.driving.placed && k.life?.active; }, null, { timeout: 60_000 });
+  // into the car (as drive-bench's toCar)
+  await page.evaluate(() => { const k = (window as any).__k3d, c = k.driving.car; k.player.teleport(c.x - Math.cos(c.heading) * 1.9, c.z + Math.sin(c.heading) * 1.9); k.tpc.snap(); });
+  await page.waitForTimeout(300);
+  for (let i = 0; i < 3 && !(await page.evaluate(() => (window as any).__k3d.driving.active)); i++) { await page.keyboard.press('KeyE'); await page.waitForTimeout(400); }
+  if (!(await page.evaluate(() => (window as any).__k3d.driving.active))) throw new Error('could not get in the car');
+  await page.waitForFunction(() => { const k = (window as any).__k3d, p = k.player.position; return k.world.chunks.isReady(p.x, p.z) && k.world.chunks.progress() >= 0.999; }, null, { timeout: 120_000 });
+  await page.waitForTimeout(5000);
+  await page.evaluate(() => {
+    const w = window as any; w.__dts = []; w.__rec = false; let last = 0;
+    const tick = (t: number) => { if (w.__rec && last) w.__dts.push(t - last); last = t; requestAnimationFrame(tick); };
+    requestAnimationFrame(tick);
+  });
+  const metrics = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map((m: any) => [m.name, m.value]));
+  const phoneOpen = () => page.evaluate(() => { const p = document.getElementById('phone'); return !!p && getComputedStyle(p).display !== 'none' && p.getBoundingClientRect().height > 50 && !p.classList.contains('hidden'); });
+  const phase = async (name: string) => {
+    await page.waitForTimeout(1500);
+    const m0 = await metrics();
+    await page.evaluate(() => { const w = window as any; w.__dts = []; w.__rec = true; });
+    await page.waitForTimeout(20_000);
+    const dts: number[] = await page.evaluate(() => { const w = window as any; w.__rec = false; return w.__dts.slice(); });
+    const m1 = await metrics();
+    const n = dts.length, sorted = [...dts].sort((a, b) => a - b), q = (p: number) => sorted[Math.min(n - 1, Math.floor(p * n))];
+    const per = (k: string) => +(((m1[k] - m0[k]) * 1000) / n).toFixed(3);
+    const st = await page.evaluate(() => { const k = (window as any).__k3d; return { job: k.play.job ? (k.play.job.kind ?? 'yes') + ':' + k.play.job.stage : null, nodes: document.getElementById('phone')?.getElementsByTagName('*').length ?? 0 }; });
+    const r = { name, frames: n, meanMs: +(dts.reduce((a, b) => a + b, 0) / n).toFixed(2), p50Ms: +q(0.5).toFixed(2), p95Ms: +q(0.95).toFixed(2), p99Ms: +q(0.99).toFixed(2), worstMs: +sorted[n - 1].toFixed(1), taskMsPerFrame: per('TaskDuration'), scriptMsPerFrame: per('ScriptDuration'), layoutMsPerFrame: per('LayoutDuration'), styleMsPerFrame: per('RecalcStyleDuration'), layouts: m1.LayoutCount - m0.LayoutCount, styleRecalcs: m1.RecalcStyleCount - m0.RecalcStyleCount, phoneOpen: await phoneOpen(), ...st };
+    console.log(JSON.stringify(r));
+    out.phases.push(r);
+    await page.screenshot({ path: OUT.replace(/\.json$/, `-${name.replace(/\W+/g, '_')}.png`), scale: 'css' }).catch(() => {});
+  };
+  await phase('car');
+  await page.keyboard.press('KeyT');
+  await page.waitForTimeout(500);
+  await phase('phone');
+  await page.keyboard.press('KeyT'); // close
+  await page.waitForTimeout(500);
+  const accepted = await page.evaluate(async () => {
+    const k = (window as any).__k3d, list = await k.play.offers('delivery');
+    const o = list.find((q: any) => !q.starter && !q.via) ?? list[0];
+    if (!o) return 'no offer';
+    k.play.accept(o);
+    return k.play.job ? `${o.id ?? ''} ${k.play.job.stage}` : 'not accepted';
+  });
+  out.accepted = accepted;
+  console.log('accepted', accepted);
+  await page.waitForTimeout(1000);
+  if (!(await phoneOpen())) await page.keyboard.press('KeyT');
+  await page.waitForTimeout(500);
+  await phase('job+phone');
+  if (await phoneOpen()) await page.keyboard.press('KeyT');
+  await page.waitForTimeout(500);
+  await phase('job');
+} finally {
+  writeFileSync(OUT, JSON.stringify(out, null, 1));
+  await browser.close();
+  server.close();
+}
