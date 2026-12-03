@@ -4,7 +4,7 @@
 import '../styles/spotflags.css';
 import type * as THREE from 'three';
 import type { SavedView } from '../player/FlyMode.ts';
-import { CATEGORIES, NOTE_MAX, buildFlag, categoryLabel, cleanNote, conditionsText, htmlReport, markdownList, num, viewFromCamera } from './record.ts';
+import { CATEGORIES, NOTE_MAX, buildFlag, categoryLabel, cleanNote, conditionsText, dateText, htmlReport, markdownList, num, viewFromCamera } from './record.ts';
 import type { Category, FlagMode, SpotFlag } from './record.ts';
 import { FlagStore } from './store.ts';
 
@@ -331,7 +331,7 @@ export class FlagSpots {
     const now = new Date().toISOString();
     const a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([htmlReport(this.flags, now)], { type: 'text/html' }));
-    a.download = `kuching3d-flags-${now.slice(0, 19).replace(/[:T]/g, '-')}.html`;
+    a.download = `kuching3d-flags-${dateText(now).replace(/[: ]/g, '-')}.html`; // local time, like the batch folders
     a.click();
     window.setTimeout(() => URL.revokeObjectURL(a.href), 5000);
     this.say(`Saved ${a.download} to your downloads.`);
