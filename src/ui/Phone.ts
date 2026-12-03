@@ -26,7 +26,7 @@ export interface PhoneStatus {
   vehicle: {
     name: string; driving: boolean; damage: number; repair: string | null; canRepair: boolean;
     /** E1b: the meter of a hired vehicle (running while it is driven); null for the player's own or without hire. */
-    hire?: { kind: string; owed: string; time: string; rate: string; /** Street cars: what buying it costs ("RM 650.00"), null when it cannot be bought. */ buy?: string | null } | null;
+    hire?: { kind: string; owed: string; time: string; rate: string; /** Street cars: what buying it costs ("RM 650.00"), null when it cannot be bought. */ buy?: string | null; /** Lent by a friendly driver: no meter. */ borrowed?: boolean } | null;
     /** What the Vehicles app says about taking vehicles. */
     note?: string;
   };
@@ -218,7 +218,7 @@ export class Phone {
     if (!card) return;
     this.body.querySelector('#ph-hire')?.replaceWith(card);
     const sub = this.screen === 'home' && this.host.apps ? this.body.querySelector('#ph-garage .ph-sub') : null;
-    if (sub) sub.textContent = `On hire · ${st.vehicle.hire!.owed}`;
+    if (sub) sub.textContent = st.vehicle.hire!.borrowed ? 'Borrowed' : `On hire · ${st.vehicle.hire!.owed}`;
   }
 
   private row(label: string, sub: string, id: string, fn: () => void, primary = false): HTMLButtonElement {
@@ -237,9 +237,10 @@ export class Phone {
     if (!h) return null;
     const card = el('div', 'ph-job ph-hire');
     card.id = 'ph-hire';
-    const meter = el('div', 'ph-place', h.owed);
+    const meter = el('div', 'ph-place', h.borrowed ? 'No meter' : h.owed);
     meter.id = 'ph-meter';
-    card.append(el('b', '', `${h.kind} on hire`), meter, el('div', 'ph-sub', `${h.time} at ${h.rate} · ${st.vehicle.driving ? 'the meter is running' : 'stopped while you are out'}`));
+    if (h.borrowed) card.append(el('b', '', `${h.kind} borrowed`), meter, el('div', 'ph-sub', 'Lent by a friendly driver for a tip. Leave it anywhere, or buy it.'));
+    else card.append(el('b', '', `${h.kind} on hire`), meter, el('div', 'ph-sub', `${h.time} at ${h.rate} · ${st.vehicle.driving ? 'the meter is running' : 'stopped while you are out'}`));
     // street cars: buy the one on hire straight from its card (the Vehicles app asks to confirm)
     // (not beside a job card: upright, the two cards and the apps only just fit)
     if (h.buy && this.host.apps && this.screen !== 'garage' && !st.job) card.append(this.row(`Buy this one · ${h.buy}`, '', 'ph-hire-buy', () => { this.note = ''; this.confirmBuy = true; this.show('garage'); }));
@@ -307,7 +308,7 @@ export class Phone {
     const grid = el('div', 'ph-apps');
     grid.append(
       app('ph-app-jobs', '\u{1F4BC}', 'Jobs', st.job ? 'One in hand' : 'Delivery, taxi', 'jobs'),
-      app('ph-garage', '\u{1F697}', 'Vehicles', st.vehicle.hire ? `On hire · ${st.vehicle.hire.owed}` : this.damageLine(st), 'garage'),
+      app('ph-garage', '\u{1F697}', 'Vehicles', st.vehicle.hire ? (st.vehicle.hire.borrowed ? 'Borrowed' : `On hire · ${st.vehicle.hire.owed}`) : this.damageLine(st), 'garage'),
       app('ph-app-map', '\u{1F5FA}\u{FE0F}', 'Map', this.host.places ? 'Map, GPS, places' : 'Map and GPS', 'map'),
       app('ph-app-wallet', '\u{1F45B}', 'Wallet', st.money, 'wallet'),
     );

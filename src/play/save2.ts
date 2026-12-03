@@ -22,7 +22,11 @@ export interface VehicleState { kind: DriveKind; paint: number; damage: number; 
 /** A vehicle of the player's own. `at` null: at home (until there is a home, where the first car waits in Jalan China). */
 export interface Owned extends VehicleState { id: string; upgrades: { engine: number; brakes: number; tyres: number }; at: Pose | null }
 /** A vehicle in use that is not the player's own (hired; until E1, simply taken), with the hire's minutes so far. */
-export interface Hire extends VehicleState { at: Pose; minutes: number }
+export interface Hire extends VehicleState {
+  at: Pose; minutes: number;
+  /** Street cars: lent by a friendly driver (a tip once, no meter). Absent on an ordinary hire. */
+  borrowed?: true;
+}
 /** Where the player stood on foot. */
 export interface Walker { x: number; y: number; z: number; heading: number }
 export interface Home { x: number; z: number; tier: 'room' | 'house'; owned: boolean; /** Rent paid up to this game day. */ paidTo: number }
@@ -123,6 +127,7 @@ export function setCurrentVehicle(s: Save2, ownedId: string | null, v: SavedVehi
   const same = s.hire?.kind === v.kind && s.hire.paint === v.paint ? s.hire : null;
   s.using = null;
   s.hire = { kind: v.kind, paint: v.paint, damage: v.damage, fuel: same?.fuel ?? 1, minutes: same?.minutes ?? 0, at };
+  if (same?.borrowed) s.hire.borrowed = true;
 }
 
 /** The same progress as version 1 stores it (`?econ=0`): money, earned, the two job counts and the vehicle. */
@@ -172,7 +177,10 @@ function owned(v: unknown): Owned[] {
 
 function hire(v: unknown): Hire | null {
   const o = obj(v), base = o && vehicle(o), at = o && pose(o.at);
-  return o && base && at ? { ...base, at, minutes: num(o.minutes, 0, 1e7) ?? 0 } : null;
+  if (!o || !base || !at) return null;
+  const h: Hire = { ...base, at, minutes: num(o.minutes, 0, 1e7) ?? 0 };
+  if (o.borrowed === true) h.borrowed = true;
+  return h;
 }
 
 function walker(v: unknown): Walker | null {

@@ -77,3 +77,22 @@ Design calls made with defaults (sent to the owner on 2026-12-04; change them in
   InstancedMesh of its kind with the shared car material. The parked budget per preset is unchanged (Low 6), so the
   triangle count is the same order; the only addition is up to two more instanced draw calls on Low when a saloon or
   SUV is in view (Low had no saloon/SUV mesh before; `mesh.visible` stays false while none is drawn). No per-frame work.
+
+## Step 5: borrow a stopped traffic car
+
+- On foot, with no parked vehicle in reach, a stopped traffic vehicle within `ENTER_RANGE` of its outline gives the
+  prompt **E Ask to borrow this saloon** · `RM 3.00 tip · no meter`. Looked for three times a second among the traffic
+  vehicles within 8 m (a ring of at most ~30), and dropped at once if it starts to move.
+- `src/play/borrow.ts` (pure, `tests/unit/street-cars-borrow.test.ts`): `borrowable(v)` = stopped (< 0.15 m/s) and
+  not edging past something (`past`/`ghost`), not just bumped by the player (`halt`), not gone, not a taxi ("on shift").
+  `borrowedKind` maps each traffic kind to the drivable kind (every traffic kind is drivable now); `borrowTip` =
+  `economy.json vehicles.borrowTip` (RM 3).
+- `Play.borrow` checks again at the moment E is pressed, refuses under a deck (the car would be put on top of it), then
+  `Traffic.remove(v)` takes it out of the sim in the same step (junction permission released; the ring refills by the
+  usual spawning). The player's vehicle becomes that kind and paint at its exact pose; the previous vehicle stays behind
+  (shared `leaveBehind()` with `take()`). The driver "strolls off" — simply gone, no animation, no violent wording.
+- It is a `Hire` with `borrowed: true` (saved; older saves have no such field and read as before): the tip once to
+  the ledger's "Vehicle hire", no meter, phone card "Saloon borrowed · No meter", buyable at its kind's price like a hire.
+- Left behind (the player takes another vehicle), it is an ordinary parked car marked `borrowed`: taking it again is
+  free (they still have the keys); it is forgotten beyond 250 m, and it is never saved, so it is not the player's
+  unless bought.
