@@ -453,6 +453,10 @@ body.touch-drive #hud:has(#gps-panel:not(.hidden)) #wallet { display: none; }
 #phone .ph-job { display: flex; flex-direction: column; gap: 3px; padding: 9px 11px; border-radius: 12px; border: 1px solid rgba(242, 193, 78, 0.5); background: rgba(242, 193, 78, 0.1); }
 #phone .ph-step { font-size: 13px; }
 #phone .ph-place { font-weight: 700; font-size: 14px; }
+/* street cars: the hire card's meter line, with a small Buy button at its end (dropped on short screens) */
+#phone .ph-hire-line { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+#phone .ph-chip { font: inherit; font-size: 12px; font-weight: 700; padding: 2px 10px; min-height: 24px; border-radius: 999px; border: 1px solid rgba(242, 193, 78, 0.7); background: rgba(242, 193, 78, 0.22); color: inherit; cursor: pointer; }
+@media (max-height: 520px) { #phone #ph-hire-buy { display: none; } }
 #phone .ph-btns { display: flex; gap: 6px; margin-top: 5px; }
 #phone .ph-btns .ph-row { flex: 1; min-height: 38px; padding: 6px 8px; align-items: center; text-align: center; }
 #phone .ph-btns .ph-label { font-size: 12.5px; }

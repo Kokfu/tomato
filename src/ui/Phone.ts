@@ -239,11 +239,20 @@ export class Phone {
     card.id = 'ph-hire';
     const meter = el('div', 'ph-place', h.borrowed ? 'No meter' : h.owed);
     meter.id = 'ph-meter';
-    if (h.borrowed) card.append(el('b', '', `${h.kind} borrowed`), meter, el('div', 'ph-sub', 'Lent by a friendly driver for a tip. Leave it anywhere, or buy it.'));
-    else card.append(el('b', '', `${h.kind} on hire`), meter, el('div', 'ph-sub', `${h.time} at ${h.rate} · ${st.vehicle.driving ? 'the meter is running' : 'stopped while you are out'}`));
-    // street cars: buy the one on hire straight from its card (the Vehicles app asks to confirm)
-    // (not beside a job card: upright, the two cards and the apps only just fit)
-    if (h.buy && this.host.apps && this.screen !== 'garage' && !st.job) card.append(this.row(`Buy this one · ${h.buy}`, '', 'ph-hire-buy', () => { this.note = ''; this.confirmBuy = true; this.show('garage'); }));
+    // street cars: buy the one on hire straight from its card (the Vehicles app asks to confirm). A small button on the
+    // meter's line, so the card is no taller (upright, the home screen only just fits); not beside a job card, and the
+    // stylesheet drops it on short (sideways) screens: the Vehicles app has the same button.
+    const line = el('div', 'ph-hire-line');
+    line.append(meter);
+    if (h.buy && this.host.apps && this.screen !== 'garage' && !st.job) {
+      const buy = el('button', 'ph-chip', `Buy · ${h.buy}`);
+      buy.type = 'button';
+      buy.id = 'ph-hire-buy';
+      buy.addEventListener('click', (e) => { e.stopPropagation(); buy.blur(); this.note = ''; this.confirmBuy = true; this.show('garage'); });
+      line.append(buy);
+    }
+    if (h.borrowed) card.append(el('b', '', `${h.kind} borrowed`), line, el('div', 'ph-sub', 'Lent by a friendly driver for a tip. Leave it anywhere, or buy it.'));
+    else card.append(el('b', '', `${h.kind} on hire`), line, el('div', 'ph-sub', `${h.time} at ${h.rate} · ${st.vehicle.driving ? 'the meter is running' : 'stopped while you are out'}`));
     return card;
   }
 

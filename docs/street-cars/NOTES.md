@@ -3,7 +3,7 @@
 Branch `claude/street-cars-0477db`, cut from `night/city-realism-2` @ `881a412`. Five steps, each playable and committed
 on its own. No carjacking, no police; every car is hired, bought, called or borrowed from a friendly driver.
 
-Design calls made with defaults (sent to the owner on 2026-12-04; change them in `economy.json` / here if overruled):
+Design calls (sent to the owner on 2026-12-04; the owner kept all four as proposed the same day):
 
 1. Several vehicles of one kind may be owned (two hatchbacks in different paints), up to 8 vehicles in all.
 2. A hired hatchback can be bought for RM 650 (`economy.json` `vehicles.hatch`); the other kinds keep their prices.
@@ -34,8 +34,11 @@ Design calls made with defaults (sent to the owner on 2026-12-04; change them in
 - The Gameplay-04 garage flow (`#ph-buy-hire` → `#ph-confirm-hire`, spec `garage-purchase.spec.ts`) now goes through
   it, for every kind and for a second vehicle of a kind the player already owns (the old one-per-kind rule is gone).
   The confirm button disables itself on the first press.
-- The hire card on the phone's home screen has **Buy this one · RM x** (`#ph-hire-buy`), which opens Vehicles with
-  the confirmation already asked. Not shown beside a job card (upright phone space, see `kuching-gameplay-04`).
+- The hire card on the phone's home screen has a small **Buy · RM x** chip on its meter line (`#ph-hire-buy`), which
+  opens Vehicles with the confirmation already asked. It adds no height to the card (a full row did: `econ-e1b-touch`
+  caught the home screen scrolling 35 px); not shown beside a job card, and hidden below 520 px of height (sideways
+  phones), where the Vehicles app's own Buy button remains. The chip is 24 px tall: under the 38 px touch target the
+  fit checks ask of the main buttons — fine as a shortcut, but worth a look on the real phone.
 - Owned list names two of a kind "Car", "Car 2". The "Available vehicles" list shows every buyable kind with its price.
 - Bought vehicle: its paint, damage and place come with it; it is the vehicle in use; saved at once.
 
@@ -96,3 +99,34 @@ Design calls made with defaults (sent to the owner on 2026-12-04; change them in
 - Left behind (the player takes another vehicle), it is an ordinary parked car marked `borrowed`: taking it again is
   free (they still have the keys); it is forgotten beyond 250 m, and it is never saved, so it is not the player's
   unless bought.
+
+## Verification (2026-12-04)
+
+- `tsc --noEmit`: clean. Production `vite build`: passes.
+- Unit (`npm test`): 541 / 543. The two failures (`landmark positions…`, `Jalan Carpenter runs through the Harmony
+  Arch…`) read `data-src/osm/kuching.json`, which is gitignored and absent from this worktree; nothing here touches
+  them. New: `street-cars-own`, `street-cars-call`, `street-cars-borrow` (14 tests); `play.test.ts` pins the six kinds.
+- E2E (Edge, GPU, own port per checkout): `tests/e2e/street-cars.spec.ts` 4 / 4 — hire prompt + minimap squares +
+  toggle; hire → "Buy this one" on the hire card → confirm → reload keeps it, charged once, no duplicate; call your car
+  (brought ≤ 70 m, free, saved where it stands, not in water or a building); borrow a stopped traffic car (tip once,
+  same kind, gone from the traffic, no meter, still borrowed after a reload).
+- Worktree note: it has no `node_modules` of its own; a junction to the main checkout's was added (ignored by git).
+  Remove it with `cmd /c rmdir node_modules` before `git worktree remove`.
+- Regression specs: `econ-e0`, `econ-e1b`, `garage-purchase`, `m7-play` (desktop) and `econ-e0-touch`,
+  `econ-e1b-touch` (mobile-390/360): 21 / 21 after the chip fix (the first run failed `econ-e1b-touch` "hire by taps"
+  on both sizes: home screen scrolled 35 px because of the full-width Buy row).
+
+## Step 4 cost (desktop probe, not the phone)
+
+The phone-speed session's `drive-bench` was running on the Huawei (`--adb=K7ENW19708002130`) the whole time, so no
+phone A/B was run (the brief: never at the same time). Instead a one-off probe (not committed) stood by a parked
+saloon/SUV and read `renderer.info` (median of 9 samples), then redrew the same parked vehicles as hatchbacks:
+
+| preset | with saloon/SUV | same vehicles as hatchbacks | difference |
+|---|---|---|---|
+| Low | 204 calls, 632,767 tris | 203 calls, 635,069 tris | **+1 draw call**, triangles within noise |
+| High | 539 calls, 1.14 M tris | 502 calls, 0.95 M tris | not meaningful: traffic and walkers moved between samples |
+
+Low is the phone's preset: one more instanced draw call while a saloon or SUV is parked in view, nothing per frame.
+A real-phone A/B (`tools/dev/phone-bench.sh`, balanced pairs) is still owed once the phone is free.
+Screenshots (untracked): `reports/street-cars/hire-prompt-{low,high}.png`, `driving-saloon.png`.
