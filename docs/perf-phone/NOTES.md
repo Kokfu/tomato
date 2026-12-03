@@ -128,4 +128,36 @@ Before 2d, A only reached the budget at a render scale of 0.65 (adaptation off, 
 | p95 ms | 35.5 / 33.5 | 34.2 / 32.7 | 32.9 / 32.0 | 35.3 / 34.8 |
 | mean ms | 24.39 / 22.78 | 23.70 / 22.30 | 23.04 / 21.83 | 25.16 / 23.50 |
 
-The floor stays at 0.75; with 2d it is no longer reached in A or C at all (see the final table).
+The floor stays at 0.75.
+
+### 2e. Adaptive quality counts two-vsync frames (`AdaptiveQuality.ts`)
+
+With 2d, adaptation (unchanged P3 controller) took every scenario back to full resolution — and A came out at p95
+36.6 ms with a mean of only 21.1 ms: 28 % of its frames took two vsyncs, but the controller only looks at the window
+mean (over budget above 22.5 ms, P3's calibration for compositor-bound frames).
+
+| adaptation on, 2 balanced rounds (p95 / mean ms, scale) | A | C | E | F |
+|---|---|---|---|---|
+| head `881a412` | 35.2 / 25.06, 0.75 | 34.4 / 23.42, 0.75 | 30.0 / 19.76, 0.9 | 29.5 / 19.85, 0.85–0.95 |
+| 2a–2d, P3 controller | 36.6 / 21.05, 1 | **32.9** / 18.74, 1 | **21.8** / 16.89, 1 | **20.6** / 16.74, 1 |
+
+So a window now also counts as over budget when more than 10 % of its frames are longer than 25 ms (two vsyncs or
+more), and has headroom only when under 5 % are (and the mean is under 18.5 ms, as before). About a third of
+two-vsync frames measure over 33 ms, so p95 ≤ 33 needs fewer than ~15 % of them. Floor (0.75), steps and the crowd
+step are unchanged. Unit test: the phone's A pattern (28 % two-vsync frames at full resolution, none at 0.75) settles
+at 0.8 with no oscillation over 10 minutes.
+
+## Desktop and High: no regression
+
+Desktop (this PC: Edge, Intel UHD integrated GPU, 1920×1080), head vs final, order head / final / final / head, A and C cold + warm:
+
+| | mean frame ms (8 values each) | draw calls | triangles |
+|---|---|---|---|
+| High, head | 55.7 | 774–964 | 2.40–2.90 M |
+| High, final | 56.3 (noise ±6) | same | same |
+| Low, head | 16.9 (vsync) | 147–193 | 0.56–0.61 M |
+| Low, final | 16.75 (vsync) | same | same |
+
+Render JS reads +0.6 ms on desktop Low in the final build; on the phone it is 0.6 ms *lower* (8.0 vs 8.6 ms in A), so
+this is the desktop GPU's back-pressure showing in the timing, not more work. Pictures at Low, Medium and High: see 2a,
+2b (identical within 3/255; High differs only by its AO noise, as between two runs of the same build).

@@ -158,3 +158,18 @@ test('start-up setting: the address, then the saved choice; off in an automated 
   assert.equal(adaptStart('', null, true), false);
   assert.equal(adaptStart('?adapt=1', null, true), true);
 });
+
+test('phone speed: frames at one or two vsyncs with a mean under the budget but a p95 over it still step down', () => {
+  // the phone in Jalan China after the HUD blur went: mean 21 ms, 28 % of frames at two vsyncs (p95 36 ms) at full
+  // resolution, none at 0.75
+  const share = (a: AdaptiveQuality) => Math.max(0, 0.28 * (a.scale - 0.75) / 0.25);
+  const vsync = (a: AdaptiveQuality, i: number) => (((i * 0.618034) % 1) < share(a) ? 33.4 : 16.7);
+  const a = new AdaptiveQuality();
+  run(a, 240, vsync);
+  assert.ok(a.scale < 1, 'stepped down');
+  assert.ok(share(a) <= 0.1, `settled where at most 10 % of frames take two vsyncs (scale ${a.scale})`);
+  assert.equal(a.detailStep, 0, 'the crowd stays');
+  const settled = a.log.length;
+  run(a, 600, vsync);
+  assert.ok(a.log.length - settled <= 4, `no oscillation (${a.log.length - settled} changes in 10 min)`);
+});
