@@ -60,6 +60,7 @@ import { loadSave, writeSave } from './save.ts';
 import type { SavedVehicle } from './save.ts';
 import { currentVehicle, freshSave2, loadProgress, migrateV1, setCurrentVehicle, toV1, writeSave2 } from './save2.ts';
 import type { Hire, Owned, Save2, Walker } from './save2.ts';
+import { CALL, chooseSpot, kerbPoses, ruleSpots } from './callCar.ts';
 import { buyHired, buyPrice, fleetFull, hirePurchasePrice } from './ownership.ts';
 import { canHire, hirePrice, meterOwed, meterView, perMinute, unlockFee } from './hire.ts';
 import { emptyLedger, incomeRows, recordIncome, recordSpending, spendingRows, totalIncome, totalSpending } from './ledger.ts';
@@ -143,6 +144,8 @@ export class Play {
   hardest = 0;
   /** Jobs finished this session, with what each paid. */
   readonly paid: { kind: JobKind; total: number; tip: number }[] = [];
+  /** Street cars: vehicles called to the player this session (tests). */
+  called = 0;
   /** The parked vehicle within reach of the walking player (E takes it), if any. */
   near: Parked | null = null;
   private host: PlayHost;
@@ -312,6 +315,7 @@ export class Play {
         try { localStorage.setItem(MAP_CARS_KEY, on ? '1' : '0'); } catch { /* storage unavailable: this session only */ }
         this.stale = true;
       },
+      callOwned: id => this.callOwned(id),
       locateOwned: id => {
         const o = this.book.owned.find(v => v.id === id);
         if (!o) return;
@@ -672,6 +676,57 @@ export class Play {
     const at = this.draw.indexOf(p);
     if (at >= 0) this.draw.splice(at, 1);
     return true;
+  }
+
+  /**
+   * Street cars, step 3: bring one of the player's own vehicles to a safe kerb near them (callCar.ts). Free. On foot
+   * only; the vehicle moves only to a place that passed every test, so with none it stays where it was. Returns what
+   * the phone says.
+   */
+  callOwned(id: string): string {
+    const d = this.host.driving, o = this.book.owned.find((v) => v.id === id);
+    if (!this.hireOn || !o) return 'That vehicle is not yours.';
+    if (d.active) return 'Get out first, then call your vehicle.';
+    const { world, player } = this.host, p = player.position, c = world.collision;
+    if (!c.isLoaded(p.x, p.z)) return 'Wait for the street to load, then try again.';
+    const using = id === this.book.using;
+    const now = using ? (d.placed ? d.car : null) : this.parked.find((q) => q.owned === id) ?? null;
+    if (now && Math.hypot(now.x - p.x, now.z - p.z) <= CALL.max * 0.5) return `Your ${KIND_NAME[o.kind].toLowerCase()} is already close by.`;
+    // the places to try: every place of the parking rule round the player, and the kerbs of the nearest carriageway
+    const poses: Pose[] = [];
+    const cx0 = Math.floor(p.x / CHUNK_SIZE), cz0 = Math.floor(p.z / CHUNK_SIZE);
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+      const data = world.chunks.dataAt(cx0 + dx, cz0 + dz);
+      if (data) poses.push(...ruleSpots(parkingSpots(data, PAINTS.length, true), o.kind));
+    }
+    const road = nearestDrivable((cx, cz) => world.chunks.dataAt(cx, cz), p.x, p.z, 0, CALL.kerbReach);
+    if (road && !road.bridge) poses.push(...kerbPoses(road, o.kind));
+    const kind = DRIVE_TO_KIND[o.kind], size = SIZE[kind];
+    const spot = chooseSpot(poses, p.x, p.z, (q) => {
+      // (not on the player, not on another vehicle, not on the player's vehicle in use)
+      for (const r of this.parked) if (r.owned !== id && Math.hypot(r.x - q.x, r.z - q.z) < 5.6) return false;
+      if (!using && d.placed && Math.hypot(d.car.x - q.x, d.car.z - q.z) < 5.6) return false;
+      const s = Math.sin(q.heading), co = Math.cos(q.heading), ex = p.x - q.x, ez = p.z - q.z;
+      if (Math.abs(ex * s + ez * co) < size.half + 1 && Math.abs(ex * co - ez * s) < size.hw + 1) return false;
+      return this.clear(q, o.kind);
+    });
+    if (!spot) return `No safe kerb near here for your ${KIND_NAME[o.kind].toLowerCase()}: it stays where it is. Try from a street with a car park or a back lane.`;
+    if (using) d.adopt(spot.x, spot.z, spot.heading);
+    else {
+      for (let i = this.parked.length - 1; i >= 0; i--) if (this.parked[i].owned === id) this.parked.splice(i, 1);
+      const r = this.restore.findIndex((q) => q.id === id);
+      if (r >= 0) this.restore.splice(r, 1);
+      const q = this.make(o.kind, o.paint, o.damage, spot.x, spot.z, spot.heading, null, null);
+      q.owned = id;
+      this.parked.push(q);
+      o.at = { x: spot.x, z: spot.z, heading: spot.heading };
+    }
+    this.stale = true;
+    this.called++;
+    const far = Math.round(Math.hypot(spot.x - p.x, spot.z - p.z));
+    void this.host.minimap.routeTo(this.target('owned-' + id, KIND_NAME[o.kind], spot.x, spot.z), 'walk');
+    const saved = this.save();
+    return `Your ${KIND_NAME[o.kind].toLowerCase()} is parked at the kerb ${far} m away (free).${saved ? '' : ' Storage unavailable: kept in this tab.'}`;
   }
 
   /** E1b: the meter takes what it has run up since the last step; with an empty wallet it lets that step go. */

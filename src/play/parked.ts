@@ -48,8 +48,9 @@ export function spotPose(s: Spot, kind: DriveKind = s.kind): Pose {
 /**
  * Candidate parking places of one chunk, in a fixed order: the taken places beside its service roads and at the edge
  * of its residential streets. Not yet checked against walls, water or other roads. `tints`: number of paints.
+ * `every` (street cars): every candidate place along those roads, not only the share that is taken.
  */
-export function parkingSpots(d: ChunkData, tints = 12): Spot[] {
+export function parkingSpots(d: ChunkData, tints = 12, every = false): Spot[] {
   const out: Spot[] = [], ox = d.cx * CHUNK_SIZE, oz = d.cz * CHUNK_SIZE;
   // what a vehicle must not stand on: street furniture (posts, benches, shelters) and mapped trees
   const posts: number[] = [];
@@ -67,7 +68,8 @@ export function parkingSpots(d: ChunkData, tints = 12): Spot[] {
     if (total < PARK.ends * 2 + 2) continue;
     let seg = 2, before = 0, n = 0;
     for (let s = PARK.ends; s <= total - PARK.ends; s += PARK.step, n++) {
-      if (rnd(seed, n, 71) >= (service ? PARK.share : PARK.kapcaiShare)) continue;
+      // (street cars: `every` keeps every place, taken or not: where the player's own vehicle can be brought)
+      if (!every && rnd(seed, n, 71) >= (service ? PARK.share : PARK.kapcaiShare)) continue;
       // the point s metres along the polyline
       let len = Math.hypot(p[seg] - p[seg - 2], p[seg + 1] - p[seg - 1]) / QUANT;
       while (seg < p.length - 2 && before + len < s) { before += len; seg += 2; len = Math.hypot(p[seg] - p[seg - 2], p[seg + 1] - p[seg - 1]) / QUANT; }

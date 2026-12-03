@@ -55,6 +55,8 @@ export interface PhoneHost {
   observeLight(id:string,choice:number):string;
   fleet(): { stock:{name:string; price:number; detail:string}[]; kind:string; owned:{id:string; name:string; selected:boolean}[]; price:number|null; affordable:boolean; full?:boolean };
   locateOwned(id:string):void;
+  /** Street cars: bring an owned vehicle to a kerb near the player; returns what to say. */
+  callOwned(id:string):string;
   /** Street cars: parked vehicles shown on the minimap (null: not offered). */
   mapCars():boolean|null;
   setMapCars(on:boolean):void;
@@ -831,6 +833,8 @@ export class Phone {
           });
           row.disabled = v.driving;
           body.append(row);
+          // street cars: or have it brought here (free; on foot)
+          if (!v.driving) body.append(this.row('Bring the '+o.name+' here','Free · parked at the nearest safe kerb','ph-call-'+o.id,() => { this.note = this.host.callOwned(o.id); this.show('garage'); }));
         }
         const dots = this.host.mapCars();
         if (dots !== null) {

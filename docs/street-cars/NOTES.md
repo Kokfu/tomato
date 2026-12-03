@@ -38,3 +38,19 @@ Design calls made with defaults (sent to the owner on 2026-12-04; change them in
   the confirmation already asked. Not shown beside a job card (upright phone space, see `kuching-gameplay-04`).
 - Owned list names two of a kind "Car", "Car 2". The "Available vehicles" list shows every buyable kind with its price.
 - Bought vehicle: its paint, damage and place come with it; it is the vehicle in use; saved at once.
+
+## Step 3: call your car
+
+- Vehicles app: under each owned vehicle, **Bring the Car here** (`#ph-call-<id>`, "Free · parked at the nearest safe
+  kerb"), on foot only. Free, no cooldown (owner default 3).
+- `src/play/callCar.ts` (pure, `tests/unit/street-cars-call.test.ts`): the places tried are every place of the parking
+  rule in the 3×3 chunks round the player (`parkingSpots(d, tints, every = true)`: the taken share is unchanged, the
+  rest are added; any kind beside a service road, a kapcai also at a residential kerb) plus `kerbPoses` at both kerbs of
+  the nearest mapped carriageway (not a bridge), every 5 m for 30 m either way, facing along the way on its side.
+  `chooseSpot` tests them nearest first, 4–70 m from the player, at most 40.
+- `Play.callOwned` tests each with the same `clear()` the parking rule uses (walls, water, buildings, other
+  carriageways at centre/front/back, flat unroofed ground) plus: 5.6 m from every other parked vehicle and from the
+  vehicle in use, and not over the player. Only a place that passed is used, so the vehicle cannot be lost: with none,
+  "No safe kerb near here… it stays where it is." Already within 35 m: "already close by".
+- The vehicle in use is moved with `Driving.adopt`; any other owned one is re-made as a parked vehicle there (its old
+  parked entry and any pending restore are dropped) and its saved `at` updated. A walking route is set to it, then saved.
