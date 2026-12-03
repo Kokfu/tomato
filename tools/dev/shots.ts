@@ -1,6 +1,6 @@
 // Capture screenshots of the running app at given views (dev utility, also used for docs).
 // Usage: node tools/dev/shots.ts <outDir> '<json views>' [--url=http://localhost:3000/] [--size=1280x720] [--mobile]
-//        [--quality=low|medium|high] [--jpeg] [--fps[=ms]]  (--fps: sample __k3d.fps for 5 s per view, writes <outDir>/fps.json)
+//        [--quality=low|medium|high] [--quality-at-load] [--res=0.7] [--jpeg] [--fps[=ms]]  (--fps: sample __k3d.fps for 5 s per view, writes <outDir>/fps.json)
 //        [--time=<hour 0..24>|day|evening|night] [--rain=<0..1>]  (N1-M6: the clock is stopped there; default a dry day at 09:40)
 //        [--cdp=http://localhost:9222]  (P0: the real phone's Chrome over adb; the viewport is the phone's own)
 // R3 (photo-match.mts): <json views> may be `@file.json`. `--clean`: only the world is shot (no HUD, no player's car).
@@ -42,7 +42,7 @@ const browser = cdp ? await chromium.connectOverCDP(cdp) : await chromium.launch
 const ctx = cdp ? browser.contexts()[0] : await browser.newContext({ viewport: { width: w, height: h }, hasTouch: mobile, isMobile: mobile, deviceScaleFactor: mobile ? 2 : 1 });
 const page = await ctx.newPage();
 const host = new URL(url).host;
-await page.addInitScript((host) => { if (location.host !== host) return; try { if (!localStorage.getItem('k3d.character')) localStorage.setItem('k3d.character', 'man'); } catch { /* ignore */ } }, host); // N1-M1: skip the first-launch character picker
+await page.addInitScript(([host, q]) => { if (location.host !== host) return; try { if (!localStorage.getItem('k3d.character')) localStorage.setItem('k3d.character', 'man'); if (q) localStorage.setItem('k3d.quality', q); } catch { /* ignore */ } }, [host, rest.includes('--quality-at-load') ? quality : ''] as const); // N1-M1: skip the first-launch character picker; phone speed: `--quality-at-load` also starts the page in --quality (what is built once at load, the V5 section's Low cells, follows it)
 const errors: string[] = [];
 page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') errors.push(`[${m.type()}] ${m.text()}`); });
 page.on('pageerror', (e) => errors.push(`[pageerror] ${e.message}`));
@@ -51,6 +51,9 @@ await page.goto(url);
 await page.waitForFunction(() => (window as any).__k3d?.ready, null, { timeout: cdp ? 300000 : 60000 });
 await page.evaluate(() => (document.getElementById('btn-start') as HTMLElement).click());
 if (quality) await page.evaluate((q) => (document.querySelector(`#quality-seg [data-q="${q}"]`) as HTMLElement).click(), quality);
+// phone speed: `--res=0.7` draws at that share of the render resolution on each axis, as drive-bench --res
+const res = +opt('res', '1');
+if (res !== 1) await page.evaluate((f) => { const r = (window as any).__k3d.renderer, set = r.setPixelRatio.bind(r); r.setPixelRatio = (p: number) => set(p * f); window.dispatchEvent(new Event('resize')); }, res);
 await setSky(timeOpt, rainOpt);
 // N1-M6: the traffic and the walkers are loaded after `ready`
 await page.waitForFunction(() => { const l = (window as any).__k3d.life; return !l || (l.active && l.render.walkerTriangles > 0); }, null, { timeout: 30000 }).catch(() => errors.push('life not started'));

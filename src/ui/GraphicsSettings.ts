@@ -38,3 +38,15 @@ export function defaultQuality(): QualityName {
 export function saveQuality(q: QualityName): void {
   try { localStorage.setItem('k3d.quality', q); } catch { /* storage unavailable */ }
 }
+
+/**
+ * Phone speed (docs/perf-phone/NOTES.md): on the Low preset the HUD buttons are drawn without the frosted backdrop
+ * blur. Each blurred element over the 3D view is one more blur of the moving scene in the compositor, every frame:
+ * the five round buttons cost the Mali-G51 phone about 7 ms a frame (A and C, frame mean 24 -> 17 ms). Their fill is
+ * 72 % opaque already, so the blur barely shows. `?blur=0` takes it away on every preset, `?blur=1` keeps it on Low.
+ */
+export function applyHudBlur(q: QualityName): void {
+  let flag: string | null = null;
+  try { flag = new URLSearchParams(location.search).get('blur'); } catch { /* no location */ }
+  document.documentElement.classList.toggle('noblur', flag === '0' || (q === 'low' && flag !== '1'));
+}
