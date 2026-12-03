@@ -54,3 +54,26 @@ Design calls made with defaults (sent to the owner on 2026-12-04; change them in
   "No safe kerb near here… it stays where it is." Already within 35 m: "already close by".
 - The vehicle in use is moved with `Driving.adopt`; any other owned one is re-made as a parked vehicle there (its old
   parked entry and any pending restore are dropped) and its saved `at` updated. A walking route is set to it, then saved.
+
+## Step 4: saloon and SUV are drivable
+
+- `DriveKind` gains `saloon` and `suv` (`DRIVE_KINDS` order: the four old kinds first, so nothing about them moves).
+  Tuning (`VEHICLE_SPECS`), the four old kinds unchanged:
+  - saloon: the taxi's body and footprint without the sign, engine 5.0 (taxi 4.9, hatch 5.2), top 31 m/s.
+  - SUV: kit `suv` footprint (2.15 × 0.91 half), wheel radius 0.35, engine 4.7, brake 10, steer 0.58 @ 2.25 rad/s,
+    grip 8.0, off-road 1.0 / 0.22 (hatch 1.5 / 0.32, pickup 0.7 / 0.16): between the hatchback and the pickup.
+  - unit test pins the ordering (off the mark hatch > saloon > pickup, hatch > SUV > pickup; SUV top speed between)
+    and that physics, traffic `SIZE` and the kit wheelbases agree.
+- Driven models: `CarModel` STYLE `saloon → 'saloon'` (no taxi sign), `suv → 'suv'`; both kit bodies already existed
+  for traffic. Made lazily on first use like the other kinds; same four materials (no new shader program).
+- Parked: the parking rule turns part of its hatchback share into saloons (9 %) and SUVs (7 %) beside service roads;
+  every place that held a kapcai, pickup or taxi still does, and the starters are unchanged. `PARKED_KINDS` adds the
+  two kinds so they have a mesh on every preset.
+- Hire: the ordinary rate (RM 2 + RM 0.30 a minute). Buy: `vehicles.saloon` RM 900, `vehicles.suv` RM 1800 (already in
+  `economy.json`). `KIND_WORD` gives "SUV" (not "suv") inside sentences; KIND_NAME `Saloon`, `SUV`.
+- Saves: `saloon`/`suv` are valid kinds in v2 and v1 saves; an older build reading a save with one drops that vehicle
+  (its own parser rejects unknown kinds) and falls back to its first owned one — never a crash.
+- Cost: a parked saloon/SUV instance is 1,554 / 1,574 triangles (hatch 1,550), drawn in the shared `life-vehicles-N`
+  InstancedMesh of its kind with the shared car material. The parked budget per preset is unchanged (Low 6), so the
+  triangle count is the same order; the only addition is up to two more instanced draw calls on Low when a saloon or
+  SUV is in view (Low had no saloon/SUV mesh before; `mesh.visible` stays false while none is drawn). No per-frame work.

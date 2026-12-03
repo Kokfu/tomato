@@ -20,10 +20,10 @@ import { worldToGeo } from '../world/GeoProjection.ts';
 import { loadRouteGraph, isStoppingEdge, formatDistance } from '../ui/Router.ts';
 import type { RouteGraph } from '../ui/Router.ts';
 import { nearestDrivable } from '../vehicle/RoadQuery.ts';
-import { ENTER_RANGE, KIND_NAME } from '../vehicle/Driving.ts';
+import { ENTER_RANGE, KIND_NAME, KIND_WORD } from '../vehicle/Driving.ts';
 import type { Driving } from '../vehicle/Driving.ts';
 import type { DriveKind } from '../vehicle/VehiclePhysics.ts';
-import { CAR_START } from '../vehicle/VehiclePhysics.ts';
+import { CAR_START, DRIVE_KINDS } from '../vehicle/VehiclePhysics.ts';
 import { KIND, SIZE, rng } from '../life/traffic.ts';
 import type { Obstacle, Vehicle } from '../life/traffic.ts';
 import { PAINTS, TAXI_PAINT } from '../life/LifeRender.ts';
@@ -73,9 +73,10 @@ import type { ServiceGroup, ServicePlace, ServicePlaces } from './services.ts';
 export interface Parked extends ParkedDraw { drive: DriveKind; key: string | null; chunk: string | null; owned?: string | null }
 
 /** Street cars: the kinds the Vehicles app lists as for sale (bought by hiring one and buying it), and what it says of each. */
-const BUYABLE: readonly DriveKind[] = ['kapcai', 'hatch', 'taxi', 'pickup'];
+const BUYABLE: readonly DriveKind[] = ['kapcai', 'hatch', 'saloon', 'taxi', 'pickup', 'suv'];
 const KIND_DETAIL: Record<DriveKind, string> = {
   hatch: 'Small and easy to park', kapcai: 'Narrow and quick off the mark', taxi: 'Carries fare-paying passengers', pickup: 'Heavier road handling',
+  saloon: 'Roomy and smooth on the highway', suv: 'Tall, sure-footed off the tarmac',
 };
 
 /** Street cars: whether the minimap shows the parked vehicles near the player (default on). */
@@ -198,9 +199,9 @@ export class Play {
   private finding = false;
   private readonly hireOn = getFlags().hire;
   /** E1b: the hire price of each kind, as the take prompt shows it (worked out once, not every frame). */
-  private readonly prices = { hatch: hirePrice('hatch'), kapcai: hirePrice('kapcai'), taxi: hirePrice('taxi'), pickup: hirePrice('pickup') } satisfies Record<DriveKind, string>;
+  private readonly prices = Object.fromEntries(DRIVE_KINDS.map((k) => [k, hirePrice(k)])) as Record<DriveKind, string>;
   /** Street cars: what the take prompt says over the price ("Hire this saloon"), worked out once. */
-  private readonly hireLabels = Object.fromEntries(Object.keys(KIND_NAME).map((k) => [k, `Hire this ${KIND_NAME[k as DriveKind].toLowerCase()}`])) as Record<DriveKind, string>;
+  private readonly hireLabels = Object.fromEntries(DRIVE_KINDS.map((k) => [k, `Hire this ${KIND_WORD[k]}`])) as Record<DriveKind, string>;
   /** Street cars: the parked vehicles near the player are shown on the minimap (the Vehicles app turns it off; kept per browser). */
   private mapCars = readMapCars();
   /** E1b: what the meter of the hire in progress has run up so far (taken, or let go while the wallet was empty). */
@@ -637,7 +638,7 @@ export class Play {
     // E1b: a vehicle that is not the player's own is hired: the unlock fee first, or it stays where it is
     const hired = this.hireOn && !p.owned, wasHire = this.hireOn ? this.book.hire : null;
     if (hired && !canHire(this.money, p.drive)) {
-      this.host.toast(`Hiring this ${KIND_NAME[p.drive].toLowerCase()} costs ${formatRM(unlockFee(p.drive))}; you have ${formatRM(this.money)}. Earn it with a delivery first (the phone).`, 4);
+      this.host.toast(`Hiring this ${KIND_WORD[p.drive]} costs ${formatRM(unlockFee(p.drive))}; you have ${formatRM(this.money)}. Earn it with a delivery first (the phone).`, 4);
       return false;
     }
     this.parked.splice(i, 1);
@@ -668,7 +669,7 @@ export class Play {
       this.meterAcc = 0;
       this.meterDry = false;
       this.host.toast(`${KIND_NAME[p.drive]} hired for ${formatRM(fee)}. The meter runs at ${formatRM(perMinute(p.drive))} a minute while you ${bike ? 'ride' : 'drive'} it, and stops when you get ${bike ? 'off' : 'out'}.`, 4.5);
-    } else if (wasHire && !this.book.hire) this.host.toast(`The ${KIND_NAME[wasHire.kind].toLowerCase()}'s hire has ended. Your own ${KIND_NAME[p.drive].toLowerCase()} costs nothing.`, 3);
+    } else if (wasHire && !this.book.hire) this.host.toast(`The ${KIND_WORD[wasHire.kind]}'s hire has ended. Your own ${KIND_WORD[p.drive]} costs nothing.`, 3);
     this.near = null;
     this.clearWalls();
     // (the taken vehicle must not be drawn as a parked one for another frame, under the player's own model)
@@ -691,7 +692,7 @@ export class Play {
     if (!c.isLoaded(p.x, p.z)) return 'Wait for the street to load, then try again.';
     const using = id === this.book.using;
     const now = using ? (d.placed ? d.car : null) : this.parked.find((q) => q.owned === id) ?? null;
-    if (now && Math.hypot(now.x - p.x, now.z - p.z) <= CALL.max * 0.5) return `Your ${KIND_NAME[o.kind].toLowerCase()} is already close by.`;
+    if (now && Math.hypot(now.x - p.x, now.z - p.z) <= CALL.max * 0.5) return `Your ${KIND_WORD[o.kind]} is already close by.`;
     // the places to try: every place of the parking rule round the player, and the kerbs of the nearest carriageway
     const poses: Pose[] = [];
     const cx0 = Math.floor(p.x / CHUNK_SIZE), cz0 = Math.floor(p.z / CHUNK_SIZE);
@@ -710,7 +711,7 @@ export class Play {
       if (Math.abs(ex * s + ez * co) < size.half + 1 && Math.abs(ex * co - ez * s) < size.hw + 1) return false;
       return this.clear(q, o.kind);
     });
-    if (!spot) return `No safe kerb near here for your ${KIND_NAME[o.kind].toLowerCase()}: it stays where it is. Try from a street with a car park or a back lane.`;
+    if (!spot) return `No safe kerb near here for your ${KIND_WORD[o.kind]}: it stays where it is. Try from a street with a car park or a back lane.`;
     if (using) d.adopt(spot.x, spot.z, spot.heading);
     else {
       for (let i = this.parked.length - 1; i >= 0; i--) if (this.parked[i].owned === id) this.parked.splice(i, 1);
@@ -726,7 +727,7 @@ export class Play {
     const far = Math.round(Math.hypot(spot.x - p.x, spot.z - p.z));
     void this.host.minimap.routeTo(this.target('owned-' + id, KIND_NAME[o.kind], spot.x, spot.z), 'walk');
     const saved = this.save();
-    return `Your ${KIND_NAME[o.kind].toLowerCase()} is parked at the kerb ${far} m away (free).${saved ? '' : ' Storage unavailable: kept in this tab.'}`;
+    return `Your ${KIND_WORD[o.kind]} is parked at the kerb ${far} m away (free).${saved ? '' : ' Storage unavailable: kept in this tab.'}`;
   }
 
   /** E1b: the meter takes what it has run up since the last step; with an empty wallet it lets that step go. */
@@ -814,7 +815,7 @@ export class Play {
     const before = d.damage, after = d.hurt(dmg);
     if (parked) parked.damage = Math.min(1, parked.damage + dmg);
     if (this.job?.stage === 'dropoff') this.job.crashes++;
-    if (before < 1 && after >= 1) this.host.toast(`Your ${KIND_NAME[d.kind].toLowerCase()} is wrecked: it limps. Repair it from the phone, or take another vehicle.`, 4);
+    if (before < 1 && after >= 1) this.host.toast(`Your ${KIND_WORD[d.kind]} is wrecked: it limps. Repair it from the phone, or take another vehicle.`, 4);
     else if (before < 0.5 && after >= 0.5) this.host.toast('Badly damaged: it is losing power. The phone has a garage.', 3.5);
     else if (this.job?.stage === 'dropoff') this.host.toast(this.job.offer.soup ? 'The laksa spilled. Finish the delivery to earn the base fare.' : this.job.offer.kind === 'taxi' ? 'Careful: the passenger tips less after a bump.' : 'Careful: a shaken order means a smaller tip.', 2.2);
   }
@@ -1141,7 +1142,7 @@ export class Play {
       vehicle: {
         name: `${KIND_NAME[d.kind]}${d.active ? '' : ' (parked)'}`, driving: d.active, damage: d.damage, repair: cost > 0 ? formatRM(cost) : null, canRepair: this.money >= cost,
         hire: h ? { kind: KIND_NAME[h.kind], ...meterView(h.kind, h.minutes), buy: this.purchasePrice() !== null ? formatRM(this.purchasePrice()!) : null } : null,
-        note: this.hireOn ? `${mine ? `Your own ${KIND_NAME[mine.kind].toLowerCase()} costs nothing. ` : ''}Other parked vehicles are for hire: walk up to one. ${this.prices.kapcai} (a taxi ${formatRM(perMinute('taxi'))} a minute), only while you drive it.` : undefined,
+        note: this.hireOn ? `${mine ? `Your own ${KIND_WORD[mine.kind]} costs nothing. ` : ''}Other parked vehicles are for hire: walk up to one. ${this.prices.kapcai} (a taxi ${formatRM(perMinute('taxi'))} a minute), only while you drive it.` : undefined,
       },
       stats: `${this.stats.delivery} deliveries · ${this.stats.taxi} fares · ${formatRM(this.stats.earned)} earned`,
       wallet: this.walletView(),

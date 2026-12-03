@@ -137,7 +137,7 @@ export function toV1(s: Save2): SaveState {
 // ---- reading a stored value -----------------------------------------------------------------------------------------
 
 type Raw = Record<string, unknown>;
-const KINDS: readonly string[] = ['hatch', 'kapcai', 'taxi', 'pickup'];
+const KINDS: readonly string[] = ['hatch', 'kapcai', 'taxi', 'pickup', 'saloon', 'suv'];
 const ID = /^[a-z0-9][a-z0-9_:-]{0,39}$/i;
 const obj = (v: unknown): Raw | null => (v && typeof v === 'object' && !Array.isArray(v) ? (v as Raw) : null);
 const list = (v: unknown, max: number): unknown[] => (Array.isArray(v) ? v.slice(0, max) : []);

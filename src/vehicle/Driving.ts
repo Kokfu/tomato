@@ -15,7 +15,9 @@ import { ChaseCamera } from './ChaseCamera.ts';
 /** Walking distance from the car body within which E gets in (metres). */
 export const ENTER_RANGE = 2.6;
 /** N1-M7: what each kind is called in the prompts. */
-export const KIND_NAME: Record<DriveKind, string> = { hatch: 'Car', kapcai: 'Kapcai', taxi: 'Taxi', pickup: 'Pickup' };
+export const KIND_NAME: Record<DriveKind, string> = { hatch: 'Car', kapcai: 'Kapcai', taxi: 'Taxi', pickup: 'Pickup', saloon: 'Saloon', suv: 'SUV' };
+/** Street cars: the same names inside a sentence ("your car", "this SUV"). */
+export const KIND_WORD: Record<DriveKind, string> = { hatch: 'car', kapcai: 'kapcai', taxi: 'taxi', pickup: 'pickup', saloon: 'saloon', suv: 'SUV' };
 /** The car must be slower than this to get out (m/s). */
 const EXIT_SPEED = 1.5;
 const WALL_ID = 'drivable-car';

@@ -16,7 +16,9 @@ import { KIND, SIZE } from '../life/traffic.ts';
 import type { DriveKind } from '../vehicle/VehiclePhysics.ts';
 
 /** Kinds that stand parked, as traffic kinds (src/life/traffic.ts). */
-export const DRIVE_TO_KIND: Record<DriveKind, number> = { hatch: KIND.hatch, kapcai: KIND.kapcai, taxi: KIND.taxi, pickup: KIND.pickup };
+export const DRIVE_TO_KIND: Record<DriveKind, number> = { hatch: KIND.hatch, kapcai: KIND.kapcai, taxi: KIND.taxi, pickup: KIND.pickup, saloon: KIND.saloon, suv: KIND.suv };
+/** Street cars: the drivable kind of each traffic kind (KIND order); every traffic kind can be driven. */
+export const KIND_TO_DRIVE: readonly DriveKind[] = ['hatch', 'saloon', 'suv', 'kapcai', 'taxi', 'pickup'];
 
 export interface Spot {
   /** Stable name: chunk, road (its index in the chunk) and place along it. */
@@ -77,7 +79,8 @@ export function parkingSpots(d: ChunkData, tints = 12, every = false): Spot[] {
       const t = Math.min(1, Math.max(0, (s - before) / len));
       const ax = p[seg - 2] / QUANT, az = p[seg - 1] / QUANT, dx = (p[seg] / QUANT - ax) / len, dz = (p[seg + 1] / QUANT - az) / len;
       const kr = rnd(seed, n, 72);
-      const kind: DriveKind = !service ? 'kapcai' : kr < 0.46 ? 'hatch' : kr < 0.66 ? 'kapcai' : kr < 0.84 ? 'pickup' : 'taxi';
+      // (street cars: a share of what were hatchbacks are saloons and SUVs; the other kinds stand where they stood)
+      const kind: DriveKind = !service ? 'kapcai' : kr < 0.3 ? 'hatch' : kr < 0.39 ? 'saloon' : kr < 0.46 ? 'suv' : kr < 0.66 ? 'kapcai' : kr < 0.84 ? 'pickup' : 'taxi';
       // left of the direction of travel is (dz, -dx): a vehicle on that side faces along the way, on the other side against it
       const side = rnd(seed, n, 73) < 0.5 || (r.f & 8) !== 0 ? 1 : -1;
       const nx = dz * side, nz = -dx * side;
