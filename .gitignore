@@ -11,3 +11,5 @@ playwright-report/
 tools/landmarks/.survey.json
 # R3 photo-match: downloaded Mapillary photos and bare renders (only attributed pairs are committed)
 docs/realism/photo-match/_cache/
+# Flag this spot: full-size re-renders of a sent batch (tools/dev/flags-shots.ts)
+docs/flags/*/full/

@@ -1,5 +1,7 @@
 import { defineConfig } from '@playwright/test';
 import { createHash } from 'node:crypto';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // Browser tests run against the Vite dev server with the system Edge (Chromium) and GPU enabled.
@@ -26,7 +28,7 @@ export default defineConfig({
     command: `npx vite --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}/`,
     // The HMR socket must come back to this server, not to whatever listens on the port in .env (usually 3000).
-    env: { PUBLIC_PORT: String(PORT) },
+    env: { PUBLIC_PORT: String(PORT), K3D_FLAGS_DIR: join(tmpdir(), `k3d-e2e-flags-${PORT}`) },
     reuseExistingServer: false,
     timeout: 60_000,
   },

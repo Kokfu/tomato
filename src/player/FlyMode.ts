@@ -150,7 +150,7 @@ export class FlyMode {
       el('div', { class: 'op-title', text: 'OP FLY MODE' }), this.readout, speeds,
       el('div', { class: 'op-sub', text: 'Fly to landmark' }), list, actions,
       el('div', { class: 'op-sub', text: 'Visual inspection' }), inspect, fovRow, saveRow, this.viewList,
-      el('div', { class: 'op-sub', text: 'WASD fly · Mouse look · Space up · Ctrl / C down · Shift boost · 1-3 speed · G eye level · [ ] FOV · R reference · Esc or T frees the mouse · K screenshot · P exit' }),
+      el('div', { class: 'op-sub', text: 'WASD fly · Mouse look · Space up · Ctrl / C down · Shift boost · 1-3 speed · G eye level · [ ] FOV · R reference · Esc or T frees the mouse · K screenshot · F flag spot · L flag list · P exit' }),
     );
     hud.append(this.toggleBtn, this.panel);
     this.setSpeed(0);
@@ -239,9 +239,8 @@ export class FlyMode {
     return v;
   }
 
-  /** Link that reopens the app in OP mode at exactly the current pose. */
-  viewUrl(): string {
-    const v = this.currentView('');
+  /** Link that reopens the app in OP mode at exactly the current pose (or at `v`). */
+  viewUrl(v: SavedView = this.currentView('')): string {
     const u = new URL(location.href);
     u.search = '';
     u.searchParams.set('view', [v.x, v.y, v.z, v.yaw, v.pitch, v.fov].join(','));

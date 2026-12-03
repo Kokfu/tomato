@@ -6,8 +6,8 @@ export type ControlsContext = 'walk' | 'walk-car' | 'walk-shop' | 'drive' | 'dri
 const k = (key: string, what: string) => `<b>${key}</b> ${what}`;
 const line = (...items: string[]) => items.join(' &middot; ');
 
-const WALK = [k('WASD', 'move'), k('Shift', 'run'), k('Space', 'jump'), k('Mouse', 'look'), k('Wheel', 'zoom'), k('M', 'map'), k('V', 'view'), k('T', 'phone'), k('P', 'OP mode'), k('Esc', 'pause')];
-const DRIVE = [k('W', 'accelerate'), k('S', 'brake / reverse'), k('A D', 'steer'), k('Space', 'handbrake'), k('Mouse', 'look'), k('Wheel', 'zoom'), k('V', 'camera'), k('H', 'horn'), k('R', 'back to road'), k('G', 'GPS'), k('T', 'phone'), k('P', 'OP mode'), k('Esc', 'pause')];
+const WALK = [k('WASD', 'move'), k('Shift', 'run'), k('Space', 'jump'), k('Mouse', 'look'), k('Wheel', 'zoom'), k('M', 'map'), k('V', 'view'), k('T', 'phone'), k('F', 'flag'), k('P', 'OP mode'), k('Esc', 'pause')];
+const DRIVE = [k('W', 'accelerate'), k('S', 'brake / reverse'), k('A D', 'steer'), k('Space', 'handbrake'), k('Mouse', 'look'), k('Wheel', 'zoom'), k('V', 'camera'), k('H', 'horn'), k('R', 'back to road'), k('G', 'GPS'), k('T', 'phone'), k('F', 'flag'), k('P', 'OP mode'), k('Esc', 'pause')];
 /** The E action of the moment comes first and is highlighted. */
 const action = (what: string) => `<b class="ctx-action">E</b> ${what}`;
 
@@ -17,7 +17,7 @@ const TEXT: Record<ControlsContext, string> = {
   'walk-shop': line(action('inspect shop'), ...WALK),
   drive: line(...DRIVE),
   'drive-stopped': line(action('exit car'), ...DRIVE),
-  fly: line(k('WASD', 'fly'), k('Mouse', 'look'), k('Space', 'up'), k('Ctrl / C', 'down'), k('Shift', 'boost'), k('1-3', 'speed'), k('E', 'inspect'), k('R', 'reference'), k('K', 'screenshot'), k('P', 'exit OP mode'), k('Esc', 'free the mouse')),
+  fly: line(k('WASD', 'fly'), k('Mouse', 'look'), k('Space', 'up'), k('Ctrl / C', 'down'), k('Shift', 'boost'), k('1-3', 'speed'), k('E', 'inspect'), k('R', 'reference'), k('K', 'screenshot'), k('F', 'flag spot'), k('L', 'flags'), k('P', 'exit OP mode'), k('Esc', 'free the mouse')),
 };
 
 export class ControlsHelp {

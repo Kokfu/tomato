@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { flagsPlugin } from './tools/dev/flags-server.ts';
 
 function computeDataHash(commit: string): string {
   const h = createHash('sha256').update(commit);
@@ -61,6 +62,8 @@ export default defineConfig(({ mode, command }) => {
 
   return {
     base: './',
+    // "Flag this spot" -> docs/flags/ (dev server only).
+    plugins: [flagsPlugin(projectRoot)],
     define: { __K3D_BUILD__: JSON.stringify(buildInfo(command)) },
     server: {
       ...common,

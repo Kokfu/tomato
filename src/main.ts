@@ -29,6 +29,7 @@ import { Footsteps } from './player/Footsteps.ts';
 import { FlyMode } from './player/FlyMode.ts';
 import type { SavedView } from './player/FlyMode.ts';
 import { ReferencePanel } from './ui/ReferencePanel.ts';
+import { FlagSpots } from './spotflags/FlagSpots.ts';
 import STREET_VIEWS from '../tools/dev/street-views.json';
 import type { V5Controller, RenderMode } from './v5/controller.ts';
 import { Driving } from './vehicle/Driving.ts';
@@ -688,6 +689,17 @@ async function boot(): Promise<void> {
     goView: (v) => fly.applyView(v),
     toast: (t) => menu.toast(t, 2.5),
   });
+  // "Flag this spot" (F, list L; desktop only): see docs/flags/README.md.
+  const spots = isTouchDevice() ? null : new FlagSpots({
+    canvas, camera,
+    ground: (x, z) => world.height.sample(x, z),
+    canOpen: () => started && spawnReady && !paused && !mapOpen && !placeOpen && !pickerOpen && !phoneOpen && !carTrip && !document.querySelector('.modal:not(.hidden)'),
+    hold: (on) => { paused = on; if (on) fly.velocity.set(0, 0, 0); syncInput(); },
+    info: () => ({ hour: world.hour, rain: world.weather.rain, quality: qualityName, mode: fly.active ? 'fly' : driving.active ? 'drive' : 'walk', render: v5?.mode ?? 'v4' }),
+    viewUrl: (v) => fly.viewUrl(v),
+    goView: (v) => fly.applyView(v),
+    toast: (t) => menu.toast(t, 3),
+  });
 
   input.on('interact', () => {
     if (!started || paused || mapOpen) return;
@@ -898,6 +910,7 @@ async function boot(): Promise<void> {
         window.setTimeout(() => URL.revokeObjectURL(a.href), 5000);
       }, 'image/png');
     }
+    if (spots?.wanted && !holdDraw && !startHold) spots.capture(); // (same task as the render, like the screenshot)
 
     fpsAcc += rawDt;
     fpsFrames++;
@@ -951,7 +964,7 @@ async function boot(): Promise<void> {
   // Debug / automated-test hook.
   (window as any).__k3d = {
     world, player, camera, tpc, input, renderer, minimap, gps, menu, placePanel, steps, v5, fly, refPanel, driving, mobile, life, play, adaptive, roofMask,
-    geoToWorld, worldToGeo,
+    geoToWorld, worldToGeo, spots,
     /** Protected landmarks that reached a generic building generator (must stay empty). */
     landmarkGuard: guardViolations,
     get fps() { return fps; },

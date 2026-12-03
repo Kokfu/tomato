@@ -78,6 +78,9 @@ roads (three kinds more 30 m from that car). Walk up to one and press **E**.
 | R | Put the vehicle back on the last valid road position |
 | P | OP fly mode (the vehicle brakes to a stop while it is on) |
 
+**Flag this spot** (desktop, walking, driving or flying): **F** marks a view that does not match the real place, with a
+note; **L** lists the flags and sends them to the project in one go. See [docs/flags/README.md](docs/flags/README.md).
+
 On touch devices: left joystick to move, drag anywhere else to look, pinch to zoom, **RUN** toggles running, **JUMP**
 jumps; on-screen buttons drive, sound the horn and open the phone. Key bindings live in `KEY_BINDINGS` in
 `src/player/Input.ts`.
