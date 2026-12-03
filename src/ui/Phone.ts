@@ -26,7 +26,7 @@ export interface PhoneStatus {
   vehicle: {
     name: string; driving: boolean; damage: number; repair: string | null; canRepair: boolean;
     /** E1b: the meter of a hired vehicle (running while it is driven); null for the player's own or without hire. */
-    hire?: { kind: string; owed: string; time: string; rate: string } | null;
+    hire?: { kind: string; owed: string; time: string; rate: string; /** Street cars: what buying it costs ("RM 650.00"), null when it cannot be bought. */ buy?: string | null } | null;
     /** What the Vehicles app says about taking vehicles. */
     note?: string;
   };
@@ -53,7 +53,7 @@ export interface PhoneHost {
   studies(): {key:string; place:string; caption:string}[];
   light():string;
   observeLight(id:string,choice:number):string;
-  fleet(): { stock:{name:string; price:number; detail:string}[]; kind:string; owned:{id:string; name:string; selected:boolean}[]; price:number|null; affordable:boolean };
+  fleet(): { stock:{name:string; price:number; detail:string}[]; kind:string; owned:{id:string; name:string; selected:boolean}[]; price:number|null; affordable:boolean; full?:boolean };
   locateOwned(id:string):void;
   /** Street cars: parked vehicles shown on the minimap (null: not offered). */
   mapCars():boolean|null;
@@ -121,6 +121,8 @@ export class Phone {
   private stampId = '';
   private nearbyChild: Screen | null = null;
   private note = '';
+  /** Street cars: the hire card's "Buy this one" opens the Vehicles app with the confirmation already asked. */
+  private confirmBuy = false;
   private token = 0;
   /** E1a: how many times the find screen has redrawn itself while the places load. */
   private findWaits = 0;
@@ -236,6 +238,9 @@ export class Phone {
     const meter = el('div', 'ph-place', h.owed);
     meter.id = 'ph-meter';
     card.append(el('b', '', `${h.kind} on hire`), meter, el('div', 'ph-sub', `${h.time} at ${h.rate} · ${st.vehicle.driving ? 'the meter is running' : 'stopped while you are out'}`));
+    // street cars: buy the one on hire straight from its card (the Vehicles app asks to confirm)
+    // (not beside a job card: upright, the two cards and the apps only just fit)
+    if (h.buy && this.host.apps && this.screen !== 'garage' && !st.job) card.append(this.row(`Buy this one · ${h.buy}`, '', 'ph-hire-buy', () => { this.note = ''; this.confirmBuy = true; this.show('garage'); }));
     return card;
   }
 
@@ -840,16 +845,22 @@ export class Phone {
           body.append(stock);
         }
         if (fleet.price !== null) {
+          const confirm = () => {
+            // (one press buys: the row is gone the moment it is pressed, and a stale price is refused by the game)
+            const ok = this.row('Confirm purchase · RM '+fleet.price,'Keep the '+v.name.replace(' (parked)','')+' and end the hire.','ph-confirm-hire',() => {
+              ok.disabled = true;
+              this.note=this.host.buyHire(fleet.price!,fleet.kind); this.show('garage');
+            },true);
+            buy.replaceWith(ok);
+            body.append(this.row('Keep hiring','','ph-keep-hire',() => this.show('garage')));
+          };
           const buy = this.row('Buy this '+v.name.replace(' (parked)','')+' · RM '+fleet.price,
-            fleet.affordable ? 'Own this vehicle and end its hire meter.' : 'Earn more RM to buy this vehicle.','ph-buy-hire',() => {
-              buy.replaceWith(this.row('Confirm purchase · RM '+fleet.price,'Keep the '+v.name+' and end the hire.','ph-confirm-hire',() => {
-                this.note=this.host.buyHire(fleet.price!,fleet.kind); this.show('garage');
-              },true));
-              body.append(this.row('Keep hiring','','ph-keep-hire',() => this.show('garage')));
-            });
+            fleet.affordable ? 'Own this vehicle and end its hire meter.' : 'Earn more RM to buy this vehicle.','ph-buy-hire',confirm);
           buy.disabled = !fleet.affordable;
           body.append(buy);
-        }
+          if (this.confirmBuy && fleet.affordable) confirm();
+        } else if (st.vehicle.hire && fleet.full) body.append(el('div','ph-sub','Your garage is full: you cannot buy another vehicle.'));
+        this.confirmBuy = false;
         this.noteLine();
       }
       if (v.repair) {

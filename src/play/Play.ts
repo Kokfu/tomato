@@ -60,6 +60,7 @@ import { loadSave, writeSave } from './save.ts';
 import type { SavedVehicle } from './save.ts';
 import { currentVehicle, freshSave2, loadProgress, migrateV1, setCurrentVehicle, toV1, writeSave2 } from './save2.ts';
 import type { Hire, Owned, Save2, Walker } from './save2.ts';
+import { buyHired, buyPrice, fleetFull, hirePurchasePrice } from './ownership.ts';
 import { canHire, hirePrice, meterOwed, meterView, perMinute, unlockFee } from './hire.ts';
 import { emptyLedger, incomeRows, recordIncome, recordSpending, spendingRows, totalIncome, totalSpending } from './ledger.ts';
 import type { IncomeCategory, LedgerRow, SpendCategory } from './ledger.ts';
@@ -69,6 +70,12 @@ import type { ServiceGroup, ServicePlace, ServicePlaces } from './services.ts';
 
 /** A vehicle standing parked: one placed by the rule (`key`), or one the player left behind (`owned`: their own). */
 export interface Parked extends ParkedDraw { drive: DriveKind; key: string | null; chunk: string | null; owned?: string | null }
+
+/** Street cars: the kinds the Vehicles app lists as for sale (bought by hiring one and buying it), and what it says of each. */
+const BUYABLE: readonly DriveKind[] = ['kapcai', 'hatch', 'taxi', 'pickup'];
+const KIND_DETAIL: Record<DriveKind, string> = {
+  hatch: 'Small and easy to park', kapcai: 'Narrow and quick off the mark', taxi: 'Carries fare-paying passengers', pickup: 'Heavier road handling',
+};
 
 /** Street cars: whether the minimap shows the parked vehicles near the player (default on). */
 const MAP_CARS_KEY = 'k3d.mapCars';
@@ -290,12 +297,14 @@ export class Play {
         return 'View collected'+(reward ? ' · +RM '+reward : '')+(saved ? '.' : ' in this tab.');
       },
       fleet: () => ({
-        owned:this.book.owned.map(o => ({ id:o.id, name:KIND_NAME[o.kind], selected:o.id===this.book.using })),
-        stock: this.hireOn ? (['kapcai','taxi','pickup'] as const).filter(kind => !this.book.owned.some(v => v.kind === kind)).map(kind => ({
-          name:KIND_NAME[kind], price:tuning('vehicles')[kind === 'kapcai' ? 'usedKapcai' : kind],
-          detail:kind === 'kapcai' ? 'Narrow and quick off the mark' : kind === 'taxi' ? 'Carries fare-paying passengers' : 'Heavier road handling',
-        })) : [],
+        owned:this.book.owned.map((o,i,all) => {
+          // (two of one kind are told apart by their order: "Car", "Car 2")
+          const same = all.slice(0,i).filter(q => q.kind === o.kind).length;
+          return { id:o.id, name:KIND_NAME[o.kind]+(same ? ' '+(same+1) : ''), selected:o.id===this.book.using };
+        }),
+        stock: this.hireOn ? BUYABLE.map(kind => ({ name:KIND_NAME[kind], price:buyPrice(kind), detail:KIND_DETAIL[kind] })) : [],
         kind:host.driving.kind, price:this.purchasePrice(), affordable:this.money >= (this.purchasePrice() ?? Infinity),
+        full: fleetFull(this.book),
       }),
       mapCars: () => (this.hireOn ? this.mapCars : null),
       setMapCars: (on) => {
@@ -310,15 +319,16 @@ export class Play {
         void host.minimap.routeTo(this.target('owned-'+id,KIND_NAME[o.kind],p.x,p.z),'walk');
       },
       buyHire: (expectedPrice,expectedKind) => {
-        const price = this.purchasePrice(), d = host.driving, s = this.book;
-        if (price === null || price !== expectedPrice || d.kind !== expectedKind || this.movingCar()) return 'Stop your hired vehicle to buy it.';
-        if (!this.debit('vehicles',price)) return 'There is not enough in your wallet.';
-        let id = d.kind+'-owned';
-        while (s.owned.some(o => o.id === id)) id += 'x';
-        s.owned.push({id,kind:d.kind,paint:d.paint,damage:d.damage,fuel:s.hire!.fuel,upgrades:{engine:0,brakes:0,tyres:0},at:null});
-        s.using=id;
-        s.hire=null;
-        return this.save() ? 'Vehicle purchased. The hire meter has stopped.' : 'Vehicle purchased in this tab. Storage unavailable.';
+        // street cars: ownership.ts decides; the money is taken once, and only when every check has passed
+        if (this.movingCar()) return 'Stop your hired vehicle to buy it.';
+        if (!this.hireOn) return 'Nothing on hire to buy.';
+        const d = host.driving;
+        // (the hire's place brought up to date first; with nothing on hire there is nothing to buy, and none is made)
+        if (this.book.hire) setCurrentVehicle(this.book, null, this.vehicleNow());
+        const r = buyHired(this.book, { price: expectedPrice, kind: expectedKind }, { kind: d.kind, paint: d.paint, damage: d.damage }, (price) => this.debit('vehicles', price));
+        if (!r.ok) return r.reason === 'money' ? 'There is not enough in your wallet.' : r.reason === 'full' ? `You own ${tuning('vehicles').fleetMax} vehicles already: that is as many as you can keep.` : r.reason === 'nothing' ? 'Nothing on hire to buy.' : 'The price has changed: look again before buying.';
+        this.phone.meterTick();
+        return this.save() ? `${KIND_NAME[d.kind]} bought for ${formatRM(r.price)}. It is yours; the hire meter has stopped.` : 'Vehicle purchased in this tab. Storage unavailable.';
       },
       profile: () => ({
         career: careerProfile(this.book), finishes: finishes(this.book), paint:host.driving.paint, owned:!!this.book.using,
@@ -1075,7 +1085,7 @@ export class Play {
       } : null,
       vehicle: {
         name: `${KIND_NAME[d.kind]}${d.active ? '' : ' (parked)'}`, driving: d.active, damage: d.damage, repair: cost > 0 ? formatRM(cost) : null, canRepair: this.money >= cost,
-        hire: h ? { kind: KIND_NAME[h.kind], ...meterView(h.kind, h.minutes) } : null,
+        hire: h ? { kind: KIND_NAME[h.kind], ...meterView(h.kind, h.minutes), buy: this.purchasePrice() !== null ? formatRM(this.purchasePrice()!) : null } : null,
         note: this.hireOn ? `${mine ? `Your own ${KIND_NAME[mine.kind].toLowerCase()} costs nothing. ` : ''}Other parked vehicles are for hire: walk up to one. ${this.prices.kapcai} (a taxi ${formatRM(perMinute('taxi'))} a minute), only while you drive it.` : undefined,
       },
       stats: `${this.stats.delivery} deliveries · ${this.stats.taxi} fares · ${formatRM(this.stats.earned)} earned`,
@@ -1106,10 +1116,7 @@ export class Play {
   }
 
   private purchasePrice(): number | null {
-    const hire = this.book.hire;
-    if (!this.hireOn || !hire || this.book.owned.some(o => o.kind===hire.kind)) return null;
-    const prices = tuning('vehicles');
-    return hire.kind === 'kapcai' ? prices.usedKapcai : hire.kind === 'pickup' ? prices.pickup : hire.kind === 'taxi' ? prices.taxi : null;
+    return this.hireOn ? hirePurchasePrice(this.book) : null;
   }
 
   private endStop(message: string): void {

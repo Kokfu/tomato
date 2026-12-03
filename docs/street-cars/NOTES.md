@@ -23,3 +23,18 @@ Design calls made with defaults (sent to the owner on 2026-12-04; change them in
 - Vehicles app: a toggle row `#ph-map-cars` ("Vehicles on the minimap: on/off"), kept per browser in
   `localStorage['k3d.mapCars']` (default on). Off with `?econ=0` / no `hire` flag (row hidden).
 - Specs `econ-e1b(-touch)` now expect "Hire this kapcai".
+
+## Step 2: buy the car you're hiring
+
+- `src/play/ownership.ts` (pure, `tests/unit/street-cars-own.test.ts`): `buyPrice(kind)` from `economy.json`
+  `vehicles` (new `hatch: 650`; kapcai = `usedKapcai`), `fleetFull` (`vehicles.fleetMax: 8`), `newOwnedId`
+  (`kapcai-owned`, `kapcai-owned-2`...), and `buyHired`, which checks everything **before** `pay()` is called and
+  changes the save only after the money is taken. A second press finds no hire: no second charge, no second vehicle.
+  A stale confirmation (kind or price changed) is refused uncharged.
+- The Gameplay-04 garage flow (`#ph-buy-hire` → `#ph-confirm-hire`, spec `garage-purchase.spec.ts`) now goes through
+  it, for every kind and for a second vehicle of a kind the player already owns (the old one-per-kind rule is gone).
+  The confirm button disables itself on the first press.
+- The hire card on the phone's home screen has **Buy this one · RM x** (`#ph-hire-buy`), which opens Vehicles with
+  the confirmation already asked. Not shown beside a job card (upright phone space, see `kuching-gameplay-04`).
+- Owned list names two of a kind "Car", "Car 2". The "Available vehicles" list shows every buyable kind with its price.
+- Bought vehicle: its paint, damage and place come with it; it is the vehicle in use; saved at once.
