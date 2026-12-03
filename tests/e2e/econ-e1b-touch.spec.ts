@@ -80,6 +80,47 @@ test.describe('E1b hire and own by touch', () => {
     expect(issues.errors).toEqual([]);
   });
 
+  test('a job and a hire together: the upright home does not scroll, the activities are one tap away', async ({ page }) => {
+    test.setTimeout(240_000);
+    const issues = watch(page);
+    await openWith(page, { 'k3d.save2': save2With(10) });
+    await startAtCar(page);
+    await standBy(page, { key: STARTER_KAPCAI });
+    await page.locator('#car-prompt').tap();
+    await frames(page, 10);
+    await page.locator('#btn-phone').tap();
+    await page.locator('#ph-app-jobs').tap();
+    await page.locator('#ph-delivery').tap();
+    await expect(page.locator('.ph-offer').first()).toBeVisible({ timeout: 30_000 });
+    await page.locator('.ph-offer').first().tap();
+    await expect(page.locator('#phone')).toBeHidden();
+    await page.locator('#btn-phone').tap();
+    await expect(page.locator('#ph-job')).toBeVisible();
+    await expect(page.locator('#ph-hire')).toBeVisible();
+
+    const home = ['ph-route', 'ph-cancel', ...APPS, 'ph-more'];
+    const upright = page.viewportSize()!;
+    for (const size of [{ width: 360, height: 800 }, { width: 390, height: 844 }]) {
+      await page.setViewportSize(size);
+      await frames(page, 4);
+      await fits(page, home);
+      const low = await page.evaluate((ids) => ids.filter((id) => document.getElementById(id)!.getBoundingClientRect().height < 44), ['ph-route', 'ph-cancel', 'ph-save', 'ph-pause', 'ph-more']);
+      expect(low).toEqual([]);
+      const cut = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#phone .ph-body *')].filter((e) => e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0).map((e) => e.id || e.textContent));
+      expect(cut).toEqual([]);
+    }
+    await page.setViewportSize(upright);
+    await frames(page, 4);
+
+    await page.locator('#ph-more').tap();
+    const activities = ['ph-nearby', 'ph-daily', 'ph-shops', 'ph-profile', 'ph-passport', 'ph-adventure'];
+    await fits(page, activities);
+    await page.locator('#ph-profile').tap();
+    await page.locator('#phone .ph-back').tap();
+    await expect(page.locator('#ph-more')).toBeVisible();
+    expect(issues.errors).toEqual([]);
+  });
+
   test('?econ=0: the kapcai is taken for free by a tap', async ({ page }) => {
     const issues = watch(page);
     await openWith(page, {}, './?econ=0');

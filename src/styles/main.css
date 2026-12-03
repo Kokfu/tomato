@@ -516,7 +516,13 @@ body.touch-drive #hud:has(#gps-panel:not(.hidden)) #wallet { display: none; }
 /* (with a job in hand the job card takes the room: Nearby activities shares the first row) */
 #phone .ph-body:has(> #ph-job) #ph-nearby { grid-column: auto; }
 #phone .ph-body:has(> #ph-job) #ph-nearby .ph-sub { display: none; }
+/* (with a hire card too, upright, the activities move behind the "Activities" button and the card buttons are full size) */
+@media (min-height: 521px) {
+  #phone .ph-body:has(> #ph-job):has(> #ph-hire) > .ph-activities { display: none; }
+  #phone .ph-body:has(> #ph-job):has(> #ph-hire) .ph-btns .ph-row { min-height: 44px; }
+}
 @media (max-height: 520px) {
+  #phone #ph-more { display: none; }
   #phone:has(.ph-activities) { width: min(640px, calc(100vw - 24px)); }
   #phone .ph-body:has(> .ph-activities) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: max-content; align-content: start; column-gap: 8px; }
   #phone .ph-body:has(> .ph-activities) > :is(.ph-job, .ph-note, .ph-btns:not(.ph-activities)) { grid-column: 1 / -1; }

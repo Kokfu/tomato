@@ -102,7 +102,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
   return e;
 }
 
-type Screen = 'press' | 'shops' | 'home' | JobKind | 'garage' | 'jobs' | 'map' | 'wallet' | 'find' | 'adventure' | 'passport' | 'verse' | 'nearby' | 'daily' | 'profile' | 'studies' | 'echo';
+type Screen = 'press' | 'shops' | 'home' | JobKind | 'garage' | 'jobs' | 'map' | 'wallet' | 'find' | 'adventure' | 'passport' | 'verse' | 'nearby' | 'daily' | 'profile' | 'studies' | 'echo' | 'activities';
 
 export class Phone {
   open = false;
@@ -303,6 +303,18 @@ export class Phone {
     );
     const foot = el('div', 'ph-btns');
     foot.append(this.saveRow(''), this.pauseRow());
+    const activities = this.activities();
+    if (activities.childElementCount) {
+      this.body.append(activities);
+      // (a job card and a hire card together leave no room upright: there the stylesheet shows this button instead)
+      if (st.job && hire) foot.append(this.row('Activities', '', 'ph-more', () => { this.note = ''; this.show('activities'); }));
+    }
+    this.body.append(grid, foot);
+    this.noteLine();
+  }
+
+  /** Gameplay-04: the buttons for what there is to do nearby (empty when there is nothing). */
+  private activities(): HTMLElement {
     const story = this.host.adventure?.();
     const activities = el('div','ph-btns ph-activities');
     if (story) activities.append(this.row('Which Cat?', story.eyebrow === 'ENVELOPE DELIVERED' ? 'Adventure journal' : story.title === 'Which Cat?' ? 'A message from a friend' : story.title, 'ph-adventure', () => { this.note = ''; this.show('adventure'); }, true));
@@ -315,9 +327,7 @@ export class Phone {
       activities.append(this.row('Player profile','Achievements and vehicle finishes','ph-profile',() => { this.note=''; this.show('profile'); }));
       activities.append(this.row('Kuching Passport', next ? next.name+' · '+next.distance+' m' : 'Collection complete', 'ph-passport', () => { this.note=''; this.show('passport'); }));
     }
-    if (activities.childElementCount) this.body.append(activities);
-    this.body.append(grid, foot);
-    this.noteLine();
+    return activities;
   }
 
   /** E0: money earned and spent by category, this session and in all. */
@@ -560,6 +570,11 @@ export class Phone {
         this.pauseRow(),
       );
       this.noteLine();
+      return;
+    }
+    if (screen === 'activities') {
+      this.title.textContent = 'Activities';
+      this.body.append(this.activities());
       return;
     }
     if (screen === 'nearby') return this.nearbyScreen(st);

@@ -82,3 +82,8 @@ Matched A/B between two production builds: **HEAD** `08c2d79` (clean worktree, n
 **Verdict: no measurable change.** The desktop is identical. On the phone the mean frame time is unchanged and the gameplay code's own per-frame time is 0.01 ms. The p95 leans +1.1 ms against the working tree, in 6 of 10 pairs, but the interval includes zero and the pair differences ran from −2.5 to +3.9 ms. A small p95 cost of up to ~2.5 ms is therefore not ruled out. Both builds stay far above the 33 ms target (p95 ≈ 45 ms); that gap predates Gameplay 04.
 
 The phone was measured over adb/CDP with the existing `phone-bench.sh`; the Chrome debugging forward was already in place and was not refused. Measurement only: no game, renderer or tool source changed. Nothing committed.
+
+## Phone home with job and hire cards (Claude) · 3 December 2026
+Closes the upright-phone gap in the follow-up above. With both a job and a hire card, an upright home hides the activity grid and shows one **Activities** button beside Save and Pause; it opens the same six buttons on their own screen. The job-card and foot buttons are 44 px high in that state. Landscape is unchanged (87 / 117 px of scroll at 844x390 / 800x360, as on `b320e90`). `Phone.ts` `appsHome` / `activities()`, end of `main.css`, new test in `econ-e1b-touch.spec.ts`.
+
+Measured: no vertical or horizontal overflow at 360x800, 390x844 and 375x812. `tsc` clean, `npm test` 529/529, build passed, all `*touch*` specs, layout, econ-e0 and econ-e1b: 45/45. Screenshot: `reports/gameplay-04/home-job-hire-360.png`. Emulated phone only; no performance run (no per-frame code). Not committed.
