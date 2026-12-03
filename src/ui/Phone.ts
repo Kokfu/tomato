@@ -55,6 +55,9 @@ export interface PhoneHost {
   observeLight(id:string,choice:number):string;
   fleet(): { stock:{name:string; price:number; detail:string}[]; kind:string; owned:{id:string; name:string; selected:boolean}[]; price:number|null; affordable:boolean };
   locateOwned(id:string):void;
+  /** Street cars: parked vehicles shown on the minimap (null: not offered). */
+  mapCars():boolean|null;
+  setMapCars(on:boolean):void;
   buyHire(price:number,kind:string):string;
   profile(): { career:ReturnType<typeof import('../play/profile.ts').careerProfile>; finishes:ReturnType<typeof import('../play/profile.ts').finishes>; paint:number; owned:boolean; days:number; best?:number };
   paint(id:string):string;
@@ -823,6 +826,12 @@ export class Phone {
           });
           row.disabled = v.driving;
           body.append(row);
+        }
+        const dots = this.host.mapCars();
+        if (dots !== null) {
+          const t = this.row(dots ? 'Vehicles on the minimap: on' : 'Vehicles on the minimap: off','Blue: for hire nearby · green: your own','ph-map-cars',() => { this.host.setMapCars(!dots); this.show('garage'); });
+          t.setAttribute('aria-pressed',String(dots));
+          body.append(t);
         }
         if (fleet.stock.length) {
           const stock=el('details');

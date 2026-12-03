@@ -70,6 +70,12 @@ import type { ServiceGroup, ServicePlace, ServicePlaces } from './services.ts';
 /** A vehicle standing parked: one placed by the rule (`key`), or one the player left behind (`owned`: their own). */
 export interface Parked extends ParkedDraw { drive: DriveKind; key: string | null; chunk: string | null; owned?: string | null }
 
+/** Street cars: whether the minimap shows the parked vehicles near the player (default on). */
+const MAP_CARS_KEY = 'k3d.mapCars';
+function readMapCars(): boolean {
+  try { return localStorage.getItem(MAP_CARS_KEY) !== '0'; } catch { return true; }
+}
+
 export interface PlayHost {
   world: WorldManager;
   player: PlayerController;
@@ -183,6 +189,10 @@ export class Play {
   private readonly hireOn = getFlags().hire;
   /** E1b: the hire price of each kind, as the take prompt shows it (worked out once, not every frame). */
   private readonly prices = { hatch: hirePrice('hatch'), kapcai: hirePrice('kapcai'), taxi: hirePrice('taxi'), pickup: hirePrice('pickup') } satisfies Record<DriveKind, string>;
+  /** Street cars: what the take prompt says over the price ("Hire this saloon"), worked out once. */
+  private readonly hireLabels = Object.fromEntries(Object.keys(KIND_NAME).map((k) => [k, `Hire this ${KIND_NAME[k as DriveKind].toLowerCase()}`])) as Record<DriveKind, string>;
+  /** Street cars: the parked vehicles near the player are shown on the minimap (the Vehicles app turns it off; kept per browser). */
+  private mapCars = readMapCars();
   /** E1b: what the meter of the hire in progress has run up so far (taken, or let go while the wallet was empty). */
   private meterTaken = 0;
   private meterAcc = 0;
@@ -287,6 +297,12 @@ export class Play {
         })) : [],
         kind:host.driving.kind, price:this.purchasePrice(), affordable:this.money >= (this.purchasePrice() ?? Infinity),
       }),
+      mapCars: () => (this.hireOn ? this.mapCars : null),
+      setMapCars: (on) => {
+        this.mapCars = on;
+        try { localStorage.setItem(MAP_CARS_KEY, on ? '1' : '0'); } catch { /* storage unavailable: this session only */ }
+        this.stale = true;
+      },
       locateOwned: id => {
         const o = this.book.owned.find(v => v.id === id);
         if (!o) return;
@@ -1351,6 +1367,8 @@ export class Play {
           if (draw.length > budget) { draw.sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)); draw.length = budget; }
         }
         life.parked = draw;
+        // street cars: the minimap draws the same list (no scan of its own)
+        this.host.minimap.vehicles = this.hireOn && this.mapCars ? draw : null;
         // vehicles the player left standing are in the traffic's way like the player's own
         const obs = this.obstacles;
         let n = 0;
@@ -1395,6 +1413,7 @@ export class Play {
     // (the player's own vehicle, when it is in reach too, is what E gets into)
     driving.nearKind = near && inputOn ? near.drive : null;
     driving.nearPrice = near && inputOn && this.hireOn && !near.owned ? this.prices[near.drive] : null;
+    driving.nearLabel = driving.nearPrice && near ? this.hireLabels[near.drive] : null;
 
     if (this.stopRun) {
       if (!driving.active) this.endStop('Practice ended when you left the vehicle.');

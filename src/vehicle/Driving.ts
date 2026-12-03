@@ -47,6 +47,8 @@ export class Driving {
   nearKind: DriveKind | null = null;
   /** E1b: the hire price of that parked vehicle, shown under the prompt ("RM 2.00 + RM 0.30 a minute"); null when it costs nothing. */
   nearPrice: string | null = null;
+  /** Street cars: what the prompt says for that vehicle ("Hire this saloon", "Ask to borrow this SUV"); null: the usual words. */
+  nearLabel: string | null = null;
   /** True while the player is in the car. */
   active = false;
   /** True once the car stands on loaded ground at its starting place. */
@@ -352,7 +354,7 @@ export class Driving {
     this.model.marker.visible = far < 260;
     // (the player's own vehicle comes first; `nearKind` is a parked one within reach, set by Play)
     const own = this.canEnter(player), what = own ? this.kind : this.nearKind;
-    this.setPrompt(promptAllowed && what ? 'enter' : null, what ?? this.kind, own ? null : this.nearPrice);
+    this.setPrompt(promptAllowed && what ? 'enter' : null, what ?? this.kind, own ? null : this.nearPrice, own ? null : this.nearLabel);
   }
 
   /** At the wheel, once per frame: "Exit Car" while the car is nearly stopped. */
@@ -362,16 +364,19 @@ export class Driving {
 
   private promptWhat: DriveKind = 'hatch';
   private promptPrice: string | null = null;
-  private setPrompt(kind: 'enter' | 'exit' | null, what: DriveKind = this.kind, price: string | null = null): void {
-    if (kind === this.promptKind && (!kind || (what === this.promptWhat && price === this.promptPrice))) return;
+  private promptLabel: string | null = null;
+  private setPrompt(kind: 'enter' | 'exit' | null, what: DriveKind = this.kind, price: string | null = null, label: string | null = null): void {
+    if (kind === this.promptKind && (!kind || (what === this.promptWhat && price === this.promptPrice && label === this.promptLabel))) return;
     this.promptKind = kind;
     this.promptWhat = what;
     this.promptPrice = price;
+    this.promptLabel = label;
     this.prompt.classList.toggle('hidden', !kind);
     if (kind) {
-      // (the car keeps its V8 wording; the other kinds are named; E1b: a vehicle for hire says so, with its price)
+      // (the car keeps its V8 wording; the other kinds are named; E1b: a vehicle for hire says so, with its price;
+      // street cars: Play may word it itself, "Hire this saloon")
       const bike = what === 'kapcai', name = KIND_NAME[what];
-      const text = kind === 'exit' ? (bike ? 'Get off' : `Exit ${name}`) : price ? `Hire ${name}` : bike ? 'Ride Kapcai' : `Enter ${name}`;
+      const text = kind === 'exit' ? (bike ? 'Get off' : `Exit ${name}`) : label ?? (price ? `Hire ${name}` : bike ? 'Ride Kapcai' : `Enter ${name}`);
       this.prompt.innerHTML = `<kbd>E</kbd>${text}`;
       if (price && kind === 'enter') {
         const small = document.createElement('small');

@@ -153,6 +153,14 @@ export class Minimap {
   services: { near: readonly ServicePlace[]; goal: ServicePlace | null; goalId: string } | null = null;
   /** E1a: the place icons the last minimap frame drew (tests). */
   readonly servicesDrawn: ServicePlace[] = [];
+  /**
+   * Street cars: the parked vehicles near the player, as the play loop last worked them out (its own list, refreshed
+   * five times a second, never scanned here): those for hire as small blue squares, the player's own as green ones.
+   * Null: none drawn (the phone's toggle, or `?econ=0`).
+   */
+  vehicles: readonly { x: number; z: number; owned?: string | null }[] | null = null;
+  /** Street cars: how many vehicle squares the last minimap frame drew (tests). */
+  vehiclesDrawn = 0;
   /** Called after every route change (GPS panel refresh). */
   onNavChange: (() => void) | null = null;
   private navEl!: HTMLElement;
@@ -511,6 +519,22 @@ export class Minimap {
     const nav = this.nav;
     if (nav?.route) drawRoute(g, nav.route, toScreen, 4 * dpr, (i) => nav.connectorOk[i] === true, this.routeColor(nav));
     if (nav?.stop) { const [sx, sy] = toScreen(nav.stop.x, nav.stop.z); drawStop(g, sx, sy, 5 * dpr); }
+
+    // street cars: the parked vehicles near the player, small squares under the places and landmarks
+    this.vehiclesDrawn = 0;
+    if (this.vehicles?.length) {
+      const h = 2.6 * dpr;
+      g.lineWidth = 1 * dpr;
+      g.strokeStyle = '#ffffff';
+      for (const v of this.vehicles) {
+        const [x, y] = toScreen(v.x, v.z);
+        if (Math.hypot(x - R, y - R) > R - h * 2) continue;
+        g.fillStyle = v.owned ? '#2fbf6a' : '#2f8fe0';
+        g.fillRect(x - h, y - h, h * 2, h * 2);
+        g.strokeRect(x - h, y - h, h * 2, h * 2);
+        this.vehiclesDrawn++;
+      }
+    }
 
     // E1a: places to spend on near the player, under the landmarks; the GPS's goal larger, with a ring
     const svc = this.services, drawn = this.servicesDrawn;
