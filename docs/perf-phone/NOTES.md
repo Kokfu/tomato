@@ -13,6 +13,14 @@ Chrome 158) over adb, Low preset, 360×700 CSS px, 450×875 buffer at full Low r
   road). `tools/dev/phone-ab-summary.mjs` prints p95, mean frame, median, render JS, calls, triangles, scale.
 - Small changes are judged on the **mean frame time** (p95 moves in vsync steps of 16.7 ms on this phone).
 
+## Result
+
+The budget is met on the phone with adaptation on: p95 A 27.4, C 23.1, E 21.7, F 20.7 ms (head: 35.1, 34.3, 30.1,
+29.5). One change needs the owner's OK: on Low the five round HUD buttons lose their backdrop blur (2d, screenshots
+in `hud-blur-before-after.jpg`). It is most of the gain: without it (`?blur=1`) the old town stays over budget even at
+the 0.75 floor (A ~35 ms p95, measured with 2a + 2b at 0.75 in the scale series). Everything else keeps the picture.
+If the owner declines, the alternative is a lower floor: 0.65 met the budget in A and C before 2d (32.9 / 32.0).
+
 ## Step 1: baseline at `881a412` against P3 (`8a5f18a`), adaptation ON (`--adapt --settle=60`), 3 rounds
 
 | p95 ms (runs) | A | C | E | F |
@@ -146,6 +154,35 @@ more), and has headroom only when under 5 % are (and the mean is under 18.5 ms, 
 two-vsync frames measure over 33 ms, so p95 ≤ 33 needs fewer than ~15 % of them. Floor (0.75), steps and the crowd
 step are unchanged. Unit test: the phone's A pattern (28 % two-vsync frames at full resolution, none at 0.75) settles
 at 0.8 with no oscillation over 10 minutes.
+
+## Final before/after on the phone
+
+### Adaptation off, full Low resolution (2 balanced rounds; p95 ms, mean ms in brackets)
+
+| | A | C | E | F |
+|---|---|---|---|---|
+| head `881a412` | 43.8 (30.53) | 39.1 (27.03) | 32.4 (21.88) | 30.1 (20.56) |
+| final, blur kept (`?blur=1`) | 39.6 (28.78) | 38.2 (26.21) | 32.1 (21.60) | 29.9 (20.33) |
+| **final** | **36.1** (21.03) | **33.0** (18.74) | **21.8** (16.89) | **20.7** (16.75) |
+
+Render JS on the phone, head → final: A 9.65 → 7.89, C 8.33 → 7.25 ms. Draw calls and triangles unchanged.
+
+### Adaptation on (`--adapt --settle=60`)
+
+2 balanced rounds, final = everything above (build of `196ee3c`); p95 ms, mean ms in brackets, settled render scale:
+
+| | A | C | E | F |
+|---|---|---|---|---|
+| P3 `8a5f18a` (Step 1, 3 rounds) | 34.2 (23.74), 0.75 | 32.6 (22.21), 0.75 | 29.9 (19.69), 0.75–0.95 | 29.3 (19.68), 0.8–1 |
+| head `881a412` | 35.1 (25.09), 0.75 | 34.3 (23.36), 0.75 | 30.1 (19.71), 0.85–0.95 | 29.5 (19.82), 0.95 |
+| **final** | **27.4** (17.48), 0.8 | **23.1** (17.21), 0.9–0.95 | **21.7** (16.88), 1 | **20.7** (16.75), 1 |
+
+Frames at two vsyncs in A: head 47–48 %, final 5–6 % (over 33.0 ms: 15 % → 2–3 %). E and F now run at full resolution
+the whole way; A settles at 0.8 (was at the 0.75 floor with the crowd step taken). Adaptation changes per scenario:
+A 4 (the descent), C 5–6 (one step up undone, then backed off), E 3–6 (short dips while chunks stream), F 0.
+
+(The adaptation-off "final" build above is `a8e3ca8` without the 86 % button fill and the controller change; neither
+matters with adaptation off.)
 
 ## Desktop and High: no regression
 
