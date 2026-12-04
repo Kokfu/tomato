@@ -22,25 +22,25 @@ test('every hazed shader carries the sky-haze uniforms, shared by reference', ()
   }
   const merged = THREE.UniformsUtils.merge([THREE.UniformsLib.fog, { uTime: { value: 0 } }]);
   assert.equal(merged.fogHorizon.value, SKY_FOG.fogHorizon.value, 'a ShaderMaterial made from UniformsLib.fog shares them too');
-  // the haze colour comes from the per-vertex sky colour, from the linear horizon (not fogColor, sRGB on the canvas)
-  assert.match(THREE.ShaderChunk.fog_fragment, /kFogColor = linearToOutputTexel\( vec4\( vFogSky, 1\.0 \) \)/);
-  // canvas path: tone mapped and encoded per vertex, never per pixel (the real phone's p95, docs/realism/phone-check)
-  assert.match(THREE.ShaderChunk.fog_fragment, /#ifdef TONE_MAPPING\s+vec3 kFogColor = vFogOut;/);
+  // one packed half-precision varying (colour, distance); the linear sky colour is encoded per pixel off the canvas
+  assert.match(THREE.ShaderChunk.fog_pars_vertex, /varying mediump vec4 vFogP;/);
+  assert.match(THREE.ShaderChunk.fog_pars_fragment, /varying mediump vec4 vFogP;/);
+  assert.match(THREE.ShaderChunk.fog_fragment, /kFogColor = linearToOutputTexel\( vec4\( vFogP\.rgb, 1\.0 \) \)/);
+  // canvas path: tone mapped and encoded on the CPU, never per pixel (docs/realism/phone-check) nor per vertex
+  // (docs/perf-phone)
+  assert.match(THREE.ShaderChunk.fog_fragment, /#ifdef TONE_MAPPING\s+vec3 kFogColor = vFogP\.rgb;/);
   assert.doesNotMatch(THREE.ShaderChunk.fog_fragment, /toneMapping\(/);
-  // canvas path: the sky's parts are tone mapped on uniforms only (once per draw) and blended per vertex, never tone
-  // mapped per vertex (+26 % p95 on the real phone)
-  assert.match(THREE.ShaderChunk.fog_vertex, /vFogOut = kFogSkyOf\( d, kFogHOut, kFogOutput\( fogZenith\.rgb \), kFogOutput\( fogHorizon \+ g \) - kFogHOut, kFogOutput\( fogDeck\.rgb \) \);/);
-  assert.doesNotMatch(THREE.ShaderChunk.fog_vertex, /kFogOutput\( (vFogSky|d|col)/);
-  // per vertex with three.js's own tone mapping, picked by the renderer's mode for the frame (fogTone.x, main.ts)
-  assert.match(THREE.ShaderChunk.fog_pars_vertex, /#include <tonemapping_pars_fragment>/);
+  assert.match(THREE.ShaderChunk.fog_vertex, /kFogC = kFogCanvas \? kFogSkyAt\( w, fogHOut, fogZOut, fogGOut, fogKOut \) : kFogSkyAt\( w, fogHorizon, fogZenith\.rgb, fogSunCol \* 0\.41, fogDeck\.rgb \);/);
+  assert.match(THREE.ShaderChunk.fog_vertex, /else if \( kFogNear \) kFogC = kFogCanvas \? fogHOut : fogHorizon;/);
+  // only a program without the sky uniforms still tone maps in the vertex shader (the old haze)
+  assert.equal(THREE.ShaderChunk.fog_vertex.match(/kFogOutput\(/g)?.length, 1);
+  assert.match(THREE.ShaderChunk.fog_vertex, /if \( fogHorizon\.r \+ fogHorizon\.g \+ fogHorizon\.b <= 0\.0 \) kFogC = kFogCanvas \? kFogOutput\( fogColor \) : fogColor;/);
   assert.ok(THREE.ShaderChunk.fog_pars_vertex.includes(`fogTone.x == ${THREE.AgXToneMapping}.0 ? AgXToneMapping( color ) : fogTone.x == ${THREE.NeutralToneMapping}.0 ? NeutralToneMapping( color )`));
-  assert.match(THREE.ShaderChunk.fog_vertex, /if \( ! kFogNear && ! kFogOld \) \{/);
   // phone fix: only hazed vertices work the sky colour out (under 1 % haze it cannot show)
-  assert.match(THREE.ShaderChunk.fog_vertex, /bool kFogNear = fogNear \* vFogDepth < 0\.1 && vFogDepth < fogFar \* 0\.6;/);
+  assert.match(THREE.ShaderChunk.fog_vertex, /bool kFogNear = fogNear \* kFogD < 0\.1 && kFogD < fogFar \* 0\.6;/);
   assert.match(THREE.ShaderChunk.fog_pars_vertex, /uniform float fogNear;/);
   assert.doesNotMatch(THREE.ShaderChunk.fog_vertex, /kFogNear = false;/, 'the bench switch is off without a page');
   assert.match(THREE.ShaderChunk.fog_pars_vertex, /if \( d\.y <= 0\.0 \) return h;/);
-  assert.match(THREE.ShaderChunk.fog_vertex, /vec3 kFogH = kFogOld \? fogColor : fogHorizon/, 'a program without the uniforms keeps the old haze');
 });
 
 test('mean cloud weight of the dome grows with cover and stays within 0..1', () => {
@@ -84,4 +84,22 @@ test('far chunks mark the upper storeys of tall buildings for the window pattern
   addTypedBuilding(tl, low.data.buildings[0].r.map((r) => r.map((v) => v / 100)), 0, 0, ctxAt('low'), lb, new GeoBuf(true));
   assert.equal(marked(lb), 0);
   assert.equal(lb.idx.length, 4 * 6, 'one quad per wall');
+});
+
+// Phone speed (docs/perf-phone/NOTES.md): the canvas path's sky parts are tone mapped and encoded on the CPU. These
+// are the bytes three.js's own GLSL (AgX without v5/pipeline.ts's punch, and Neutral) gave for the day horizon on a GPU.
+test('the CPU tone mapping of the haze matches three.js\'s shader functions', async () => {
+  const { fogOutput } = await import('../../src/world/atmosphere.ts');
+  const h: [number, number, number] = [0.5840784178830671, 0.6866853124288864, 0.7379104087672317];
+  const gpu: [number, number, number[]][] = [
+    [THREE.AgXToneMapping, 1, [182, 188, 190]], [THREE.AgXToneMapping, 1.05, [184, 190, 192]],
+    [THREE.NeutralToneMapping, 1, [195, 210, 218]], [THREE.NeutralToneMapping, 1.05, [199, 215, 223]],
+  ];
+  assert.ok(!THREE.ShaderChunk.tonemapping_pars_fragment.includes('kPunch'), 'this test runs without the V5 pipeline');
+  for (const [tm, e, want] of gpu) {
+    const got = fogOutput(h, tm, e).map((x) => x * 255);
+    got.forEach((v, i) => assert.ok(Math.abs(v - want[i]) <= 1, `${tm} @${e}: ${got.map((x) => x.toFixed(1))} vs ${want}`));
+  }
+  // no tone mapping: sRGB encoding only
+  assert.ok(Math.abs(fogOutput([0.5, 0.5, 0.5], THREE.NoToneMapping, 1)[0] - 0.7353569) < 1e-4);
 });

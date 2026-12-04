@@ -20,7 +20,7 @@ import { GameMenu } from './ui/GameMenu.ts';
 import { Minimap } from './ui/Minimap.ts';
 import { GpsPanel } from './ui/GpsPanel.ts';
 import { MobileControls } from './ui/MobileControls.ts';
-import { QUALITY, defaultQuality, isTouchDevice } from './ui/GraphicsSettings.ts';
+import { QUALITY, applyHudBlur, defaultQuality, isTouchDevice } from './ui/GraphicsSettings.ts';
 import { startAdaptive, applyDetail, setAdaptive } from './ui/adaptiveApply.ts';
 import { LowCar } from './vehicle/lowCar.ts';
 import type { QualityName } from './ui/GraphicsSettings.ts';
@@ -37,7 +37,7 @@ import { ControlsHelp } from './ui/ControlsHelp.ts';
 import { QuickGuide, enterCarToast, ux1Enabled } from './ui/QuickGuide.ts';
 import type { ControlsContext } from './ui/ControlsHelp.ts';
 import { startModes } from './world/dayCycle.ts';
-import { SKY_FOG } from './world/atmosphere.ts';
+import { SKY_FOG, trackFogPath, updateFogOutputs } from './world/atmosphere.ts';
 import type { RainMode, TimeMode } from './world/dayCycle.ts';
 import { RainSound } from './world/Rain.ts';
 import { headlightGeometry } from './world/StreetFurniture.ts';
@@ -54,6 +54,7 @@ const DEFAULT_RENDER_MODE: RenderMode = 'c';
 async function boot(): Promise<void> {
   const canvas = document.getElementById('scene') as HTMLCanvasElement;
   let qualityName: QualityName = defaultQuality();
+  applyHudBlur(qualityName); // phone speed: no frosted HUD buttons on Low (GraphicsSettings.ts)
   let quality = QUALITY[qualityName];
 
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isTouchDevice(), powerPreference: 'high-performance' });
@@ -61,6 +62,7 @@ async function boot(): Promise<void> {
   // Khronos PBR Neutral keeps the pastel facade colours true; ACES visibly desaturated them.
   renderer.toneMapping = THREE.NeutralToneMapping;
   renderer.toneMappingExposure = 1.0;
+  trackFogPath(renderer); // which haze colour the shaders want, per render (atmosphere.ts)
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   // Counted per frame (not per render call) so multi-pass rendering reports true totals.
   renderer.info.autoReset = false;
@@ -146,6 +148,7 @@ async function boot(): Promise<void> {
       onChangeCharacter: () => { void openPicker('change'); },
       onQuality: (q) => {
         qualityName = q;
+        applyHudBlur(q);
         quality = QUALITY[q];
         adaptive.reset();
         const v5on = !!v5?.usesPipeline;
@@ -895,6 +898,7 @@ async function boot(): Promise<void> {
     renderer.info.reset();
     renderer.toneMappingExposure = world.exposure;
     SKY_FOG.fogTone.value.x = renderer.toneMapping; // the haze colour is tone mapped per vertex (atmosphere.ts)
+    updateFogOutputs(renderer.toneMapping, renderer.toneMappingExposure); // ... from parts mapped here, once a frame
     // After a preset change the previous frame stays on screen until the new program variants have compiled.
     if (holdDraw || startHold) { /* compiling */ } else if (v5?.usesPipeline) v5.pipeline.render();
     else renderer.render(world.scene, camera);

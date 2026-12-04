@@ -9,6 +9,26 @@ import { flatGroundTextures, GROUND_MEAN } from './GroundTextures.ts';
 import type { GroundTextures } from './GroundTextures.ts';
 
 /** Growable buffers for building merged geometry. */
+/**
+ * Phone speed (docs/perf-phone/NOTES.md): building meshes keep their normals as signed bytes and their colours as
+ * 16-bit fractions, both normalised, instead of floats (36 or 44 bytes a vertex down to 21 or 29). `?geopack=0` keeps
+ * floats (bench A/B).
+ */
+let GEO_PACK = typeof location === 'undefined' || new URLSearchParams(location.search).get('geopack') !== '0';
+/** Tests: build building meshes with float attributes (the byte-identity pins of earlier geometry). */
+export function setGeoPack(v: boolean): void { GEO_PACK = v; }
+export function packNormals(nor: ArrayLike<number>): THREE.BufferAttribute {
+  const out = new Int8Array(nor.length);
+  for (let i = 0; i < nor.length; i++) out[i] = Math.max(-127, Math.min(127, Math.round(nor[i] * 127)));
+  return new THREE.BufferAttribute(out, 3, true);
+}
+/** Colours in 0..1 as normalised 16-bit; null when any is outside (kept as floats). */
+export function packColours(col: ArrayLike<number>, itemSize = 3): THREE.BufferAttribute | null {
+  const out = new Uint16Array(col.length);
+  for (let i = 0; i < col.length; i++) { const v = col[i]; if (!(v >= 0 && v <= 1)) return null; out[i] = Math.round(v * 65535); }
+  return new THREE.BufferAttribute(out, itemSize, true);
+}
+
 export class GeoBuf {
   pos: number[] = [];
   nor: number[] = [];
@@ -47,12 +67,14 @@ export class GeoBuf {
     else this.idx.push(a, c, b);
   }
 
-  build(): THREE.BufferGeometry | null {
+  /** `pack`: normals as signed bytes and colours as 16-bit fractions (GEO_PACK; phone speed, docs/perf-phone). */
+  build(pack = false): THREE.BufferGeometry | null {
     if (!this.idx.length) return null;
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(this.pos, 3));
-    g.setAttribute('normal', new THREE.Float32BufferAttribute(this.nor, 3));
-    g.setAttribute('color', new THREE.Float32BufferAttribute(this.col, 3));
+    pack &&= GEO_PACK;
+    g.setAttribute('normal', pack ? packNormals(this.nor) : new THREE.Float32BufferAttribute(this.nor, 3));
+    g.setAttribute('color', (pack && packColours(this.col)) || new THREE.Float32BufferAttribute(this.col, 3));
     if (this.useUv) g.setAttribute('uv', new THREE.Float32BufferAttribute(this.uv, 2));
     g.setIndex(this.count > 65535 ? new THREE.Uint32BufferAttribute(this.idx, 1) : new THREE.Uint16BufferAttribute(this.idx, 1));
     g.computeBoundingSphere();

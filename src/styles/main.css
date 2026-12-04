@@ -531,3 +531,6 @@ body.touch-drive #hud:has(#gps-panel:not(.hidden)) #wallet { display: none; }
   #phone .ph-activities #ph-nearby { grid-column: auto; }
   #phone .ph-activities #ph-nearby .ph-sub { display: none; }
 }
+/* phone speed (docs/perf-phone/NOTES.md): no backdrop blur behind the HUD on Low (applyHudBlur, GraphicsSettings.ts) */
+.noblur * { backdrop-filter: none !important; }
+.noblur .icon-btn { background: rgba(13, 27, 36, 0.86); } /* (the blur used to even out what shows through) */

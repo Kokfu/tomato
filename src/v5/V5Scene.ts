@@ -10,8 +10,9 @@
 // Both use the same V5 materials, lighting and post-processing, so the comparison isolates what
 // authored content adds on top of procedural generation.
 import * as THREE from 'three';
-import { Kit, Buf, hex, rnd } from './kit.ts';
+import { Kit, Buf, hex, rnd, tileBuf } from './kit.ts';
 import { createMaterials } from './materials.ts';
+import { packColours, packNormals } from '../world/Materials.ts';
 import type { KuchingMaterials, MaterialName } from './materials.ts';
 import { autoLot, buildLot, eaveY, ARCADE, KERB, PIER, F1, UP } from './shophouse.ts';
 import type { LotSpec, SignSource } from './shophouse.ts';
@@ -141,11 +142,18 @@ class SignAtlas implements SignSource {
   }
 }
 
+/**
+ * Phone speed (docs/perf-phone/NOTES.md): normals as signed bytes and colours as 16-bit fractions, both normalised,
+ * instead of floats (44 bytes a vertex down to 29), for the vertex fetch of the old town's ~200k triangles. A normal
+ * moves by under half a degree; a colour by under 1/65535. `?v5pack=0` keeps floats (bench A/B).
+ */
+const V5_PACK = typeof location === 'undefined' || new URLSearchParams(location.search).get('v5pack') !== '0';
+
 function bufGeometry(b: Buf): THREE.BufferGeometry {
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(b.pos, 3));
-  g.setAttribute('normal', new THREE.Float32BufferAttribute(b.nor, 3));
-  g.setAttribute('color', new THREE.Float32BufferAttribute(b.col, 3));
+  g.setAttribute('normal', V5_PACK ? packNormals(b.nor) : new THREE.Float32BufferAttribute(b.nor, 3));
+  g.setAttribute('color', (V5_PACK && packColours(b.col)) || new THREE.Float32BufferAttribute(b.col, 3));
   g.setAttribute('uv', new THREE.Float32BufferAttribute(b.uv, 2));
   g.setIndex(b.count > 65535 ? new THREE.Uint32BufferAttribute(b.idx, 1) : new THREE.Uint16BufferAttribute(b.idx, 1));
   g.computeBoundingSphere();
@@ -164,6 +172,19 @@ function mergeBufs(list: Buf[]): Buf {
   }
   return out;
 }
+
+/**
+ * Phone speed (docs/perf-phone/NOTES.md), off by default: `?v5tile=<metres>` cuts the old town's heavier materials on
+ * the Low preset into square cells of the ground (by triangle centre), so the frustum leaves out the cells behind and
+ * beside the camera; the picture is unchanged. Measured on the phone at 60 m: 216k -> 156k triangles in Jalan China but
+ * +21 draw calls, and no change of the frame time (the phone's limit there is the GPU process, not vertex work).
+ */
+const V5_TILE = (() => {
+  const q = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('v5tile');
+  return q === null ? 0 : Number(q) || 0;
+})();
+/** Materials with fewer triangles than this stay whole (a draw call costs ~70 µs of the phone's main thread). */
+const TILE_MIN_TRIS = 6000;
 
 const NO_SHADOW = new Set<string>(['poly', 'glow', 'glass', 'wire', 'contact', 'pane']);
 const NO_RECEIVE = new Set<string>(['poly', 'glow', 'wire', 'contact', 'pane']);
@@ -544,8 +565,11 @@ export class V5Scene {
     for (const c of candidates) {
       if (extraCalls + c.extra <= 6) { splitMats.add(c.name); extraCalls += c.extra; }
     }
+    const tile = this.host.low && V5_TILE > 0;
     for (const [name, list] of byMat) {
-      if (splitMats.has(name)) for (const buf of list) addBuf(name, buf);
+      const matTris = list.reduce((a, b) => a + b.idx.length / 3, 0);
+      if (tile && matTris >= TILE_MIN_TRIS) for (const buf of tileBuf(mergeBufs(list), V5_TILE)) addBuf(name, buf);
+      else if (splitMats.has(name)) for (const buf of list) addBuf(name, buf);
       else addBuf(name, mergeBufs(list));
     }
     // Icons Q2: the cart's open and shut parts, one small group each (one is drawn at a time: +2 draw calls when open)

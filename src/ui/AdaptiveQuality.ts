@@ -9,6 +9,11 @@
 // trees without trunks, missing planting) and together with the crowd they saved only 0.3 ms a frame on the phone.
 //
 // The mean is used, not single frames: Chrome on the phone presents at 16.7 / 33.3 / 50 ms, so a frame is one of those.
+// Phone speed (docs/perf-phone/NOTES.md): a window is also over budget when more than 10 % of its frames take two
+// vsyncs or more (> 25 ms), and has headroom only with under 5 %. Once the phone's old-town frames stopped being limited
+// by Chrome's compositor (no HUD blur on Low), a mean of 21 ms meant 28 % of frames at two vsyncs and a p95 of 36 ms,
+// under the 22.5 ms mean that P3 calibrated. (About a third of two-vsync frames measure over 33 ms, so p95 <= 33 needs
+// fewer than ~15 % of them.)
 //
 // Nothing here may oscillate:
 //  - "over budget" (22.5 ms) and "headroom" (18.5 ms) are far apart, and between them nothing changes;
@@ -39,6 +44,11 @@ export interface AdaptiveConfig {
   settleS: number;
   /** A window whose mean frame time is over this is over budget (p95 of 33 ms on the phone is a mean of about 22 ms). */
   overMs: number;
+  /** A window with more than this share of frames longer than `slowMs` (two vsyncs or more at 60 Hz) is over budget too, */
+  overSlow: number;
+  /** ... and one has headroom only with less than this share. */
+  underSlow: number;
+  slowMs: number;
   /** A window whose mean is under this has headroom. */
   underMs: number;
   /** Windows in a row with headroom before a step up. */
@@ -68,7 +78,7 @@ export interface AdaptiveConfig {
 }
 
 export const ADAPTIVE: AdaptiveConfig = {
-  windowS: 3, settleS: 1, overMs: 22.5, underMs: 18.5, upWindows: 3, detailWindows: 2,
+  windowS: 3, settleS: 1, overMs: 22.5, overSlow: 0.1, underSlow: 0.05, slowMs: 25, underMs: 18.5, upWindows: 3, detailWindows: 2,
   failS: 30, backoffS: 45, backoffMaxS: 360, forgetS: 90,
   capMs: 30, capFlat: 0.9, noGain: 0.04, lockS: 180, lockMaxS: 1440, samePlaceM: 40, sameTimeS: 45,
 };
@@ -156,17 +166,20 @@ export class AdaptiveQuality {
     if (this.acc < this.cfg.windowS) return false;
     const sorted = this.frames.sort((a, b) => a - b);
     const mean = (this.acc / sorted.length) * 1000, fast = sorted[Math.floor(sorted.length * 0.05)] * 1000;
+    let n = sorted.length;
+    while (n > 0 && sorted[n - 1] * 1000 > this.cfg.slowMs) n--;
+    const slow = (sorted.length - n) / sorted.length;
     this.acc = 0;
     this.frames.length = 0;
     this.meanMs = mean;
     this.windows++;
-    return this.decide(mean, fast, x, z);
+    return this.decide(mean, fast, x, z, slow);
   }
 
-  /** `fast`: the 5th percentile of the window's frame times, ms. */
-  private decide(mean: number, fast: number, x: number, z: number): boolean {
+  /** `fast`: the 5th percentile of the window's frame times, ms; `slow`: the share of them longer than `slowMs`. */
+  private decide(mean: number, fast: number, x: number, z: number, slow = 0): boolean {
     const c = this.cfg;
-    if (mean > c.overMs) { this.over++; this.under = 0; } else if (mean < c.underMs) { this.under++; this.over = 0; } else { this.over = this.under = 0; }
+    if (mean > c.overMs || slow > c.overSlow) { this.over++; this.under = 0; } else if (mean < c.underMs && slow < c.underSlow) { this.under++; this.over = 0; } else { this.over = this.under = 0; }
     if (this.trial !== null && this.t - this.trial > c.forgetS) { this.trial = null; this.backoff = 0; }
     if (this.over) return this.down(mean, fast, x, z);
     // At the floor and within budget: the fewer pixels did their work, and that descent needs no further look.

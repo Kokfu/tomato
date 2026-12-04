@@ -32,6 +32,39 @@ export class Buf {
   get count(): number { return this.pos.length / 3; }
 }
 
+/**
+ * `b` cut into square cells of `cell` metres by triangle centre. Vertices shared across a cell edge are copied; each
+ * cell keeps its vertices in their original order (lowTier.ts finds the cables' tube rings by that order).
+ */
+export function tileBuf(b: Buf, cell: number): Buf[] {
+  const P = b.pos, n = b.count, nt = b.idx.length / 3, hasUv = b.uv.length === n * 2;
+  const ids = new Map<string, number>(), triCell = new Int32Array(nt);
+  for (let t = 0; t < nt; t++) {
+    const i0 = b.idx[t * 3], i1 = b.idx[t * 3 + 1], i2 = b.idx[t * 3 + 2];
+    const cx = (P[i0 * 3] + P[i1 * 3] + P[i2 * 3]) / 3, cz = (P[i0 * 3 + 2] + P[i1 * 3 + 2] + P[i2 * 3 + 2]) / 3;
+    const key = `${Math.floor(cx / cell)},${Math.floor(cz / cell)}`;
+    let id = ids.get(key);
+    if (id === undefined) { id = ids.size; ids.set(key, id); }
+    triCell[t] = id;
+  }
+  if (ids.size < 2) return [b];
+  const out: Buf[] = [], map = new Int32Array(n);
+  for (let id = 0; id < ids.size; id++) {
+    map.fill(-1);
+    for (let t = 0; t < nt; t++) if (triCell[t] === id) for (let k = 0; k < 3; k++) map[b.idx[t * 3 + k]] = 0;
+    const o = new Buf();
+    for (let i = 0; i < n; i++) {
+      if (map[i] < 0) continue;
+      map[i] = o.count;
+      for (let k = 0; k < 3; k++) { o.pos.push(P[i * 3 + k]); o.nor.push(b.nor[i * 3 + k]); o.col.push(b.col[i * 3 + k]); }
+      if (hasUv) o.uv.push(b.uv[i * 2], b.uv[i * 2 + 1]);
+    }
+    for (let t = 0; t < nt; t++) if (triCell[t] === id) for (let k = 0; k < 3; k++) o.idx.push(map[b.idx[t * 3 + k]]);
+    out.push(o);
+  }
+  return out;
+}
+
 export interface Opening {
   x0: number; x1: number; y0: number; y1: number;
   /** Rise of an arched head (0 = flat lintel). The arch springs at y1 - arch. */

@@ -130,7 +130,9 @@ if (!INNER) {
   const { HT, htUV, HT_WHITE } = await import('../../src/world/arch/HeritageAtlas.ts');
   const { buildBuildings } = await import('../../src/world/BuildingBuilder.ts');
   const { addHeritageRow, v9ArchRadius, v9Opening, V9_ARCH_SEGS, HH } = await import('../../src/world/arch/HeritageRow.ts');
-  const { GeoBuf } = await import('../../src/world/Materials.ts');
+  const { GeoBuf, setGeoPack } = await import('../../src/world/Materials.ts');
+  // the V8.6 pins hash float attributes: build without the phone-speed packing (tested in perf-phone.test.ts)
+  setGeoPack(false);
   const { HeightMap } = await import('../../src/world/HeightMap.ts');
   const { edgeOutward, ringArea2, ARCADE_DEPTH: D } = await import('../../src/world/arch/frontage.ts');
   const { lotFloor } = await import('../../src/world/district/frontLayout.ts');

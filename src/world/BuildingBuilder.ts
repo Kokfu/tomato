@@ -396,14 +396,14 @@ export function* buildBuildings(data: ChunkData, ctx: BuildContext): Generator<v
   const out: THREE.Object3D[] = [];
   if (shops?.length) { const o = new THREE.Object3D(); o.name = 'shop-lights'; o.userData.lights = shops; out.push(o); }
   yield;
-  const ag = arch.build();
+  const ag = arch.build(true);
   if (ag) {
     const m = new THREE.Mesh(ag, ctx.mats.arch);
     m.castShadow = m.receiveShadow = true;
     out.push(m);
   }
   yield;
-  const hg = herit.build();
+  const hg = herit.build(true);
   if (hg) {
     const m = new THREE.Mesh(hg, ctx.mats.heritage);
     m.castShadow = m.receiveShadow = true;
@@ -412,14 +412,14 @@ export function* buildBuildings(data: ChunkData, ctx: BuildContext): Generator<v
   yield;
   // Far chunks carry no instanced trees: their crowns ride along in the plain wall mesh (N1-M2).
   if (ctx.detail !== 'high') addFarTrees(data, ctx, walls);
-  const wg = walls.build();
+  const wg = walls.build(true);
   if (wg) {
     const m = new THREE.Mesh(wg, ctx.detail === 'high' ? ctx.mats.wallsTextured : ctx.mats.wallsPlain);
     m.castShadow = m.receiveShadow = true;
     out.push(m);
   }
   yield;
-  const rg = roofs.build();
+  const rg = roofs.build(true);
   if (rg) {
     const m = new THREE.Mesh(rg, ctx.mats.roofs);
     m.castShadow = true;
