@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { streetFixEnabled } from './streetfix.ts';
+import { buildWaterfrontKit } from './WaterfrontKitMesh.ts';
+import { wfEnabled } from './waterfrontKit.ts';
 import { CHUNK_SIZE, QUANT, WATER_LEVEL } from '../config.ts';
 import type { ChunkData } from '../types.ts';
 import { GeoBuf } from '../Materials.ts';
@@ -17,7 +19,7 @@ const c = new THREE.Color();
 const UP: [number, number, number] = [0, 1, 0];
 
 /** Frame at (x, z) with forward t and right r = (-tz, tx); a = along, b = across. */
-class Fr {
+export class Fr {
   constructor(readonly buf: GeoBuf, readonly x: number, readonly y: number, readonly z: number, readonly tx: number, readonly tz: number) {}
   p(a: number, b: number, h: number): [number, number, number] {
     return [this.x + this.tx * a - this.tz * b, this.y + h, this.z + this.tz * a + this.tx * b];
@@ -254,6 +256,8 @@ export function buildDressing(data: ChunkData, ctx: BuildContext): THREE.Object3
   const white = new THREE.Color(0xffffff);
 
   for (const p of chunkProps(data)) drawProp(p);
+  // Street fix, place 2: the pavilion, office, kiosks and hedge between the river-side carriageway and the promenade.
+  if (wfEnabled()) buildWaterfrontKit(data, solid, H);
   // Individually mapped trees (OpenStreetMap natural=tree) inside the district: real positions.
   for (let i = 0; i < data.trees.length; i += 2) {
     const lx = data.trees[i] / QUANT, lz = data.trees[i + 1] / QUANT;

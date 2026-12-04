@@ -13,6 +13,7 @@ import { ROAD_TYPES } from '../types.ts';
 import { MB_CARRIAGEWAY, MB_LINE, MB_NORTH, lineLength, pointAt, stationOf } from './mainBazaar.ts';
 import { m5Enabled } from './m5.ts';
 import { TOWER_APRON, offsetRing, squareTowerRing } from './promenade.ts';
+import { wfObstacles } from './waterfrontKit.ts';
 
 const HALF = MB_CARRIAGEWAY / 2;
 
@@ -253,6 +254,7 @@ export function propObstacles(data: ChunkData): Obstacle[] {
     for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) r.push(p.x + p.tx * s.ha * a - p.tz * s.hb * b, p.z + p.tz * s.ha * a + p.tx * s.hb * b);
     out.push({ ring: r, h: s.h });
   }
+  out.push(...wfObstacles(data)); // street fix: the kiosks the map does not have
   return out;
 }
 

@@ -11,6 +11,7 @@ import { isDistrictRow } from './district/mainBazaar.ts';
 import { v5Exclusion } from '../v5/geo.ts';
 import { frontFloors, frontObstacles } from './district/frontLayout.ts';
 import { districtFloors, propObstacles } from './district/props.ts';
+import { wfOpen } from './district/waterfrontKit.ts';
 import { heroObstacles } from './district/indiaStreet.ts';
 import { plazaObstacles } from './district/plazaMerdeka.ts';
 import { isOpenGate, padunganObstacles } from './district/padungan.ts';
@@ -137,6 +138,7 @@ export class CollisionWorld {
       if (b.k === roofKind) continue; // open-sided roofs do not block movement
       if (b.lm !== undefined) continue; // landmark site: collision comes from its model (below), never both
       if (isOpenGate(b.id)) continue; // N1-M5: the Padungan paifang spans the road; only its piers block (below)
+      if (wfOpen(b.id)) continue; // street fix: the open tensile pavilion; its columns and panels block (propObstacles)
       const rings = b.r.map((r) => toWorld(r, ox, oz));
       // Shophouse rows: the five-foot way behind the street frontage is walkable, so the blocking
       // outline is the recessed shopfront line (same geometry the facade builder draws).
