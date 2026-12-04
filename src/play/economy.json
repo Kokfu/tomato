@@ -22,7 +22,16 @@
   "fuel": {
     "hatch": { "rangeKm": 20, "perKm": 0.4 },
     "kapcai": { "rangeKm": 14, "perKm": 0.2 },
-    "pickup": { "rangeKm": 16, "perKm": 0.6 }
+    "pickup": { "rangeKm": 16, "perKm": 0.6 },
+    "taxi": { "rangeKm": 20, "perKm": 0.45 },
+    "saloon": { "rangeKm": 22, "perKm": 0.45 },
+    "suv": { "rangeKm": 18, "perKm": 0.6 },
+    "lowShare": 0.15,
+    "limpKmh": 8,
+    "forecourtM": 30,
+    "hireMin": 0.35,
+    "hireMax": 0.75,
+    "can": { "share": 0.25, "factor": 1.5, "fee": 5, "seconds": 20 }
   },
   "repair": {
     "base": 8,

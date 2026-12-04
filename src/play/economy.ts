@@ -31,7 +31,11 @@ const SPEC = {
   tips: { delivery: share, taxi: share, express: share, tour: share, perCrash: share, par, expressPar: par },
   surge: { rain: factor, night: factor, rush: factor, nearHotelsAndMalls: factor, max: factor },
   rating: { start: stars, min: stars, max: stars, shortOffersBelow: stars },
-  fuel: { hatch: tank, kapcai: tank, pickup: tank },
+  fuel: {
+    hatch: tank, kapcai: tank, pickup: tank, taxi: tank, saloon: tank, suv: tank,
+    lowShare: num(0.01, 0.9), limpKmh: num(2, 30), forecourtM: num(5, 120), hireMin: share, hireMax: share,
+    can: { share: num(0.05, 1), factor: factor, fee: price, seconds: num(0, 600) },
+  },
   repair: { base: price, perDamage: price, minDamage: share, kapcaiFactor: num(0.1, 5), pickupFactor: num(0.1, 5), mobileFactor: factor, mobileFee: price },
   upgrades: { engine: tiers(1, 5000), brakes: tiers(1, 5000), tyres: tiers(1, 5000), kapcaiFactor: num(0.1, 5) },
   paint: { vehicle: price, outfitMin: price, outfitMax: price },
@@ -71,7 +75,7 @@ function read(spec: Num | Tiers | Group, v: unknown, path: string): unknown {
 export function parseEconomy(data: unknown): Economy {
   const e = read(SPEC, data, 'economy') as Economy;
   const check = (ok: boolean, what: string) => { if (!ok) throw new Error(`economy.json: ${what}`); };
-  const { fares, surge, rating, trials, ferry, paint, unlocks } = e;
+  const { fares, surge, rating, trials, ferry, paint, unlocks, fuel } = e;
   check(fares.cargo.dawnFromHour < fares.cargo.dawnToHour, 'the dawn market run must end after it begins');
   check(fares.courier.dropsMin <= fares.courier.dropsMax, 'a courier round has at least as many drops at most as at least');
   check([surge.rain, surge.night, surge.rush, surge.nearHotelsAndMalls].every((f) => f <= surge.max), 'no single surge factor may pass surge.max');
@@ -80,6 +84,8 @@ export function parseEconomy(data: unknown): Economy {
   check(trials.bronze <= trials.silver && trials.silver <= trials.gold, 'medals must pay more the better they are');
   check(ferry.passengersMin <= ferry.passengersMax, 'ferry.passengersMin must not pass passengersMax');
   check(paint.outfitMin <= paint.outfitMax, 'paint.outfitMin must not pass outfitMax');
+  check(fuel.hireMin <= fuel.hireMax, 'fuel.hireMin must not pass hireMax');
+  check(fuel.can.share + fuel.lowShare <= 1, 'a fuel can must fit in a tank that is low');
   return e;
 }
 

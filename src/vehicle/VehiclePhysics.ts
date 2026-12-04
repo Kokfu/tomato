@@ -179,6 +179,10 @@ export class VehicleBody {
   spec: VehicleSpec;
   /** N1-M7: share of the engine's pull that is left (a badly damaged vehicle limps). */
   power = 1;
+  /** E2a: the most the engine drives it to, forward (m/s): an empty tank crawls. Infinity: no limit beyond the spec's. */
+  cap = Infinity;
+  /** E2a: metres driven (forward or back) since the page was loaded; Play burns fuel by its change. */
+  odometer = 0;
 
   constructor(env: VehicleEnv, spec: VehicleSpec = CAR) {
     this.env = env;
@@ -336,10 +340,10 @@ export class VehicleBody {
     let drive = 0, braking = 0;
     if (th > 0) {
       if (this.vf < -0.3) braking = C.brake * th;
-      else drive = C.engine * this.power * th * Math.max(0, 1 - (this.vf / (C.maxSpeed * (0.45 + 0.55 * this.power))) ** 2);
+      else drive = C.engine * this.power * th * Math.max(0, 1 - (this.vf / Math.min(this.cap, C.maxSpeed * (0.45 + 0.55 * this.power))) ** 2);
     } else if (th < 0) {
       if (this.vf > 0.3) braking = C.brake * -th;
-      else drive = C.engine * 0.7 * th * Math.max(0, 1 + this.vf / C.maxReverse);
+      else drive = C.engine * 0.7 * th * Math.max(0, 1 + this.vf / Math.min(C.maxReverse, this.cap));
     }
     if (c.handbrake) braking += C.handbrake;
     this.braking = braking > 0;
@@ -405,6 +409,7 @@ export class VehicleBody {
       vf *= -0.08; vl = 0;
     }
     this.travel += vf * dt;
+    this.odometer += Math.hypot(nx - this.x, nz - this.z);
     this.x = nx; this.z = nz;
     this.vf = vf; this.vl = vl;
 

@@ -114,19 +114,24 @@ export function currentVehicle(s: Save2): (VehicleState & { at: Pose | null }) |
   return s.hire ?? s.owned.find((o) => o.id === s.using) ?? null;
 }
 
-/** The player's vehicle as it is now: the owned one with this id, or (null) one that is not the player's own. */
-export function setCurrentVehicle(s: Save2, ownedId: string | null, v: SavedVehicle): void {
+/**
+ * The player's vehicle as it is now: the owned one with this id, or (null) one that is not the player's own. E2a: `fuel`,
+ * when given, is its tank now; without it an owned vehicle keeps its saved tank and a hire the one it had (else full).
+ */
+export function setCurrentVehicle(s: Save2, ownedId: string | null, v: SavedVehicle & { fuel?: number }): void {
   const at = { x: v.x, z: v.z, heading: v.heading };
   const own = ownedId === null ? undefined : s.owned.find((o) => o.id === ownedId);
+  const fuel = typeof v.fuel === 'number' && Number.isFinite(v.fuel) ? Math.min(1, Math.max(0, v.fuel)) : undefined;
   if (own) {
     Object.assign(own, { kind: v.kind, paint: v.paint, damage: v.damage, at });
+    if (fuel !== undefined) own.fuel = fuel;
     s.using = own.id;
     s.hire = null;
     return;
   }
   const same = s.hire?.kind === v.kind && s.hire.paint === v.paint ? s.hire : null;
   s.using = null;
-  s.hire = { kind: v.kind, paint: v.paint, damage: v.damage, fuel: same?.fuel ?? 1, minutes: same?.minutes ?? 0, at };
+  s.hire = { kind: v.kind, paint: v.paint, damage: v.damage, fuel: fuel ?? same?.fuel ?? 1, minutes: same?.minutes ?? 0, at };
   if (same?.borrowed) s.hire.borrowed = true;
 }
 

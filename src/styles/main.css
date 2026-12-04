@@ -184,6 +184,20 @@ input[type='range'] { width: 100%; accent-color: var(--accent); }
 #speedo-unit { grid-column: 2; color: var(--muted); font-size: 11px; text-align: right; letter-spacing: 0.06em; }
 #speedo-note { grid-column: 1 / -1; color: var(--accent); font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-align: right; min-height: 12px; }
 #speedo-exit { display: none; grid-column: 1 / -1; margin-top: 6px; padding: 7px 0; border-radius: 8px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.08); font-size: 11px; font-weight: 700; letter-spacing: 0.06em; pointer-events: auto; }
+/* E2a: the fuel gauge under the speedometer, and the Fill up button at the pumps */
+#speedo-fuel { grid-column: 1 / -1; height: 4px; margin-top: 3px; border-radius: 2px; background: rgba(255, 255, 255, 0.16); overflow: hidden; }
+#speedo-fuel i { display: block; height: 100%; width: 100%; border-radius: 2px; background: var(--river); }
+#speedo-fuel[data-level='low'] i { background: #f2c14e; }
+#speedo-fuel[data-level='empty'] { background: rgba(217, 105, 79, 0.55); }
+#fuel-fill { position: absolute; right: calc(12px + var(--safe-r)); bottom: calc(126px + var(--safe-b)); padding: 9px 14px; font-weight: 600; font-size: 14px; white-space: nowrap; pointer-events: auto; }
+#fuel-fill:hover { border-color: var(--accent); }
+#fuel-fill:disabled { opacity: 0.6; }
+#fuel-fill kbd { display: inline-block; min-width: 20px; padding: 1px 5px; margin-right: 7px; border-radius: 5px; background: var(--accent); color: var(--accent-ink); font: 700 12px/1.5 system-ui, sans-serif; text-align: center; }
+#hud:not(.driving) #fuel-fill { display: none; }
+body.touch #fuel-fill kbd { display: none; }
+body.touch-drive #fuel-fill { right: auto; left: calc(12px + var(--safe-l)); bottom: calc(238px + var(--safe-b)); min-height: 40px; max-width: calc(100vw - 150px); white-space: normal; text-align: left; font-size: 13px; padding: 7px 10px; }
+body.touch-drive #hud.at-pumps #toast { bottom: calc(292px + var(--safe-b)); }
+body.touch-drive #hud:has(#gps-panel:not(.hidden)) #fuel-fill { display: none; }
 @media (pointer: coarse) {
   #speedo { right: auto; left: 50%; transform: translateX(-50%); bottom: calc(40px + var(--safe-b)); }
   #speedo-exit { display: block; }
@@ -538,3 +552,7 @@ body.touch-drive #hud:has(#gps-panel:not(.hidden)) #wallet { display: none; }
 /* phone speed (docs/perf-phone/NOTES.md): no backdrop blur behind the HUD on Low (applyHudBlur, GraphicsSettings.ts) */
 .noblur * { backdrop-filter: none !important; }
 .noblur .icon-btn { background: rgba(13, 27, 36, 0.86); } /* (the blur used to even out what shows through) */
+/* E2a: the phone's fuel line */
+#phone .ph-fuel { font-weight: 600; color: var(--text); }
+#phone .ph-fuel-low { color: #f2c14e; }
+#phone .ph-fuel-empty { color: #e8846b; }
