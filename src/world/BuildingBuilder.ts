@@ -11,6 +11,7 @@ import { addHeritageRow, addHeritageRoof } from './arch/HeritageRow.ts';
 import { inDistrict, isDistrictRow } from './district/mainBazaar.ts';
 import { NORTH_BLOCK } from './district/indiaStreet.ts';
 import { wfReplaces } from './district/waterfrontKit.ts';
+import { ehReplaces } from './district/eweHai.ts';
 import { assertGeneric, isProtectedLandmark, mayHaveShopfront } from './landmarks/protect.ts';
 import { v5Exclusion } from '../v5/geo.ts';
 import { addFarTrees } from './VegetationBuilder.ts';
@@ -352,7 +353,7 @@ export function* buildBuildings(data: ChunkData, ctx: BuildContext): Generator<v
     yield;
     if (ctx.landmarks.replacesBuilding(b.id)) continue;
     // Street fix: near, the waterfront kit draws these mapped structures (district/WaterfrontKitMesh.ts, with the dressing).
-    if (ctx.detail === 'high' && wfReplaces(b.id)) continue;
+    if (ctx.detail === 'high' && (wfReplaces(b.id) || ehReplaces(b.id))) continue;
     // V5 rendering experiment: these blocks are drawn by the V5 scene while it is shown.
     if (v5Exclusion.active && v5Exclusion.ids.has(b.id)) continue;
     // Registered landmark sites are drawn by their dedicated model (landmarks/LandmarkModels.ts) at

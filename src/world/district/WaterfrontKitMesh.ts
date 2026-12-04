@@ -7,12 +7,12 @@ import type { GeoBuf } from '../Materials.ts';
 import { Fr } from './Dressing.ts';
 import { PAVILION_INSET, WF, WF_HEDGE_H, WF_HEDGE_W, WF_MAPPED, pavilionLayout, wfFrame, wfHedge, wfItemsIn } from './waterfrontKit.ts';
 
-type Rect = [number, number, number, number]; // a0, a1, b0, b1
+export type Rect = [number, number, number, number]; // a0, a1, b0, b1
 const C = (hex: number) => new THREE.Color(hex);
-const shrink = (r: Rect, k: number): Rect => { const am = (r[0] + r[1]) / 2, bm = (r[2] + r[3]) / 2; return [am + (r[0] - am) * k, am + (r[1] - am) * k, bm + (r[2] - bm) * k, bm + (r[3] - bm) * k]; };
+export const shrink = (r: Rect, k: number): Rect => { const am = (r[0] + r[1]) / 2, bm = (r[2] + r[3]) / 2; return [am + (r[0] - am) * k, am + (r[1] - am) * k, bm + (r[2] - bm) * k, bm + (r[3] - bm) * k]; };
 
 /** Four sloping faces from rectangle `r` at h0 up to rectangle `q` at h1. */
-function frus(f: Fr, r: Rect, h0: number, q: Rect, h1: number, col: THREE.Color): void {
+export function frus(f: Fr, r: Rect, h0: number, q: Rect, h1: number, col: THREE.Color): void {
   f.poly([[r[0], r[2], h0], [r[1], r[2], h0], [q[1], q[2], h1], [q[0], q[2], h1]], col);
   f.poly([[r[1], r[3], h0], [r[0], r[3], h0], [q[0], q[3], h1], [q[1], q[3], h1]], col);
   f.poly([[r[0], r[3], h0], [r[0], r[2], h0], [q[0], q[2], h1], [q[0], q[3], h1]], col);
@@ -32,7 +32,7 @@ function swoop(f: Fr, r: Rect, h0: number, rise: number, col: THREE.Color, top =
   f.poly([[p[0], p[2], h0 + rise], [p[1], p[2], h0 + rise], [p[1], p[3], h0 + rise], [p[0], p[3], h0 + rise]], top);
 }
 /** A dark window or opening on the face b = `b` of a wall (drawn 2 cm proud). */
-function pane(f: Fr, a0: number, a1: number, b: number, h0: number, h1: number, col: THREE.Color, out = 1): void {
+export function pane(f: Fr, a0: number, a1: number, b: number, h0: number, h1: number, col: THREE.Color, out = 1): void {
   const y = b + 0.02 * out;
   f.poly([[a0, y, h0], [a1, y, h0], [a1, y, h1], [a0, y, h1]], col);
 }

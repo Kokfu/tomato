@@ -7,10 +7,10 @@ import { ARCADE_DEPTH, edgeOutward, insetEdges, pointInRingFlat, ringArea2 } fro
 import { quad, rowFrame } from './Shophouse.ts';
 import type { RowFrame } from './Shophouse.ts';
 import { HT, HT_WHITE, htSub, htUV } from './HeritageAtlas.ts';
-import { AWN, FRONT, ORN, STYLE, TOP, WIN, planFront, v9FacadePaint } from '../district/mainBazaar.ts';
+import { AWN, FRONT, ORN, STYLE, TOP, WIN, planFront, sideFront, v9FacadePaint } from '../district/mainBazaar.ts';
 import type { Lot } from '../district/mainBazaar.ts';
 import { v9Lot, v9SeamEdge, v9TrimCorner } from '../district/v9flag.ts';
-import { ITEM, lotFloor, lotItems } from '../district/frontLayout.ts';
+import { FLOOR_RISE, ITEM, lotFloor, lotItems } from '../district/frontLayout.ts';
 import { blob } from '../district/Dressing.ts';
 
 // High-fidelity shophouse rows for the Main Bazaar test district. Unlike arch/Shophouse.ts (flat
@@ -551,8 +551,9 @@ function addGround(f: Frame, lot: Lot, w: number, g: number, fy: number, first: 
           f.box(a0 - g, a1 + g, d0 - g, d1 + g, fy - 0.6, b0, s0 ? hex(c2, v9.pier0).clone() : s1 ? hex(c2, v9.pier1).clone() : paint, HT_WHITE, false);
           break;
         } // square plastered pier, no capital
-        const dado = (lot.group + (h >>> 30)) % 2 === 0;
-        f.box(a0, a1, d0, d1, fy - 0.6, b0, wallC, htSub(HT.plaster, 0.3, 0, 0.5, 1), false);
+        // street fix 3: a painted pier (Ewe Hai Street's orange and pink pillars) has its own colour and no dado
+        const dado = lot.pier === undefined && (lot.group + (h >>> 30)) % 2 === 0;
+        f.box(a0, a1, d0, d1, fy - 0.6, b0, lot.pier !== undefined ? hex(c2, lot.pier).clone() : wallC, htSub(HT.plaster, 0.3, 0, 0.5, 1), false);
         if (dado) f.box(a0 - 0.005, a1 + 0.005, d0 - 0.005, d1 + 0.005, fy, fy + 1.05, join.clone().multiplyScalar(0.9), HT_WHITE);
         f.box(a0 - 0.05, a1 + 0.05, d0 - 0.05, d1 + 0.05, fy - 0.6, fy + 0.16, rgb(c1, 0.7, 0.69, 0.66));
         f.box(a0 - 0.06, a1 + 0.06, d0 - 0.06, d1 + 0.06, b0 - 0.2, b0, trim, HT_WHITE, false);
@@ -594,7 +595,30 @@ function addGround(f: Frame, lot: Lot, w: number, g: number, fy: number, first: 
   }
 }
 
-export interface HeritageRow { fr: RowFrame; plans: Map<number, Lot[]> }
+export interface HeritageRow { fr: RowFrame; plans: Map<number, Lot[]>; datum?: Map<number, number[]> }
+
+/**
+ * Street fix 3: the lots of a side frontage (mainBazaar.ts sideFront: Ewe Hai Street) stand on the street they face.
+ * A block has one ground level, the mean of its outline's corners, which sinks its uphill frontage into the street
+ * (the north block's Ewe Hai face by up to 2.4 m) and lifts its downhill one off it. For these frontages each lot takes
+ * the terrain at its own front as its level, and the lots of one building (one `group`) share the mean of theirs.
+ * Returns the level per lot (world y), or undefined for every other frontage. (ox, oz) = the chunk's origin.
+ */
+const SIDE_STEP = 0.8;
+export function sideDatum(buildingId: number, ring: number[], area2: number, e: number, lots: Lot[], ox: number, oz: number, sample: (x: number, z: number) => number): number[] | undefined {
+  if (!sideFront(buildingId, e) || !lots.length) return undefined;
+  const n = ring.length / 2, j = (e + 1) % n, ax = ring[e * 2], az = ring[e * 2 + 1], dx = ring[j * 2] - ax, dz = ring[j * 2 + 1] - az;
+  const [nx, nz] = edgeOutward(ring, e, area2);
+  const g = lots.map((_, u) => lotFloor(sample, ox + ax + (dx * (u + 0.5)) / lots.length, oz + az + (dz * (u + 0.5)) / lots.length, nx, nz) - FLOOR_RISE);
+  for (let u = 0; u < lots.length; ) {
+    let v = u, m = 0, lo = g[u], hi = g[u];
+    while (v + 1 < lots.length && lots[v + 1].group === lots[u].group) { v++; lo = Math.min(lo, g[v]); hi = Math.max(hi, g[v]); }
+    // (on a steep street the building steps with its lots instead: SIDE_STEP is the most its ground may differ)
+    if (hi - lo <= SIDE_STEP) { for (let k = u; k <= v; k++) m += g[k] / (v - u + 1); for (let k = u; k <= v; k++) g[k] = m; }
+    u = v + 1;
+  }
+  return g;
+}
 
 /** Lots of every frontage edge of a district block (edge index -> lots). */
 export function planRow(b: BuildingData, fr: RowFrame): Map<number, Lot[]> {
@@ -620,15 +644,17 @@ export function planRow(b: BuildingData, fr: RowFrame): Map<number, Lot[]> {
 }
 
 /** Position on the sign fascia of lot-position t (0..1) of a district frontage, spanning `span` lots. */
-export function heritageFascia(fr: RowFrame, buildingId: number, edge: number, t: number, span = 1): { x: number; y: number; z: number; nx: number; nz: number; ex: number; ez: number; w: number; slot: number } {
+export function heritageFascia(fr: RowFrame, buildingId: number, edge: number, t: number, span = 1, at?: { ox: number; oz: number; sample: (x: number, z: number) => number }): { x: number; y: number; z: number; nx: number; nz: number; ex: number; ez: number; w: number; slot: number } {
   const n = fr.ring.length / 2, j = (edge + 1) % n;
   const ax = fr.ring[edge * 2], az = fr.ring[edge * 2 + 1], bx = fr.ring[j * 2], bz = fr.ring[j * 2 + 1];
   const len = Math.hypot(bx - ax, bz - az) || 1;
   const [nx, nz] = edgeOutward(fr.ring, edge, fr.area2);
-  const lots = planFront(buildingId, edge, len).length;
+  const plan = planFront(buildingId, edge, len), lots = plan.length;
   const first = Math.min(lots - span, Math.max(0, Math.round(t * lots - span / 2)));
   const ct = (first + span / 2) / lots;
-  return { x: ax + (bx - ax) * ct, y: fr.ground + (HH.beam0 + HH.beam1) / 2, z: az + (bz - az) * ct, nx, nz, ex: (bx - ax) / len, ez: (bz - az) / len, w: (len / lots) * span, slot: first };
+  // street fix 3: a side frontage's lots stand on their own street level (sideDatum)
+  const ground = (at && sideDatum(buildingId, fr.ring, fr.area2, edge, plan, at.ox, at.oz, at.sample)?.[first]) ?? fr.ground;
+  return { x: ax + (bx - ax) * ct, y: ground + (HH.beam0 + HH.beam1) / 2, z: az + (bz - az) * ct, nx, nz, ex: (bx - ax) / len, ez: (bz - az) / len, w: (len / lots) * span, slot: first };
 }
 
 /** Full-detail district row. Returns the frame and the lot plans (needed by the roof). */
@@ -638,6 +664,8 @@ export function addHeritageRow(b: BuildingData, ox: number, oz: number, ctx: Bui
   const { ring, inner, ground } = fr;
   const n = ring.length / 2;
   const plans = planRow(b, fr);
+  let datum: Map<number, number[]> | undefined;
+  for (const [e, lots] of plans) { const d = sideDatum(b.id, ring, fr.area2, e, lots, ox, oz, (x, z) => ctx.height.sample(x, z)); if (d) (datum ??= new Map()).set(e, d); }
   const yBase = fr.gMin - 0.4, yBeam0 = ground + HH.beam0;
   const baseTop = ground + HH.beam1 + HH.upper;
   const simple = ctx.detail !== 'high';
@@ -699,10 +727,11 @@ export function addHeritageRow(b: BuildingData, ox: number, oz: number, ctx: Bui
     const w = len / lots.length;
     lots.forEach((lot, u) => {
       const f = new Frame(buf, ax + ex * w * u, az + ez * w * u, ex, ez, nx, nz);
+      const lg = datum?.get(i)?.[u] ?? ground; // the lot's own level on a side frontage (street fix 3), else the block's
       if (simple) {
         // Distant rows: lot colours, the dark band of the five-foot way, true lot heights.
-        f.face(0, w, yBase, yBeam0, 0, hex(c1, lot.wall, 0.42));
-        f.face(0, w, yBeam0, ground + lotTop(lot) + parapet(lot), 0, hex(c1, lot.wall, 0.95), htSub(HT.plaster, 0, 0, 1, 1));
+        f.face(0, w, yBase, lg + HH.beam0, 0, hex(c1, lot.wall, 0.42));
+        f.face(0, w, lg + HH.beam0, lg + lotTop(lot) + parapet(lot), 0, hex(c1, lot.wall, 0.95), htSub(HT.plaster, 0, 0, 1, 1));
         return;
       }
       const mx = ox + ax + ex * w * (u + 0.5), mz = oz + az + ez * w * (u + 0.5);
@@ -758,11 +787,11 @@ export function addHeritageRow(b: BuildingData, ox: number, oz: number, ctx: Bui
         const c1 = u === lots.length - 1 && v9TrimCorner(b.id, i) ? trimW((i + 1) % n, 1) : 0;
         if (c0 > 0 || c1 > 0) cut = { c0, c1 };
       }
-      addGround(f, lot, w, ground, v9 ? drawnFloor(i, u) : fy, v9 ? v9.start === 'end' : u === 0, v9 ? v9.end === 'end' : u === lots.length - 1, v9, cut);
-      addUpper(f, lot, w, ground);
+      addGround(f, lot, w, lg, v9 ? drawnFloor(i, u) : fy, v9 ? v9.start === 'end' : u === 0, v9 ? v9.end === 'end' : u === lots.length - 1, v9, cut);
+      addUpper(f, lot, w, lg);
     });
   }
-  return { fr, plans };
+  return { fr, plans, datum };
 }
 
 const TERRACOTTA = [0xa5573f, 0x9a4f3a, 0xb0634a, 0x8f4a38, 0x86503f, 0x7d5546];
@@ -775,8 +804,9 @@ const cR = new THREE.Color(), cW = new THREE.Color();
  * shallow or irregular; the caller then falls back to the generic roof.
  */
 export function addHeritageRoof(b: BuildingData, row: HeritageRow, roofs: GeoBuf, walls: GeoBuf): boolean {
-  const { fr, plans } = row;
+  const { fr, plans, datum } = row;
   const { ring, ground } = fr;
+  const lg = (e: number, u: number): number => datum?.get(e)?.[u] ?? ground;
   const n = ring.length / 2;
   const area = Math.abs(fr.area2) / 2;
   const depth = Math.min(11, Math.sqrt(area) * 0.42);
@@ -792,7 +822,9 @@ export function addHeritageRoof(b: BuildingData, row: HeritageRow, roofs: GeoBuf
     if (!ok) return false;
   }
   const rise = depth * 0.27;
-  const baseY = ground + HH.beam1 + HH.upper - 0.15;
+  let baseY = ground + HH.beam1 + HH.upper - 0.15;
+  // street fix 3: the flat rear roof stays under the lowest lot of a frontage that follows its street
+  if (datum) for (const [e, d] of datum) plans.get(e)!.forEach((lot, u) => { baseY = Math.min(baseY, d[u] + lotTop(lot) - 0.3); });
   const slope = (p0: P3, p1: P3, p2: P3, p3: P3) => {
     const ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2], vx = p3[0] - p0[0], vy = p3[1] - p0[1], vz = p3[2] - p0[2];
     let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
@@ -810,7 +842,7 @@ export function addHeritageRoof(b: BuildingData, row: HeritageRow, roofs: GeoBuf
     const L = (a: number[], t: number, y: number): P3 => [a[i * 2] + (a[j * 2] - a[i * 2]) * t, y, a[i * 2 + 1] + (a[j * 2 + 1] - a[i * 2 + 1]) * t];
     lots.forEach((lot, u) => {
       const t0 = u / lots.length, t1 = (u + 1) / lots.length;
-      const top = ground + lotTop(lot);
+      const top = lg(i, u) + lotTop(lot);
       const eave = parapet(lot) === 0 ? 0.75 : 0; // tiled eaves oversail the street face
       const flatTop = lot.top === TOP.flat, rs = flatTop ? 0 : rise; // street fix: a rebuilt (modern) lot has a flat concrete roof
       if (flatTop) cR.setHex(0x9c9b95).multiplyScalar(0.9 + ((lot.h >>> 11) % 12) / 100);
@@ -831,8 +863,8 @@ export function addHeritageRoof(b: BuildingData, row: HeritageRow, roofs: GeoBuf
       quad(walls, [b0[0], baseY, b0[2]], [b1[0], baseY, b1[2]], [b1[0], top, b1[2]], [b0[0], top, b0[2]], -onx, 0, -onz, cW);
       // Party / gable walls at both sides of the lot: from the neighbour's roof (or the flat rear
       // roof at a row end) up to 0.3 m above this roof.
-      const sideWall = (t: number, other: Lot | undefined, dir: number, closeEnd: boolean) => {
-        const oTop = other ? ground + lotTop(other) : baseY;
+      const sideWall = (t: number, other: Lot | undefined, og: number, dir: number, closeEnd: boolean) => {
+        const oTop = other ? og + lotTop(other) : baseY;
         if (other && oTop >= top) return; // the taller neighbour draws it
         const lo = other ? oTop - 0.05 : closeEnd ? baseY : top - 0.05;
         const pf = L(ring, t, 0), pm = L(mid, t, 0), pb = L(back, t, 0);
@@ -852,10 +884,10 @@ export function addHeritageRoof(b: BuildingData, row: HeritageRow, roofs: GeoBuf
       // meet along the hip, so only a step between different heights needs a wall (no gable fin).
       const prevPlans = prevEdgeFront ? plans.get((i + n - 1) % n) : undefined, nextPlans = nextEdgeFront ? plans.get(j) : undefined;
       const prevCorner = prevPlans?.[prevPlans.length - 1], nextCorner = nextPlans?.[0];
-      if (u > 0) sideWall(t0, lots[u - 1], -1, false);
-      else if (!prevEdgeFront || prevCorner) sideWall(t0, prevCorner, -1, !prevEdgeFront);
-      if (u < lots.length - 1) sideWall(t1, lots[u + 1], 1, false);
-      else if (!nextEdgeFront || nextCorner) sideWall(t1, nextCorner, 1, !nextEdgeFront);
+      if (u > 0) sideWall(t0, lots[u - 1], lg(i, u - 1), -1, false);
+      else if (!prevEdgeFront || prevCorner) sideWall(t0, prevCorner, lg((i + n - 1) % n, (prevPlans?.length ?? 1) - 1), -1, !prevEdgeFront);
+      if (u < lots.length - 1) sideWall(t1, lots[u + 1], lg(i, u + 1), 1, false);
+      else if (!nextEdgeFront || nextCorner) sideWall(t1, nextCorner, lg(j, 0), 1, !nextEdgeFront);
     });
   }
   // Rear of the block: zinc roofing a little below the eaves line.

@@ -27,6 +27,7 @@
 // at the lane and the third starting with No. 41 (Guan Ho Leong, the corner). FRONTS_PHOTO is that count; LOT_TABLE is
 // what each photographed lot looks like. Nos 1-25 have no photograph: they follow PHOTO RULE below (Approximate).
 import { streetFixEnabled } from './streetfix.ts';
+import { ehEnabled } from './eweHai.ts';
 
 export interface FrontDef {
   /** Number of shop lots along this wall edge (edge parameter t runs 0..1 in ring order). */
@@ -203,6 +204,8 @@ export interface Lot {
   wall2?: number;
   /** Paint of full-height pilasters at the party walls, where they contrast with the wall. */
   pil?: number;
+  /** Paint of the five-foot way's pillars, where they are painted apart from the wall (Ewe Hai Street's corner block). */
+  pier?: number;
   /** How the facade ends (TOP) and its plaster ornament (ORN). */
   top?: number;
   orn?: number;
@@ -290,6 +293,8 @@ interface PhotoLot {
   sign?: string; signStyle?: number;
   /** the lot is one building with the lot before it (one paint, one roof); `span`: its board runs over that many lots */
   joined?: boolean; span?: number;
+  /** side rows (place 3): lots with the same `grp` are one building; `pier`: the paint of the five-foot way's pillars */
+  grp?: number; pier?: number;
   /** 2 = the number itself is on the shop or in an addressed record; default 1 = counted from those. */
   ok?: 2;
   /** mainbazaar-NN photographs */
@@ -363,23 +368,72 @@ const RULE_WIN = [W.lv2, W.cs2, W.band, W.lv2, W.cs2, W.band, W.lv3, W.cs2];
 const RULE_AWN = [A.zinc, A.zinc, A.none, A.canvas, A.zinc, A.flat, A.none, A.zinc];
 const RULE_AWNCOL = [0x8f9296, 0x8a5a4a, 0x4a4d50, 0x2f7a4f, 0x5f8a9a, 0x2a2c2e];
 
+// ---- Street fix, place 3: Ewe Hai Street's rows (the frontages FRONTS does not number) ----
+interface SideDef { n: number; key: number; lots: Record<number, PhotoLot> }
+const EH_ORANGE = 0xf0581e, EH_PINK = 0xef8fd0;
+/** One bay of the cream corner block: moulded bands, grey pilaster strips, one teal casement pair, a painted pillar below (orange and pink in turn). */
+const ehCream = (i: number, grp: number): PhotoLot => ({ s: 2, wall: 0xe9d9a4, trim: 0xb9c2c4, join: 0x4fa596, win: [W.cs2], top: T.cornice, orn: O.bands, front: FRONT.doors, pil: 0xb9c2c4, pier: i % 2 ? EH_PINK : EH_ORANGE, grp, ph: 'ewe-hai-06, -07' });
+const ehYellow = (grp: number): PhotoLot => ({ s: 2, wall: 0xe8c65a, join: 0x8a8f8c, win: [W.lv2], top: T.eave, front: FRONT.roller, grp, ph: 'ewe-hai-04, -05' });
+/**
+ * Ewe Hai Street as the 2024-09 street photographs show it (oldtown-ewe-hai-04..10, Mapillary, filipb, CC BY-SA 4.0).
+ * The photographs look along the street, not at the fronts, so only the lots below are read from them (Verified form,
+ * position good to a lot or two); every other lot takes the photo rule with fewer three-storey lots (Approximate).
+ * Lot 0 is at the edge's first vertex. `key` only seeds the rule and the building groups: these lots have no house number.
+ */
+const SIDE_FRONTS: Record<string, SideDef> = {
+  // north block, the face on the lane to Main Bazaar (north to south): the cream corner block is its last four bays
+  '236495782:0': { n: 6, key: 3100, lots: { 2: ehCream(0, 3102), 3: ehCream(1, 3102), 4: ehCream(0, 3102), 5: ehCream(1, 3102) } },
+  // the corner block's first two bays on Ewe Hai Street (the short edge at the mouth)
+  '236495782:1': { n: 2, key: 3200, lots: { 0: ehCream(0, 3200), 1: ehCream(1, 3200) } },
+  // north row, west to east
+  '236495782:2': {
+    n: 21, key: 3300,
+    lots: {
+      0: ehCream(0, 3300), 1: ehCream(1, 3300), 2: ehCream(0, 3300), 3: ehCream(1, 3300), 4: ehCream(0, 3300), 5: ehCream(1, 3300), 6: ehCream(0, 3300),
+      7: { s: 2, wall: 0xcfdcc0, join: 0x2f8a5c, win: [W.lv2], awn: A.zinc, awnCol: 0x4f8a68, front: FRONT.half, ph: 'ewe-hai-06' },
+      16: { s: 2, wall: 0xd8d5cd, join: 0x8a6b4f, win: [W.cs3], front: FRONT.doors, ph: 'ewe-hai-05' },
+      17: { s: 2, wall: 0xeeeeea, join: 0xdfe3e0, win: [W.band], front: FRONT.open, interior: 1, ph: 'ewe-hai-05' },
+      18: { s: 2, wall: 0xeee6cf, join: 0x5a4a3a, win: [W.cs3], awn: A.canvas, awnCol: 0x2a2c2e, front: FRONT.open, interior: 1, ph: 'ewe-hai-05' },
+    },
+  },
+  // the yellow building at the east end
+  '1380299000:0': { n: 6, key: 3400, lots: { 0: ehYellow(3400), 1: ehYellow(3400), 2: ehYellow(3400), 3: ehYellow(3400), 4: ehYellow(3400), 5: ehYellow(3400) } },
+  // the south block's other frontage (the lane behind Carpenter Street): no photograph, the rule
+  '236495481:3': { n: 13, key: 3600, lots: {} },
+  // south row, east to west: the white building with terracotta shutters is its last two bays, a grey lot with a balcony before it
+  '236495481:5': {
+    n: 21, key: 3500,
+    lots: {
+      18: { s: 2, wall: 0x9d9990, join: 0x3b3e42, win: [W.balc], front: FRONT.doors, ph: 'ewe-hai-06' },
+      19: { s: 2, wall: 0xf2f2ef, join: 0xa9604a, win: [W.lv4], front: FRONT.roller, grp: 3519, ph: 'ewe-hai-06' },
+      20: { s: 2, wall: 0xf2f2ef, join: 0xa9604a, win: [W.lv4], front: FRONT.roller, grp: 3519, ph: 'ewe-hai-06' },
+    },
+  },
+};
+/** Blocks outside the 85 m district band that the street fix draws as district rows. */
+const SIDE_ROWS = new Set([236495481]);
+/** Share of three-storey lots (tenths) among the side rows' unphotographed lots: the photographs show mostly two storeys. */
+const SIDE_TALL = 2;
+/** The lot plan of a side frontage of the street fix; undefined with the street fix off or `?ehfix=0`. */
+export function sideFront(buildingId: number, edge: number): SideDef | undefined { return ehEnabled() ? SIDE_FRONTS[`${buildingId}:${edge}`] : undefined; }
+
 /** The street-fix look of numbered lot `no`: the photographed lot, or the photo rule (Approximate) where no photograph shows it. */
-function photoLot(base: Lot, no: number): Lot {
-  const p = LOT_TABLE[no], h = base.h;
+function photoLot(base: Lot, no: number, p: PhotoLot | undefined = LOT_TABLE[no], tall = 7): Lot {
+  const h = base.h;
   if (p) {
     return {
       ...base, storeys: p.s, style: p.top === T.eave || p.top === undefined ? STYLE.vernacular : STYLE.straits,
       wall: p.wall, trim: p.trim ?? 0xf7f4ec, joinery: p.join,
       front: p.front ?? base.front, interior: p.interior ?? base.interior, awning: p.awn ?? A.none, awningCol: p.awnCol ?? 0x8f9296, blind: p.blind ?? false,
-      group: 1000 + (p.joined ? no - 1 : no), described: true, signSpan: p.span,
-      win: p.win, wall2: p.wall2, pil: p.pil, top: p.top ?? T.eave, orn: p.orn ?? O.none, sign: p.sign, signStyle: p.signStyle, status: p.ok ?? 1, photos: p.ph,
+      group: 1000 + (p.grp ?? (p.joined ? no - 1 : no)), described: true, signSpan: p.span,
+      win: p.win, wall2: p.wall2, pil: p.pil, pier: p.pier, top: p.top ?? T.eave, orn: p.orn ?? O.none, sign: p.sign, signStyle: p.signStyle, status: p.ok ?? 1, photos: p.ph,
     };
   }
   // Nos 6 and 7 are one hotel (pinned from the map): one building.
   const k = no === 7 ? hash(233690737, 977, 6) : h;
   const top = (k >>> 3) % 4 === 0 ? T.cornice : T.eave, w1 = RULE_WIN[(k >>> 13) % RULE_WIN.length];
   return {
-    ...base, storeys: (k >>> 17) % 10 < 7 ? 3 : 2, style: top === T.eave ? STYLE.vernacular : STYLE.straits,
+    ...base, storeys: (k >>> 17) % 10 < tall ? 3 : 2, style: top === T.eave ? STYLE.vernacular : STYLE.straits,
     // (never the neighbour's paint: seven steps through the palette per number, give or take two)
     wall: RULE_WALLS[((no === 7 ? 6 : no) * 7 + ((k >>> 8) % 3)) % RULE_WALLS.length], trim: 0xf7f4ec, joinery: RULE_JOIN[(k >>> 21) % RULE_JOIN.length],
     awning: RULE_AWN[(h >>> 14) % RULE_AWN.length], awningCol: RULE_AWNCOL[(h >>> 18) % RULE_AWNCOL.length],
@@ -392,7 +446,8 @@ function photoLot(base: Lot, no: number): Lot {
 export function planFront(buildingId: number, edge: number, len: number): Lot[] {
   const def = fronts()[`${buildingId}:${edge}`];
   const fix = streetFixEnabled();
-  const n = def ? def.n : Math.max(1, Math.round(len / 4.9));
+  const side = fix && !def ? sideFront(buildingId, edge) : undefined;
+  const n = def ? def.n : side ? side.n : Math.max(1, Math.round(len / 4.9));
   const lots: Lot[] = [];
   let group = 0, left = 0;
   let cur: Lot | null = null;
@@ -427,7 +482,7 @@ export function planFront(buildingId: number, edge: number, len: number): Lot[] 
     };
     const note = no != null ? LOT_NOTES[no] : undefined;
     if (note) { const { note: _n, ...rest } = note; void _n; Object.assign(lot, rest, { described: true }); }
-    lots.push(fix && no != null ? photoLot(lot, no) : lot);
+    lots.push(fix && no != null ? photoLot(lot, no) : side ? photoLot(lot, side.key + i, side.lots[i], SIDE_TALL) : lot);
   }
   return lots;
 }
@@ -453,8 +508,10 @@ export function pinPosition(placeId: string): { b: number; e: number; t: number;
 }
 
 /** True for a shophouse block of the district. ring = outer ring in chunk file units, (ox, oz) = chunk origin in metres. */
-export function isDistrictRow(b: { r: number[][]; a?: { f: number[] } }, ox: number, oz: number, quant = 100): boolean {
+export function isDistrictRow(b: { id?: number; r: number[][]; a?: { f: number[] } }, ox: number, oz: number, quant = 100): boolean {
   if (!b.a?.f.length) return false;
+  // street fix 3: the south row of Ewe Hai Street (its centre is 90 m from Main Bazaar) is drawn like the district's rows
+  if (b.id !== undefined && SIDE_ROWS.has(b.id) && ehEnabled()) return true;
   const r = b.r[0];
   let x = 0, z = 0;
   for (let i = 0; i < r.length; i += 2) { x += r[i]; z += r[i + 1]; }

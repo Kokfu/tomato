@@ -8,8 +8,8 @@ Flag: `streetfix` (on by default in a browser, `?streetfix=0` = the build before
 | # | Place | State | Score before -> after | Commit |
 |---|---|---|---|---|
 | 1 | Main Bazaar shophouse row | DONE | frontal pairs 1.8 -> 3.6 (19 pairs), street pairs 2.5 -> 3.4 (4 pairs) | b9a6060 |
-| 2 | Waterfront opposite Main Bazaar | DONE | 1.4 -> 3.2 (11 pairs) | COMMIT2 |
-| 3 | Old town core (file 02), shophouse streets first | not started | | |
+| 2 | Waterfront opposite Main Bazaar | DONE | 1.4 -> 3.2 (11 pairs) | acb2efe |
+| 3 | Old town core (file 02): Ewe Hai Street only | DONE (one street of six) | 1.6 -> 3.1 (7 pairs) | COMMIT3 |
 | 4 | Padungan and the east (file 03) | not started | | |
 | 5 | West, north bank, south (files 04, 05): systemic generator fixes | not started | | |
 
@@ -28,13 +28,33 @@ Flag: `streetfix` (on by default in a browser, `?streetfix=0` = the build before
 - The tensile pavilion is a hall the player walks through: columns and the door panel block, the open bays do not.
 - Not built: parked cars at the river-side kerb (`src/play/` is out of bounds), banners, bike racks, boards with brand artwork, jetties and river stairs (the research has no positions for them).
 
+## 3. Old town core: Ewe Hai Street
+
+- Fixed: the carriageway (the mapped centre line hugged the north row; it now runs midway between the rows, 7.4 m kerb to kerb), parking bays, one-way arrows and the yellow box, six lantern strings, the cream corner block with orange and pink pillars, the white building with terracotta shutters, the yellow east building, the red temple on the bend. Both rows now stand at the street's level lot by lot (the north row's ground floors were up to 2.5 m under the road). Details: `old-town/NOTES.md`.
+- Pairs: `old-town/pairs/pairs.jpg`, `old-town/pairs/<view>.jpg`. Gap list and scores: `old-town/GAPS.md`.
+- Budgets: buildings of chunk 1_0 +6.3 % triangles (budget +12 %), lanterns and temple 1,846 triangles in the existing dressing mesh, paint in the existing road-marking mesh; no new material, texture or draw call. Unit 637 / 637, e2e 11 / 11 (`district`, `m5-waterfront`, `landmarks`), build OK.
+- Traffic still follows the mapped centre line (`drive-graph.json`, shared with the jobs' routing, left alone): cars drive 2.3 m north of the new centre, on the left of the one-way carriageway.
+- Not done in the old town core: Carpenter Street, China Street, Bishopsgate, Wayang Street, India Street (not looked at). On Ewe Hai Street: parked cars, cables, boards, the temple's court and roof ornament, the timber house at the west mouth.
+
 ## Phone (Huawei, Low, full resolution, routes A, C, E, F; `perf-phone-1/`)
 
-PHONE1
+Order on-1, off-1, off-2, on-2 (off = `?streetfix=0`). p95 frame time in ms; the median was about 17 ms in every run.
+
+| Route | on-1 | on-2 | off-1 | off-2 |
+|---|---|---|---|---|
+| A stationary | 35.8 | 37.0 | 35.6 | 35.9 |
+| C block loop | 32.9 | 33.2 | 33.2 | 33.0 |
+| E central loop | 31.5 | 31.9 | 29.1 | 31.3 |
+| F fast trunk | 35.0 | 33.7 | 37.6 | 35.6 |
+
+- No measurable change from the street fix: every on / off difference is inside the run-to-run spread of the same arm (E: 29.1 and 31.3 with it off).
+- Routes A and F were over the 33 ms budget that night with the street fix off as well, so that is not this branch's doing. Worth a look on its own.
+- Place 3 (Ewe Hai Street) was built after this run: **phone A/B owed** for it (`?ehfix=0` is its off arm).
 
 ## What is left
 
-- Places 3 to 5 (old town core, Padungan and the east, the systemic generator fixes).
+- The rest of place 3 (five old town streets), places 4 and 5 (Padungan and the east, the systemic generator fixes).
+- Phone A/B of place 3.
 - Waterfront: see the list above.
 - Main Bazaar: street clutter (cables, banners, hanging signs), board artwork, the plaster ornament of Nos 32 and 45, the side-street face of the corner block.
 
@@ -42,5 +62,6 @@ PHONE1
 
 - Nos 1-25 of Main Bazaar have no frontal photograph: they stay Approximate.
 - The house numbers of the corner block (drawn as Nos 72-73) are counted, not read.
+- Ewe Hai Street: the paint of the middle lots of both rows, the temple's plan, where the lantern strings hang.
 - Waterfront: the positions of the eight placed structures (good to about 8 m), and whether the 2019 kiosks still stand.
 - Scores are the author's own reading of before | after | photograph, not a blind test.

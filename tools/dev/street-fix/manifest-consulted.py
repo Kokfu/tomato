@@ -15,7 +15,13 @@ for i in ids:
 rows = {}
 for line in open(research, encoding='utf-8'):
     c = [x.strip() for x in line.split('|')]
-    if len(c) < 7 or not re.match(r'[a-z0-9-]+-\d+$', c[1]):
+    if len(c) < 7:
+        continue
+    # (file 02 numbers its rows E1, E2 ...: there the photo id is the file name's stem)
+    stem = re.match(r'`([a-z0-9-]+-\d+)\.jpg`$', c[2])
+    if stem:
+        c[1] = stem.group(1)
+    if not re.match(r'[a-z0-9-]+-\d+$', c[1]):
         continue
     link = re.search(r'\[([^\]]+)\]\(([^)]+)\)', line)
     if link:

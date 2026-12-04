@@ -13,6 +13,8 @@ import { placesEnabled } from './district/places3.ts';
 import { stationOfChunk } from './district/props.ts';
 import { buildPromenadePaving, ringRailing, ringRailingAt } from './district/PromenadeMesh.ts';
 import { buildIndiaStreet } from './district/IndiaStreetMesh.ts';
+import { ehEnabled } from './district/eweHai.ts';
+import { paintEweHai } from './district/EweHaiPaint.ts';
 import { buildPlazaEntrance } from './district/PlazaMesh.ts';
 import { buildPadungan } from './district/PadunganMesh.ts';
 import { buildGraves } from './district/GravesMesh.ts';
@@ -681,6 +683,8 @@ export function* buildRoads(data: ChunkData, ctx: BuildContext, structure: GeoBu
   if (high) {
     buildIndiaStreet(data, ctx, bufs[1], marks, structure, nearBuf);
     if (nearBuf.count > 0) nearMeta = { x: -110, z: -155, maxDist: 150 };
+    // Street fix 3: Ewe Hai Street's parking bays, arrows and yellow box (district/EweHaiPaint.ts).
+    if (ehEnabled()) paintEweHai(data, marks, (lx, lz) => ctx.height.sample(ox + lx, oz + lz));
   }
   // N1-M5 place 4: the entrance of Plaza Merdeka (district/PlazaMesh.ts).
   if (high) buildPlazaEntrance(data, ctx, bufs[1], structure);

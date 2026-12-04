@@ -44,4 +44,4 @@ Gap list and scores: `GAPS.md`. Lot table: `LOT_TABLE.md`. Pairs: `pairs/<view>.
 - e2e (Edge, `PUBLIC_PORT=5174`, desktop-1920): `district`, `m5-waterfront`, `m5-carpenter`: 6 of 6 pass (the walk of the whole street, both five-foot ways end to end, parked cars / piers / shopfronts block, pinned boards).
 - `npx vite build`: builds.
 - Triangles of the row's chunks, buildings only (unit test, flag off -> on): `0_-1` 59,869 -> 54,893 (-8.3 %), `1_0` 57,912 -> 54,314 (-6.2 %). Fewer, because most lots lose their open shutter leaves. No new mesh, material or texture.
-- Phone (Huawei, Low, routes A, C, E, F, on / off / off / on): PHONE
+- Phone (Huawei, Low, routes A, C, E, F, on / off / off / on): no measurable change; the table is in `../PROGRESS.md`, raw files in `../perf-phone-1/`.

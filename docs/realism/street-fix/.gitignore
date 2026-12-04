@@ -1,3 +1,5 @@
 # raw shots: the strips in <place>/pairs/ are built from these (tools/dev/street-fix/triple-sheet.mts)
 */before/
 */after/
+# phone bench frame dumps (the .txt summaries are kept)
+perf-phone-*/*.json

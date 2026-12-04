@@ -190,7 +190,7 @@ export function buildChunkLabels(data: ChunkData, ctx: BuildContext): THREE.Obje
         const j = (e + 1) % nv, lots = planFront(b.id, e, Math.hypot(fr.ring[j * 2] - fr.ring[e * 2], fr.ring[j * 2 + 1] - fr.ring[e * 2 + 1]));
         lots.forEach((lot, u) => {
           const span = lot.sign ? Math.min(lot.signSpan ?? 1, lots.length - u) : 1;
-          const f = heritageFascia(fr, b.id, e, (u + span / 2) / lots.length, span);
+          const f = heritageFascia(fr, b.id, e, (u + span / 2) / lots.length, span, { ox, oz, sample: (x, z) => ctx.height.sample(x, z) });
           // A photographed lot takes no board from a place the map only puts nearby (its position is a guess).
           if ((lot.status ?? 0) >= 1) shot.add(`${b.id}:${e}:L${u}`);
           if (!lot.sign) return;
@@ -214,7 +214,7 @@ export function buildChunkLabels(data: ChunkData, ctx: BuildContext): THREE.Obje
     if (b.a?.f.includes(p.e) && isDistrictRow(b, ox, oz)) {
       const fr = rowFrame(b, ox, oz, ctx);
       const span = p.pin?.span ?? 1;
-      const f = heritageFascia(fr, b.id, p.e, p.t ?? 0.5, span);
+      const f = heritageFascia(fr, b.id, p.e, p.t ?? 0.5, span, { ox, oz, sample: (x, z) => ctx.height.sample(x, z) });
       let taken = false;
       for (let k = 0; k < span; k++) if (used.has(`${b.id}:${p.e}:L${f.slot + k}`) || (!p.pin && shot.has(`${b.id}:${p.e}:L${f.slot + k}`))) taken = true;
       if (taken) continue;
