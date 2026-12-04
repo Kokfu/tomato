@@ -9,7 +9,7 @@ Flag: `streetfix` (on by default in a browser, `?streetfix=0` = the build before
 |---|---|---|---|---|
 | 1 | Main Bazaar shophouse row | DONE | frontal pairs 1.8 -> 3.6 (19 pairs), street pairs 2.5 -> 3.4 (4 pairs) | b9a6060 |
 | 2 | Waterfront opposite Main Bazaar | DONE | 1.4 -> 3.2 (11 pairs) | acb2efe |
-| 3 | Old town core (file 02): Ewe Hai Street only | DONE (one street of six) | 1.6 -> 3.1 (7 pairs) | COMMIT3 |
+| 3 | Old town core (file 02): Ewe Hai Street only | DONE: Ewe Hai Street rebuilt; Carpenter, China, Bishopsgate surveyed and left | 1.6 -> 3.1 (7 pairs) | 9f9270a |
 | 4 | Padungan and the east (file 03) | not started | | |
 | 5 | West, north bank, south (files 04, 05): systemic generator fixes | not started | | |
 
@@ -34,7 +34,8 @@ Flag: `streetfix` (on by default in a browser, `?streetfix=0` = the build before
 - Pairs: `old-town/pairs/pairs.jpg`, `old-town/pairs/<view>.jpg`. Gap list and scores: `old-town/GAPS.md`.
 - Budgets: buildings of chunk 1_0 +6.3 % triangles (budget +12 %), lanterns and temple 1,846 triangles in the existing dressing mesh, paint in the existing road-marking mesh; no new material, texture or draw call. Unit 637 / 637, e2e 11 / 11 (`district`, `m5-waterfront`, `landmarks`), build OK.
 - Traffic still follows the mapped centre line (`drive-graph.json`, shared with the jobs' routing, left alone): cars drive 2.3 m north of the new centre, on the left of the one-way carriageway.
-- Not done in the old town core: Carpenter Street, China Street, Bishopsgate, Wayang Street, India Street (not looked at). On Ewe Hai Street: parked cars, cables, boards, the temple's court and roof ornament, the timber house at the west mouth.
+- Surveyed after Ewe Hai Street, from the photographs' viewpoints (no change made): Carpenter Street, China Street and Bishopsgate are hand-built already (M5 / V7: mixed lots, boards, lanterns, parked cars, the gate) and read about 3.5 against `oldtown-carpenter-01..06`, `oldtown-china-01..02`, `oldtown-bishopsgate-01..02`. Their photographs are from 2015 with approximate viewpoints and settle no lot. Ewe Hai Street was the one generic street of the core, so the run moves on to place 4.
+- Not looked at: Wayang Street, India Street and its lanes, Jalan Gambier, the Padang Merdeka edge (file 02 sections 6 to 11). On Ewe Hai Street: parked cars, cables, boards, the temple's court and roof ornament, the timber house at the west mouth.
 
 ## Phone (Huawei, Low, full resolution, routes A, C, E, F; `perf-phone-1/`)
 
@@ -53,7 +54,7 @@ Order on-1, off-1, off-2, on-2 (off = `?streetfix=0`). p95 frame time in ms; the
 
 ## What is left
 
-- The rest of place 3 (five old town streets), places 4 and 5 (Padungan and the east, the systemic generator fixes).
+- Old town: Wayang Street, India Street, Jalan Gambier (not looked at); Bishopsgate has no lantern string yet. Places 4 and 5 (Padungan and the east, the systemic generator fixes).
 - Phone A/B of place 3.
 - Waterfront: see the list above.
 - Main Bazaar: street clutter (cables, banners, hanging signs), board artwork, the plaster ornament of Nos 32 and 45, the side-street face of the corner block.
