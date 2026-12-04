@@ -119,7 +119,7 @@ a frame warm on both. Bundle: JS +8.9 kB (+3.2 kB gzipped), CSS +1.4 kB (+0.2 kB
 ## E2b: workshops, upgrades and paint
 
 Branch `claude/econ-e2b-workshops-054981` (worktree `econ-e2b-workshops-054981`), from `night/city-realism-2` at `36b9973`.
-Status: **DONE** (commit in the Status row of `PLAN_ECONOMY.md`). One session; not split.
+Status: **DONE** (`4a07222`). One session; not split.
 
 **What a player sees** (flags `workshops` and `paint`, on by default; off with `?econ=0`, `?workshops=0`, `?paint=0`)
 - Stopped (under 0.5 m/s) at the wheel within 30 m of a mapped workshop (`services.json`: `car_workshop` for cars, 184
