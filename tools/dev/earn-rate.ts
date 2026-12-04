@@ -14,6 +14,7 @@ import { isPublicLandmark, sitesOf } from '../../src/play/sites.ts';
 import type { JobsFile, Site } from '../../src/play/sites.ts';
 import { rng } from '../../src/life/traffic.ts';
 import { hiredRate } from '../../src/play/hire.ts';
+import { fuelPerMinute } from '../../src/play/fuel.ts';
 
 /** What is assumed about the player (test settings, not prices). */
 export const PLAYER = { speed: 8, stopSeconds: 25, crashEvery: 5, crashSpeed: 6 };
@@ -52,6 +53,8 @@ export interface Rate {
   perMinuteAfterRepairs: number;
   /** Medians: fare (without tip), metres to the pick-up, metres of the trip. */
   fare: number; approach: number; trip: number;
+  /** E2a: kilometres driven a real minute (approach and trip), what fuel is paid by. */
+  kmPerMinute: number;
 }
 
 const median = (v: number[]): number => { const s = [...v].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
@@ -61,13 +64,14 @@ const round = (v: number) => Math.round(v * 100) / 100;
 const seconds = (o: Offer) => (o.approach + o.trip) / PLAYER.speed + PLAYER.stopSeconds;
 
 export function earningRate(offers: Offer[]): Rate {
-  let paid = 0, time = 0, repairs = 0, best = 0, worst = Infinity;
+  let paid = 0, time = 0, repairs = 0, best = 0, worst = Infinity, metres = 0;
   offers.forEach((o, i) => {
     const crash = (i + 1) % PLAYER.crashEvery === 0;
     const pay = payout({ offer: o, stage: 'dropoff', time: o.trip / PLAYER.speed, crashes: crash ? 1 : 0 }).total;
     if (crash) repairs += repairCost(damageFrom(PLAYER.crashSpeed));
     paid += pay;
     time += seconds(o);
+    metres += o.approach + o.trip;
     const rate = (pay * 60) / seconds(o);
     best = Math.max(best, rate);
     worst = Math.min(worst, rate);
@@ -76,6 +80,7 @@ export function earningRate(offers: Offer[]): Rate {
     offers: offers.length, perMinute: round((paid * 60) / time), best: round(best), worst: round(worst),
     perMinuteAfterRepairs: round(((paid - repairs) * 60) / time),
     fare: round(median(offers.map((o) => o.fare))), approach: Math.round(median(offers.map((o) => o.approach))), trip: Math.round(median(offers.map((o) => o.trip))),
+    kmPerMinute: Math.round(((metres / 1000) * 60 * 1000) / time) / 1000,
   };
 }
 
@@ -85,7 +90,9 @@ if (process.argv[1]?.replaceAll('\\', '/').endsWith('tools/dev/earn-rate.ts')) {
   // E1b: the same work on hire for an hour (the meter running throughout, one unlock fee): deliveries on a hired
   // kapcai, fares in a hired taxi. In the player's own car the rates above are unchanged.
   const hired = { minutes: 60, kapcaiDelivery: hiredRate(delivery.perMinute, 'kapcai', 60), taxi: hiredRate(taxi.perMinute, 'taxi', 60) };
-  const result = { player: PLAYER, from: FROM_PLACES, delivery, taxi, hired };
+  // E2a: what fuel takes of that, a real minute (deliveries in the own hatch and on a kapcai, fares in a taxi)
+  const fuel = { hatchDelivery: fuelPerMinute('hatch', delivery.kmPerMinute), kapcaiDelivery: fuelPerMinute('kapcai', delivery.kmPerMinute), taxi: fuelPerMinute('taxi', taxi.kmPerMinute) };
+  const result = { player: PLAYER, from: FROM_PLACES, delivery, taxi, hired, fuel };
   console.log(JSON.stringify(result, null, 1));
   if (process.argv[2]) writeFileSync(process.argv[2], `${JSON.stringify(result, null, 1)}\n`);
 }

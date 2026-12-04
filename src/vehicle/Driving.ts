@@ -10,6 +10,7 @@ import type { DriveKind, Pose, VehicleEnv, ResetResult } from './VehiclePhysics.
 import { nearestDrivable } from './RoadQuery.ts';
 import { CarModel, START_PAINT } from './CarModel.ts';
 import { powerAt } from '../play/crash.ts';
+import { enginePull, fuelLevel, fuelText } from '../play/fuel.ts';
 import { ChaseCamera } from './ChaseCamera.ts';
 
 /** Walking distance from the car body within which E gets in (metres). */
@@ -38,6 +39,12 @@ export class Driving {
   kind: DriveKind = 'hatch';
   paint = START_PAINT;
   damage = 0;
+  /** E2a: the tank of the vehicle in use, 0 (empty: it limps) to 1. Only counts with `fuelOn` (Play sets it with the flag). */
+  fuel = 1;
+  /** E2a: the `fuel` flag: the tank limits the engine and the speedometer shows a gauge. */
+  private fuelOn = false;
+  private fuelEl: HTMLElement | null = null;
+  private shownFuel = -1;
   /** Where the vehicle stands when the game starts (N1-M7: a saved game puts it where it was left). */
   start: Pose = { ...CAR_START };
   private models = new Map<DriveKind, CarModel>();
@@ -122,7 +129,7 @@ export class Driving {
    * N1-M7: the player's vehicle becomes one of another kind, paint and state (it takes a parked vehicle, or a saved game
    * is loaded). The pose is not changed here: see `adopt`.
    */
-  setVehicle(kind: DriveKind, paint: number, damage = 0): void {
+  setVehicle(kind: DriveKind, paint: number, damage = 0, fuel = this.fuel): void {
     if (kind !== this.kind) {
       const old = this.model;
       let next = this.models.get(kind);
@@ -141,10 +148,44 @@ export class Driving {
     }
     this.paint = paint;
     this.damage = Math.min(1, Math.max(0, damage));
-    this.car.power = powerAt(this.damage);
+    this.fuel = Math.min(1, Math.max(0, Number.isFinite(fuel) ? fuel : 1));
+    this.pull();
     this.model.setPaint(paint, this.damage);
     this.model.setRidden(this.active);
     this.shownNote = '?';
+    this.shownFuel = -1;
+  }
+
+  /** E2a: switch the tank on (the `fuel` flag): it then limits the engine, and the speedometer shows a gauge. */
+  useFuel(): void {
+    if (this.fuelOn) return;
+    this.fuelOn = true;
+    const gauge = document.createElement('div');
+    gauge.id = 'speedo-fuel';
+    gauge.setAttribute('role', 'meter');
+    gauge.setAttribute('aria-valuemin', '0');
+    gauge.setAttribute('aria-valuemax', '100');
+    gauge.append(document.createElement('i'));
+    this.fuelEl = gauge;
+    // (before the touch EXIT button, which is the last row)
+    this.speedo.insertBefore(gauge, document.getElementById('speedo-exit'));
+    this.pull();
+  }
+
+  /** E2a: the tank of the vehicle in use is now `fuel` (driven, filled, a can poured). */
+  setFuel(fuel: number): void {
+    const f = Math.min(1, Math.max(0, fuel));
+    if (f === this.fuel) return;
+    const crossed = (f <= 0) !== (this.fuel <= 0);
+    this.fuel = f;
+    if (crossed) this.pull();
+  }
+
+  /** The engine's pull: what damage leaves of it, and with the tank on, the empty-tank crawl. */
+  private pull(): void {
+    const p = enginePull(this.fuelOn ? this.fuel : 1, powerAt(this.damage));
+    this.car.power = p.power;
+    this.car.cap = p.cap;
   }
 
   /** N1-M7: stand the player's vehicle at a pose, at rest (the place of the parked vehicle it has just become). */
@@ -164,7 +205,7 @@ export class Driving {
   hurt(amount: number): number {
     if (amount <= 0) return this.damage;
     this.damage = Math.min(1, this.damage + amount);
-    this.car.power = powerAt(this.damage);
+    this.pull();
     this.model.setPaint(this.paint, this.damage);
     return this.damage;
   }
@@ -172,7 +213,7 @@ export class Driving {
   /** N1-M7: repaired (the phone's garage). */
   repair(): void {
     this.damage = 0;
-    this.car.power = 1;
+    this.pull();
     this.model.setPaint(this.paint, 0);
   }
 
@@ -404,9 +445,23 @@ export class Driving {
     if (force || kmh !== this.shownKmh) { this.shownKmh = kmh; this.speedEl.textContent = String(kmh); }
     const gear = car.vf < -0.3 ? 'R' : car.vf > 0.3 ? 'D' : 'N';
     if (force || gear !== this.shownGear) { this.shownGear = gear; this.gearEl.textContent = gear; this.gearEl.dataset.gear = gear; }
-    // (one short note at a time: off the road and damaged, the two take turns)
+    // (one short note at a time: off the road, the tank low or empty, and damaged take turns)
     const off = !(car.onRoad || car.onDeck), hurt = this.damage >= 0.08 ? `DAMAGE ${Math.round(this.damage * 100)}%` : '';
-    const note = off && hurt ? (Math.floor(performance.now() / 1500) % 2 ? 'OFF ROAD' : hurt) : off ? 'OFF ROAD' : hurt;
+    const level = this.fuelOn ? fuelLevel(this.fuel) : 'ok', tank = level === 'empty' ? 'OUT OF FUEL' : level === 'low' ? 'FUEL LOW' : '';
+    const notes = [off ? 'OFF ROAD' : '', tank, hurt].filter(Boolean);
+    const note = notes.length > 1 ? notes[Math.floor(performance.now() / 1500) % notes.length] : notes[0] ?? '';
     if (force || note !== this.shownNote) { this.shownNote = note; this.noteEl.textContent = note; }
+    const gauge = this.fuelEl;
+    if (gauge) {
+      const pc = Math.round(this.fuel * 100);
+      if (force || pc !== this.shownFuel) {
+        this.shownFuel = pc;
+        (gauge.firstChild as HTMLElement).style.width = `${pc}%`;
+        gauge.dataset.level = level;
+        gauge.setAttribute('aria-valuenow', String(pc));
+        gauge.setAttribute('aria-label', fuelText(this.fuel));
+        gauge.title = fuelText(this.fuel);
+      }
+    }
   }
 }

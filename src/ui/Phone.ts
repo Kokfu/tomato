@@ -29,6 +29,11 @@ export interface PhoneStatus {
     hire?: { kind: string; owed: string; time: string; rate: string; /** Street cars: what buying it costs ("RM 650.00"), null when it cannot be bought. */ buy?: string | null; /** Lent by a friendly driver: no meter. */ borrowed?: boolean } | null;
     /** What the Vehicles app says about taking vehicles. */
     note?: string;
+    /**
+     * E2a: the tank of the vehicle in use ("Fuel 62%", "about 12 km left"); `fill`: the price of filling it, while it stands
+     * at the pumps; the can by phone: its price, whether it may be ordered (else why not), and seconds until one comes.
+     */
+    fuel?: { text: string; level: 'empty' | 'low' | 'ok'; km: string; fill: string | null; can: string; canOk: boolean; canWhy: string; coming: number | null } | null;
   };
   /** Finished jobs, by kind, and everything earned. */
   stats: string;
@@ -93,6 +98,9 @@ export interface PhoneHost {
   /** E1a: route the GPS to the nearest of a kind; resolves to null when routed, else why not. */
   findNearest(group: string): Promise<string | null>;
   repair(): void;
+  /** E2a: fill the tank at the pumps; order a can of fuel. Each returns what to say. */
+  fillUp(): string;
+  orderCan(): string;
   /** Returns false when the progress could not be stored. */
   save(): boolean;
   openGps(): void;
@@ -218,7 +226,7 @@ export class Phone {
     if (!card) return;
     this.body.querySelector('#ph-hire')?.replaceWith(card);
     const sub = this.screen === 'home' && this.host.apps ? this.body.querySelector('#ph-garage .ph-sub') : null;
-    if (sub) sub.textContent = st.vehicle.hire!.borrowed ? 'Borrowed' : `On hire · ${st.vehicle.hire!.owed}`;
+    if (sub) sub.textContent = this.vehicleSub(st);
   }
 
   private row(label: string, sub: string, id: string, fn: () => void, primary = false): HTMLButtonElement {
@@ -297,6 +305,45 @@ export class Phone {
     return this.row('Pause menu', '', 'ph-pause', () => { this.toggle(false); this.host.pause(); });
   }
 
+  /** The Vehicles app's line on the home screen: an empty or low tank first (E2a), then the hire, then the damage. */
+  private vehicleSub(st: PhoneStatus): string {
+    const f = st.vehicle.fuel, h = st.vehicle.hire;
+    if (f?.level === 'empty') return f.coming !== null ? `Out of fuel · can in ${f.coming} s` : 'Out of fuel';
+    if (f?.level === 'low') return `${f.text} · low`;
+    return h ? (h.borrowed ? 'Borrowed' : `On hire · ${h.owed}`) : this.damageLine(st);
+  }
+
+  /** E2a: the tank of the vehicle in use, filling it at the pumps, a can by phone, and the GPS to a petrol station. */
+  private fuelRows(st: PhoneStatus): HTMLElement[] {
+    const f = st.vehicle.fuel;
+    if (!f) return [];
+    const out: HTMLElement[] = [];
+    if (f.fill) out.push(this.row(`Fill up here · ${f.fill}`, 'You are at the pumps.', 'ph-fill', () => { this.note = this.host.fillUp(); this.show('garage'); }, true));
+    if (f.coming !== null) {
+      const c = el('div', 'ph-sub', `A fuel can is on its way: about ${f.coming} s.`);
+      c.id = 'ph-can-coming';
+      out.push(c);
+    } else if (f.level !== 'ok') {
+      const b = this.row(`Order a fuel can · ${f.can}`, f.canOk ? 'Brought to your vehicle in a few seconds; dearer than the pump.' : f.canWhy, 'ph-can', () => { this.note = this.host.orderCan(); this.show('garage'); });
+      b.disabled = !f.canOk;
+      out.push(b);
+    }
+    if (this.host.places && f.level !== 'ok') {
+      out.push(this.row('Find the nearest petrol station', 'The GPS takes you there by road.', 'ph-find-fuel', () => {
+        this.note = 'Looking for the nearest petrol station by road…';
+        this.show('garage');
+        const token = this.token;
+        void this.host.findNearest('fuel').then((why) => {
+          if (token !== this.token || !this.open) return;
+          if (why === null) { this.note = ''; this.toggle(false); return; }
+          this.note = why;
+          this.show('garage');
+        });
+      }));
+    }
+    return out;
+  }
+
   private damageLine(st: PhoneStatus): string {
     return st.vehicle.damage >= 0.02 ? `damage ${Math.round(st.vehicle.damage * 100)}%` : 'no damage';
   }
@@ -317,7 +364,7 @@ export class Phone {
     const grid = el('div', 'ph-apps');
     grid.append(
       app('ph-app-jobs', '\u{1F4BC}', 'Jobs', st.job ? 'One in hand' : 'Delivery, taxi', 'jobs'),
-      app('ph-garage', '\u{1F697}', 'Vehicles', st.vehicle.hire ? (st.vehicle.hire.borrowed ? 'Borrowed' : `On hire · ${st.vehicle.hire.owed}`) : this.damageLine(st), 'garage'),
+      app('ph-garage', '\u{1F697}', 'Vehicles', this.vehicleSub(st), 'garage'),
       app('ph-app-map', '\u{1F5FA}\u{FE0F}', 'Map', this.host.places ? 'Map, GPS, places' : 'Map and GPS', 'map'),
       app('ph-app-wallet', '\u{1F45B}', 'Wallet', st.money, 'wallet'),
     );
@@ -831,7 +878,11 @@ export class Phone {
       const v = st.vehicle, hire = this.hireCard(st);
       if (this.host.apps && !v.driving) body.append(this.row('Walk to my vehicle',v.name,'ph-find-vehicle',() => { this.host.findVehicle(); this.toggle(false); }));
       if (hire) body.append(hire);
-      body.append(el('div', 'ph-step', v.name), el('div', 'ph-sub', v.damage >= 0.02 ? `Damage ${Math.round(v.damage * 100)}%. A badly damaged vehicle is slow.` : 'No damage.'));
+      const state = el('div', 'ph-sub', v.damage >= 0.02 ? `Damage ${Math.round(v.damage * 100)}%. A badly damaged vehicle is slow.` : 'No damage.');
+      // E2a: the tank on the same line (no taller: upright, the Vehicles screen only just fits)
+      if (v.fuel) { const g = el('span', `ph-fuel ph-fuel-${v.fuel.level}`, `${v.fuel.text} · ${v.fuel.km}`); g.id = 'ph-fuel'; state.append(' ', g); }
+      body.append(el('div', 'ph-step', v.name), state);
+      body.append(...this.fuelRows(st));
       if (this.host.apps) {
         const fleet = this.host.fleet();
         body.append(el('h3','','Owned vehicles'));

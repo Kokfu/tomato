@@ -8,6 +8,9 @@
 // and "Find the nearest..." on the phone, which sets a GPS route to the nearest of a kind by road.
 // E1b, flag `hire` (off with `?econ=0`): the vehicles parked by the rule are for hire (hire.ts): taking one pays the
 // unlock fee, a meter runs while it is driven and stops when the player gets out; the player's own vehicles are free.
+// E2a, flag `fuel` (off with `?econ=0`): every vehicle has its own tank (fuel.ts), emptied by the distance driven; an
+// empty tank crawls; stopped on a petrol station's forecourt (services.json) the tank is filled for its price (U, or the
+// Fill up button); the phone can have a can brought, dearer, after a short wait in real seconds.
 import * as THREE from 'three';
 import type { WorldManager } from '../world/WorldManager.ts';
 import type { PlayerController } from '../player/PlayerController.ts';
@@ -63,6 +66,7 @@ import type { Hire, Owned, Save2, Walker } from './save2.ts';
 import { borrowable, borrowedKind, borrowTip, canTip } from './borrow.ts';
 import { CALL, chooseSpot, kerbPoses, ruleSpots } from './callCar.ts';
 import { buyHired, buyPrice, fleetFull, hirePurchasePrice } from './ownership.ts';
+import { burn, canOrder, canPrice, canSeconds, fillCost, fillUp, forecourtAt, foundTank, fuelLevel, fuelText, kmLeft, pourCan, STOPPED_TO_FILL } from './fuel.ts';
 import { canHire, hirePrice, meterOwed, meterView, perMinute, unlockFee } from './hire.ts';
 import { emptyLedger, incomeRows, recordIncome, recordSpending, spendingRows, totalIncome, totalSpending } from './ledger.ts';
 import type { IncomeCategory, LedgerRow, SpendCategory } from './ledger.ts';
@@ -75,6 +79,8 @@ export interface Parked extends ParkedDraw {
   drive: DriveKind; key: string | null; chunk: string | null; owned?: string | null;
   /** Street cars: a borrowed vehicle the player left standing (they still have its keys: taking it again is free). */
   borrowed?: boolean;
+  /** E2a: its tank, 0..1 (a vehicle placed by the rule: part full, fixed per place). */
+  fuel: number;
 }
 
 /** Street cars: the kinds the Vehicles app lists as for sale (bought by hiring one and buying it), and what it says of each. */
@@ -223,6 +229,18 @@ export class Play {
   private meterDry = false;
   /** E1b: the player's own vehicles left standing somewhere in a saved game, put back once their ground has loaded. */
   private restore: Owned[] = [];
+  // E2a: the tank (fuel.ts)
+  private readonly fuelOn = getFlags().fuel;
+  private fuelAcc = 0;
+  /** The car's odometer when fuel was last burnt. */
+  private odoSeen = 0;
+  /** The forecourt the vehicle in use stands stopped on (checked four times a second), or null. */
+  pumps: ServicePlace | null = null;
+  private pumpsSaid: ServicePlace | null = null;
+  /** Real seconds of play until the fuel can ordered by phone is poured in; 0: none on its way. */
+  canLeft = 0;
+  private fillBtn: HTMLButtonElement | null = null;
+  private shownFill = '';
   private box: Box = { x: 0, z: 0, heading: 0, half: 1, hw: 1 };
   private other: Box = { x: 0, z: 0, heading: 0, half: 1, hw: 1 };
 
@@ -246,7 +264,7 @@ export class Play {
     }
     const mine = currentVehicle(this.book);
     if (mine) {
-      host.driving.setVehicle(mine.kind, mine.paint, mine.damage);
+      host.driving.setVehicle(mine.kind, mine.paint, mine.damage, mine.fuel);
       if (mine.at) host.driving.start = { ...mine.at };
     }
 
@@ -261,6 +279,22 @@ export class Play {
     this.jobEl.id = 'wallet-job';
     this.wallet.append(this.moneyEl, this.jobEl);
     hud.append(this.wallet);
+    if (this.fuelOn) {
+      host.driving.useFuel();
+      this.odoSeen = host.driving.car.odometer;
+      // the pumps: a button while the vehicle stands on a forecourt (and the key U)
+      const b = document.createElement('button');
+      b.id = 'fuel-fill';
+      b.type = 'button';
+      b.className = 'panel hidden';
+      b.addEventListener('click', (e) => { e.stopPropagation(); b.blur(); this.host.toast(this.fill(), 4); });
+      hud.append(b);
+      this.fillBtn = b;
+      window.addEventListener('keydown', (e) => {
+        if (e.code !== 'KeyU' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement | null)?.closest?.('input,textarea')) return;
+        if (this.pumps && this.host.playing()) this.host.toast(this.fill(), 4);
+      });
+    }
 
     // the marker over the place a job is heading for (the same kind of material as the car's marker: no new program)
     this.beacon = new THREE.Mesh(
@@ -440,6 +474,8 @@ export class Play {
       placeKinds: () => this.placeKinds(),
       findNearest: (group) => this.findNearest(group as ServiceGroup),
       repair: () => this.repair(),
+      fillUp: () => this.fill(),
+      orderCan: () => this.orderCan(),
       save: () => this.save(),
       openGps: () => host.openGps(),
       openMap: () => host.openMap(),
@@ -500,9 +536,9 @@ export class Play {
   }
 
   /** The player's vehicle as it stands (before its area has loaded: where it was saved, or where it starts). */
-  private vehicleNow(): SavedVehicle {
+  private vehicleNow(): SavedVehicle & { fuel: number } {
     const d = this.host.driving, at = d.placed ? d.car : d.start;
-    return { kind: d.kind, x: at.x, z: at.z, heading: at.heading, damage: d.damage, paint: d.paint };
+    return { kind: d.kind, x: at.x, z: at.z, heading: at.heading, damage: d.damage, paint: d.paint, fuel: d.fuel };
   }
 
   /** Where a saved game should stand the player: here on foot, or beside the vehicle being driven. */
@@ -624,7 +660,8 @@ export class Play {
     const y = c.isLoaded(x, z) ? c.groundAt(x, z, h + 0.6).h : h;
     const fx = Math.sin(heading) * 1.2, fz = Math.cos(heading) * 1.2;
     const pitch = c.isLoaded(x + fx, z + fz) && c.isLoaded(x - fx, z - fz) ? Math.atan2(c.groundAt(x + fx, z + fz, y + 0.8).h - c.groundAt(x - fx, z - fz, y + 0.8).h, 2.4) : 0;
-    return { id: this.nextParkedId++, kind: DRIVE_TO_KIND[drive], drive, x, y: y + 0.03, z, heading, pitch, paint, damage, key, chunk };
+    // (E2a: a vehicle placed by the rule is part full, the same at the same place; callers set the tank of any other)
+    return { id: this.nextParkedId++, kind: DRIVE_TO_KIND[drive], drive, x, y: y + 0.03, z, heading, pitch, paint, damage, key, chunk, fuel: key ? foundTank(key) : 1 };
   }
 
   /** Distance from a point to a parked vehicle's outline (0 inside). */
@@ -659,7 +696,7 @@ export class Play {
     this.parked.splice(i, 1);
     if (p.key) this.taken.add(p.key);
     this.leaveBehind();
-    d.setVehicle(p.drive, p.paint, p.damage);
+    d.setVehicle(p.drive, p.paint, p.damage, p.fuel);
     d.adopt(p.x, p.z, p.heading);
     setCurrentVehicle(this.book, p.owned ?? null, this.vehicleNow());
     if (p.borrowed && this.book.hire) this.book.hire.borrowed = true;
@@ -722,6 +759,7 @@ export class Play {
       if (r >= 0) this.restore.splice(r, 1);
       const q = this.make(o.kind, o.paint, o.damage, spot.x, spot.z, spot.heading, null, null);
       q.owned = id;
+      q.fuel = o.fuel;
       this.parked.push(q);
       o.at = { x: spot.x, z: spot.z, heading: spot.heading };
     }
@@ -738,10 +776,12 @@ export class Play {
    * has not loaded yet stays where it was saved). No more than three that are not the player's own are left about.
    */
   private leaveBehind(): void {
+    this.burnFuel();
     const d = this.host.driving, old = this.vehicleNow(), wasBorrowed = !!(this.hireOn && this.book.hire?.borrowed);
     setCurrentVehicle(this.book, this.book.using, old);
     const behind = this.make(old.kind, old.paint, old.damage, old.x, old.z, old.heading, null, null, d.placed ? d.car.y : undefined);
     behind.owned = this.book.using;
+    behind.fuel = old.fuel;
     if (wasBorrowed && !behind.owned) behind.borrowed = true;
     this.parked.push(behind);
     // (no more than three vehicles are left about: the one furthest away goes. E1b: never one of the player's own)
@@ -780,7 +820,8 @@ export class Play {
     if (!traffic.remove(v)) return false;
     const kind = borrowedKind(v), paint = v.kind === KIND.taxi ? TAXI_PAINT : PAINTS[v.tint % PAINTS.length];
     this.leaveBehind();
-    d.setVehicle(kind, paint, 0);
+    // (E2a: its tank as its driver left it: part full, the same for the same traffic vehicle)
+    d.setVehicle(kind, paint, 0, foundTank(`traffic:${v.id}`));
     d.adopt(v.x, v.z, v.heading);
     setCurrentVehicle(this.book, null, this.vehicleNow());
     const h = this.book.hire!;
@@ -823,6 +864,110 @@ export class Play {
     this.phone.meterTick();
   }
 
+  // ---- fuel (E2a) -------------------------------------------------------------------------------------------------
+
+  /** Burn the fuel for the distance driven since the last call; warn once as the tank runs low, and as it runs dry. */
+  private burnFuel(): void {
+    const d = this.host.driving, odo = d.car.odometer, metres = odo - this.odoSeen;
+    this.odoSeen = odo;
+    if (!this.fuelOn || !(metres > 0)) return;
+    const before = d.fuel, after = burn(d.kind, before, metres);
+    if (after === before) return;
+    d.setFuel(after);
+    const was = fuelLevel(before), now = fuelLevel(after), word = KIND_WORD[d.kind];
+    if (now === 'empty' && was !== 'empty') {
+      this.host.toast(`Out of fuel: your ${word} crawls. Fill up at a petrol station, or order a can from the phone (Vehicles).`, 5);
+      this.phone.refresh();
+    } else if (now === 'low' && was === 'ok') {
+      this.host.toast(`Fuel low: about ${Math.max(1, Math.round(kmLeft(d.kind, after)))} km left. Phone → Vehicles finds the nearest petrol station.`, 4.5);
+    }
+  }
+
+  /**
+   * Four times a second: burn the fuel, and see whether the vehicle in use stands stopped on a petrol station's
+   * forecourt (a short list: the mapped stations of services.json, loaded on first need).
+   */
+  private stepFuel(): void {
+    this.burnFuel();
+    const d = this.host.driving;
+    let at: ServicePlace | null = null;
+    if (d.active && d.placed && Math.abs(d.car.speed) < STOPPED_TO_FILL) {
+      const s = this.services;
+      if (s) at = forecourtAt(s.byGroup.get('fuel') ?? [], d.car.x, d.car.z);
+      else if (!this.servicesLoading && this.time - this.servicesFailed >= SERVICES_RETRY) void this.loadServices().catch(() => undefined);
+    }
+    if (at !== this.pumps) {
+      this.pumps = at;
+      if (at && at !== this.pumpsSaid && fillCost(d.kind, d.fuel) > 0) {
+        this.pumpsSaid = at;
+        this.host.toast(`At the pumps: ${this.host.touch ? 'tap Fill up' : 'press U'} to fill the tank (${formatRM(fillCost(d.kind, d.fuel))}).`, 4);
+      }
+      if (this.phone.open) this.phone.refresh();
+    }
+    this.showFill();
+  }
+
+  /** The Fill up button: shown while the vehicle stands at the pumps with room in its tank; only touched when it changes. */
+  private showFill(): void {
+    const b = this.fillBtn;
+    if (!b) return;
+    const d = this.host.driving, cost = this.pumps && d.active ? fillCost(d.kind, d.fuel) : 0;
+    const text = cost <= 0 ? '' : this.money + 1e-9 >= cost ? `Fill up · ${formatRM(cost)}` : this.money >= 0.1 ? `Fill ${formatRM(Math.floor(this.money * 10 + 1e-6) / 10)} of ${formatRM(cost)}` : `Fill up · ${formatRM(cost)} · no money`;
+    if (text === this.shownFill) return;
+    this.shownFill = text;
+    b.classList.toggle('hidden', !text);
+    document.getElementById('hud')?.classList.toggle('at-pumps', !!text);
+    b.disabled = this.money < 0.1;
+    b.innerHTML = '';
+    if (!text) return;
+    const k = document.createElement('kbd');
+    k.textContent = 'U';
+    b.append(k, `⛽ ${text}`);
+    b.setAttribute('aria-label', text);
+  }
+
+  /** Fill the tank at the pumps (U, the Fill up button, the phone). Returns what to say. */
+  fill(): string {
+    if (!this.fuelOn) return '';
+    this.burnFuel();
+    const d = this.host.driving;
+    if (!d.active || !this.pumps || this.movingCar()) return 'Stop on a petrol station forecourt to fill up.';
+    if (fillCost(d.kind, d.fuel) <= 0) return 'The tank is full.';
+    const r = fillUp(d.kind, d.fuel, this.money);
+    if (r.cost <= 0 || !this.debit('fuel', r.cost)) return 'There is not enough in your wallet for fuel.';
+    d.setFuel(r.fuel);
+    this.shownFill = '?';
+    this.showFill();
+    const saved = this.save();
+    this.phone.refresh();
+    return `${r.fuel >= 1 ? 'Filled up' : `Filled to ${fuelText(r.fuel).replace('Fuel ', '')}`} for ${formatRM(r.cost)}.${saved ? '' : ' Storage unavailable: kept in this tab.'}`;
+  }
+
+  /** Order a can of fuel by phone for the vehicle in use: paid now, poured in after a short wait. Returns what to say. */
+  orderCan(): string {
+    if (!this.fuelOn) return '';
+    this.burnFuel();
+    const d = this.host.driving, price = canPrice(d.kind), word = KIND_WORD[d.kind];
+    const why = canOrder(d.kind, d.fuel, this.money, this.canLeft > 0);
+    if (why === 'pending') return `A can is already on its way: ${Math.ceil(this.canLeft)} s.`;
+    if (why === 'full') return `Your ${word} has fuel enough to reach a petrol station: a can is for a low tank.`;
+    if (why === 'money' || !this.debit('fuel', price)) return `A can costs ${formatRM(price)}; you have ${formatRM(this.money)}.`;
+    this.canLeft = canSeconds();
+    this.save();
+    return `A can of fuel is on its way to your ${word} (${formatRM(price)}): about ${Math.ceil(this.canLeft)} s.`;
+  }
+
+  /** The can has come: poured into the vehicle in use (wherever it stands). */
+  private canArrives(): void {
+    const d = this.host.driving;
+    d.setFuel(pourCan(d.fuel));
+    this.shownFill = '?';
+    this.host.toast(`The fuel can has come and is in your ${KIND_WORD[d.kind]}'s tank: ${fuelText(d.fuel).toLowerCase()}. Enough to reach a petrol station.`, 4.5);
+    this.save();
+    this.phone.refresh();
+  }
+
+
   /** E1b: the player's own vehicles that a saved game left standing somewhere, put back once their ground has loaded. */
   private restoreOwned(): void {
     const c = this.host.world.collision;
@@ -835,6 +980,7 @@ export class Play {
       for (let j = this.parked.length - 1; j >= 0; j--) { const r = this.parked[j]; if (r.key && Math.hypot(r.x - at.x, r.z - at.z) < 6) this.parked.splice(j, 1); }
       const q = this.make(o.kind, o.paint, o.damage, at.x, at.z, at.heading, null, null);
       q.owned = o.id;
+      q.fuel = o.fuel;
       this.parked.push(q);
       this.stale = true;
     }
@@ -1200,7 +1346,11 @@ export class Play {
     const s = this.book;
     s.activeJob = this.job;
     s.money = this.money;
-    setCurrentVehicle(s, s.using, this.vehicleNow());
+    this.burnFuel();
+    const now = this.vehicleNow();
+    // (E2a: a can on its way is saved as poured in: a reload before it comes does not lose what was paid for it)
+    if (this.canLeft > 0) now.fuel = pourCan(now.fuel);
+    setCurrentVehicle(s, s.using, now);
     if (!this.econ) return writeSave(toV1(s));
     s.walker = this.walkerNow();
     return writeSave2(s);
@@ -1222,11 +1372,24 @@ export class Play {
         name: `${KIND_NAME[d.kind]}${d.active ? '' : ' (parked)'}`, driving: d.active, damage: d.damage, repair: cost > 0 ? formatRM(cost) : null, canRepair: this.money >= cost,
         hire: h ? { kind: KIND_NAME[h.kind], ...meterView(h.kind, h.minutes), buy: this.purchasePrice() !== null ? formatRM(this.purchasePrice()!) : null, borrowed: !!h.borrowed } : null,
         note: this.hireOn ? `${mine ? `Your own ${KIND_WORD[mine.kind]} costs nothing. ` : ''}Other parked vehicles are for hire: walk up to one. ${this.prices.kapcai} (a taxi ${formatRM(perMinute('taxi'))} a minute), only while you drive it.` : undefined,
+        fuel: this.fuelOn ? this.fuelView() : null,
       },
       stats: `${this.stats.delivery} deliveries · ${this.stats.taxi} fares · ${formatRM(this.stats.earned)} earned`,
       wallet: this.walletView(),
       taxiBlock: inTaxi ? '' : this.host.life ? 'Fares are driven in a taxi: get into one first.' : 'Fares are driven in a taxi, and no vehicles stand parked with ?life=0.',
       taxiNear: inTaxi ? null : this.taxiNear(),
+    };
+  }
+
+  /** E2a: the tank as the phone shows it, with filling (at the pumps) and the can. */
+  private fuelView(): NonNullable<PhoneStatus['vehicle']['fuel']> {
+    const d = this.host.driving, f = d.fuel, km = kmLeft(d.kind, f), cost = this.pumps && d.active ? fillCost(d.kind, f) : 0;
+    const why = canOrder(d.kind, f, this.money, this.canLeft > 0);
+    return {
+      text: fuelText(f), level: fuelLevel(f), km: f <= 0 ? 'empty: it crawls' : `about ${km < 1 ? Math.max(0.1, km).toFixed(1) : Math.round(km)} km left`,
+      fill: cost > 0 ? formatRM(cost) : null, can: formatRM(canPrice(d.kind)), canOk: why === 'ok',
+      canWhy: why === 'full' ? 'For a low tank only.' : why === 'money' ? 'Not enough money: finish a job first.' : '',
+      coming: this.canLeft > 0 ? Math.ceil(this.canLeft) : null,
     };
   }
 
@@ -1458,6 +1621,11 @@ export class Play {
       if ((this.meterAcc += dt) >= 0.25) { this.meterAcc = 0; this.runMeter(hired); }
     }
     if (this.job?.stage === 'dropoff') this.job.time += dt;
+    // E2a: the tank and the pumps, four times a second; a can on its way counts down in real seconds of play
+    if (this.fuelOn) {
+      if ((this.fuelAcc += dt) >= 0.25) { this.fuelAcc = 0; this.stepFuel(); }
+      if (this.canLeft > 0 && (this.canLeft -= dt) <= 0) { this.canLeft = 0; this.canArrives(); }
+    }
     // E1a: the places near the player, four times a second (a grid lookup; nothing else of the places runs a frame)
     if (this.servicesOn && (this.serviceAcc += dt) >= 0.25) { this.serviceAcc = 0; this.lookNear(p.x, p.z); }
 
