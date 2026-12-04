@@ -155,7 +155,7 @@ does; a ride saved earlier still runs and pays under `?ride=0` (the stats line t
 ## E3b: the rating, skill levels and streaks
 
 Branch `claude/econ-e3b-rating-182db5` (worktree `econ-e3b-rating-182db5`), from `night/city-realism-2` at `0263062`.
-Status: **DONE** at `@@COMMIT@@` (local; not merged or pushed). One session.
+Status: **DONE** at `e49fe4d` (local; not merged or pushed). One session.
 
 **What a player sees** (flag `rating`, on by default; off with `?econ=0` or `?rating=0`, which is E3a's game)
 - **The passenger rating** (1-5 stars, 4.5 to start) moves after every taxi fare and e-hail ride (the shared taxi and
