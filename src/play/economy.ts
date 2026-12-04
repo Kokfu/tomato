@@ -6,7 +6,7 @@ import raw from './economy.json' with { type: 'json' };
 
 /** One number between two limits. */
 interface Num { readonly num: readonly [number, number] }
-/** Three prices, one per upgrade tier, each dearer than the one before. */
+/** Three numbers, one per upgrade tier, each larger than the one before (prices, or E2b's handling factors). */
 interface Tiers { readonly tiers: readonly [number, number] }
 interface Group { readonly [key: string]: Num | Tiers | Group }
 type Values<S> = { readonly [K in keyof S]: S[K] extends Num ? number : S[K] extends Tiers ? readonly [number, number, number] : Values<S[K]> };
@@ -36,8 +36,15 @@ const SPEC = {
     lowShare: num(0.01, 0.9), limpKmh: num(2, 30), forecourtM: num(5, 120), hireMin: share, hireMax: share,
     can: { share: num(0.05, 1), factor: factor, fee: price, seconds: num(0, 600) },
   },
-  repair: { base: price, perDamage: price, minDamage: share, kapcaiFactor: num(0.1, 5), pickupFactor: num(0.1, 5), mobileFactor: factor, mobileFee: price },
-  upgrades: { engine: tiers(1, 5000), brakes: tiers(1, 5000), tyres: tiers(1, 5000), kapcaiFactor: num(0.1, 5) },
+  repair: {
+    base: price, perDamage: price, minDamage: share, kapcaiFactor: num(0.1, 5), pickupFactor: num(0.1, 5), suvFactor: num(0.1, 5),
+    mobileFactor: factor, mobileFee: price, mobileSeconds: num(0, 600), bayM: num(5, 120),
+  },
+  upgrades: {
+    engine: tiers(1, 5000), brakes: tiers(1, 5000), tyres: tiers(1, 5000), kapcaiFactor: num(0.1, 5),
+    // E2b: what each tier multiplies in VEHICLE_SPECS (engine: `engine`; topSpeed: `maxSpeed`; brakes: `brake`; tyres: `lateralGrip`)
+    effect: { engine: tiers(1, 2), topSpeed: tiers(1, 2), brakes: tiers(1, 2), tyres: tiers(1, 2) },
+  },
   paint: { vehicle: price, outfitMin: price, outfitMax: price },
   hire: { unlock: price, perMinute: price, taxiPerMinute: price },
   vehicles: { usedKapcai: big, hatch: big, pickup: big, taxi: big, saloon: big, suv: big, borrowTip: price, fleetMax: num(1, 32) },

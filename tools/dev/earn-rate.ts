@@ -15,6 +15,7 @@ import type { JobsFile, Site } from '../../src/play/sites.ts';
 import { rng } from '../../src/life/traffic.ts';
 import { hiredRate } from '../../src/play/hire.ts';
 import { fuelPerMinute } from '../../src/play/fuel.ts';
+import { mobileRepair, workshopRepair } from '../../src/play/workshop.ts';
 
 /** What is assumed about the player (test settings, not prices). */
 export const PLAYER = { speed: 8, stopSeconds: 25, crashEvery: 5, crashSpeed: 6 };
@@ -55,6 +56,8 @@ export interface Rate {
   fare: number; approach: number; trip: number;
   /** E2a: kilometres driven a real minute (approach and trip), what fuel is paid by. */
   kmPerMinute: number;
+  /** E2b: what the repairs cost a real minute at a workshop, and by the mobile mechanic (a car of the hatch's factor). */
+  repairsPerMinute: number; mechanicPerMinute: number;
 }
 
 const median = (v: number[]): number => { const s = [...v].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
@@ -63,12 +66,13 @@ const round = (v: number) => Math.round(v * 100) / 100;
 /** Seconds a job takes the simulated player: the approach, the trip, the stops. */
 const seconds = (o: Offer) => (o.approach + o.trip) / PLAYER.speed + PLAYER.stopSeconds;
 
-export function earningRate(offers: Offer[]): Rate {
-  let paid = 0, time = 0, repairs = 0, best = 0, worst = Infinity, metres = 0;
+/** `crashEvery`: a crash (and a repair) after every n-th job (E2b: the sinks at other crash rates). */
+export function earningRate(offers: Offer[], crashEvery = PLAYER.crashEvery): Rate {
+  let paid = 0, time = 0, repairs = 0, mechanic = 0, best = 0, worst = Infinity, metres = 0;
   offers.forEach((o, i) => {
-    const crash = (i + 1) % PLAYER.crashEvery === 0;
+    const crash = (i + 1) % crashEvery === 0;
     const pay = payout({ offer: o, stage: 'dropoff', time: o.trip / PLAYER.speed, crashes: crash ? 1 : 0 }).total;
-    if (crash) repairs += repairCost(damageFrom(PLAYER.crashSpeed));
+    if (crash) { repairs += repairCost(damageFrom(PLAYER.crashSpeed)); mechanic += mobileRepair('hatch', damageFrom(PLAYER.crashSpeed)); }
     paid += pay;
     time += seconds(o);
     metres += o.approach + o.trip;
@@ -81,6 +85,7 @@ export function earningRate(offers: Offer[]): Rate {
     perMinuteAfterRepairs: round(((paid - repairs) * 60) / time),
     fare: round(median(offers.map((o) => o.fare))), approach: Math.round(median(offers.map((o) => o.approach))), trip: Math.round(median(offers.map((o) => o.trip))),
     kmPerMinute: Math.round(((metres / 1000) * 60 * 1000) / time) / 1000,
+    repairsPerMinute: round((repairs * 60) / time), mechanicPerMinute: round((mechanic * 60) / time),
   };
 }
 
@@ -92,7 +97,14 @@ if (process.argv[1]?.replaceAll('\\', '/').endsWith('tools/dev/earn-rate.ts')) {
   const hired = { minutes: 60, kapcaiDelivery: hiredRate(delivery.perMinute, 'kapcai', 60), taxi: hiredRate(taxi.perMinute, 'taxi', 60) };
   // E2a: what fuel takes of that, a real minute (deliveries in the own hatch and on a kapcai, fares in a taxi)
   const fuel = { hatchDelivery: fuelPerMinute('hatch', delivery.kmPerMinute), kapcaiDelivery: fuelPerMinute('kapcai', delivery.kmPerMinute), taxi: fuelPerMinute('taxi', taxi.kmPerMinute) };
-  const result = { player: PLAYER, from: FROM_PLACES, delivery, taxi, hired, fuel };
+  // E2b: the sinks as shares of pay (section 3: fuel 8-10 %, repairs 5-15 %), the repairs done at a workshop
+  const share = (v: number, of: number) => Math.round((v / of) * 1000) / 10;
+  const shares = {
+    fuelHatchDelivery: share(fuel.hatchDelivery, delivery.perMinute), fuelTaxi: share(fuel.taxi, taxi.perMinute),
+    repairsDelivery: share(delivery.repairsPerMinute, delivery.perMinute), repairsTaxi: share(taxi.repairsPerMinute, taxi.perMinute),
+    mechanicDelivery: share(delivery.mechanicPerMinute, delivery.perMinute), workshopRepairHatch: workshopRepair('hatch', damageFrom(PLAYER.crashSpeed)),
+  };
+  const result = { player: PLAYER, from: FROM_PLACES, delivery, taxi, hired, fuel, shares };
   console.log(JSON.stringify(result, null, 1));
   if (process.argv[2]) writeFileSync(process.argv[2], `${JSON.stringify(result, null, 1)}\n`);
 }

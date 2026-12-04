@@ -8,6 +8,7 @@
 // E1b (`hire`): a vehicle on hire shows its meter on the home screen and in the Vehicles app.
 // DOM and text only: what the buttons do lives in src/play/Play.ts.
 import type { JobKind } from '../play/missions.ts';
+import type { WorkshopView } from '../play/workshopDesk.ts';
 import { STAMP_REWARD, type Stamp } from '../play/passport.ts';
 import { VERSES, verseText, type VerseBook } from '../play/streetVerse.ts';
 import { echoes } from '../play/streetEcho.ts';
@@ -34,6 +35,8 @@ export interface PhoneStatus {
      * at the pumps; the can by phone: its price, whether it may be ordered (else why not), and seconds until one comes.
      */
     fuel?: { text: string; level: 'empty' | 'low' | 'ok'; km: string; fill: string | null; can: string; canOk: boolean; canWhy: string; coming: number | null } | null;
+    /** E2b: the workshop bay, the mobile mechanic, upgrades and paint (null with `?workshops=0&paint=0`). */
+    workshop?: WorkshopView | null;
   };
   /** Finished jobs, by kind, and everything earned. */
   stats: string;
@@ -101,6 +104,11 @@ export interface PhoneHost {
   /** E2a: fill the tank at the pumps; order a can of fuel. Each returns what to say. */
   fillUp(): string;
   orderCan(): string;
+  /** E2b: repair in the bay; call the mobile mechanic; fit the next tier of a part (at the price shown); paint. Each returns what to say. */
+  repairHere?(): string;
+  callMechanic?(): string;
+  upgrade?(part: string, price: number): string;
+  repaint?(hex: number): string;
   /** Returns false when the progress could not be stored. */
   save(): boolean;
   openGps(): void;
@@ -115,7 +123,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
   return e;
 }
 
-type Screen = 'press' | 'shops' | 'home' | JobKind | 'garage' | 'jobs' | 'map' | 'wallet' | 'find' | 'adventure' | 'passport' | 'verse' | 'nearby' | 'daily' | 'profile' | 'studies' | 'echo' | 'activities';
+type Screen = 'press' | 'shops' | 'home' | JobKind | 'garage' | 'jobs' | 'map' | 'wallet' | 'find' | 'adventure' | 'passport' | 'verse' | 'nearby' | 'daily' | 'profile' | 'studies' | 'echo' | 'activities' | 'workshop';
 
 export class Phone {
   open = false;
@@ -133,6 +141,9 @@ export class Phone {
   private note = '';
   /** Street cars: the hire card's "Buy this one" opens the Vehicles app with the confirmation already asked. */
   private confirmBuy = false;
+  /** E2b: the upgrade waiting for its second tap, and the colour picked on the paint card. */
+  private confirmPart = '';
+  private pickedPaint: number | null = null;
   private token = 0;
   /** E1a: how many times the find screen has redrawn itself while the places load. */
   private findWaits = 0;
@@ -165,7 +176,7 @@ export class Phone {
         this.show('nearby');
       }
       else if (this.host.apps && (this.screen === 'delivery' || this.screen === 'taxi')) this.show('jobs');
-      else this.show(this.screen === 'find' ? 'map' : 'home');
+      else this.show(this.screen === 'find' ? 'map' : this.screen === 'workshop' ? 'garage' : 'home');
     });
     this.title = el('b', 'ph-title', 'Phone');
     this.money = el('span', 'ph-money');
@@ -196,6 +207,16 @@ export class Phone {
     this.button.classList.toggle('on', open);
     this.host.onOpenChange(open);
     if (open) { this.note = ''; this.nearbyChild = null; this.show('home'); }
+  }
+
+  /** E2b: open the phone on a screen (the Workshop button). */
+  openAt(screen: 'workshop'): void {
+    if (!this.open) this.toggle(true);
+    if (!this.open) return;
+    this.note = '';
+    this.confirmPart = '';
+    this.pickedPaint = null;
+    this.show(screen);
   }
 
   /** Called every frame (cheap): the phone closes itself when it may not be open (menus, the map, OP mode). */
@@ -310,6 +331,8 @@ export class Phone {
     const f = st.vehicle.fuel, h = st.vehicle.hire;
     if (f?.level === 'empty') return f.coming !== null ? `Out of fuel · can in ${f.coming} s` : 'Out of fuel';
     if (f?.level === 'low') return `${f.text} · low`;
+    const m = st.vehicle.workshop?.repair?.coming;
+    if (m != null) return `Mechanic in ${m} s`;
     return h ? (h.borrowed ? 'Borrowed' : `On hire · ${h.owed}`) : this.damageLine(st);
   }
 
@@ -342,6 +365,110 @@ export class Phone {
       }));
     }
     return out;
+  }
+
+  /** E2b: on the Vehicles app: the way into the workshop while in a bay, and the repair (there, or by the mobile mechanic). */
+  private workshopRows(st: PhoneStatus): HTMLElement[] {
+    const w = st.vehicle.workshop;
+    if (!w) return [];
+    const out: HTMLElement[] = [];
+    if (w.place) out.push(this.row(`Open the ${w.title.toLowerCase()}`, w.place, 'ph-workshop', () => { this.note = ''; this.confirmPart = ''; this.pickedPaint = null; this.show('workshop'); }, true));
+    out.push(...this.repairRows(w, 'garage'));
+    return out;
+  }
+
+  /** E2b: the repair in the bay, or the mobile mechanic (and the GPS to the nearest workshop) away from one. */
+  private repairRows(w: WorkshopView, back: Screen): HTMLElement[] {
+    const r = w.repair;
+    if (!r || !r.damaged) return [];
+    if (r.here) return [this.row(`Repair here · ${r.here}`, `The mobile mechanic would charge ${r.mobile}.`, 'ph-repair-here', () => { this.note = this.host.repairHere?.() ?? ''; this.show(back); }, true)];
+    if (r.coming !== null) {
+      const c = el('div', 'ph-sub', `A mechanic is on the way: about ${r.coming} s.`);
+      c.id = 'ph-mechanic-coming';
+      return [c];
+    }
+    const b = this.row(`Call a mobile mechanic · ${r.mobile}`, r.mobileOk ? `Comes to you; a workshop charges ${r.workshop}.` : r.why, 'ph-mechanic', () => { this.note = this.host.callMechanic?.() ?? ''; this.show(back); });
+    b.disabled = !r.mobileOk;
+    const out: HTMLElement[] = [b];
+    if (this.host.places) {
+      const what = r.find === 'moto_workshop' ? 'motorcycle workshop' : 'car workshop';
+      out.push(this.row(`Find the nearest ${what}`, 'The GPS takes you there by road.', 'ph-find-workshop', () => {
+        this.note = `Looking for the nearest ${what} by road…`;
+        this.show(back);
+        const token = this.token;
+        void this.host.findNearest(r.find).then((why) => {
+          if (token !== this.token || !this.open) return;
+          if (why === null) { this.note = ''; this.toggle(false); return; }
+          this.note = why;
+          this.show(back);
+        });
+      }));
+    }
+    return out;
+  }
+
+  /** E2b: the Workshop screen, in a bay: the repair, the next tier of each upgrade, and the paint card. */
+  private workshopScreen(st: PhoneStatus): void {
+    const w = st.vehicle.workshop, body = this.body;
+    this.title.textContent = w?.place ? w.title : 'Workshop';
+    if (!w?.place) {
+      body.append(el('div', 'ph-note', 'Stop in the bay of a workshop or spray shop for repairs, upgrades and paint.'));
+      this.noteLine();
+      return;
+    }
+    const line = el('div', 'ph-sub', `${st.vehicle.name}${w.line ? ` · ${w.line}` : ''}`);
+    line.id = 'ph-ws-line';
+    body.append(el('div', 'ph-step', w.place), line, ...this.repairRows(w, 'workshop'));
+    if (!w.owned && (w.upgrades || w.paint)) {
+      const n = el('div', 'ph-note', 'Upgrades and paint are for your own vehicles: this one is not yours.');
+      n.id = 'ph-ws-notyours';
+      body.append(n);
+    }
+    if (w.upgrades) {
+      body.append(el('h3', '', 'Upgrades'));
+      for (const u of w.upgrades) {
+        const confirm = this.confirmPart === u.part && u.price !== null && u.ok;
+        const label = u.price === null ? `${u.name} · tier ${u.tier}, the top` : confirm ? `Confirm: ${u.name} tier ${u.tier + 1} · ${u.price}` : `${u.name} · tier ${u.tier + 1} · ${u.price}`;
+        const b = this.row(label, `Fitted: tier ${u.tier} of 3`, `ph-up-${u.part}`, () => {
+          if (!confirm) { this.confirmPart = u.part; this.note = ''; this.show('workshop'); return; }
+          b.disabled = true;
+          this.confirmPart = '';
+          this.note = this.host.upgrade?.(u.part, u.value!) ?? '';
+          this.show('workshop');
+        }, confirm);
+        b.disabled = !u.ok;
+        body.append(b);
+      }
+    }
+    if (w.paint) {
+      body.append(el('h3', '', `Paint · ${w.paint.price}`));
+      const card = el('div', 'ph-swatches');
+      for (const c of w.paint.colours) {
+        const sw = el('button', 'ph-swatch');
+        sw.type = 'button';
+        sw.id = `ph-paint-${c.hex.toString(16).padStart(6, '0')}`;
+        sw.style.background = `#${c.hex.toString(16).padStart(6, '0')}`;
+        sw.title = c.name;
+        sw.setAttribute('aria-label', c.current ? `${c.name} (now)` : c.name);
+        sw.setAttribute('aria-pressed', String(this.pickedPaint === c.hex));
+        if (c.current) sw.classList.add('now');
+        sw.addEventListener('click', (e) => { e.stopPropagation(); sw.blur(); this.pickedPaint = c.hex; this.note = ''; this.show('workshop'); });
+        card.append(sw);
+      }
+      body.append(card);
+      const pick = w.paint.colours.find((c) => c.hex === this.pickedPaint && !c.current);
+      if (pick) {
+        const b = this.row(`Paint it ${pick.name.toLowerCase()} · ${w.paint.price}`, w.paint.ok ? 'A solid colour; it stays after a reload.' : w.owned ? 'Not enough money: finish a job first.' : 'Only your own vehicles.', 'ph-paint-confirm', () => {
+          b.disabled = true;
+          this.pickedPaint = null;
+          this.note = this.host.repaint?.(pick.hex) ?? '';
+          this.show('workshop');
+        }, true);
+        b.disabled = !w.paint.ok;
+        body.append(b);
+      }
+    }
+    this.noteLine();
   }
 
   private damageLine(st: PhoneStatus): string {
@@ -873,6 +1000,10 @@ export class Phone {
       this.walletScreen(st);
       return;
     }
+    if (screen === 'workshop') {
+      this.workshopScreen(st);
+      return;
+    }
     if (screen === 'garage') {
       this.title.textContent = this.host.apps ? 'Vehicles' : 'Garage';
       const v = st.vehicle, hire = this.hireCard(st);
@@ -882,7 +1013,7 @@ export class Phone {
       // E2a: the tank on the same line (no taller: upright, the Vehicles screen only just fits)
       if (v.fuel) { const g = el('span', `ph-fuel ph-fuel-${v.fuel.level}`, `${v.fuel.text} · ${v.fuel.km}`); g.id = 'ph-fuel'; state.append(' ', g); }
       body.append(el('div', 'ph-step', v.name), state);
-      body.append(...this.fuelRows(st));
+      body.append(...this.fuelRows(st), ...this.workshopRows(st));
       if (this.host.apps) {
         const fleet = this.host.fleet();
         body.append(el('h3','','Owned vehicles'));

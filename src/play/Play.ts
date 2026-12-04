@@ -11,6 +11,9 @@
 // E2a, flag `fuel` (off with `?econ=0`): every vehicle has its own tank (fuel.ts), emptied by the distance driven; an
 // empty tank crawls; stopped on a petrol station's forecourt (services.json) the tank is filled for its price (U, or the
 // Fill up button); the phone can have a can brought, dearer, after a short wait in real seconds.
+// E2b, flags `workshops` and `paint` (off with `?econ=0`): stopped in a mapped workshop's bay, the vehicle is repaired at the
+// plan's price, and an owned one upgraded (VEHICLE_SPECS multipliers) and painted (workshopDesk.ts, workshop.ts); away from
+// one, the phone's mobile mechanic repairs it, dearer, after a wait in real seconds.
 import * as THREE from 'three';
 import type { WorldManager } from '../world/WorldManager.ts';
 import type { PlayerController } from '../player/PlayerController.ts';
@@ -66,9 +69,12 @@ import type { Hire, Owned, Save2, Walker } from './save2.ts';
 import { borrowable, borrowedKind, borrowTip, canTip } from './borrow.ts';
 import { CALL, chooseSpot, kerbPoses, ruleSpots } from './callCar.ts';
 import { buyHired, buyPrice, fleetFull, hirePurchasePrice } from './ownership.ts';
+import { WorkshopDesk } from './workshopDesk.ts';
+import { STOCK } from './workshop.ts';
+import type { Part, Upgrades } from './workshop.ts';
 import { burn, canOrder, canPrice, canSeconds, fillCost, fillUp, forecourtAt, foundTank, fuelLevel, fuelText, kmLeft, pourCan, STOPPED_TO_FILL } from './fuel.ts';
 import { canHire, hirePrice, meterOwed, meterView, perMinute, unlockFee } from './hire.ts';
-import { emptyLedger, incomeRows, recordIncome, recordSpending, spendingRows, totalIncome, totalSpending } from './ledger.ts';
+import { emptyLedger, incomeRows, recordIncome, recordSpending, refundSpending, spendingRows, totalIncome, totalSpending } from './ledger.ts';
 import type { IncomeCategory, LedgerRow, SpendCategory } from './ledger.ts';
 import { getFlags } from '../flags.ts';
 import { FINDABLE, SERVICE_KINDS, ServiceGrid, describeService, nearestByRoad, nearestStraight, parseServices } from './services.ts';
@@ -240,6 +246,9 @@ export class Play {
   /** Real seconds of play until the fuel can ordered by phone is poured in; 0: none on its way. */
   canLeft = 0;
   private fillBtn: HTMLButtonElement | null = null;
+  // E2b: workshops (repairs, the mobile mechanic, upgrades) and paint
+  private readonly workshopsOn = getFlags().workshops;
+  readonly desk: WorkshopDesk | null = null;
   private shownFill = '';
   private box: Box = { x: 0, z: 0, heading: 0, half: 1, hw: 1 };
   private other: Box = { x: 0, z: 0, heading: 0, half: 1, hw: 1 };
@@ -264,7 +273,7 @@ export class Play {
     }
     const mine = currentVehicle(this.book);
     if (mine) {
-      host.driving.setVehicle(mine.kind, mine.paint, mine.damage, mine.fuel);
+      host.driving.setVehicle(mine.kind, mine.paint, mine.damage, mine.fuel, this.book.hire ? STOCK : this.upgradesOf(this.book.using));
       if (mine.at) host.driving.start = { ...mine.at };
     }
 
@@ -294,6 +303,23 @@ export class Play {
         if (e.code !== 'KeyU' || e.repeat || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement | null)?.closest?.('input,textarea')) return;
         if (this.pumps && this.host.playing()) this.host.toast(this.fill(), 4);
       });
+    }
+
+    // E2b: the workshop bay and its button (O), the mobile mechanic
+    if (this.workshopsOn || getFlags().paint) {
+      this.desk = new WorkshopDesk({
+        driving: host.driving, touch: host.touch, book: () => this.book, money: () => this.money,
+        debit: (category, amount) => this.debit(category, amount), save: () => this.save(), toast: (t, sec) => host.toast(t, sec),
+        playing: () => host.playing(),
+        places: () => {
+          if (!this.services && !this.servicesLoading && this.time - this.servicesFailed >= SERVICES_RETRY) void this.loadServices().catch(() => undefined);
+          return this.services;
+        },
+        atPumps: () => this.shownFill !== '' && this.shownFill !== '?',
+        refreshPhone: () => { if (this.phone.open) this.phone.refresh(); },
+        openPhone: () => this.phone.openAt('workshop'),
+      }, this.workshopsOn, getFlags().paint);
+      this.desk.refund = (amount) => this.refund('repair', amount);
     }
 
     // the marker over the place a job is heading for (the same kind of material as the car's marker: no new program)
@@ -390,7 +416,7 @@ export class Play {
         const finish = finishes(this.book).find(f => f.id === id && f.value >= f.target);
         if (!finish || !this.book.using || this.movingCar()) return 'Park your own vehicle to apply this finish.';
         const d = host.driving;
-        d.setVehicle(d.kind,finish.paint,d.damage);
+        d.setVehicle(d.kind,finish.paint,d.damage,d.fuel,d.upgrades);
         return this.save() ? finish.colour+' applied.' : 'Finish applied in this tab.';
       },
       daily: () => {
@@ -474,6 +500,10 @@ export class Play {
       placeKinds: () => this.placeKinds(),
       findNearest: (group) => this.findNearest(group as ServiceGroup),
       repair: () => this.repair(),
+      repairHere: () => this.desk?.repairHere() ?? '',
+      callMechanic: () => this.desk?.callMechanic() ?? '',
+      upgrade: (part, price) => this.desk?.upgrade(part as Part, price) ?? '',
+      repaint: (hex) => this.desk?.repaint(hex) ?? '',
       fillUp: () => this.fill(),
       orderCan: () => this.orderCan(),
       save: () => this.save(),
@@ -696,7 +726,8 @@ export class Play {
     this.parked.splice(i, 1);
     if (p.key) this.taken.add(p.key);
     this.leaveBehind();
-    d.setVehicle(p.drive, p.paint, p.damage, p.fuel);
+    d.setVehicle(p.drive, p.paint, p.damage, p.fuel, this.upgradesOf(p.owned));
+    if (this.desk) this.desk.serial++;
     d.adopt(p.x, p.z, p.heading);
     setCurrentVehicle(this.book, p.owned ?? null, this.vehicleNow());
     if (p.borrowed && this.book.hire) this.book.hire.borrowed = true;
@@ -822,6 +853,7 @@ export class Play {
     this.leaveBehind();
     // (E2a: its tank as its driver left it: part full, the same for the same traffic vehicle)
     d.setVehicle(kind, paint, 0, foundTank(`traffic:${v.id}`));
+    if (this.desk) this.desk.serial++;
     d.adopt(v.x, v.z, v.heading);
     setCurrentVehicle(this.book, null, this.vehicleNow());
     const h = this.book.hire!;
@@ -1333,6 +1365,22 @@ export class Play {
 
   // ---- money, the garage, saving ----------------------------------------------------------------------------------
 
+  /** E2b: the upgrades of an owned vehicle (none for a hired or borrowed one, or with `?workshops=0`). */
+  private upgradesOf(id: string | null | undefined): Readonly<Upgrades> {
+    // (read from the save, not the desk: the saved vehicle is set up before the desk exists)
+    return (this.workshopsOn && id && this.book.owned.find((o) => o.id === id)?.upgrades) || STOCK;
+  }
+
+  /** E2b: money spent that comes back (a mechanic who found no vehicle): into the wallet, out of both spending ledgers. */
+  private refund(category: SpendCategory, amount: number): void {
+    if (!(amount > 0)) return;
+    this.money = sen(this.money + amount);
+    this.book.spent = sen(Math.max(0, this.book.spent - amount));
+    refundSpending(this.book.ledger, category, amount);
+    refundSpending(this.session, category, amount);
+    this.showMoney(true);
+  }
+
   private repair(): void {
     const d = this.host.driving, cost = repairCost(d.damage);
     if (!this.debit('repair', cost)) return;
@@ -1350,6 +1398,8 @@ export class Play {
     const now = this.vehicleNow();
     // (E2a: a can on its way is saved as poured in: a reload before it comes does not lose what was paid for it)
     if (this.canLeft > 0) now.fuel = pourCan(now.fuel);
+    // (E2b: and a mechanic on the way as come)
+    if (this.desk) now.damage = this.desk.savedDamage(now.damage);
     setCurrentVehicle(s, s.using, now);
     if (!this.econ) return writeSave(toV1(s));
     s.walker = this.walkerNow();
@@ -1357,7 +1407,7 @@ export class Play {
   }
 
   private status(): PhoneStatus {
-    const d = this.host.driving, job = this.job, cost = repairCost(d.damage);
+    const d = this.host.driving, job = this.job, cost = this.desk?.repairs ? 0 : repairCost(d.damage);
     const inTaxi = d.active && d.kind === 'taxi';
     const h = this.hireOn ? this.book.hire : null, mine = this.book.owned[0];
     return {
@@ -1373,6 +1423,7 @@ export class Play {
         hire: h ? { kind: KIND_NAME[h.kind], ...meterView(h.kind, h.minutes), buy: this.purchasePrice() !== null ? formatRM(this.purchasePrice()!) : null, borrowed: !!h.borrowed } : null,
         note: this.hireOn ? `${mine ? `Your own ${KIND_WORD[mine.kind]} costs nothing. ` : ''}Other parked vehicles are for hire: walk up to one. ${this.prices.kapcai} (a taxi ${formatRM(perMinute('taxi'))} a minute), only while you drive it.` : undefined,
         fuel: this.fuelOn ? this.fuelView() : null,
+        workshop: this.desk?.view() ?? null,
       },
       stats: `${this.stats.delivery} deliveries · ${this.stats.taxi} fares · ${formatRM(this.stats.earned)} earned`,
       wallet: this.walletView(),
@@ -1626,6 +1677,8 @@ export class Play {
       if ((this.fuelAcc += dt) >= 0.25) { this.fuelAcc = 0; this.stepFuel(); }
       if (this.canLeft > 0 && (this.canLeft -= dt) <= 0) { this.canLeft = 0; this.canArrives(); }
     }
+    // E2b: the workshop bay, four times a second; the mobile mechanic's countdown in real seconds
+    this.desk?.update(dt);
     // E1a: the places near the player, four times a second (a grid lookup; nothing else of the places runs a frame)
     if (this.servicesOn && (this.serviceAcc += dt) >= 0.25) { this.serviceAcc = 0; this.lookNear(p.x, p.z); }
 

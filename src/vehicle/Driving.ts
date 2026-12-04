@@ -5,12 +5,14 @@ import * as THREE from 'three';
 import type { WorldManager } from '../world/WorldManager.ts';
 import type { Input } from '../player/Input.ts';
 import type { PlayerController } from '../player/PlayerController.ts';
-import { CAR_START, NEUTRAL, VEHICLE_SPECS, VehicleBody } from './VehiclePhysics.ts';
+import { CAR_START, NEUTRAL, VehicleBody } from './VehiclePhysics.ts';
 import type { DriveKind, Pose, VehicleEnv, ResetResult } from './VehiclePhysics.ts';
 import { nearestDrivable } from './RoadQuery.ts';
 import { CarModel, START_PAINT } from './CarModel.ts';
 import { powerAt } from '../play/crash.ts';
 import { enginePull, fuelLevel, fuelText } from '../play/fuel.ts';
+import { STOCK, upgradedSpec } from '../play/workshop.ts';
+import type { Upgrades } from '../play/workshop.ts';
 import { ChaseCamera } from './ChaseCamera.ts';
 
 /** Walking distance from the car body within which E gets in (metres). */
@@ -41,6 +43,8 @@ export class Driving {
   damage = 0;
   /** E2a: the tank of the vehicle in use, 0 (empty: it limps) to 1. Only counts with `fuelOn` (Play sets it with the flag). */
   fuel = 1;
+  /** E2b: the upgrades fitted to the vehicle in use (a hired or borrowed one, and any without: none). */
+  upgrades: Readonly<Upgrades> = STOCK;
   /** E2a: the `fuel` flag: the tank limits the engine and the speedometer shows a gauge. */
   private fuelOn = false;
   private fuelEl: HTMLElement | null = null;
@@ -127,9 +131,10 @@ export class Driving {
 
   /**
    * N1-M7: the player's vehicle becomes one of another kind, paint and state (it takes a parked vehicle, or a saved game
-   * is loaded). The pose is not changed here: see `adopt`.
+   * is loaded). The pose is not changed here: see `adopt`. E2b: `upgrades` are the owned vehicle's (left out: none, as a
+   * hired or borrowed vehicle has), and set its handling (workshop.ts `upgradedSpec`).
    */
-  setVehicle(kind: DriveKind, paint: number, damage = 0, fuel = this.fuel): void {
+  setVehicle(kind: DriveKind, paint: number, damage = 0, fuel = this.fuel, upgrades: Readonly<Upgrades> = STOCK): void {
     if (kind !== this.kind) {
       const old = this.model;
       let next = this.models.get(kind);
@@ -143,9 +148,10 @@ export class Driving {
       for (const o of this.riders) next.root.add(o);
       this.model = next;
       this.kind = kind;
-      this.car.setSpec(VEHICLE_SPECS[kind]);
       this.prepare?.(next.root);
     }
+    this.upgrades = upgrades;
+    this.car.setSpec(upgradedSpec(kind, upgrades));
     this.paint = paint;
     this.damage = Math.min(1, Math.max(0, damage));
     this.fuel = Math.min(1, Math.max(0, Number.isFinite(fuel) ? fuel : 1));
