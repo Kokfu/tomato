@@ -242,7 +242,7 @@ test('shove: the body moves clear and loses its speed toward the other vehicle; 
 // ---- four kinds of vehicle -----------------------------------------------------------------------------------------
 
 test('four kinds: sizes agree between physics, traffic and model; each drives, and they feel different', () => {
-  assert.deepEqual([...DRIVE_KINDS], ['hatch', 'kapcai', 'taxi', 'pickup']);
+  assert.deepEqual([...DRIVE_KINDS], ['hatch', 'kapcai', 'taxi', 'pickup', 'saloon', 'suv']);
   assert.equal(VEHICLE_SPECS.hatch, CAR);
   assert.equal(SIZE.length, KINDS);
   for (const kind of DRIVE_KINDS) {
@@ -261,6 +261,10 @@ test('four kinds: sizes agree between physics, traffic and model; each drives, a
   assert.ok(after2.kapcai > after2.hatch && after2.hatch > after2.taxi && after2.taxi > after2.pickup, `off the mark: ${JSON.stringify(after2)}`);
   const top = Object.fromEntries(DRIVE_KINDS.map((k) => [k, run(k, 60).kmh]));
   assert.ok(top.kapcai < top.hatch && top.kapcai > 60, `flat out: ${JSON.stringify(top)}`);
+  // street cars: the saloon and the SUV sit between the hatchback and the pickup (the four old kinds are unchanged)
+  assert.ok(after2.hatch > after2.saloon && after2.saloon > after2.pickup && after2.hatch > after2.suv && after2.suv > after2.pickup, `saloon, SUV off the mark: ${JSON.stringify(after2)}`);
+  assert.ok(top.suv < top.hatch && top.suv > top.pickup, `SUV flat out: ${JSON.stringify(top)}`);
+  for (const k of ['saloon', 'suv'] as const) assert.ok(Math.abs(vehicleWheels(k).axles[1] - vehicleWheels(k).axles[0] - VEHICLE_SPECS[k].wheelBase) < 0.01, `${k}: wheelbase`);
   // a damaged engine is slower
   const limp = new VehicleBody(flat());
   limp.place(0, 0, 0); limp.power = 0.4;

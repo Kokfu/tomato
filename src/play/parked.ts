@@ -16,7 +16,9 @@ import { KIND, SIZE } from '../life/traffic.ts';
 import type { DriveKind } from '../vehicle/VehiclePhysics.ts';
 
 /** Kinds that stand parked, as traffic kinds (src/life/traffic.ts). */
-export const DRIVE_TO_KIND: Record<DriveKind, number> = { hatch: KIND.hatch, kapcai: KIND.kapcai, taxi: KIND.taxi, pickup: KIND.pickup };
+export const DRIVE_TO_KIND: Record<DriveKind, number> = { hatch: KIND.hatch, kapcai: KIND.kapcai, taxi: KIND.taxi, pickup: KIND.pickup, saloon: KIND.saloon, suv: KIND.suv };
+/** Street cars: the drivable kind of each traffic kind (KIND order); every traffic kind can be driven. */
+export const KIND_TO_DRIVE: readonly DriveKind[] = ['hatch', 'saloon', 'suv', 'kapcai', 'taxi', 'pickup'];
 
 export interface Spot {
   /** Stable name: chunk, road (its index in the chunk) and place along it. */
@@ -48,8 +50,9 @@ export function spotPose(s: Spot, kind: DriveKind = s.kind): Pose {
 /**
  * Candidate parking places of one chunk, in a fixed order: the taken places beside its service roads and at the edge
  * of its residential streets. Not yet checked against walls, water or other roads. `tints`: number of paints.
+ * `every` (street cars): every candidate place along those roads, not only the share that is taken.
  */
-export function parkingSpots(d: ChunkData, tints = 12): Spot[] {
+export function parkingSpots(d: ChunkData, tints = 12, every = false): Spot[] {
   const out: Spot[] = [], ox = d.cx * CHUNK_SIZE, oz = d.cz * CHUNK_SIZE;
   // what a vehicle must not stand on: street furniture (posts, benches, shelters) and mapped trees
   const posts: number[] = [];
@@ -67,7 +70,8 @@ export function parkingSpots(d: ChunkData, tints = 12): Spot[] {
     if (total < PARK.ends * 2 + 2) continue;
     let seg = 2, before = 0, n = 0;
     for (let s = PARK.ends; s <= total - PARK.ends; s += PARK.step, n++) {
-      if (rnd(seed, n, 71) >= (service ? PARK.share : PARK.kapcaiShare)) continue;
+      // (street cars: `every` keeps every place, taken or not: where the player's own vehicle can be brought)
+      if (!every && rnd(seed, n, 71) >= (service ? PARK.share : PARK.kapcaiShare)) continue;
       // the point s metres along the polyline
       let len = Math.hypot(p[seg] - p[seg - 2], p[seg + 1] - p[seg - 1]) / QUANT;
       while (seg < p.length - 2 && before + len < s) { before += len; seg += 2; len = Math.hypot(p[seg] - p[seg - 2], p[seg + 1] - p[seg - 1]) / QUANT; }
@@ -75,7 +79,8 @@ export function parkingSpots(d: ChunkData, tints = 12): Spot[] {
       const t = Math.min(1, Math.max(0, (s - before) / len));
       const ax = p[seg - 2] / QUANT, az = p[seg - 1] / QUANT, dx = (p[seg] / QUANT - ax) / len, dz = (p[seg + 1] / QUANT - az) / len;
       const kr = rnd(seed, n, 72);
-      const kind: DriveKind = !service ? 'kapcai' : kr < 0.46 ? 'hatch' : kr < 0.66 ? 'kapcai' : kr < 0.84 ? 'pickup' : 'taxi';
+      // (street cars: a share of what were hatchbacks are saloons and SUVs; the other kinds stand where they stood)
+      const kind: DriveKind = !service ? 'kapcai' : kr < 0.3 ? 'hatch' : kr < 0.39 ? 'saloon' : kr < 0.46 ? 'suv' : kr < 0.66 ? 'kapcai' : kr < 0.84 ? 'pickup' : 'taxi';
       // left of the direction of travel is (dz, -dx): a vehicle on that side faces along the way, on the other side against it
       const side = rnd(seed, n, 73) < 0.5 || (r.f & 8) !== 0 ? 1 : -1;
       const nx = dz * side, nz = -dx * side;

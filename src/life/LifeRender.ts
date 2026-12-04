@@ -34,7 +34,7 @@ export const TAXI_PAINT = 0xa8241c;
 /** N1-M7: what a wrecked body's paint turns toward (the damage tint). */
 export const SOOT = 0x2b2622;
 /** N1-M7: kinds that stand parked for the player to take, so they get a mesh on every preset. */
-export const PARKED_KINDS: readonly number[] = [KIND.hatch, KIND.kapcai, KIND.taxi, KIND.pickup];
+export const PARKED_KINDS: readonly number[] = [KIND.hatch, KIND.saloon, KIND.suv, KIND.kapcai, KIND.taxi, KIND.pickup];
 
 /** N1-M7: a vehicle standing parked (src/play/parked.ts), drawn with the traffic's meshes. */
 export interface ParkedDraw { id: number; kind: number; x: number; y: number; z: number; heading: number; pitch: number; paint: number; damage: number }

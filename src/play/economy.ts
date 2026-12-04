@@ -36,7 +36,7 @@ const SPEC = {
   upgrades: { engine: tiers(1, 5000), brakes: tiers(1, 5000), tyres: tiers(1, 5000), kapcaiFactor: num(0.1, 5) },
   paint: { vehicle: price, outfitMin: price, outfitMax: price },
   hire: { unlock: price, perMinute: price, taxiPerMinute: price },
-  vehicles: { usedKapcai: big, pickup: big, taxi: big, saloon: big, suv: big },
+  vehicles: { usedKapcai: big, hatch: big, pickup: big, taxi: big, saloon: big, suv: big, borrowTip: price, fleetMax: num(1, 32) },
   home: { roomPerDay: price, housePerDay: price, house: big, roomParking: count, houseParking: count },
   fines: { redLight: price, oneWay: price, lateFactor: factor, dueDays: count },
   photo: { landmark: price, artwork: price, setBonus: price },

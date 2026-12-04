@@ -77,7 +77,7 @@ function shadowTexture(): THREE.Texture {
 }
 
 /** Body style of the kit for each kind the player can drive (the kapcai has its own builder). */
-const STYLE: Record<Exclude<DriveKind, 'kapcai'>, VehicleKind> = { hatch: 'hatch', taxi: 'saloon', pickup: 'pickup' };
+const STYLE: Record<Exclude<DriveKind, 'kapcai'>, VehicleKind> = { hatch: 'hatch', taxi: 'saloon', pickup: 'pickup', saloon: 'saloon', suv: 'suv' };
 export { START_PAINT };
 
 export class CarModel {
@@ -180,8 +180,8 @@ export class CarModel {
           this.wheels.push({ steer, spin, side, front: i === 1 });
         }
       });
-      blob = kind === 'pickup' ? [2.7, 6.1] : kind === 'taxi' ? [2.5, 5.2] : [2.5, 4.7];
-      this.markerY = kind === 'pickup' ? 2.65 : 2.35;
+      blob = kind === 'pickup' ? [2.7, 6.1] : kind === 'taxi' || kind === 'saloon' ? [2.5, 5.2] : kind === 'suv' ? [2.6, 5.1] : [2.5, 4.7];
+      this.markerY = kind === 'pickup' ? 2.65 : kind === 'suv' ? 2.55 : 2.35;
     }
 
     // Brake and reversing lamps: unlit materials over the tail-lamp glass, toggled by visibility. Hidden meshes are not

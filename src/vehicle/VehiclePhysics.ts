@@ -514,8 +514,8 @@ export class VehicleBody {
 }
 
 /** N1-M7: the vehicles a player can drive. `hatch` is the car that has waited in Jalan China since V8. */
-export type DriveKind = 'hatch' | 'kapcai' | 'taxi' | 'pickup';
-export const DRIVE_KINDS: readonly DriveKind[] = ['hatch', 'kapcai', 'taxi', 'pickup'];
+export type DriveKind = 'hatch' | 'kapcai' | 'taxi' | 'pickup' | 'saloon' | 'suv';
+export const DRIVE_KINDS: readonly DriveKind[] = ['hatch', 'kapcai', 'taxi', 'pickup', 'saloon', 'suv'];
 
 /**
  * Handling by kind. All invented, to feel different: the kapcai (underbone motorbike) is narrow, quick off the mark and
@@ -525,5 +525,9 @@ export const VEHICLE_SPECS: Record<DriveKind, VehicleSpec> = {
   hatch: CAR,
   kapcai: { ...CAR, halfLen: 0.95, halfWid: 0.36, wheelBase: 1.24, track: 0.5, wheelRadius: 0.27, height: 1.7, maxSpeed: 25, maxReverse: 2.5, engine: 6.4, brake: 9, handbrake: 6, maxSteer: 0.7, steerRate: 3.0, lateralGrip: 9.5, offRoad: 1.2, offRoadV: 0.28 },
   taxi: { ...CAR, halfLen: 2.2, halfWid: 0.86, wheelBase: 2.57, wheelRadius: 0.3, height: 1.45, engine: 4.9 },
+  // street cars: the private saloon (the taxi's body without its sign, a touch livelier: no meter, no fares) and the
+  // compact SUV (taller, softer and wider-tracked: between the hatchback and the pickup, easier off the carriageway)
+  saloon: { ...CAR, halfLen: 2.2, halfWid: 0.86, wheelBase: 2.57, wheelRadius: 0.3, height: 1.45, engine: 5.0, maxSpeed: 31 },
+  suv: { ...CAR, halfLen: 2.15, halfWid: 0.91, wheelBase: 2.62, track: 1.56, wheelRadius: 0.35, height: 1.7, maxSpeed: 29, engine: 4.7, brake: 10, maxSteer: 0.58, steerRate: 2.25, lateralGrip: 8.0, offRoad: 1.0, offRoadV: 0.22 },
   pickup: { ...CAR, halfLen: 2.65, halfWid: 0.93, wheelBase: 3.1, track: 1.56, wheelRadius: 0.37, height: 1.8, maxSpeed: 28, engine: 4.4, brake: 9.5, maxSteer: 0.56, steerRate: 2.1, lateralGrip: 7.8, offRoad: 0.7, offRoadV: 0.16 },
 };

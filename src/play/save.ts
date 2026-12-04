@@ -26,7 +26,7 @@ export function freshSave(): SaveState {
   return { v: SAVE_VERSION, money: 0, earned: 0, delivery: 0, taxi: 0, vehicle: null };
 }
 
-const KINDS: readonly string[] = ['hatch', 'kapcai', 'taxi', 'pickup'];
+const KINDS: readonly string[] = ['hatch', 'kapcai', 'taxi', 'pickup', 'saloon', 'suv'];
 const num = (v: unknown, lo: number, hi: number): number | null => (typeof v === 'number' && Number.isFinite(v) && v >= lo && v <= hi ? v : null);
 
 /** A saved value read back, or null when it is absent, damaged or from another version. Nothing in it is trusted. */

@@ -20,10 +20,10 @@ import { worldToGeo } from '../world/GeoProjection.ts';
 import { loadRouteGraph, isStoppingEdge, formatDistance } from '../ui/Router.ts';
 import type { RouteGraph } from '../ui/Router.ts';
 import { nearestDrivable } from '../vehicle/RoadQuery.ts';
-import { ENTER_RANGE, KIND_NAME } from '../vehicle/Driving.ts';
+import { ENTER_RANGE, KIND_NAME, KIND_WORD } from '../vehicle/Driving.ts';
 import type { Driving } from '../vehicle/Driving.ts';
 import type { DriveKind } from '../vehicle/VehiclePhysics.ts';
-import { CAR_START } from '../vehicle/VehiclePhysics.ts';
+import { CAR_START, DRIVE_KINDS } from '../vehicle/VehiclePhysics.ts';
 import { KIND, SIZE, rng } from '../life/traffic.ts';
 import type { Obstacle, Vehicle } from '../life/traffic.ts';
 import { PAINTS, TAXI_PAINT } from '../life/LifeRender.ts';
@@ -60,6 +60,9 @@ import { loadSave, writeSave } from './save.ts';
 import type { SavedVehicle } from './save.ts';
 import { currentVehicle, freshSave2, loadProgress, migrateV1, setCurrentVehicle, toV1, writeSave2 } from './save2.ts';
 import type { Hire, Owned, Save2, Walker } from './save2.ts';
+import { borrowable, borrowedKind, borrowTip, canTip } from './borrow.ts';
+import { CALL, chooseSpot, kerbPoses, ruleSpots } from './callCar.ts';
+import { buyHired, buyPrice, fleetFull, hirePurchasePrice } from './ownership.ts';
 import { canHire, hirePrice, meterOwed, meterView, perMinute, unlockFee } from './hire.ts';
 import { emptyLedger, incomeRows, recordIncome, recordSpending, spendingRows, totalIncome, totalSpending } from './ledger.ts';
 import type { IncomeCategory, LedgerRow, SpendCategory } from './ledger.ts';
@@ -68,7 +71,24 @@ import { FINDABLE, SERVICE_KINDS, ServiceGrid, describeService, nearestByRoad, n
 import type { ServiceGroup, ServicePlace, ServicePlaces } from './services.ts';
 
 /** A vehicle standing parked: one placed by the rule (`key`), or one the player left behind (`owned`: their own). */
-export interface Parked extends ParkedDraw { drive: DriveKind; key: string | null; chunk: string | null; owned?: string | null }
+export interface Parked extends ParkedDraw {
+  drive: DriveKind; key: string | null; chunk: string | null; owned?: string | null;
+  /** Street cars: a borrowed vehicle the player left standing (they still have its keys: taking it again is free). */
+  borrowed?: boolean;
+}
+
+/** Street cars: the kinds the Vehicles app lists as for sale (bought by hiring one and buying it), and what it says of each. */
+const BUYABLE: readonly DriveKind[] = ['kapcai', 'hatch', 'saloon', 'taxi', 'pickup', 'suv'];
+const KIND_DETAIL: Record<DriveKind, string> = {
+  hatch: 'Small and easy to park', kapcai: 'Narrow and quick off the mark', taxi: 'Carries fare-paying passengers', pickup: 'Heavier road handling',
+  saloon: 'Roomy and smooth on the highway', suv: 'Tall, sure-footed off the tarmac',
+};
+
+/** Street cars: whether the minimap shows the parked vehicles near the player (default on). */
+const MAP_CARS_KEY = 'k3d.mapCars';
+function readMapCars(): boolean {
+  try { return localStorage.getItem(MAP_CARS_KEY) !== '0'; } catch { return true; }
+}
 
 export interface PlayHost {
   world: WorldManager;
@@ -100,6 +120,8 @@ const SERVICES_RETRY = 30;
 const JOB_TITLE: Record<JobKind, string> = { delivery: 'Food delivery', taxi: 'Taxi fare' };
 /** Parked vehicles become walls for the walking player within this distance; the driven vehicle tests boxes within `HIT`. */
 const WALLS = 6, WALL_RANGE = 14, HIT = 9;
+/** Street cars: a borrowed vehicle left standing is forgotten beyond this distance (m) from the player. */
+const BORROWED_KEEP = 250;
 
 export class Play {
   money = 0;
@@ -130,6 +152,11 @@ export class Play {
   hardest = 0;
   /** Jobs finished this session, with what each paid. */
   readonly paid: { kind: JobKind; total: number; tip: number }[] = [];
+  /** Street cars: vehicles called to the player this session, and traffic vehicles borrowed (tests). */
+  called = 0;
+  borrowed = 0;
+  /** Street cars: a stopped traffic vehicle within reach whose driver E would ask to lend it (none while a parked one is in reach). */
+  nearTraffic: Vehicle | null = null;
   /** The parked vehicle within reach of the walking player (E takes it), if any. */
   near: Parked | null = null;
   private host: PlayHost;
@@ -182,7 +209,14 @@ export class Play {
   private finding = false;
   private readonly hireOn = getFlags().hire;
   /** E1b: the hire price of each kind, as the take prompt shows it (worked out once, not every frame). */
-  private readonly prices = { hatch: hirePrice('hatch'), kapcai: hirePrice('kapcai'), taxi: hirePrice('taxi'), pickup: hirePrice('pickup') } satisfies Record<DriveKind, string>;
+  private readonly prices = Object.fromEntries(DRIVE_KINDS.map((k) => [k, hirePrice(k)])) as Record<DriveKind, string>;
+  /** Street cars: what the take prompt says over the price ("Hire this saloon"), worked out once. */
+  private readonly hireLabels = Object.fromEntries(DRIVE_KINDS.map((k) => [k, `Hire this ${KIND_WORD[k]}`])) as Record<DriveKind, string>;
+  /** Street cars: the borrow prompt's words and price, worked out once. */
+  private readonly borrowLabels = Object.fromEntries(DRIVE_KINDS.map((k) => [k, `Ask to borrow this ${KIND_WORD[k]}`])) as Record<DriveKind, string>;
+  private readonly borrowPrice = `${formatRM(borrowTip())} tip · no meter`;
+  /** Street cars: the parked vehicles near the player are shown on the minimap (the Vehicles app turns it off; kept per browser). */
+  private mapCars = readMapCars();
   /** E1b: what the meter of the hire in progress has run up so far (taken, or let go while the wallet was empty). */
   private meterTaken = 0;
   private meterAcc = 0;
@@ -280,13 +314,22 @@ export class Play {
         return 'View collected'+(reward ? ' · +RM '+reward : '')+(saved ? '.' : ' in this tab.');
       },
       fleet: () => ({
-        owned:this.book.owned.map(o => ({ id:o.id, name:KIND_NAME[o.kind], selected:o.id===this.book.using })),
-        stock: this.hireOn ? (['kapcai','taxi','pickup'] as const).filter(kind => !this.book.owned.some(v => v.kind === kind)).map(kind => ({
-          name:KIND_NAME[kind], price:tuning('vehicles')[kind === 'kapcai' ? 'usedKapcai' : kind],
-          detail:kind === 'kapcai' ? 'Narrow and quick off the mark' : kind === 'taxi' ? 'Carries fare-paying passengers' : 'Heavier road handling',
-        })) : [],
+        owned:this.book.owned.map((o,i,all) => {
+          // (two of one kind are told apart by their order: "Car", "Car 2")
+          const same = all.slice(0,i).filter(q => q.kind === o.kind).length;
+          return { id:o.id, name:KIND_NAME[o.kind]+(same ? ' '+(same+1) : ''), selected:o.id===this.book.using };
+        }),
+        stock: this.hireOn ? BUYABLE.map(kind => ({ name:KIND_NAME[kind], price:buyPrice(kind), detail:KIND_DETAIL[kind] })) : [],
         kind:host.driving.kind, price:this.purchasePrice(), affordable:this.money >= (this.purchasePrice() ?? Infinity),
+        full: fleetFull(this.book),
       }),
+      mapCars: () => (this.hireOn ? this.mapCars : null),
+      setMapCars: (on) => {
+        this.mapCars = on;
+        try { localStorage.setItem(MAP_CARS_KEY, on ? '1' : '0'); } catch { /* storage unavailable: this session only */ }
+        this.stale = true;
+      },
+      callOwned: id => this.callOwned(id),
       locateOwned: id => {
         const o = this.book.owned.find(v => v.id === id);
         if (!o) return;
@@ -294,15 +337,16 @@ export class Play {
         void host.minimap.routeTo(this.target('owned-'+id,KIND_NAME[o.kind],p.x,p.z),'walk');
       },
       buyHire: (expectedPrice,expectedKind) => {
-        const price = this.purchasePrice(), d = host.driving, s = this.book;
-        if (price === null || price !== expectedPrice || d.kind !== expectedKind || this.movingCar()) return 'Stop your hired vehicle to buy it.';
-        if (!this.debit('vehicles',price)) return 'There is not enough in your wallet.';
-        let id = d.kind+'-owned';
-        while (s.owned.some(o => o.id === id)) id += 'x';
-        s.owned.push({id,kind:d.kind,paint:d.paint,damage:d.damage,fuel:s.hire!.fuel,upgrades:{engine:0,brakes:0,tyres:0},at:null});
-        s.using=id;
-        s.hire=null;
-        return this.save() ? 'Vehicle purchased. The hire meter has stopped.' : 'Vehicle purchased in this tab. Storage unavailable.';
+        // street cars: ownership.ts decides; the money is taken once, and only when every check has passed
+        if (this.movingCar()) return 'Stop your hired vehicle to buy it.';
+        if (!this.hireOn) return 'Nothing on hire to buy.';
+        const d = host.driving;
+        // (the hire's place brought up to date first; with nothing on hire there is nothing to buy, and none is made)
+        if (this.book.hire) setCurrentVehicle(this.book, null, this.vehicleNow());
+        const r = buyHired(this.book, { price: expectedPrice, kind: expectedKind }, { kind: d.kind, paint: d.paint, damage: d.damage }, (price) => this.debit('vehicles', price));
+        if (!r.ok) return r.reason === 'money' ? 'There is not enough in your wallet.' : r.reason === 'full' ? `You own ${tuning('vehicles').fleetMax} vehicles already: that is as many as you can keep.` : r.reason === 'nothing' ? 'Nothing on hire to buy.' : 'The price has changed: look again before buying.';
+        this.phone.meterTick();
+        return this.save() ? `${KIND_NAME[d.kind]} bought for ${formatRM(r.price)}. It is yours; the hire meter has stopped.` : 'Vehicle purchased in this tab. Storage unavailable.';
       },
       profile: () => ({
         career: careerProfile(this.book), finishes: finishes(this.book), paint:host.driving.paint, owned:!!this.book.using,
@@ -584,7 +628,7 @@ export class Play {
   }
 
   /** Distance from a point to a parked vehicle's outline (0 inside). */
-  private reach(p: Parked, x: number, z: number): number {
+  private reach(p: { x: number; z: number; heading: number; kind: number }, x: number, z: number): number {
     const s = Math.sin(p.heading), c = Math.cos(p.heading), size = SIZE[p.kind];
     const dx = x - p.x, dz = z - p.z;
     return Math.hypot(Math.max(0, Math.abs(dx * s + dz * c) - size.half), Math.max(0, Math.abs(dx * c - dz * s) - size.hw));
@@ -592,7 +636,7 @@ export class Play {
 
   /** True when E would take a parked vehicle (the player's own vehicle, when in reach too, comes first). */
   canTake(): boolean {
-    return !!this.near && !this.host.driving.active;
+    return (!!this.near || !!this.nearTraffic) && !this.host.driving.active;
   }
 
   /**
@@ -601,35 +645,24 @@ export class Play {
    */
   take(): boolean {
     const p = this.near, d = this.host.driving;
+    if (!p && this.nearTraffic && !d.active) return this.borrow(this.nearTraffic);
     if (!p || d.active) return false;
     const i = this.parked.indexOf(p);
     if (i < 0) return false;
     // E1b: a vehicle that is not the player's own is hired: the unlock fee first, or it stays where it is
-    const hired = this.hireOn && !p.owned, wasHire = this.hireOn ? this.book.hire : null;
+    // (street cars: a borrowed vehicle the player left standing is still lent to them: free again)
+    const hired = this.hireOn && !p.owned && !p.borrowed, wasHire = this.hireOn ? this.book.hire : null;
     if (hired && !canHire(this.money, p.drive)) {
-      this.host.toast(`Hiring this ${KIND_NAME[p.drive].toLowerCase()} costs ${formatRM(unlockFee(p.drive))}; you have ${formatRM(this.money)}. Earn it with a delivery first (the phone).`, 4);
+      this.host.toast(`Hiring this ${KIND_WORD[p.drive]} costs ${formatRM(unlockFee(p.drive))}; you have ${formatRM(this.money)}. Earn it with a delivery first (the phone).`, 4);
       return false;
     }
     this.parked.splice(i, 1);
     if (p.key) this.taken.add(p.key);
-    {
-      // (a vehicle from a saved game whose area has not loaded yet stays where it was saved)
-      const old = this.vehicleNow();
-      setCurrentVehicle(this.book, this.book.using, old);
-      const behind = this.make(old.kind, old.paint, old.damage, old.x, old.z, old.heading, null, null, d.placed ? d.car.y : undefined);
-      behind.owned = this.book.using;
-      this.parked.push(behind);
-      // (no more than three vehicles are left about: the one furthest away goes. E1b: never one of the player's own)
-      const left = this.parked.filter((q) => !q.key && !(this.hireOn && q.owned));
-      if (left.length > 3) {
-        const { x, z } = this.host.player.position;
-        left.sort((a, b) => Math.hypot(b.x - x, b.z - z) - Math.hypot(a.x - x, a.z - z));
-        this.parked.splice(this.parked.indexOf(left[0]), 1);
-      }
-    }
+    this.leaveBehind();
     d.setVehicle(p.drive, p.paint, p.damage);
     d.adopt(p.x, p.z, p.heading);
     setCurrentVehicle(this.book, p.owned ?? null, this.vehicleNow());
+    if (p.borrowed && this.book.hire) this.book.hire.borrowed = true;
     if (hired && this.book.hire) {
       const fee = unlockFee(p.drive), bike = p.drive === 'kapcai';
       this.debit('hire', fee);
@@ -638,7 +671,8 @@ export class Play {
       this.meterAcc = 0;
       this.meterDry = false;
       this.host.toast(`${KIND_NAME[p.drive]} hired for ${formatRM(fee)}. The meter runs at ${formatRM(perMinute(p.drive))} a minute while you ${bike ? 'ride' : 'drive'} it, and stops when you get ${bike ? 'off' : 'out'}.`, 4.5);
-    } else if (wasHire && !this.book.hire) this.host.toast(`The ${KIND_NAME[wasHire.kind].toLowerCase()}'s hire has ended. Your own ${KIND_NAME[p.drive].toLowerCase()} costs nothing.`, 3);
+    } else if (p.borrowed) this.host.toast(`Back in the borrowed ${KIND_WORD[p.drive]}: still no meter.`, 3);
+    else if (wasHire && !this.book.hire) this.host.toast(`The ${KIND_WORD[wasHire.kind]}'s hire has ended. Your own ${KIND_WORD[p.drive]} costs nothing.`, 3);
     this.near = null;
     this.clearWalls();
     // (the taken vehicle must not be drawn as a parked one for another frame, under the player's own model)
@@ -646,6 +680,133 @@ export class Play {
     const at = this.draw.indexOf(p);
     if (at >= 0) this.draw.splice(at, 1);
     return true;
+  }
+
+  /**
+   * Street cars, step 3: bring one of the player's own vehicles to a safe kerb near them (callCar.ts). Free. On foot
+   * only; the vehicle moves only to a place that passed every test, so with none it stays where it was. Returns what
+   * the phone says.
+   */
+  callOwned(id: string): string {
+    const d = this.host.driving, o = this.book.owned.find((v) => v.id === id);
+    if (!this.hireOn || !o) return 'That vehicle is not yours.';
+    if (d.active) return 'Get out first, then call your vehicle.';
+    const { world, player } = this.host, p = player.position, c = world.collision;
+    if (!c.isLoaded(p.x, p.z)) return 'Wait for the street to load, then try again.';
+    const using = id === this.book.using;
+    const now = using ? (d.placed ? d.car : null) : this.parked.find((q) => q.owned === id) ?? null;
+    if (now && Math.hypot(now.x - p.x, now.z - p.z) <= CALL.max * 0.5) return `Your ${KIND_WORD[o.kind]} is already close by.`;
+    // the places to try: every place of the parking rule round the player, and the kerbs of the nearest carriageway
+    const poses: Pose[] = [];
+    const cx0 = Math.floor(p.x / CHUNK_SIZE), cz0 = Math.floor(p.z / CHUNK_SIZE);
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+      const data = world.chunks.dataAt(cx0 + dx, cz0 + dz);
+      if (data) poses.push(...ruleSpots(parkingSpots(data, PAINTS.length, true), o.kind));
+    }
+    const road = nearestDrivable((cx, cz) => world.chunks.dataAt(cx, cz), p.x, p.z, 0, CALL.kerbReach);
+    if (road && !road.bridge) poses.push(...kerbPoses(road, o.kind));
+    const kind = DRIVE_TO_KIND[o.kind], size = SIZE[kind];
+    const spot = chooseSpot(poses, p.x, p.z, (q) => {
+      // (not on the player, not on another vehicle, not on the player's vehicle in use)
+      for (const r of this.parked) if (r.owned !== id && Math.hypot(r.x - q.x, r.z - q.z) < 5.6) return false;
+      if (!using && d.placed && Math.hypot(d.car.x - q.x, d.car.z - q.z) < 5.6) return false;
+      const s = Math.sin(q.heading), co = Math.cos(q.heading), ex = p.x - q.x, ez = p.z - q.z;
+      if (Math.abs(ex * s + ez * co) < size.half + 1 && Math.abs(ex * co - ez * s) < size.hw + 1) return false;
+      return this.clear(q, o.kind);
+    });
+    if (!spot) return `No safe kerb near here for your ${KIND_WORD[o.kind]}: it stays where it is. Try from a street with a car park or a back lane.`;
+    if (using) d.adopt(spot.x, spot.z, spot.heading);
+    else {
+      for (let i = this.parked.length - 1; i >= 0; i--) if (this.parked[i].owned === id) this.parked.splice(i, 1);
+      const r = this.restore.findIndex((q) => q.id === id);
+      if (r >= 0) this.restore.splice(r, 1);
+      const q = this.make(o.kind, o.paint, o.damage, spot.x, spot.z, spot.heading, null, null);
+      q.owned = id;
+      this.parked.push(q);
+      o.at = { x: spot.x, z: spot.z, heading: spot.heading };
+    }
+    this.stale = true;
+    this.called++;
+    const far = Math.round(Math.hypot(spot.x - p.x, spot.z - p.z));
+    void this.host.minimap.routeTo(this.target('owned-' + id, KIND_NAME[o.kind], spot.x, spot.z), 'walk');
+    const saved = this.save();
+    return `Your ${KIND_WORD[o.kind]} is parked at the kerb ${far} m away (free).${saved ? '' : ' Storage unavailable: kept in this tab.'}`;
+  }
+
+  /**
+   * The vehicle the player had until now stays behind, parked, where it was left (a vehicle from a saved game whose area
+   * has not loaded yet stays where it was saved). No more than three that are not the player's own are left about.
+   */
+  private leaveBehind(): void {
+    const d = this.host.driving, old = this.vehicleNow(), wasBorrowed = !!(this.hireOn && this.book.hire?.borrowed);
+    setCurrentVehicle(this.book, this.book.using, old);
+    const behind = this.make(old.kind, old.paint, old.damage, old.x, old.z, old.heading, null, null, d.placed ? d.car.y : undefined);
+    behind.owned = this.book.using;
+    if (wasBorrowed && !behind.owned) behind.borrowed = true;
+    this.parked.push(behind);
+    // (no more than three vehicles are left about: the one furthest away goes. E1b: never one of the player's own)
+    const left = this.parked.filter((q) => !q.key && !(this.hireOn && q.owned));
+    if (left.length > 3) {
+      const { x, z } = this.host.player.position;
+      left.sort((a, b) => Math.hypot(b.x - x, b.z - z) - Math.hypot(a.x - x, a.z - z));
+      this.parked.splice(this.parked.indexOf(left[0]), 1);
+    }
+  }
+
+  /**
+   * Street cars, step 5: ask the driver of a stopped traffic vehicle within reach to lend it (borrow.ts). Checked again
+   * now; the vehicle leaves the traffic in this same step and becomes the player's where it stands, same kind and paint,
+   * for a small tip and no meter. Its driver walks off (is simply gone). The caller then gets in (Driving.enter).
+   */
+  private borrow(v: Vehicle): boolean {
+    const d = this.host.driving, traffic = this.host.life?.traffic, c = this.host.world.collision;
+    this.nearTraffic = null;
+    if (!this.hireOn || !traffic || d.active) return false;
+    const why = borrowable(v);
+    if (why !== 'ok') {
+      this.host.toast(why === 'taxi' ? 'The taxi driver is on shift and cannot lend the taxi.' : why === 'bumped' ? 'The driver is a little shaken just now: give them a moment.' : 'It is moving off: ask a driver who has stopped.', 3);
+      return false;
+    }
+    const tip = borrowTip();
+    if (!canTip(this.money)) {
+      this.host.toast(`Borrowing it means a ${formatRM(tip)} tip for the driver; you have ${formatRM(this.money)}. Earn it with a delivery first (the phone).`, 4);
+      return false;
+    }
+    // (only where the ground under it is the one it stands on: never under a deck, which the car would be put on top of)
+    if (!c.isLoaded(v.x, v.z) || Math.abs(c.groundAt(v.x, v.z, 1e6).h - v.y) > 0.6) {
+      this.host.toast('Not here: ask a driver stopped on open road.', 3);
+      return false;
+    }
+    if (!traffic.remove(v)) return false;
+    const kind = borrowedKind(v), paint = v.kind === KIND.taxi ? TAXI_PAINT : PAINTS[v.tint % PAINTS.length];
+    this.leaveBehind();
+    d.setVehicle(kind, paint, 0);
+    d.adopt(v.x, v.z, v.heading);
+    setCurrentVehicle(this.book, null, this.vehicleNow());
+    const h = this.book.hire!;
+    h.minutes = 0;
+    h.borrowed = true;
+    this.debit('hire', tip);
+    this.meterTaken = 0; this.meterAcc = 0; this.meterDry = false;
+    this.borrowed++;
+    this.host.toast(`"Sure, take it, I'll walk from here." The driver takes a ${formatRM(tip)} tip, hands you the keys and strolls off. No meter; buy it from the phone if you like it.`, 5);
+    this.near = null;
+    this.clearWalls();
+    this.stale = true;
+    return true;
+  }
+
+  /** Street cars: the stopped traffic vehicle nearest the walking player within reach that may be borrowed, if any. */
+  private findBorrowable(px: number, py: number, pz: number): Vehicle | null {
+    const traffic = this.host.life?.traffic;
+    if (!traffic) return null;
+    let best: Vehicle | null = null, bd = ENTER_RANGE;
+    for (const v of traffic.vehicles) {
+      if (Math.abs(v.x - px) > 8 || Math.abs(v.z - pz) > 8 || Math.abs(v.y - py) > 2) continue;
+      const d = this.reach(v, px, pz);
+      if (d <= bd && borrowable(v) === 'ok') { bd = d; best = v; }
+    }
+    return best;
   }
 
   /** E1b: the meter takes what it has run up since the last step; with an empty wallet it lets that step go. */
@@ -733,7 +894,7 @@ export class Play {
     const before = d.damage, after = d.hurt(dmg);
     if (parked) parked.damage = Math.min(1, parked.damage + dmg);
     if (this.job?.stage === 'dropoff') this.job.crashes++;
-    if (before < 1 && after >= 1) this.host.toast(`Your ${KIND_NAME[d.kind].toLowerCase()} is wrecked: it limps. Repair it from the phone, or take another vehicle.`, 4);
+    if (before < 1 && after >= 1) this.host.toast(`Your ${KIND_WORD[d.kind]} is wrecked: it limps. Repair it from the phone, or take another vehicle.`, 4);
     else if (before < 0.5 && after >= 0.5) this.host.toast('Badly damaged: it is losing power. The phone has a garage.', 3.5);
     else if (this.job?.stage === 'dropoff') this.host.toast(this.job.offer.soup ? 'The laksa spilled. Finish the delivery to earn the base fare.' : this.job.offer.kind === 'taxi' ? 'Careful: the passenger tips less after a bump.' : 'Careful: a shaken order means a smaller tip.', 2.2);
   }
@@ -1059,8 +1220,8 @@ export class Play {
       } : null,
       vehicle: {
         name: `${KIND_NAME[d.kind]}${d.active ? '' : ' (parked)'}`, driving: d.active, damage: d.damage, repair: cost > 0 ? formatRM(cost) : null, canRepair: this.money >= cost,
-        hire: h ? { kind: KIND_NAME[h.kind], ...meterView(h.kind, h.minutes) } : null,
-        note: this.hireOn ? `${mine ? `Your own ${KIND_NAME[mine.kind].toLowerCase()} costs nothing. ` : ''}Other parked vehicles are for hire: walk up to one. ${this.prices.kapcai} (a taxi ${formatRM(perMinute('taxi'))} a minute), only while you drive it.` : undefined,
+        hire: h ? { kind: KIND_NAME[h.kind], ...meterView(h.kind, h.minutes), buy: this.purchasePrice() !== null ? formatRM(this.purchasePrice()!) : null, borrowed: !!h.borrowed } : null,
+        note: this.hireOn ? `${mine ? `Your own ${KIND_WORD[mine.kind]} costs nothing. ` : ''}Other parked vehicles are for hire: walk up to one. ${this.prices.kapcai} (a taxi ${formatRM(perMinute('taxi'))} a minute), only while you drive it.` : undefined,
       },
       stats: `${this.stats.delivery} deliveries · ${this.stats.taxi} fares · ${formatRM(this.stats.earned)} earned`,
       wallet: this.walletView(),
@@ -1090,10 +1251,7 @@ export class Play {
   }
 
   private purchasePrice(): number | null {
-    const hire = this.book.hire;
-    if (!this.hireOn || !hire || this.book.owned.some(o => o.kind===hire.kind)) return null;
-    const prices = tuning('vehicles');
-    return hire.kind === 'kapcai' ? prices.usedKapcai : hire.kind === 'pickup' ? prices.pickup : hire.kind === 'taxi' ? prices.taxi : null;
+    return this.hireOn ? hirePurchasePrice(this.book) : null;
   }
 
   private endStop(message: string): void {
@@ -1295,7 +1453,7 @@ export class Play {
     const p = player.position;
     // E1b: the hire meter runs while the hired vehicle is driven (the money is taken in steps, four checks a second)
     const hired = this.hireOn ? this.book.hire : null;
-    if (hired && driving.active) {
+    if (hired && driving.active && !hired.borrowed) {
       hired.minutes += dt / 60;
       if ((this.meterAcc += dt) >= 0.25) { this.meterAcc = 0; this.runMeter(hired); }
     }
@@ -1314,7 +1472,7 @@ export class Play {
     if (driving.active !== this.wasDriving) {
       this.wasDriving = driving.active;
       if (driving.active) this.clearWalls();
-      else if (hired) {
+      else if (hired && !hired.borrowed) {
         // (the step reached since the last check is taken now, so the meter shown is the meter paid)
         this.runMeter(hired);
         const m = meterView(hired.kind, hired.minutes);
@@ -1344,6 +1502,11 @@ export class Play {
       // (which are drawn, and which stand in the traffic's way, is worked out five times a second and when the list changes)
       if (this.tick % 12 === 1 || this.stale) {
         this.stale = false;
+        // street cars: a borrowed vehicle the player left goes once it is well out of the way (never one of their own)
+        for (let i = this.parked.length - 1; i >= 0; i--) {
+          const q = this.parked[i];
+          if (q.borrowed && !q.owned && Math.hypot(q.x - p.x, q.z - p.z) > BORROWED_KEEP) this.parked.splice(i, 1);
+        }
         const draw = this.draw;
         draw.length = 0;
         if (budget > 0) {
@@ -1351,6 +1514,8 @@ export class Play {
           if (draw.length > budget) { draw.sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)); draw.length = budget; }
         }
         life.parked = draw;
+        // street cars: the minimap draws the same list (no scan of its own)
+        this.host.minimap.vehicles = this.hireOn && this.mapCars ? draw : null;
         // vehicles the player left standing are in the traffic's way like the player's own
         const obs = this.obstacles;
         let n = 0;
@@ -1392,9 +1557,16 @@ export class Play {
       this.walled = k;
     }
     this.near = near;
+    // street cars: with no parked vehicle in reach, a stopped traffic vehicle whose driver may be asked (looked for
+    // three times a second among the few traffic vehicles; dropped at once if it moves off)
+    if (near || driving.active || !this.hireOn || !life?.active || !life.traffic) this.nearTraffic = null;
+    else if (this.tick % 3 === 0) this.nearTraffic = this.findBorrowable(p.x, p.y, p.z);
+    else if (this.nearTraffic && borrowable(this.nearTraffic) !== 'ok') this.nearTraffic = null;
+    const nt = near ? null : this.nearTraffic;
     // (the player's own vehicle, when it is in reach too, is what E gets into)
-    driving.nearKind = near && inputOn ? near.drive : null;
-    driving.nearPrice = near && inputOn && this.hireOn && !near.owned ? this.prices[near.drive] : null;
+    driving.nearKind = !inputOn ? null : near ? near.drive : nt ? borrowedKind(nt) : null;
+    driving.nearPrice = !inputOn ? null : near ? (this.hireOn && !near.owned && !near.borrowed ? this.prices[near.drive] : null) : nt ? this.borrowPrice : null;
+    driving.nearLabel = !inputOn ? null : near ? (driving.nearPrice ? this.hireLabels[near.drive] : null) : nt ? this.borrowLabels[borrowedKind(nt)] : null;
 
     if (this.stopRun) {
       if (!driving.active) this.endStop('Practice ended when you left the vehicle.');

@@ -36,7 +36,7 @@ test.describe('E1b hire and own by touch', () => {
 
     await standBy(page, { key: STARTER_KAPCAI });
     const prompt = page.locator('#car-prompt');
-    await expect(prompt).toContainText('Hire Kapcai');
+    await expect(prompt).toContainText('Hire this kapcai');
     await expect(prompt.locator('.price')).toHaveText('RM 2.00 + RM 0.30 a minute');
     expect(await overlaps(page)).toEqual([]);
     await prompt.tap();

@@ -770,6 +770,20 @@ export class Traffic {
     return n;
   }
 
+  /**
+   * Street cars: this vehicle leaves the traffic now (a friendly driver has lent it to the player, who drives it from
+   * where it stands). Its junction permission is given back; the ring is refilled by the usual spawning. False when it
+   * is not (or no longer) in the traffic.
+   */
+  remove(v: Vehicle): boolean {
+    const i = this.vehicles.indexOf(v);
+    if (i < 0) return false;
+    this.release(v);
+    v.dead = true;
+    this.vehicles.splice(i, 1);
+    return true;
+  }
+
   /** A new budget: remove the kinds that are no longer drawn and whatever is over the number wanted. */
   trim(kinds: readonly number[], max: number): void {
     const list = this.vehicles;
