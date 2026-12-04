@@ -5,7 +5,7 @@ E2 runs as two sessions: **E2a** (fuel) and **E2b** (workshops, upgrades, paint)
 ## E2a: fuel
 
 Branch `claude/econ-e2a-fuel-32ccb4` (worktree `lucid-pascal-32ccb4`), from `night/city-realism-2` at `27ab0c9`.
-Status: **DONE**.
+Status: **DONE** (`0932f3d`).
 
 **What a player sees** (flag `fuel`, on by default; off with `?econ=0` or `?fuel=0`)
 - Every vehicle has a tank of its own: the owned ones (up to 8), the one on hire, a borrowed one, and every parked vehicle
