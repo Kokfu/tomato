@@ -14,6 +14,7 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { setV9, v9Enabled, v9Lot, v9SeamEdge, v9TrimCorner, V9_BLOCK, V9_BLOCKS, V9_NOS, V9_SEAM_EDGES, V9_TRIM_CORNERS } from '../../src/world/district/v9flag.ts';
 import { v9FacadePaint, V9_PAINT_DARK, V9_PAINT_SAT } from '../../src/world/district/mainBazaar.ts';
+import { setStreetFix } from '../../src/world/district/streetfix.ts';
 
 const SELF = fileURLToPath(import.meta.url);
 // Resolved from this file, not the cwd, so running it from another directory neither skips nor misreads.
@@ -57,6 +58,7 @@ test('v9flag: false when location is undefined, true only for ?v9=1, read once',
   const g = globalThis as { location?: { search: string } };
   try {
     g.location = { search: '?v9=1' };
+    setStreetFix(false); // the numbering before the street fix (its own numbering: streetfix.test.ts)
     assert.equal(v9Enabled(), false, 'cached: the URL is read once');
     setV9(null);
     assert.equal(v9Enabled(), true);
@@ -89,6 +91,7 @@ test('v9flag: false when location is undefined, true only for ?v9=1, read once',
   } finally {
     delete g.location;
     setV9(null);
+    setStreetFix(null);
   }
   assert.equal(v9Enabled(), false);
   for (const k of V9_SEAM_EDGES) { const [b, e] = k.split(':').map(Number); assert.equal(v9SeamEdge(b, e), false, `${k}: off while the flag is off`); }

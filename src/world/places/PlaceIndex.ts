@@ -21,7 +21,9 @@ import { vivacitySigns } from '../district/malls.ts';
 import { saradiseSigns } from '../district/saradise.ts';
 import { airportSigns } from '../district/airport.ts';
 import { paifangSign } from '../district/padungan.ts';
-import { isDistrictRow, pinPosition, PIN_DUPLICATES } from '../district/mainBazaar.ts';
+import { fronts, isDistrictRow, pinPosition, PIN_DUPLICATES, planFront } from '../district/mainBazaar.ts';
+import { streetFixEnabled } from '../district/streetfix.ts';
+import { V9_BLOCKS } from '../district/v9flag.ts';
 
 /**
  * Attach district pins: a pinned business moves to its house-numbered lot (and stays inspectable).
@@ -177,7 +179,27 @@ export function buildChunkLabels(data: ChunkData, ctx: BuildContext): THREE.Obje
   const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE;
 
   // Storefront signs.
-  const used = new Map<string, number>();
+  const used = new Map<string, number>(), shot = new Set<string>();
+  // Street fix: the boards the 2024 photographs show on Main Bazaar (LOT_TABLE) come first and hold their lot.
+  if (streetFixEnabled()) {
+    for (const b of data.buildings) {
+      if (!b.a?.f.length || !V9_BLOCKS.includes(b.id) || b.lm !== undefined || !isDistrictRow(b, ox, oz)) continue;
+      const fr = rowFrame(b, ox, oz, ctx), nv = fr.ring.length / 2;
+      for (const e of b.a.f) {
+        if (!fronts()[`${b.id}:${e}`]) continue;
+        const j = (e + 1) % nv, lots = planFront(b.id, e, Math.hypot(fr.ring[j * 2] - fr.ring[e * 2], fr.ring[j * 2 + 1] - fr.ring[e * 2 + 1]));
+        lots.forEach((lot, u) => {
+          const span = lot.sign ? Math.min(lot.signSpan ?? 1, lots.length - u) : 1;
+          const f = heritageFascia(fr, b.id, e, (u + span / 2) / lots.length, span);
+          // A photographed lot takes no board from a place the map only puts nearby (its position is a guess).
+          if ((lot.status ?? 0) >= 1) shot.add(`${b.id}:${e}:L${u}`);
+          if (!lot.sign) return;
+          for (let k = 0; k < span; k++) used.set(`${b.id}:${e}:L${f.slot + k}`, 1);
+          specs.push({ text: lot.sign, style: lot.signStyle ?? 6, x: f.x, y: f.y, z: f.z, ex: f.ex, ez: f.ez, nx: f.nx, nz: f.nz, maxW: Math.min(f.w - 0.5, 7), h: 0.66 });
+        });
+      }
+    }
+  }
   // Pinned (house-numbered) businesses claim their lot first.
   const list = ctx.places.inChunk(chunkKey(data.cx, data.cz), data).sort((a, b) => (b.pin ? 1 : 0) - (a.pin ? 1 : 0));
   for (let p of list) {
@@ -194,7 +216,7 @@ export function buildChunkLabels(data: ChunkData, ctx: BuildContext): THREE.Obje
       const span = p.pin?.span ?? 1;
       const f = heritageFascia(fr, b.id, p.e, p.t ?? 0.5, span);
       let taken = false;
-      for (let k = 0; k < span; k++) if (used.has(`${b.id}:${p.e}:L${f.slot + k}`)) taken = true;
+      for (let k = 0; k < span; k++) if (used.has(`${b.id}:${p.e}:L${f.slot + k}`) || (!p.pin && shot.has(`${b.id}:${p.e}:L${f.slot + k}`))) taken = true;
       if (taken) continue;
       for (let k = 0; k < span; k++) used.set(`${b.id}:${p.e}:L${f.slot + k}`, 1);
       specs.push({ text: p.pin?.sign ?? p.name, style, x: f.x, y: f.y, z: f.z, ex: f.ex, ez: f.ez, nx: f.nx, nz: f.nz, maxW: Math.min(f.w - 0.5, 7), h: 0.66 });

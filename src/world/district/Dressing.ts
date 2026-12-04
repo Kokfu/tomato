@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { streetFixEnabled } from './streetfix.ts';
 import { CHUNK_SIZE, QUANT, WATER_LEVEL } from '../config.ts';
 import type { ChunkData } from '../types.ts';
 import { GeoBuf } from '../Materials.ts';
@@ -324,6 +325,7 @@ export function buildDressing(data: ChunkData, ctx: BuildContext): THREE.Object3
   }
 
   // Raised median: brick pavers between striped kerbs.
+  const grass = streetFixEnabled();
   for (const run of medianRuns()) {
     const L: [number, number][] = [], R: [number, number][] = [];
     for (const m of run) { L.push([m.x - ox - m.tz * -m.hw, m.z - oz + m.tx * -m.hw]); R.push([m.x - ox - m.tz * m.hw, m.z - oz + m.tx * m.hw]); }
@@ -331,7 +333,8 @@ export function buildDressing(data: ChunkData, ctx: BuildContext): THREE.Object3
       if (!inside(run[i].x - ox, run[i].z - oz)) continue;
       const y0 = H(L[i - 1][0], L[i - 1][1]) + 0.16, y1 = H(L[i][0], L[i][1]) + 0.16;
       const tone = 0.9 + ((i * 7) % 5) * 0.03;
-      c.setRGB(0.5 * tone, 0.3 * tone, 0.25 * tone);
+      // Street fix: the median is turf between the striped kerbs (street photographs 26 and 27), not pavers.
+      if (grass) c.setRGB(0.17 * tone, 0.27 * tone, 0.09 * tone); else c.setRGB(0.5 * tone, 0.3 * tone, 0.25 * tone);
       const a = solid.vert(L[i - 1][0], y0, L[i - 1][1], ...UP, c), b = solid.vert(R[i - 1][0], y0, R[i - 1][1], ...UP, c);
       const d = solid.vert(R[i][0], y1, R[i][1], ...UP, c), e = solid.vert(L[i][0], y1, L[i][1], ...UP, c);
       solid.triUp(a, b, d); solid.triUp(a, d, e);

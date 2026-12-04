@@ -39,6 +39,10 @@ export const SIGN_STYLES: [string, string, string][] = [
   ['#2c8a7c', '#eaf6f1', '#2c8a7c'], // 15 the name band across the cube wall (teal)
   ['#8c1d1d', '#ffffff', '#8c1d1d'], // 16 dark red board, white lettering
   ['#eceeef', '#2a2a2c', '#eceeef'], // 17 dark lettering on a silver panel
+  // Street fix (district/mainBazaar.ts LOT_TABLE): boards as the 2024 Main Bazaar photographs show them, plain lettering
+  ['#f4f6f8', '#2a3a8c', '#2a3a8c'], // 18 white board, blue lettering
+  ['#c0186a', '#ffffff', '#c0186a'], // 19 magenta board, white lettering
+  ['#e9e6a0', '#1f5a34', '#1f5a34'], // 20 pale yellow board, dark green lettering
 ];
 export const STREET_STYLE = 7;
 
