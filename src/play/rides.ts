@@ -19,8 +19,9 @@ export const RIDE_KINDS: readonly DriveKind[] = ['hatch', 'saloon', 'suv', 'pick
 export const canCarry = (kind: DriveKind, driving: boolean): boolean => driving && RIDE_KINDS.includes(kind);
 
 /** Why a fare is surged, in the order the offer names them. */
-export type SurgeWhy = 'rain' | 'night' | 'rush' | 'hotel' | 'mall';
-export const SURGE_WORD: Record<SurgeWhy, string> = { rain: 'rain', night: 'night', rush: 'rush hour', hotel: 'near a hotel', mall: 'near a mall' };
+export type SurgeWhy = 'rain' | 'night' | 'rush' | 'hotel' | 'mall' | 'closing';
+export const SURGE_WHYS: readonly SurgeWhy[] = ['rain', 'night', 'rush', 'hotel', 'mall', 'closing'];
+export const SURGE_WORD: Record<SurgeWhy, string> = { rain: 'rain', night: 'night', rush: 'rush hour', hotel: 'near a hotel', mall: 'near a mall', closing: 'mall closing' };
 
 export interface Surge {
   /** The multiplier, 1 to `surge.max`, in steps of `surge.step`. */
@@ -41,6 +42,11 @@ export interface SurgeAt {
   near?: 'hotel' | 'mall' | null;
   /** E3b: the most the player's rating allows (rating.ts `surgeCap`; default `surge.max`). */
   cap?: number;
+  /**
+   * E3c: a request from a mall at closing time (hotspots.ts): `hotspots.closing` in place of the near-a-mall factor
+   * (the closing is the mall's draw), inside the same caps.
+   */
+  closing?: boolean;
 }
 
 /** Is the hour inside [from, to)? A window whose end is before its start runs past midnight. */
@@ -69,7 +75,8 @@ export function surgeFor(at: SurgeAt): Surge {
   if (rain > 1) { f *= rain; why.push('rain'); }
   if (isNight(at.hour)) { f *= s.night; why.push('night'); }
   else if (isRush(at.hour)) { f *= s.rush; why.push('rush'); }
-  if (at.near) { f *= s.nearHotelsAndMalls; why.push(at.near); }
+  if (at.closing) { f *= tuning('hotspots').closing; why.push('closing'); }
+  else if (at.near) { f *= s.nearHotelsAndMalls; why.push(at.near); }
   let cap = Math.max(1, Math.min(s.max, at.cap ?? s.max));
   if (rain > 1 && Math.max(0, at.trip) <= s.shortKm * 1000) cap = Math.min(cap, s.rainShortCap);
   const capped = f > cap + 1e-9;
@@ -105,10 +112,10 @@ export const rideFare = (trip: number, surge: number): number => sen(fareFor('ri
 
 /**
  * Fix the surge of a ride offer now (rain and hour of the moment, the places near its pick-up), and its fare. E3b:
- * `cap`, the most the player's rating allows.
+ * `cap`, the most the player's rating allows. E3c: `closing`, a mall's request at closing time (`SurgeAt.closing`).
  */
-export function surgeOffer(o: Offer, now: { rain: number; hour: number }, hotels: readonly { x: number; z: number }[], malls: readonly { x: number; z: number }[], cap?: number): Offer {
-  const s = surgeFor({ rain: now.rain, hour: now.hour, trip: o.trip, near: nearPlace(o.from.x, o.from.z, hotels, malls), cap });
+export function surgeOffer(o: Offer, now: { rain: number; hour: number }, hotels: readonly { x: number; z: number }[], malls: readonly { x: number; z: number }[], cap?: number, closing = false): Offer {
+  const s = surgeFor({ rain: now.rain, hour: now.hour, trip: o.trip, near: closing ? null : nearPlace(o.from.x, o.from.z, hotels, malls), cap, closing });
   o.surge = s.factor;
   o.surgeWhy = s.why;
   o.fare = rideFare(o.trip, s.factor);

@@ -3,6 +3,7 @@
 // says why there is one short offer, and it fits; a ride with a level on it is taken and paid by taps, and nothing new
 // overlaps the HUD or compiles a shader program. With a levelled ride in hand in a hired taxi, the upright home screen
 // (job card, hire card, apps) still does not scroll, and the profile lists the levels.
+// (E3c: with `?hotspots=0`: full rain would start a downpour's burst of bus-stop requests, first in the ride list.)
 import { test, expect } from '@playwright/test';
 import { watch, frames } from './helpers.ts';
 import { fits, k3d, openWith, overlaps, standByCar, startAtCar } from './econ-helpers.ts';
@@ -23,7 +24,7 @@ test.describe('E3b rating, levels and streaks by touch', () => {
   test('a 3.9-star player: the standing line and the short-offer note fit; a ride by taps raises the rating', async ({ page }) => {
     test.setTimeout(240_000);
     const issues = watch(page);
-    await openWith(page, { 'k3d.save2': save2At({ rating: 3.95, jobs: { delivery: 12, ride: 50 }, clean: { delivery: 12, ride: 50 }, streak: 2 }) });
+    await openWith(page, { 'k3d.save2': save2At({ rating: 3.95, jobs: { delivery: 12, ride: 50 }, clean: { delivery: 12, ride: 50 }, streak: 2 }) }, './?hotspots=0');
     await startAtCar(page);
     expect(await k3d(page, () => document.body.classList.contains('touch'))).toBe(true);
     expect(await standByCar(page)).toBe(true);
@@ -71,7 +72,7 @@ test.describe('E3b rating, levels and streaks by touch', () => {
   test('a levelled ride in a hired taxi: the upright home does not scroll; the profile lists the levels', async ({ page }) => {
     test.setTimeout(240_000);
     const issues = watch(page);
-    await openWith(page, { 'k3d.save2': save2At({ rating: 4.9, jobs: { delivery: 31, taxi: 8, ride: 44 }, clean: { delivery: 31, taxi: 8, ride: 44 }, streak: 6 }) });
+    await openWith(page, { 'k3d.save2': save2At({ rating: 4.9, jobs: { delivery: 31, taxi: 8, ride: 44 }, clean: { delivery: 31, taxi: 8, ride: 44 }, streak: 6 }) }, './?hotspots=0');
     await startAtCar(page);
     await k3d(page, (k) => { k.setRain('on', 1); k.setTime('night'); k.play.seed(5); });
     await standBy(page, { key: 'start:0' });

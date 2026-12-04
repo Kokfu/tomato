@@ -7,6 +7,7 @@
 import { malaysiaDay } from './daily.ts';
 import { tuning } from './economy.ts';
 import { isClean, lowNear, nearFactor, shortOnly, streakBonus } from './rating.ts';
+import type { HotKind } from './hotspots.ts';
 import type { SurgeWhy } from './rides.ts';
 import type { Site } from './sites.ts';
 
@@ -35,6 +36,8 @@ export interface Offer {
   surgeWhy?: SurgeWhy[];
   /** E3b: the player's skill level of this kind when the offer was made (its share is in `fare`); absent at level 0. */
   level?: number;
+  /** E3c: a ride request from a hot spot (a bus stop in a downpour, a mall at closing time); not saved with a job. */
+  hot?: HotKind;
 }
 
 export interface Job {
@@ -150,11 +153,13 @@ function basePayout(job: Job): Omit<Payout, 'streak'> {
 }
 
 /** Straight-line bands for the three offers shown at a time: how far away the pick-up is, and how long the trip is. */
-const BANDS: readonly { near: [number, number]; trip: [number, number] }[] = [
+export const BANDS: readonly { near: [number, number]; trip: [number, number] }[] = [
   { near: [0, 420], trip: [180, 520] },
   { near: [150, 900], trip: [500, 1300] },
   { near: [300, 1800], trip: [1200, 3200] },
 ];
+/** A trip the road makes more than this many times its band's longest straight line is not offered. */
+export const ROAD_STRETCH = 2.5;
 
 export interface OfferOptions {
   /** Road distance between two points in metres, or null when no mapped road connects them. */
@@ -204,7 +209,7 @@ export function makeOffers(kind: JobKind, sites: readonly Site[], x: number, z: 
       if (approach === null) continue;
       const trip = o.road(a.x, a.z, b.x, b.z);
       // (a trip the road network makes much longer than it looks is not offered: a river or a one-way maze lies between)
-      if (trip === null || trip < 80 || trip > band.trip[1] * 2.5 || approach > band.near[1] * 3 + 400) continue;
+      if (trip === null || trip < 80 || trip > band.trip[1] * ROAD_STRETCH || approach > band.near[1] * 3 + 400) continue;
       used.add(a); used.add(b);
       out.push({ id: id++, kind, from: a, to: b, approach, trip, fare: fareFor(kind, trip, o.taper ?? true) });
       break;
@@ -274,7 +279,7 @@ export function readJob(raw: unknown): Job | null {
   const { max } = tuning('surge');
   if (offer.surge !== undefined && (offer.kind !== 'ride' || typeof offer.surge !== 'number' || !(offer.surge >= 1 && offer.surge <= max))) return null;
   if (offer.kind === 'ride' && (via || offer.starter || offer.soup)) return null;
-  const why = Array.isArray(offer.surgeWhy) ? offer.surgeWhy.filter((w): w is SurgeWhy => ['rain', 'night', 'rush', 'hotel', 'mall'].includes(w as string)).slice(0, 5) : undefined;
+  const why = Array.isArray(offer.surgeWhy) ? offer.surgeWhy.filter((w): w is SurgeWhy => ['rain', 'night', 'rush', 'hotel', 'mall', 'closing'].includes(w as string)).slice(0, 5) : undefined;
   if (via && (!within(offer.firstLeg,offer.trip) || (offer.kind === 'delivery' && !['hot','fragile'].includes(offer.priority ?? '')))) return null;
   // (E3b: a level from 1 to the top one, kept to say so on the job card; its share is already in the fare)
   const level = Number.isInteger(offer.level) && offer.level! >= 1 && offer.level! <= tuning('skill').maxLevel && !offer.starter ? offer.level : undefined;

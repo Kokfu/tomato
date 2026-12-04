@@ -1,9 +1,9 @@
 // E1-prep (PLAN_ECONOMY.md): the places of the economy as one small file for the game,
 // public/data/kuching/services.json: petrol stations, workshops, spray and detailing shops, dealers, clothes shops,
-// blocks of flats, terrace streets, cargo sources, courier depots and jetties.
+// blocks of flats, terrace streets, cargo sources, courier depots and jetties; E3a's malls and E3c's bus stops.
 //
-// Sources: OpenStreetMap (data-src/osm/kuching.json for ways, which also has unnamed ones, and pois.json for named
-// nodes), Overture Maps Places, the owner's data/places-overrides.json, and for terrace streets the building
+// Sources: OpenStreetMap (data-src/osm/kuching.json for ways, which also has unnamed ones, pois.json for named
+// nodes and, E3c, street.json for bus stops), Overture Maps Places, the owner's data/places-overrides.json, and for terrace streets the building
 // classifier on the chunk files. Rules: services.ts. No name is written: only position, group and street.
 // Usage: node tools/generate-world/build-services.ts [--report]   (after data:streetscape and data:graph)
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
@@ -25,9 +25,12 @@ import type { Candidate, House, ServiceGroup, ServiceSite } from './services.ts'
 const ROOT = `public/${DATA_ROOT}`;
 const OSM_WAYS = 'data-src/osm/kuching.json';
 const OSM_POIS = 'data-src/osm/pois.json';
+// (E3c: the bus stops, fetched by tools/extract-map-data/fetch-street.ts; the same file placed the shelters in the chunks)
+const OSM_STREET = 'data-src/osm/street.json';
 const OVERTURE = 'data-src/overture/places.geojsonl';
 const OVERRIDES = 'data/places-overrides.json';
 for (const f of [OSM_WAYS, OSM_POIS, OVERTURE]) if (!existsSync(f)) throw new Error(`${f} is missing: run npm run data:fetch first`);
+if (!existsSync(OSM_STREET)) throw new Error(`${OSM_STREET} is missing: run node tools/extract-map-data/fetch-street.ts first`);
 
 const inBbox = (lat: number, lon: number) => lat >= DATA_BBOX.south && lat <= DATA_BBOX.north && lon >= DATA_BBOX.west && lon <= DATA_BBOX.east;
 const overrides: PlaceOverrides = existsSync(OVERRIDES) ? JSON.parse(readFileSync(OVERRIDES, 'utf8')) : { upsert: [], remove: [] };
@@ -38,7 +41,7 @@ const candidates: Candidate[] = [];
 
 // ---- OpenStreetMap (one entry per element: a way can be in both extracts) ----------------------------------------
 const seen = new Set<string>();
-for (const file of [OSM_POIS, OSM_WAYS]) {
+for (const file of [OSM_POIS, OSM_WAYS, OSM_STREET]) {
   for (const el of JSON.parse(readFileSync(file, 'utf8')).elements as (OsmEl & { center?: { lat: number; lon: number } })[]) {
     const id = `osm:${el.type}/${el.id}`;
     const groups = osmGroups(el.tags);

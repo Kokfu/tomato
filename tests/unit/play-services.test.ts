@@ -92,9 +92,14 @@ test('the nearest by road: the shortest road wins, unreachable places are skippe
 
 test('the generated file: every kind on the phone is mapped, and the nearest petrol station from the start is reached by road', async () => {
   const s = parseServices(read('services.json'));
-  assert.equal(s.places.length, 982); // 913 on E1b's map; 940 after the merge with S1's grown map; 982 with E3a's 42 malls
+  // 913 on E1b's map; 940 after the merge with S1's grown map; 982 with E3a's 42 malls; 1,024 with E3c's 42 bus stops
+  assert.equal(s.places.length, 1024);
   assert.equal(s.byGroup.get('mall')?.length, 42);
+  assert.equal(s.byGroup.get('bus_stop')?.length, 42);
   assert.ok(!FINDABLE.includes('mall'), 'malls only raise the e-hail surge: not on the phone list or the minimap');
+  assert.ok(!FINDABLE.includes('bus_stop'), 'bus stops are e-hail hot spots only: not on the phone list or the minimap');
+  // (E3c: the bus stops come last, so every older place keeps its index; each stands on a named street)
+  assert.ok(s.byGroup.get('bus_stop')!.every((p) => p.i >= 982 && p.street));
   for (const g of FINDABLE) assert.ok((s.byGroup.get(g)?.length ?? 0) > 0, g);
   assert.ok(s.places.filter((p) => p.street).length >= 920);
 

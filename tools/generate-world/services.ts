@@ -37,6 +37,9 @@ const OSM_RULES: readonly [key: string, values: string, group: ServiceGroup][] =
   ['amenity', 'post_office', 'courier'],
   ['amenity', 'ferry_terminal', 'jetty'],
   ['shop', 'mall department_store', 'mall'],
+  // E3c: bus stops (data-src/osm/street.json: highway=bus_stop nodes, and public_transport=platform nodes with bus=yes)
+  ['highway', 'bus_stop', 'bus_stop'],
+  ['public_transport', 'platform', 'bus_stop'],
 ];
 
 /** The groups of an OpenStreetMap element by its tags (a tag may list several values, "car;car_repair"). */
@@ -47,6 +50,8 @@ export function osmGroups(tags: Record<string, string> | undefined): ServiceGrou
     const wanted = values.split(' ');
     if (tags[key]?.split(';').some((v) => wanted.includes(v.trim())) && !out.includes(group)) out.push(group);
   }
+  // (E3c: a platform is a bus stop only when it is one for buses)
+  if (out.includes('bus_stop') && tags.highway !== 'bus_stop' && tags.bus !== 'yes') out.splice(out.indexOf('bus_stop'), 1);
   return out;
 }
 
@@ -104,6 +109,8 @@ export const DEDUPE_RULES: Record<ServiceGroup, DedupeRule> = {
   jetty: { same: 12, cross: 30, name: 0 },
   // a mall is a whole block: its listings (and a department store inside it) are one place
   mall: { same: 120, cross: 150, name: 300 },
+  // a stop is often mapped twice (the pole and the platform), and the two sides of a road are one place to wait
+  bus_stop: { same: 40, cross: 40, name: 0 },
 };
 
 /** True when the two names are the same business name (as build-places.ts matches Overture against OSM). */

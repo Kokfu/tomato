@@ -14,7 +14,7 @@ import { VERSES, verseText, type VerseBook } from '../play/streetVerse.ts';
 import { echoes } from '../play/streetEcho.ts';
 type StampView = Stamp & { distance: number; nearby: boolean; collected: boolean; observed: boolean };
 
-export interface OfferView { id: number; from: string; to: string; meta: string; fare: string }
+export interface OfferView { id: number; from: string; to: string; meta: string; fare: string; /** E3c: a hot spot's request */ hot?: boolean }
 
 /** One side of the Wallet (earned, or spent): its categories and its total, this session and in all. */
 export interface WalletSide { rows: { id: string; label: string; session: string; all: string }[]; session: string; all: string }
@@ -45,7 +45,7 @@ export interface PhoneStatus {
   /** A parked taxi is known nearby: metres to it. */
   taxiNear: number | null;
   /** E3a: e-hail rides (null with `?ride=0`): why they cannot be taken now ('' when they can), and the surge of the weather and hour now ('' for none). */
-  ride?: { block: string; /** on foot, and the player's vehicle is a car ("Walk to my vehicle") */ toCar: boolean; surge: string; /** a short ride in the rain at most this ("x1.4") */ shortCap: string } | null;
+  ride?: { block: string; /** on foot, and the player's vehicle is a car ("Walk to my vehicle") */ toCar: boolean; surge: string; /** a short ride in the rain at most this ("x1.4") */ shortCap: string; /** E3c: a burst of requests at hot spots now ("Mall closing time: 4 requests, 1:52 left"; '' for none) */ hot?: string } | null;
   /**
    * E3b (null with `?rating=0`): the passenger rating ("4.5"; `short`: below `shortBelow`, short offers only and the
    * surge at most `lowCap`; `near`: nearer pick-ups), the skill level of each kind (`bonus` "+8 %", clean jobs to the
@@ -247,6 +247,11 @@ export class Phone {
     this.show(this.screen);
   }
 
+  /** E3c: a burst of hot-spot requests began or ended: the rides screen, if open with no job in hand, is drawn again. */
+  hotChanged(): void {
+    if (this.open && this.screen === 'ride' && !this.host.status().job) this.show('ride');
+  }
+
   /**
    * The hire meter stepped. Only its figures change in place: a redraw every few seconds would drop a purchase waiting
    * for its confirmation, or a game under way on the screen.
@@ -312,7 +317,7 @@ export class Phone {
     return [
       this.row('Food delivery', 'Collect an order, take it to the customer. Any vehicle.', 'ph-delivery', () => this.show('delivery'), true),
       this.row('Taxi fares', st.taxiBlock || 'Collect a passenger, drive them there.', 'ph-taxi', () => this.show('taxi')),
-      ...(st.ride ? [this.row('E-hail rides', st.ride.block || (st.ride.surge ? `Any car · surge ${st.ride.surge} now` : 'Any car · no surge just now'), 'ph-ride', () => this.show('ride'))] : []),
+      ...(st.ride ? [this.row('E-hail rides', st.ride.block || (st.ride.hot ? `Any car · ${st.ride.hot}` : st.ride.surge ? `Any car · surge ${st.ride.surge} now` : 'Any car · no surge just now'), 'ph-ride', () => this.show('ride'))] : []),
     ];
   }
 
@@ -1121,12 +1126,20 @@ export class Phone {
       const surge = el('div', 'ph-note', st.ride!.surge ? `Surge now: ${st.ride!.surge}. A pick-up near a hotel or a mall pays a little more; a short ride in the rain at most ${st.ride!.shortCap}.` : 'No surge just now: rain, the night, the rush hours and pick-ups near hotels and malls raise the fare.');
       surge.id = 'ph-surge';
       body.append(surge);
+      // E3c: a burst of requests at hot spots (they come first in the list below)
+      if (st.ride!.hot) {
+        const hot = el('div', 'ph-note', `${st.ride!.hot}: the first offers below.`);
+        hot.id = 'ph-hot';
+        body.append(hot);
+      }
     }
     const wait = el('div', 'ph-note', 'Looking for jobs near you…');
     body.append(wait);
     void this.host.offers(screen).then((list) => {
       if (token !== this.token || !this.open) return;
       wait.remove();
+      // (E3c: the note on a burst only when one of its requests is in the list)
+      if (!list.some((o) => o.hot)) body.querySelector('#ph-hot')?.remove();
       if (!list.length) { body.append(el('div', 'ph-note', 'No jobs near here just now. Try again somewhere else.')); return; }
       let soup = false;
       if (this.host.apps && screen === 'delivery') {
