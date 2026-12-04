@@ -130,3 +130,20 @@ saloon/SUV and read `renderer.info` (median of 9 samples), then redrew the same 
 Low is the phone's preset: one more instanced draw call while a saloon or SUV is parked in view, nothing per frame.
 A real-phone A/B (`tools/dev/phone-bench.sh`, balanced pairs) is still owed once the phone is free.
 Screenshots (untracked): `reports/street-cars/hire-prompt-{low,high}.png`, `driving-saloon.png`.
+
+## Phone A/B (Huawei STK-L22, 2026-12-04)
+
+Builds of `7b3d447` (before street cars) and `9ef9f67` (street cars merged), `tools/dev/phone-ab.sh`, 4 balanced
+rounds, scenarios A C E F, Low, adaptation off (full resolution), `time=day&rain=off`. Raw runs in
+`C:/Kuching3D-night-builds/sc-ab`.
+
+| scen | p95 before / after (median of 4) | mean frame ms before / after | draw calls |
+|---|---|---|---|
+| A | 36.4 / 35.9 | 21.02 / 21.05 | 114 / 114 |
+| C | 33.1 / 33.4 | 18.81 / 18.83 | 103 / 103 |
+| E | 21.9 / 21.8 | 16.96 / 16.91 | 82 / 81 |
+| F | 21.0 / 21.0 | 16.81 / 16.85 | 67 / 67 |
+
+No measurable change: mean frame times differ by at most 0.05 ms, within the run-to-run spread; draw calls and
+triangles match. (A and C sit over 33 ms here because adaptation is off; with it on, the phone-speed work measured them at 27.4 and 23.1 ms
+p95 before street cars, and this A/B shows street cars add nothing to that.)
