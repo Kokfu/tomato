@@ -6,6 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { earningRate, sampleOffers } from '../../tools/dev/earn-rate.ts';
 import { SECONDS_PER_HOUR } from '../../src/world/dayCycle.ts';
+import { fuelPerMinute } from '../../src/play/fuel.ts';
 
 const offers = sampleOffers();
 const delivery = earningRate(offers.delivery), taxi = earningRate(offers.taxi);
@@ -31,4 +32,18 @@ test('no job kind pays far more a minute than the other, and repairs leave a gai
   const [lo, hi] = [delivery.perMinute, taxi.perMinute].sort((a, b) => a - b);
   assert.ok(hi / lo <= 1.5, `${hi} against ${lo}`);
   for (const r of [delivery, taxi]) assert.ok(r.perMinuteAfterRepairs > 0.5 && r.perMinuteAfterRepairs < r.perMinute);
+});
+
+test('E2b, the sinks: fuel 8-10 % of pay; repairs 5-15 % at a crash in ten jobs; the mechanic dearer and still a gain', () => {
+  // (section 3's shares, ±25 %. Fuel in the own hatch on deliveries and in the taxi on fares)
+  within((fuelPerMinute('hatch', delivery.kmPerMinute) / delivery.perMinute) * 100, 8, 10, 'fuel, % of delivery pay');
+  within((fuelPerMinute('taxi', taxi.kmPerMinute) / taxi.perMinute) * 100, 8, 10, 'fuel, % of fare pay');
+  // repairs are crash-dependent: at a crash in ten jobs, repaired at a workshop each time, they take 5-15 %
+  for (const r of [earningRate(offers.delivery, 10), earningRate(offers.taxi, 10)]) within((r.repairsPerMinute / r.perMinute) * 100, 5, 15, 'workshop repairs at a crash in ten jobs, % of pay');
+  // at the simulated player's crash in five jobs they take about a quarter (measured 2026-12-04: 27 % / 23 %), left for
+  // E8's balance pass; the mobile mechanic, at twice that, still leaves a gain
+  for (const r of [delivery, taxi]) {
+    assert.ok(r.repairsPerMinute / r.perMinute < 0.33, `repairs ${r.repairsPerMinute} of ${r.perMinute} a minute`);
+    assert.ok(r.mechanicPerMinute > r.repairsPerMinute * 1.5 && r.mechanicPerMinute < r.perMinute * 0.75, `mechanic ${r.mechanicPerMinute} of ${r.perMinute}`);
+  }
 });

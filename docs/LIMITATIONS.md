@@ -420,11 +420,17 @@ plan's 4, and each is at or above the old-city view it was compared with. The ol
   point, not the forecourt's outline), so the pumps can be reached from the street beside it. Nobody brings the can: it is
   simply poured in after 20 s, into the vehicle in use when it arrives (even if the player has changed vehicles since).
   Parked vehicles for hire and borrowed ones come part full, a level fixed per parking place or traffic vehicle.
+- **Workshops and paint** (E2b, flags `workshops` and `paint`): repair, upgrade and paint prices are invented (the plan's
+  table); no real workshop, part or paint brand is claimed. A bay is any point within 30 m of a mapped workshop's or spray
+  shop's point in `services.json` (a point, not a yard), and every mapped car workshop does every job: repairs, all three
+  upgrades and paint (real ones specialise). Upgrades are simple multipliers on the vehicle's handling (engine pull and
+  top speed, braking, cornering grip); they do not change its look or sound. Paint is one of eight solid colours, with
+  no finish, decals or two-tone. Nobody is seen to come: the mobile mechanic's repair is simply done 30 s later.
 - **A night-2 save is carried over once** (money, job counts, the vehicle); money already spent shows in the Wallet as
   "Before the Wallet". The old value is never written again, except that `?econ=0` plays night 2's game on it: the two
   saves then move apart.
 - **All prices, fares, tips and repair costs are invented** (`src/play/economy.json`). Most of the table is for later
-  milestones; the game charges repairs and, since E1b, hire and, since E2a, fuel. `?econ=0` reads its fares and repair price from the same file.
+  milestones; the game charges repairs and, since E1b, hire and, since E2a, fuel and, since E2b, upgrades and paint. `?econ=0` reads its fares and repair price from the same file.
 
 ## Characters, quick guide and night-1 merges (N1-M1)
 

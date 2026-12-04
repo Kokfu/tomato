@@ -1,6 +1,6 @@
 # E2 notes: fuel, workshops, upgrades and paint
 
-E2 runs as two sessions: **E2a** (fuel) and **E2b** (workshops, upgrades, paint). E2a is DONE; E2b is TODO.
+E2 runs as two sessions: **E2a** (fuel) and **E2b** (workshops, upgrades, paint). Both are DONE.
 
 ## E2a: fuel
 
@@ -115,3 +115,112 @@ a frame warm on both. Bundle: JS +8.9 kB (+3.2 kB gzipped), CSS +1.4 kB (+0.2 kB
 - The forecourt check (`forecourtAt` + `STOPPED_TO_FILL`) is the pattern for a workshop bay: the same 4 Hz step, a group
   from `services.json`, a HUD button and a key.
 - The mobile mechanic can reuse the can's real-second countdown (`canLeft` in Play.ts).
+
+## E2b: workshops, upgrades and paint
+
+Branch `claude/econ-e2b-workshops-054981` (worktree `econ-e2b-workshops-054981`), from `night/city-realism-2` at `36b9973`.
+Status: **DONE** (`4a07222`). One session; not split.
+
+**What a player sees** (flags `workshops` and `paint`, on by default; off with `?econ=0`, `?workshops=0`, `?paint=0`)
+- Stopped (under 0.5 m/s) at the wheel within 30 m of a mapped workshop (`services.json`: `car_workshop` for cars, 184
+  of them; `moto_workshop` for the kapcai, 19) a toast says so and a **Workshop** button appears (desktop bottom right,
+  touch above the left thumb controls; it gives way to the Fill up button), and O opens the phone on the **Workshop**
+  screen. A spray or detailing shop (`paint`, 26) gives a **Spray shop** with paint only.
+- The Workshop screen: the vehicle and its tiers ("Engine 1 · Brakes 0 · Tyres 0"); **Repair here · RM x** (the plan's
+  formula: RM 8 + 52 x damage, kapcai x0.5, pickup and SUV x1.2, to 10 sen) with what the mechanic would charge;
+  **Upgrades**: engine, brakes, tyres, the next tier and its price (RM 60-150-350 / 40-100-220 / 50-120-260, kapcai at
+  half); a first tap asks "Confirm: ...", the second buys; **Paint · RM 35**: a card of eight solid colours (Hornbill
+  yellow, the first car's, among them), pick one, then "Paint it ... · RM 35".
+- Away from a bay, a damaged vehicle's Vehicles app has **Call a mobile mechanic · RM y** (the workshop price x1.5 + RM 10;
+  "a workshop charges RM x") and "Find the nearest car (motorcycle) workshop" (E1a's search). The mechanic is paid at once
+  and repairs the vehicle in use 30 real seconds later ("A mechanic is on the way: about n s"; the home tile says
+  "Mechanic in n s"). One at a time. If the vehicle in use has changed by then, nothing is repaired and the money comes
+  back (out of the Repairs line). A game saved while one is on the way saves the vehicle as repaired.
+- Upgrades and paint are for the player's own vehicles: a hired or borrowed one is repaired, never upgraded or painted
+  ("this one is not yours"), and drives with the stock handling even when an owned vehicle of the same kind is upgraded.
+  Upgrades and paint stay with each owned vehicle (up to 8, any kind, duplicates too), parked or driven, and after a reload.
+- With `?workshops=0` the phone repairs at once at the formula, as before E2b (the hatch's price is unchanged).
+- Wallet: Repairs, Upgrades, Paint.
+
+**What the upgrades do** (`economy.json` `upgrades.effect`, tiers 1-3, multipliers on `VEHICLE_SPECS`): engine x1.08 /
+1.16 / 1.25 on `engine` (pull) and x1.03 / 1.06 / 1.10 on `maxSpeed`; brakes x1.1 / 1.2 / 1.3 on `brake`; tyres x1.06 /
+1.12 / 1.2 on `lateralGrip`. Never on `power`: the empty-tank cap (E2a) and the damage share (`powerAt`) are unchanged.
+Measured on the flat (unit test): 0-50 km/h falls by the engine factor plus 1.3-1.7 % at tier 1 (up to 4.6 % at tier 3:
+rolling resistance does not grow with the engine, and the top speed rises with it); braking from 20 m/s at least 15 %
+shorter at brakes tier 3; top speed up at engine tier 3.
+
+**Changed**
+- `src/play/workshop.ts` (new, pure): the bay (`bayAt`, `servicesAt`, `workshopFor`), `workshopRepair` / `mobileRepair` /
+  `mechanicOrder`, upgrade prices and `nextUpgrade`, `upgradedSpec` (stock = the very same `VEHICLE_SPECS` object; others
+  made once and frozen), `buyUpgrade` / `buyPaint` (owned vehicle in use only, the price shown, paid through `pay`, the
+  save changed only after), `PAINT_COLOURS`.
+- `src/play/workshopDesk.ts` (new): the game glue: the 4 Hz bay check, the button and O, the mechanic's real-second
+  countdown, the phone's `WorkshopView`.
+- `src/play/economy.json` + `economy.ts`: `repair.suvFactor`, `mobileSeconds`, `bayM`; `upgrades.effect` (rising tiers 1-2).
+- `src/vehicle/Driving.ts`: `setVehicle(..., upgrades = STOCK)` sets the body's spec every time (not only on a change of
+  kind), `upgrades` of the vehicle in use. Any caller that leaves upgrades out gets a stock vehicle (hire, borrow).
+- `src/play/Play.ts`: the desk; owned upgrades on load and on taking an owned vehicle; `serial` bumped on take/borrow;
+  `status().vehicle.workshop`; the old phone repair hidden with the desk; a pending mechanic saved as repaired; `refund`.
+- `src/play/ledger.ts`: `refundSpending`. `src/ui/Phone.ts`: the Workshop screen, `openAt`, the mechanic rows.
+  `src/styles/main.css` (CRLF kept): `#workshop-open`, the swatches.
+- `tools/dev/earn-rate.ts`: repairs and the mechanic a minute, sink shares; `earningRate(offers, crashEvery)`.
+- Tests: `tests/unit/econ-e2b-workshop.test.ts` (13), `tests/unit/economy-sim.test.ts` (+1),
+  `tests/e2e/econ-e2b.spec.ts` (4, desktop), `tests/e2e/econ-e2b-touch.spec.ts` (mobile-390 / mobile-360),
+  `tests/e2e/econ-e2b-helpers.ts`; `econ-helpers.ts`'s HUD list has `workshop-open`.
+- Docs: `docs/FLAGS.md` (`workshops`, `paint`), `docs/LIMITATIONS.md` (Workshops and paint), `PLAN_N3.md` (N3-M4's repair
+  item done here), `PLAN_ECONOMY.md` (E2 and E2b rows, decision log).
+
+**Save**: no new field. `owned[].upgrades` and `owned[].paint` have been in save v2 since E0 and are read strictly (a tier is
+a whole number 0-3, anything else is 0; unknown parts are dropped), so an E2a-era save loads as stock vehicles with their
+colours; the unit test covers missing, out-of-range and junk values, 8 vehicles of all six kinds with duplicates, and a
+hire bought (stock, with its paint). A hire (`hire`) has no upgrades field at all.
+
+**The simulated player** (`tools/dev/earn-rate.ts`, `economy-sim.test.ts`; section 3's shares): fuel 10.6 % of delivery
+pay in the hatch and 10.3 % of fares in the taxi: inside 8-10 % ±25 %, so E2a's open point is settled as it is. Repairs
+at a workshop after the simulated player's crash in five jobs (6 m/s, damage 0.14, RM 15.30 each): **27 % of delivery pay,
+23 % of fares**, above the plan's 5-15 %; at a crash in ten jobs 11.7 % / 10.1 %, inside it. By the mobile mechanic, 58 %.
+The plan's repair formula is the owner's (the price table, "go with defaults") and E8 is the balance pass that retunes
+`economy.json`, so the formula is not changed here; the new sim test holds fuel to its band, repairs to 5-15 % at a crash
+in ten jobs and under a third at one in five, and the mechanic dearer but still leaving a gain.
+
+**Checks**
+- Typecheck clean. **Unit 583/583** (with the worktree's `node_modules` and `data-src/osm` junctions made by PowerShell;
+  E2a's 2 "worktree-only" landmark failures were the junction, not the worktree). `econ-e2b-workshop.test.ts` 13/13,
+  `economy-sim.test.ts` 5/5.
+- **e2e, targeted** (Edge, one worker): `econ-e2b` 4/4 (the mechanic: price, one at a time, saved as repaired during the
+  wait, done after more than 24 s; the bay: button, O, the Workshop screen, the cheaper repair, Wallet "Repairs"; a tier-1
+  engine measured in Jalan China, 0-50 km/h 3.600 s -> 3.250 s, x1.108 for the factor 1.08, a confirm step, the price,
+  "Engine 1"; river blue, confirmed, on the model; a reload keeps colour and engine; a hired hatch at the bay repaired,
+  never upgraded or painted, stock beside an own hatch with a tier-2 engine that brings its engine when taken;
+  `?workshops=0&paint=0` the old repair). `econ-e2b-touch` 2/2 (mobile-390 / mobile-360: the button 38 px+, on top, no HUD
+  overlap; nothing wider than the phone; swatches 38 px+; repair, brakes tier 1 and paint by taps; the mechanic by taps;
+  the home grid fits upright, sideways and at 375x812 with "Mechanic in n s").
+- **Regressions**: desktop `econ-e0` (after the change below), `econ-e1a`, `econ-e1b`, `econ-e2a`, `street-cars`,
+  `garage-purchase`, `m7-play` (`?econ=0`) 23/23; touch `econ-e0/e1a/e1b/e2a-touch`, `m7-play-touch` 18/18. No full e2e run.
+- `econ-e0.spec.ts` changed: its Wallet check used the phone's instant repair, which E2b replaces with the mobile mechanic;
+  it now calls the mechanic and expects its price.
+- No phone (EP's).
+
+**Performance** (desktop, production builds, medium, `drive-bench` scenarios A and B cold, two pairs alternating, base
+`36b9973` from `git archive`; `bench-e2b/*.txt`): p95 A 26.1 / 29.4 ms base, 25.3 / 25.7 E2b; B 32.7 / 31.7 base,
+28.2 / 27.8 E2b: no measurable cost (the base runs were the noisier). 87 shader programs and 259 draw calls in every run
+(the button, screen and swatches are DOM; a repaint is a colour on the existing material). Bundle: JS +14.4 kB
+(+4.3 kB gzipped), CSS +1.3 kB; no new request.
+
+**Review** (one subagent read the diff): upgrades were lost on every reload: the constructor set up the saved vehicle
+before the desk existed, and `upgradesOf` asked the desk. Now it reads the save. The e2e reload check failed on the same
+bug before the fix. Also: the refund toast now names the kind the mechanic was called for.
+
+**Known issues**
+- Repairs take 27 % of delivery pay for the simulated player (above the plan's 5-15 %): left for E8 / the owner.
+- A mechanic called for a vehicle the player then leaves for another is refunded on arrival; a reload before it arrives
+  loses that refund (the save keeps no countdown).
+- Upgrades do not change a vehicle's look or sound; with `?workshops=0` saved upgrades are kept but not applied.
+
+**Pitfalls**
+- At the wheel the world streams round the vehicle: teleporting the walker (`loadAt`) never loads a far place; move the
+  car first (`toBay`, `carTo` in `econ-e2b-helpers.ts`).
+- Functions passed to `k3d()` are sent as text: they cannot use the test's variables.
+- In Git Bash, `cmd //c mklink /J` makes a junction to a bad target (`\C:\...`); use PowerShell `New-Item -ItemType Junction`.
+- Python text-mode writes on Windows turn LF files into CRLF: open with `newline=''`.
+

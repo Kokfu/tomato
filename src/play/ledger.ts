@@ -35,6 +35,13 @@ function add<C extends string>(side: Partial<Record<C, number>>, category: C, am
 export function recordIncome(l: Ledger, category: IncomeCategory, amount: number): void { add(l.in, category, amount); }
 /** Money out. An amount that is not a positive number is ignored. */
 export function recordSpending(l: Ledger, category: SpendCategory, amount: number): void { add(l.out, category, amount); }
+/** E2b: money spent that came back (a refund): taken out of the category again, never below 0. */
+export function refundSpending(l: Ledger, category: SpendCategory, amount: number): void {
+  if (!Number.isFinite(amount) || amount <= 0) return;
+  const left = cents((l.out[category] ?? 0) - amount);
+  if (left > 0) l.out[category] = left;
+  else delete l.out[category];
+}
 
 const sum = (side: Partial<Record<string, number>>): number => cents(Object.values(side).reduce<number>((s, v) => s + (v ?? 0), 0));
 export const totalIncome = (l: Ledger): number => sum(l.in);

@@ -57,14 +57,15 @@ test.describe('E0 economy core', () => {
     await page.locator('#ph-app-wallet').click();
     expect(await walletLine(page, '[data-cat="income:taxi"]')).toEqual(['Taxi fares', rm(paid.total), rm(paid.total)]);
     expect(await walletLine(page, '[data-side="income"]')).toEqual(['Earned', rm(paid.total), rm(42.2 + paid.total)]);
-    // a repair, in the Vehicles app, is money out under its category
+    // a repair, in the Vehicles app, is money out under its category (E2b: away from a workshop the phone calls the
+    // mobile mechanic, at the workshop price x1.5 + RM 10, paid when called)
     await page.locator('#phone .ph-back').click();
     await page.locator('#ph-garage').click();
     await expect(page.locator('#phone .ph-title')).toHaveText('Vehicles');
-    const cost = await k3d(page, (k) => { k.play.money += 20; return Math.round((8 + 52 * k.driving.damage) * 10) / 10; });
+    const cost = await k3d(page, (k) => { k.play.money += 50; const w = Math.round((8 + 52 * k.driving.damage) * 10) / 10; return Math.round((w * 1.5 + 10) * 10 + 1e-6) / 10; });
     await page.locator('#phone .ph-back').click();
     await page.locator('#ph-garage').click();
-    await page.locator('#ph-repair').click();
+    await page.locator('#ph-mechanic').click();
     await page.locator('#phone .ph-back').click();
     await page.locator('#ph-app-wallet').click();
     expect(await walletLine(page, '[data-cat="spending:repair"]')).toEqual(['Repairs', rm(cost), rm(cost)]);

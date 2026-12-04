@@ -64,7 +64,7 @@ Baseline: the production build of night 2's last commit, measured in N3-M0 with 
   walkers step aside, run from a speeding car and react to the horn (no gore).
 - The third-person camera pulls in instead of clipping into pillars or the player's head.
 - Phone HUD: nothing overlaps at 375x812 (speedometer, car prompt, wallet, phone menu, top bar).
-- Vehicle damage builds up and costs money to repair.
+- Vehicle damage builds up and costs money to repair. *(done in `PLAN_ECONOMY.md` E2: workshops and the mobile mechanic, E2b)*
 - A second job type that uses the vehicle differences: for example, a kapcai food run through the old town's narrow lanes against
   the clock, or a pickup cargo run.
 - **Done when:** an e2e test plays the new job on desktop and on the emulated phone.
