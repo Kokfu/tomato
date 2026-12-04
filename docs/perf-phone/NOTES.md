@@ -19,7 +19,8 @@ The budget is met on the phone with adaptation on: p95 A 27.4, C 23.1, E 21.7, F
 29.5). One change needs the owner's OK: on Low the five round HUD buttons lose their backdrop blur (2d, screenshots
 in `hud-blur-before-after.jpg`). It is most of the gain: without it (`?blur=1`) the old town stays over budget even at
 the 0.75 floor (A ~35 ms p95, measured with 2a + 2b at 0.75 in the scale series). Everything else keeps the picture.
-If the owner declines, the alternative is a lower floor: 0.65 met the budget in A and C before 2d (32.9 / 32.0).
+**Owner decision (2026-12-04): keep it** — no HUD blur on Low; the adaptive floor stays at 0.75. (The declined
+alternative was a 0.65 floor, which met the budget in A and C before 2d: 32.9 / 32.0.)
 
 ## Step 1: baseline at `881a412` against P3 (`8a5f18a`), adaptation ON (`--adapt --settle=60`), 3 rounds
 
@@ -123,7 +124,7 @@ it. So they never paid this cost, and the buttons without blur now match them.)
 
 On the Low preset the HUD now has no backdrop blur (`html.noblur`, set by `applyHudBlur` at start and on preset change;
 `?blur=1` keeps the blur on Low, `?blur=0` removes it on every preset). Medium and High are unchanged.
-**Visible change, owner to confirm:** the five buttons lose their frosting; their fill goes from 72 % to 86 % opaque on
+**Visible change, accepted by the owner 2026-12-04:** the five buttons lose their frosting; their fill goes from 72 % to 86 % opaque on
 Low so that what shows through stays about as quiet (a plain blend, no extra cost) —
 `docs/perf-phone/hud-blur-before-after.jpg` (with blur, without; then the button column at full phone resolution, with, without).
 
