@@ -1,0 +1,107 @@
+{
+ "player": {
+  "speed": 8,
+  "stopSeconds": 25,
+  "crashEvery": 5,
+  "crashSpeed": 6
+ },
+ "roadSpeed": {
+  "motorway": 13.319999999999999,
+  "trunk": 13.319999999999999,
+  "primary": 10.02,
+  "secondary": 8.34,
+  "tertiary": 8.34,
+  "unclassified": 6.659999999999999,
+  "residential": 4.98,
+  "living_street": 3.36,
+  "service": 3.36
+ },
+ "from": [
+  "waterfront",
+  "india-street",
+  "cat-statue",
+  "kuching-mosque",
+  "old-courthouse",
+  "fort-margherita"
+ ],
+ "delivery": {
+  "offers": 45,
+  "perMinute": 1.78,
+  "best": 3.18,
+  "worst": 1.31,
+  "perMinuteAfterRepairs": 1.3,
+  "fare": 7.3,
+  "approach": 958,
+  "trip": 1663,
+  "kmPerMinute": 0.469,
+  "repairsPerMinute": 0.48,
+  "mechanicPerMinute": 1.04,
+  "metresPerSecond": 8.37
+ },
+ "taxi": {
+  "offers": 46,
+  "perMinute": 2.02,
+  "best": 3.22,
+  "worst": 1.23,
+  "perMinuteAfterRepairs": 1.55,
+  "fare": 9.4,
+  "approach": 870,
+  "trip": 1694,
+  "kmPerMinute": 0.46,
+  "repairsPerMinute": 0.47,
+  "mechanicPerMinute": 1,
+  "metresPerSecond": 8.2
+ },
+ "ride": {
+  "offers": 46,
+  "perMinute": 2,
+  "best": 4.92,
+  "worst": 1.38,
+  "perMinuteAfterRepairs": 1.56,
+  "fare": 11.6,
+  "approach": 1233,
+  "trip": 1889,
+  "kmPerMinute": 0.464,
+  "repairsPerMinute": 0.44,
+  "mechanicPerMinute": 0.94,
+  "metresPerSecond": 8.23,
+  "surge": 1.31
+ },
+ "hired": {
+  "minutes": 60,
+  "kapcaiDelivery": 1.45,
+  "taxi": 1.54
+ },
+ "fuel": {
+  "hatchDelivery": 0.188,
+  "kapcaiDelivery": 0.094,
+  "taxi": 0.207
+ },
+ "shares": {
+  "fuelHatchDelivery": 10.6,
+  "fuelTaxi": 10.2,
+  "repairsDelivery": 27,
+  "repairsTaxi": 23.3,
+  "mechanicDelivery": 58.4,
+  "workshopRepairHatch": 15.3
+ },
+ "income": {
+  "delivery": 47,
+  "fares": 53,
+  "ride": 26.4,
+  "taxi": 26.6
+ },
+ "longTrip": {
+  "km": 9.39,
+  "metresPerSecond": 11.08,
+  "taxi": {
+   "tapered": 2.3,
+   "untapered": 2.66
+  },
+  "ride": {
+   "tapered": 1.78,
+   "untapered": 2.06
+  }
+ },
+ "paidKmAt10": 8.3335
+}

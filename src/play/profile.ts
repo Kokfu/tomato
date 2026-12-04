@@ -2,7 +2,7 @@ import type { Save2 } from './save2.ts';
 
 /** Achievements are derived from existing receipts, so older saves immediately receive earned finishes. */
 export function finishes(s: Save2) {
-  const jobs = s.jobs.delivery + s.jobs.taxi + Object.values(s.encounters.done).reduce((a,b) => a+b,0);
+  const jobs = s.jobs.delivery + s.jobs.taxi + s.jobs.ride + Object.values(s.encounters.done).reduce((a,b) => a+b,0);
   return [
     { id:'river', title:'River explorer', task:'Stamp two different landmarks', value:s.passport.stamps.length, target:2, paint:0x187e84, colour:'River teal' },
     { id:'runner', title:'City regular', task:'Complete three jobs or street requests', value:jobs, target:3, paint:0xb85630, colour:'Terracotta' },
@@ -13,7 +13,7 @@ export function finishes(s: Save2) {
 export function careerProfile(s: Save2) {
   const walks = Object.values(s.daily).filter(mask => mask === 3).length;
   const requests = Object.values(s.encounters.done).reduce((sum, count) => sum + count, 0);
-  const completed = s.jobs.taxi + s.jobs.delivery + walks + requests + Number(!!s.adventure.last);
+  const completed = s.jobs.taxi + s.jobs.delivery + s.jobs.ride + walks + requests + Number(!!s.adventure.last);
   return {
     // (each is told once: the business desks and the history line say when it is finished)
     stories: { guide: !!s.encounters.done.guide, proof: !!s.encounters.done.proof },

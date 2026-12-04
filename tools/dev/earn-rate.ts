@@ -1,6 +1,10 @@
 // E0 (PLAN_ECONOMY.md section 1): how fast money comes in. Samples job offers from six places of the real map, as the
 // phone makes them (src/play/missions.ts on the car routing graph), and works out what a simulated player earns: a
-// careful driver at 8 m/s with 25 s a job for stops and menus, who does the unpaid approach and the trip of each offer.
+// careful driver with 25 s a job for stops and menus, who does the unpaid approach and the trip of each offer.
+// E3a: the driver keeps road-class speeds (`ROAD_SPEED`: three fifths of the route driver's road speeds, junctions,
+// lights and traffic included) instead of a flat 8 m/s, so a long trip on fast roads is seen to pay more a minute
+// (and the long-trip taper to bring it back); and e-hail rides are sampled too, at the surge a ride can expect over a
+// game day (rides.ts `expectedSurge`: the hours weighted by real time, rain 22 % of play).
 // No browser: the same offers come out of the same data and tuning file, so two builds can be compared exactly.
 // tests/unit/economy-sim.test.ts holds the result to the plan's curve; E1b adds the rates on hire (play-hire.test.ts).
 // Usage: node tools/dev/earn-rate.ts [out.json]
@@ -16,9 +20,30 @@ import { rng } from '../../src/life/traffic.ts';
 import { hiredRate } from '../../src/play/hire.ts';
 import { fuelPerMinute } from '../../src/play/fuel.ts';
 import { mobileRepair, workshopRepair } from '../../src/play/workshop.ts';
+import { expectedSurge, nearPlace, rideFare } from '../../src/play/rides.ts';
+import { parseServices } from '../../src/play/services.ts';
+import { geoToWorld } from '../../src/world/GeoProjection.ts';
+import { fareFor, paidKm } from '../../src/play/missions.ts';
+import { tuning } from '../../src/play/economy.ts';
 
-/** What is assumed about the player (test settings, not prices). */
+/**
+ * What is assumed about the player (test settings, not prices). `speed` is E0's flat speed, kept to compare with;
+ * the rates are measured at `ROAD_SPEED`.
+ */
 export const PLAYER = { speed: 8, stopSeconds: 25, crashEvery: 5, crashSpeed: 6 };
+/**
+ * E3a: road speeds by class (m/s) as the route driver keeps them (drive-bench's scenario G: trunk 80, primary 60,
+ * secondary and tertiary 50, unclassified 40, residential 30, service 20 km/h), and the share of them a careful player
+ * averages over a whole trip with its junctions, lights, corners and traffic.
+ */
+export const ROAD_LIMIT: Readonly<Record<string, number>> = { motorway: 22.2, trunk: 22.2, primary: 16.7, secondary: 13.9, tertiary: 13.9, unclassified: 11.1, residential: 8.3, living_street: 5.6, service: 5.6 };
+export const ROAD_SHARE = 0.6;
+export const ROAD_SPEED: Readonly<Record<string, number>> = Object.fromEntries(Object.entries(ROAD_LIMIT).map(([k, v]) => [k, v * ROAD_SHARE]));
+/** On a way of a class not listed, and on the short connectors off the network at either end. */
+const OTHER_SPEED = 8.3 * ROAD_SHARE;
+
+/** An offer as the simulated player drives it: seconds to the pick-up and of the trip, at road-class speeds. */
+export interface TimedOffer extends Offer { approachSeconds: number; tripSeconds: number }
 /** The six places offers are sampled from: Waterfront, India Street, Cat Statue, City Mosque, Old Courthouse, Fort Margherita. */
 export const FROM_PLACES = ['waterfront', 'india-street', 'cat-statue', 'kuching-mosque', 'old-courthouse', 'fort-margherita'];
 const SEEDS = [1, 2, 3];
@@ -26,21 +51,37 @@ const SEEDS = [1, 2, 3];
 const DATA = 'public/data/kuching';
 const read = <T>(f: string): T => JSON.parse(readFileSync(`${DATA}/${f}`, 'utf8')) as T;
 
-export function sampleOffers(): Record<JobKind, Offer[]> {
+export function sampleOffers(): Record<JobKind, TimedOffer[]> {
   const graph = new RouteGraph(read<GraphFile>('drive-graph.json'));
   const landmarks = read<{ id: string; kind: string; name: string; x: number; z: number }[]>('landmarks.json');
   const stopping = (e: number) => isStoppingEdge(graph, e);
   const sites: Site[] = sitesOf(read<JobsFile>('jobs.json'));
   for (const l of landmarks) if (isPublicLandmark(l) && graph.snap(l.x, l.z, 150, undefined, stopping).length) sites.push({ x: l.x, z: l.z, group: 'landmark', name: l.name });
-  const out: Record<JobKind, Offer[]> = { delivery: [], taxi: [] };
+  const hotels = sites.filter((s) => s.group === 'stay'), malls = parseServices(read('services.json')).byGroup.get('mall') ?? [];
+  // (each route is searched once: its length for the offer, its time by road class for the player)
+  const routes = new Map<string, { length: number; seconds: number } | null>();
+  const road = (ax: number, az: number, bx: number, bz: number) => {
+    const key = `${ax},${az},${bx},${bz}`;
+    if (!routes.has(key)) {
+      const r = graph.route(ax, az, bx, bz, { maxSnapStart: 250, maxSnap: 160, endEdge: stopping });
+      let seconds = 0;
+      if (r) for (let k = 0; k + 1 < r.cum.length; k++) {
+        const e = r.segEdge[k];
+        seconds += (r.cum[k + 1] - r.cum[k]) / (e >= 0 ? ROAD_SPEED[graph.typeOf(e)] ?? OTHER_SPEED : OTHER_SPEED);
+      }
+      routes.set(key, r ? { length: r.length, seconds } : null);
+    }
+    return routes.get(key)!;
+  };
+  const out: Record<JobKind, TimedOffer[]> = { delivery: [], taxi: [], ride: [] };
   for (const id of FROM_PLACES) {
     const at = landmarks.find((l) => l.id === id);
     if (!at) throw new Error(`no landmark ${id}`);
-    for (const seed of SEEDS) for (const kind of ['delivery', 'taxi'] as const) {
-      out[kind].push(...makeOffers(kind, sites, at.x, at.z, {
-        rand: rng(seed),
-        road: (ax, az, bx, bz) => graph.route(ax, az, bx, bz, { maxSnapStart: 250, maxSnap: 160, endEdge: stopping })?.length ?? null,
-      }));
+    for (const seed of SEEDS) for (const kind of ['delivery', 'taxi', 'ride'] as const) {
+      for (const o of makeOffers(kind, sites, at.x, at.z, { rand: rng(seed), road: (ax, az, bx, bz) => road(ax, az, bx, bz)?.length ?? null })) {
+        if (kind === 'ride') { o.surge = expectedSurge(o.trip, nearPlace(o.from.x, o.from.z, hotels, malls)); o.fare = rideFare(o.trip, o.surge); }
+        out[kind].push({ ...o, approachSeconds: road(at.x, at.z, o.from.x, o.from.z)!.seconds, tripSeconds: road(o.from.x, o.from.z, o.to.x, o.to.z)!.seconds });
+      }
     }
   }
   return out;
@@ -58,24 +99,30 @@ export interface Rate {
   kmPerMinute: number;
   /** E2b: what the repairs cost a real minute at a workshop, and by the mobile mechanic (a car of the hatch's factor). */
   repairsPerMinute: number; mechanicPerMinute: number;
+  /** E3a: the average speed driven (m/s, approach and trip, at road-class speeds); rides: the median surge expected. */
+  metresPerSecond: number; surge?: number;
 }
 
 const median = (v: number[]): number => { const s = [...v].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
 const round = (v: number) => Math.round(v * 100) / 100;
 
+/** Seconds of driving to the pick-up and of the trip: at road-class speeds, or E0's flat speed for a plain offer. */
+const approachSeconds = (o: Offer) => (o as Partial<TimedOffer>).approachSeconds ?? o.approach / PLAYER.speed;
+const tripSeconds = (o: Offer) => (o as Partial<TimedOffer>).tripSeconds ?? o.trip / PLAYER.speed;
 /** Seconds a job takes the simulated player: the approach, the trip, the stops. */
-const seconds = (o: Offer) => (o.approach + o.trip) / PLAYER.speed + PLAYER.stopSeconds;
+const seconds = (o: Offer) => approachSeconds(o) + tripSeconds(o) + PLAYER.stopSeconds;
 
 /** `crashEvery`: a crash (and a repair) after every n-th job (E2b: the sinks at other crash rates). */
 export function earningRate(offers: Offer[], crashEvery = PLAYER.crashEvery): Rate {
-  let paid = 0, time = 0, repairs = 0, mechanic = 0, best = 0, worst = Infinity, metres = 0;
+  let paid = 0, time = 0, repairs = 0, mechanic = 0, best = 0, worst = Infinity, metres = 0, driven = 0;
   offers.forEach((o, i) => {
     const crash = (i + 1) % crashEvery === 0;
-    const pay = payout({ offer: o, stage: 'dropoff', time: o.trip / PLAYER.speed, crashes: crash ? 1 : 0 }).total;
+    const pay = payout({ offer: o, stage: 'dropoff', time: tripSeconds(o), crashes: crash ? 1 : 0 }).total;
     if (crash) { repairs += repairCost(damageFrom(PLAYER.crashSpeed)); mechanic += mobileRepair('hatch', damageFrom(PLAYER.crashSpeed)); }
     paid += pay;
     time += seconds(o);
     metres += o.approach + o.trip;
+    driven += approachSeconds(o) + tripSeconds(o);
     const rate = (pay * 60) / seconds(o);
     best = Math.max(best, rate);
     worst = Math.min(worst, rate);
@@ -86,12 +133,53 @@ export function earningRate(offers: Offer[], crashEvery = PLAYER.crashEvery): Ra
     fare: round(median(offers.map((o) => o.fare))), approach: Math.round(median(offers.map((o) => o.approach))), trip: Math.round(median(offers.map((o) => o.trip))),
     kmPerMinute: Math.round(((metres / 1000) * 60 * 1000) / time) / 1000,
     repairsPerMinute: round((repairs * 60) / time), mechanicPerMinute: round((mechanic * 60) / time),
+    metresPerSecond: round(metres / driven),
+    ...(offers.some((o) => o.surge !== undefined) ? { surge: round(median(offers.map((o) => o.surge ?? 1))) } : {}),
   };
+}
+
+/**
+ * E3a: the long trip the taper is for: the Waterfront (Jalan Main Bazaar west) to the airport's departure kerb
+ * (drive-bench scenario G), about 10 km, most of it trunk and primary road. What a taxi fare and a ride without surge
+ * pay a minute on it, with the approach of the median taxi offer, with the taper and without it.
+ */
+export function longTrip(approach: TimedOffer[]): { km: number; metresPerSecond: number; taxi: { tapered: number; untapered: number }; ride: { tapered: number; untapered: number } } {
+  const graph = new RouteGraph(read<GraphFile>('drive-graph.json'));
+  const [fx, fz] = [165, -101], [tx, tz] = geoToWorld(1.4885, 110.3428);
+  const r = graph.route(fx, fz, tx, tz, { maxSnapStart: 250, maxSnap: 160, endEdge: (e) => isStoppingEdge(graph, e) });
+  if (!r) throw new Error('no road from the Waterfront to the airport');
+  let tripSeconds = 0;
+  for (let k = 0; k + 1 < r.cum.length; k++) {
+    const e = r.segEdge[k];
+    tripSeconds += (r.cum[k + 1] - r.cum[k]) / (e >= 0 ? ROAD_SPEED[graph.typeOf(e)] ?? OTHER_SPEED : OTHER_SPEED);
+  }
+  const near = median(approach.map((o) => o.approachSeconds)), time = near + tripSeconds + PLAYER.stopSeconds;
+  const rate = (kind: 'taxi' | 'ride', tapered: boolean) => {
+    const { base, perKm } = tuning('fares')[kind];
+    const fare = tapered ? fareFor(kind, r.length) : base + perKm * (r.length / 1000);
+    // (the full tip: on time at road speeds)
+    return round(((fare * (1 + tuning('tips')[kind])) * 60) / time);
+  };
+  return {
+    km: round(r.length / 1000), metresPerSecond: round(r.length / tripSeconds),
+    taxi: { tapered: rate('taxi', true), untapered: rate('taxi', false) }, ride: { tapered: rate('ride', true), untapered: rate('ride', false) },
+  };
+}
+
+/**
+ * E3a: the income shares of section 3 for the jobs there are. A player who spends equal time on the two sources
+ * (deliveries; e-hail and taxi fares, half each) earns them in proportion to their rates a minute: the plan's 35 % and
+ * 35 % mean the two rates should be about equal (each about 50 % of what the two earn).
+ */
+export function incomeShares(delivery: Rate, taxi: Rate, ride: Rate): { delivery: number; fares: number; ride: number; taxi: number } {
+  const fares = (taxi.perMinute + ride.perMinute) / 2, all = delivery.perMinute + fares;
+  const pct = (v: number) => Math.round((v / all) * 1000) / 10;
+  return { delivery: pct(delivery.perMinute), fares: pct(fares), ride: pct(ride.perMinute / 2), taxi: pct(taxi.perMinute / 2) };
 }
 
 if (process.argv[1]?.replaceAll('\\', '/').endsWith('tools/dev/earn-rate.ts')) {
   const offers = sampleOffers();
-  const delivery = earningRate(offers.delivery), taxi = earningRate(offers.taxi);
+  const delivery = earningRate(offers.delivery), taxi = earningRate(offers.taxi), ride = earningRate(offers.ride);
   // E1b: the same work on hire for an hour (the meter running throughout, one unlock fee): deliveries on a hired
   // kapcai, fares in a hired taxi. In the player's own car the rates above are unchanged.
   const hired = { minutes: 60, kapcaiDelivery: hiredRate(delivery.perMinute, 'kapcai', 60), taxi: hiredRate(taxi.perMinute, 'taxi', 60) };
@@ -104,7 +192,7 @@ if (process.argv[1]?.replaceAll('\\', '/').endsWith('tools/dev/earn-rate.ts')) {
     repairsDelivery: share(delivery.repairsPerMinute, delivery.perMinute), repairsTaxi: share(taxi.repairsPerMinute, taxi.perMinute),
     mechanicDelivery: share(delivery.mechanicPerMinute, delivery.perMinute), workshopRepairHatch: workshopRepair('hatch', damageFrom(PLAYER.crashSpeed)),
   };
-  const result = { player: PLAYER, from: FROM_PLACES, delivery, taxi, hired, fuel, shares };
+  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000) };
   console.log(JSON.stringify(result, null, 1));
   if (process.argv[2]) writeFileSync(process.argv[2], `${JSON.stringify(result, null, 1)}\n`);
 }

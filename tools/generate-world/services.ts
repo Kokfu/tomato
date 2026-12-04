@@ -36,6 +36,7 @@ const OSM_RULES: readonly [key: string, values: string, group: ServiceGroup][] =
   ['amenity', 'marketplace', 'cargo'],
   ['amenity', 'post_office', 'courier'],
   ['amenity', 'ferry_terminal', 'jetty'],
+  ['shop', 'mall department_store', 'mall'],
 ];
 
 /** The groups of an OpenStreetMap element by its tags (a tag may list several values, "car;car_repair"). */
@@ -59,6 +60,7 @@ const OVERTURE_RULES: readonly [categories: string, group: ServiceGroup][] = [
   ['clothing_store fashion_boutique mens_clothing_store womens_clothing_store childrens_clothing_store', 'clothes'],
   ['hardware_store building_supply_store public_market freight_and_cargo_service', 'cargo'],
   ['post_office shipping_center freight_and_cargo_service', 'courier'],
+  ['shopping_mall shopping_center department_store', 'mall'],
 ];
 
 /** The groups of an Overture place category (the taxonomy's primary category, else the basic one). */
@@ -100,6 +102,8 @@ export const DEDUPE_RULES: Record<ServiceGroup, DedupeRule> = {
   flats: { same: 0, cross: 0, name: 0 },
   terrace: { same: 0, cross: 0, name: 0 },
   jetty: { same: 12, cross: 30, name: 0 },
+  // a mall is a whole block: its listings (and a department store inside it) are one place
+  mall: { same: 120, cross: 150, name: 300 },
 };
 
 /** True when the two names are the same business name (as build-places.ts matches Overture against OSM). */

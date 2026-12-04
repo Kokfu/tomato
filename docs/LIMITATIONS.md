@@ -426,11 +426,18 @@ plan's 4, and each is at or above the old-city view it was compared with. The ol
   upgrades and paint (real ones specialise). Upgrades are simple multipliers on the vehicle's handling (engine pull and
   top speed, braking, cornering grip); they do not change its look or sound. Paint is one of eight solid colours, with
   no finish, decals or two-tone. Nobody is seen to come: the mobile mechanic's repair is simply done 30 s later.
+- **E-hail rides and the surge** (E3a, flag `ride`): the customers, the ride fare and the surge are invented; no real
+  e-hailing company, app or rate is claimed. A ride is offered from mapped places only (a hotel, shop, restaurant,
+  office, clinic, place to visit or public landmark; never named). The surge is a rule, not demand: rain by its strength,
+  the night (20:00-06:00) and the rush hours (07:00-09:00, 17:00-19:00) of the game's clock, and a pick-up within 150 m of
+  any mapped lodging (`jobs.json`'s hotel group, guest houses and hostels too) or a mapped shopping mall or department
+  store (`services.json`); it is fixed when the offer is shown. No passenger is seen to get in or out. Above 5 km of
+  trip each kilometre of every job is paid at two thirds of its rate (an invented taper; not with `?econ=0`).
 - **A night-2 save is carried over once** (money, job counts, the vehicle); money already spent shows in the Wallet as
   "Before the Wallet". The old value is never written again, except that `?econ=0` plays night 2's game on it: the two
   saves then move apart.
 - **All prices, fares, tips and repair costs are invented** (`src/play/economy.json`). Most of the table is for later
-  milestones; the game charges repairs and, since E1b, hire and, since E2a, fuel and, since E2b, upgrades and paint. `?econ=0` reads its fares and repair price from the same file.
+  milestones; the game charges repairs and, since E1b, hire and, since E2a, fuel and, since E2b, upgrades and paint; E3a pays e-hail rides. `?econ=0` reads its fares and repair price from the same file.
 
 ## Characters, quick guide and night-1 merges (N1-M1)
 

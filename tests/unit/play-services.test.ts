@@ -92,9 +92,11 @@ test('the nearest by road: the shortest road wins, unreachable places are skippe
 
 test('the generated file: every kind on the phone is mapped, and the nearest petrol station from the start is reached by road', async () => {
   const s = parseServices(read('services.json'));
-  assert.equal(s.places.length, 940); // 913 on E1b's map; 940 after the merge with S1's grown map (one row north, one column west)
+  assert.equal(s.places.length, 982); // 913 on E1b's map; 940 after the merge with S1's grown map; 982 with E3a's 42 malls
+  assert.equal(s.byGroup.get('mall')?.length, 42);
+  assert.ok(!FINDABLE.includes('mall'), 'malls only raise the e-hail surge: not on the phone list or the minimap');
   for (const g of FINDABLE) assert.ok((s.byGroup.get(g)?.length ?? 0) > 0, g);
-  assert.ok(s.places.filter((p) => p.street).length >= 880);
+  assert.ok(s.places.filter((p) => p.street).length >= 920);
 
   const g = new RouteGraph(read('drive-graph.json') as GraphFile);
   const stopping = (e: number) => isStoppingEdge(g, e);
