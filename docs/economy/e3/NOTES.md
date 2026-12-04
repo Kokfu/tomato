@@ -6,7 +6,7 @@ E3 runs as three sessions: **E3a** (rides and surge, the long-trip taper, `earn-
 ## E3a: rides and surge
 
 Branch `claude/econ-e3a-rides-50b30a` (worktree `econ-e3a-rides-50b30a`), from `night/city-realism-2` at `87e9d8b`.
-Status: **DONE** (commit in the Status row of `PLAN_ECONOMY.md`). One session.
+Status: **DONE** at `03f2436` (local; not merged or pushed). One session.
 
 **What a player sees** (flag `ride`, on by default; off with `?econ=0` or `?ride=0`)
 - The phone's Jobs tile says "Delivery, rides, taxi"; the Jobs app has a third row, **E-hail rides**: "Any car · surge
