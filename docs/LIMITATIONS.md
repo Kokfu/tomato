@@ -433,11 +433,17 @@ plan's 4, and each is at or above the old-city view it was compared with. The ol
   any mapped lodging (`jobs.json`'s hotel group, guest houses and hostels too) or a mapped shopping mall or department
   store (`services.json`); it is fixed when the offer is shown. No passenger is seen to get in or out. Above 5 km of
   trip each kilometre of every job is paid at two thirds of its rate (an invented taper; not with `?econ=0`).
+- **The passenger rating, skill levels and streaks** (E3b, flag `rating`): the stars are a rule, not people: after every
+  taxi fare or ride the passenger's rating moves by fixed steps for being on time, a collision on the drop-off leg and a
+  harsh stop (braking at 7 m/s² or more from 36 km/h within 30 m of the drop-off, measured over 0.2 s windows; the
+  game cannot tell a careful emergency stop from a careless one). A delivery is not rated. Below 4.0 stars the offers are
+  short and come from farther away (an invented stand-in for the requests other drivers passed on); no real e-hailing
+  app's rating or dispatch is claimed. Jobs done before E3b count as clean towards the levels: they were not measured.
 - **A night-2 save is carried over once** (money, job counts, the vehicle); money already spent shows in the Wallet as
   "Before the Wallet". The old value is never written again, except that `?econ=0` plays night 2's game on it: the two
   saves then move apart.
 - **All prices, fares, tips and repair costs are invented** (`src/play/economy.json`). Most of the table is for later
-  milestones; the game charges repairs and, since E1b, hire and, since E2a, fuel and, since E2b, upgrades and paint; E3a pays e-hail rides. `?econ=0` reads its fares and repair price from the same file.
+  milestones; the game charges repairs and, since E1b, hire and, since E2a, fuel and, since E2b, upgrades and paint; E3a pays e-hail rides, and E3b's levels and streaks raise fares and tips. `?econ=0` reads its fares and repair price from the same file.
 
 ## Characters, quick guide and night-1 merges (N1-M1)
 

@@ -38,7 +38,18 @@ const SPEC = {
     rainFrom: share, rainShortCap: factor, shortKm: num(0.1, 50), nearM: num(10, 2000), step: num(0.01, 0.5),
     nightFrom: hour, nightTo: hour, morningRushFrom: hour, morningRushTo: hour, eveningRushFrom: hour, eveningRushTo: hour,
   },
-  rating: { start: stars, min: stars, max: stars, shortOffersBelow: stars },
+  // E3b: the passenger rating (src/play/rating.ts): what a ride or fare moves it by, the harsh stop at the drop-off
+  // (`harshBrake` m/s^2 from `harshFrom` m/s within `harshM` of the stop), and how it shapes offers: short ones only
+  // below `shortOffersBelow` with the surge held to `lowSurgeCap`, nearer pick-ups from `nearFrom` (`nearAtMax` of the
+  // reach at the top rating). Below `shortOffersBelow` the short offers' pick-ups are `lowNearMin`-`lowNearMax` metres off
+  // (the requests nearer drivers passed on), so a low rating costs time on the unpaid approach
+  rating: {
+    start: stars, min: stars, max: stars, shortOffersBelow: stars, lowNearMin: num(0, 5000), lowNearMax: num(50, 5000), lowSurgeCap: factor, nearFrom: stars, nearAtMax: num(0.2, 1),
+    clean: num(0, 1), late: num(0, 2), perCrash: num(0, 2), harshStop: num(0, 2), harshBrake: num(1, 30), harshFrom: num(0.5, 30), harshM: num(5, 200),
+  },
+  // E3b: skill levels per job kind (a level for every `jobsPerLevel` clean jobs, `perLevel` more pay each, up to
+  // `maxLevel`) and the streak (after `streakJobs` clean jobs in a row, the tip `streakTip` higher)
+  skill: { jobsPerLevel: count, perLevel: num(0, 0.2), maxLevel: num(0, 20), streakJobs: count, streakTip: num(0, 1) },
   fuel: {
     hatch: tank, kapcai: tank, pickup: tank, taxi: tank, saloon: tank, suv: tank,
     lowShare: num(0.01, 0.9), limpKmh: num(2, 30), forecourtM: num(5, 120), hireMin: share, hireMax: share,
@@ -98,6 +109,10 @@ export function parseEconomy(data: unknown): Economy {
   check(surge.morningRushFrom < surge.morningRushTo && surge.morningRushTo <= surge.eveningRushFrom && surge.eveningRushFrom < surge.eveningRushTo, 'the morning rush must come before the evening rush, each ending after it begins');
   check(rating.min <= rating.start && rating.start <= rating.max, 'the starting rating must lie between rating.min and rating.max');
   check(unlocks.tourRating <= rating.max, 'the tour rating cannot be above rating.max');
+  check(rating.min <= rating.shortOffersBelow && rating.shortOffersBelow <= rating.nearFrom && rating.nearFrom < rating.max, 'rating.shortOffersBelow and rating.nearFrom must lie between rating.min and rating.max, in that order');
+  check(rating.lowNearMin < rating.lowNearMax, 'rating.lowNearMin must be less than lowNearMax');
+  check(rating.lowSurgeCap <= surge.max, 'rating.lowSurgeCap must not pass surge.max');
+  check(e.skill.maxLevel * e.skill.perLevel <= 0.5, 'skill levels may add at most half the pay');
   check(trials.bronze <= trials.silver && trials.silver <= trials.gold, 'medals must pay more the better they are');
   check(ferry.passengersMin <= ferry.passengersMax, 'ferry.passengersMin must not pass passengersMax');
   check(paint.outfitMin <= paint.outfitMax, 'paint.outfitMin must not pass outfitMax');

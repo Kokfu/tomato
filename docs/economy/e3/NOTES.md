@@ -1,7 +1,7 @@
 # E3 notes: e-hailing with surge, and the rating
 
 E3 runs as three sessions: **E3a** (rides and surge, the long-trip taper, `earn-rate.ts` at road-class speeds), **E3b**
-(the star rating, skill levels and streaks) and **E3c** (hot spots). E3a is DONE; E3b and E3c are TODO.
+(the star rating, skill levels and streaks) and **E3c** (hot spots). E3a and E3b are DONE; E3c is TODO.
 
 ## E3a: rides and surge
 
@@ -113,7 +113,7 @@ showed on foot when the player's vehicle is a kapcai (now `status().ride.toCar`)
 (the 10-sen base fare, then x surge), so it can be 10 sen off (base x surge) at some values, as the tests' own rule
 does; a ride saved earlier still runs and pays under `?ride=0` (the stats line then hides the ride count).
 
-**For E3b** (the star rating, skill levels, streaks)
+**For E3b** (the star rating, skill levels, streaks; done in E3b, below)
 - The rating is untouched by rides: `Play.stepJob` changes `book.rating` only for taxi fares with a named passenger
   (`offer.passenger`, +-0.1). E3b should make every passenger job (taxi and ride) move it: on time, no collision
   (`job.crashes`, counted on the drop-off leg), and "no harsh braking at the drop-off" (needs a braking measure; none
@@ -128,7 +128,7 @@ does; a ride saved earlier still runs and pays under `?ride=0` (the stats line t
 - E3's Done-when left for E3b: "a collision on the way lowers the rating; a 3.9-star player gets only short offers".
 - Keep the surge inside x2 with levels on top (levels multiply pay, not the surge: say so in the offer).
 
-**For E3c** (hot spots)
+**For E3c** (hot spots; see also E3b's "For E3c" below)
 - Bus stops: not in any data file yet. Add a group (OSM `highway=bus_stop`, `public_transport=platform`) to
   `services.json` the way E3a added `mall` (`tools/generate-world/services.ts` rules, not `FINDABLE`), generated from
   the merge-all worktree's `data-src` (`.claude/worktrees/merge-all-d96a07/data-src`; the main checkout's is pre-S2 and
@@ -151,3 +151,146 @@ does; a ride saved earlier still runs and pays under `?ride=0` (the stats line t
   are CRLF.
 - `node tools/generate-world/build-services.ts` reads `data-src/osm` and `data-src/overture` (the junctions): point them
   at the merge-all worktree only while generating, then back at the main checkout for the landmark unit tests.
+
+## E3b: the rating, skill levels and streaks
+
+Branch `claude/econ-e3b-rating-182db5` (worktree `econ-e3b-rating-182db5`), from `night/city-realism-2` at `0263062`.
+Status: **DONE** at `@@COMMIT@@` (local; not merged or pushed). One session.
+
+**What a player sees** (flag `rating`, on by default; off with `?econ=0` or `?rating=0`, which is E3a's game)
+- **The passenger rating** (1-5 stars, 4.5 to start) moves after every taxi fare and e-hail ride (the shared taxi and
+  the starter too; deliveries are not rated): +0.05 for a clean job (on time, no collision on the drop-off leg, no harsh
+  stop), -0.1 late, -0.2 for each collision (up to three), -0.1 for a harsh stop. The paid toast says it: "Ride paid: RM
+  16.40 (surge x1.9, level +8 %) + RM 2.90 tip (streak +20 %). Rating 4.5 ★ · Ride level 2: +8 % pay." A bad one: "Rating
+  4.3 ★ (a bump)". Crossing 4.0: "short offers only until 4.0" / "longer offers again".
+- **The harsh stop**: braking at 7 m/s^2 or more from 10 m/s (36 km/h) within 30 m of the drop-off, looked at every frame
+  over windows of 0.2 s or more (`Play.watchBrake`, `rating.ts` `harshBrake`), so a slow frame rate does not hide it; a jump further than the speed explains (a placed car, a reload) and the second
+  after a collision do not count. Toast at once: "Harsh stop: the passenger noticed. Slow down earlier for a gentle
+  stop." It costs the rating, not the tip, the level or the streak. The keyboard brake is all or nothing (about 11
+  m/s^2), so the speed it starts from decides: a stamp from 50 km/h at the door counts, an ordinary stop from 30 km/h
+  does not.
+- **Giving up** a job with the passenger or order aboard ends the streak, and a passenger rates it as a late ride
+  ("The passenger got out early: rating 4.2 ★"). Before the pick-up it is free.
+- **What the rating changes** (taxi fares and rides only): below 4.0 one short offer (the short band's trip), its pick-up
+  250-700 m off, and a ride's surge held to x1.2; the taxi and ride screens say "Rating 3.9 ★: short offers only, surge
+  at most x1.2, until 4.0. On time, no bumps and a gentle stop raise it." From 4.5 up the pick-ups come nearer (each band's
+  reach falls linearly to 70 % at 5.0; where nothing is that near, the full reach): "Rating 4.9 ★: pick-ups nearer to
+  you." The ride row's surge ("Any car · surge x1.2 ...") follows the cap. The stars are shown rounded down to a tenth
+  (3.96 reads 3.9).
+- **Skill levels**: a level for every 10 clean jobs of a kind (on time, no collision), +4 % on that kind's fares, up to
+  level 5 (+20 %). Applied when the offer is made, after the surge (never part of it); the offer says "Level 2: +8 % pay,
+  not part of the surge" (or "Level 2: +8 % pay" without a surge). The once-a-day starter is not levelled. The job card's
+  pay line is unchanged (the upright phone home has about 12 px to spare).
+- **The streak**: after three clean jobs in a row, every further clean job's tip is +20 % (the 4th, 5th, ...); a late job
+  or a collision ends it. Any kind counts.
+- **On the phone**: the Jobs screen has a standing line under the job rows: "Passenger rating 4.5 ★ · Levels: delivery 1
+  (+4 %), taxi 0, ride 2 (+8 %) · Streak 2 of 3" (or "Streak 4: clean jobs tip +20 %"); the profile (Activities, Player
+  profile) the rating and "Delivery level 3 (+12 % pay), 9 clean to the next · ...". Nothing new on the home screen.
+
+**Changed**
+- `src/play/rating.ts` (new, pure): `rated`, `isClean`, `ratingChange` / `nextRating`, `starsText`, `shortOnly`,
+  `lowNear`, `surgeCap`, `nearFactor`, `harshBrake`, `levelOf` / `levelBonus` / `toNextLevel` / `levelOffer`,
+  `bonusText`, `streakBonus` / `nextStreak`.
+- `src/play/economy.json` + `economy.ts`: `rating` grows `lowNearMin`, `lowNearMax`, `lowSurgeCap`, `nearFrom`,
+  `nearAtMax`, `clean`, `late`, `perCrash`, `harshStop`, `harshBrake`, `harshFrom`, `harshM`; a new section `skill`
+  (`jobsPerLevel`, `perLevel`, `maxLevel`, `streakJobs`, `streakTip`); checks on their order and that levels add at most
+  half the pay.
+- `src/play/missions.ts`: `Offer.level`, `Job.harsh`, `Payout.streak`; `payout(job, streak)` / `arrive(job, streak)`
+  raise a clean job's tip after a streak; `OfferOptions.rating` (the low band and its far pick-ups, the near factor);
+  `readJob` keeps a level (1 to the top, never on a starter) and a harsh stop on the drop-off leg.
+- `src/play/rides.ts`: `SurgeAt.cap`, `surgeOffer(..., cap)`, `expectedSurge(..., cap)`.
+- `src/play/save2.ts`: `clean` (by kind, never above the jobs done) and `streak`; a save without `clean` (E3a and older,
+  and v1's migration) counts its jobs as clean.
+- `src/flags.ts`: `rating` (an economy system). `src/play/Play.ts`: rating to the offers, the surge cap, levels on the
+  offers, the harsh-stop sampler `watchBrake` (every frame, 0.2 s windows), `score` (rating, clean count, streak, toast), `standingView`;
+  E3a's named-passenger rule kept for `?rating=0`. `src/ui/Phone.ts`: `PhoneStatus.standing`, `#ph-standing`,
+  `#ph-rating`, `#ph-levels`.
+- `tools/dev/earn-rate.ts`: `sampleOffers(rating)`, `earningRate(..., { level, streak })` (streak on by default),
+  `bestOfScreens`, a `rating` block in the output; `earn-rate.json` here.
+- Tests: `tests/unit/econ-e3b-rating.test.ts` (13), `economy-sim.test.ts` (+5), `economy.test.ts` (the `skill`
+  section); `tests/e2e/econ-e3b.spec.ts` (3, desktop), `econ-e3b-touch.spec.ts` (2, mobile-390 / mobile-360),
+  `econ-e3b-helpers.ts` (`save2At`, `levelledRide`, `shownAt`, `standing`, `harshStop`).
+- Docs: `docs/FLAGS.md` (`rating`), `docs/LIMITATIONS.md`, `PLAN_ECONOMY.md` (E3b row, decision log).
+
+**The simulated player** (`node tools/dev/earn-rate.ts`, `earn-rate.json`; RM a real minute)
+
+| | delivery | taxi | ride | income delivery : fares |
+|---|---|---|---|---|
+| E3a (no streak) | 1.78 | 2.02 | 2.00 | 47 : 53 |
+| E3b, level 0, 4.5 stars, streak counted (the tests' player) | 1.79 | 2.03 | 2.00 | **47 : 53** (ride 26.3, taxi 26.7) |
+| level 5 (+20 %) | 2.15 | 2.44 | 2.40 | |
+| level 5, 5 stars (deliveries unrated) | 2.15 | 2.61 | 2.58 | 45.3 : 54.7 |
+
+- Section 3's 35 % : 35 % is 50 : 50 of these two sources: 47 : 53 inside ±25 % (and 45 : 55 at the top). No kind above
+  1.5x the median at any level.
+- The streak adds about 0.5 % (one job in five has the bigger tip for a player who crashes once in five jobs).
+- **The rating** (taxi / ride, the player who takes the best offer of each phone screen, `bestOfScreens`): 3.9 stars
+  **1.95 / 1.84**, 4.5 stars 2.22 / 2.24, 5 stars 2.70 / 2.44. Taking every offer: 1.95 / 1.84, 2.03 / 2.00, 2.18 / 2.15.
+  Median ride approach 1,233 m at 4.5, 832 m at 5.0. At 3.9 the ride surge's median is x1.18 (x1.31 at 4.5).
+- Why the far pick-ups below 4.0 (decision log): with the short band alone at its usual reach, a 3.9-star player earned
+  2.39 / 2.14, more than at 4.5 (the long band's unpaid approach costs more than its trip earns), so "short offers only"
+  cost nothing.
+- The curve: a player with every kind at level 5 and 5 stars stays under 5 hours' RM 3.5-4 (the best is 2.61 a minute;
+  cargo, tours and the airport are the rest of the climb). A player crashing once in five jobs stays at 4.5 stars.
+- Sinks unchanged: fuel 10.5 % / 10.2 %, repairs 26.8 % / 23.2 % at a crash in five jobs (E8).
+
+**Checks**
+- `npm run typecheck` clean; `npm test` 617/617 (13 new in `econ-e3b-rating`, 5 new in `economy-sim`).
+- e2e `econ-e3b` 3/3 (desktop-1920): rides at level 1 priced fare x surge x 1.04 and labelled "not part of the surge",
+  the streak's tip x1.2 after three clean jobs, level 2 reached (toast) and its +8 % on the next offers, a bump lowering
+  the rating 4.55 -> 4.35 and ending the streak, the standing line after a reload, giving up after the pick-up
+  4.35 -> 4.25; 3.95 stars: one ride, a short trip,
+  surge x1.2 in rain at night, the note; a clean ride brings 4.0 and the long offers back at full surge; a real harsh
+  stop (50 km/h, brake held, 30 m short) flags the job and costs 0.1 without touching the tip; `?rating=0`.
+  `econ-e3b-touch` 2/2 on mobile-390 and mobile-360 (the standing line with three job rows fits, the 3.9 note and the
+  levelled offer fit, a ride by taps, no HUD overlap, no shader program added; a levelled ride in a hired taxi: the
+  upright home fits at 360x800, 390x844 and 375x812; the profile's levels).
+- Regressions (desktop-1920 unless said): an accidental full desktop run (see Pitfalls) got through 148 of 207 tests,
+  147 passed (the failure was econ-e3b's harsh stop, fixed by `watchBrake`); then `econ-e3b` x3 (9/9), `m7-play`,
+  `street-cars`, `garage-purchase`, `econ-e3b` 11/11; on mobile-390 `econ-e3b/e3a/e2b/e2a/e1b/e0-touch`, `m7-play-touch`
+  12/12; on mobile-360 `econ-e3b-touch`, `econ-e3a-touch` 4/4. After the review fixes: `econ-e3b` + `econ-e3a` 6/6,
+  `econ-e3b-touch` 4/4 (both sizes); unit 617/617. No phone (EP's).
+
+**Performance** (desktop, production builds, medium, `drive-bench` A and B cold, two pairs alternating, base `0263062`
+from `git archive`; `bench/e3b-*.txt`):
+
+| p95 ms | base 1 | E3b 1 | base 2 | E3b 2 |
+|---|---|---|---|---|
+| A stationary | 27.3 | 27.6 | 28.8 | 26.8 |
+| B Jalan China lane | 27.8 | 28.8 | 27.4 | 27.5 |
+
+No measurable cost (medians A 28.1 / 27.2, B 27.6 / 28.2; within 1 ms either way). 87 shader programs, 258-260 draw
+calls and no compiles in every run: the rating is numbers and DOM, and `watchBrake` a few multiplications a frame on a
+passenger's drop-off leg. Bundle: JS +6.9 kB (+2.3 kB gzipped). The bench builds came before the review fixes below
+(a threshold, a give-up rule and an offer fallback: no per-frame work).
+
+**Review** (one subagent read the diff). Fixed: (1) the "nearer pick-up" fallback of the low band applied to every band,
+so with `?rating=0`, `?econ=0` and for deliveries a sparse place's empty middle or long band would have got an offer it
+did not have before (now only the low rating's ring falls back; unit-tested); (2) the keyboard brake (all or nothing,
+about 11 m/s^2) made nearly every keyboard stop at the marker harsh from 6 m/s, so the threshold is now 10 m/s; (3)
+giving up with the passenger aboard escaped the rating and kept the streak (now rated late; e2e-checked). Left as
+designed: a harsh stop does not cost the level or the streak (deliveries cannot be measured for it); a collision on the
+way to the pick-up or with no job does not end the streak.
+
+**For E3c** (hot spots)
+- E3a's "For E3c" above still holds. New since: a burst's ride offers must go through the same rating gate (below 4.0
+  only short trips, pick-ups `lowNear`, surge `surgeCap`) and `levelOffer`; build them with `makeOffers`' `rating` or
+  check them against `shortOnly` before they are shown. The mall-closing x1.25 must still stack inside `surgeCap(rating)`,
+  which is now `surgeFor`'s `cap`.
+- A burst's offers are rides: they count for the ride level and the streak by themselves (`Play.score`).
+
+**Pitfalls**
+- `fits()` (econ-helpers) wants every id to be a tappable button: a note (`#ph-standing`, `#ph-rating`) fails it; check
+  notes with `toBeInViewport()` and let `fits` check the buttons and the scroll.
+- `parseSave2`'s keys must come in `freshSave2`'s order (economy.test compares `Object.keys`).
+- A junction made from Git Bash with `cmd //c mklink /J` pointed at a malformed `\C:\...` target (three.js not found in
+  `c1-flag` and the landmark tests): make junctions with PowerShell's `New-Item -ItemType Junction`.
+- A test function passed to `k3d()` returns `any`: type the helper's promise (`shownAt(): Promise<OfferAt[]>`) or the
+  spec fails typecheck with an implicit any.
+- **Playwright's file filters are regexes on the full path**: in this worktree (`econ-e3b-rating-...`) the filter
+  `econ-e3b` matched every spec and ran the whole desktop suite (148 of 207 ran in 30 min before it was stopped; 147
+  passed). Give specs as `tests/e2e/<name>.spec.ts`.
+- The first harsh-stop sampler ran with `stepJob` (every 15 frames): under the full suite's load the test's stop (a car
+  placed at rest, then given 10 m/s) fell between two samples that both read zero, and the test failed once. It now looks
+  every frame over 0.2 s windows (`watchBrake`); 9/9 on a repeat run.
+- Short offers pay well a minute in the sim; any rule that restricts offers needs a measured cost, not only fewer offers.

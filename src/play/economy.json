@@ -24,7 +24,11 @@
     "rainFrom": 0.1, "rainShortCap": 1.4, "shortKm": 2, "nearM": 150, "step": 0.05,
     "nightFrom": 20, "nightTo": 6, "morningRushFrom": 7, "morningRushTo": 9, "eveningRushFrom": 17, "eveningRushTo": 19
   },
-  "rating": { "start": 4.5, "min": 1, "max": 5, "shortOffersBelow": 4 },
+  "rating": {
+    "start": 4.5, "min": 1, "max": 5, "shortOffersBelow": 4, "lowNearMin": 250, "lowNearMax": 700, "lowSurgeCap": 1.2, "nearFrom": 4.5, "nearAtMax": 0.7,
+    "clean": 0.05, "late": 0.1, "perCrash": 0.2, "harshStop": 0.1, "harshBrake": 7, "harshFrom": 10, "harshM": 30
+  },
+  "skill": { "jobsPerLevel": 10, "perLevel": 0.04, "maxLevel": 5, "streakJobs": 3, "streakTip": 0.2 },
   "fuel": {
     "hatch": { "rangeKm": 20, "perKm": 0.4 },
     "kapcai": { "rangeKm": 14, "perKm": 0.2 },

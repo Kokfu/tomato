@@ -46,6 +46,16 @@ export interface PhoneStatus {
   taxiNear: number | null;
   /** E3a: e-hail rides (null with `?ride=0`): why they cannot be taken now ('' when they can), and the surge of the weather and hour now ('' for none). */
   ride?: { block: string; /** on foot, and the player's vehicle is a car ("Walk to my vehicle") */ toCar: boolean; surge: string; /** a short ride in the rain at most this ("x1.4") */ shortCap: string } | null;
+  /**
+   * E3b (null with `?rating=0`): the passenger rating ("4.5"; `short`: below `shortBelow`, short offers only and the
+   * surge at most `lowCap`; `near`: nearer pick-ups), the skill level of each kind (`bonus` "+8 %", clean jobs to the
+   * `next` level) and the streak of clean jobs (`streakOn`: the next clean job's tip is `streakTip` higher).
+   */
+  standing?: {
+    rating: string; short: boolean; near: boolean; shortBelow: string; lowCap: string;
+    levels: { kind: JobKind; name: string; level: number; bonus: string; next: number }[];
+    streak: number; streakOn: boolean; streakTip: string; streakJobs: number;
+  } | null;
 }
 
 import type { AdventureView } from './AdventureView.ts';
@@ -304,6 +314,15 @@ export class Phone {
       this.row('Taxi fares', st.taxiBlock || 'Collect a passenger, drive them there.', 'ph-taxi', () => this.show('taxi')),
       ...(st.ride ? [this.row('E-hail rides', st.ride.block || (st.ride.surge ? `Any car · surge ${st.ride.surge} now` : 'Any car · no surge just now'), 'ph-ride', () => this.show('ride'))] : []),
     ];
+  }
+
+  /** E3b: "Passenger rating 4.5 ★ · Levels: delivery 1 (+4 %), taxi 0, rides 0 · Streak 2 of 3". */
+  private standingNote(s: NonNullable<PhoneStatus['standing']>): HTMLElement {
+    const levels = s.levels.map((l) => `${l.name.toLowerCase()} ${l.level}${l.bonus ? ` (${l.bonus})` : ''}`).join(', ');
+    const streak = s.streakOn ? `Streak ${s.streak}: clean jobs tip ${s.streakTip}` : `Streak ${s.streak} of ${s.streakJobs}`;
+    const n = el('div', 'ph-note', `Passenger rating ${s.rating} ★${s.short ? ' (short offers only)' : ''} · Levels: ${levels} · ${streak}`);
+    n.id = 'ph-standing';
+    return n;
   }
 
   private noteLine(): void {
@@ -868,7 +887,13 @@ export class Phone {
       const p = this.host.profile();
       const card = el('article','adv-letter');
       card.append(el('small','','KUCHING DRIVER'),el('h2','',p.career.reputation),
-        el('p','',p.career.completed+' activities completed · '+p.career.stamps+' places stamped'), el('p','',st.stats), el('p','',p.career.history), el('p','',p.career.next), el('p','',p.career.rating+'/5 passenger rating · Best taxi tip RM '+p.career.taxiTip),el('p','',p.days+' daily walks complete · Precision best '+(p.best ?? '—')+'/100'));
+        el('p','',p.career.completed+' activities completed · '+p.career.stamps+' places stamped'), el('p','',st.stats), el('p','',p.career.history), el('p','',p.career.next), el('p','',(st.standing?.rating ?? p.career.rating)+'/5 passenger rating · Best taxi tip RM '+p.career.taxiTip),el('p','',p.days+' daily walks complete · Precision best '+(p.best ?? '—')+'/100'));
+      // E3b: the skill level of each kind, and what the next one needs
+      if (st.standing) {
+        const skills = el('p', '', st.standing.levels.map((l) => `${l.name} level ${l.level}${l.bonus ? ` (${l.bonus} pay)` : ''}${l.next ? `, ${l.next} clean to the next` : ', the top'}`).join(' · '));
+        skills.id = 'ph-levels';
+        card.append(skills);
+      }
       body.append(card);
       this.noteLine();
       for (const f of p.finishes) {
@@ -983,6 +1008,7 @@ export class Phone {
       this.title.textContent = 'Jobs';
       if (st.job) body.append(this.jobCard(st.job));
       else body.append(...this.jobRows(st));
+      if (st.standing) body.append(this.standingNote(st.standing));
       body.append(el('div', 'ph-note', st.stats));
       this.noteLine();
       return;
@@ -1082,6 +1108,14 @@ export class Phone {
       body.append(el('div', 'ph-note', st.ride?.block || 'E-hail rides are off.'));
       if (st.ride?.toCar) body.append(this.row('Walk to my vehicle', st.vehicle.name, 'ph-ride-car', () => { this.host.findVehicle(); this.toggle(false); }, true));
       return;
+    }
+    // E3b: what the passenger rating does to these offers
+    if (st.standing && (screen === 'taxi' || screen === 'ride') && (st.standing.short || st.standing.near)) {
+      const r = st.standing, note = el('div', 'ph-note', r.short
+        ? `Rating ${r.rating} ★: short offers only${screen === 'ride' ? `, surge at most ${r.lowCap}` : ''}, until ${r.shortBelow}. On time, no bumps and a gentle stop raise it.`
+        : `Rating ${r.rating} ★: pick-ups nearer to you.`);
+      note.id = 'ph-rating';
+      body.append(note);
     }
     if (screen === 'ride') {
       const surge = el('div', 'ph-note', st.ride!.surge ? `Surge now: ${st.ride!.surge}. A pick-up near a hotel or a mall pays a little more; a short ride in the rain at most ${st.ride!.shortCap}.` : 'No surge just now: rain, the night, the rush hours and pick-ups near hotels and malls raise the fare.');

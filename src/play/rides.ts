@@ -39,6 +39,8 @@ export interface SurgeAt {
   trip: number;
   /** A hotel or a mall near the pick-up (`nearPlace`). */
   near?: 'hotel' | 'mall' | null;
+  /** E3b: the most the player's rating allows (rating.ts `surgeCap`; default `surge.max`). */
+  cap?: number;
 }
 
 /** Is the hour inside [from, to)? A window whose end is before its start runs past midnight. */
@@ -68,7 +70,7 @@ export function surgeFor(at: SurgeAt): Surge {
   if (isNight(at.hour)) { f *= s.night; why.push('night'); }
   else if (isRush(at.hour)) { f *= s.rush; why.push('rush'); }
   if (at.near) { f *= s.nearHotelsAndMalls; why.push(at.near); }
-  let cap = s.max;
+  let cap = Math.max(1, Math.min(s.max, at.cap ?? s.max));
   if (rain > 1 && Math.max(0, at.trip) <= s.shortKm * 1000) cap = Math.min(cap, s.rainShortCap);
   const capped = f > cap + 1e-9;
   // (a tiny nudge so that 1.15 / 0.05 rounds to 23, not 22.999...)
@@ -101,9 +103,12 @@ export function nearPlace(x: number, z: number, hotels: readonly { x: number; z:
 /** A ride's fare: the ride's fare for the trip (tapered above 5 km) times the surge, to ten sen. */
 export const rideFare = (trip: number, surge: number): number => sen(fareFor('ride', trip) * surge);
 
-/** Fix the surge of a ride offer now (rain and hour of the moment, the places near its pick-up), and its fare. */
-export function surgeOffer(o: Offer, now: { rain: number; hour: number }, hotels: readonly { x: number; z: number }[], malls: readonly { x: number; z: number }[]): Offer {
-  const s = surgeFor({ rain: now.rain, hour: now.hour, trip: o.trip, near: nearPlace(o.from.x, o.from.z, hotels, malls) });
+/**
+ * Fix the surge of a ride offer now (rain and hour of the moment, the places near its pick-up), and its fare. E3b:
+ * `cap`, the most the player's rating allows.
+ */
+export function surgeOffer(o: Offer, now: { rain: number; hour: number }, hotels: readonly { x: number; z: number }[], malls: readonly { x: number; z: number }[], cap?: number): Offer {
+  const s = surgeFor({ rain: now.rain, hour: now.hour, trip: o.trip, near: nearPlace(o.from.x, o.from.z, hotels, malls), cap });
   o.surge = s.factor;
   o.surgeWhy = s.why;
   o.fare = rideFare(o.trip, s.factor);
@@ -114,13 +119,13 @@ export function surgeOffer(o: Offer, now: { rain: number; hour: number }, hotels
  * The surge a ride of this trip can expect over a game day, weighted by real time (a daytime game hour lasts longer
  * than a night one), with rain for `rainShare` of play at `rainStrength`. The defaults are the weather of
  * dayCycle.ts's `Showers`: dry spells of 5-11 min and showers of 1.5-3 min (22 % of play) at 60-100 % strength.
- * For the simulated player (tools/dev/earn-rate.ts), never for a real offer.
+ * For the simulated player (tools/dev/earn-rate.ts), never for a real offer. E3b: `cap`, the rating's (rating.ts `surgeCap`).
  */
-export function expectedSurge(trip: number, near: 'hotel' | 'mall' | null, rainShare = 2.25 / 10.25, rainStrength = 0.8): number {
+export function expectedSurge(trip: number, near: 'hotel' | 'mall' | null, rainShare = 2.25 / 10.25, rainStrength = 0.8, cap?: number): number {
   let sum = 0, weight = 0;
   for (let q = 0; q < 96; q++) {
     const hour = (q + 0.5) / 4, w = hour >= 6 && hour < 19 ? SECONDS_PER_HOUR.day : SECONDS_PER_HOUR.night;
-    const dry = surgeFor({ rain: 0, hour, trip, near }).factor, wet = surgeFor({ rain: rainStrength, hour, trip, near }).factor;
+    const dry = surgeFor({ rain: 0, hour, trip, near, cap }).factor, wet = surgeFor({ rain: rainStrength, hour, trip, near, cap }).factor;
     sum += w * ((1 - rainShare) * dry + rainShare * wet);
     weight += w;
   }
