@@ -298,7 +298,7 @@ way to the pick-up or with no job does not end the streak.
 ## E3c: hot spots (bus stops in a downpour, the malls at closing time)
 
 Branch `claude/econ-e3c-hotspots-adc6c2` (worktree `econ-e3c-hotspots-adc6c2`), from `night/city-realism-2` at `85894c1`.
-Status: **DONE** (local; not merged or pushed). One session.
+Status: **DONE** at `781f899` (local; not merged or pushed). One session.
 
 **What a player sees** (flag `hotspots`, on by default; off with `?hotspots=0`, `?ride=0` or `?econ=0`)
 - **A downpour**: when the rain passes 0.5, people at the three mapped bus stops nearest the player (within 1.2 km in a
