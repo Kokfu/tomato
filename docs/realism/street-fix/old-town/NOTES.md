@@ -48,4 +48,4 @@ Wall lines and lot depths are the map's (Verified). Carriageway width, bay lengt
 - Typecheck clean. Unit: 637 / 637 (new `tests/unit/streetfix-ewehai.test.ts`: off under node and with `ehfix=0`, centre line midway and clear of both walls, lot plans, paint on the ribbon, mesh with normals, per-lot levels within 0.6 m of the street where the block's one level was up to 2.5 m off).
 - E2E (Edge, `desktop-1920`): `district`, `m5-waterfront`, `landmarks` 11 / 11. Production build: OK.
 - Budget: buildings of chunk 1_0 50,894 -> 54,108 triangles (+6.3 %, budget +12 %); lanterns and temple 1,846 triangles in the existing dressing mesh; paint in the existing marks mesh. No new material, texture or draw call.
-- Phone A/B owed for this place (the A/B in `../perf-phone-1/` covers places 1 and 2).
+- Phone A/B (`../perf-phone-2/`, off = `?ehfix=0`): no measurable change; the table is in `../PROGRESS.md`.

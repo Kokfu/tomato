@@ -50,12 +50,24 @@ Order on-1, off-1, off-2, on-2 (off = `?streetfix=0`). p95 frame time in ms; the
 
 - No measurable change from the street fix: every on / off difference is inside the run-to-run spread of the same arm (E: 29.1 and 31.3 with it off).
 - Routes A and F were over the 33 ms budget that night with the street fix off as well, so that is not this branch's doing. Worth a look on its own.
-- Place 3 (Ewe Hai Street) was built after this run: **phone A/B owed** for it (`?ehfix=0` is its off arm).
+- Place 3 (Ewe Hai Street), second A/B, same order, off = `?ehfix=0` (`perf-phone-2/`), p95 ms:
+
+| Route | on-1 | on-2 | off-1 | off-2 |
+|---|---|---|---|---|
+| A stationary | 36.7 | 35.2 | 35.4 | 35.1 |
+| C block loop | 33.0 | 33.1 | 33.1 | 33.0 |
+| E central loop | 31.7 | 30.1 | 25.8 | 30.2 |
+| F fast trunk | 32.1 | 34.4 | 35.7 | 34.3 |
+
+  No measurable change from place 3: C is identical, A and F overlap, and E's off arm alone spans 25.8 to 30.2. A and F are over 33 ms in both arms again.
+
+## Hand-off
+
+- A second session (places 4 and 5) was started at about 05:40 and stopped on the account's usage limit during the survey of Padungan. Nothing of place 4 is built or committed; its camera list is in `tools/dev/street-fix/pd-views.mts` (untracked).
 
 ## What is left
 
 - Old town: Wayang Street, India Street, Jalan Gambier (not looked at); Bishopsgate has no lantern string yet. Places 4 and 5 (Padungan and the east, the systemic generator fixes).
-- Phone A/B of place 3.
 - Waterfront: see the list above.
 - Main Bazaar: street clutter (cables, banners, hanging signs), board artwork, the plaster ornament of Nos 32 and 45, the side-street face of the corner block.
 
