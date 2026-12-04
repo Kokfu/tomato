@@ -59,7 +59,9 @@ import type { Box } from './crash.ts';
 import { DRIVE_TO_KIND, candidates, fits, parkingSpots } from './parked.ts';
 import type { Pose, Stand } from './parked.ts';
 import { arrive, arrived, claimStarter, fareFor, formatRM, goalOf, LANE_ALONG, makeOffers, passengers, parTime, sen, startJob, starterOpen } from './missions.ts';
-import type { Job, JobKind, Offer } from './missions.ts';
+import type { Job, JobKind, Offer, Payout } from './missions.ts';
+import { bonusText, harshBrake, isClean, levelBonus, levelOf, levelOffer, nextRating, nextStreak, rated, shortOnly, starsText, surgeCap, toNextLevel } from './rating.ts';
+import type { BrakeSample } from './rating.ts';
 import { describeSite, isPublicLandmark, sitesOf } from './sites.ts';
 import type { JobsFile, Site } from './sites.ts';
 import { loadSave, writeSave } from './save.ts';
@@ -131,6 +133,10 @@ const FIND_ROUTES = 6;
 /** E1a: after services.json fails to load, the minimap's lookup asks for it again only after this many seconds. */
 const SERVICES_RETRY = 30;
 const JOB_TITLE: Record<JobKind, string> = { delivery: 'Food delivery', taxi: 'Taxi fare', ride: 'E-hail ride' };
+/** E3b: the harsh stop is measured over windows of at least this many game seconds (rating.ts `harshBrake`). */
+const BRAKE_WINDOW = 0.2;
+/** E3b: each kind's skill, as the toasts and the phone name it ("Ride level 2"). */
+const SKILL_NAME: Record<JobKind, string> = { delivery: 'Delivery', taxi: 'Taxi', ride: 'Ride' };
 /** Parked vehicles become walls for the walking player within this distance; the driven vehicle tests boxes within `HIT`. */
 const WALLS = 6, WALL_RANGE = 14, HIT = 9;
 /** Street cars: a borrowed vehicle left standing is forgotten beyond this distance (m) from the player. */
@@ -223,6 +229,10 @@ export class Play {
   private readonly hireOn = getFlags().hire;
   /** E3a: e-hail rides in any car (`?ride=0`: off). */
   private readonly rideOn = getFlags().ride;
+  /** E3b: the passenger rating shapes offers; skill levels per kind; streaks (`?rating=0`: off, E3a's game). */
+  private readonly ratingOn = getFlags().rating;
+  /** E3b: the vehicle's last sample on a rated drop-off leg, for the harsh stop (game seconds). */
+  private brake: (BrakeSample & { t: number }) | null = null;
   /** E3a: the job places that raise the ride surge as hotels (jobs.json `stay`), picked out once. */
   private hotels: Site[] | null = null;
   /** E1b: the hire price of each kind, as the take prompt shows it (worked out once, not every frame). */
@@ -1202,8 +1212,11 @@ export class Play {
     if (kind === 'ride' && !this.services && this.time - this.servicesFailed >= SERVICES_RETRY) await this.loadServices().catch(() => null);
     const g = this.graph!, p = this.host.player.position;
     const stopping = (e: number) => isStoppingEdge(g, e);
+    // (E3b: the passenger rating shapes the offers of the kinds it rates: short ones only below 4.0, nearer pick-ups
+    // from 4.5 up, and below 4.0 a ride's surge held low)
+    const rating = this.ratingOn && rated(kind) ? this.book.rating : undefined;
     const list = makeOffers(kind, this.sites!, p.x, p.z, {
-      rand: this.rand, nextId: this.nextOffer, taper: this.econ,
+      rand: this.rand, nextId: this.nextOffer, taper: this.econ, rating,
       road: (ax, az, bx, bz) => g.route(ax, az, bx, bz, { maxSnapStart: 250, maxSnap: 160, endEdge: stopping })?.length ?? null,
     });
     if (kind === 'ride') {
@@ -1211,7 +1224,7 @@ export class Play {
       const now = { rain: this.host.world.weather.rain, hour: this.host.world.hour };
       this.hotels ??= this.sites!.filter((s) => s.group === 'stay');
       const malls = this.services?.byGroup.get('mall') ?? [];
-      for (const o of list) surgeOffer(o, now, this.hotels, malls);
+      for (const o of list) surgeOffer(o, now, this.hotels, malls, rating === undefined ? undefined : surgeCap(rating));
     }
     if (this.econ && kind === 'taxi' && list.length) {
       for (const [i, offer] of list.entries()) offer.passenger = i % 2 ? 'rafi' : 'mei';
@@ -1254,6 +1267,9 @@ export class Play {
       list.push({id:this.nextOffer+list.length,starter:true,kind,from,via,to,approach,trip:66,firstLeg:33,
         priority:kind === 'delivery' ? 'hot' : undefined, fare:kind === 'delivery' ? 5 : 6});
     }
+    // E3b: the player's level of this kind raises every fare but the once-a-day starter's (after the surge: the level
+    // is pay on top of it, never part of it)
+    if (this.ratingOn) { const level = levelOf(this.book.clean[kind]); for (const o of list) if (!o.starter) levelOffer(o, level); }
     this.nextOffer += list.length;
     for (const o of list) { this.street(o.from); this.street(o.to); }
     this.offersShown = list;
@@ -1263,7 +1279,7 @@ export class Play {
   private view(o: Offer): OfferView {
     return {
       id: o.id, from: describeSite(o.from), to: o.via ? describeSite(o.via)+' → '+describeSite(o.to) : describeSite(o.to),
-      meta: (o.starter ? 'Once a day · ' : '') + (o.kind === 'ride' ? (o.surge && o.surge > 1 ? `Surge ${surgeText(o.surge, o.surgeWhy ?? [])} · ` : 'No surge · ') : '') + (o.passenger ?passengers[o.passenger]+' · ' : o.via && o.kind === 'taxi' ? 'Shared taxi · two passenger stops · RM 4 clean-run tip · ' : o.via ? 'Two orders · '+(o.priority === 'hot' ? 'Hot lunch first for punctuality' : 'Glass jars first for safe handling')+' · ' : '') + `${formatDistance(o.approach)} away · ${formatDistance(o.trip)} trip`,
+      meta: (o.starter ? 'Once a day · ' : '') + (o.kind === 'ride' ? (o.surge && o.surge > 1 ? `Surge ${surgeText(o.surge, o.surgeWhy ?? [])} · ` : 'No surge · ') : '') + (o.level ? `Level ${o.level}: ${bonusText(levelBonus(o.level))} pay${o.surge && o.surge > 1 ? ', not part of the surge' : ''} · ` : '') + (o.passenger ?passengers[o.passenger]+' · ' : o.via && o.kind === 'taxi' ? 'Shared taxi · two passenger stops · RM 4 clean-run tip · ' : o.via ? 'Two orders · '+(o.priority === 'hot' ? 'Hot lunch first for punctuality' : 'Glass jars first for safe handling')+' · ' : '') + `${formatDistance(o.approach)} away · ${formatDistance(o.trip)} trip`,
       fare: `${formatRM(o.fare)} + tip`,
     };
   }
@@ -1289,8 +1305,20 @@ export class Play {
   }
 
   cancelJob(): void {
-    if (!this.job) return;
+    const job = this.job;
+    if (!job) return;
     this.job = null;
+    // E3b: giving up with the passenger or order aboard ends the streak, and a passenger rates it as a late ride (with
+    // its collisions and a harsh stop), so it is no way out of a bad rating
+    if (this.ratingOn && job.stage === 'dropoff') {
+      this.book.streak = 0;
+      if (rated(job.offer.kind)) {
+        const was = this.book.rating;
+        this.book.rating = nextRating(was, { onTime: false, crashes: job.crashes, harsh: !!job.harsh });
+        this.host.toast(`The passenger got out early: rating ${starsText(this.book.rating)} ★${shortOnly(this.book.rating) && !shortOnly(was) ? ` · short offers only until ${starsText(tuning('rating').shortOffersBelow)}` : ''}.`, 3.5);
+      }
+    }
+    this.brake = null;
     this.save();
     if (this.host.minimap.nav?.target.id === JOB_ID) this.host.minimap.clearRoute();
     this.beacon.visible = false; this.beaconAt = null; this.goalStop = null;
@@ -1357,7 +1385,7 @@ export class Play {
       this.host.toast('The passenger rides in a car: bring a car here.', 2.5);
       return;
     }
-    const pay = arrive(job);
+    const pay = arrive(job, this.ratingOn ? this.book.streak : 0);
     if (!pay) {
       this.save();
       // collected: now to the customer
@@ -1374,16 +1402,75 @@ export class Play {
     if (job.offer.starter) claimStarter(this.book.trials, job.offer.kind);
     if (job.offer.passenger) {
       this.book.trials.taxiTip = Math.max(this.book.trials.taxiTip ?? 0, pay.tip);
-      this.book.rating = Math.min(5, Math.max(1, this.book.rating + (job.crashes ? -0.1 : 0.1)));
+      // (E3a's rule, kept with `?rating=0`: only a named passenger rates)
+      if (!this.ratingOn) this.book.rating = Math.min(5, Math.max(1, this.book.rating + (job.crashes ? -0.1 : 0.1)));
     }
+    const standing = this.ratingOn ? this.score(job, pay) : '';
+    this.brake = null;
     this.paid.push({ kind: job.offer.kind, total: pay.total, tip: pay.tip });
     if (minimap.nav?.target.id === JOB_ID) minimap.clearRoute();
     this.beacon.visible = false; this.beaconAt = null; this.goalStop = null;
     this.sfx.cash();
-    this.host.toast(`${job.offer.kind === 'taxi' ? 'Fare paid' : job.offer.kind === 'ride' ? 'Ride paid' : 'Delivered'}: ${job.offer.passenger ? (job.crashes ? 'Bumpy ride · ' : 'Comfortable ride · ') : ''}${formatRM(pay.fare)}${job.offer.surge && job.offer.surge > 1 ? ` (surge ${surgeLabel(job.offer.surge)})` : ''}${pay.tip > 0 ? ` + ${formatRM(pay.tip)} tip` : ', no tip'}. The phone has more jobs.`, 5);
+    const extras = [job.offer.surge && job.offer.surge > 1 ? `surge ${surgeLabel(job.offer.surge)}` : '', job.offer.level ? `level ${bonusText(levelBonus(job.offer.level))}` : ''].filter(Boolean).join(', ');
+    this.host.toast(`${job.offer.kind === 'taxi' ? 'Fare paid' : job.offer.kind === 'ride' ? 'Ride paid' : 'Delivered'}: ${job.offer.passenger ? (job.crashes ? 'Bumpy ride · ' : 'Comfortable ride · ') : ''}${formatRM(pay.fare)}${extras ? ` (${extras})` : ''}${pay.tip > 0 ? ` + ${formatRM(pay.tip)} tip${pay.streak > 0 ? ` (streak ${bonusText(pay.streak)})` : ''}` : ', no tip'}. ${standing || 'The phone has more jobs.'}`, standing ? 6 : 5);
     this.showJob();
     this.save();
     this.phone.refresh();
+  }
+
+  /**
+   * E3b: a harsh stop near a passenger's drop-off. Looked at every frame, but measured over windows of at least
+   * `BRAKE_WINDOW` game seconds, so the rate it sees does not depend on the frame rate (a stop at 15 fps is caught as
+   * at 60). The second after a collision is not braking.
+   */
+  private watchBrake(): void {
+    const job = this.job, driving = this.host.driving;
+    if (!job || !this.ratingOn || job.stage !== 'dropoff' || !rated(job.offer.kind) || !driving.active) { this.brake = null; return; }
+    const car = driving.car, prev = this.brake;
+    if (prev && this.time - prev.t < BRAKE_WINDOW) return;
+    const now = { v: car.speed, x: car.x, z: car.z, t: this.time }, goal = goalOf(job), at = this.goalStop ?? goal;
+    const toStop = Math.min(Math.hypot(at.x - car.x, at.z - car.z), Math.hypot(goal.x - car.x, goal.z - car.z));
+    if (prev && !job.harsh && this.time - this.lastHit > 1 && harshBrake(prev, now, now.t - prev.t, toStop)) {
+      job.harsh = true;
+      this.host.toast('Harsh stop: the passenger noticed. Slow down earlier for a gentle stop.', 2.5);
+    }
+    this.brake = now;
+  }
+
+  /**
+   * E3b: what a finished job does to the player's standing: a clean job (on time, no collision on the drop-off leg)
+   * counts towards its kind's level and the streak, and a passenger rates the ride. Returns what the toast says of it.
+   */
+  private score(job: Job, pay: Payout): string {
+    const b = this.book, kind = job.offer.kind, clean = isClean(pay.onTime, job.crashes), before = levelOf(b.clean[kind]);
+    if (clean) b.clean[kind] = Math.min(b.jobs[kind], b.clean[kind] + 1);
+    b.streak = nextStreak(b.streak, clean);
+    const parts: string[] = [];
+    if (rated(kind)) {
+      const was = b.rating;
+      b.rating = nextRating(was, { onTime: pay.onTime, crashes: job.crashes, harsh: !!job.harsh });
+      const why = [pay.onTime ? '' : 'late', job.crashes ? 'a bump' : '', job.harsh ? 'a harsh stop' : ''].filter(Boolean);
+      parts.push(`Rating ${starsText(b.rating)} ★${why.length ? ` (${why.join(', ')})` : ''}`);
+      if (shortOnly(b.rating) && !shortOnly(was)) parts.push(`short offers only until ${starsText(tuning('rating').shortOffersBelow)}`);
+      else if (!shortOnly(b.rating) && shortOnly(was)) parts.push('longer offers again');
+    }
+    const after = levelOf(b.clean[kind]);
+    if (after > before) parts.push(`${SKILL_NAME[kind]} level ${after}: ${bonusText(levelBonus(after))} pay`);
+    else if (clean && b.streak === tuning('skill').streakJobs) parts.push(`streak of ${b.streak}: the next clean job tips ${bonusText(tuning('skill').streakTip)}`);
+    return parts.length ? parts.join(' · ') + '.' : '';
+  }
+
+  /** E3b: the rating, the levels and the streak, as the phone shows them (null with `?rating=0`). */
+  private standingView(): PhoneStatus['standing'] {
+    if (!this.ratingOn) return null;
+    const b = this.book, kinds = this.rideOn ? (['delivery', 'taxi', 'ride'] as const) : (['delivery', 'taxi'] as const);
+    const { streakJobs, streakTip } = tuning('skill');
+    return {
+      rating: starsText(b.rating), short: shortOnly(b.rating), near: b.rating > tuning('rating').nearFrom,
+      levels: kinds.map((k) => { const level = levelOf(b.clean[k]), next = toNextLevel(b.clean[k]); return { kind: k, name: SKILL_NAME[k], level, bonus: level ? bonusText(levelBonus(level)) : '', next }; }),
+      streak: b.streak, streakOn: b.streak >= streakJobs, streakTip: bonusText(streakTip), streakJobs,
+      lowCap: surgeLabel(tuning('rating').lowSurgeCap), shortBelow: starsText(tuning('rating').shortOffersBelow),
+    };
   }
 
   // ---- money, the garage, saving ----------------------------------------------------------------------------------
@@ -1452,6 +1539,7 @@ export class Play {
       wallet: this.walletView(),
       taxiBlock: inTaxi ? '' : this.host.life ? 'Fares are driven in a taxi: get into one first.' : 'Fares are driven in a taxi, and no vehicles stand parked with ?life=0.',
       taxiNear: inTaxi ? null : this.taxiNear(),
+      standing: this.standingView(),
       ride: this.rideOn ? { block: canCarry(d.kind, d.active) ? '' : this.rideBlock(), toCar: !d.active && canCarry(d.kind, true), surge: this.surgeNow(), shortCap: surgeLabel(tuning('surge').rainShortCap) } : null,
     };
   }
@@ -1464,7 +1552,7 @@ export class Play {
 
   /** E3a: the surge the weather and the hour give rides now, before the places near a pick-up ("x1.6 · rain, night"). */
   private surgeNow(): string {
-    const s = surgeFor({ rain: this.host.world.weather.rain, hour: this.host.world.hour, trip: Infinity });
+    const s = surgeFor({ rain: this.host.world.weather.rain, hour: this.host.world.hour, trip: Infinity, cap: this.ratingOn ? surgeCap(this.book.rating) : undefined });
     return s.factor > 1 ? surgeText(s.factor, s.why) : '';
   }
 
@@ -1836,6 +1924,7 @@ export class Play {
         }
       }
     }
+    if (this.job) this.watchBrake();
     if (this.job && this.tick % 15 === 0) this.stepJob();
     if (this.job || this.stopRun) {
       if (this.beacon.visible && this.beaconAt) {

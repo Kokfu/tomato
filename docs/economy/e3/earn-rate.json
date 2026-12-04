@@ -26,38 +26,42 @@
  ],
  "delivery": {
   "offers": 45,
-  "perMinute": 1.78,
+  "perMinute": 1.79,
   "best": 3.18,
   "worst": 1.31,
-  "perMinuteAfterRepairs": 1.3,
+  "perMinuteAfterRepairs": 1.31,
   "fare": 7.3,
   "approach": 958,
   "trip": 1663,
   "kmPerMinute": 0.469,
   "repairsPerMinute": 0.48,
   "mechanicPerMinute": 1.04,
-  "metresPerSecond": 8.37
+  "metresPerSecond": 8.37,
+  "level": 0,
+  "streakJobs": 9
  },
  "taxi": {
   "offers": 46,
-  "perMinute": 2.02,
+  "perMinute": 2.03,
   "best": 3.22,
   "worst": 1.23,
-  "perMinuteAfterRepairs": 1.55,
+  "perMinuteAfterRepairs": 1.57,
   "fare": 9.4,
   "approach": 870,
   "trip": 1694,
   "kmPerMinute": 0.46,
   "repairsPerMinute": 0.47,
   "mechanicPerMinute": 1,
-  "metresPerSecond": 8.2
+  "metresPerSecond": 8.2,
+  "level": 0,
+  "streakJobs": 7
  },
  "ride": {
   "offers": 46,
   "perMinute": 2,
   "best": 4.92,
   "worst": 1.38,
-  "perMinuteAfterRepairs": 1.56,
+  "perMinuteAfterRepairs": 1.57,
   "fare": 11.6,
   "approach": 1233,
   "trip": 1889,
@@ -65,12 +69,14 @@
   "repairsPerMinute": 0.44,
   "mechanicPerMinute": 0.94,
   "metresPerSecond": 8.23,
+  "level": 0,
+  "streakJobs": 7,
   "surge": 1.31
  },
  "hired": {
   "minutes": 60,
-  "kapcaiDelivery": 1.45,
-  "taxi": 1.54
+  "kapcaiDelivery": 1.46,
+  "taxi": 1.55
  },
  "fuel": {
   "hatchDelivery": 0.188,
@@ -78,18 +84,18 @@
   "taxi": 0.207
  },
  "shares": {
-  "fuelHatchDelivery": 10.6,
+  "fuelHatchDelivery": 10.5,
   "fuelTaxi": 10.2,
-  "repairsDelivery": 27,
-  "repairsTaxi": 23.3,
-  "mechanicDelivery": 58.4,
+  "repairsDelivery": 26.8,
+  "repairsTaxi": 23.2,
+  "mechanicDelivery": 58.1,
   "workshopRepairHatch": 15.3
  },
  "income": {
   "delivery": 47,
   "fares": 53,
-  "ride": 26.4,
-  "taxi": 26.6
+  "ride": 26.3,
+  "taxi": 26.7
  },
  "longTrip": {
   "km": 9.39,
@@ -103,5 +109,88 @@
    "untapered": 2.06
   }
  },
- "paidKmAt10": 8.3335
+ "paidKmAt10": 8.3335,
+ "rating": {
+  "start": {
+   "taxi": 2.03,
+   "ride": 2,
+   "taxiBest": 2.22,
+   "rideBest": 2.24,
+   "taxiApproach": 870,
+   "rideApproach": 1233,
+   "rideTrip": 1889,
+   "rideSurge": 1.31,
+   "offers": 92
+  },
+  "low3_9": {
+   "taxi": 1.95,
+   "ride": 1.84,
+   "taxiBest": 1.95,
+   "rideBest": 1.84,
+   "taxiApproach": 876,
+   "rideApproach": 910,
+   "rideTrip": 840,
+   "rideSurge": 1.18,
+   "offers": 31
+  },
+  "top5_0": {
+   "taxi": 2.18,
+   "ride": 2.15,
+   "taxiBest": 2.7,
+   "rideBest": 2.44,
+   "taxiApproach": 826,
+   "rideApproach": 832,
+   "rideTrip": 1689,
+   "rideSurge": 1.31,
+   "offers": 91
+  },
+  "noStreak": {
+   "delivery": 1.78,
+   "taxi": 2.02,
+   "ride": 2
+  },
+  "levels": {
+   "0": {
+    "delivery": 1.79,
+    "taxi": 2.03,
+    "ride": 2
+   },
+   "1": {
+    "delivery": 1.87,
+    "taxi": 2.11,
+    "ride": 2.08
+   },
+   "2": {
+    "delivery": 1.94,
+    "taxi": 2.2,
+    "ride": 2.16
+   },
+   "3": {
+    "delivery": 2.01,
+    "taxi": 2.28,
+    "ride": 2.24
+   },
+   "4": {
+    "delivery": 2.08,
+    "taxi": 2.36,
+    "ride": 2.32
+   },
+   "5": {
+    "delivery": 2.15,
+    "taxi": 2.44,
+    "ride": 2.4
+   }
+  },
+  "best": {
+   "delivery": 2.15,
+   "taxi": 2.61,
+   "ride": 2.58,
+   "income": {
+    "delivery": 45.3,
+    "fares": 54.7,
+    "ride": 27.2,
+    "taxi": 27.5
+   }
+  }
+ }
 }

@@ -6,6 +6,7 @@
 // fares and the tips are invented.
 import { malaysiaDay } from './daily.ts';
 import { tuning } from './economy.ts';
+import { isClean, lowNear, nearFactor, shortOnly, streakBonus } from './rating.ts';
 import type { SurgeWhy } from './rides.ts';
 import type { Site } from './sites.ts';
 
@@ -32,6 +33,8 @@ export interface Offer {
   /** E3a, rides: the surge fixed when the offer was made (1 to `surge.max`), and why. */
   surge?: number;
   surgeWhy?: SurgeWhy[];
+  /** E3b: the player's skill level of this kind when the offer was made (its share is in `fare`); absent at level 0. */
+  level?: number;
 }
 
 export interface Job {
@@ -42,9 +45,12 @@ export interface Job {
   crashes: number;
   firstDone?: boolean;
   firstBonus?: number;
+  /** E3b: braked harshly near the drop-off (the passenger's rating, rating.ts `harshBrake`). */
+  harsh?: boolean;
 }
 
-export interface Payout { fare: number; tip: number; total: number; onTime: boolean }
+/** `streak`: E3b, the share the tip was raised by for a streak (0 when none). */
+export interface Payout { fare: number; tip: number; total: number; onTime: boolean; streak: number }
 
 /** Money in ringgit, rounded to ten sen. */
 export const sen = (rm: number): number => Math.round(rm * 10) / 10;
@@ -105,8 +111,17 @@ export function parTime(tripMetres: number): number {
 /**
  * What a finished job pays. The tip is up to a share of the fare (economy.json: more for hot food than from a
  * passenger), falls to nothing between the par time and twice the par time, and loses a share for every collision.
+ * E3b: `streak` is the player's run of clean jobs before this one; a clean job after `skill.streakJobs` of them has its
+ * tip raised by `skill.streakTip` (0, the default: no streak counted).
  */
-export function payout(job: Job): Payout {
+export function payout(job: Job, streak = 0): Payout {
+  const p = basePayout(job), bonus = streakBonus(streak, isClean(p.onTime, job.crashes));
+  if (!(bonus > 0) || !(p.tip > 0)) return { ...p, streak: 0 };
+  const tip = sen(p.tip * (1 + bonus));
+  return { fare: p.fare, tip, total: sen(p.fare + tip), onTime: p.onTime, streak: bonus };
+}
+
+function basePayout(job: Job): Omit<Payout, 'streak'> {
   const { offer } = job, par = parTime(offer.trip);
   if (offer.via && offer.kind === 'taxi') {
     const tip = Math.max(0,4 - 2*job.crashes);
@@ -152,6 +167,12 @@ export interface OfferOptions {
   nextId?: number;
   /** E3a: the long-trip taper (default on; off for `?econ=0`, night 2's fares). */
   taper?: boolean;
+  /**
+   * E3b: the passenger rating, for a kind it applies to (taxi fares, rides): below `rating.shortOffersBelow` only the
+   * short band is offered, from farther off (`rating.lowNearMin`-`lowNearMax`); from `rating.nearFrom` up the pick-ups
+   * come nearer. Absent: every band at its full reach.
+   */
+  rating?: number;
 }
 
 /**
@@ -163,8 +184,16 @@ export function makeOffers(kind: JobKind, sites: readonly Site[], x: number, z: 
   const out: Offer[] = [], used = new Set<Site>();
   let id = o.nextId ?? 1;
   const pick = <T>(list: T[]): T | null => (list.length ? list[Math.floor(o.rand() * list.length) % list.length] : null);
-  for (const band of BANDS) {
-    const starts = from.filter((s) => { const d = Math.hypot(s.x - x, s.z - z); return d >= band.near[0] && d <= band.near[1] && !used.has(s); });
+  // (E3b: below 4.0 stars, the short band alone, its pick-ups from farther off: rating.ts `lowNear`)
+  const rating = o.rating, bands = rating !== undefined && shortOnly(rating) ? [{ near: lowNear(), trip: BANDS[0].trip }] : BANDS;
+  const reach = rating === undefined ? 1 : nearFactor(rating);
+  for (const band of bands) {
+    const inBand = (far: number) => from.filter((s) => { const d = Math.hypot(s.x - x, s.z - z); return d >= band.near[0] && d <= far && !used.has(s); });
+    // (E3b: a good rating brings the pick-ups nearer; where none is that near, the band's full reach)
+    let starts = reach < 1 ? inBand(Math.max(band.near[0] + 50, band.near[1] * reach)) : [];
+    if (!starts.length) starts = inBand(band.near[1]);
+    // (and, for the far pick-ups of a low rating only, where none lies that far off, a nearer one)
+    if (!starts.length && bands !== BANDS) starts = from.filter((s) => Math.hypot(s.x - x, s.z - z) <= band.near[1] && !used.has(s));
     for (let t = 0; t < (o.tries ?? 6); t++) {
       const a = pick(starts);
       if (!a) break;
@@ -203,15 +232,18 @@ export function arrived(px: number, pz: number, speed: number, goal: { x: number
   return Math.hypot(goal.x - px, goal.z - pz) <= reach;
 }
 
-/** Advance a job by one arrival: pick-up becomes drop-off (the clock starts), drop-off ends it (returns the payout). */
-export function arrive(job: Job): Payout | null {
-  if (job.stage === 'pickup') { job.stage = 'dropoff'; job.time = 0; job.crashes = 0; return null; }
+/**
+ * Advance a job by one arrival: pick-up becomes drop-off (the clock starts), drop-off ends it (returns the payout).
+ * `streak`: E3b, the player's run of clean jobs (`payout`).
+ */
+export function arrive(job: Job, streak = 0): Payout | null {
+  if (job.stage === 'pickup') { job.stage = 'dropoff'; job.time = 0; job.crashes = 0; job.harsh = false; return null; }
   if (job.offer.via && !job.firstDone) {
     job.firstDone = true;
     job.firstBonus = job.offer.priority === 'hot' ? Number(job.time <= parTime(job.offer.firstLeg ?? 0) && !job.crashes) * 2 : Number(!job.crashes) * 3;
     return null;
   }
-  return payout(job);
+  return payout(job, streak);
 }
 
 export const passengers = {
@@ -244,9 +276,12 @@ export function readJob(raw: unknown): Job | null {
   if (offer.kind === 'ride' && (via || offer.starter || offer.soup)) return null;
   const why = Array.isArray(offer.surgeWhy) ? offer.surgeWhy.filter((w): w is SurgeWhy => ['rain', 'night', 'rush', 'hotel', 'mall'].includes(w as string)).slice(0, 5) : undefined;
   if (via && (!within(offer.firstLeg,offer.trip) || (offer.kind === 'delivery' && !['hot','fragile'].includes(offer.priority ?? '')))) return null;
+  // (E3b: a level from 1 to the top one, kept to say so on the job card; its share is already in the fare)
+  const level = Number.isInteger(offer.level) && offer.level! >= 1 && offer.level! <= tuning('skill').maxLevel && !offer.starter ? offer.level : undefined;
   return { stage:job.stage!, time:job.time!, crashes:Math.floor(job.crashes!), firstDone:!!via && job.firstDone === true,
+    ...(job.stage === 'dropoff' && job.harsh === true ? { harsh: true } : {}),
     firstBonus: within(job.firstBonus,3) ? job.firstBonus : 0, offer:{id:0, kind:offer.kind,from,to,via:via ?? undefined,
       passenger:offer.passenger, soup:offer.soup === true, starter:offer.starter === true, priority:offer.priority,firstLeg:offer.firstLeg,
-      approach:offer.approach,trip:offer.trip,fare:offer.fare,
+      approach:offer.approach,trip:offer.trip,fare:offer.fare, ...(level ? { level } : {}),
       ...(offer.kind === 'ride' ? { surge: offer.surge ?? 1, surgeWhy: why ?? [] } : {})} };
 }

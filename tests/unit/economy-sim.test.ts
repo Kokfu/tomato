@@ -4,7 +4,7 @@
 // the curve of section 3 once the other jobs, fuel and rent exist.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { earningRate, incomeShares, longTrip, sampleOffers } from '../../tools/dev/earn-rate.ts';
+import { bestOfScreens, earningRate, incomeShares, longTrip, sampleOffers } from '../../tools/dev/earn-rate.ts';
 import { tuning } from '../../src/play/economy.ts';
 import { rideFare } from '../../src/play/rides.ts';
 import { SECONDS_PER_HOUR } from '../../src/world/dayCycle.ts';
@@ -88,4 +88,51 @@ test('E3a: owner, 2026-11-29: a short ride in the rain, at its x1.4 cap, stays u
   const cap = tuning('surge').rainShortCap;
   assert.ok(at(cap) <= medianRate * 1.5, `${at(cap)} at x${cap} against ${medianRate}`);
   assert.ok(at(tuning('surge').rain) > at(cap));
+});
+
+// ---- E3b: the rating's offers, skill levels and the streak ------------------------------------------------------------
+
+test('E3b: the streak is counted (a clean job after three in a row tips 20 % more) and adds a little, never a new rate', () => {
+  for (const [list, r] of [[offers.delivery, delivery], [offers.taxi, taxi], [offers.ride, ride]] as const) {
+    const without = earningRate(list, undefined, { streak: false });
+    // (the player crashes once in five jobs: about one job in five has the streak's tip)
+    assert.ok(r.streakJobs >= list.length / 7 && r.streakJobs <= list.length / 4, `${r.streakJobs} of ${list.length}`);
+    assert.ok(r.perMinute >= without.perMinute && r.perMinute <= without.perMinute * 1.03, `${r.perMinute} against ${without.perMinute}`);
+  }
+});
+
+test('E3b: skill levels raise pay 4 % a level, 20 % at level 5, and keep every kind inside 1.5x the median', () => {
+  for (const list of [offers.delivery, offers.taxi, offers.ride]) {
+    const at0 = earningRate(list).perMinute, at5 = earningRate(list, undefined, { level: 5 }).perMinute;
+    assert.ok(at5 / at0 > 1.17 && at5 / at0 < 1.23, `${at5} against ${at0}`);
+  }
+  const top = [earningRate(offers.delivery, undefined, { level: 5 }), earningRate(offers.taxi, undefined, { level: 5 }), earningRate(offers.ride, undefined, { level: 5 })];
+  const mid = [...top.map((r) => r.perMinute)].sort((a, b) => a - b)[1];
+  for (const r of top) assert.ok(r.perMinute <= mid * 1.5, `${r.perMinute} against ${mid}`);
+  // section 3's shares hold with every kind at the same level
+  within(incomeShares(top[0], top[1], top[2]).fares, 50, 50, 'fares, % at level 5');
+});
+
+const low = sampleOffers(3.9), top = sampleOffers(tuning('rating').max);
+
+test("E3b, E3's Done-when: a 3.9-star player is offered short fares and rides only, with the surge held low", () => {
+  for (const o of [...low.taxi, ...low.ride]) assert.ok(Math.hypot(o.to.x - o.from.x, o.to.z - o.from.z) <= 520, `${o.trip} m`);
+  assert.ok(low.taxi.length >= 12 && low.ride.length >= 12, `${low.taxi.length} / ${low.ride.length}`);
+  assert.ok(Math.max(...low.ride.map((o) => o.surge ?? 1)) <= tuning('rating').lowSurgeCap);
+  // deliveries are not rated: the same offers at any rating
+  assert.deepEqual(low.delivery.map((o) => o.fare), offers.delivery.map((o) => o.fare));
+});
+
+test('E3b: the rating pays: below 4.0 less than the choice of three at 4.5, and 5 stars more (nearer pick-ups)', () => {
+  // (a player who takes the best offer of each screen; a 3.9-star player is shown one)
+  for (const kind of ['taxi', 'ride'] as const) {
+    const at39 = bestOfScreens(low[kind]).perMinute, at45 = bestOfScreens(offers[kind]).perMinute, at5 = bestOfScreens(top[kind]).perMinute;
+    assert.ok(at39 < at45 * 0.95 && at45 < at5, `${kind}: ${at39} / ${at45} / ${at5}`);
+    assert.ok(earningRate(top[kind]).approach < earningRate(offers[kind]).approach, `${kind} approach`);
+  }
+});
+
+test("E3b: levels and the rating are means to the curve's later rates, not extras on top: the best player stays under 5 hours' RM 3.5-4", () => {
+  const best = [bestOfScreens(offers.delivery, undefined, { level: 5 }), bestOfScreens(top.taxi, undefined, { level: 5 }), bestOfScreens(top.ride, undefined, { level: 5 })];
+  for (const r of best) assert.ok(r.perMinute < 4, `${r.perMinute}`);
 });

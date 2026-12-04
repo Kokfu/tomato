@@ -5,6 +5,9 @@
 // lights and traffic included) instead of a flat 8 m/s, so a long trip on fast roads is seen to pay more a minute
 // (and the long-trip taper to bring it back); and e-hail rides are sampled too, at the surge a ride can expect over a
 // game day (rides.ts `expectedSurge`: the hours weighted by real time, rain 22 % of play).
+// E3b: the rating shapes the offers of taxi fares and rides (`sampleOffers(rating)`: short ones only below 4.0 with the
+// surge held low, nearer pick-ups from 4.5 up; the player who crashes once in five jobs stays at the starting 4.5), and
+// the pay counts the streak (a clean job after three in a row tips 20 % more) and a skill level (`earningRate`'s `level`).
 // No browser: the same offers come out of the same data and tuning file, so two builds can be compared exactly.
 // tests/unit/economy-sim.test.ts holds the result to the plan's curve; E1b adds the rates on hire (play-hire.test.ts).
 // Usage: node tools/dev/earn-rate.ts [out.json]
@@ -25,6 +28,7 @@ import { parseServices } from '../../src/play/services.ts';
 import { geoToWorld } from '../../src/world/GeoProjection.ts';
 import { fareFor, paidKm } from '../../src/play/missions.ts';
 import { tuning } from '../../src/play/economy.ts';
+import { isClean, levelOffer, nextStreak, surgeCap } from '../../src/play/rating.ts';
 
 /**
  * What is assumed about the player (test settings, not prices). `speed` is E0's flat speed, kept to compare with;
@@ -43,7 +47,7 @@ export const ROAD_SPEED: Readonly<Record<string, number>> = Object.fromEntries(O
 const OTHER_SPEED = 8.3 * ROAD_SHARE;
 
 /** An offer as the simulated player drives it: seconds to the pick-up and of the trip, at road-class speeds. */
-export interface TimedOffer extends Offer { approachSeconds: number; tripSeconds: number }
+export interface TimedOffer extends Offer { approachSeconds: number; tripSeconds: number; /** E3b: the place and seed it was offered at (one phone screen of offers). */ screen: string }
 /** The six places offers are sampled from: Waterfront, India Street, Cat Statue, City Mosque, Old Courthouse, Fort Margherita. */
 export const FROM_PLACES = ['waterfront', 'india-street', 'cat-statue', 'kuching-mosque', 'old-courthouse', 'fort-margherita'];
 const SEEDS = [1, 2, 3];
@@ -51,7 +55,8 @@ const SEEDS = [1, 2, 3];
 const DATA = 'public/data/kuching';
 const read = <T>(f: string): T => JSON.parse(readFileSync(`${DATA}/${f}`, 'utf8')) as T;
 
-export function sampleOffers(): Record<JobKind, TimedOffer[]> {
+/** `rating`: the passenger rating the taxi fares and rides are offered at (E3b; default the starting rating). */
+export function sampleOffers(rating: number = tuning('rating').start): Record<JobKind, TimedOffer[]> {
   const graph = new RouteGraph(read<GraphFile>('drive-graph.json'));
   const landmarks = read<{ id: string; kind: string; name: string; x: number; z: number }[]>('landmarks.json');
   const stopping = (e: number) => isStoppingEdge(graph, e);
@@ -78,9 +83,9 @@ export function sampleOffers(): Record<JobKind, TimedOffer[]> {
     const at = landmarks.find((l) => l.id === id);
     if (!at) throw new Error(`no landmark ${id}`);
     for (const seed of SEEDS) for (const kind of ['delivery', 'taxi', 'ride'] as const) {
-      for (const o of makeOffers(kind, sites, at.x, at.z, { rand: rng(seed), road: (ax, az, bx, bz) => road(ax, az, bx, bz)?.length ?? null })) {
-        if (kind === 'ride') { o.surge = expectedSurge(o.trip, nearPlace(o.from.x, o.from.z, hotels, malls)); o.fare = rideFare(o.trip, o.surge); }
-        out[kind].push({ ...o, approachSeconds: road(at.x, at.z, o.from.x, o.from.z)!.seconds, tripSeconds: road(o.from.x, o.from.z, o.to.x, o.to.z)!.seconds });
+      for (const o of makeOffers(kind, sites, at.x, at.z, { rand: rng(seed), road: (ax, az, bx, bz) => road(ax, az, bx, bz)?.length ?? null, rating: kind === 'delivery' ? undefined : rating })) {
+        if (kind === 'ride') { o.surge = expectedSurge(o.trip, nearPlace(o.from.x, o.from.z, hotels, malls), undefined, undefined, surgeCap(rating)); o.fare = rideFare(o.trip, o.surge); }
+        out[kind].push({ ...o, approachSeconds: road(at.x, at.z, o.from.x, o.from.z)!.seconds, tripSeconds: road(o.from.x, o.from.z, o.to.x, o.to.z)!.seconds, screen: `${id}:${seed}` });
       }
     }
   }
@@ -101,7 +106,12 @@ export interface Rate {
   repairsPerMinute: number; mechanicPerMinute: number;
   /** E3a: the average speed driven (m/s, approach and trip, at road-class speeds); rides: the median surge expected. */
   metresPerSecond: number; surge?: number;
+  /** E3b: the skill level the fares were paid at, and how many jobs had the streak's bigger tip. */
+  level: number; streakJobs: number;
 }
+
+/** E3b: how the simulated player is paid: at a skill level (default 0), with the streak counted (default on). */
+export interface SimOptions { level?: number; streak?: boolean }
 
 const median = (v: number[]): number => { const s = [...v].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
 const round = (v: number) => Math.round(v * 100) / 100;
@@ -113,11 +123,16 @@ const tripSeconds = (o: Offer) => (o as Partial<TimedOffer>).tripSeconds ?? o.tr
 const seconds = (o: Offer) => approachSeconds(o) + tripSeconds(o) + PLAYER.stopSeconds;
 
 /** `crashEvery`: a crash (and a repair) after every n-th job (E2b: the sinks at other crash rates). */
-export function earningRate(offers: Offer[], crashEvery = PLAYER.crashEvery): Rate {
-  let paid = 0, time = 0, repairs = 0, mechanic = 0, best = 0, worst = Infinity, metres = 0, driven = 0;
+export function earningRate(offers: Offer[], crashEvery = PLAYER.crashEvery, sim: SimOptions = {}): Rate {
+  let paid = 0, time = 0, repairs = 0, mechanic = 0, best = 0, worst = Infinity, metres = 0, driven = 0, streak = 0, streaked = 0;
+  const level = sim.level ?? 0, streakOn = sim.streak ?? true;
   offers.forEach((o, i) => {
     const crash = (i + 1) % crashEvery === 0;
-    const pay = payout({ offer: o, stage: 'dropoff', time: tripSeconds(o), crashes: crash ? 1 : 0 }).total;
+    // (E3b: the level's share on the fare as the phone offers it, the streak on the tip as the job pays it)
+    const job = { offer: levelOffer({ ...o }, level), stage: 'dropoff' as const, time: tripSeconds(o), crashes: crash ? 1 : 0 };
+    const p = payout(job, streakOn ? streak : 0), pay = p.total;
+    if (p.streak > 0) streaked++;
+    streak = nextStreak(streak, isClean(p.onTime, job.crashes));
     if (crash) { repairs += repairCost(damageFrom(PLAYER.crashSpeed)); mechanic += mobileRepair('hatch', damageFrom(PLAYER.crashSpeed)); }
     paid += pay;
     time += seconds(o);
@@ -133,9 +148,20 @@ export function earningRate(offers: Offer[], crashEvery = PLAYER.crashEvery): Ra
     fare: round(median(offers.map((o) => o.fare))), approach: Math.round(median(offers.map((o) => o.approach))), trip: Math.round(median(offers.map((o) => o.trip))),
     kmPerMinute: Math.round(((metres / 1000) * 60 * 1000) / time) / 1000,
     repairsPerMinute: round((repairs * 60) / time), mechanicPerMinute: round((mechanic * 60) / time),
-    metresPerSecond: round(metres / driven),
+    metresPerSecond: round(metres / driven), level, streakJobs: streaked,
     ...(offers.some((o) => o.surge !== undefined) ? { surge: round(median(offers.map((o) => o.surge ?? 1))) } : {}),
   };
+}
+
+/**
+ * E3b: a player who takes the best offer of each phone screen (the most a minute, by the same rule) rather than all of
+ * them: what the choice of three offers is worth, and what a 3.9-star player, who is shown one, goes without.
+ */
+export function bestOfScreens(offers: TimedOffer[], crashEvery = PLAYER.crashEvery, sim: SimOptions = {}): Rate {
+  const screens = new Map<string, TimedOffer>();
+  const rate = (o: TimedOffer) => payout({ offer: o, stage: 'dropoff', time: tripSeconds(o), crashes: 0 }).total / seconds(o);
+  for (const o of offers) { const was = screens.get(o.screen); if (!was || rate(o) > rate(was)) screens.set(o.screen, o); }
+  return earningRate([...screens.values()], crashEvery, sim);
 }
 
 /**
@@ -192,7 +218,18 @@ if (process.argv[1]?.replaceAll('\\', '/').endsWith('tools/dev/earn-rate.ts')) {
     repairsDelivery: share(delivery.repairsPerMinute, delivery.perMinute), repairsTaxi: share(taxi.repairsPerMinute, taxi.perMinute),
     mechanicDelivery: share(delivery.mechanicPerMinute, delivery.perMinute), workshopRepairHatch: workshopRepair('hatch', damageFrom(PLAYER.crashSpeed)),
   };
-  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000) };
+  // E3b: the rating's offers (a 3.9-star player gets short offers and a low surge; a 5-star one nearer pick-ups), the
+  // skill levels (each kind at level 0 to 5, streak counted) and what the streak alone adds
+  const low = sampleOffers(3.9), top = sampleOffers(tuning('rating').max);
+  const at = (o: Record<JobKind, TimedOffer[]>) => ({
+    taxi: earningRate(o.taxi).perMinute, ride: earningRate(o.ride).perMinute, taxiBest: bestOfScreens(o.taxi).perMinute, rideBest: bestOfScreens(o.ride).perMinute,
+    taxiApproach: earningRate(o.taxi).approach, rideApproach: earningRate(o.ride).approach, rideTrip: earningRate(o.ride).trip, rideSurge: earningRate(o.ride).surge, offers: o.taxi.length + o.ride.length,
+  });
+  const levels = Object.fromEntries([0, 1, 2, 3, 4, 5].map((l) => [l, { delivery: earningRate(offers.delivery, undefined, { level: l }).perMinute, taxi: earningRate(offers.taxi, undefined, { level: l }).perMinute, ride: earningRate(offers.ride, undefined, { level: l }).perMinute }]));
+  const noStreak = { delivery: earningRate(offers.delivery, undefined, { streak: false }).perMinute, taxi: earningRate(offers.taxi, undefined, { streak: false }).perMinute, ride: earningRate(offers.ride, undefined, { streak: false }).perMinute };
+  const top5 = { delivery: earningRate(offers.delivery, undefined, { level: 5 }), taxi: earningRate(top.taxi, undefined, { level: 5 }), ride: earningRate(top.ride, undefined, { level: 5 }) };
+  const rating = { start: at(offers), low3_9: at(low), top5_0: at(top), noStreak, levels, best: { delivery: top5.delivery.perMinute, taxi: top5.taxi.perMinute, ride: top5.ride.perMinute, income: incomeShares(top5.delivery, top5.taxi, top5.ride) } };
+  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating };
   console.log(JSON.stringify(result, null, 1));
   if (process.argv[2]) writeFileSync(process.argv[2], `${JSON.stringify(result, null, 1)}\n`);
 }

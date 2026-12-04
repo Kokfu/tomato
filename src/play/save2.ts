@@ -54,6 +54,10 @@ export interface Save2 {
   ledger: Ledger;
   jobs: Record<JobName, number>;
   rating: number;
+  /** E3b: clean jobs by kind (on time, no collision on the drop-off leg): the skill levels (rating.ts `levelOf`). */
+  clean: Record<JobName, number>;
+  /** E3b: clean jobs in a row (rating.ts `nextStreak`). */
+  streak: number;
   owned: Owned[];
   /** The id of the owned vehicle in use; null while the one in use is not the player's own (`hire`). */
   using: string | null;
@@ -80,7 +84,7 @@ export function freshSave2(): Save2 {
     passport: readPassport(),
     encounters: readEncounters(),
     daily: {},
-    v: 2, money: 0, earned: 0, spent: 0, ledger: emptyLedger(), jobs: noJobs(), rating: tuning('rating').start,
+    v: 2, money: 0, earned: 0, spent: 0, ledger: emptyLedger(), jobs: noJobs(), rating: tuning('rating').start, clean: noJobs(), streak: 0,
     owned: [{ id: 'hatch', kind: 'hatch', paint: START_PAINT, damage: 0, fuel: 1, upgrades: noUpgrades(), at: null }], using: 'hatch', hire: null,
     home: null, day: 0, photos: [], trials: {}, fines: [], outfit: {}, walker: null,
   };
@@ -101,6 +105,9 @@ export function migrateV1(old: SaveState): Save2 {
   recordSpending(s.ledger, 'earlier', s.spent);
   s.jobs.delivery = old.delivery;
   s.jobs.taxi = old.taxi;
+  // (E3b: jobs done before clean jobs were counted count as clean, as in `parseSave2`)
+  s.clean.delivery = old.delivery;
+  s.clean.taxi = old.taxi;
   const v = old.vehicle;
   if (v) {
     s.owned = [{ id: v.kind, kind: v.kind, paint: v.paint, damage: v.damage, fuel: 1, upgrades: noUpgrades(), at: { x: v.x, z: v.z, heading: v.heading } }];
@@ -221,6 +228,11 @@ export function parseSave2(text: string | null | undefined): Save2 | null {
   // never of a vehicle of nobody's: E1b would otherwise put that first one back beside a second, unowned copy)
   const using = hired ? null : typeof r.using === 'string' && mine.some((o) => o.id === r.using) ? r.using : mine[0]?.id ?? null;
   const { min, max, start } = tuning('rating');
+  const jobs = Object.fromEntries(JOB_NAMES.map((n) => [n, whole(counts[n], 1e7)])) as Record<JobName, number>;
+  // E3b: clean jobs by kind, never more than the jobs done. A save from before E3b has none: its jobs were not
+  // measured, and count as clean (a regular keeps the level their work earned).
+  const cleanRaw = obj(r.clean);
+  const clean = Object.fromEntries(JOB_NAMES.map((n) => [n, cleanRaw ? Math.min(jobs[n], whole(cleanRaw[n], 1e7)) : jobs[n]])) as Record<JobName, number>;
   const fines: Fine[] = [];
   for (const item of list(r.fines, 100)) {
     const o = obj(item), amount = o && ringgit(o.amount);
@@ -232,8 +244,7 @@ export function parseSave2(text: string | null | undefined): Save2 | null {
     encounters: readEncounters(r.encounters),
     daily: readDaily(r.daily),
     v: 2, money, earned, spent, ledger: parseLedger(r.ledger),
-    jobs: Object.fromEntries(JOB_NAMES.map((n) => [n, whole(counts[n], 1e7)])) as Record<JobName, number>,
-    rating: num(r.rating, min, max) ?? start,
+    jobs, rating: num(r.rating, min, max) ?? start, clean, streak: whole(r.streak, 1e6),
     owned: mine, using, hire: hired, home: home(r.home), day: whole(r.day, 1e7),
     photos: [...new Set(list(r.photos, 500).filter((p): p is string => typeof p === 'string' && ID.test(p)))],
     trials: numbers(r.trials, 1e5), fines, outfit: numbers(r.outfit, 0xffffff), walker: walker(r.walker),

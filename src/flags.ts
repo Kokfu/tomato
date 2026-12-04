@@ -45,6 +45,8 @@ export interface Flags {
   readonly workshops: boolean;
   readonly paint: boolean;
   readonly ride: boolean;
+  /** E3b: the passenger rating shapes offers; skill levels per job kind; streaks. */
+  readonly rating: boolean;
   readonly express: boolean;
   readonly cargo: boolean;
   readonly dealer: boolean;
@@ -60,7 +62,7 @@ export interface Flags {
 }
 
 /** The economy systems that `?econ=0` turns off together. */
-export const ECON_SYSTEMS = ['services', 'hire', 'fuel', 'workshops', 'paint', 'ride', 'express', 'cargo', 'dealer', 'home', 'courier', 'photo', 'tour', 'trials', 'fines', 'ferry', 'clothes'] as const;
+export const ECON_SYSTEMS = ['services', 'hire', 'fuel', 'workshops', 'paint', 'ride', 'rating', 'express', 'cargo', 'dealer', 'home', 'courier', 'photo', 'tour', 'trials', 'fines', 'ferry', 'clothes'] as const;
 
 /** Flags that ?lab=1 switches on. Add a name here only when the owner approves it for the preview. */
 export const LAB_FLAGS = ['v9', 'ux1', 'c1', 'char', 'm5', 'life', 'm7', 'roads', 'signals', 'inferredSignals', 'icons', 'places', 'nightlight', 'malls', 'saradise', 'airport', 'heights', 'canopy', 'realmap', 'econ', ...ECON_SYSTEMS] as const;
