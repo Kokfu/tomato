@@ -1,13 +1,16 @@
 // N1-M7: jobs. Pure (no three.js, no DOM): offers, the two stages of a job, and the money, all unit-tested under Node.
 //
-// Two kinds: a food delivery (collect at a place that serves food, take it to a customer at another mapped place) and
-// a taxi fare (collect a passenger, take them where they want to go). Places are real mapped places (src/play/sites.ts);
-// the customers, the fares and the tips are invented.
+// Three kinds: a food delivery (collect at a place that serves food, take it to a customer at another mapped place), a
+// taxi fare (collect a passenger, take them where they want to go) and, E3a, an e-hail ride (the same in any car, at
+// the ride's fare times a surge: rides.ts). Places are real mapped places (src/play/sites.ts); the customers, the
+// fares and the tips are invented.
 import { malaysiaDay } from './daily.ts';
 import { tuning } from './economy.ts';
+import type { SurgeWhy } from './rides.ts';
 import type { Site } from './sites.ts';
 
-export type JobKind = 'delivery' | 'taxi';
+export type JobKind = 'delivery' | 'taxi' | 'ride';
+export const JOB_KINDS: readonly JobKind[] = ['delivery', 'taxi', 'ride'];
 
 export interface Offer {
   /** The Jalan China short round (see `starterOpen`). */
@@ -24,8 +27,11 @@ export interface Offer {
   /** Road distance from where the offer was made to the pick-up, and from the pick-up to the drop-off (metres). */
   approach: number;
   trip: number;
-  /** The fare before any tip (ringgit). */
+  /** The fare before any tip (ringgit); a ride's with its surge in it. */
   fare: number;
+  /** E3a, rides: the surge fixed when the offer was made (1 to `surge.max`), and why. */
+  surge?: number;
+  surgeWhy?: SurgeWhy[];
 }
 
 export interface Job {
@@ -45,8 +51,15 @@ export const sen = (rm: number): number => Math.round(rm * 10) / 10;
 export const formatRM = (rm: number): string => `RM ${rm.toFixed(2)}`;
 
 /** Who may start and end each kind of job. A delivery never ends at a place of worship or a park; a fare may. */
-export const FROM: Record<JobKind, readonly string[]> = { delivery: ['food'], taxi: ['stay', 'sight', 'care', 'shop', 'landmark'] };
-export const TO: Record<JobKind, readonly string[]> = { delivery: ['stay', 'office', 'school', 'care', 'shop'], taxi: ['stay', 'sight', 'care', 'shop', 'worship', 'office', 'landmark'] };
+export const FROM: Record<JobKind, readonly string[]> = {
+  delivery: ['food'], taxi: ['stay', 'sight', 'care', 'shop', 'landmark'],
+  // (E3a: a ride is hailed from wherever people are: also from restaurants and offices)
+  ride: ['stay', 'shop', 'food', 'office', 'care', 'sight', 'landmark'],
+};
+export const TO: Record<JobKind, readonly string[]> = {
+  delivery: ['stay', 'office', 'school', 'care', 'shop'], taxi: ['stay', 'sight', 'care', 'shop', 'worship', 'office', 'landmark'],
+  ride: ['stay', 'shop', 'food', 'office', 'school', 'care', 'worship', 'sight', 'landmark'],
+};
 
 /**
  * The Jalan China short round: pick-up, middle stop and drop-off, in metres along the street (v5/geo.ts). The stops are
@@ -65,11 +78,22 @@ export function claimStarter(trials: Record<string, number>, kind: JobKind, now 
   trials['lane:' + kind] = dayNumber(now);
 }
 
-/** Fare by road distance: a flag-fall plus a rate per kilometre. */
-export function fareFor(kind: JobKind, tripMetres: number): number {
-  const km = Math.max(0, tripMetres) / 1000;
+/**
+ * E3a: the kilometres a fare is paid for. Above `fares.taper.fromKm` each kilometre counts `taper.rate` of one (two
+ * thirds: owner, 2026-11-29), for every kind, so that a long trip on fast roads does not pay far more a minute.
+ */
+export function paidKm(tripMetres: number): number {
+  const km = Math.max(0, Number.isFinite(tripMetres) ? tripMetres : 0) / 1000, { fromKm, rate } = tuning('fares').taper;
+  return km <= fromKm ? km : fromKm + (km - fromKm) * rate;
+}
+
+/**
+ * Fare by road distance: a flag-fall plus a rate per kilometre, tapered above 5 km (`taper` false: night 2's fare, for
+ * `?econ=0`). A ride's surge comes on top.
+ */
+export function fareFor(kind: JobKind, tripMetres: number, taper = true): number {
   const { base, perKm } = tuning('fares')[kind];
-  return sen(base + perKm * km);
+  return sen(base + perKm * (taper ? paidKm(tripMetres) : Math.max(0, tripMetres) / 1000));
 }
 
 /** Seconds a careful driver needs for the trip: the tip is full inside it and gone at twice it. */
@@ -126,6 +150,8 @@ export interface OfferOptions {
   tries?: number;
   /** First id to give out. */
   nextId?: number;
+  /** E3a: the long-trip taper (default on; off for `?econ=0`, night 2's fares). */
+  taper?: boolean;
 }
 
 /**
@@ -151,7 +177,7 @@ export function makeOffers(kind: JobKind, sites: readonly Site[], x: number, z: 
       // (a trip the road network makes much longer than it looks is not offered: a river or a one-way maze lies between)
       if (trip === null || trip < 80 || trip > band.trip[1] * 2.5 || approach > band.near[1] * 3 + 400) continue;
       used.add(a); used.add(b);
-      out.push({ id: id++, kind, from: a, to: b, approach, trip, fare: fareFor(kind, trip) });
+      out.push({ id: id++, kind, from: a, to: b, approach, trip, fare: fareFor(kind, trip, o.taper ?? true) });
       break;
     }
   }
@@ -205,16 +231,22 @@ function savedSite(raw: unknown): Site | null {
 
 export function readJob(raw: unknown): Job | null {
   const job = raw as Partial<Job> | null, offer = job?.offer;
-  if (!job || !offer || !['pickup','dropoff'].includes(job.stage ?? '') || !['delivery','taxi'].includes(offer.kind)) return null;
+  if (!job || !offer || !['pickup','dropoff'].includes(job.stage ?? '') || !JOB_KINDS.includes(offer.kind)) return null;
   const from = savedSite(offer.from), to = savedSite(offer.to), via = savedSite(offer.via);
   if (!from || !to || (offer.via && !via)) return null;
   const within = (n:unknown,max:number) => typeof n === 'number' && Number.isFinite(n) && n >= 0 && n <= max;
   if (!within(offer.trip,100000) || !within(offer.approach,100000) || !within(offer.fare,1000)
     || !within(job.time,1e8) || !within(job.crashes,1e6)) return null;
   if (offer.passenger && (offer.kind !== 'taxi' || !Object.hasOwn(passengers,offer.passenger))) return null;
+  // (E3a: a ride's surge is a number from 1 to the cap, and only a ride has one; its reasons are kept when known)
+  const { max } = tuning('surge');
+  if (offer.surge !== undefined && (offer.kind !== 'ride' || typeof offer.surge !== 'number' || !(offer.surge >= 1 && offer.surge <= max))) return null;
+  if (offer.kind === 'ride' && (via || offer.starter || offer.soup)) return null;
+  const why = Array.isArray(offer.surgeWhy) ? offer.surgeWhy.filter((w): w is SurgeWhy => ['rain', 'night', 'rush', 'hotel', 'mall'].includes(w as string)).slice(0, 5) : undefined;
   if (via && (!within(offer.firstLeg,offer.trip) || (offer.kind === 'delivery' && !['hot','fragile'].includes(offer.priority ?? '')))) return null;
   return { stage:job.stage!, time:job.time!, crashes:Math.floor(job.crashes!), firstDone:!!via && job.firstDone === true,
     firstBonus: within(job.firstBonus,3) ? job.firstBonus : 0, offer:{id:0, kind:offer.kind,from,to,via:via ?? undefined,
       passenger:offer.passenger, soup:offer.soup === true, starter:offer.starter === true, priority:offer.priority,firstLeg:offer.firstLeg,
-      approach:offer.approach,trip:offer.trip,fare:offer.fare} };
+      approach:offer.approach,trip:offer.trip,fare:offer.fare,
+      ...(offer.kind === 'ride' ? { surge: offer.surge ?? 1, surgeWhy: why ?? [] } : {})} };
 }

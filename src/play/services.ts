@@ -10,6 +10,8 @@
 /** Service groups, in the order stored in services.json. */
 export const SERVICE_GROUPS = [
   'fuel', 'car_workshop', 'moto_workshop', 'paint', 'car_dealer', 'moto_dealer', 'clothes', 'flats', 'terrace', 'cargo', 'courier', 'jetty',
+  // E3a: shopping malls and department stores, for the e-hail surge near them (not findable, no minimap icon)
+  'mall',
 ] as const;
 export type ServiceGroup = (typeof SERVICE_GROUPS)[number];
 
@@ -44,11 +46,12 @@ export const SERVICE_KINDS: Record<ServiceGroup, ServiceKind> = {
   cargo: { group: 'cargo', title: 'Hardware, market, freight', one: 'a hardware shop, market or freight yard', icon: '\u{1F4E6}', color: '#b9770e' },
   courier: { group: 'courier', title: 'Post and courier', one: 'a post office or courier depot', icon: '✉️', color: '#b9770e' },
   jetty: { group: 'jetty', title: 'Jetty', one: 'a jetty', icon: '⛴️', color: '#1f8a70' },
+  mall: { group: 'mall', title: 'Shopping mall', one: 'a shopping mall', icon: '\u{1F6CD}\u{FE0F}', color: '#2874a6' },
 };
 
 /**
  * The kinds on the phone's list and on the minimap, in the order shown. Terrace streets are left out: they are inferred
- * from building shapes, not mapped, and are only homes (E5).
+ * from building shapes, not mapped, and are only homes (E5). Malls are left out too: they only raise the e-hail surge (E3a).
  */
 export const FINDABLE: readonly ServiceGroup[] = ['fuel', 'car_workshop', 'moto_workshop', 'paint', 'car_dealer', 'moto_dealer', 'clothes', 'cargo', 'courier', 'flats', 'jetty'];
 

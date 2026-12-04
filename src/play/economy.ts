@@ -27,9 +27,17 @@ const SPEC = {
     cargo: { ...fare, perLoadUnit: price, dawnFactor: factor, dawnFromHour: hour, dawnToHour: hour },
     courier: { perDrop: price, perKm: price, roundBonus: share, dropsMin: count, dropsMax: count },
     tour: { base: price, perStop: price, stops: count },
+    // E3a: above `fromKm` of trip the rate a km falls to `rate` of itself, for every kind (owner, 2026-11-29)
+    taper: { fromKm: num(0.5, 100), rate: num(0.1, 1) },
   },
-  tips: { delivery: share, taxi: share, express: share, tour: share, perCrash: share, par, expressPar: par },
-  surge: { rain: factor, night: factor, rush: factor, nearHotelsAndMalls: factor, max: factor },
+  tips: { delivery: share, taxi: share, ride: share, express: share, tour: share, perCrash: share, par, expressPar: par },
+  // E3a: the e-hail surge (src/play/rides.ts): rain by its strength from `rainFrom`, the hours (a window may wrap past
+  // midnight), near a hotel or mall within `nearM`; a ride of `shortKm` or less in the rain at most `rainShortCap`
+  surge: {
+    rain: factor, night: factor, rush: factor, nearHotelsAndMalls: factor, max: factor,
+    rainFrom: share, rainShortCap: factor, shortKm: num(0.1, 50), nearM: num(10, 2000), step: num(0.01, 0.5),
+    nightFrom: hour, nightTo: hour, morningRushFrom: hour, morningRushTo: hour, eveningRushFrom: hour, eveningRushTo: hour,
+  },
   rating: { start: stars, min: stars, max: stars, shortOffersBelow: stars },
   fuel: {
     hatch: tank, kapcai: tank, pickup: tank, taxi: tank, saloon: tank, suv: tank,
@@ -86,6 +94,8 @@ export function parseEconomy(data: unknown): Economy {
   check(fares.cargo.dawnFromHour < fares.cargo.dawnToHour, 'the dawn market run must end after it begins');
   check(fares.courier.dropsMin <= fares.courier.dropsMax, 'a courier round has at least as many drops at most as at least');
   check([surge.rain, surge.night, surge.rush, surge.nearHotelsAndMalls].every((f) => f <= surge.max), 'no single surge factor may pass surge.max');
+  check(surge.rainShortCap <= surge.max, 'surge.rainShortCap must not pass surge.max');
+  check(surge.morningRushFrom < surge.morningRushTo && surge.morningRushTo <= surge.eveningRushFrom && surge.eveningRushFrom < surge.eveningRushTo, 'the morning rush must come before the evening rush, each ending after it begins');
   check(rating.min <= rating.start && rating.start <= rating.max, 'the starting rating must lie between rating.min and rating.max');
   check(unlocks.tourRating <= rating.max, 'the tour rating cannot be above rating.max');
   check(trials.bronze <= trials.silver && trials.silver <= trials.gold, 'medals must pay more the better they are');

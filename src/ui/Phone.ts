@@ -44,6 +44,8 @@ export interface PhoneStatus {
   taxiBlock: string;
   /** A parked taxi is known nearby: metres to it. */
   taxiNear: number | null;
+  /** E3a: e-hail rides (null with `?ride=0`): why they cannot be taken now ('' when they can), and the surge of the weather and hour now ('' for none). */
+  ride?: { block: string; /** on foot, and the player's vehicle is a car ("Walk to my vehicle") */ toCar: boolean; surge: string; /** a short ride in the rain at most this ("x1.4") */ shortCap: string } | null;
 }
 
 import type { AdventureView } from './AdventureView.ts';
@@ -175,7 +177,7 @@ export class Phone {
         this.nearbyChild = null;
         this.show('nearby');
       }
-      else if (this.host.apps && (this.screen === 'delivery' || this.screen === 'taxi')) this.show('jobs');
+      else if (this.host.apps && (this.screen === 'delivery' || this.screen === 'taxi' || this.screen === 'ride')) this.show('jobs');
       else this.show(this.screen === 'find' ? 'map' : this.screen === 'workshop' ? 'garage' : 'home');
     });
     this.title = el('b', 'ph-title', 'Phone');
@@ -228,7 +230,7 @@ export class Phone {
   refresh(): void {
     // (not the find screen: a search may be under way on it, and nothing on it shows money or the job)
     if (!this.open || this.screen === 'find') return;
-    if (this.screen === 'delivery' || this.screen === 'taxi') {
+    if (this.screen === 'delivery' || this.screen === 'taxi' || this.screen === 'ride') {
       const status = this.host.status();
       if (!status.job) { this.money.textContent = status.money; return; }
     }
@@ -300,6 +302,7 @@ export class Phone {
     return [
       this.row('Food delivery', 'Collect an order, take it to the customer. Any vehicle.', 'ph-delivery', () => this.show('delivery'), true),
       this.row('Taxi fares', st.taxiBlock || 'Collect a passenger, drive them there.', 'ph-taxi', () => this.show('taxi')),
+      ...(st.ride ? [this.row('E-hail rides', st.ride.block || (st.ride.surge ? `Any car · surge ${st.ride.surge} now` : 'Any car · no surge just now'), 'ph-ride', () => this.show('ride'))] : []),
     ];
   }
 
@@ -490,7 +493,7 @@ export class Phone {
     if (hire) this.body.append(hire);
     const grid = el('div', 'ph-apps');
     grid.append(
-      app('ph-app-jobs', '\u{1F4BC}', 'Jobs', st.job ? 'One in hand' : 'Delivery, taxi', 'jobs'),
+      app('ph-app-jobs', '\u{1F4BC}', 'Jobs', st.job ? 'One in hand' : st.ride ? 'Delivery, rides, taxi' : 'Delivery, taxi', 'jobs'),
       app('ph-garage', '\u{1F697}', 'Vehicles', this.vehicleSub(st), 'garage'),
       app('ph-app-map', '\u{1F5FA}\u{FE0F}', 'Map', this.host.places ? 'Map, GPS, places' : 'Map and GPS', 'map'),
       app('ph-app-wallet', '\u{1F45B}', 'Wallet', st.money, 'wallet'),
@@ -1068,12 +1071,22 @@ export class Phone {
       return;
     }
     // job offers
-    this.title.textContent = screen === 'taxi' ? 'Taxi fares' : 'Food delivery';
+    this.title.textContent = screen === 'taxi' ? 'Taxi fares' : screen === 'ride' ? 'E-hail rides' : 'Food delivery';
     if (st.job) { body.append(el('div', 'ph-note', 'Finish or give up the job in hand first.')); return; }
     if (screen === 'taxi' && st.taxiBlock) {
       body.append(el('div', 'ph-note', st.taxiBlock));
       if (st.taxiNear !== null) body.append(this.row('Show the way to a taxi', `About ${Math.max(10, Math.round(st.taxiNear / 10) * 10)} m`, 'ph-find-taxi', () => { this.host.findTaxi(); this.toggle(false); }, true));
       return;
+    }
+    if (screen === 'ride' && (!st.ride || st.ride.block)) {
+      body.append(el('div', 'ph-note', st.ride?.block || 'E-hail rides are off.'));
+      if (st.ride?.toCar) body.append(this.row('Walk to my vehicle', st.vehicle.name, 'ph-ride-car', () => { this.host.findVehicle(); this.toggle(false); }, true));
+      return;
+    }
+    if (screen === 'ride') {
+      const surge = el('div', 'ph-note', st.ride!.surge ? `Surge now: ${st.ride!.surge}. A pick-up near a hotel or a mall pays a little more; a short ride in the rain at most ${st.ride!.shortCap}.` : 'No surge just now: rain, the night, the rush hours and pick-ups near hotels and malls raise the fare.');
+      surge.id = 'ph-surge';
+      body.append(surge);
     }
     const wait = el('div', 'ph-note', 'Looking for jobs near you…');
     body.append(wait);
