@@ -9,7 +9,8 @@ import * as THREE from 'three';
 import type { LandmarkBuilder } from '../LandmarkManager.ts';
 import type { BuildContext } from '../ChunkManager.ts';
 import { CHUNK_SIZE } from '../config.ts';
-import { CAT, CAT_COLUMN, COLUMN, GATE, GREAT_CAT, paifang } from '../district/padungan.ts';
+import { CAT, CAT_COLUMN, COLUMN, GATE, GREAT_CAT, gateClock, paifang } from '../district/padungan.ts';
+import { pdEnabled } from '../district/padunganStreet.ts';
 import { iconsEnabled } from '../icons/iconsFlag.ts';
 import { pageCalendar, type Outfit } from '../icons/calendar.ts';
 import { Model, col, type V3 } from './kit.ts';
@@ -21,6 +22,11 @@ const PIER = col(0xdba892), PIER_2 = col(0xc98f7c), BASE = col(0x8e3b35), BEAM =
 const PANEL = col(0x4b2e26), TEAL = col(0x2d5a57), CHEVRON = col(0x2f6f8f), TILE = col(0x4d5a66), TILE_2 = col(0x3c4650), EAVE = col(0xd9cfa0);
 const SHRUB = [col(0x3f7a3d), col(0x4f8f45), col(0x356b38)], BED = col(0x58823f), PAVE = col(0xb9a888), FRAME = col(0xc23a3a);
 const KERB = [col(0xf0efe9), col(0x1d1e20)];
+/** The gate's paint: as built in M5, and as the street photographs show it (street fix 4: east-padungan-01, -05, -18, -19). */
+const GATE_M5 = { pier: PIER, pier2: PIER_2, base: BASE, beam: BEAM, frieze: TEAL, panel: PANEL, tile: TILE, tile2: TILE_2, eave: EAVE, pink: col(0xe27a84), cream: CREAM, chevron: CHEVRON };
+const GATE_PHOTO = { pier: col(0xe9d3cb), pier2: col(0xdcbab2), base: col(0x7d4440), beam: col(0xeadfc6), frieze: col(0x2e7868), panel: col(0xb8485a), tile: col(0x2b3d5f), tile2: col(0x212f4b), eave: col(0xe9c658), pink: col(0xd96f80), cream: col(0xf1e7c8), chevron: col(0x2a7f8a) };
+let G = GATE_M5;
+const CLOCK_STONE = col(0xcbb5aa), CLOCK_RIM = col(0x2a2c30);
 
 /** A cat sitting upright, `h` metres tall, at the origin of the model's current frame, facing +a. */
 function cat(m: Model, y: number, h: number, paw: boolean, eye = EYE): void {
@@ -107,14 +113,14 @@ function tiledRoof(m: Model, a0: number, a1: number, hb: number, y: number, rise
   const E: V3[] = [[a0, y + lift, -hb], [a1, y + lift, -hb], [a1, y + lift, hb], [a0, y + lift, hb]];
   const M: V3[] = [[am, y, -hb], [a1, y, 0], [am, y, hb], [a0, y, 0]];
   const R0: V3 = [a0 + hip, y + rise, 0], R1: V3 = [a1 - hip, y + rise, 0];
-  for (const t of [[E[0], M[0], R0], [M[0], R1, R0], [M[0], E[1], R1], [E[2], M[2], R1], [M[2], R0, R1], [M[2], E[3], R0], [E[1], M[1], R1], [M[1], E[2], R1], [E[3], M[3], R0], [M[3], E[0], R0]]) m.poly(t, TILE, ref);
+  for (const t of [[E[0], M[0], R0], [M[0], R1, R0], [M[0], E[1], R1], [E[2], M[2], R1], [M[2], R0, R1], [M[2], E[3], R0], [E[1], M[1], R1], [M[1], E[2], R1], [E[3], M[3], R0], [M[3], E[0], R0]]) m.poly(t, G.tile, ref);
   // eaves board (cream) and soffit
   const d = 0.2;
-  for (const [p, q] of [[E[0], M[0]], [M[0], E[1]], [E[1], M[1]], [M[1], E[2]], [E[2], M[2]], [M[2], E[3]], [E[3], M[3]], [M[3], E[0]]]) m.poly([[p[0], p[1] - d, p[2]], [q[0], q[1] - d, q[2]], q, p], EAVE, [am, y, 0]);
-  m.poly([[a0, y - d, -hb], [a1, y - d, -hb], [a1, y - d, hb], [a0, y - d, hb]], TILE_2, [am, y + 1, 0]);
+  for (const [p, q] of [[E[0], M[0]], [M[0], E[1]], [E[1], M[1]], [M[1], E[2]], [E[2], M[2]], [M[2], E[3]], [E[3], M[3]], [M[3], E[0]]]) m.poly([[p[0], p[1] - d, p[2]], [q[0], q[1] - d, q[2]], q, p], G.eave, [am, y, 0]);
+  m.poly([[a0, y - d, -hb], [a1, y - d, -hb], [a1, y - d, hb], [a0, y - d, hb]], G.tile2, [am, y + 1, 0]);
   // ridge crest with raised ends
-  m.box(a0 + hip - 0.1, a1 - hip + 0.1, -0.13, 0.13, y + rise - 0.05, y + rise + 0.3, TILE_2);
-  for (const a of [a0 + hip - 0.1, a1 - hip + 0.1]) m.box(a - 0.14, a + 0.14, -0.15, 0.15, y + rise + 0.3, y + rise + 0.55, TILE_2);
+  m.box(a0 + hip - 0.1, a1 - hip + 0.1, -0.13, 0.13, y + rise - 0.05, y + rise + 0.3, G.tile2);
+  for (const a of [a0 + hip - 0.1, a1 - hip + 0.1]) m.box(a - 0.14, a + 0.14, -0.15, 0.15, y + rise + 0.3, y + rise + 0.55, G.tile2);
 }
 
 /** The paifang across both carriageways, and the Great Cat on the island in front of it. */
@@ -126,10 +132,11 @@ export const buildPaifang: LandmarkBuilder = ({ data, ctx }) => {
   let g = -Infinity;
   for (const s of p.piers) g = Math.max(g, ctx.height.sample(p.x + p.ux * s, p.z + p.uz * s));
   const [p0, p1, p2, p3] = p.piers, w = GATE.pier / 2, C = GATE.clear;
+  G = pdEnabled() ? GATE_PHOTO : GATE_M5;
   if (ctx.detail !== 'high') {
-    for (const s of p.piers) m.box(s - w, s + w, -w, w, g - 0.6, g + C, PIER, null);
-    m.box(p0 - 0.9, p3 + 0.9, -0.42, 0.42, g + C, g + 9.2, BEAM);
-    m.box(p0 - 3.3, p3 + 3.3, -1.9, 1.9, g + 9.2, g + GATE.top, TILE);
+    for (const s of p.piers) m.box(s - w, s + w, -w, w, g - 0.6, g + C, G.pier, null);
+    m.box(p0 - 0.9, p3 + 0.9, -0.42, 0.42, g + C, g + 9.2, G.beam);
+    m.box(p0 - 3.3, p3 + 3.3, -1.9, 1.9, g + 9.2, g + GATE.top, G.tile);
     const cx = GREAT_CAT.x - ox, cz = GREAT_CAT.z - oz, cg = ctx.height.sample(GREAT_CAT.x, GREAT_CAT.z);
     m.world();
     disc(m, cx, cz, 0, CAT.bed, cg + 0.16, 8, BED);
@@ -137,31 +144,39 @@ export const buildPaifang: LandmarkBuilder = ({ data, ctx }) => {
     return m.mesh(ctx, 'padungan-paifang');
   }
   for (const s of p.piers) {
-    m.box(s - w - 0.16, s + w + 0.16, -w - 0.16, w + 0.16, g - 0.6, g + 1.05, BASE);
-    m.box(s - w, s + w, -w, w, g + 1.05, g + C, PIER, null);
-    for (const b of [-1, 1]) m.poly([[s - 0.3, g + 1.5, b * (w + 0.02)], [s + 0.3, g + 1.5, b * (w + 0.02)], [s + 0.3, g + C - 0.6, b * (w + 0.02)], [s - 0.3, g + C - 0.6, b * (w + 0.02)]], PIER_2, [s, g + 3, 0]);
-    m.box(s - w - 0.06, s + w + 0.06, -w - 0.06, w + 0.06, g + C - 0.28, g + C, BASE, null);
+    m.box(s - w - 0.16, s + w + 0.16, -w - 0.16, w + 0.16, g - 0.6, g + 1.05, G.base);
+    m.box(s - w, s + w, -w, w, g + 1.05, g + C, G.pier, null);
+    for (const b of [-1, 1]) m.poly([[s - 0.3, g + 1.5, b * (w + 0.02)], [s + 0.3, g + 1.5, b * (w + 0.02)], [s + 0.3, g + C - 0.6, b * (w + 0.02)], [s - 0.3, g + C - 0.6, b * (w + 0.02)]], G.pier2, [s, g + 3, 0]);
+    m.box(s - w - 0.06, s + w + 0.06, -w - 0.06, w + 0.06, g + C - 0.28, g + C, G.base, null);
   }
   // painted beam over all four piers: a cream panel over the middle bay, pink panels with blue ends over the others
-  m.box(p0 - 0.9, p3 + 0.9, -0.42, 0.42, g + C, g + C + 0.9, BEAM);
+  m.box(p0 - 0.9, p3 + 0.9, -0.42, 0.42, g + C, g + C + 0.9, G.beam);
   const pane = (a0: number, a1: number, y0: number, y1: number, c: THREE.Color, off: number) => {
     for (const b of [-1, 1]) m.poly([[a0, g + y0, b * off], [a1, g + y0, b * off], [a1, g + y1, b * off], [a0, g + y1, b * off]], c, [(a0 + a1) / 2, g + y0, 0]);
   };
-  pane(p1 + w, p2 - w, C + 0.1, C + 0.8, CREAM, 0.44);
+  pane(p1 + w, p2 - w, C + 0.1, C + 0.8, G.cream, 0.44);
   for (const [a0, a1] of [[p0 + w, p1 - w], [p2 + w, p3 - w]]) {
-    pane(a0 + 0.9, a1 - 0.9, C + 0.14, C + 0.76, col(0xe27a84), 0.44);
-    pane(a0 + 0.1, a0 + 0.8, C + 0.14, C + 0.76, CHEVRON, 0.44);
-    pane(a1 - 0.8, a1 - 0.1, C + 0.14, C + 0.76, CHEVRON, 0.44);
+    pane(a0 + 0.9, a1 - 0.9, C + 0.14, C + 0.76, G.pink, 0.44);
+    pane(a0 + 0.1, a0 + 0.8, C + 0.14, C + 0.76, G.chevron, 0.44);
+    pane(a1 - 0.8, a1 - 0.1, C + 0.14, C + 0.76, G.chevron, 0.44);
   }
   // name panels (dark, gold frame; the inscriptions are not reproduced) and the posts that carry the roofs
   const bays: [number, number, number][] = [[p0, p1, 9.2], [p1, p2, 8.4], [p2, p3, 9.2]];
   for (const [a0, a1, eave] of bays) {
-    m.box(a0 - 0.2, a1 + 0.2, -0.3, 0.3, g + C + 0.9, g + eave, TEAL);
+    m.box(a0 - 0.2, a1 + 0.2, -0.3, 0.3, g + C + 0.9, g + eave, G.frieze);
+    if (G === GATE_PHOTO) {
+      // street fix 4: a rose panel nearly as wide as the bay in a gold frame, a paler field in it (inscriptions not reproduced)
+      const d0 = a0 + 0.85, d1 = a1 - 0.85;
+      pane(d0 - 0.08, d1 + 0.08, C + 1.04, C + 2.44, GOLD, 0.31);
+      pane(d0, d1, C + 1.12, C + 2.36, G.panel, 0.33);
+      pane(d0 + 0.55, d1 - 0.55, C + 1.42, C + 2.06, G.pink, 0.34);
+      continue;
+    }
     const c0 = (a0 + a1) / 2 - Math.min(2.3, (a1 - a0) / 2 - 1), c1 = (a0 + a1) / 2 + Math.min(2.3, (a1 - a0) / 2 - 1);
     pane(c0 - 0.08, c1 + 0.08, C + 1.12, C + 2.08, GOLD, 0.31);
-    pane(c0, c1, C + 1.2, C + 2.0, PANEL, 0.33);
+    pane(c0, c1, C + 1.2, C + 2.0, G.panel, 0.33);
   }
-  for (const s of p.piers) m.box(s - 0.32, s + 0.32, -0.32, 0.32, g + C + 0.9, g + 9.2, TEAL, null);
+  for (const s of p.piers) m.box(s - 0.32, s + 0.32, -0.32, 0.32, g + C + 0.9, g + 9.2, G.frieze, null);
   // roofs: low wings beyond the outer piers, a high roof over each carriageway bay, a lower one over the middle bay
   tiledRoof(m, p0 - 3.3, p0 + 1.7, 1.9, g + 7.3, 1.5);
   tiledRoof(m, p3 - 1.7, p3 + 3.3, 1.9, g + 7.3, 1.5);
@@ -169,10 +184,27 @@ export const buildPaifang: LandmarkBuilder = ({ data, ctx }) => {
   tiledRoof(m, p2 - 0.7, p3 - 0.3, 2.3, g + 9.2, 1.9);
   tiledRoof(m, p1 - 1.0, p2 + 1.0, 2.05, g + 8.4, 1.6);
   for (const am of [(p0 + p1) / 2 + 0.5, (p2 + p3) / 2 - 0.5]) {
-    m.box(am - 1.5, am + 1.5, -0.3, 0.3, g + 11.0, g + GATE.top - 0.3, TILE_2, null);
-    m.box(am - 1.75, am + 1.75, -0.5, 0.5, g + GATE.top - 0.3, g + GATE.top, TILE);
+    m.box(am - 1.5, am + 1.5, -0.3, 0.3, g + 11.0, g + GATE.top - 0.3, G.tile2, null);
+    m.box(am - 1.75, am + 1.75, -0.5, 0.5, g + GATE.top - 0.3, g + GATE.top, G.tile);
   }
 
+  // Street fix 4: the clock pillar on the island in front of the gate's west face (east-padungan-01, -05).
+  const clock = gateClock(data);
+  if (clock) {
+    const cg = ctx.height.sample(clock.x, clock.z), K = m.frame({ cx: clock.x - ox, cz: clock.z - oz, ux: p.ux, uz: p.uz });
+    K.box(-0.85, 0.85, -0.85, 0.85, cg - 0.3, cg + 0.45, G.base);
+    K.box(-0.55, 0.55, -0.55, 0.55, cg + 0.45, cg + 3.3, CLOCK_STONE);
+    K.box(-0.66, 0.66, -0.66, 0.66, cg + 3.3, cg + 3.45, G.pier2);
+    K.box(-0.6, 0.6, -0.6, 0.6, cg + 3.45, cg + 4.65, CLOCK_STONE);
+    K.box(-0.7, 0.7, -0.7, 0.7, cg + 4.65, cg + 4.85, G.base);
+    for (const [ua, ub] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+      // a white dial with a dark rim and two hands on each face
+      const q = (r: number, u: number, out: number): V3 => [ua * out + ub * Math.cos(u) * r, cg + 4.05 + Math.sin(u) * r, ub * out + ua * Math.cos(u) * r];
+      const dial = (r: number, out: number, c: THREE.Color) => K.poly(Array.from({ length: 10 }, (_, k) => q(r, (k / 10) * Math.PI * 2, out)), c, [0, cg + 4.05, 0]);
+      dial(0.5, 0.605, CLOCK_RIM); dial(0.43, 0.615, WHITE);
+      for (const [u, l] of [[1.9, 0.3], [0.5, 0.22]]) K.poly([q(0.03, u + Math.PI / 2, 0.625), q(l, u, 0.625), q(0.03, u - Math.PI / 2, 0.625)], CLOCK_RIM, [0, cg + 4.05, 0]);
+    }
+  }
   // The Great Cat, facing away from the gate, on a white plinth in a planted bed with a black and white kerb.
   const cx = GREAT_CAT.x - ox, cz = GREAT_CAT.z - oz, cg = ctx.height.sample(GREAT_CAT.x, GREAT_CAT.z);
   m.world();

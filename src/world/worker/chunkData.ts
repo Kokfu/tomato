@@ -12,6 +12,7 @@ import { patchSaradiseData } from '../district/saradise.ts';
 import { patchAirportData } from '../district/airport.ts';
 import { patchMeasuredHeights } from '../heights.ts';
 import { patchEweHaiData } from '../district/eweHai.ts';
+import { patchPadunganData } from '../district/padunganStreet.ts';
 
 /** Every correction to a downloaded chunk, in order. Add new ones here, not in ChunkManager.fetchChunk. */
 export function patchChunkData(data: ChunkData): void {
@@ -32,6 +33,8 @@ export function patchChunkData(data: ChunkData): void {
   patchAirportData(data);
   // Street fix 3: Ewe Hai Street's carriageway runs midway between its rows, kerb to kerb (district/eweHai.ts; not with ?streetfix=0).
   patchEweHaiData(data);
+  // Street fix 4: the three-storey block of Jalan Padungan's north row (district/padunganStreet.ts; not with ?streetfix=0).
+  patchPadunganData(data);
 }
 
 /** A cheap summary of a patched chunk (counts, ids, widths, heights) that differs when the corrections differ. */

@@ -10,7 +10,7 @@ Flag: `streetfix` (on by default in a browser, `?streetfix=0` = the build before
 | 1 | Main Bazaar shophouse row | DONE | frontal pairs 1.8 -> 3.6 (19 pairs), street pairs 2.5 -> 3.4 (4 pairs) | b9a6060 |
 | 2 | Waterfront opposite Main Bazaar | DONE | 1.4 -> 3.2 (11 pairs) | acb2efe |
 | 3 | Old town core (file 02): Ewe Hai Street only | DONE: Ewe Hai Street rebuilt; Carpenter, China, Bishopsgate surveyed and left | 1.6 -> 3.1 (7 pairs) | 9f9270a |
-| 4 | Padungan and the east (file 03) | not started | | |
+| 4 | Padungan and the east (file 03): Jalan Padungan west of the gate, the gate | DONE for that street; the Cat Column junction surveyed and left; the rest of file 03 not looked at | 2.2 -> 3.2 (6 fixed pairs; 2.1 -> 2.9 over all 8) | see `git log` ("Street fix 4") |
 | 5 | West, north bank, south (files 04, 05): systemic generator fixes | not started | | |
 
 ## 1. Main Bazaar shophouse row
@@ -37,6 +37,16 @@ Flag: `streetfix` (on by default in a browser, `?streetfix=0` = the build before
 - Surveyed after Ewe Hai Street, from the photographs' viewpoints (no change made): Carpenter Street, China Street and Bishopsgate are hand-built already (M5 / V7: mixed lots, boards, lanterns, parked cars, the gate) and read about 3.5 against `oldtown-carpenter-01..06`, `oldtown-china-01..02`, `oldtown-bishopsgate-01..02`. Their photographs are from 2015 with approximate viewpoints and settle no lot. Ewe Hai Street was the one generic street of the core, so the run moves on to place 4.
 - Not looked at: Wayang Street, India Street and its lanes, Jalan Gambier, the Padang Merdeka edge (file 02 sections 6 to 11). On Ewe Hai Street: parked cars, cables, boards, the temple's court and roof ornament, the timber house at the west mouth.
 
+## 4. Jalan Padungan west of the gate
+
+- Fixed, on the 400 m of dual carriageway from the bend east of the Cat Column to the gate: the median (14 rain trees, ixora hedges, terracotta pots, old-style green lamp posts in place of the highway lamps), 13 lantern strings from row to row, parking bays along the shops and arrows on both carriageways, 28 lots near the gate painted from the photographs (the white and pink block is three storeys now; Tian Lee Food Centre is cream with arched windows), the gate in its photographed colours (navy tile, yellow eaves, rose panels, pale piers), the clock pillar on its island. Details: `padungan/NOTES.md`.
+- Pairs: `padungan/pairs/pairs.jpg`, `padungan/pairs/<view>.jpg`. Gap list and scores: `padungan/GAPS.md`. Before = `?pdfix=0`.
+- Budgets: hedges, pots and lanterns are 6,998 triangles over four chunks (519 / 5,709 / 609 / 161) in the existing structure mesh; paint in the existing road-marking mesh; the trees are ordinary tree sites. No new material, texture or draw call. Unit 644 / 644, e2e 17 / 17 (`district`, `icons`, `landmarks`, `m5-padungan`, `which-cat`), build OK.
+- Not built: parked cars in the bays (`src/play/` is out of bounds), cables and signs, the Cat Column junction (photographs 03 and 04), the Great Cat's garden, the gate's inscriptions and swept roof corners.
+- Found on the way: a rain tree's crown draws black seen from directly below (the tree kit, older than this run). It shows now that a street has trees over the carriageway. Not fixed.
+- The research text has `east-padungan-18` looking east; it looks west, back through the gate.
+- Not looked at in file 03: the east end of the waterfront, Jalan Song Thian Cheok, Ban Hock Road, the hotel blocks.
+
 ## Phone (Huawei, Low, full resolution, routes A, C, E, F; `perf-phone-1/`)
 
 Order on-1, off-1, off-2, on-2 (off = `?streetfix=0`). p95 frame time in ms; the median was about 17 ms in every run.
@@ -61,13 +71,10 @@ Order on-1, off-1, off-2, on-2 (off = `?streetfix=0`). p95 frame time in ms; the
 
   No measurable change from place 3: C is identical, A and F overlap, and E's off arm alone spans 25.8 to 30.2. A and F are over 33 ms in both arms again.
 
-## Hand-off
-
-- A second session (places 4 and 5) was started at about 05:40 and stopped on the account's usage limit during the survey of Padungan. Nothing of place 4 is built or committed; its camera list is in `tools/dev/street-fix/pd-views.mts` (untracked).
-
 ## What is left
 
-- Old town: Wayang Street, India Street, Jalan Gambier (not looked at); Bishopsgate has no lantern string yet. Places 4 and 5 (Padungan and the east, the systemic generator fixes).
+- Old town: Wayang Street, India Street, Jalan Gambier (not looked at); Bishopsgate has no lantern string yet.
+- Padungan: the Cat Column junction, the rest of file 03 (section 4 above). Place 5 (the systemic generator fixes).
 - Waterfront: see the list above.
 - Main Bazaar: street clutter (cables, banners, hanging signs), board artwork, the plaster ornament of Nos 32 and 45, the side-street face of the corner block.
 
@@ -77,4 +84,5 @@ Order on-1, off-1, off-2, on-2 (off = `?streetfix=0`). p95 frame time in ms; the
 - The house numbers of the corner block (drawn as Nos 72-73) are counted, not read.
 - Ewe Hai Street: the paint of the middle lots of both rows, the temple's plan, where the lantern strings hang.
 - Waterfront: the positions of the eight placed structures (good to about 8 m), and whether the 2019 kiosks still stand.
+- Jalan Padungan: the lots west of the white block, the number and stations of lantern strings and trees.
 - Scores are the author's own reading of before | after | photograph, not a blind test.
