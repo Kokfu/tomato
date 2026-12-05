@@ -168,3 +168,61 @@ Order on-1, off-1, off-2, on-2 (off = `?streetfix=0`). p95 frame time in ms; the
 - Jalan Gambier: whether the row outside the photographed 24 m looks the same; where the gate stands to better than a lot (the mapped lane meets the road 16 m east of the mapped crossing); where the floating mosque's name sign stands; what stands on the old market shed's site today.
 - Jalan Bishopsgate: how many lines of lanterns there are and where, and whether they hang all year (the photographs are from May 2015).
 - Scores of places 1 to 4 and 6 to 9 are the author's own reading of before | after | photograph, not a blind test; place 5's six pairs were judged blind.
+
+# Round 2 (the night of 2026-12-05)
+
+Branch `claude/street-fix-2`, in its own worktree, cut from `night/city-realism-2` at bd84342. Nothing merged into `night/city-realism-2` or `main`, nothing pushed. Flag for the trees: `trees` (`docs/FLAGS.md`).
+
+**Read this first: the base.** The round-2 brief was written as if round 1 had stopped after place 5. It had not: places 6 to 9 (Lebuh Wayang, India Street, Jalan Gambier, the Bishopsgate lanterns) were done on `claude/street-fix`, local and unmerged. This branch was cut from `night/city-realism-2` as the brief says and `claude/street-fix` was then merged into it (1ee7260a, no conflicts), so round 2 stands on places 1 to 9. Merging `claude/street-fix-2` therefore brings `claude/street-fix` with it; `claude/street-fix` needs no merge of its own.
+
+## Round 2 at a glance
+
+| # | What | State | Commit |
+|---|---|---|---|
+| R2-1 | Bug: Jalan Ewe Hai's traffic drove along the old centre line | Fixed | ba158c90 |
+| R2-2 | Bug: a rain tree's crown black from below | Fixed (the cause was cured by place 7; now tied to `trees` as well) | with R2-3 |
+| R2-3 | The trees package (`trees`) | Done; blind verdict in; phone A/B: no measurable change | 49fa5546 |
+| 10 | The edge of Padang Merdeka | Done (trees, kerb, lamps); buildings left; phone A/B owed | c5a82b58 |
+
+## R2-1. Jalan Ewe Hai: traffic on the redrawn street
+
+- Two causes, both fixed. (a) `drive-graph.json` still carried the mapped centre line, up to 2.9 m north of the carriageway place 3 drew. `patchEweHaiGraph` (`src/world/district/eweHaiGraph.ts`) replaces that one edge's shape with the redrawn line when the car graph is loaded (`src/ui/Router.ts`); the file on disk is untouched, and with `?ehfix=0` or `?streetfix=0` nothing is patched. (b) Traffic keeps left of a one-way road's centre line by a quarter of its width when the road is 6.2 m or wider; Ewe Hai is 7.4 m between kerbs but only 3.4 m between its parking bays, so cars drove in the north bays. `ehLaneWidth` gives the traffic the lane's width there.
+- Measured in the running game (`tools/dev/street-fix/eh-traffic.mts`, 90 s of traffic): before, vehicles 0.51 to 2.86 m north of the lane's centre; after, within 0.04 m of it.
+- Proof that nothing else moved (`tests/unit/streetfix-ewehai-graph.test.ts`, 7 tests): only edge 1054 changes and its end nodes do not; a GPS route through the street, every job and every ride stop resolve as before; 200 city-wide trips have identical routes and lengths apart from the 3 that use the street (shorter by the line's 1.2 m).
+
+## R2-2 and R2-3. The trees
+
+Notes: `trees/NOTES.md`; gap list, scores and both blind rounds: `trees/GAPS.md`; sheets: `trees/pairs/pairs.jpg` (High), `trees/pairs-low/pairs.jpg` (Low).
+
+- Built from the plan on `antigravity/trees-plan` (options A, B, D, the royal palm, the wind); none of its prototype code was merged or copied.
+- **What you will see.** Rain trees with a flared bole, five crooked limbs and an umbrella of eleven clumps with sky between them (it was two or three discs on a V). Round-headed trees in two shapes on tapered trunks with a root flare. Rows of royal palms on the Petra Jaya median (38), on the first 460 m of the approach to it (42) and on the north verge at Jalan Padungan's far east end (36). Every crown yellower in the sun and darker, still green, underneath; trees differ more from one to the next. On Medium and High: bark, leaf noise without the slanted bands, crowns and fronds that sway. From under a crown: green, with sky between the clumps (it was one flat ceiling, black on High before place 7).
+- **Honest scores.** Mine, nine views: 2.1 before, 2.8 after. Two blind rounds by subagents (18 sheets each, sides shuffled): the new trees were preferred on 12 of 18 sheets in round 1 (old on 2, both at low confidence; 4 ties), and after acting on round 1's defects on 16 of 18 in round 2 (old on 1, low confidence; 1 tie). Mean blind score in round 2: High 2.1 -> 2.9, Low 2.0 -> 2.7. No sheet scored above 3 in either round: the trees are better, and still a game's trees. What is still wrong, in the judges' order: crowns are coarse lumps with no leaf outline; limbs end in points; palm fronds are flat straps; a few colour outliers.
+- **Cost.** One tree: rain 516 -> 666 triangles, round 112 -> 140 or 160, coconut palm 114 -> 134, royal palm 408 (116 in the city). Low preset: no new draw call, material or texture; triangles drawn +1.5 % to +10.5 % in seven of the nine views, +16 % at Padungan east and +20 % at Petra Jaya (over the 12 % guideline: the palm rows and woods). High preset: up to three more instanced meshes a chunk; where a view holds a wood the triangle count rises by a quarter to two thirds (Waterfront 883 -> 1,478 thousand with the far bank in view). The desktop held its 60 frames a second in every shot; a High drive bench was not run.
+- **Left out on purpose**: leaf cards (the plan's phone numbers allow them on Low, but they cost a draw call a chunk there and need an occlusion fix on High: your call), far-tree impostors, shade decals, terrain-baked shade.
+- Verify: typecheck clean; unit 680/680; e2e 21/21, run before the last colour and limb-tip tweaks (`district`, `landmarks`, `m5-padungan`, `m5-waterfront`, `shader-prep`, `touch-lowprep`, `m6-daynight`, `gps`); build OK.
+
+### Phone A/B of the trees (`perf-phone-5/`)
+
+`OFFQ=trees=0`, Low preset, full resolution, day, no rain, routes A, C, E, F, order on-1, off-1, off-2, on-2. p95 frame time in ms:
+
+| Route | on-1 | on-2 | off-1 | off-2 | most triangles on / off (thousand) |
+|---|---|---|---|---|---|
+| A stationary | 35.5 | 35.7 | 36.9 | 35.8 | 439 / 425 |
+| C block loop | 32.9 | 32.9 | 32.9 | 33.0 | 522 / 503 |
+| E central loop | 21.4 | 21.4 | 21.3 | 21.5 | 576 / 563 |
+| F fast trunk | 20.8 | 20.7 | 20.3 | 20.6 | 164 / 131 |
+
+Median 16.7 to 18.2 ms in every arm. **No measurable change**: the two arms differ by less than the two runs of one arm on A, C and E; on F the trees arm is 0.3 ms slower at p95 (20.75 against 20.45), with 25 % more triangles on that route (the royal palm rows and roadside woods), still inside the 33 ms frame. Routes A and C read 35 and 33 ms in both arms, as in round 1's four benches: that is the phone's known state on those routes, not this change.
+Caveats: the bench's build had the heavier rain tree (996 triangles; the committed one is 666), so the committed build costs less than measured; arm on-1 started with the phone's processor at 52 C after an aborted first attempt (its numbers match on-2, so it is kept); the desktop was taking shots during the bench (it only serves the files).
+
+
+## 10. The edge of Padang Merdeka (2.0 -> 2.8; the seven views of the Padang itself 2.1 -> 3.2)
+
+Notes: `padang/NOTES.md`; gaps and scores: `padang/GAPS.md`; sheets: `padang/pairs/pairs.jpg` (High), `padang/pairs-low/pairs.jpg`. Diagnostic: `?pmfix=0`.
+
+- **What you will see.** The Padang is an open lawn under a ring of 46 very large rain trees (crowns 19 to 30 m across) that reach over Jalan Barrack and Jalan Tun Abang Haji Openg, where about 160 small round trees stood. On the Padang's side of the three roads next to the lawn: a kerb in black and white blocks with grass behind it (a paved footpath and a wide open drain before). The lamps by the lawn are dark green posts with two arms.
+- **How.** The trees come from the measured canopy: the tallest crown tops become rain trees, each taking in the tops round it and drawn as wide as what it took in (`src/world/district/padang.ts`); the same giants on Low, Medium, High and in far chunks. The kerb is a new layout of the street-edge generator, used only where a kerb lies within 7.5 m of the lawn's mapped outline.
+- **Honest limits.** Every giant is the kit's one rain tree, scaled: flatter than the real crowns, trunks upright and under the measured tops rather than at the kerb. Not done: the buildings round the Padang (the white colonial row on Jalan Barrack, Plaza Merdeka, the Post Office from this side), the path inside the lawn, the fence with white posts, the bend's brick pavement and hedge. Jalan McDougall's own kerbs are not next to the lawn and keep the generator's layout. No blind round for this place.
+- **Cost.** Low: +1 % to +6 % triangles in the eight views measured, no new draw call, material or texture. High: unchanged or lower (46 trees in the shadow and occlusion passes in place of 163). Chunk 0_0's pin -70.
+- Verify: typecheck clean; unit 684/684; e2e 21/21 (three timed out loading while the desktop was busy with shots and a build, and pass on an idle one); build OK.
+- Phone A/B (`OFFQ=pmfix=0`): **owed** (the phone was busy with the trees bench).

@@ -68,7 +68,7 @@ On Medium and High the flag adds up to three instanced meshes to a chunk (tall c
 
 ## Phone
 
-Phone A/B (`OFFQ=trees=0`, routes A, C, E, F, order on-1, off-1, off-2, on-2): results in `../perf-phone-5/`, table in `../PROGRESS.md` (Round 2). The bench's build was made before the rain tree's clumps were cut from 80 to 50 triangles (996 triangles a tree then, 666 now), so it measures a heavier tree than the one committed.
+Phone A/B (`OFFQ=trees=0`, routes A, C, E, F, order on-1, off-1, off-2, on-2): results in `../perf-phone-5/`, table in `../PROGRESS.md` (Round 2). No measurable change: p95 35.5 / 35.7 ms with the trees against 36.9 / 35.8 without on route A, 32.9 / 32.9 against 32.9 / 33.0 on C, 21.4 / 21.4 against 21.3 / 21.5 on E, 20.8 / 20.7 against 20.3 / 20.6 on F. The bench's build was made before the rain tree's clumps were cut from 80 to 50 triangles (996 triangles a tree then, 666 now), so it measures a heavier tree than the one committed.
 
 ## Wind
 
