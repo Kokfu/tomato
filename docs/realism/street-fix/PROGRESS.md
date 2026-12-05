@@ -15,7 +15,7 @@ Flag: `streetfix` (on by default in a browser, `?streetfix=0` = the build before
 | 6 | Old town leftovers (file 02 section 6): Lebuh Wayang | DONE: the opera stage opposite the temple, the west row's six lots; Yang Choon Tai (Carpenter Street) surveyed and left | 1.5 -> 3.5 (2 fixed pairs; 2.4 -> 3.4 over all 4) | 96576f2 |
 | 7 | Old town leftovers (file 02 section 7): India Street | DONE: the hexagon-pane canopy out past a new gateway, The Rock Shop's lots, black faces at the High preset; the floor and Lorong Ban Hock left | 1.8 -> 3.1 (6 pairs) | 3cdc77a |
 | 8 | Old town leftovers (file 02 section 8): Jalan Gambier | DONE for the street: the row as one building under a green roof, the old mosque's gate, a crossing, the floating mosque's name sign; the river road by the Courthouse surveyed and left | 1.3 -> 3.3 (2 fixed pairs; 2.1 -> 2.8 over all 6) | 004b728 |
-| 9 | Old town leftovers (file 02 section 4): Jalan Bishopsgate | DONE: lanterns over the lane; the lane itself was hand-built already | 3.0 -> 3.5 (2 pairs) | see `git log` |
+| 9 | Old town leftovers (file 02 section 4): Jalan Bishopsgate | DONE: lanterns over the lane; the lane itself was hand-built already | 3.0 -> 3.5 (2 pairs) | 5c13d87 |
 
 ## 1. Main Bazaar shophouse row
 
@@ -148,7 +148,7 @@ Order on-1, off-1, off-2, on-2 (off = `?streetfix=0`). p95 frame time in ms; the
 
 ## What is left
 
-- Old town: the river road by the Courthouse (gambier-04 to -07: tents by Square Tower, the white bank on the corner, the paved square, the Brooke Memorial) and nose-in parking on Jalan Gambier (section 8 above); on Lebuh Wayang the car park behind the stage and the east row; on India Street the floor, Lorong Ban Hock and the arch's script (section 7 above); the phone A/B of places 6 to 9 (`OFFQ=wyfix=0`, `OFFQ=infix=0`, `OFFQ=gbfix=0`, `OFFQ=bgfix=0`).
+- Old town: the river road by the Courthouse (gambier-04 to -07: tents by Square Tower, the white bank on the corner, the paved square, the Brooke Memorial) and nose-in parking on Jalan Gambier (section 8 above); on Lebuh Wayang the car park behind the stage and the east row; on India Street the floor, Lorong Ban Hock and the arch's script (section 7 above); the phone A/B of places 6 to 9 (`OFFQ=wyfix=0`, `OFFQ=infix=0`, `OFFQ=gbfix=0`, `OFFQ=bgfix=0`): another session's `drive-bench` held the phone through the whole third run of 2026-12-05 as well.
 - Padungan: the Cat Column junction, the rest of file 03 (section 4 above).
 - West, north bank, south: the repeating gaps not fixed (section 5 above); the painted kerb on the Low preset; a phone measurement in a dense shop district (no bench route goes through one).
 - City-wide: a rain tree's crown drew black from directly below; place 7's fix at the High preset very likely cures it, not rechecked.
