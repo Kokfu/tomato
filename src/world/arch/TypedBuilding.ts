@@ -10,6 +10,7 @@ import { pickRoof } from './roofPalette.ts';
 import { FRONTAGE, lotsAlong, canopyDepth } from './frontageRow.ts';
 import { hash3 } from './frontage.ts';
 import { realMapEnabled } from '../landcover.ts';
+import { shopRowsEnabled } from '../district/streetfix.ts';
 
 /** ?realmap: brightness of a palette roof colour (plus 0..0.15 by hash); the palette is already as seen from above. */
 const ROOF_TONE = 0.82;
@@ -391,6 +392,12 @@ type QuadFn = (ax: number, az: number, bx: number, bz: number, y0: number, y1: n
 const lotC = new THREE.Color(), lotFoot = new THREE.Color(), pilC = new THREE.Color(), fasciaC = new THREE.Color();
 /** Fascia (signboard band) paints seen on Kuching shop canopies: deep red, green, blue, cream, white, yellow. */
 const FASCIA = [0x8a2f2a, 0x2f5d45, 0x2c4f7c, 0xe8dfc8, 0xf2f0ea, 0xd9b84a, 0x6b2f3a, 0x3d6f73];
+/**
+ * Street fix 5 (`shoprows`): lot paints of Kuching's shop-office rows as the street photographs show them (Jalan Satok,
+ * Penrissen, Tabuan): cream and white most often, then pastel yellow, green and blue, a few saturated yellow, pink, red,
+ * green, teal and orange lots.
+ */
+const SHOP_PAINT = [0xeee6d0, 0xf1efe8, 0xecc94f, 0xe9e2cf, 0xf0dc8c, 0xe9a9b0, 0xf1efe8, 0xbfdcae, 0xd9625a, 0xeee6d0, 0xbcd6e6, 0x58b072, 0xe3dccb, 0x63b3a8, 0xeda35a, 0xcfcfca];
 
 /**
  * One street wall of a shophouse block or terrace row, lot by lot: own paint, window row and parapet per lot, pilasters
@@ -401,6 +408,7 @@ function frontageWall(t: TypedBuilding, st: Style, ax: number, az: number, bx: n
   base: number, ground: number, gMin: number, floor: number, top: number, upperH: number, fine: boolean, run: number, walls: GeoBuf, quad: QuadFn): number {
   const len = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / len, dz = (bz - az) / len;
   const shop = t.type !== 'terrace' && t.type !== 'house';
+  const lean = shop && shopRowsEnabled(); // street fix 5 (`shoprows`): the city-wide rule, with its own paints
   const { count, width } = lotsAlong(len, shop ? FRONTAGE.shopLot : FRONTAGE.terraceUnit);
   const [pu, pv] = PLAIN_UV;
   const plinth = !t.stilt && ground - gMin > 0.25;
@@ -409,8 +417,8 @@ function frontageWall(t: TypedBuilding, st: Style, ax: number, az: number, bx: n
   for (let q = 0; q < count; q++) {
     const lh = hash3(t.hash, edgeKey, q);
     const x0 = ax + dx * width * q, z0 = az + dz * width * q, x1 = x0 + dx * width, z1 = z0 + dz * width;
-    lotC.setHex(st.walls[lh % st.walls.length]);
-    if (!st.zinc) lotC.lerp(WHITE, 0.22);
+    if (lean) lotC.setHex(SHOP_PAINT[lh % SHOP_PAINT.length]);
+    else { lotC.setHex(st.walls[lh % st.walls.length]); if (!st.zinc) lotC.lerp(WHITE, 0.22); }
     lotC.multiplyScalar(0.94 + (((lh >>> 16) % 100) / 100) * 0.12);
     lotFoot.copy(lotC).multiplyScalar(0.8);
     const bays = Math.max(1, Math.round(width / st.bay));
@@ -438,6 +446,8 @@ function frontageWall(t: TypedBuilding, st: Style, ax: number, az: number, bx: n
   for (let q = 0; q <= count; q++) {
     const px = ax + dx * width * q + nx * off, pz = az + dz * width * q + nz * off;
     const y1 = Math.max(lotTop[Math.max(0, q - 1)], lotTop[Math.min(count - 1, q)]) + (st.parapet ? 0.08 : 0);
+    // street fix 5: city-wide the pilaster is one painted band just proud of the wall (2 triangles, not a 10-triangle box)
+    if (lean) { const fx = ax + dx * width * q + nx * 0.03, fz = az + dz * width * q + nz * 0.03, w0 = q === 0 ? 0 : hw, w1 = q === count ? 0 : hw; quad(fx - dx * w0, fz - dz * w0, fx + dx * w1, fz + dz * w1, base, y1, nx, nz, ccw, pilC, pilC, pu, pu, pv, pv); continue; }
     box(walls, px, pz, hw, hd, dx, dz, base, y1, pilC, true);
   }
   // one canopy along the whole row at the ground-storey head, over the walk outside the footprint

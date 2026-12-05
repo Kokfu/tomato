@@ -10,6 +10,7 @@ import { PD_BAY, PD_BAYS, PD_BAY_LEN, pdArrows, pdBayWay, pdPaintAt } from './di
 import * as THREE from 'three';
 import { v5Exclusion } from '../v5/geo.ts';
 import { inDistrict } from './district/mainBazaar.ts';
+import { bwKerbEnabled } from './district/streetfix.ts';
 import { coveredDrain } from './district/malls.ts';
 import { saradiseCoveredDrain } from './district/saradise.ts';
 import { airportCoveredDrain, airportNoKerb } from './district/airport.ts';
@@ -165,8 +166,11 @@ export function streetEdges(
         if (!low) blocks(i0, i1, mw);
         return;
       }
-      strip(out.solid, 0, 0, 0, top, KERB, false, -1);
-      strip(out.solid, 0, top, L.kerb, top, KERB, true);
+      // street fix 5 (`bwkerb`): the kerb of a main road is painted white with black blocks, as its median's is
+      const painted = !low && L === LAYOUT_BIG && type !== 'tertiary' && bwKerbEnabled();
+      strip(out.solid, 0, 0, 0, top, painted ? KERB_WHITE : KERB, false, -1);
+      strip(out.solid, 0, top, L.kerb, top, painted ? KERB_WHITE : KERB, true);
+      if (painted) blocks(i0, i1, L.kerb);
       if (L === LAYOUT_KERB) { strip(out.solid, L.kerb, top, L.kerb, 0, KERB, false, 1); return; }
       if (L.path > L.kerb) strip(out.paving, L.kerb, top - 0.012, L.path, top - 0.012, PAVE, true);
       strip(out.solid, L.path, top - 0.012, L.path, 0.03, DRAIN_WALL, false, 1);

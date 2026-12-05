@@ -745,6 +745,62 @@
       "date": "2015-05-13",
       "source": "https://commons.wikimedia.org/wiki/File:Kuching_City_(17774300705",
       "used_for": "Street fix 4: Jalan Padungan west of the gate (median planting, lanterns, bays, lots near the gate, the gate's colours and clock pillar)"
+    },
+    {
+      "title": "Mapillary 762254111125682 (street-photos west-satok-east-02)",
+      "author": "remonet (Mapillary)",
+      "license": "CC BY-SA 4.0",
+      "date": "2018-08-12",
+      "source": "https://www.mapillary.com/app/?pKey=762254111125682",
+      "used_for": "Street fix 5: generator fixes (shop rows lot by lot, painted kerbs on main roads)"
+    },
+    {
+      "title": "Mapillary 764647534128684 (street-photos west-satok-west-01)",
+      "author": "remonet (Mapillary)",
+      "license": "CC BY-SA 4.0",
+      "date": "2018-08-11",
+      "source": "https://www.mapillary.com/app/?pKey=764647534128684",
+      "used_for": "Street fix 5: generator fixes (shop rows lot by lot, painted kerbs on main roads)"
+    },
+    {
+      "title": "Mapillary 996108964347581 (street-photos west-haji-taha-03)",
+      "author": "morgana88 (Mapillary)",
+      "license": "CC BY-SA 4.0",
+      "date": "2018-05-30",
+      "source": "https://www.mapillary.com/app/?pKey=996108964347581",
+      "used_for": "Street fix 5: generator fixes (shop rows lot by lot, painted kerbs on main roads)"
+    },
+    {
+      "title": "Mapillary 969929423810961 (street-photos north-petra-jaya-02)",
+      "author": "morgana88 (Mapillary)",
+      "license": "CC BY-SA 4.0",
+      "date": "2018-05-28",
+      "source": "https://www.mapillary.com/app/?pKey=969929423810961",
+      "used_for": "Street fix 5: generator fixes (shop rows lot by lot, painted kerbs on main roads)"
+    },
+    {
+      "title": "Mapillary 833117527297829 (street-photos south-penrissen-01)",
+      "author": "evelyn_kong",
+      "license": "CC BY-SA 4.0",
+      "date": "2018-06-02",
+      "source": "https://www.mapillary.com/app/?pKey=833117527297829",
+      "used_for": "Street fix 5: generator fixes (shop rows lot by lot, painted kerbs on main roads)"
+    },
+    {
+      "title": "Mapillary 500960841045896 (street-photos south-zaidi-adruce-01)",
+      "author": "roadroid",
+      "license": "CC BY-SA 4.0",
+      "date": "2017-04-18",
+      "source": "https://www.mapillary.com/app/?pKey=500960841045896",
+      "used_for": "Street fix 5: generator fixes (shop rows lot by lot, painted kerbs on main roads)"
+    },
+    {
+      "title": "Mapillary 132388152265193 (street-photos south-rock-01)",
+      "author": "roadroid",
+      "license": "CC BY-SA 4.0",
+      "date": "2017-04-18",
+      "source": "https://www.mapillary.com/app/?pKey=132388152265193",
+      "used_for": "Street fix 5: generator fixes (shop rows lot by lot, painted kerbs on main roads)"
     }
   ]
 }

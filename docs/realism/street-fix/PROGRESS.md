@@ -10,8 +10,8 @@ Flag: `streetfix` (on by default in a browser, `?streetfix=0` = the build before
 | 1 | Main Bazaar shophouse row | DONE | frontal pairs 1.8 -> 3.6 (19 pairs), street pairs 2.5 -> 3.4 (4 pairs) | b9a6060 |
 | 2 | Waterfront opposite Main Bazaar | DONE | 1.4 -> 3.2 (11 pairs) | acb2efe |
 | 3 | Old town core (file 02): Ewe Hai Street only | DONE: Ewe Hai Street rebuilt; Carpenter, China, Bishopsgate surveyed and left | 1.6 -> 3.1 (7 pairs) | 9f9270a |
-| 4 | Padungan and the east (file 03): Jalan Padungan west of the gate, the gate | DONE for that street; the Cat Column junction surveyed and left; the rest of file 03 not looked at | 2.2 -> 3.2 (6 fixed pairs; 2.1 -> 2.9 over all 8) | see `git log` ("Street fix 4") |
-| 5 | West, north bank, south (files 04, 05): systemic generator fixes | not started | | |
+| 4 | Padungan and the east (file 03): Jalan Padungan west of the gate, the gate | DONE for that street; the Cat Column junction surveyed and left; the rest of file 03 not looked at | 2.2 -> 3.2 (6 fixed pairs; 2.1 -> 2.9 over all 8) | 7e6ae4f |
+| 5 | West, north bank, south (files 04, 05): systemic generator fixes | DONE: two generator fixes, flags `shoprows` and `bwkerb`; the other repeating gaps listed and left | blind pairs 2.8 -> 3.3 (6 pairs; after chosen 4 times, no difference twice) | see `git log` ("Street fix 5") |
 
 ## 1. Main Bazaar shophouse row
 
@@ -47,6 +47,16 @@ Flag: `streetfix` (on by default in a browser, `?streetfix=0` = the build before
 - The research text has `east-padungan-18` looking east; it looks west, back through the gate.
 - Not looked at in file 03: the east end of the waterfront, Jalan Song Thian Cheok, Ban Hock Road, the hotel blocks.
 
+## 5. The west, the north bank and the south: two generator fixes
+
+- These parts are generator-made, so the fixes are in the generators and change the whole city. 13 dashcam photographs of files 04 and 05 were matched with game cameras (`tools/dev/street-fix/p5-views.mts`); the two differences that repeat most were fixed, each behind its own flag (`docs/FLAGS.md`).
+- `shoprows`: every generic shophouse block is drawn lot by lot on its street walls (one paint per 5 m lot from the photographed paints, stepped parapet, pilaster bands, a canopy with a fascia per lot where there is room). The lot-by-lot frontage of MAP-REALISM-03 phase 2 existed for one rectangle in Padungan only; it now covers 7,197 of the 7,310 shophouse blocks (70,664 lots), with a wider rule for what counts as a street wall. `?shoprows=0` is the build before.
+- `bwkerb`: the kerbs of trunk, primary and secondary roads are white with black blocks. Not on the Low preset. `?bwkerb=0` is the build before.
+- Pairs: `generators/pairs/pairs.jpg`, `generators/pairs/<view>.jpg`. Gap list and scores: `generators/GAPS.md`; details and numbers: `generators/NOTES.md`.
+- Scores are from a blind test this time (`tools/dev/blind-pair.ts`, sides shuffled, judged by a second model that did not know which side was which): the new build was chosen in 4 of 6 views, no difference seen in 2 (far rows, and a road where the kerb alone does not carry the likeness), the old build never.
+- Budgets: the generic-building mesh of a dense shop chunk grows from about 3,000 to about 9,000 triangles near the camera (Satok -4_3: 3,302 -> 9,172; Penrissen -5_21: 1,935 -> 4,627); far chunks are identical. The whole of a near chunk was not totalled, so the +12 % rule is not shown either way: the phone decides. No new mesh, material, texture or draw call. Unit 649 / 649 (one pinned count re-derived: chunk 0_0 +228 triangles), e2e 22 / 22 (`district`, `driving`, `landmarks`, `m5-padungan`), build OK.
+- Not done, seen in the same photographs: grass verges with hedges in place of the wide footpath beside main roads, signboards and name signs on the rows, parking in front of the rows, kampung lanes without kerb or drain, planted medians, yellow rumble bars. Tabuan Tranquility is outside the built world.
+
 ## Phone (Huawei, Low, full resolution, routes A, C, E, F; `perf-phone-1/`)
 
 Order on-1, off-1, off-2, on-2 (off = `?streetfix=0`). p95 frame time in ms; the median was about 17 ms in every run.
@@ -74,7 +84,9 @@ Order on-1, off-1, off-2, on-2 (off = `?streetfix=0`). p95 frame time in ms; the
 ## What is left
 
 - Old town: Wayang Street, India Street, Jalan Gambier (not looked at); Bishopsgate has no lantern string yet.
-- Padungan: the Cat Column junction, the rest of file 03 (section 4 above). Place 5 (the systemic generator fixes).
+- Padungan: the Cat Column junction, the rest of file 03 (section 4 above).
+- West, north bank, south: the repeating gaps not fixed (section 5 above); the painted kerb on the Low preset.
+- City-wide: a rain tree's crown draws black from directly below.
 - Waterfront: see the list above.
 - Main Bazaar: street clutter (cables, banners, hanging signs), board artwork, the plaster ornament of Nos 32 and 45, the side-street face of the corner block.
 
@@ -85,4 +97,5 @@ Order on-1, off-1, off-2, on-2 (off = `?streetfix=0`). p95 frame time in ms; the
 - Ewe Hai Street: the paint of the middle lots of both rows, the temple's plan, where the lantern strings hang.
 - Waterfront: the positions of the eight placed structures (good to about 8 m), and whether the 2019 kiosks still stand.
 - Jalan Padungan: the lots west of the white block, the number and stations of lantern strings and trees.
-- Scores are the author's own reading of before | after | photograph, not a blind test.
+- Which shop lot has which paint (drawn from the photographed paints by a hash), and whether every secondary road's kerb is painted.
+- Scores of places 1 to 4 are the author's own reading of before | after | photograph, not a blind test; place 5's six pairs were judged blind.

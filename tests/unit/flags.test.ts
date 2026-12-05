@@ -45,7 +45,7 @@ test('the result is frozen; getFlags reads location once; no location means all 
   const had = g.location;
   delete g.location;
   resetFlags();
-  assert.deepEqual({ ...getFlags() }, { v9: false, ux1: false, c1: false, char: false, m5: false, life: false, m7: false, roads: false, signals: false, inferredSignals: false, icons: false, places: false, nightlight: false, malls: false, saradise: false, airport: false, heights: false, canopy: false, realmap: false, streetfix: false, econ: false, ...Object.fromEntries(ECON_SYSTEMS.map((n) => [n, false])), lab: false });
+  assert.deepEqual({ ...getFlags() }, { v9: false, ux1: false, c1: false, char: false, m5: false, life: false, m7: false, roads: false, signals: false, inferredSignals: false, icons: false, places: false, nightlight: false, malls: false, saradise: false, airport: false, heights: false, canopy: false, realmap: false, streetfix: false, shoprows: false, bwkerb: false, econ: false, ...Object.fromEntries(ECON_SYSTEMS.map((n) => [n, false])), lab: false });
   assert.equal(roadsEnabled(), false);
   setRoads(true);
   assert.equal(roadsEnabled(), true);
