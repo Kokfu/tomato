@@ -14,7 +14,8 @@ import { wfReplaces } from './district/waterfrontKit.ts';
 import { ehReplaces } from './district/eweHai.ts';
 import { assertGeneric, isProtectedLandmark, mayHaveShopfront } from './landmarks/protect.ts';
 import { v5Exclusion } from '../v5/geo.ts';
-import { addFarTrees } from './VegetationBuilder.ts';
+import { addFarTrees, buildFarTreeImpostors } from './VegetationBuilder.ts';
+import { treeProto } from './treeProto.ts';
 import { typedBuildings } from './arch/buildingType.ts';
 import { addTypedBuilding } from './arch/TypedBuilding.ts';
 import { FRONTAGE, inFrontageExperiment, streetFrontage } from './arch/frontageRow.ts';
@@ -418,7 +419,14 @@ export function* buildBuildings(data: ChunkData, ctx: BuildContext): Generator<v
   }
   yield;
   // Far chunks carry no instanced trees: their crowns ride along in the plain wall mesh (N1-M2).
-  if (ctx.detail !== 'high') addFarTrees(data, ctx, walls);
+  if (ctx.detail !== 'high') {
+    if (treeProto().impostors) {
+      const imp = buildFarTreeImpostors(data, ctx);
+      if (imp) out.push(imp);
+    } else {
+      addFarTrees(data, ctx, walls);
+    }
+  }
   const wg = walls.build(true);
   if (wg) {
     const m = new THREE.Mesh(wg, ctx.detail === 'high' ? ctx.mats.wallsTextured : ctx.mats.wallsPlain);

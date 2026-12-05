@@ -19,6 +19,7 @@ import { roadsEnabled, roadWidthCm, ROAD_DEEP_TUNNEL, ROAD_ROUNDABOUT } from './
 import { v5Exclusion } from '../v5/geo.ts';
 import { canopyEnabled, canopyUnseen, crownRadius, decodeCanopy } from './canopy.ts';
 import { treeTone } from './landcover.ts';
+import { treeProto, buildLeafCardCrown, buildShadeDecalGeo, applyCheapCrownStyle } from './treeProto.ts';
 
 /** Tree forms (N1-M2). Species are not mapped anywhere: the mix stands in for Kuching's planting (inferred appearance). */
 export const TREE = { rain: 0, palm: 1, small: 2, forest: 3 } as const;
@@ -51,6 +52,7 @@ export const CANOPY_WOOD = { reach: 2.7, neighbours: 3, kerb: 8, deep: 24, sprea
 interface Kit {
   trunk: THREE.BufferGeometry; crown: THREE.BufferGeometry; palmTrunk: THREE.BufferGeometry; fronds: THREE.BufferGeometry;
   rainWood: THREE.BufferGeometry; rainCrown: THREE.BufferGeometry;
+  cardCrown?: THREE.BufferGeometry; cardRainCrown?: THREE.BufferGeometry; shadeDecal?: THREE.BufferGeometry;
 }
 let kit: Kit | null = null;
 
@@ -100,11 +102,15 @@ function limb(a: [number, number, number], b: [number, number, number], ra: numb
 }
 function shared(): Kit {
   if (kit) return kit;
+  const tp = treeProto();
   const trunk = new THREE.CylinderGeometry(0.14, 0.24, 1, 6, 1, true).translate(0, 0.5, 0);
   // Round-headed tree: a few overlapping low-poly lobes (100 triangles in total; trees are the most numerous objects
   // in view, so the budget per tree is small).
-  const lobes: [number, number, number, number][] = [[0, 0, 0, 1], [0.62, -0.12, 0.2, 0.68], [-0.5, -0.08, 0.42, 0.72], [-0.15, -0.1, -0.66, 0.66], [0.1, 0.42, 0.05, 0.6]];
-  const crown = shade(dome(merge(lobes.map(([x, y, z, r]) => new THREE.IcosahedronGeometry(r, 0).scale(1, 0.72, 1).rotateY(x * 2.1 + z).translate(x, y, z))), -0.5, 0.8), -0.7, 0.8, 0.5);
+  const lobes: [number, number, number, number][] = tp.cheap
+    ? [[0, 0.05, 0, 0.88], [0.58, -0.1, 0.24, 0.62], [-0.52, -0.06, 0.38, 0.66], [-0.14, -0.1, -0.62, 0.62], [0.16, 0.44, 0.06, 0.56], [-0.36, 0.32, -0.26, 0.48], [0.36, 0.24, -0.34, 0.46]]
+    : [[0, 0, 0, 1], [0.62, -0.12, 0.2, 0.68], [-0.5, -0.08, 0.42, 0.72], [-0.15, -0.1, -0.66, 0.66], [0.1, 0.42, 0.05, 0.6]];
+  const crownBase = dome(merge(lobes.map(([x, y, z, r]) => new THREE.IcosahedronGeometry(r, tp.cheap ? 1 : 0).scale(1, 0.72, 1).rotateY(x * 2.1 + z).translate(x, y, z))), -0.5, 0.8);
+  const crown = tp.cheap ? applyCheapCrownStyle(crownBase, -0.7, 0.85, 0.14) : shade(crownBase, -0.7, 0.8, 0.5);
   const palmTrunk = new THREE.CylinderGeometry(0.09, 0.16, 1, 5, 1, true).translate(0, 0.5, 0);
   // Coconut-palm crown: arching fronds, each a bent strip that droops toward the tip.
   const fr: THREE.BufferGeometry[] = [];
@@ -130,9 +136,17 @@ function shared(): Kit {
     limb([0, 0, 0], [0, 0.4, 0], 0.062, 0.042, 6),
     ...forks.map(([a, t]) => limb([0, 0.34, 0], [Math.cos(a) * 0.5, 0.74 + t * 0.06, Math.sin(a) * 0.5], 0.03, 0.012, 4)),
   ]);
-  const umbrella: [number, number, number, number][] = [[0, 0.86, 0, 0.6], [0.6, 0.8, 0.12, 0.52], [0.2, 0.8, 0.62, 0.5], [-0.52, 0.81, 0.36, 0.52], [-0.45, 0.8, -0.45, 0.5], [0.3, 0.8, -0.58, 0.5]];
-  const rainCrown = shade(dome(merge(umbrella.map(([x, y, z, r], i) => new THREE.IcosahedronGeometry(r, 1).scale(1, 0.26, 1).rotateY(i * 1.3).translate(x, y, z))), 0.55, 0.3), 0.66, 0.98, 0.42);
-  kit = { trunk, crown, palmTrunk, fronds, rainWood, rainCrown };
+  const umbrella: [number, number, number, number][] = tp.cheap
+    ? [[0.04, 0.89, -0.04, 0.48], [0.64, 0.81, 0.14, 0.42], [0.22, 0.82, 0.66, 0.40], [-0.56, 0.82, 0.38, 0.42], [-0.48, 0.80, -0.46, 0.40], [0.34, 0.81, -0.60, 0.38], [-0.14, 0.92, 0.26, 0.34], [0.36, 0.90, -0.18, 0.32]]
+    : [[0, 0.86, 0, 0.6], [0.6, 0.8, 0.12, 0.52], [0.2, 0.8, 0.62, 0.5], [-0.52, 0.81, 0.36, 0.52], [-0.45, 0.8, -0.45, 0.5], [0.3, 0.8, -0.58, 0.5]];
+  const rainBase = dome(merge(umbrella.map(([x, y, z, r], i) => new THREE.IcosahedronGeometry(r, 1).scale(1, 0.26, 1).rotateY(i * 1.3).translate(x, y, z))), 0.55, 0.3);
+  const rainCrown = tp.cheap ? applyCheapCrownStyle(rainBase, 0.66, 0.98, 0.14) : shade(rainBase, 0.66, 0.98, 0.42);
+  kit = {
+    trunk, crown, palmTrunk, fronds, rainWood, rainCrown,
+    cardCrown: tp.cards ? buildLeafCardCrown(false) : undefined,
+    cardRainCrown: tp.cards ? buildLeafCardCrown(true) : undefined,
+    shadeDecal: tp.decals ? buildShadeDecalGeo() : undefined,
+  };
   return kit;
 }
 function hash(x: number, z: number): number {
@@ -439,6 +453,12 @@ function crownColour(t: TreeSite, c: THREE.Color, tone: readonly number[] | null
   return c;
 }
 function leafColour(t: TreeSite, c: THREE.Color): THREE.Color {
+  if (treeProto().cheap) {
+    if (t.kind === TREE.rain) return c.setHSL(0.24 + t.b * 0.08, 0.36 + t.a * 0.20, 0.19 + t.b * 0.11);
+    if (t.kind === TREE.palm) return c.setHSL(0.23 + t.b * 0.07, 0.46 + t.a * 0.14, 0.25 + t.a * 0.10);
+    if (t.kind === TREE.small) return c.setHSL(0.21 + t.b * 0.13, 0.42 + t.a * 0.22, 0.23 + t.b * 0.13);
+    return c.setHSL(0.25 + t.b * 0.10, 0.38 + t.a * 0.22, 0.18 + t.b * 0.12);
+  }
   if (t.kind === TREE.rain) return c.setHSL(0.27 + t.b * 0.04, 0.4 + t.a * 0.12, 0.2 + t.b * 0.07);
   if (t.kind === TREE.palm) return c.setHSL(0.25 + t.b * 0.05, 0.5, 0.27 + t.a * 0.08);
   if (t.kind === TREE.small) return c.setHSL(0.24 + t.b * 0.09, 0.48 + t.a * 0.16, 0.26 + t.b * 0.1);
@@ -452,20 +472,22 @@ const BARK = new THREE.Color(0x9a8468);
  * Low preset: every tree of the chunk baked into ONE mesh (the plain vertex-colour furniture material), so trees cost
  * a phone one draw call per chunk instead of up to six. Same shapes and colours, without the leaf-noise shading.
  */
-function bakeTrees(parts: { geo: THREE.BufferGeometry; matrix: THREE.Matrix4; colour: THREE.Color }[], ctx: BuildContext): THREE.Mesh {
+function bakeTrees(parts: { geo: THREE.BufferGeometry; matrix: THREE.Matrix4; colour: THREE.Color }[], ctx: BuildContext, mat: THREE.Material = ctx.mats.furniture, keepUv = false): THREE.Mesh {
   let nv = 0, ni = 0;
   for (const p of parts) { nv += p.geo.getAttribute('position').count; ni += p.geo.index!.count; }
   const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), col = new Float32Array(nv * 3), idx = new Uint32Array(ni);
+  const uv = keepUv ? new Float32Array(nv * 2) : null;
   const v = new THREE.Vector3(), nm = new THREE.Matrix3();
   let o = 0, io = 0;
   for (const { geo, matrix, colour } of parts) {
-    const gp = geo.getAttribute('position'), gn = geo.getAttribute('normal'), gc = geo.getAttribute('color'), gi = geo.index!.array;
+    const gp = geo.getAttribute('position'), gn = geo.getAttribute('normal'), gc = geo.getAttribute('color'), gu = keepUv ? geo.getAttribute('uv') : null, gi = geo.index!.array;
     nm.getNormalMatrix(matrix);
     for (let i = 0; i < gp.count; i++) {
       v.fromBufferAttribute(gp, i).applyMatrix4(matrix).toArray(pos, (o + i) * 3);
       v.fromBufferAttribute(gn, i).applyMatrix3(nm).normalize().toArray(nor, (o + i) * 3);
-      const k = gc ? gc.getX(i) : 1;
-      col[(o + i) * 3] = colour.r * k; col[(o + i) * 3 + 1] = colour.g * k; col[(o + i) * 3 + 2] = colour.b * k;
+      const kx = gc ? gc.getX(i) : 1, ky = gc ? gc.getY(i) : 1, kz = gc ? gc.getZ(i) : 1;
+      col[(o + i) * 3] = colour.r * kx; col[(o + i) * 3 + 1] = colour.g * ky; col[(o + i) * 3 + 2] = colour.b * kz;
+      if (uv && gu) { uv[(o + i) * 2] = gu.getX(i); uv[(o + i) * 2 + 1] = gu.getY(i); }
     }
     for (let i = 0; i < gi.length; i++) idx[io + i] = gi[i] + o;
     o += gp.count; io += gi.length;
@@ -474,9 +496,10 @@ function bakeTrees(parts: { geo: THREE.BufferGeometry; matrix: THREE.Matrix4; co
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  if (uv) g.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
   g.setIndex(new THREE.BufferAttribute(nv > 65535 ? idx : new Uint16Array(idx), 1));
   g.computeBoundingSphere();
-  return new THREE.Mesh(g, ctx.mats.furniture);
+  return new THREE.Mesh(g, mat);
 }
 
 /** Trees of a nearby (high-detail) chunk: at most six instanced meshes whatever the number of trees (one baked mesh on Low). */
@@ -485,26 +508,39 @@ export function buildVegetation(data: ChunkData, ctx: BuildContext): THREE.Objec
   // hand-built places and unobserved cells (`cm`) keep their planting's colours too
   const toneAt = (t: TreeSite) => (tone && !canopyUnseen(data.cm, t.x, t.z) ? tone : null);
   if (!sites.length) return [];
+  const tp = treeProto();
   if (ctx.quality.name === 'low') {
     const k = shared(), parts: { geo: THREE.BufferGeometry; matrix: THREE.Matrix4; colour: THREE.Color }[] = [];
-    const q = new THREE.Quaternion(), ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE;
-    const add = (geo: THREE.BufferGeometry, x: number, y: number, z: number, sx: number, sy: number, sz: number, colour: THREE.Color) =>
-      parts.push({ geo, matrix: new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(sx, sy, sz)), colour });
+    const cardParts: { geo: THREE.BufferGeometry; matrix: THREE.Matrix4; colour: THREE.Color }[] = [];
+    const decalParts: { geo: THREE.BufferGeometry; matrix: THREE.Matrix4; colour: THREE.Color }[] = [];
+    const q = new THREE.Quaternion(), qId = new THREE.Quaternion(), ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE;
+    const white = new THREE.Color(1, 1, 1);
+    const add = (dst: typeof parts, geo: THREE.BufferGeometry, x: number, y: number, z: number, sx: number, sy: number, sz: number, colour: THREE.Color, rot = q) =>
+      dst.push({ geo, matrix: new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), rot, new THREE.Vector3(sx, sy, sz)), colour });
     for (const t of sites) {
       const { h, r, ry, cy, girth } = measure(t), y = ctx.height.sample(ox + t.x, oz + t.z), leaf = crownColour(t, new THREE.Color(), toneAt(t));
       q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, t.a * 6.283);
       if (t.kind === TREE.rain) {
-        add(k.rainWood, t.x, y, t.z, r, h, r, BARK.clone().multiplyScalar(0.55));
-        add(k.rainCrown, t.x, y, t.z, r, h, r, leaf);
+        add(parts, k.rainWood, t.x, y, t.z, r, h, r, BARK.clone().multiplyScalar(0.55));
+        if (tp.cardsAll && k.cardRainCrown) add(cardParts, k.cardRainCrown, t.x, y, t.z, r, h, r, leaf);
+        else add(parts, k.rainCrown, t.x, y, t.z, r, h, r, leaf);
       } else if (t.kind === TREE.palm) {
-        add(k.palmTrunk, t.x, y, t.z, 1, h, 1, BARK);
-        add(k.fronds, t.x, y + h, t.z, r, r, r, leaf);
+        add(parts, k.palmTrunk, t.x, y, t.z, 1, h, 1, BARK);
+        add(parts, k.fronds, t.x, y + h, t.z, r, r, r, leaf);
       } else {
-        add(k.trunk, t.x, y, t.z, girth, h, girth, BARK.clone().multiplyScalar(0.8));
-        add(k.crown, t.x, y + cy, t.z, r, ry, r, leaf);
+        add(parts, k.trunk, t.x, y, t.z, girth, h, girth, BARK.clone().multiplyScalar(0.8));
+        if (tp.cardsAll && k.cardCrown) add(cardParts, k.cardCrown, t.x, y + cy, t.z, r, ry, r, leaf);
+        else add(parts, k.crown, t.x, y + cy, t.z, r, ry, r, leaf);
+      }
+      if (tp.decals && k.shadeDecal) {
+        const sr = t.kind === TREE.palm ? r * 0.75 : t.kind === TREE.rain ? r * 1.05 : r * 0.95;
+        add(decalParts, k.shadeDecal, t.x, y + 0.06, t.z, sr, 1, sr, white, qId);
       }
     }
-    return [bakeTrees(parts, ctx)];
+    const outLow: THREE.Object3D[] = [bakeTrees(parts, ctx)];
+    if (cardParts.length) outLow.push(bakeTrees(cardParts, ctx, ctx.mats.treeCards, true));
+    if (decalParts.length) { const dm = bakeTrees(decalParts, ctx, ctx.mats.treeDecals, true); dm.renderOrder = 5; outLow.push(dm); }
+    return outLow;
   }
   const k = shared(), count = [0, 0, 0, 0];
   for (const t of sites) count[t.kind]++;
@@ -514,15 +550,22 @@ export function buildVegetation(data: ChunkData, ctx: BuildContext): THREE.Objec
     return m;
   };
   const round = count[TREE.small] + count[TREE.forest];
-  const trunks = mk(k.trunk, ctx.mats.trunk, round), crowns = mk(k.crown, ctx.mats.crown, round);
+  const useCards = tp.cards && !!k.cardCrown && !!k.cardRainCrown;
+  const trunks = mk(k.trunk, ctx.mats.trunk, round), crowns = mk(useCards ? k.cardCrown! : k.crown, useCards ? ctx.mats.treeCards : ctx.mats.crown, round);
   const ptrunks = mk(k.palmTrunk, ctx.mats.trunk, count[TREE.palm]), fronds = mk(k.fronds, ctx.mats.frond, count[TREE.palm]);
-  const rwood = mk(k.rainWood, ctx.mats.trunk, count[TREE.rain]), rcrowns = mk(k.rainCrown, ctx.mats.crown, count[TREE.rain]);
-  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color();
+  const rwood = mk(k.rainWood, ctx.mats.trunk, count[TREE.rain]), rcrowns = mk(useCards ? k.cardRainCrown! : k.rainCrown, useCards ? ctx.mats.treeCards : ctx.mats.crown, count[TREE.rain]);
+  const decals = tp.decals && k.shadeDecal ? mk(k.shadeDecal, ctx.mats.treeDecals, sites.length) : null;
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), qId = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color();
   const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE;
-  let it = 0, ip = 0, ir = 0;
+  let it = 0, ip = 0, ir = 0, id = 0;
   for (const t of sites) {
     const { h, r, ry, cy, girth } = measure(t), y = ctx.height.sample(ox + t.x, oz + t.z);
     q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, t.a * 6.283);
+    if (decals) {
+      const sr = t.kind === TREE.palm ? r * 0.75 : t.kind === TREE.rain ? r * 1.05 : r * 0.95;
+      m.compose(p.set(t.x, y + 0.06, t.z), qId, s.set(sr, 1, sr));
+      decals.setMatrixAt(id++, m);
+    }
     if (t.kind === TREE.rain) {
       m.compose(p.set(t.x, y, t.z), q, s.set(r, h, r));
       rwood.setMatrixAt(ir, m);
@@ -558,6 +601,12 @@ export function buildVegetation(data: ChunkData, ctx: BuildContext): THREE.Objec
     mesh.computeBoundingSphere();
     out.push(mesh);
   }
+  if (decals) {
+    decals.instanceMatrix.needsUpdate = true;
+    decals.renderOrder = 5;
+    decals.computeBoundingSphere();
+    out.push(decals);
+  }
   return out;
 }
 
@@ -580,4 +629,40 @@ export function addFarTrees(data: ChunkData, ctx: BuildContext, buf: GeoBuf): vo
     for (let i = 0; i < 4; i++) { const a = a0 + i * 1.5708, cx = Math.cos(a), cz = Math.sin(a); buf.vert(t.x + cx * w, cy, t.z + cz * w, cx * 0.6, 0.8, cz * 0.6, low.clone().lerp(top, 0.6)); }
     for (let i = 0; i < 4; i++) { const a = n + 2 + i, b = n + 2 + ((i + 1) % 4); buf.tri(n, b, a); buf.tri(n + 1, a, b); }
   }
+}
+
+/** PROTOTYPE (?treeproto=impostors): 2 crossed alpha-tested quads (4 tris/tree) in a separate chunk mesh. */
+export function buildFarTreeImpostors(data: ChunkData, ctx: BuildContext): THREE.Mesh | null {
+  const sites = treeSites(data, ctx, true);
+  if (!sites.length) return null;
+  const tone = treeTone(data.lc), toneAt = (t: TreeSite) => (tone && !canopyUnseen(data.cm, t.x, t.z) ? tone : null);
+  const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE, col = new THREE.Color();
+  const pos: number[] = [], nor: number[] = [], clr: number[] = [], uv: number[] = [], idx: number[] = [];
+  for (const t of sites) {
+    const s = measure(t), y = ctx.height.sample(ox + t.x, oz + t.z);
+    const topH = treeTop(t), w = (t.kind === TREE.rain ? s.r * 1.1 : s.r) * 1.1;
+    crownColour(t, col, toneAt(t));
+    // Boost colour slightly because impostor texture carries internal dark/light shading
+    const cr = Math.min(1, col.r * 1.45), cg = Math.min(1, col.g * 1.45), cb = Math.min(1, col.b * 1.45);
+    const a0 = t.a * Math.PI;
+    for (let p = 0; p < 2; p++) {
+      const a = a0 + p * (Math.PI / 2), dx = Math.cos(a) * w, dz = Math.sin(a) * w;
+      const base = pos.length / 3;
+      const y0 = y, y1 = y + topH;
+      pos.push(t.x - dx, y0, t.z - dz, t.x + dx, y0, t.z + dz, t.x + dx, y1, t.z + dz, t.x - dx, y1, t.z - dz);
+      // Upward-biased normals so crossed quads never render black at High
+      nor.push(0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1, 0);
+      clr.push(cr * 0.72, cg * 0.76, cb * 0.80, cr * 0.72, cg * 0.76, cb * 0.80, cr, cg, cb, cr, cg, cb);
+      uv.push(0, 0, 1, 0, 1, 1, 0, 1);
+      idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+    }
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(clr, 3));
+  g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  g.setIndex(pos.length / 3 > 65535 ? new THREE.Uint32BufferAttribute(idx, 1) : new THREE.Uint16BufferAttribute(idx, 1));
+  g.computeBoundingSphere();
+  return new THREE.Mesh(g, ctx.mats.treeImpostors);
 }

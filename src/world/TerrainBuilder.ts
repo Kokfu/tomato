@@ -9,6 +9,7 @@ import { roadsEnabled, roadWidthCm, ROAD_DEEP_TUNNEL } from './roadsFlag.ts';
 import { paintAirfield } from './district/airport.ts';
 import { canopyEnabled, crownRadius, decodeCanopy } from './canopy.ts';
 import { realMapEnabled, decodeLandCover, vegLayer, bareLayer, builtLayer, LC_COLOURS, LC_NODES, LC_STEP, type LandCoverNode } from './landcover.ts';
+import { treeProto } from './treeProto.ts';
 
 /**
  * Hues of the land-use map (N1-M2). The terrain shader reads the surface from the hue: green = grass, warm = bare earth
@@ -140,6 +141,22 @@ function* groundTexture(data: ChunkData, size: number): Generator<void, THREE.Ca
     yield;
   }
   if (stationOfChunk(data)) paintDistrict(g, data, size);
+  // PROTOTYPE (?treeproto=cheap): zero-overdraw soft shade patches baked into the chunk's terrain texture.
+  if (treeProto().cheap && canopyEnabled() && data.ct) {
+    const crowns = decodeCanopy(data.ct), spread = data.cs ?? 1;
+    g.fillStyle = '#0e1e18';
+    for (const [grow, alpha] of [[0.95, 0.16], [0.62, 0.18]]) {
+      g.globalAlpha = alpha;
+      g.beginPath();
+      for (const t of crowns) {
+        const x = t.x * QUANT * s, z = t.z * QUANT * s, r = crownRadius(t.h) * spread * grow * QUANT * s;
+        g.moveTo(x + r, z);
+        g.arc(x, z, r, 0, Math.PI * 2);
+      }
+      g.fill();
+    }
+    g.globalAlpha = 1;
+  }
   const t = new THREE.CanvasTexture(c);
   t.flipY = false;
   t.colorSpace = THREE.SRGBColorSpace;

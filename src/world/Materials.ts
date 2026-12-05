@@ -7,6 +7,7 @@ import { NL, ROOF, WET_PARS, fadeInHaze, litAtNight, markNoRoof, nightLightEnabl
 import { signAtlas } from './arch/SignAtlas.ts';
 import { flatGroundTextures, GROUND_MEAN } from './GroundTextures.ts';
 import type { GroundTextures } from './GroundTextures.ts';
+import { treeProto, makeLeafCardTexture, makeShadeDecalTexture, makeImpostorTexture } from './treeProto.ts';
 
 /** Growable buffers for building merged geometry. */
 /**
@@ -242,6 +243,13 @@ const DETAIL = {
     float lf = k3n(p.xz * 1.7 + p.y * 2.3) * 0.6 + k3n(p.xz * 5.5 - p.y * 4.1) * 0.4;
     col *= 0.62 + 0.8 * lf;
     col = mix(col, col * vec3(1.15, 1.2, 0.8), smoothstep(0.55, 0.85, lf) * 0.5);`,
+  foliage3d: /* glsl */ `
+    float lf = k3n(p.xz * 1.8 + vec2(p.y * 1.3, -p.y * 1.9)) * 0.55 + k3n(p.xy * 4.2 + p.z * 2.7) * 0.45;
+    col *= 0.68 + 0.68 * lf;
+    col = mix(col * vec3(0.84, 0.94, 1.04), col * vec3(1.16, 1.18, 0.78), smoothstep(0.32, 0.78, lf));`,
+  bark: /* glsl */ `
+    float bk = k3n(vec2(atan(n.z, n.x) * 3.5 + p.x * 0.7, p.y * 1.9)) * 0.65 + k3n(p.xz * 4.0 + vec2(0.0, p.y * 5.0)) * 0.35;
+    col *= 0.72 + 0.5 * bk;`,
   concrete: /* glsl */ `
     col *= 0.88 + 0.2 * k3n(p.xz * 0.9 + p.y * 1.7);`,
 };
@@ -345,6 +353,9 @@ export class Materials {
   /** District (high-fidelity) facades: vertex colour x heritage atlas. Created on first use. */
   private heritageMat: THREE.MeshLambertMaterial | null = null;
   private signMat: THREE.MeshLambertMaterial | null = null;
+  private treeCardsMat: THREE.MeshLambertMaterial | null = null;
+  private treeDecalsMat: THREE.MeshBasicMaterial | null = null;
+  private treeImpostorsMat: THREE.MeshLambertMaterial | null = null;
   private smallTextures: boolean;
   /** Ground photographs (CC0, docs/ASSETS.md) and the uniforms that hand them to the shaders. */
   readonly ground: GroundTextures;
@@ -452,10 +463,37 @@ export class Materials {
         .replace('#include <common>', `#include <common>${ENV_PARS}`)
         .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.85, 0.6) * (uNight * 0.3);');
     });
-    this.trunk = new THREE.MeshLambertMaterial({ color: 0x9a8468 }); // multiplied by each tree's bark colour
-    this.crown = withDetail(new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true }), 'foliage');
-    this.frond = withDetail(new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, side: THREE.DoubleSide }), 'foliage');
-    this.foliage = withDetail(new THREE.MeshLambertMaterial({ vertexColors: true }), 'foliage');
+    const tp = treeProto();
+    const folKey = tp.cheap ? 'foliage3d' : 'foliage';
+    this.trunk = tp.cheap
+      ? withDetail(new THREE.MeshLambertMaterial({ color: 0x9a8468 }), 'bark')
+      : new THREE.MeshLambertMaterial({ color: 0x9a8468 }); // multiplied by each tree's bark colour
+    this.crown = withDetail(new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true }), folKey);
+    this.frond = withDetail(new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, side: THREE.DoubleSide }), folKey);
+    if (tp.cheap) {
+      const addSway = (mat: THREE.MeshLambertMaterial, key: string, amp: number) =>
+        patch(mat, key, (shader) => {
+          shader.vertexShader = shader.vertexShader
+            .replace('#include <common>', '#include <common>\nuniform float uEnvTime;\nuniform float uRain;')
+            .replace(
+              '#include <begin_vertex>',
+              `#include <begin_vertex>
+              { vec3 swBase = vec3(0.0);
+                #ifdef USE_INSTANCING
+                  swBase = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+                #else
+                  swBase = (modelMatrix * vec4(transformed, 1.0)).xyz;
+                #endif
+                float swPh = swBase.x * 0.13 + swBase.z * 0.17 + uEnvTime * 1.0472;
+                float swW = ${amp.toFixed(3)} * (1.0 + uRain * 1.4) * clamp(transformed.y * 0.6 + 0.5, 0.0, 1.2);
+                transformed.x += sin(swPh + transformed.y * 1.4) * swW;
+                transformed.z += cos(swPh * 0.8 + transformed.x * 1.2) * swW * 0.7; }`,
+            );
+        });
+      addSway(this.crown, 'k3d-crown-sway', 0.045);
+      addSway(this.frond, 'k3d-frond-sway', 0.075);
+    }
+    this.foliage = withDetail(new THREE.MeshLambertMaterial({ vertexColors: true }), folKey);
     this.furniture = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     // N2-M3: `lampGlow` draws both street-lamp heads (`sig.x == 0`, warm sodium at night) and synchronised R/A/G
     // traffic-signal lenses (`sig.x >= 2`: `(jctId * 2 + group) + 2`, `sig.y`: `0 = red, 1 = amber, 2 = green`),
@@ -530,6 +568,47 @@ export class Materials {
   get signs(): THREE.MeshLambertMaterial {
     if (!this.signMat) this.signMat = litAtNight(new THREE.MeshLambertMaterial({ map: signAtlas(), alphaTest: 0.5 }), 'k3d-signs-nl');
     return this.signMat;
+  }
+
+  /** PROTOTYPE: alpha-tested leaf cards (?treeproto=cards|cards_all). */
+  get treeCards(): THREE.MeshLambertMaterial {
+    if (!this.treeCardsMat) {
+      this.treeCardsMat = new THREE.MeshLambertMaterial({
+        map: makeLeafCardTexture(),
+        vertexColors: true,
+        alphaTest: 0.5,
+        side: THREE.DoubleSide,
+      });
+    }
+    return this.treeCardsMat;
+  }
+
+  /** PROTOTYPE: alpha-blended soft ground shade decals (?treeproto=decals). */
+  get treeDecals(): THREE.MeshBasicMaterial {
+    if (!this.treeDecalsMat) {
+      this.treeDecalsMat = new THREE.MeshBasicMaterial({
+        map: makeShadeDecalTexture(),
+        transparent: true,
+        depthWrite: false,
+        polygonOffset: true,
+        polygonOffsetFactor: -5,
+        polygonOffsetUnits: -20,
+      });
+    }
+    return this.treeDecalsMat;
+  }
+
+  /** PROTOTYPE: alpha-tested far-tree crossed-quad impostors (?treeproto=impostors). */
+  get treeImpostors(): THREE.MeshLambertMaterial {
+    if (!this.treeImpostorsMat) {
+      this.treeImpostorsMat = new THREE.MeshLambertMaterial({
+        map: makeImpostorTexture(),
+        vertexColors: true,
+        alphaTest: 0.5,
+        side: THREE.DoubleSide,
+      });
+    }
+    return this.treeImpostorsMat;
   }
 
   /** Terrain material (one per chunk because each chunk owns its land-use texture). */
