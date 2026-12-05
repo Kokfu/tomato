@@ -91,13 +91,23 @@ Order on-1, off-1, off-2, on-2 (off = `?streetfix=0`). p95 frame time in ms; the
 | F fast trunk | 37.5 | 34.0 | 33.8 | 32.1 |
 
   C and E: no change. A and F read 1 to 3 ms higher with place 4 on, and the two arms do not overlap. That is not explained by what is drawn: route A stands on Jalan China, 1.3 km from the changed street, and both arms draw the same scene there (425 thousand triangles, 112 or 113 draw calls; F 125 thousand and 108 or 109). A is a 10 second sample, and it measured 35 to 37 ms in both arms of the two earlier A/Bs. Recorded as measured: not shown to be free, not shown to cost. A repeat of A and F would settle it.
-- Place 5 (`shoprows`, `bwkerb`), fourth A/B, off = `?shoprows=0&bwkerb=0` (`perf-phone-4/`): started at about 09:05 on 2026-12-05 and still running when this was written. The painted kerb is not drawn on Low, so on the phone it measures the shop rows. Table: `python tools/dev/street-fix/phone-table.py docs/realism/street-fix/perf-phone-4`. **Phone A/B of place 5 owed in this file.**
+- Place 5 (`shoprows`, `bwkerb`), fourth A/B, same order, off = `?shoprows=0&bwkerb=0` (`perf-phone-4/`), p95 ms; the median was 16.8 to 18.0 ms in every run:
+
+| Route | on-1 | on-2 | off-1 | off-2 |
+|---|---|---|---|---|
+| A stationary | 35.3 | 36.0 | 37.1 | 35.7 |
+| C block loop | 33.2 | 32.9 | 33.3 | 33.2 |
+| E central loop | 29.6 | 31.2 | 29.4 | 29.5 |
+| F fast trunk | 36.8 | 35.5 | 34.3 | 37.1 |
+
+  No measurable change on these routes: every on / off difference is inside the spread of one arm. Two limits. The painted kerb is not drawn on Low, so this measures the shop rows only. And the four routes run through the old town and along a trunk road, where there are few generic shop blocks: the most triangles drawn are the same in both arms (A 426 / 425 thousand, C 486 / 487, E 569 / 568, F 125 / 123). The dense shop districts (Satok, Penrissen) are on no bench route, so their cost on the phone is not measured.
+  This build has place 4 in both arms and A reads 35.3 to 37.1 ms in all four runs: the 33.9 and 34.7 of place 4's off arm look like the odd ones out, which points to run-to-run spread for that A/B's difference on A (F is still open).
 
 ## What is left
 
 - Old town: Wayang Street, India Street, Jalan Gambier (not looked at); Bishopsgate has no lantern string yet.
 - Padungan: the Cat Column junction, the rest of file 03 (section 4 above).
-- West, north bank, south: the repeating gaps not fixed (section 5 above); the painted kerb on the Low preset.
+- West, north bank, south: the repeating gaps not fixed (section 5 above); the painted kerb on the Low preset; a phone measurement in a dense shop district (no bench route goes through one).
 - City-wide: a rain tree's crown draws black from directly below.
 - Waterfront: see the list above.
 - Main Bazaar: street clutter (cables, banners, hanging signs), board artwork, the plaster ornament of Nos 32 and 45, the side-street face of the corner block.

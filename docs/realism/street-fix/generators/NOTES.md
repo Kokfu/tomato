@@ -16,6 +16,7 @@ These places are generator-made, so nothing here is built by hand: the two diffe
 
 - 7,310 shophouse blocks in the 1,316 chunks; 7,197 get at least one street wall, 70,664 lots in all; the densest chunk (-4_3, Satok) has 485 lots (`tools/dev/street-fix/p5-survey.mts --count`).
 - Building triangles of a near chunk, off -> on: -4_2 (Satok) 2,970 -> 8,634; -4_3 3,302 -> 9,172; -5_21 (Penrissen) 1,935 -> 4,627. That is the generic-building mesh alone, which is small; the whole of a near chunk (roads, kerbs, trees, furniture, life) was not totalled, so the brief's "+12 % of the place's chunks" is not shown either way. No new mesh, material, texture or draw call.
+- Phone A/B (`../perf-phone-4/`, off = `?shoprows=0&bwkerb=0`): no measurable change on routes A, C, E, F, but those routes pass few shop blocks (the same triangle counts in both arms) and the kerb is not drawn on Low: the dense shop districts are not measured on the phone. Table in `../PROGRESS.md`.
 - Painted kerbs: 4 triangles a block; chunk 0_0 (old town) gains 228 triangles in all from both fixes (the pin of `tests/unit/c1-flag.test.ts`).
 
 ## What the photographs do not settle
