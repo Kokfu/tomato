@@ -213,7 +213,7 @@ Notes: `trees/NOTES.md`; gap list, scores and both blind rounds: `trees/GAPS.md`
 | F fast trunk | 20.8 | 20.7 | 20.3 | 20.6 | 164 / 131 |
 
 Median 16.7 to 18.2 ms in every arm. **No measurable change**: the two arms differ by less than the two runs of one arm on A, C and E; on F the trees arm is 0.3 ms slower at p95 (20.75 against 20.45), with 25 % more triangles on that route (the royal palm rows and roadside woods), still inside the 33 ms frame. Routes A and C read 35 and 33 ms in both arms, as in round 1's four benches: that is the phone's known state on those routes, not this change.
-Caveats: the bench's build had the heavier rain tree (996 triangles; the committed one is 666), so the committed build costs less than measured; arm on-1 started with the phone's processor at 52 C after an aborted first attempt (its numbers match on-2, so it is kept); the desktop was taking shots during the bench (it only serves the files).
+Caveats: the bench's build had the heavier rain tree (996 triangles; the committed one is 666), so the committed build costs less than measured; the first attempt failed with the phone's screen off (the page never became ready); the phone was woken and all four arms are from the retry, whose arm on-1 started with the processor above the 42 C cool-down target (45 to 47 C; its numbers match on-2, so it is kept); the desktop was taking shots during the bench (it only serves the files).
 
 
 ## 10. The edge of Padang Merdeka (2.0 -> 2.8; the seven views of the Padang itself 2.1 -> 3.2)
@@ -225,4 +225,12 @@ Notes: `padang/NOTES.md`; gaps and scores: `padang/GAPS.md`; sheets: `padang/pai
 - **Honest limits.** Every giant is the kit's one rain tree, scaled: flatter than the real crowns, trunks upright and under the measured tops rather than at the kerb. Not done: the buildings round the Padang (the white colonial row on Jalan Barrack, Plaza Merdeka, the Post Office from this side), the path inside the lawn, the fence with white posts, the bend's brick pavement and hedge. Jalan McDougall's own kerbs are not next to the lawn and keep the generator's layout. No blind round for this place.
 - **Cost.** Low: +1 % to +6 % triangles in the eight views measured, no new draw call, material or texture. High: unchanged or lower (46 trees in the shadow and occlusion passes in place of 163). Chunk 0_0's pin -70.
 - Verify: typecheck clean; unit 684/684; e2e 21/21 (three timed out loading while the desktop was busy with shots and a build, and pass on an idle one); build OK.
-- Phone A/B (`OFFQ=pmfix=0`): **owed** (the phone was busy with the trees bench).
+- Phone A/B (`OFFQ=pmfix=0`): running at 23:30 into `perf-phone-6/`; PM_PHONE
+
+## Round 2: what is left (state at 23:30, 2026-12-05)
+
+Done so far this round: the two bugs, the trees package, place 10. Not started, in the brief's order:
+
+1. The rest of the old town core: the river road by the Courthouse (tents in place of the four houses by Square Tower, the white bank on Main Bazaar's corner, the paved square, the Brooke Memorial: `gambier/GAPS.md` 8 to 11); the buildings round Padang Merdeka (`padang/GAPS.md` 6 to 9); Jalan McDougall's kerbs, the fence with white posts.
+2. Padungan and the east (research file 03): the Cat Column junction and the Great Cat's garden bed (`padungan/GAPS.md` 11, 12), Jalan Padungan east of the gate, Tunku Abdul Rahman, Song Thian Cheok, Ban Hock, Pending, Tabuan.
+3. The repeating generator gaps (signboard bands, parking in front of shop rows, verges with hedges, planted medians, kampung lanes, `bwkerb` on Low), each behind a new flag with a blind verdict.
