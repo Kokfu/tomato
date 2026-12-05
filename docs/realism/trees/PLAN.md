@@ -125,7 +125,7 @@ All prototype measurements below were gathered on this branch (`antigravity/tree
 - **Draw calls:** **+1 per near chunk** (Low: +3 to +5 visible draw calls; High: +14 to +20 visible draw calls).
 - **Per-pixel cost:** **High overdraw** — every tree disc runs alpha-blended fragment shading over terrain/roads (worst in dense woods/verges where discs overlap 3–5× deep!). Also clips awkwardly under raised `RoadBuilder` carriageways unless raised further (which then causes floating-disc artifacts on slopes).
 - **Presets:** **Not recommended citywide.** If road shade is ever wanted on Low, restrict decals strictly to roadside/median `TREE.rain` only (2.4% of trees, zero overlap) — otherwise **use Option C1 (terrain-baked shade) instead**.
-- **Measured cost:** Desktop High: +14 calls (`padungan-median` 467→481), +10k tris. Low: +3–4 calls (`padungan-median` 73→77, `petra-jaya` 66→70). **Phone measurement owed** (Huawei occupied by another Claude `drive-bench` session throughout this run).
+- **Measured cost:** Desktop High: +14 calls (`padungan-median` 467→481), +10k tris. Low: +3–4 calls (`padungan-median` 73→77, `petra-jaya` 66→70). **Real phone (Huawei STK-L22, Low, A/C/E/F, 2 alternating pairs):** `avgCalls` +2.0..+4.0, p95 **+0.00 to +0.25 ms** (within noise; C +0.00 ms, F +0.00 ms, A +0.25 ms; E −0.80 ms raw / +0.15 ms vs clean base-1), mean −0.18 to +0.02 ms, JS render +0.06..+0.26 ms. Cheap enough that a targeted `TREE.rain`-only road-shade decal pass on Low is phone-safe, though Option C1 remains strictly better citywide (0 calls, 0 road-clipping artifacts).
 
 ### Option D — Procedural Bark Noise & Improved Trunk / Branch Geometry *(Zero overdraw)*
 - **Fixes:** Defect #5 (smooth tan cardboard tubes, rigid 3-stick rain tree forks, lollipop trunks).
@@ -176,9 +176,9 @@ All prototype measurements below were gathered on this branch (`antigravity/tree
   - Also attach a custom `alphaTest` `MeshDepthMaterial` (`mesh.customDepthMaterial`) so sun shadow maps cast **dappled leafy shadows** instead of solid quad squares!
 - **Triangles:** **FEWER** triangles than solid crowns! (`rainCrown` 480 → **32 tris**; `crown` 100 → **24 tris**; total `petra-jaya` High dropped **1.31M → 745k tris, −43%**; Low dropped **105k → 69k tris, −35%**!).
 - **Draw calls:** **+0 on Medium/High** (replaces `crown`/`rainCrown` in place); **+1 per near chunk on Low** (`cards_all`: 73 → 77 visible calls) because alpha-tested cards cannot merge into opaque `furniture`.
-- **Per-pixel cost:** **HIGH on Mali-G51 TBDR!** Alpha-test (`discard`) disables Early-Z hidden-surface removal and increases fragment overdraw 4–8× inside every overlapping card cluster. On desktop High (Intel UHD), it actually ran *faster* than baseline (`padang-merdeka-09` 39.8 → 46.3 fps, `padungan-median` 47.5 → 58.1 fps) because desktop High was bottlenecked on shadow-pass triangles — **do NOT extrapolate that to the phone**, where Mali-G51 is fragment/overdraw-bound!
-- **Presets:** **High and Medium ONLY** (after fixing the `GTAOPass` halo bug!), **NEVER on Low** unless a phone A/B proves ≤ +0.5 ms mean frame cost.
-- **Measured cost:** Desktop High: −43% tris, +0 calls, FPS +6 to +10 on High (noisy), **visual GTAO halo bug on High, clean on Low**. **Phone measurement owed** (`cards_all` vs base).
+- **Per-pixel cost:** **Lower than feared on Mali-G51 at Low (450×875)!** Alpha-test (`discard`) disables Early-Z and adds fragment overdraw inside overlapping card clusters, *but* cutting 15.5k–30k peak triangles (−4% to −17%) on the real phone completely offset the extra fragment work across all 4 driving/urban routes (A, C, E, F). On desktop High (Intel UHD), it also ran faster than baseline (`padang-merdeka-09` 39.8 → 46.3 fps, `padungan-median` 47.5 → 58.1 fps) because desktop High was bottlenecked on shadow-pass triangles. *(Caveat: A, C, E, F are urban/arterial routes; if enabling `cards_all` on 100% of trees on Low rather than `TREE.rain` only, verify on a dense-canopy standing scene like `M` Museum Hill.)*
+- **Presets:** **Low, Medium, and High** — safe for `TREE.rain` (2.4% of trees) on Low immediately; on **High** requires fixing the `GTAOPass` halo bug first!
+- **Measured cost:** Desktop High: −43% tris, +0 calls, FPS +6 to +10 on High (noisy), **visual GTAO halo bug on High, clean on Low**. **Real phone (Huawei STK-L22, Low, `cards_all` vs `base`, A/C/E/F, 2 alternating pairs):** `programsAtReady` 67→68, `avgCalls` +2.0..+3.0, `maxTrisK` **−15.5k to −30.0k (−4% to −17%)**; p95 **−0.10 to +0.10 ms** (flat), median −0.10 to +0.05 ms, **mean −0.02 to −0.21 ms (slightly faster on every route!)**, JS render +0.03..+0.22 ms.
 
 ### Option H — Alpha-Tested Flat Impostors for Far Trees *(Prototype `?treeproto=impostors`)*
 - **Fixes:** Defect #8 (replaces 8-tri distant octahedra with tree-shaped silhouettes) — proposed to "pay for near detail".
@@ -191,7 +191,7 @@ All prototype measurements below were gathered on this branch (`antigravity/tree
   - Low `padungan-median`: **73 → 76 calls (+3)**, `petra-jaya`: **66 → 70 calls (+4)**, `geo` +11–12.
 - **Per-pixel cost:** **Worse than baseline** — replaces 8 opaque triangles with alpha-tested (`discard`) quads over the horizon/skyline (disables Early-Z, risks GTAO halos on High, adds texture fetches).
 - **Verdict:** **DO NOT BUILD.** Fails its own premise: it does *not* pay for near detail — it explodes draw calls by +36..+74 on High and +3..+4 on Low while saving < 3% triangles and adding alpha-test fragments.
-- **Measured cost:** Desktop numbers alone already disqualify it; **phone measurement owed** only for archival completeness.
+- **Measured cost:** Desktop numbers alone already disqualify it; **real phone (Huawei STK-L22, Low, A/C/E/F, 2 alternating pairs)** confirms it was the **worst-performing** of the three prototypes: `programsAtReady` 67→68, `avgCalls` +0.5..+3.0 (`maxCalls` +2..+6), `maxTrisK` only −0.5k to −6.5k, while p95 regressed **+0.40 ms on A**, **+0.15 ms on E**, and **+0.35 ms on F** (C mean **+0.12 ms**). Firmly rejected.
 
 ---
 
@@ -221,22 +221,41 @@ All prototypes live on this branch (`antigravity/trees-plan`) as **throwaway mea
 
 ### Phone Measurements (Huawei STK-L22, Mali-G51, Low preset)
 
-- **Status: phone measurement owed.**
-- Checked `Get-CimInstance Win32_Process | ? CommandLine -match 'drive-bench'` before every planned run (15:00, 15:16, 15:30, 15:37, 15:42, 15:44): another Claude session was continuously running `tools/dev/drive-bench.ts` against `K7ENW19708002130` (`pr-bd84342`) for the entire session. Per the single-owner phone rule, the phone was never touched.
-- Ready-to-run commands once the phone is free (run from `C:\Kuching3D-trees` after `npx vite build`):
-  ```bash
-  # 1. Alpha-tested leaf cards on Low (worst-case Mali-G51 fragment/overdraw test)
-  SCEN=A,C,E,F RES="1" TAG=cards BASE=dist BASE_EXTRA="" EXTRA="--query=treeproto=cards_all" \
-    bash tools/dev/phone-bench.sh dist docs/realism/trees/perf-cards 2
+- **Device & harness:** Huawei STK-L22 (`K7ENW19708002130`), ANGLE (ARM, Mali-G51, OpenGL ES 3.2), Low preset (`pixelRatio 1.25`, CSS `360×700`, render buffer `450×875`), production `dist` build via `tools/dev/phone-bench.sh`, `SCEN=A,C,E,F`, `RES=1`, `COOL=36 COOL_CPU=42`, `BASE_EXTRA="--query=time=day&rain=off"`, `EXTRA="--query=time=day&rain=off&treeproto=<mode>"`, 2 alternating pairs (`base-1`, `on-1`, `base-2`, `on-2`) per prototype. Concise per-run summary JSON saved in `docs/realism/trees/phone-bench-summary.json`.
+- **Thermal stability:** `thermalStatus = 0` (zero OS throttling) across all 12 runs / 48 route executions. Battery stayed 33–37 °C (`cards_all`), 35–38 °C (`decals`), and 36–39 °C (`impostors`); GPU 50–66 °C.
 
-  # 2. Transparent ground shadow decals on Low
-  SCEN=A,C,E,F RES="1" TAG=decals BASE=dist BASE_EXTRA="" EXTRA="--query=treeproto=decals" \
-    bash tools/dev/phone-bench.sh dist docs/realism/trees/perf-decals 2
+#### 1. `base` vs `cards_all` (`?treeproto=cards_all`, `programsAtReady` 67 → 68)
 
-  # 3. Alpha-tested far-tree impostors on Low
-  SCEN=A,C,E,F RES="1" TAG=impostors BASE=dist BASE_EXTRA="" EXTRA="--query=treeproto=impostors" \
-    bash tools/dev/phone-bench.sh dist docs/realism/trees/perf-impostors 2
-  ```
+| Route | `base` p95 (r1, r2) | `cards_all` p95 (r1, r2) | Δ p95 | `base` med (r1, r2) | `cards_all` med (r1, r2) | Δ med | `base` mean (r1, r2) | `cards_all` mean (r1, r2) | Δ mean | avgCalls (base→on) | maxTrisK (base→on) |
+|---|---|---|---:|---|---|---:|---|---|---:|---:|---:|
+| **A** stationary | 35.7, 36.7 (36.20) | 36.3, 36.3 (36.30) | **+0.10 ms** | 17.7, 17.5 (17.60) | 17.3, 18.0 (17.65) | +0.05 ms | 20.98, 21.11 (21.05) | 20.84, 20.83 (20.84) | **−0.21 ms** | 112.0 → 114.5 (+2.5) | 425.0 → 409.5 (−15.5k) |
+| **C** block loop | 32.9, 33.0 (32.95) | 32.9, 32.8 (32.85) | **−0.10 ms** | 17.0, 16.8 (16.90) | 16.8, 16.8 (16.80) | −0.10 ms | 18.81, 18.72 (18.77) | 18.59, 18.58 (18.59) | **−0.18 ms** | 102.0 → 104.0 (+2.0) | 486.0 → 456.0 (−30.0k) |
+| **E** central loop | 21.6, 21.9 (21.75) | 21.8, 21.7 (21.75) | **+0.00 ms** | 16.7, 16.7 (16.70) | 16.7, 16.8 (16.75) | +0.05 ms | 16.87, 16.94 (16.91) | 16.89, 16.87 (16.88) | **−0.02 ms** | 81.5 → 84.0 (+2.5) | 562.5 → 544.5 (−18.0k) |
+| **F** fast trunk | 20.8, 21.3 (21.05) | 21.2, 21.1 (21.15) | **+0.10 ms** | 16.7, 16.7 (16.70) | 16.7, 16.7 (16.70) | +0.00 ms | 16.82, 16.85 (16.84) | 16.81, 16.81 (16.81) | **−0.03 ms** | 67.5 → 70.5 (+3.0) | 126.5 → 104.5 (−22.0k) |
+
+*Key finding:* Contrary to the conservative desktop-only assumption, `cards_all` on Mali-G51 at `450×875` had **zero p95 regression (−0.10 to +0.10 ms)** and **slightly improved mean frame time on every route (−0.02 to −0.21 ms)** while shedding 15.5k–30.0k peak triangles (−4% to −17%) at only +2.0..+3.0 avg calls (+0.03..+0.22 ms JS render).
+
+#### 2. `base` vs `decals` (`?treeproto=decals`, `programsAtReady` 67 → 67)
+
+| Route | `base` p95 (r1, r2) | `decals` p95 (r1, r2) | Δ p95 | `base` med (r1, r2) | `decals` med (r1, r2) | Δ med | `base` mean (r1, r2) | `decals` mean (r1, r2) | Δ mean | avgCalls (base→on) | maxTrisK (base→on) |
+|---|---|---|---:|---|---|---:|---|---|---:|---:|---:|
+| **A** stationary | 35.0, 36.0 (35.50) | 36.1, 35.4 (35.75) | +0.25 ms | 17.7, 17.8 (17.75) | 17.3, 17.7 (17.50) | −0.25 ms | 21.12, 21.07 (21.09) | 20.94, 20.89 (20.91) | −0.18 ms | 112.0 → 114.5 (+2.5) | 425.5 → 425.5 (+0.0k) |
+| **C** block loop | 33.0, 33.3 (33.15) | 33.0, 33.3 (33.15) | **+0.00 ms** | 16.8, 16.9 (16.85) | 16.8, 17.1 (16.95) | +0.10 ms | 18.75, 18.78 (18.77) | 18.79, 18.77 (18.78) | +0.02 ms | 102.0 → 104.0 (+2.0) | 485.0 → 487.5 (+2.5k) |
+| **E** central loop | 21.6, 23.5\* (22.55) | 21.9, 21.6 (21.75) | −0.80 ms\* | 16.7, 16.8 (16.75) | 16.8, 16.7 (16.75) | +0.00 ms | 16.89, 17.38\* (17.13) | 16.95, 16.89 (16.92) | −0.21 ms\* | 81.5 → 84.5 (+3.0) | 561 / 634\* → 563.0 |
+| **F** fast trunk | 20.9, 20.8 (20.85) | 21.0, 20.7 (20.85) | **+0.00 ms** | 16.7, 16.7 (16.70) | 16.7, 16.7 (16.70) | +0.00 ms | 16.77, 16.73 (16.75) | 16.76, 16.75 (16.76) | +0.01 ms | 66.5 → 70.5 (+4.0) | 126.5 → 125.0 (−1.5k) |
+
+*\*Note:* `decals-base-res1-2` hit a transient chunk/scene spike during E (`maxCalls 219`, `maxTrisK 634k`, 5 frames > 100 ms); comparing `decals` (r1, r2 avg) against clean `decals-base-res1-1` gives E p95 `21.6 → 21.75` (**+0.15 ms**) and mean `16.89 → 16.92` (**+0.03 ms**). JS render delta was +0.06..+0.26 ms across routes. Citywide decals are nearly free on Mali-G51 at Low, but Option C1 (terrain-baked shade) still wins for off-road trees (0 calls, no road-clipping); a small `TREE.rain`-only road-shade decal pass on Low is confirmed phone-safe.
+
+#### 3. `base` vs `impostors` (`?treeproto=impostors`, `programsAtReady` 67 → 68)
+
+| Route | `base` p95 (r1, r2) | `impostors` p95 (r1, r2) | Δ p95 | `base` med (r1, r2) | `impostors` med (r1, r2) | Δ med | `base` mean (r1, r2) | `impostors` mean (r1, r2) | Δ mean | avgCalls (base→on) | maxTrisK (base→on) |
+|---|---|---|---:|---|---|---:|---|---|---:|---:|---:|
+| **A** stationary | 35.1, 35.9 (35.50) | 36.2, 35.6 (35.90) | **+0.40 ms** | 17.7, 18.1 (17.90) | 17.5, 17.5 (17.50) | −0.40 ms | 20.94, 21.21 (21.08) | 21.00, 20.98 (20.99) | −0.09 ms | 112.0 → 114.0 (+2.0) | 425.0 → 424.5 (−0.5k) |
+| **C** block loop | 33.1, 33.1 (33.10) | 33.1, 33.0 (33.05) | −0.05 ms | 16.8, 16.8 (16.80) | 16.8, 16.8 (16.80) | +0.00 ms | 18.68, 18.75 (18.71) | 18.81, 18.86 (18.84) | **+0.12 ms** | 102.0 → 104.0 (+2.0) | 487.5 → 484.5 (−3.0k) |
+| **E** central loop | 21.5, 21.7 (21.60) | 21.8, 21.7 (21.75) | **+0.15 ms** | 16.7, 16.7 (16.70) | 16.7, 16.7 (16.70) | +0.00 ms | 16.88, 16.95 (16.91) | 16.95, 16.96 (16.95) | +0.04 ms | 81.5 → 84.5 (+3.0) | 563.0 → 563.0 (+0.0k) |
+| **F** fast trunk | 20.8, 20.8 (20.80) | 21.2, 21.1 (21.15) | **+0.35 ms** | 16.7, 16.7 (16.70) | 16.7, 16.7 (16.70) | +0.00 ms | 16.74, 16.80 (16.77) | 16.81, 16.78 (16.80) | +0.03 ms | 68.0 → 68.5 (+0.5) | 133.5 → 127.0 (−6.5k) |
+
+*Key finding:* Worst of the three prototypes on the real phone (+0.40 ms p95 on A, +0.35 ms p95 on F, +0.15 ms p95 on E, +0.12 ms mean on C) with almost zero triangle reduction (−0% to −5%) and +2..+3 avg calls (+36..+74 calls on High). Confirms **DO NOT BUILD**.
 
 ---
 
@@ -252,21 +271,20 @@ Build these **5 options first** (in order). Together they address 6 of the top 7
 | **4** | **Option D: Procedural bark noise (Med/High) + flared root bases, root-AO & 4–5 crooked rain-tree limbs** | Low (geo+AO), Med/High (all) | +0 / +0 | **Zero** | Kills smooth tan cardboard tubes & rigid 3-stick forks; roots trunks into ground |
 | **5** | **Option F (Phase 1): Royal Palm (`TREE.royalPalm`) + roadside/woodland undergrowth shrubs (`TREE.shrub`) + Option E wind sway (Med/High)** | Low (species), Med/High (all) | +0 / +1..2 | **Zero** | Fixes Petra Jaya / east Padungan palm identity, fills bare-pole verges, adds living breeze on Med/High |
 
-### Optional High/Medium Stretch Goal (Only After Phone-Free Package Ships)
-- **Option G (Alpha-tested leaf cards on High/Medium rain trees only — 2.4% of trees):** Rain trees on Jalan Padungan, Padang Merdeka, and the Waterfront are where feathery sky-gap silhouettes matter most. Putting leaf cards **only on `TREE.rain` on Medium/High** gives dramatic street-level realism with tiny overdraw — **provided Claude first fixes the `GTAOPass` depth/normal override halo bug in `src/v5/pipeline.ts` and sets `customDepthMaterial` for leafy shadows.** Keep solid multi-lobe `rainCrown` on Low.
+### Optional Stretch Goal (Now Measured Phone-Safe on Low Too!)
+- **Option G (Alpha-tested leaf cards on `TREE.rain` — 2.4% of trees — across Low, Medium, and High):** Rain trees on Jalan Padungan, Padang Merdeka, and the Waterfront are where feathery sky-gap silhouettes matter most. Our real-phone A/B proved even `cards_all` (100% of near trees on Low) ran **−0.02 to −0.21 ms faster on mean** and **flat on p95 (−0.10 to +0.10 ms)** on Mali-G51 across A, C, E, F. That means **rain-tree-only leaf cards can safely ship on Low as well as Medium/High** — **provided Claude first fixes the `GTAOPass` depth/normal override halo bug in `src/v5/pipeline.ts` (for High) and sets `customDepthMaterial` for leafy shadows.** *(If later expanding leaf cards to all near trees on Low, do a quick phone check on standing dense-canopy scene `M` Museum Hill first.)*
 
 ### What to Leave Out — and Why
-1. **Leave out Option H (Far-tree alpha-tested impostors):** Measured +36 to +74 extra draw calls on High and +3 to +4 on Low, +70+ geometries, added alpha-test fragments, and saved < 3% triangles. Existing 8-triangle opaque octahedra merged into `wallsPlain` (0 draw calls) are vastly superior for Mali-G51.
-2. **Leave out Option C2 (Citywide transparent ground shadow decals):** Adds +1 draw call per chunk, heavy overlapping alpha-blend overdraw in woods/verges, and clips under raised `RoadBuilder` carriageways. Option C1 (terrain-baked shade) gives 90% of the visual grounding at **0% of the GPU cost**.
+1. **Leave out Option H (Far-tree alpha-tested impostors):** Measured +36 to +74 extra draw calls on High and +0.5 to +3.0 avg calls (+2..+6 max) on Low, added +1 shader program and +70+ geometries, saved < 5% triangles, and regressed real-phone p95 by **+0.40 ms (A) / +0.35 ms (F) / +0.15 ms (E)** (worst of all 3 prototypes). Existing 8-triangle opaque octahedra merged into `wallsPlain` (0 draw calls) are strictly better.
+2. **Leave out Option C2 citywide (Transparent ground shadow decals under all trees):** Although real-phone A/B showed citywide decals only cost ~0.00–0.25 ms p95 on A/C/E/F, they still add +2..+4 draw calls on Low (+14–20 on High) and clip awkwardly under raised `RoadBuilder` carriageways and slopes. Option C1 (terrain-baked shade) gives 90% of the visual grounding at **0 draw calls and 0% GPU cost**. *(A tiny decal pass restricted strictly to roadside/median `TREE.rain` on Low is phone-safe if road-surface shade is desired.)*
 3. **Leave out `IcosahedronGeometry(r, 1)` on `crown` (`small`/`forest`) for Low & Medium:** Our `cheap` prototype proved this multiplies round-tree triangles by 5.6× (tripling total scene triangles to 3.87M on High and 282k on Low) for minimal silhouette gain over 6–7 offset `detail=0` lobes.
-4. **Leave out alpha-tested leaf cards on Low (phone):** Until `phone-bench.sh` measures `cards_all` on Mali-G51, assume alpha-test overdraw violates the tight p95 ≤ 33 ms budget on routes A and F.
+4. **Leave out unverified `cards_all` on dense-forest Low chunks until scene `M` is checked:** Real-phone A/B proved `cards_all` is completely flat/slightly faster on urban/arterial driving routes A, C, E, F (making `TREE.rain`-only cards 100% phone-safe on Low), so ship `TREE.rain` leaf cards first (or verify dense canopy `M` before converting 100% of `forest` trees to cards on Low).
 5. **Leave out the `dome()` pitch-black underside fix:** Already being addressed in a separate Claude run (coordinate so the new warm-to-cool vertex gradient composes cleanly with that normal fix).
 
 ---
 
 ## 6. Open Questions for the Owner
 
-1. **Medium/High rain-tree leaf cards vs pure opaque lobes:** After the 5-item zero-overdraw package ships, do you want Claude to spend extra work fixing `GTAOPass` so **High/Medium rain trees** can use alpha-tested feathery leaf cards (biggest leap on Jalan Padungan & Padang Merdeka, zero impact on phone Low), or keep all presets 100% opaque geometry?
-2. **Road-surface shade on Low (phone):** Terrain-baked shade (Option C1) grounds every tree on grass, parks, verges, and yards at zero cost, but does *not* darken the raised asphalt road mesh under Jalan Padungan's median rain trees. Do you want a tiny decal pass restricted *only* to roadside/median `TREE.rain` (~2.4% of trees) on Low (requires phone A/B), or is terrain shade alone enough on Low?
+1. **Rain-tree leaf cards (Low/Med/High) vs pure opaque lobes:** Real-phone A/B confirmed alpha-tested leaf cards have zero frame-time penalty on Mali-G51 across A/C/E/F (mean −0.02 to −0.21 ms, p95 ±0.10 ms). After the 5-item zero-overdraw package ships, do you want Claude to fix `GTAOPass` (for High) and ship feathery leaf cards on **rain trees** across **Low, Medium, and High** (biggest visual leap on Jalan Padungan & Padang Merdeka), or keep all presets 100% opaque geometry?
+2. **Road-surface shade on Low (phone):** Terrain-baked shade (Option C1) grounds every tree on grass, parks, verges, and yards at zero cost, but does *not* darken the raised asphalt road mesh under Jalan Padungan's median rain trees. Our real-phone A/B confirmed even citywide decals were flat on p95 (0.00 to +0.25 ms), so a tiny decal pass restricted *only* to roadside/median `TREE.rain` (~2.4% of trees) on Low is phone-safe — do you want that added, or is terrain shade alone enough on Low?
 3. **Species priority:** Between **Royal Palms** (Petra Jaya, east Padungan, boulevards), **Columnar Ashoka trees** (Pending/civic medians), and **roadside shrub undergrowth** (filling bare-pole verges/woods), which 1–2 matter most to ship first?
-4. **Phone bench sign-off:** Once the parallel Claude `drive-bench` session finishes on the Huawei, should we run the 3 queued `phone-bench.sh` commands above (`cards_all`, `decals`, `impostors`) to lock in physical Mali-G51 numbers before starting implementation?
