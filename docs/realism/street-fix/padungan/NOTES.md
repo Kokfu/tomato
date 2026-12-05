@@ -46,4 +46,6 @@ Wall lines and the carriageways are the map's (Verified). Stations of trees, hed
 ## Verification
 
 - Typecheck clean. Unit: 644 / 644 (new `tests/unit/streetfix-padungan.test.ts`, 7 tests: off under node and with `pdfix=0`, median midway between the mapped ways, planting on the median and one chunk each, bays and arrows, the 28 lots and the three-storey block, the clock pillar and its obstacle, mesh normals and budget).
-- E2E, build, budget and phone: see `../PROGRESS.md`, section 4.
+- E2E (Edge, `desktop-1920`): `district`, `icons`, `landmarks`, `m5-padungan`, `which-cat` 17 / 17. Production build: OK.
+- Budget: hedges, pots and lanterns 6,998 triangles over four chunks in the existing structure mesh; no new material, texture or draw call.
+- Phone A/B (`../perf-phone-3/`, off = `?pdfix=0`): routes C and E unchanged; A and F read 1 to 3 ms higher with the place on, on routes that do not draw it. Not explained; the table is in `../PROGRESS.md`.

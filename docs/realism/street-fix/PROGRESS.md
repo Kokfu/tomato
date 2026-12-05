@@ -11,7 +11,7 @@ Flag: `streetfix` (on by default in a browser, `?streetfix=0` = the build before
 | 2 | Waterfront opposite Main Bazaar | DONE | 1.4 -> 3.2 (11 pairs) | acb2efe |
 | 3 | Old town core (file 02): Ewe Hai Street only | DONE: Ewe Hai Street rebuilt; Carpenter, China, Bishopsgate surveyed and left | 1.6 -> 3.1 (7 pairs) | 9f9270a |
 | 4 | Padungan and the east (file 03): Jalan Padungan west of the gate, the gate | DONE for that street; the Cat Column junction surveyed and left; the rest of file 03 not looked at | 2.2 -> 3.2 (6 fixed pairs; 2.1 -> 2.9 over all 8) | 7e6ae4f |
-| 5 | West, north bank, south (files 04, 05): systemic generator fixes | DONE: two generator fixes, flags `shoprows` and `bwkerb`; the other repeating gaps listed and left | blind pairs 2.8 -> 3.3 (6 pairs; after chosen 4 times, no difference twice) | see `git log` ("Street fix 5") |
+| 5 | West, north bank, south (files 04, 05): systemic generator fixes | DONE: two generator fixes, flags `shoprows` and `bwkerb`; the other repeating gaps listed and left | blind pairs 2.8 -> 3.3 (6 pairs; after chosen 4 times, no difference twice) | 28dac78 |
 
 ## 1. Main Bazaar shophouse row
 
@@ -80,6 +80,18 @@ Order on-1, off-1, off-2, on-2 (off = `?streetfix=0`). p95 frame time in ms; the
 | F fast trunk | 32.1 | 34.4 | 35.7 | 34.3 |
 
   No measurable change from place 3: C is identical, A and F overlap, and E's off arm alone spans 25.8 to 30.2. A and F are over 33 ms in both arms again.
+
+- Place 4 (Jalan Padungan), third A/B, same order, off = `?pdfix=0` (`perf-phone-3/`), p95 ms; the median was 16.8 to 18.1 ms in every run:
+
+| Route | on-1 | on-2 | off-1 | off-2 |
+|---|---|---|---|---|
+| A stationary | 37.3 | 36.9 | 33.9 | 34.7 |
+| C block loop | 32.9 | 32.9 | 33.0 | 33.4 |
+| E central loop | 30.3 | 31.5 | 31.0 | 29.6 |
+| F fast trunk | 37.5 | 34.0 | 33.8 | 32.1 |
+
+  C and E: no change. A and F read 1 to 3 ms higher with place 4 on, and the two arms do not overlap. That is not explained by what is drawn: route A stands on Jalan China, 1.3 km from the changed street, and both arms draw the same scene there (425 thousand triangles, 112 or 113 draw calls; F 125 thousand and 108 or 109). A is a 10 second sample, and it measured 35 to 37 ms in both arms of the two earlier A/Bs. Recorded as measured: not shown to be free, not shown to cost. A repeat of A and F would settle it.
+- Place 5 (`shoprows`, `bwkerb`), fourth A/B, off = `?shoprows=0&bwkerb=0` (`perf-phone-4/`): started at about 09:05 on 2026-12-05 and still running when this was written. The painted kerb is not drawn on Low, so on the phone it measures the shop rows. Table: `python tools/dev/street-fix/phone-table.py docs/realism/street-fix/perf-phone-4`. **Phone A/B of place 5 owed in this file.**
 
 ## What is left
 
