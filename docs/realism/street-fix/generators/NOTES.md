@@ -23,7 +23,7 @@ These places are generator-made, so nothing here is built by hand: the two diffe
 
 - Which lot of which row has which paint: the paints are drawn from the photographed palette by a hash, not read lot by lot.
 - Lot widths (5 m rule), parapet steps, canopy depths.
-- Whether every secondary road's kerb is painted: the photographs show it on Jalan Satok, the Petra Jaya roads, Jalan Rock and the airport road.
+- Whether every main road's kerb is painted: the photographs show it at the road edge on Jalan Satok and the Petra Jaya roads; for the south the research names medians and islands only, so the painted road-edge kerbs there are inferred.
 
 ## Left for later (seen in the same photographs)
 
