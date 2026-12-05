@@ -3,6 +3,9 @@ import { streetFixEnabled } from './streetfix.ts';
 import { buildWaterfrontKit } from './WaterfrontKitMesh.ts';
 import { wfEnabled } from './waterfrontKit.ts';
 import { buildEweHai } from './EweHaiMesh.ts';
+import { buildWayang } from './WayangMesh.ts';
+import { wyEnabled } from './wayang.ts';
+import { buildBishopsgate } from './BishopsgateMesh.ts';
 import { ehEnabled } from './eweHai.ts';
 import { CHUNK_SIZE, QUANT, WATER_LEVEL } from '../config.ts';
 import type { ChunkData } from '../types.ts';
@@ -261,6 +264,10 @@ export function buildDressing(data: ChunkData, ctx: BuildContext): THREE.Object3
   // Street fix, place 2: the pavilion, office, kiosks and hedge between the river-side carriageway and the promenade.
   if (wfEnabled()) buildWaterfrontKit(data, solid, H);
   if (ehEnabled()) buildEweHai(data, solid, H);
+  // Street fix, place 6: the opera stage of Lebuh Wayang.
+  if (wyEnabled()) buildWayang(data, solid, H);
+  // Street fix, place 9: the lanterns over Jalan Bishopsgate (nothing with the place off: bishopsgate.ts).
+  buildBishopsgate(data, solid, H);
   // Individually mapped trees (OpenStreetMap natural=tree) inside the district: real positions.
   for (let i = 0; i < data.trees.length; i += 2) {
     const lx = data.trees[i] / QUANT, lz = data.trees[i + 1] / QUANT;

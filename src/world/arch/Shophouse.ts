@@ -8,6 +8,9 @@ import { ARCADE_DEPTH, edgeOutward, hash3, insetEdges, pointInRingFlat, ringArea
 import { TILE, tileUV, WHITE_UV } from './FacadeAtlas.ts';
 import { heroFront, heroLotStyle } from '../district/indiaStreet.ts';
 import { padunganLotStyle } from '../district/padungan.ts';
+import { GB, GB_PAINT, gbFromGate, gbFront, gbGateUnit } from '../district/gambier.ts';
+import { gambierFar, gambierUnit } from '../district/GambierRow.ts';
+import type { GbUnit } from '../district/GambierRow.ts';
 
 // Kuching old-town shophouse rows, generated on the mapped building outline.
 //
@@ -161,12 +164,16 @@ export function addShophouseRow(b: BuildingData, ox: number, oz: number, ctx: Bu
       wall(buf, ax, az, bx, bz, yBeam0, top, nx, nz, cWall, tileUV(st0.upper));
       continue;
     }
+    // street fix 8: the Jalan Gambier row is one building under one roof (district/gambier.ts, GambierRow.ts)
+    const gb = gbFront(b.id, i), gbGate = gb ? gbGateUnit(ox + ax, oz + az, ox + bx, oz + bz, units) : -1;
     for (let u = 0; u < units; u++) {
       const st = unitStyle(b.id, i, u);
       const t0 = u / units, t1 = (u + 1) / units;
       const p0x = ax + (bx - ax) * t0, p0z = az + (bz - az) * t0, p1x = ax + (bx - ax) * t1, p1z = az + (bz - az) * t1;
       cWall.setHex(st.wall).multiplyScalar(0.94 + ((st.h >>> 4) % 10) / 100);
       const yTop = top + st.parapet;
+      const gbU = (fy: number, q0x: number, q0z: number, q1x: number, q1z: number): GbUnit => ({ id: b.id, edge: i, u, fromGate: gbFromGate(u, gbGate, bx > ax), p0x, p0z, p1x, p1z, q0x, q0z, q1x, q1z, nx, nz, ex, ez, w, g: ground, fy, yBase, first: u === 0, last: u === units - 1 });
+      if (simple && gb) { gambierFar(buf, gbU(ground, p0x, p0z, p1x, p1z), top); continue; }
       if (simple) {
         // Distant rows keep the lot colours and the dark band of the five-foot way.
         cTmp.copy(cWall).multiplyScalar(0.5);
@@ -186,8 +193,10 @@ export function addShophouseRow(b: BuildingData, ox: number, oz: number, ctx: Bu
       quad(buf, [p0x, yBeam0, p0z], [p1x, yBeam0, p1z], [q1x, yBeam0, q1z], [q0x, yBeam0, q0z], 0, -1, 0, cTmp);
       if (st.ground === TILE.groundOpen) cTmp.setRGB(0.8, 0.79, 0.77);
       else cTmp.setHex(SHOPFRONT_TINTS[(st.h >>> 9) % SHOPFRONT_TINTS.length]).multiplyScalar(0.92);
-      wall(buf, q0x, q0z, q1x, q1z, fy, yBeam0, nx, nz, cTmp, tileUV(st.ground));
+      if (gb && u === gbGate) wall(buf, q0x, q0z, q1x, q1z, fy, yBeam0, nx, nz, cTmp.setHex(0xe9e6dc)); // the gate's lot: a white wall, the door drawn on it
+      else wall(buf, q0x, q0z, q1x, q1z, fy, yBeam0, nx, nz, cTmp, tileUV(st.ground));
       // Party walls between lots inside the arcade are open; only the row ends close (side walls).
+      if (gb) { gambierUnit(buf, gbU(fy, q0x, q0z, q1x, q1z)); continue; }
 
       // Sign fascia / beam, then the upper facade with its windows.
       cTmp.copy(cWall).multiplyScalar(0.86);
@@ -230,6 +239,8 @@ export function addShophouseRow(b: BuildingData, ox: number, oz: number, ctx: Bu
   return fr;
 }
 
+/** Street fix 8: the Jalan Gambier row's eave line and ridge (the ridge never below the block's own roof line). */
+const gbRoof = { eave: (fr: RowFrame) => fr.ground + GB.eave, ridge: (fr: RowFrame) => Math.max(fr.ground + GB.eave + GB.ridge, fr.top) };
 const TERRACOTTA = [0xa5573f, 0x9a4f3a, 0xb0634a, 0x8f4a38, 0x86503f];
 const ZINC = [0x8d8a84, 0x9a968e, 0x7f8283];
 const cRoof = new THREE.Color();
@@ -271,18 +282,42 @@ export function addRowRoof(b: BuildingData, fr: RowFrame, roofs: GeoBuf, walls: 
     const j = (i + 1) % n;
     // Slight per-lot colour drift so a long roof does not read as one flat sheet.
     cRoof.setHex(TERRACOTTA[(h + i) % TERRACOTTA.length]).multiplyScalar(0.8 + ((h >>> (i % 12)) % 16) / 100);
-    const f0: P3 = [ring[i * 2], top, ring[i * 2 + 1]], f1: P3 = [ring[j * 2], top, ring[j * 2 + 1]];
-    const m0: P3 = [mid[i * 2], top + rise, mid[i * 2 + 1]], m1: P3 = [mid[j * 2], top + rise, mid[j * 2 + 1]];
+    // street fix 8: the Jalan Gambier row has one low roof of pale green sheet with a deep eave, lower than the block
+    const gb = gbFront(b.id, i), fY = gb ? gbRoof.eave(fr) : top, mY = gb ? gbRoof.ridge(fr) : top + rise;
+    if (gb) cRoof.setHex(GB_PAINT.roof).multiplyScalar(0.97 + ((h >>> (i % 12)) % 6) / 100);
+    const f0: P3 = [ring[i * 2], fY, ring[i * 2 + 1]], f1: P3 = [ring[j * 2], fY, ring[j * 2 + 1]];
+    const m0: P3 = [mid[i * 2], mY, mid[i * 2 + 1]], m1: P3 = [mid[j * 2], mY, mid[j * 2 + 1]];
     const b0: P3 = [back[i * 2], top, back[i * 2 + 1]], b1: P3 = [back[j * 2], top, back[j * 2 + 1]];
     slope(f0, f1, m1, m0);
     slope(m0, m1, b1, b0);
+    const [onx, onz] = edgeOutward(ring, i, fr.area2);
+    if (gb) {
+      // the eave: sheet out over the wall, a dark soffit under it, a fascia board on its edge
+      const oy = fY - GB.drop, o0: P3 = [f0[0] + onx * GB.over, oy, f0[2] + onz * GB.over], o1: P3 = [f1[0] + onx * GB.over, oy, f1[2] + onz * GB.over];
+      slope(o0, o1, f1, f0);
+      cTmp.setHex(0x4a2f28);
+      quad(walls, [o0[0], oy - 0.05, o0[2]], [o1[0], oy - 0.05, o1[2]], [f1[0], fY - 0.05, f1[2]], [f0[0], fY - 0.05, f0[2]], 0, -1, 0, cTmp);
+      wall(walls, o0[0], o0[2], o1[0], o1[2], oy - 0.2, oy + 0.02, onx, onz, cTmp.setHex(GB_PAINT.beam));
+      // the corner to the next wall of the row: a wedge of sheet between the two eaves
+      if (gbFront(b.id, j)) {
+        const [px, pz] = edgeOutward(ring, j, fr.area2);
+        const v0 = roofs.vert(f1[0], fY, f1[2], 0, 1, 0, cRoof), v1 = roofs.vert(o1[0], oy, o1[2], 0, 1, 0, cRoof), v2 = roofs.vert(f1[0] + px * GB.over, oy, f1[2] + pz * GB.over, 0, 1, 0, cRoof);
+        roofs.triUp(v0, v1, v2);
+      }
+      // where the row meets a street wall of the block that is not part of it: close the step between the two roofs
+      for (const [v, e] of [[i, (i + n - 1) % n], [j, j]] as [number, number][]) {
+        if (!isFront.has(e) || gbFront(b.id, e)) continue;
+        const fx = ring[v * 2], fz = ring[v * 2 + 1], mx = mid[v * 2], mz = mid[v * 2 + 1], l = Math.hypot(mx - fx, mz - fz) || 1, sx = -(mz - fz) / l, sz = (mx - fx) / l;
+        cSide.setHex(0xddd6c6).multiplyScalar(0.88);
+        for (const s of [1, -1]) quad(walls, [fx, fY, fz], [mx, mY, mz], [mx, top + rise, mz], [fx, top, fz], sx * s, 0, sz * s, cSide);
+      }
+    }
     if (!high) continue;
     // Party walls rising through the roof at every lot boundary: the signature silhouette of a
     // shophouse row from above. Lot boundaries are the same estimated ones the facade uses.
     const len = Math.hypot(f1[0] - f0[0], f1[2] - f0[2]);
-    const lots = unitsAlong(len).n;
+    const lots = gb ? 0 : unitsAlong(len).n;
     cTmp.setHex(0xe6e1d6);
-    const [onx, onz] = edgeOutward(ring, i, fr.area2);
     const ux = -onz, uz = onx;
     for (let k = 1; k < lots; k++) {
       const t = k / lots, L = (a: P3, c: P3): P3 => [a[0] + (c[0] - a[0]) * t, a[1], a[2] + (c[2] - a[2]) * t];
