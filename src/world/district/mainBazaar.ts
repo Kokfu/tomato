@@ -28,6 +28,7 @@
 // what each photographed lot looks like. Nos 1-25 have no photograph: they follow PHOTO RULE below (Approximate).
 import { streetFixEnabled } from './streetfix.ts';
 import { ehEnabled } from './eweHai.ts';
+import { WY_ROW, wyEnabled } from './wayang.ts';
 
 export interface FrontDef {
   /** Number of shop lots along this wall edge (edge parameter t runs 0..1 in ring order). */
@@ -410,12 +411,34 @@ const SIDE_FRONTS: Record<string, SideDef> = {
     },
   },
 };
+/**
+ * Street fix, place 6: the west row of Lebuh Wayang north of Jalan Ewe Hai as oldtown-wayang-02 shows it (Marufish,
+ * 2015, CC BY-SA 2.0), south to north. Verified form for the forms; which mapped lot is which and every paint are
+ * Approximate (wayang.ts). The corner building is yellow in the 2024 photograph of its Ewe Hai face (pink in 2015).
+ * No board: the names on the 2015 photograph are not verified for today.
+ */
+const WY_FRONTS: Record<string, SideDef> = {
+  [`${WY_ROW.b}:${WY_ROW.e}`]: {
+    n: WY_ROW.n, key: 3700,
+    lots: {
+      0: { s: 2, wall: 0xe8c65a, trim: 0x9a4a40, join: 0xcfd6d2, win: [W.band], top: T.flat, awn: A.flat, awnCol: 0xe3c670, front: FRONT.roller, grp: 3700, ph: 'wayang-02, ewe-hai-04' },
+      1: { s: 2, wall: 0xe8c65a, trim: 0x9a4a40, join: 0xcfd6d2, win: [W.band], top: T.flat, awn: A.flat, awnCol: 0xe3c670, front: FRONT.roller, grp: 3700, ph: 'wayang-02, ewe-hai-04' },
+      2: { s: 2, wall: 0x232325, trim: 0x232325, join: 0x3a3c40, win: [W.band], top: T.eave, front: FRONT.doors, ph: 'wayang-02' },
+      3: { s: 2, wall: 0xe9a58e, trim: 0xf0c9b8, join: 0x3b3e42, win: [W.cs2], top: T.eave, front: FRONT.roller, ph: 'wayang-02' },
+      4: { s: 2, wall: 0xeeeeea, join: 0x4a4d50, win: [W.balc], top: T.cornice, orn: O.panels, front: FRONT.open, interior: 0, ph: 'wayang-02' },
+      5: { s: 3, wall: 0x6f5d4c, trim: 0x5a4a3c, join: 0x2f2f2e, win: [W.cs3], top: T.eave, awn: A.zinc, awnCol: 0x4a4d50, front: FRONT.open, interior: 1, ph: 'wayang-02' },
+    },
+  },
+};
 /** Blocks outside the 85 m district band that the street fix draws as district rows. */
 const SIDE_ROWS = new Set([236495481]);
 /** Share of three-storey lots (tenths) among the side rows' unphotographed lots: the photographs show mostly two storeys. */
 const SIDE_TALL = 2;
-/** The lot plan of a side frontage of the street fix; undefined with the street fix off or `?ehfix=0`. */
-export function sideFront(buildingId: number, edge: number): SideDef | undefined { return ehEnabled() ? SIDE_FRONTS[`${buildingId}:${edge}`] : undefined; }
+/** The lot plan of a side frontage of the street fix; undefined with the street fix off or its place switched off (`?ehfix=0`, `?wyfix=0`). */
+export function sideFront(buildingId: number, edge: number): SideDef | undefined {
+  const k = `${buildingId}:${edge}`;
+  return (ehEnabled() ? SIDE_FRONTS[k] : undefined) ?? (wyEnabled() ? WY_FRONTS[k] : undefined);
+}
 
 /** The street-fix look of numbered lot `no`: the photographed lot, or the photo rule (Approximate) where no photograph shows it. */
 function photoLot(base: Lot, no: number, p: PhotoLot | undefined = LOT_TABLE[no], tall = 7): Lot {

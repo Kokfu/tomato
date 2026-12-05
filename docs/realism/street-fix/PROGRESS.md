@@ -12,6 +12,7 @@ Flag: `streetfix` (on by default in a browser, `?streetfix=0` = the build before
 | 3 | Old town core (file 02): Ewe Hai Street only | DONE: Ewe Hai Street rebuilt; Carpenter, China, Bishopsgate surveyed and left | 1.6 -> 3.1 (7 pairs) | 9f9270a |
 | 4 | Padungan and the east (file 03): Jalan Padungan west of the gate, the gate | DONE for that street; the Cat Column junction surveyed and left; the rest of file 03 not looked at | 2.2 -> 3.2 (6 fixed pairs; 2.1 -> 2.9 over all 8) | 7e6ae4f |
 | 5 | West, north bank, south (files 04, 05): systemic generator fixes | DONE: two generator fixes, flags `shoprows` and `bwkerb`; the other repeating gaps listed and left | blind pairs 2.8 -> 3.3 (6 pairs; after chosen 4 times, no difference twice) | 28dac78 |
+| 6 | Old town leftovers (file 02 section 6): Lebuh Wayang | DONE: the opera stage opposite the temple, the west row's six lots; Yang Choon Tai (Carpenter Street) surveyed and left | 1.5 -> 3.5 (2 fixed pairs; 2.4 -> 3.4 over all 4) | (this commit) |
 
 ## 1. Main Bazaar shophouse row
 
@@ -56,6 +57,16 @@ Flag: `streetfix` (on by default in a browser, `?streetfix=0` = the build before
 - Scores are from a blind test this time (`tools/dev/blind-pair.ts`, sides shuffled, judged by a second model that did not know which side was which): the new build was chosen in 4 of 6 views, no difference seen in 2 (far rows, and a road where the kerb alone does not carry the likeness), the old build never.
 - Budgets: the generic-building mesh of a dense shop chunk grows from about 3,000 to about 9,000 triangles near the camera (Satok -4_3: 3,302 -> 9,172; Penrissen -5_21: 1,935 -> 4,627); far chunks are identical. The whole of a near chunk was not totalled, so the +12 % rule is not shown either way: the phone decides. No new mesh, material, texture or draw call. Unit 649 / 649 (one pinned count re-derived: chunk 0_0 +228 triangles), e2e 22 / 22 (`district`, `driving`, `landmarks`, `m5-padungan`), build OK.
 - Not done, seen in the same photographs: grass verges with hedges in place of the wide footpath beside main roads, signboards and name signs on the rows, parking in front of the rows, kampung lanes without kerb or drain, planted medians, yellow rumble bars. Tabuan Tranquility is outside the built world.
+
+## 6. Lebuh Wayang (Theatre Street)
+
+- The four photographs carry no position. Two are on this street: the stage with the green roof (placed at the east kerb opposite the Hong San Si Temple, on the street end of a mapped block) and the west row north of Jalan Ewe Hai (placed by the hostel mapped at "1 Wayang Street"). The other two are the gateway and stage of Yang Choon Tai on Carpenter Street, a finished landmark: surveyed (about 3.5 and 3), left. How each was placed: `wayang/GAPS.md`.
+- Fixed: the opera stage the street is named after, where the game drew the end of a generic shop row (green tiled roof with a dragon ridge, open front under a teal awning, cafe tables, a black tent, potted shrubs, a lantern string; a plain shed over the rest of the block); the west row's six lots from the photograph (two storeys except the brown north lot; flat-topped louvre lot, black, salmon, white with a balcony, brown). Details: `wayang/NOTES.md`.
+- Pairs: `wayang/pairs/pairs.jpg`, `wayang/pairs/<view>.jpg`. Before = `?wyfix=0`.
+- Budgets: buildings of chunk 1_0 54,108 -> 51,266 triangles (-5.3 %), the stage 1,171 triangles in the existing dressing mesh; no new material, texture or draw call. Unit 653 / 653, e2e 12 / 12 (`district`, `landmarks`, `m5-carpenter`, `m5-waterfront`), build OK.
+- Phone A/B owed: another session was benching the phone when this place closed. Off arm: `OFFQ=wyfix=0`.
+- The corner lot is drawn yellow (its other face in a 2024 photograph); the 2015 photograph of this face shows it pink.
+- Not built: the multi-storey car park behind the stage as a car park (it is a windowed tower block in the game; the generator has no car-park building), the 2015 boards of the row, street clutter, the east row (no photograph).
 
 ## Phone (Huawei, Low, full resolution, routes A, C, E, F; `perf-phone-1/`)
 
@@ -105,7 +116,7 @@ Order on-1, off-1, off-2, on-2 (off = `?streetfix=0`). p95 frame time in ms; the
 
 ## What is left
 
-- Old town: Wayang Street, India Street, Jalan Gambier (not looked at); Bishopsgate has no lantern string yet.
+- Old town: India Street, Jalan Gambier (not looked at); Bishopsgate has no lantern string yet; on Lebuh Wayang the car park behind the stage, the east row, the phone A/B (section 6 above).
 - Padungan: the Cat Column junction, the rest of file 03 (section 4 above).
 - West, north bank, south: the repeating gaps not fixed (section 5 above); the painted kerb on the Low preset; a phone measurement in a dense shop district (no bench route goes through one).
 - City-wide: a rain tree's crown draws black from directly below.
@@ -120,4 +131,5 @@ Order on-1, off-1, off-2, on-2 (off = `?streetfix=0`). p95 frame time in ms; the
 - Waterfront: the positions of the eight placed structures (good to about 8 m), and whether the 2019 kiosks still stand.
 - Jalan Padungan: the lots west of the white block, the number and stations of lantern strings and trees.
 - Which shop lot has which paint (drawn from the photographed paints by a hash), and whether every secondary road's kerb is painted.
-- Scores of places 1 to 4 are the author's own reading of before | after | photograph, not a blind test; place 5's six pairs were judged blind.
+- Lebuh Wayang: that the stage stands exactly on the street end of the mapped block (placed from what is behind it in the photographs), what the rest of that block is, the row's paints today (the photograph is from 2015).
+- Scores of places 1 to 4 and 6 are the author's own reading of before | after | photograph, not a blind test; place 5's six pairs were judged blind.

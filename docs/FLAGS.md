@@ -63,4 +63,5 @@ Since N1-M1 the merged features (and since N1-M5 the hero places) are **on by de
 - Street-fix diagnostic (not a flag): `?wfkit=0` leaves the waterfront kit of place 2 out and keeps the rest of the street fix (the "before" of that place's pairs).
 - Street-fix diagnostic (not a flag): `?ehfix=0` leaves Ewe Hai Street (place 3) out and keeps the rest of the street fix.
 - Street-fix diagnostic (not a flag): `?pdfix=0` leaves Jalan Padungan (place 4) out and keeps the rest of the street fix.
+- Street-fix diagnostic (not a flag): `?wyfix=0` leaves Lebuh Wayang (place 6: the opera stage, the west row's lots) out and keeps the rest of the street fix.
 - P3 diagnostic (not a flag): `?adaptforce=<scale step 0..5>,<detail step 0..1>` holds those adaptive-quality steps and adapts nothing, to measure what each step costs and how it looks.
