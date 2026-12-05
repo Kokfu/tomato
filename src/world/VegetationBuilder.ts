@@ -21,6 +21,7 @@ import { canopyEnabled, canopyUnseen, crownRadius, decodeCanopy } from './canopy
 import { treeTone } from './landcover.ts';
 import { ROYAL_HEAD, treeKit, treesEnabled } from './trees.ts';
 import { ROYAL_CLEAR, royalPalmSites } from './royalPalms.ts';
+import { chunkInPadang, padangRainTrees, pmEnabled } from './district/padang.ts';
 
 /** Tree forms (N1-M2). Species are not mapped anywhere: the mix stands in for Kuching's planting (inferred appearance). */
 export const TREE = { rain: 0, palm: 1, small: 2, forest: 3, royal: 4 } as const;
@@ -396,7 +397,16 @@ export function canopySites(data: ChunkData, preset: keyof typeof CANOPY_SHARE, 
     return false;
   };
   const out: TreeSite[] = [];
+  // Street fix round 2, place 10 (district/padang.ts): round Padang Merdeka the tallest measured tops are very large
+  // rain trees, each taking in the tops within its reach; the same trees on every preset and in the far chunk.
+  const padang = pmEnabled() && chunkInPadang(data.cx, data.cz) ? padangRainTrees(all, data.cx, data.cz) : null;
+  if (padang) for (const t of padang.trees) {
+    const wx = Math.round((data.cx * CHUNK_SIZE + t.x) * 2), wz = Math.round((data.cz * CHUNK_SIZE + t.z) * 2), b = hash(wz + 17, wx - 5);
+    // measure() draws a measured rain tree crownRadius(top) x CANOPY_DRAWN x wide x (0.8 + 0.35 b) x 1.25 wide: `wide` is set to give r
+    out.push({ x: t.x, z: t.z, kind: TREE.rain, a: hash(wx, wz), b, top: t.h, wide: t.r / (crownRadius(t.h) * CANOPY_DRAWN * (0.8 + b * 0.35) * 1.25) });
+  }
   for (let i = 0; i < n; i++) {
+    if (padang?.taken[i]) continue;
     const { x, z, h } = all[i];
     const wx = Math.round((data.cx * CHUNK_SIZE + x) * 2), wz = Math.round((data.cz * CHUNK_SIZE + z) * 2);
     const s = hash(wx + 31, wz + 57), a = hash(wx, wz), b = hash(wz + 17, wx - 5);

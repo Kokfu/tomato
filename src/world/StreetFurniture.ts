@@ -1,4 +1,5 @@
 import { pdMedianLamp } from './district/padunganStreet.ts';
+import { padangLamp } from './district/padang.ts';
 import * as THREE from 'three';
 import { v5Exclusion } from '../v5/geo.ts';
 import { CHUNK_SIZE, QUANT } from './config.ts';
@@ -154,6 +155,7 @@ function stripe(buf: GeoBuf, ground: (x: number, z: number) => number, x: number
 }
 
 const PD_POST = new THREE.Color(0x2c4a3c);
+const PM_POST = new THREE.Color(0x23483a); // street fix round 2, place 10: Padang Merdeka's dark green lamp posts
 
 export function buildFurniture(data: ChunkData, ctx: BuildContext): THREE.Object3D[] {
   const furn = data.furn;
@@ -180,6 +182,20 @@ export function buildFurniture(data: ChunkData, ctx: BuildContext): THREE.Object
             box(glow, x, y + H - 0.2, y + H + 0.1, z, a, -0.15, 0.15, sgn * 0.62 - 0.15, sgn * 0.62 + 0.15, WHITE);
           }
           lightPool(pools, ground, x, z, 8, low);
+          break;
+        }
+        // Street fix round 2, place 10: round Padang Merdeka the posts are dark green with two arms
+        // (oldtown-padang-merdeka-07, -10). One pool of light, as the column it replaces.
+        if (extra !== 2 && padangLamp(ox + x, oz + z)) {
+          const H = 8.6, arm = 1.7;
+          box(solid, x, y - 0.2, y + 0.9, z, a, -0.12, 0.12, -0.12, 0.12, PM_POST);
+          box(solid, x, y + 0.9, y + H, z, a, -0.06, 0.06, -0.06, 0.06, PM_POST);
+          box(solid, x, y + H - 0.08, y + H, z, a, -0.035, 0.035, -arm, arm, PM_POST);
+          for (const sgn of [-1, 1]) {
+            box(solid, x, y + H - 0.16, y + H - 0.06, z, a, -0.13, 0.13, sgn * arm - 0.3, sgn * arm + 0.3, PM_POST);
+            box(glow, x, y + H - 0.2, y + H - 0.16, z, a, -0.1, 0.1, sgn * arm - 0.25, sgn * arm + 0.25, WHITE);
+          }
+          lightPool(pools, ground, x + (arm + 1.2) * Math.sin(a), z + (arm + 1.2) * Math.cos(a), 11, low);
           break;
         }
         // N2-M2: extra === 2 is a central dual-carriageway twin-arm median lamp (?roads=1 only).
