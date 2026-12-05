@@ -8,7 +8,7 @@ export const HT = {
   white: 0, louvre: 1, plaster: 2, glass: 3,
   roller: 4, timberDoor: 5, shopCraft: 6, shopCafe: 7,
   shopDry: 8, floorTile: 9, stripes: 10, zinc: 11,
-  clayTile: 12, goods: 13, fanlight: 14, panel: 15,
+  lattice: 12, goods: 13, fanlight: 14, panel: 15,
 } as const;
 const GRID = 4;
 const PAD = 0.006;
@@ -228,18 +228,20 @@ function draw(g: G, S: number): void {
     for (let i = 0; i < 30; i++) { const x = r() * S, y = r() * S, rad = S * (0.02 + r() * 0.07); const gr = g.createRadialGradient(x, y, 0, x, y, rad); gr.addColorStop(0, `rgba(120,70,40,${0.12 + r() * 0.2})`); gr.addColorStop(1, 'rgba(120,70,40,0)'); g.fillStyle = gr; g.fillRect(x - rad, y - rad, rad * 2, rad * 2); }
   });
 
-  // Clay roof tiles (tintable): half-round courses seen from below the eaves line.
-  at(HT.clayTile, () => {
-    g.fillStyle = '#7f7f7f'; g.fillRect(0, 0, S, S);
-    const cols = 14, rows = 9, r = rnd(19);
+  // Street fix: casement pair with a tintable frame (the joinery paint comes from the vertex colour): two leaves of
+  // 2 x 3 panes, dark glass with a faint sky reflection. Also the red lattice bands and the lattice grille of Main Bazaar.
+  // (The cell held clay roof tiles, which nothing drew.)
+  at(HT.lattice, () => {
+    g.fillStyle = '#ffffff'; g.fillRect(0, 0, S, S);
+    const t = S * 0.05, cols = 4, rows = 3, cw = (S - t) / cols, rh = (S - t) / rows;
     for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-      const x = (S * i) / cols, y = (S * j) / rows, w = S / cols, h = S / rows, v = 0.86 + r() * 0.28;
-      const gr = g.createLinearGradient(x, 0, x + w, 0);
-      const c = (k: number) => `rgb(${Math.min(255, 255 * k * v)},${Math.min(255, 255 * k * v)},${Math.min(255, 255 * k * v)})`;
-      gr.addColorStop(0, c(0.5)); gr.addColorStop(0.5, c(0.98)); gr.addColorStop(1, c(0.5));
+      const x = t + i * cw, y = t + j * rh, w = cw - t, h = rh - t;
+      const gr = g.createLinearGradient(x, y, x + w, y + h);
+      gr.addColorStop(0, '#8a9aa5'); gr.addColorStop(0.5, '#4a5860'); gr.addColorStop(1, '#2b353b');
       g.fillStyle = gr; g.fillRect(x, y, w, h);
-      g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(x, y + h - 2.5, w, 2.5);
+      g.fillStyle = 'rgba(0,0,0,0.35)'; g.fillRect(x, y, w, S * 0.012); g.fillRect(x, y, S * 0.012, h);
     }
+    g.fillStyle = 'rgba(0,0,0,0.25)'; g.fillRect(S / 2 - S * 0.004 + t / 2, 0, S * 0.008, S); // the meeting stiles
   });
 
   // Merchandise: rattan baskets, rolled mats, pottery (own colours) for the goods stacked outside.

@@ -46,6 +46,8 @@ on mapped block edges, lots fitted to house numbers at 4.8 m. The promenade foll
 | Tensile canopies, food kiosks | **Not built** | kiosk footprints stay generic |
 
 ## Lot table (Main Bazaar, Nos 1-71)
+
+> **Superseded on 2026-12-05 by the street fix** (flag `streetfix`, on by default): the row is drawn from the lot table in `docs/realism/street-fix/main-bazaar/LOT_TABLE.md` (73 lots, Nos 26-73 from photographs). The table below is the build with `?streetfix=0`.
 Status per lot: **Verified** = form and name from a photograph or the map; **Verified form** = form from a photograph;
 **Approximate** = neither. No lot here is better than Approximate: house numbers are fitted (exact to about one lot) and
 facades come from a rule matched to the street's general character. Twelve lots carry an occupant from open data.

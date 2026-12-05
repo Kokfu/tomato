@@ -7,10 +7,10 @@ import { ARCADE_DEPTH, edgeOutward, insetEdges, pointInRingFlat, ringArea2 } fro
 import { quad, rowFrame } from './Shophouse.ts';
 import type { RowFrame } from './Shophouse.ts';
 import { HT, HT_WHITE, htSub, htUV } from './HeritageAtlas.ts';
-import { FRONT, STYLE, planFront, v9FacadePaint } from '../district/mainBazaar.ts';
+import { AWN, FRONT, ORN, STYLE, TOP, WIN, planFront, sideFront, v9FacadePaint } from '../district/mainBazaar.ts';
 import type { Lot } from '../district/mainBazaar.ts';
 import { v9Lot, v9SeamEdge, v9TrimCorner } from '../district/v9flag.ts';
-import { ITEM, lotFloor, lotItems } from '../district/frontLayout.ts';
+import { FLOOR_RISE, ITEM, lotFloor, lotItems } from '../district/frontLayout.ts';
 import { blob } from '../district/Dressing.ts';
 
 // High-fidelity shophouse rows for the Main Bazaar test district. Unlike arch/Shophouse.ts (flat
@@ -27,10 +27,11 @@ export const HH = { floor: 0.14, beam0: 3.05, beam1: 3.85, upper: 3.25, upper3: 
 const D = ARCADE_DEPTH;
 
 export function lotTop(lot: Lot): number {
-  return HH.beam1 + HH.upper + (lot.storeys === 3 ? HH.upper3 : 0);
+  return HH.beam1 + HH.upper + (lot.storeys - 2) * HH.upper3;
 }
 /** Height of the parapet above the eaves line for a lot (0 = tiled eave, no parapet). */
 function parapet(lot: Lot): number {
+  if (lot.top !== undefined) return lot.top === TOP.eave ? 0 : lot.top === TOP.cornice ? 0.4 : lot.top === TOP.parapet ? 0.95 : 0.5; // street fix
   return lot.style === STYLE.vernacular ? 0 : lot.style === STYLE.straits ? 0.95 : lot.style === STYLE.deco ? 1.15 : 0.6;
 }
 
@@ -105,7 +106,114 @@ function leaf(f: Frame, hinge: number, dir: number, lw: number, y0: number, y1: 
   quad(f.buf, p0, p1, p2, p3, (vz / l) * dir, 0, (-vx / l) * dir, col, uv);
 }
 
+/** Street fix: a flat octagon on the wall (a plaster roundel), three quads. */
+function disc(f: Frame, a: number, y: number, r: number, d: number, col: THREE.Color): void {
+  const p = (k: number): P3 => f.p(a + r * Math.cos((Math.PI * (k + 0.5)) / 4), d, y + r * Math.sin((Math.PI * (k + 0.5)) / 4));
+  for (const [i, j, k, l] of [[7, 0, 1, 2], [7, 2, 3, 6], [6, 3, 4, 5]]) quad(f.buf, p(i), p(j), p(k), p(l), f.nx, 0, f.nz, col, HT_WHITE);
+}
+
+/**
+ * Street fix: the upper floors of a Main Bazaar lot as the 2024 photographs show the row (docs/research/street-photos):
+ * a flat plastered wall in the lot's own paint, two windows or one glazed band per floor rather than three shuttered
+ * ones, a modern skin on the few rebuilt lots, and a facade that ends under the roof's eave or a low cornice.
+ * Drawn for every lot that carries `win` (district/mainBazaar.ts LOT_TABLE and its photo rule).
+ */
+function addUpperPhoto(f: Frame, lot: Lot, w: number, g: number): void {
+  const win = lot.win!, levels = lot.storeys - 1, base = g + HH.beam1, top = g + lotTop(lot), h = lot.h;
+  const tone = 0.96 + ((h >>> 4) % 8) / 100;
+  const trim = hex(c2, lot.trim).clone(), join = hex(c3, lot.joinery).clone();
+  const m = 0.42; // plain wall at each party wall
+  const lat = htUV(HT.lattice), lou = htUV(HT.louvre), span = w - 2 * m;
+  let wallC = hex(c1, lot.wall, tone).clone();
+  for (let l = 0; l < levels; l++) {
+    const y0 = base + (l === 0 ? 0 : HH.upper + (l - 1) * HH.upper3), y1 = y0 + (l === 0 ? HH.upper : HH.upper3);
+    wallC = hex(c1, l > 0 && lot.wall2 !== undefined ? lot.wall2 : lot.wall, tone).clone();
+    const reveal = wallC.clone().multiplyScalar(0.72);
+    const kind = win[Math.min(l, win.length - 1)];
+    if (kind === WIN.screen || kind === WIN.glass || kind === WIN.trellis) {
+      // A modern skin over the whole floor, a hand in front of the old wall line, between the concrete floor edges.
+      const d = -0.12, a0 = 0.06, a1 = w - 0.06, yb = y0 + 0.12;
+      const cols = kind === WIN.screen ? 1 : Math.max(2, Math.round((a1 - a0) / 1.15)), rows = kind === WIN.trellis ? 3 : kind === WIN.glass ? 2 : 1;
+      const col = kind === WIN.screen ? join : kind === WIN.glass ? wallC.clone().multiplyScalar(1.7) : wallC;
+      const uv = kind === WIN.screen ? htSub(HT.roller, 0, 0.08, 1, 0.6) : kind === WIN.glass ? htUV(HT.glass) : lat;
+      for (let i = 0; i < cols; i++) for (let j = 0; j < rows; j++) f.face(a0 + ((a1 - a0) * i) / cols, a0 + ((a1 - a0) * (i + 1)) / cols, yb + ((y1 - yb) * j) / rows, yb + ((y1 - yb) * (j + 1)) / rows, d, col, uv);
+      f.side(a0, d, 0, y0, y1, -1, reveal); f.side(a1, d, 0, y0, y1, 1, reveal);
+      f.face(0, w, y0 - 0.02, yb, -0.16, kind === WIN.glass ? reveal : wallC); f.flat(0, w, -0.16, 0, yb, 1, wallC); f.flat(0, w, -0.16, 0, y0 - 0.02, -1, reveal);
+      f.face(0, a0, y0, y1, 0, wallC); f.face(a1, w, y0, y1, 0, wallC);
+      continue;
+    }
+    const sill = y0 + 0.78, head = y0 + 2.38;
+    const n = kind === WIN.lv3 || kind === WIN.cs3 ? 3 : kind === WIN.lv2 || kind === WIN.cs2 || kind === WIN.arch2 ? 2 : kind === WIN.board ? 0 : 1;
+    const wins: Win[] = [];
+    if (n >= 2) {
+      const ww = n === 3 ? Math.min(0.86, span / 3 - 0.24) : Math.min(1.16, span / 2 - 0.34);
+      for (let k = 0; k < n; k++) { const c = m + (span * (k + 0.5)) / n; wins.push({ a0: c - ww / 2, a1: c + ww / 2, y0: sill, y1: kind === WIN.arch2 ? head - ww / 2 + 0.12 : head }); }
+    } else if (n === 1) {
+      if (kind === WIN.balc) wins.push({ a0: m - 0.1, a1: w - m + 0.1, y0: y0 + 0.14, y1: y0 + 2.5 });
+      else wins.push({ a0: m + 0.12, a1: w - m - 0.12, y0: kind === WIN.lv4 ? sill : y0 + 0.98, y1: kind === WIN.lv4 ? head : head - 0.06 });
+    }
+    const recess = kind === WIN.balc ? 1.0 : 0.16;
+    wallWithOpenings(f, w, y0, y1, base, top, wins, wallC, reveal, recess);
+    for (const o of wins) {
+      const ow = o.a1 - o.a0, mid = (o.a0 + o.a1) / 2, d = recess - 0.05;
+      if (kind === WIN.lv2 || kind === WIN.lv3) { f.face(o.a0, mid, o.y0, o.y1, d, join, lou); f.face(mid, o.a1, o.y0, o.y1, d, join, lou); }
+      else if (kind === WIN.lv4) for (let q = 0; q < 4; q++) f.face(o.a0 + (ow * q) / 4, o.a0 + (ow * (q + 1)) / 4, o.y0, o.y1, d, join, lou);
+      else if (kind === WIN.band) { const k = Math.max(2, Math.round(ow / 1.05)); for (let q = 0; q < k; q++) f.face(o.a0 + (ow * q) / k, o.a0 + (ow * (q + 1)) / k, o.y0, o.y1, d, join, lat); }
+      else if (kind === WIN.balc) {
+        // Back wall in shade with a pair of shuttered doors, and the balustrade on the street face.
+        f.face(o.a0, o.a1, o.y0, o.y1, recess, wallC.clone().multiplyScalar(0.55), htSub(HT.plaster, 0, 0.2, 1, 0.8));
+        f.face(mid - 0.78, mid, o.y0, o.y0 + 2.08, recess - 0.03, join, lou); f.face(mid, mid + 0.78, o.y0, o.y0 + 2.08, recess - 0.03, join, lou);
+        f.face(o.a0, o.a1, o.y0, o.y0 + 0.86, 0, wallC, htSub(HT.stripes, 0, 0.3, 1, 0.7));
+        f.box(o.a0, o.a1, -0.05, 0.1, o.y0 + 0.86, o.y0 + 0.94, trim);
+      } else {
+        f.face(o.a0, o.a1, o.y0, o.y1, d, join, lat);
+        if (kind === WIN.arch2) f.face(o.a0 - 0.05, o.a1 + 0.05, o.y1, o.y1 + ow / 2 + 0.05, -0.012, wallC, htUV(HT.fanlight));
+      }
+      if (kind !== WIN.balc) { f.face(o.a0 - 0.06, o.a1 + 0.06, o.y0 - 0.08, o.y0, -0.07, trim); f.flat(o.a0 - 0.06, o.a1 + 0.06, -0.07, 0, o.y0, 1, trim); }
+      // Ornament tied to an opening.
+      if (lot.orn === ORN.hoods) f.slope(o.a0 - 0.2, o.a1 + 0.2, -0.02, o.y1 + 0.46, -0.85, o.y1 + 0.12, rgb(c1, 0.62, 0.63, 0.63), htUV(HT.zinc));
+      else if (lot.orn === ORN.ledges) f.box(o.a0 - 0.14, o.a1 + 0.14, -0.46, 0, o.y1 + 0.05, o.y1 + 0.15, wallC.clone().multiplyScalar(0.9));
+      else if (lot.orn === ORN.panels && l === 0) {
+        // Stucco panels each side of the shutters, with a painted tablet over them (the light-blue lot).
+        for (const a of [o.a0 - 0.3, o.a1 + 0.06]) f.face(a, a + 0.24, o.y0 - 0.06, o.y1 + 0.06, -0.015, trim);
+        f.face(o.a0 + 0.1, o.a1 - 0.1, o.y1 + 0.2, o.y1 + 0.46, -0.015, hex(c1, 0x2f6fb5));
+      }
+    }
+    if (lot.orn === ORN.ledges && kind !== WIN.balc) f.box(m - 0.1, w - m + 0.1, -0.42, 0, y0 + 0.14, y0 + 0.7, wallC.clone().multiplyScalar(0.94), htSub(HT.plaster, 0, 0.6, 1, 0.9));
+    else if (lot.orn === ORN.roundels && n === 2) { const gold = hex(c1, lot.wall2 ?? 0xd9a531).clone(); disc(f, w / 2, (sill + head) / 2 + 0.34, 0.33, -0.02, gold); disc(f, w / 2, (sill + head) / 2 - 0.42, 0.21, -0.02, gold); }
+    else if (lot.orn === ORN.panels && l === 0) f.face(m - 0.2, w - m + 0.2, head + 0.14, head + 0.52, -0.01, trim);
+    else if (lot.orn === ORN.bands) for (const y of [sill - 0.36, head + 0.3]) { f.face(0, w, y, y + 0.11, -0.04, trim); f.flat(0, w, -0.04, 0, y + 0.11, 1, trim); }
+    else if (lot.orn === ORN.pent) f.slope(0.05, w - 0.05, -0.02, y0 + 0.5, -0.8, y0 + 0.14, hex(c1, 0xa5573f), htUV(HT.zinc));
+    // String course at the floor line.
+    f.face(0, w, y0 - 0.02, y0 + 0.12, -0.07, trim); f.flat(0, w, -0.07, 0, y0 + 0.12, 1, trim); f.flat(0, w, -0.07, 0, y0 - 0.02, -1, trim);
+  }
+  // Contrasting pilasters at the party walls, where the lot has them.
+  if (lot.pil !== undefined) {
+    const pc = hex(c1, lot.pil).clone();
+    f.face(0, 0.3, base, top, -0.06, pc); f.side(0.3, -0.06, 0, base, top, 1, pc);
+    f.face(w - 0.3, w, base, top, -0.06, pc); f.side(w - 0.3, -0.06, 0, base, top, -1, pc);
+  }
+  // Top: nothing under an oversailing eave (the roof draws eave, soffit and fascia); otherwise cornice and parapet, or a plain coping.
+  const pp = parapet(lot);
+  if (pp > 0) {
+    const uv = htSub(HT.plaster, 0, 0.7, 1, 1);
+    if (lot.top !== TOP.flat) { f.box(0, w, -0.22, 0, top - 0.14, top + 0.06, trim); f.box(0, w, -0.1, 0, top - 0.28, top - 0.14, trim); }
+    f.face(0, w, top, top + pp, 0, wallC, uv);
+    quad(f.buf, f.p(w, 0.22, top), f.p(0, 0.22, top), f.p(0, 0.22, top + pp), f.p(w, 0.22, top + pp), -f.nx, 0, -f.nz, wallC, uv);
+    f.box(0, w, -0.05, 0.27, top + pp, top + pp + 0.08, lot.top === TOP.flat ? wallC : trim);
+    if (lot.top === TOP.parapet && (h >>> 9) % 2 === 0) f.box(w / 2 - 1.05, w / 2 + 1.05, -0.03, 0.22, top + pp + 0.08, top + pp + 0.5, wallC, uv);
+  }
+  // Air-conditioner condenser and a rain-water downpipe: on almost every lot.
+  if ((h >>> 26) % 4 !== 0 && win[0] !== WIN.screen && win[0] !== WIN.glass) {
+    const a = w - 1.12, y = base + 0.2;
+    f.box(a, a + 0.78, -0.34, -0.02, y, y + 0.55, rgb(c1, 0.82, 0.83, 0.82));
+    f.face(a + 0.08, a + 0.5, y + 0.08, y + 0.47, -0.345, rgb(c1, 0.3, 0.31, 0.32));
+  }
+  f.box(w - 0.14, w - 0.04, -0.1, 0, g + HH.beam0, top - 0.2, rgb(c1, 0.78, 0.77, 0.73), HT_WHITE, false);
+}
+
 function addUpper(f: Frame, lot: Lot, w: number, g: number): void {
+  if (lot.win) { addUpperPhoto(f, lot, w, g); return; }
   const levels = lot.storeys - 1;
   const top = g + lotTop(lot), base = g + HH.beam1;
   const wallC = hex(c1, lot.wall, 0.96 + ((lot.h >>> 4) % 8) / 100).clone();
@@ -369,7 +477,9 @@ function addGround(f: Frame, lot: Lot, w: number, g: number, fy: number, first: 
     f.face(x0, x1, fy, yo + 0.2, D, hex(c1, [0xffffff, 0xd9c9b0, 0xb9d0c0, 0xc8d4e0][(h >>> 9) % 4]), htUV(HT.timberDoor));
     f.face(x0, x1, yo + 0.2, b0, D, jamb, htSub(HT.plaster, 0.1, 0.6, 0.9, 0.75));
   } else if (lot.front === FRONT.roller) {
-    f.face(x0, x1, fy, b0, D, hex(c1, [0xb9c0c4, 0x9fb3a6, 0xc9c2b0, 0x8fa3b8, 0xb8b8b6][(h >>> 9) % 5]), htUV(HT.roller));
+    // Street fix: the photographed shutters are painted dark (brown, green, grey), not factory silver.
+    const pal = lot.win ? [0x6f5443, 0x4f6f58, 0x8a8f92, 0x5a4a3e, 0x9aa3a8, 0x3f5f7a] : [0xb9c0c4, 0x9fb3a6, 0xc9c2b0, 0x8fa3b8, 0xb8b8b6];
+    f.face(x0, x1, fy, b0, D, hex(c1, pal[(h >>> 9) % pal.length]), htUV(HT.roller));
   } else {
     const ID = 3.4;
     const tile = [HT.shopCraft, HT.shopCafe, HT.shopDry][lot.interior];
@@ -413,8 +523,14 @@ function addGround(f: Frame, lot: Lot, w: number, g: number, fy: number, first: 
   f.face(0, w, b0, b1, 0, wallC.clone().multiplyScalar(0.93), htSub(HT.plaster, 0, 0.75, 1, 1));
   f.flat(0, w, -0.001, 0.02, b0, -1, trim);
 
-  // Awning over the street edge.
-  if (lot.awning === 1) {
+  // Awning over the street edge. Street fix (photo facades): plain canvas, painted zinc, a tiled pent roof, a flat canopy.
+  if (lot.win) {
+    const col = hex(c1, lot.awningCol).clone();
+    if (lot.awning === AWN.canvas) { f.slope(0.1, w - 0.1, -0.02, b0 + 0.02, -1.45, b0 - 0.46, col); f.face(0.1, w - 0.1, b0 - 0.62, b0 - 0.46, -1.45, col); }
+    else if (lot.awning === AWN.zinc) f.slope(0.05, w - 0.05, -0.02, b0 + 0.04, -1.6, b0 - 0.42, col, htUV(HT.zinc));
+    else if (lot.awning === AWN.tiled) f.slope(0.03, w - 0.03, -0.02, b0 + 0.12, -1.3, b0 - 0.4, hex(c1, 0xa5573f), htUV(HT.zinc));
+    else if (lot.awning === AWN.flat) f.box(0.05, w - 0.05, -0.95, 0, b0 - 0.42, b0 - 0.32, col); // under the fascia, so the board stays readable
+  } else if (lot.awning === 1) {
     const col = hex(c1, lot.awningCol).clone();
     f.slope(0.12, w - 0.12, -0.02, b0 + 0.02, -1.5, b0 - 0.5, col, htUV(HT.stripes));
     f.face(0.12, w - 0.12, b0 - 0.7, b0 - 0.5, -1.5, col, htSub(HT.stripes, 0, 0, 1, 0.2));
@@ -435,8 +551,9 @@ function addGround(f: Frame, lot: Lot, w: number, g: number, fy: number, first: 
           f.box(a0 - g, a1 + g, d0 - g, d1 + g, fy - 0.6, b0, s0 ? hex(c2, v9.pier0).clone() : s1 ? hex(c2, v9.pier1).clone() : paint, HT_WHITE, false);
           break;
         } // square plastered pier, no capital
-        const dado = (lot.group + (h >>> 30)) % 2 === 0;
-        f.box(a0, a1, d0, d1, fy - 0.6, b0, wallC, htSub(HT.plaster, 0.3, 0, 0.5, 1), false);
+        // street fix 3: a painted pier (Ewe Hai Street's orange and pink pillars) has its own colour and no dado
+        const dado = lot.pier === undefined && (lot.group + (h >>> 30)) % 2 === 0;
+        f.box(a0, a1, d0, d1, fy - 0.6, b0, lot.pier !== undefined ? hex(c2, lot.pier).clone() : wallC, htSub(HT.plaster, 0.3, 0, 0.5, 1), false);
         if (dado) f.box(a0 - 0.005, a1 + 0.005, d0 - 0.005, d1 + 0.005, fy, fy + 1.05, join.clone().multiplyScalar(0.9), HT_WHITE);
         f.box(a0 - 0.05, a1 + 0.05, d0 - 0.05, d1 + 0.05, fy - 0.6, fy + 0.16, rgb(c1, 0.7, 0.69, 0.66));
         f.box(a0 - 0.06, a1 + 0.06, d0 - 0.06, d1 + 0.06, b0 - 0.2, b0, trim, HT_WHITE, false);
@@ -478,7 +595,30 @@ function addGround(f: Frame, lot: Lot, w: number, g: number, fy: number, first: 
   }
 }
 
-export interface HeritageRow { fr: RowFrame; plans: Map<number, Lot[]> }
+export interface HeritageRow { fr: RowFrame; plans: Map<number, Lot[]>; datum?: Map<number, number[]> }
+
+/**
+ * Street fix 3: the lots of a side frontage (mainBazaar.ts sideFront: Ewe Hai Street) stand on the street they face.
+ * A block has one ground level, the mean of its outline's corners, which sinks its uphill frontage into the street
+ * (the north block's Ewe Hai face by up to 2.4 m) and lifts its downhill one off it. For these frontages each lot takes
+ * the terrain at its own front as its level, and the lots of one building (one `group`) share the mean of theirs.
+ * Returns the level per lot (world y), or undefined for every other frontage. (ox, oz) = the chunk's origin.
+ */
+const SIDE_STEP = 0.8;
+export function sideDatum(buildingId: number, ring: number[], area2: number, e: number, lots: Lot[], ox: number, oz: number, sample: (x: number, z: number) => number): number[] | undefined {
+  if (!sideFront(buildingId, e) || !lots.length) return undefined;
+  const n = ring.length / 2, j = (e + 1) % n, ax = ring[e * 2], az = ring[e * 2 + 1], dx = ring[j * 2] - ax, dz = ring[j * 2 + 1] - az;
+  const [nx, nz] = edgeOutward(ring, e, area2);
+  const g = lots.map((_, u) => lotFloor(sample, ox + ax + (dx * (u + 0.5)) / lots.length, oz + az + (dz * (u + 0.5)) / lots.length, nx, nz) - FLOOR_RISE);
+  for (let u = 0; u < lots.length; ) {
+    let v = u, m = 0, lo = g[u], hi = g[u];
+    while (v + 1 < lots.length && lots[v + 1].group === lots[u].group) { v++; lo = Math.min(lo, g[v]); hi = Math.max(hi, g[v]); }
+    // (on a steep street the building steps with its lots instead: SIDE_STEP is the most its ground may differ)
+    if (hi - lo <= SIDE_STEP) { for (let k = u; k <= v; k++) m += g[k] / (v - u + 1); for (let k = u; k <= v; k++) g[k] = m; }
+    u = v + 1;
+  }
+  return g;
+}
 
 /** Lots of every frontage edge of a district block (edge index -> lots). */
 export function planRow(b: BuildingData, fr: RowFrame): Map<number, Lot[]> {
@@ -504,15 +644,17 @@ export function planRow(b: BuildingData, fr: RowFrame): Map<number, Lot[]> {
 }
 
 /** Position on the sign fascia of lot-position t (0..1) of a district frontage, spanning `span` lots. */
-export function heritageFascia(fr: RowFrame, buildingId: number, edge: number, t: number, span = 1): { x: number; y: number; z: number; nx: number; nz: number; ex: number; ez: number; w: number; slot: number } {
+export function heritageFascia(fr: RowFrame, buildingId: number, edge: number, t: number, span = 1, at?: { ox: number; oz: number; sample: (x: number, z: number) => number }): { x: number; y: number; z: number; nx: number; nz: number; ex: number; ez: number; w: number; slot: number } {
   const n = fr.ring.length / 2, j = (edge + 1) % n;
   const ax = fr.ring[edge * 2], az = fr.ring[edge * 2 + 1], bx = fr.ring[j * 2], bz = fr.ring[j * 2 + 1];
   const len = Math.hypot(bx - ax, bz - az) || 1;
   const [nx, nz] = edgeOutward(fr.ring, edge, fr.area2);
-  const lots = planFront(buildingId, edge, len).length;
+  const plan = planFront(buildingId, edge, len), lots = plan.length;
   const first = Math.min(lots - span, Math.max(0, Math.round(t * lots - span / 2)));
   const ct = (first + span / 2) / lots;
-  return { x: ax + (bx - ax) * ct, y: fr.ground + (HH.beam0 + HH.beam1) / 2, z: az + (bz - az) * ct, nx, nz, ex: (bx - ax) / len, ez: (bz - az) / len, w: (len / lots) * span, slot: first };
+  // street fix 3: a side frontage's lots stand on their own street level (sideDatum)
+  const ground = (at && sideDatum(buildingId, fr.ring, fr.area2, edge, plan, at.ox, at.oz, at.sample)?.[first]) ?? fr.ground;
+  return { x: ax + (bx - ax) * ct, y: ground + (HH.beam0 + HH.beam1) / 2, z: az + (bz - az) * ct, nx, nz, ex: (bx - ax) / len, ez: (bz - az) / len, w: (len / lots) * span, slot: first };
 }
 
 /** Full-detail district row. Returns the frame and the lot plans (needed by the roof). */
@@ -522,6 +664,8 @@ export function addHeritageRow(b: BuildingData, ox: number, oz: number, ctx: Bui
   const { ring, inner, ground } = fr;
   const n = ring.length / 2;
   const plans = planRow(b, fr);
+  let datum: Map<number, number[]> | undefined;
+  for (const [e, lots] of plans) { const d = sideDatum(b.id, ring, fr.area2, e, lots, ox, oz, (x, z) => ctx.height.sample(x, z)); if (d) (datum ??= new Map()).set(e, d); }
   const yBase = fr.gMin - 0.4, yBeam0 = ground + HH.beam0;
   const baseTop = ground + HH.beam1 + HH.upper;
   const simple = ctx.detail !== 'high';
@@ -583,10 +727,11 @@ export function addHeritageRow(b: BuildingData, ox: number, oz: number, ctx: Bui
     const w = len / lots.length;
     lots.forEach((lot, u) => {
       const f = new Frame(buf, ax + ex * w * u, az + ez * w * u, ex, ez, nx, nz);
+      const lg = datum?.get(i)?.[u] ?? ground; // the lot's own level on a side frontage (street fix 3), else the block's
       if (simple) {
         // Distant rows: lot colours, the dark band of the five-foot way, true lot heights.
-        f.face(0, w, yBase, yBeam0, 0, hex(c1, lot.wall, 0.42));
-        f.face(0, w, yBeam0, ground + lotTop(lot) + parapet(lot), 0, hex(c1, lot.wall, 0.95), htSub(HT.plaster, 0, 0, 1, 1));
+        f.face(0, w, yBase, lg + HH.beam0, 0, hex(c1, lot.wall, 0.42));
+        f.face(0, w, lg + HH.beam0, lg + lotTop(lot) + parapet(lot), 0, hex(c1, lot.wall, 0.95), htSub(HT.plaster, 0, 0, 1, 1));
         return;
       }
       const mx = ox + ax + ex * w * (u + 0.5), mz = oz + az + ez * w * (u + 0.5);
@@ -642,11 +787,11 @@ export function addHeritageRow(b: BuildingData, ox: number, oz: number, ctx: Bui
         const c1 = u === lots.length - 1 && v9TrimCorner(b.id, i) ? trimW((i + 1) % n, 1) : 0;
         if (c0 > 0 || c1 > 0) cut = { c0, c1 };
       }
-      addGround(f, lot, w, ground, v9 ? drawnFloor(i, u) : fy, v9 ? v9.start === 'end' : u === 0, v9 ? v9.end === 'end' : u === lots.length - 1, v9, cut);
-      addUpper(f, lot, w, ground);
+      addGround(f, lot, w, lg, v9 ? drawnFloor(i, u) : fy, v9 ? v9.start === 'end' : u === 0, v9 ? v9.end === 'end' : u === lots.length - 1, v9, cut);
+      addUpper(f, lot, w, lg);
     });
   }
-  return { fr, plans };
+  return { fr, plans, datum };
 }
 
 const TERRACOTTA = [0xa5573f, 0x9a4f3a, 0xb0634a, 0x8f4a38, 0x86503f, 0x7d5546];
@@ -659,8 +804,9 @@ const cR = new THREE.Color(), cW = new THREE.Color();
  * shallow or irregular; the caller then falls back to the generic roof.
  */
 export function addHeritageRoof(b: BuildingData, row: HeritageRow, roofs: GeoBuf, walls: GeoBuf): boolean {
-  const { fr, plans } = row;
+  const { fr, plans, datum } = row;
   const { ring, ground } = fr;
+  const lg = (e: number, u: number): number => datum?.get(e)?.[u] ?? ground;
   const n = ring.length / 2;
   const area = Math.abs(fr.area2) / 2;
   const depth = Math.min(11, Math.sqrt(area) * 0.42);
@@ -676,7 +822,9 @@ export function addHeritageRoof(b: BuildingData, row: HeritageRow, roofs: GeoBuf
     if (!ok) return false;
   }
   const rise = depth * 0.27;
-  const baseY = ground + HH.beam1 + HH.upper - 0.15;
+  let baseY = ground + HH.beam1 + HH.upper - 0.15;
+  // street fix 3: the flat rear roof stays under the lowest lot of a frontage that follows its street
+  if (datum) for (const [e, d] of datum) plans.get(e)!.forEach((lot, u) => { baseY = Math.min(baseY, d[u] + lotTop(lot) - 0.3); });
   const slope = (p0: P3, p1: P3, p2: P3, p3: P3) => {
     const ux = p1[0] - p0[0], uy = p1[1] - p0[1], uz = p1[2] - p0[2], vx = p3[0] - p0[0], vy = p3[1] - p0[1], vz = p3[2] - p0[2];
     let nx = uy * vz - uz * vy, ny = uz * vx - ux * vz, nz = ux * vy - uy * vx;
@@ -694,10 +842,12 @@ export function addHeritageRoof(b: BuildingData, row: HeritageRow, roofs: GeoBuf
     const L = (a: number[], t: number, y: number): P3 => [a[i * 2] + (a[j * 2] - a[i * 2]) * t, y, a[i * 2 + 1] + (a[j * 2 + 1] - a[i * 2 + 1]) * t];
     lots.forEach((lot, u) => {
       const t0 = u / lots.length, t1 = (u + 1) / lots.length;
-      const top = ground + lotTop(lot);
+      const top = lg(i, u) + lotTop(lot);
       const eave = parapet(lot) === 0 ? 0.75 : 0; // tiled eaves oversail the street face
-      cR.setHex(TERRACOTTA[(lot.h >>> 6) % TERRACOTTA.length]).multiplyScalar(0.78 + ((lot.h >>> 11) % 20) / 100);
-      const f0 = L(ring, t0, top), f1 = L(ring, t1, top), m0 = L(mid, t0, top + rise), m1 = L(mid, t1, top + rise), b0 = L(back, t0, top), b1 = L(back, t1, top);
+      const flatTop = lot.top === TOP.flat, rs = flatTop ? 0 : rise; // street fix: a rebuilt (modern) lot has a flat concrete roof
+      if (flatTop) cR.setHex(0x9c9b95).multiplyScalar(0.9 + ((lot.h >>> 11) % 12) / 100);
+      else cR.setHex(TERRACOTTA[(lot.h >>> 6) % TERRACOTTA.length]).multiplyScalar(0.78 + ((lot.h >>> 11) % 20) / 100);
+      const f0 = L(ring, t0, top), f1 = L(ring, t1, top), m0 = L(mid, t0, top + rs), m1 = L(mid, t1, top + rs), b0 = L(back, t0, top), b1 = L(back, t1, top);
       if (eave > 0) {
         const drop = (eave * rise) / (depth / 2);
         const e0: P3 = [f0[0] + onx * eave, top - drop, f0[2] + onz * eave], e1: P3 = [f1[0] + onx * eave, top - drop, f1[2] + onz * eave];
@@ -713,8 +863,8 @@ export function addHeritageRoof(b: BuildingData, row: HeritageRow, roofs: GeoBuf
       quad(walls, [b0[0], baseY, b0[2]], [b1[0], baseY, b1[2]], [b1[0], top, b1[2]], [b0[0], top, b0[2]], -onx, 0, -onz, cW);
       // Party / gable walls at both sides of the lot: from the neighbour's roof (or the flat rear
       // roof at a row end) up to 0.3 m above this roof.
-      const sideWall = (t: number, other: Lot | undefined, dir: number, closeEnd: boolean) => {
-        const oTop = other ? ground + lotTop(other) : baseY;
+      const sideWall = (t: number, other: Lot | undefined, og: number, dir: number, closeEnd: boolean) => {
+        const oTop = other ? og + lotTop(other) : baseY;
         if (other && oTop >= top) return; // the taller neighbour draws it
         const lo = other ? oTop - 0.05 : closeEnd ? baseY : top - 0.05;
         const pf = L(ring, t, 0), pm = L(mid, t, 0), pb = L(back, t, 0);
@@ -725,7 +875,7 @@ export function addHeritageRoof(b: BuildingData, row: HeritageRow, roofs: GeoBuf
         const c = walls.vert(pm[0], lo, pm[2], ux * dir, 0, uz * dir, cW, HT_WHITE[0], HT_WHITE[1]);
         const d = walls.vert(pb[0], lo, pb[2], ux * dir, 0, uz * dir, cW, HT_WHITE[0], HT_WHITE[1]);
         const a2 = walls.vert(pf[0], top + up, pf[2], ux * dir, 0, uz * dir, cW, HT_WHITE[0], HT_WHITE[1]);
-        const c2 = walls.vert(pm[0], top + rise + up, pm[2], ux * dir, 0, uz * dir, cW, HT_WHITE[0], HT_WHITE[1]);
+        const c2 = walls.vert(pm[0], top + rs + up, pm[2], ux * dir, 0, uz * dir, cW, HT_WHITE[0], HT_WHITE[1]);
         const d2 = walls.vert(pb[0], top + up, pb[2], ux * dir, 0, uz * dir, cW, HT_WHITE[0], HT_WHITE[1]);
         walls.tri(a, c, c2); walls.tri(a, c2, a2); walls.tri(c, d, d2); walls.tri(c, d2, c2);
       };
@@ -734,10 +884,10 @@ export function addHeritageRoof(b: BuildingData, row: HeritageRow, roofs: GeoBuf
       // meet along the hip, so only a step between different heights needs a wall (no gable fin).
       const prevPlans = prevEdgeFront ? plans.get((i + n - 1) % n) : undefined, nextPlans = nextEdgeFront ? plans.get(j) : undefined;
       const prevCorner = prevPlans?.[prevPlans.length - 1], nextCorner = nextPlans?.[0];
-      if (u > 0) sideWall(t0, lots[u - 1], -1, false);
-      else if (!prevEdgeFront || prevCorner) sideWall(t0, prevCorner, -1, !prevEdgeFront);
-      if (u < lots.length - 1) sideWall(t1, lots[u + 1], 1, false);
-      else if (!nextEdgeFront || nextCorner) sideWall(t1, nextCorner, 1, !nextEdgeFront);
+      if (u > 0) sideWall(t0, lots[u - 1], lg(i, u - 1), -1, false);
+      else if (!prevEdgeFront || prevCorner) sideWall(t0, prevCorner, lg((i + n - 1) % n, (prevPlans?.length ?? 1) - 1), -1, !prevEdgeFront);
+      if (u < lots.length - 1) sideWall(t1, lots[u + 1], lg(i, u + 1), 1, false);
+      else if (!nextEdgeFront || nextCorner) sideWall(t1, nextCorner, lg(j, 0), 1, !nextEdgeFront);
     });
   }
   // Rear of the block: zinc roofing a little below the eaves line.

@@ -12,6 +12,8 @@
 //   R1 (docs/realism/r1/NOTES.md): `heights` (measured building heights from Google Open Buildings) likewise.
 //   R2 (docs/realism/r2/NOTES.md): `canopy` (trees from the Meta / WRI canopy height map) likewise.
 //   MAP-REALISM-03 (MAP_REALISM_PROGRESS.md): `realmap` (Sentinel-2 land cover, district roof palettes, frontage) likewise.
+//   Street fix (docs/realism/street-fix/PROGRESS.md): `streetfix` (hand-built places redrawn from the street photographs) likewise.
+//   Street fix 5: `shoprows` (generic shophouse blocks lot by lot, city-wide) and `bwkerb` (painted kerbs on main roads) likewise.
 //   - ?v9=0 / ?ux1=0 / ?c1=0 / ?char=0 / ?m5=0 / ?life=0 / ?m7=0 / ?econ=0 / ?icons=0 / ?places=0 / ?nightlight=0 / ?heights=0 / ?canopy=0 / ?realmap=0 -> that feature off (the previous accepted build); any other value (or none) = on
 //   - no `location` (node unit tests, tools) -> everything off, so the tables stay at their V8.6 values
 //   - ?lab=1 is kept as a harmless alias (it no longer changes anything)
@@ -37,6 +39,9 @@ export interface Flags {
   readonly heights: boolean;
   readonly canopy: boolean;
   readonly realmap: boolean;
+  readonly streetfix: boolean;
+  readonly shoprows: boolean;
+  readonly bwkerb: boolean;
   readonly econ: boolean;
   // the later economy systems (PLAN_ECONOMY.md E1-E9); each is off whenever `econ` is off
   readonly services: boolean;
@@ -65,7 +70,7 @@ export interface Flags {
 export const ECON_SYSTEMS = ['services', 'hire', 'fuel', 'workshops', 'paint', 'ride', 'rating', 'express', 'cargo', 'dealer', 'home', 'courier', 'photo', 'tour', 'trials', 'fines', 'ferry', 'clothes'] as const;
 
 /** Flags that ?lab=1 switches on. Add a name here only when the owner approves it for the preview. */
-export const LAB_FLAGS = ['v9', 'ux1', 'c1', 'char', 'm5', 'life', 'm7', 'roads', 'signals', 'inferredSignals', 'icons', 'places', 'nightlight', 'malls', 'saradise', 'airport', 'heights', 'canopy', 'realmap', 'econ', ...ECON_SYSTEMS] as const;
+export const LAB_FLAGS = ['v9', 'ux1', 'c1', 'char', 'm5', 'life', 'm7', 'roads', 'signals', 'inferredSignals', 'icons', 'places', 'nightlight', 'malls', 'saradise', 'airport', 'heights', 'canopy', 'realmap', 'streetfix', 'shoprows', 'bwkerb', 'econ', ...ECON_SYSTEMS] as const;
 
 /** Pure: parse a query string such as "?v9=0". `defaultOn` is what a flag without a parameter means. */
 export function parseFlags(search: string, defaultOn = true): Flags {
@@ -92,6 +97,9 @@ export function parseFlags(search: string, defaultOn = true): Flags {
     airport: resolve('airport'), // S3c: Kuching International Airport (airfield paint and markings, terminal, tower, fence, aircraft, car park)
     heights: resolve('heights'), // R1: building heights measured by Google Open Buildings 2.5D Temporal (2023) instead of the guess
     realmap: resolve('realmap'), // MAP-REALISM-03: measured land cover, district roof palettes, frontage (MAP_REALISM_PROGRESS.md)
+    streetfix: resolve('streetfix'), // street fix: Main Bazaar's lot table and the places after it, from docs/research/street-photos
+    shoprows: resolve('shoprows'), // street fix 5: every generic shophouse block's street walls lot by lot (arch/frontageRow.ts), city-wide
+    bwkerb: resolve('bwkerb'), // street fix 5: black-and-white painted kerbs along trunk, primary and secondary roads
     canopy: resolve('canopy'), // R2: generated trees stand where the Meta / WRI canopy height map (v2) has canopy, at its heights
     econ,
     ...systems,

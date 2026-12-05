@@ -1,4 +1,9 @@
 import * as THREE from 'three';
+import { streetFixEnabled } from './streetfix.ts';
+import { buildWaterfrontKit } from './WaterfrontKitMesh.ts';
+import { wfEnabled } from './waterfrontKit.ts';
+import { buildEweHai } from './EweHaiMesh.ts';
+import { ehEnabled } from './eweHai.ts';
 import { CHUNK_SIZE, QUANT, WATER_LEVEL } from '../config.ts';
 import type { ChunkData } from '../types.ts';
 import { GeoBuf } from '../Materials.ts';
@@ -16,7 +21,7 @@ const c = new THREE.Color();
 const UP: [number, number, number] = [0, 1, 0];
 
 /** Frame at (x, z) with forward t and right r = (-tz, tx); a = along, b = across. */
-class Fr {
+export class Fr {
   constructor(readonly buf: GeoBuf, readonly x: number, readonly y: number, readonly z: number, readonly tx: number, readonly tz: number) {}
   p(a: number, b: number, h: number): [number, number, number] {
     return [this.x + this.tx * a - this.tz * b, this.y + h, this.z + this.tz * a + this.tx * b];
@@ -253,6 +258,9 @@ export function buildDressing(data: ChunkData, ctx: BuildContext): THREE.Object3
   const white = new THREE.Color(0xffffff);
 
   for (const p of chunkProps(data)) drawProp(p);
+  // Street fix, place 2: the pavilion, office, kiosks and hedge between the river-side carriageway and the promenade.
+  if (wfEnabled()) buildWaterfrontKit(data, solid, H);
+  if (ehEnabled()) buildEweHai(data, solid, H);
   // Individually mapped trees (OpenStreetMap natural=tree) inside the district: real positions.
   for (let i = 0; i < data.trees.length; i += 2) {
     const lx = data.trees[i] / QUANT, lz = data.trees[i + 1] / QUANT;
@@ -324,6 +332,7 @@ export function buildDressing(data: ChunkData, ctx: BuildContext): THREE.Object3
   }
 
   // Raised median: brick pavers between striped kerbs.
+  const grass = streetFixEnabled();
   for (const run of medianRuns()) {
     const L: [number, number][] = [], R: [number, number][] = [];
     for (const m of run) { L.push([m.x - ox - m.tz * -m.hw, m.z - oz + m.tx * -m.hw]); R.push([m.x - ox - m.tz * m.hw, m.z - oz + m.tx * m.hw]); }
@@ -331,7 +340,8 @@ export function buildDressing(data: ChunkData, ctx: BuildContext): THREE.Object3
       if (!inside(run[i].x - ox, run[i].z - oz)) continue;
       const y0 = H(L[i - 1][0], L[i - 1][1]) + 0.16, y1 = H(L[i][0], L[i][1]) + 0.16;
       const tone = 0.9 + ((i * 7) % 5) * 0.03;
-      c.setRGB(0.5 * tone, 0.3 * tone, 0.25 * tone);
+      // Street fix: the median is turf between the striped kerbs (street photographs 26 and 27), not pavers.
+      if (grass) c.setRGB(0.17 * tone, 0.27 * tone, 0.09 * tone); else c.setRGB(0.5 * tone, 0.3 * tone, 0.25 * tone);
       const a = solid.vert(L[i - 1][0], y0, L[i - 1][1], ...UP, c), b = solid.vert(R[i - 1][0], y0, R[i - 1][1], ...UP, c);
       const d = solid.vert(R[i][0], y1, R[i][1], ...UP, c), e = solid.vert(L[i][0], y1, L[i][1], ...UP, c);
       solid.triUp(a, b, d); solid.triUp(a, d, e);

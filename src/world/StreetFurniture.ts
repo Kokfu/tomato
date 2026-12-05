@@ -1,3 +1,4 @@
+import { pdMedianLamp } from './district/padunganStreet.ts';
 import * as THREE from 'three';
 import { v5Exclusion } from '../v5/geo.ts';
 import { CHUNK_SIZE, QUANT } from './config.ts';
@@ -152,6 +153,8 @@ function stripe(buf: GeoBuf, ground: (x: number, z: number) => number, x: number
   buf.triUp(v[0], v[1], v[2]); buf.triUp(v[0], v[2], v[3]);
 }
 
+const PD_POST = new THREE.Color(0x2c4a3c);
+
 export function buildFurniture(data: ChunkData, ctx: BuildContext): THREE.Object3D[] {
   const furn = data.furn;
   if (!furn?.length) return [];
@@ -165,6 +168,20 @@ export function buildFurniture(data: ChunkData, ctx: BuildContext): THREE.Object
     const y = ground(x, z);
     switch (furn[i]) {
       case FURN.lamp: {
+        // Street fix 4: on the median of Jalan Padungan's shophouse street the posts are ornamental ones with two
+        // globes (east-padungan-01, -02, -05), not highway columns.
+        if (pdMedianLamp(ox + x, oz + z)) {
+          const H = 4.3;
+          box(solid, x, y - 0.1, y + 0.9, z, a, -0.13, 0.13, -0.13, 0.13, PD_POST);
+          box(solid, x, y + 0.9, y + H, z, a, -0.055, 0.055, -0.055, 0.055, PD_POST);
+          box(solid, x, y + H - 0.5, y + H - 0.42, z, a, -0.04, 0.04, -0.62, 0.62, PD_POST);
+          for (const sgn of [-1, 1]) {
+            box(solid, x, y + H - 0.5, y + H - 0.2, z, a, -0.035, 0.035, sgn * 0.62 - 0.035, sgn * 0.62 + 0.035, PD_POST);
+            box(glow, x, y + H - 0.2, y + H + 0.1, z, a, -0.15, 0.15, sgn * 0.62 - 0.15, sgn * 0.62 + 0.15, WHITE);
+          }
+          lightPool(pools, ground, x, z, 8, low);
+          break;
+        }
         // N2-M2: extra === 2 is a central dual-carriageway twin-arm median lamp (?roads=1 only).
         if (extra === 2) {
           if (!roadsEnabled()) break;

@@ -9,6 +9,7 @@ import type { GeoBuf } from './Materials.ts';
 import { pointInRing } from './CollisionWorld.ts';
 import { inDistrict } from './district/mainBazaar.ts';
 import { statueKeepOut } from './district/padungan.ts';
+import { pdOnMedian, pdTrees } from './district/padunganStreet.ts';
 import { iconsEnabled } from './icons/iconsFlag.ts';
 import { crocKeepOut } from './icons/places.ts';
 
@@ -314,12 +315,15 @@ export function treeSites(data: ChunkData, ctx: BuildContext, far = false): Tree
           const wx = (gx + 0.22 + 0.56 * hash(gx + 3, gz + 41)) * mStep, wz = (gz + 0.22 + 0.56 * hash(gx + 53, gz + 7)) * mStep;
           const lx = wx - ox, lz = wz - oz;
           if (!clearInIsland(lx, lz, poly, 0.95)) continue;
+          if (pdOnMedian(wx, wz, 1)) continue; // street fix 4: Jalan Padungan's median has its own row of rain trees (below)
           const s = hash(gx + 29, gz + 11);
           out.push({ x: lx, z: lz, kind: s < 0.62 ? TREE.palm : s < 0.88 ? TREE.small : TREE.rain, a: hash(gx + 1, gz), b: hash(gx, gz + 2) });
         }
       }
     }
   }
+  // Street fix 4: the rain trees on the median of Jalan Padungan's shophouse street (district/padunganStreet.ts).
+  for (const t of pdTrees(data.cx, data.cz)) out.push({ x: t.x - data.cx * CHUNK_SIZE, z: t.z - data.cz * CHUNK_SIZE, kind: TREE.rain, a: hash(Math.round(t.s) + 5, 71), b: hash(Math.round(t.s), 19) });
   // Scattered on open green ground: one candidate per 30 m cell.
   const paved = data.areas.filter((a) => NO_LOT_TREES.has(AREA_KINDS[a.k]));
   const CELL = 30, cells = Math.ceil(CHUNK_SIZE / CELL);

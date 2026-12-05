@@ -90,13 +90,13 @@ export function unitStyle(id: number, edge: number, unit: number): { wall: numbe
   const h = hash3(id, edge, unit), hc = hash3(id, edge, u);
   const g = (h >>> 8) % 100;
   // N1-M5 hero frontages (India Street, Jalan Gambier) choose their own paint, blinds and air-conditioners.
-  const hero: { wall?: number; blind: number; ac: boolean } | null = heroLotStyle(id, edge, unit) ?? padunganLotStyle(id, edge, unit);
+  const hero: { wall?: number; blind: number; ac: boolean; upper?: number; parapet?: number } | null = heroLotStyle(id, edge, unit) ?? padunganLotStyle(id, edge, unit);
   return {
     wall: hero?.wall ?? WALL_COLOURS[hc % WALL_COLOURS.length],
-    upper: UPPER_TILES[(hc >>> 6) % UPPER_TILES.length],
+    upper: hero?.upper ?? UPPER_TILES[(hc >>> 6) % UPPER_TILES.length],
     ground: g < 55 ? TILE.groundShutter : g < 80 ? TILE.groundTimber : TILE.groundOpen,
     floor: FLOOR_COLOURS[(h >>> 12) % FLOOR_COLOURS.length],
-    parapet: ((hc >>> 16) % 4) * 0.18,
+    parapet: hero?.parapet ?? ((hc >>> 16) % 4) * 0.18,
     blind: hero ? hero.blind : (h >>> 20) % 5 === 0 ? BLIND_COLOURS[(h >>> 23) % BLIND_COLOURS.length] : -1,
     ac: hero ? hero.ac : (h >>> 26) % 3 === 0,
     h,

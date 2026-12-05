@@ -13,8 +13,12 @@ import { placesEnabled } from './district/places3.ts';
 import { stationOfChunk } from './district/props.ts';
 import { buildPromenadePaving, ringRailing, ringRailingAt } from './district/PromenadeMesh.ts';
 import { buildIndiaStreet } from './district/IndiaStreetMesh.ts';
+import { ehEnabled } from './district/eweHai.ts';
+import { paintEweHai } from './district/EweHaiPaint.ts';
 import { buildPlazaEntrance } from './district/PlazaMesh.ts';
 import { buildPadungan } from './district/PadunganMesh.ts';
+import { buildPadunganStreet } from './district/PadunganStreetMesh.ts';
+import { pdEnabled } from './district/padunganStreet.ts';
 import { buildGraves } from './district/GravesMesh.ts';
 import { iconsEnabled } from './icons/iconsFlag.ts';
 import { onTerrace } from './icons/places.ts';
@@ -463,7 +467,7 @@ export function* buildRoads(data: ChunkData, ctx: BuildContext, structure: GeoBu
       if (!bridge && !(r.f & 2)) streetEdges(r, type, pts, hw, ox, oz, ctx, { floor: bufs[0], paving: bufs[1], solid: structure }, off, blocked, inIsland);
       const edge = off(hw);
       const edgeY = pts.map((p, i): [number, number] => (bridge ? [p.y, p.y] : [ctx.height.sample(ox + edge[i].lx, oz + edge[i].lz) + yOff, ctx.height.sample(ox + edge[i].rx, oz + edge[i].rz) + yOff]));
-      laneMarkings(r, type, pts, hw, marks, off, edgeY, ctx.quality.name === 'low', blocked);
+      laneMarkings(r, type, pts, hw, marks, off, edgeY, ctx.quality.name === 'low', blocked, ox, oz);
       // (a closed way, a roundabout drawn as one loop, has no end to stop at; roundabout entries use `gwl` give-way lines)
       if (!bridge && !(r.f & 2) && !(trueRoads && (r.f & ROAD_ROUNDABOUT)) && r === r0 && style.major && (r.p[0] !== r.p[r.p.length - 2] || r.p[1] !== r.p[r.p.length - 1])) {
         const n = r.p.length / 2;
@@ -681,11 +685,15 @@ export function* buildRoads(data: ChunkData, ctx: BuildContext, structure: GeoBu
   if (high) {
     buildIndiaStreet(data, ctx, bufs[1], marks, structure, nearBuf);
     if (nearBuf.count > 0) nearMeta = { x: -110, z: -155, maxDist: 150 };
+    // Street fix 3: Ewe Hai Street's parking bays, arrows and yellow box (district/EweHaiPaint.ts).
+    if (ehEnabled()) paintEweHai(data, marks, (lx, lz) => ctx.height.sample(ox + lx, oz + lz));
   }
   // N1-M5 place 4: the entrance of Plaza Merdeka (district/PlazaMesh.ts).
   if (high) buildPlazaEntrance(data, ctx, bufs[1], structure);
   // N1-M5 place 5: fascia boards, awnings and kapcai of the Jalan Padungan rows (district/PadunganMesh.ts).
   if (high) buildPadungan(data, ctx, structure);
+  // Street fix 4: the planted median and the lantern strings of Jalan Padungan's shophouse street (district/PadunganStreetMesh.ts).
+  if (high && pdEnabled()) buildPadunganStreet(data, structure, (lx, lz) => ctx.height.sample(ox + lx, oz + lz));
   // N1-M5 place 6: the graves of the cemetery beside the Kuching City Mosque (district/GravesMesh.ts).
   if (high) {
     const before = nearBuf.count;

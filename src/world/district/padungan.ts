@@ -27,6 +27,7 @@ import { ROAD_STYLE, ROAD_TYPES } from '../types.ts';
 import { edgeOutward, hash3, unitsAlong } from '../arch/frontage.ts';
 import { onRoadsFlagChange, roadWidthCm } from '../roadsFlag.ts';
 import { m5Enabled } from './m5.ts';
+import { pdEnabled, pdLot } from './padunganStreet.ts';
 
 /** OSM node 2404396149 ("Cat Statue"), world metres: the Cat Column. Same point as `cat-statue` in landmarks.json. */
 export const CAT_COLUMN = { x: 1104.13, z: 243.7, key: '4_0' };
@@ -60,8 +61,11 @@ export function padunganFront(id: number, edge: number): boolean {
 // Strong paint, as photographed: crimson, yellow, cream, teal, red, white.
 const WALLS = [0xa82a40, 0xefc02f, 0xf2e2b4, 0x2aa598, 0xc4483a, 0xf5efe2, 0xf3d476, 0xe9a23b, 0xf2e2b4, 0xf7ecc8, 0xefc02f, 0x8fc9c0];
 /** Paint, blind and air-conditioner of one Padungan lot (replaces the generic rule of arch/Shophouse.ts). */
-export function padunganLotStyle(id: number, edge: number, unit: number): { wall: number; blind: number; ac: boolean } | null {
+export function padunganLotStyle(id: number, edge: number, unit: number): { wall: number; blind: number; ac: boolean; upper?: number; parapet?: number } | null {
   if (!padunganFront(id, edge)) return null;
+  // street fix 4: the lots next to the gate as photographed (padunganStreet.ts PD_LOTS)
+  const ph = pdLot(id, edge, unit);
+  if (ph) return { wall: ph.wall, blind: -1, ac: !!ph.ac, upper: ph.upper, parapet: ph.parapet };
   let u = unit;
   while (u > 0 && hash3(id, edge * 23 + 11, u) % 100 < 22) u--; // now and then two lots under one coat of paint
   const h = hash3(id, edge * 19 + 3, unit);
@@ -72,6 +76,7 @@ const BOARDS = [0x1f8f86, 0x2f7d4f, 0x1f5f9a, 0x8a1f2d];
 /** Painted timber fascia board of a lot (colour, gold trim), or null: about half the lots carry one. */
 export function padunganBoard(id: number, edge: number, unit: number): { colour: number; awning: boolean } | null {
   if (!padunganFront(id, edge)) return null;
+  if (pdLot(id, edge, unit)) return null; // street fix 4: the photographed lots carry no invented timber board
   const h = hash3(id, edge * 41 + 9, unit);
   if (h % 100 >= 52) return null;
   return { colour: BOARDS[(h >>> 8) % BOARDS.length], awning: (h >>> 12) % 5 === 0 };
@@ -186,6 +191,17 @@ export function paifangSign(data: ChunkData): { text: string; x: number; z: numb
   return { text: 'SELAMAT DATANG', x: p.x + p.ux * s + p.fx * o, z: p.z + p.uz * s + p.fz * o, up: GATE.clear + 0.45, ex: p.fz, ez: -p.fx, nx: p.fx, nz: p.fz, maxW: p.piers[2] - p.piers[1] - GATE.pier - 0.3, h: 0.5 };
 }
 
+/**
+ * Street fix 4: the clock pillar that stands on the island in front of the gate's west face (east-padungan-01, -05:
+ * a square stone pillar with a clock, between the two middle piers). Its distance from the gate is Approximate.
+ */
+export function gateClock(data: ChunkData): { x: number; z: number } | null {
+  const p = pdEnabled() ? paifang(data) : null;
+  if (!p) return null;
+  const s = (p.piers[1] + p.piers[2]) / 2;
+  return { x: p.x + p.ux * s - p.fx * 3.4, z: p.z + p.uz * s - p.fz * 3.4 };
+}
+
 export interface Obstacle { ring: number[]; h: number }
 const square = (x: number, z: number, tx: number, tz: number, ha: number, hb: number): number[] => {
   const r: number[] = [];
@@ -200,6 +216,8 @@ export function padunganObstacles(data: ChunkData): Obstacle[] {
   if (key === GREAT_CAT.key) out.push({ ring: square(GREAT_CAT.x, GREAT_CAT.z, 1, 0, CAT.plinth, CAT.plinth), h: CAT.height });
   const p = paifang(data);
   if (p) for (const s of p.piers) out.push({ ring: square(p.x + p.ux * s, p.z + p.uz * s, p.ux, p.uz, GATE.pier / 2 + 0.15, GATE.pier / 2 + 0.15), h: GATE.clear });
+  const clock = gateClock(data);
+  if (clock && p) out.push({ ring: square(clock.x, clock.z, p.ux, p.uz, 0.85, 0.85), h: 4.8 });
   for (const k of padunganBikes(data)) out.push({ ring: square(k.x, k.z, k.tx, k.tz, 1.5, 0.95), h: 1.1 });
   return out;
 }

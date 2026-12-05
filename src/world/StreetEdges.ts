@@ -6,9 +6,11 @@
 // All of it is INFERRED from the road class and width (docs/LIMITATIONS.md): OpenStreetMap maps no kerb, drain or
 // lane marking here. Nothing is added to collision: the tallest part is 0.13 m, which a walker and a car pass over.
 // Geometry goes into the chunk's existing road, paving and structure meshes: no draw call is added.
+import { PD_BAY, PD_BAYS, PD_BAY_LEN, pdArrows, pdBayWay, pdPaintAt } from './district/padunganStreet.ts';
 import * as THREE from 'three';
 import { v5Exclusion } from '../v5/geo.ts';
 import { inDistrict } from './district/mainBazaar.ts';
+import { bwKerbEnabled } from './district/streetfix.ts';
 import { coveredDrain } from './district/malls.ts';
 import { saradiseCoveredDrain } from './district/saradise.ts';
 import { airportCoveredDrain, airportNoKerb } from './district/airport.ts';
@@ -164,8 +166,11 @@ export function streetEdges(
         if (!low) blocks(i0, i1, mw);
         return;
       }
-      strip(out.solid, 0, 0, 0, top, KERB, false, -1);
-      strip(out.solid, 0, top, L.kerb, top, KERB, true);
+      // street fix 5 (`bwkerb`): the kerb of a main road is painted white with black blocks, as its median's is
+      const painted = !low && L === LAYOUT_BIG && type !== 'tertiary' && bwKerbEnabled();
+      strip(out.solid, 0, 0, 0, top, painted ? KERB_WHITE : KERB, false, -1);
+      strip(out.solid, 0, top, L.kerb, top, painted ? KERB_WHITE : KERB, true);
+      if (painted) blocks(i0, i1, L.kerb);
       if (L === LAYOUT_KERB) { strip(out.solid, L.kerb, top, L.kerb, 0, KERB, false, 1); return; }
       if (L.path > L.kerb) strip(out.paving, L.kerb, top - 0.012, L.path, top - 0.012, PAVE, true);
       strip(out.solid, L.path, top - 0.012, L.path, 0.03, DRAIN_WALL, false, 1);
@@ -234,12 +239,14 @@ export function streetEdges(
   }
 }
 
+/** Street fix 4: the shops of Jalan Padungan are on this side of each one-way carriageway (sign of the lateral offset). */
+const PD_SHOP_SIDE = -1;
 /**
  * Lane lines of one road by class and width (inferred; Malaysian practice, traffic keeps left): a dashed centre line
  * on two-way roads, a double solid centre and lane dividers on wide ones, lane dividers on one-way roads, solid edge
  * lines on the main roads. `edgeY[i]` = [left, right] surface height of the carriageway at sample i.
  */
-export function laneMarkings(r: RoadData, type: RoadType, pts: Sample[], hw: number, marks: GeoBuf, offsets: (d: number) => Offsets, edgeY: [number, number][], low: boolean, blocked: Blocked = () => false): void {
+export function laneMarkings(r: RoadData, type: RoadType, pts: Sample[], hw: number, marks: GeoBuf, offsets: (d: number) => Offsets, edgeY: [number, number][], low: boolean, blocked: Blocked = () => false, ox = 0, oz = 0): void {
   const group3 = type === 'motorway' || type === 'trunk' || type === 'primary' || type === 'secondary' || type === 'tertiary';
   const trueRoads = roadsEnabled();
   const isLink = trueRoads && (r.f & ROAD_LINK) !== 0;
@@ -264,6 +271,7 @@ export function laneMarkings(r: RoadData, type: RoadType, pts: Sample[], hw: num
         const x0 = a.x + dx * s0, z0 = a.z + dz * s0, x1 = a.x + dx * s1, z1 = a.z + dz * s1;
         // no paint through a junction or across the mouth of a side street
         if (blocked((x0 + x1) / 2, (z0 + z1) / 2) || (!period && (blocked(x0, z0) || blocked(x1, z1)))) return;
+        if (period && skip?.((x0 + x1) / 2, (z0 + z1) / 2)) return;
         const y0 = a.y + ((b.y - a.y) * s0) / len, y1 = a.y + ((b.y - a.y) * s1) / len;
         const v0 = marks.vert(x0 - dz * half, y0, z0 + dx * half, 0, 1, 0, c), v1 = marks.vert(x0 + dz * half, y0, z0 - dx * half, 0, 1, 0, c);
         const v2 = marks.vert(x1 + dz * half, y1, z1 - dx * half, 0, 1, 0, c), v3 = marks.vert(x1 - dz * half, y1, z1 + dx * half, 0, 1, 0, c);
@@ -274,6 +282,40 @@ export function laneMarkings(r: RoadData, type: RoadType, pts: Sample[], hw: num
       acc += len;
     }
   };
+  // Street fix 4 (district/padunganStreet.ts): on Jalan Padungan's shophouse street each carriageway is one lane and a
+  // row of parking bays along the shops, with arrows in the lane; the lane line is left out there.
+  let skip: ((x: number, z: number) => boolean) | null = null;
+  if (oneWay && pdBayWay(r.id)) {
+    skip = (x, z) => !!pdPaintAt(r.id, ox + x, oz + z)?.bays;
+    const bay = lineAt(PD_SHOP_SIDE * (hw - PD_BAY)), kerb = lineAt(PD_SHOP_SIDE * (hw - 0.34)), lane = lineAt(-PD_SHOP_SIDE * (PD_BAY / 2));
+    const quad = (p: number[][], c = PAINT_WHITE): void => { const v = p.map((q) => marks.vert(q[0], q[1], q[2], 0, 1, 0, c)); for (let k = 1; k < v.length - 1; k++) marks.triUp(v[0], v[k], v[k + 1]); };
+    const arrows = pdArrows(r.id);
+    for (let i = 1; i < pts.length; i++) {
+      const a = pts[i - 1], b = pts[i], len = Math.hypot(b.x - a.x, b.z - a.z);
+      if (len < 1e-3) continue;
+      const qa = pdPaintAt(r.id, ox + a.x, oz + a.z), qb = pdPaintAt(r.id, ox + b.x, oz + b.z);
+      if (!qa || !qb || Math.abs(qb.s - qa.s) < 1e-3) continue;
+      const dx = (b.x - a.x) / len, dz = (b.z - a.z) / len, lo = Math.min(qa.s, qb.s), hi = Math.max(qa.s, qb.s);
+      const at = (l: Sample[], s: number, along = 0): number[] => { const t = (s - qa.s) / (qb.s - qa.s), p = l[i - 1], q = l[i]; return [p.x + (q.x - p.x) * t + dx * along, p.y + (q.y - p.y) * t, p.z + (q.z - p.z) * t + dz * along]; };
+      for (let s = PD_BAYS[0] + Math.ceil((lo - PD_BAYS[0]) / PD_BAY_LEN) * PD_BAY_LEN; s < hi && s <= PD_BAYS[1]; s += PD_BAY_LEN) {
+        if (s < PD_BAYS[0]) continue;
+        const m = at(bay, s);
+        if (blocked(m[0], m[2])) continue;
+        // a divider from the kerb to the lane, a short tick along the lane at its end
+        quad([at(kerb, s, -0.05), at(kerb, s, 0.05), at(bay, s, 0.05), at(bay, s, -0.05)]);
+        const n = [(-dz) * 0.05, 0, dx * 0.05], p0 = at(bay, s, -0.6), p1 = at(bay, s, 0.6);
+        quad([[p0[0] - n[0], p0[1], p0[2] - n[2]], [p0[0] + n[0], p0[1], p0[2] + n[2]], [p1[0] + n[0], p1[1], p1[2] + n[2]], [p1[0] - n[0], p1[1], p1[2] - n[2]]]);
+      }
+      for (const s of arrows) {
+        if (s < lo || s >= hi) continue;
+        const m = at(lane, s);
+        if (blocked(m[0], m[2])) continue;
+        const P = (along: number, side: number): number[] => [m[0] + dx * along - dz * side, m[1], m[2] + dz * along + dx * side];
+        quad([P(-1.7, -0.08), P(-1.7, 0.08), P(0.5, 0.08), P(0.5, -0.08)]);
+        quad([P(0.5, 0.48), P(1.65, 0), P(0.5, -0.48)]);
+      }
+    }
+  }
   if (oneWay) {
     const laneW = trueRoads ? 3.3 : 3.5;
     const lanes = Math.max(1, Math.round(w / laneW));
