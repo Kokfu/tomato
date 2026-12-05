@@ -24,7 +24,7 @@ const chunks = man.chunks.map((k) => { const d = JSON.parse(readFileSync(`${DATA
 const want = arg('keys')?.split(',');
 
 const BINS = [0, 3, 6, 9, 12, 15, 20, 30, 64];
-const TRIS = [0, 1, 2, 3].map(treeTriangles);
+const TRIS = [0, 1, 2, 3].map((k) => treeTriangles(k));
 const out: Record<string, unknown> = { trianglesPerTree: { rain: TRIS[0], palm: TRIS[1], round: TRIS[2], far: 8 }, heightBinsM: BINS };
 const perChunk: Record<string, Record<string, number[]>> = {};
 for (const preset of ['high', 'medium', 'low'] as const) {

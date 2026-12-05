@@ -19,6 +19,7 @@ import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 import { prepareForDraw } from '../world/prepareDraw.ts';
 import type { Look } from '../world/WorldManager.ts';
 import { indiaFixEnabled } from '../world/district/streetfix.ts';
+import { treesEnabled } from '../world/trees.ts';
 
 const AO_SCALE = 0.5;
 /** Haze and sky-horizon colour by day (docs/night/refs/STYLE_GUIDE.md: horizon wash #c9d8df). */
@@ -122,7 +123,8 @@ export class V5Pipeline {
       // cloth canopy from below, a box wound inside out, a tree crown from underneath). The pass read those as fully
       // occluded and drew them black. Its normal material now turns a normal that clearly faces away (more than
       // about 12 degrees past edge-on, so smooth silhouettes are left alone) to face the camera.
-      if (indiaFixEnabled()) {
+      // (round 2: also with the `trees` flag alone, whose crowns are seen from below wherever a tree overhangs a road)
+      if (indiaFixEnabled() || treesEnabled()) {
         const nm = (g as unknown as { normalMaterial: THREE.MeshNormalMaterial }).normalMaterial;
         nm.onBeforeCompile = (sh) => {
           sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAoEye;').replace('#include <project_vertex>', '#include <project_vertex>\n\tvAoEye = - mvPosition.xyz;');

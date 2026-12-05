@@ -19,9 +19,13 @@ import { roadsEnabled, roadWidthCm, ROAD_DEEP_TUNNEL, ROAD_ROUNDABOUT } from './
 import { v5Exclusion } from '../v5/geo.ts';
 import { canopyEnabled, canopyUnseen, crownRadius, decodeCanopy } from './canopy.ts';
 import { treeTone } from './landcover.ts';
+import { ROYAL_HEAD, treeKit, treesEnabled } from './trees.ts';
+import { ROYAL_CLEAR, royalPalmSites } from './royalPalms.ts';
 
 /** Tree forms (N1-M2). Species are not mapped anywhere: the mix stands in for Kuching's planting (inferred appearance). */
-export const TREE = { rain: 0, palm: 1, small: 2, forest: 3 } as const;
+export const TREE = { rain: 0, palm: 1, small: 2, forest: 3, royal: 4 } as const;
+/** Street fix round 2 (`trees`): a round-headed tree has the taller of its two crown shapes (most forest trees, some small ones). */
+export const tallCrown = (t: TreeSite): boolean => ((t.a * 31.7) % 1) < (t.kind === TREE.forest ? 0.65 : 0.3);
 /**
  * One tree: chunk-local metres, form, and two random numbers in [0, 1) for its size and colour. A tree from the canopy
  * height map (R2) also has its measured height `top` and the factor `wide` its crown is widened by where trees were
@@ -335,6 +339,10 @@ export function treeSites(data: ChunkData, ctx: BuildContext, far = false): Tree
     const s = hash(gx + 9, gz + 4);
     plant({ x, z, kind: s < 0.22 ? TREE.rain : s < 0.5 ? TREE.palm : TREE.small, a: hash(gx + 2, gz), b: hash(gx, gz + 2) });
   }
+  // Street fix round 2 (`trees`): the rows of royal palms the street photographs show (royalPalms.ts). They stand
+  // whatever the canopy map says, and no other tree is drawn within ROYAL_CLEAR metres of one.
+  const royal = treesEnabled() ? royalPalmSites(data).filter((p) => !ctx.collision.insideStructure(ox + p.x, oz + p.z, ctx.height.sample(ox + p.x, oz + p.z) + 1) && !ctx.collision.inWater(ox + p.x, oz + p.z)) : [];
+  const nearRoyal = (t: TreeSite): boolean => royal.some((p) => (p.x - t.x) ** 2 + (p.z - t.z) ** 2 < ROYAL_CLEAR * ROYAL_CLEAR);
   if (canopy) {
     for (const t of canopySites(data, ctx.quality.name, far)) {
       const wx = ox + t.x, wz = oz + t.z;
@@ -342,6 +350,11 @@ export function treeSites(data: ChunkData, ctx: BuildContext, far = false): Tree
     }
   }
   // S3c: nothing grows on the airfield (inside the aerodrome outline; district/airport.ts, ?airport=1)
+  if (royal.length) {
+    const kept = out.filter((t) => !nearRoyal(t));
+    out.length = 0; out.push(...kept);
+    for (const p of royal) out.push({ x: p.x, z: p.z, kind: TREE.royal, a: hash(p.s * 7 + 3, 41), b: hash(p.s * 5 + 1, 23) });
+  }
   if (airportEnabled()) { const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE; return out.filter((t) => !onAirfield(ox + t.x, oz + t.z)); }
   return out;
 }
@@ -414,6 +427,8 @@ export function measure(t: TreeSite): { h: number; r: number; ry: number; cy: nu
     const ry = mix(Math.min(r * 1.6, top * (0.34 + t.a * 0.12)), Math.min(r * 2.4, top * (0.5 + t.a * 0.14))), cy = top - 0.85 * ry;
     return { h: Math.max(0.6, cy - 0.4 * ry), r, ry, cy, girth: (0.65 + top * 0.05 + t.b * 0.25) * (wood ? 1.2 : 1) };
   }
+  // a royal palm of a row: a clear stem of 9 to 12 m under a head of 3.4 to 4 m fronds (the row is even, as planted)
+  if (t.kind === TREE.royal) { const h = 9 + t.a * 3, r = 3.4 + t.b * 0.6; return { h, r, ry: r, cy: h + r * 0.5, girth: 0.84 + t.b * 0.14 }; }
   const [h, r] = t.kind === TREE.rain ? [10 + t.a * 5, 6 + t.b * 3.5] : t.kind === TREE.palm ? [6 + t.a * 5.5, 2.6 + t.b * 1.1]
     : t.kind === TREE.small ? [2.2 + t.a * 1.4, 1.7 + t.b * 1.1] : [3.2 + t.a * 3.2, 2.8 + t.b * 2.4];
   return { h, r, ry: r * (0.8 + t.a * 0.3), cy: h + r * 0.5, girth: 1 + t.b * 0.8 };
@@ -423,12 +438,13 @@ const woodVariation = (t: TreeSite): number => (t.a * 13.7 + t.b * 7.3) % 1;
 /** The height of a drawn tree's top above the ground (metres), for reports and tests. */
 export function treeTop(t: TreeSite): number {
   const s = measure(t);
-  return t.kind === TREE.rain ? s.h : t.kind === TREE.palm ? s.h + 0.45 * s.r : s.cy + 0.85 * s.ry;
+  return t.kind === TREE.rain ? s.h : t.kind === TREE.palm ? s.h + 0.45 * s.r : t.kind === TREE.royal ? s.h + ROYAL_HEAD * s.r : s.cy + 0.85 * s.ry;
 }
 /** Triangles of one drawn tree of a form near the camera (the far crown is eight). */
-export function treeTriangles(kind: number): number {
-  const k = shared(), n = (g: THREE.BufferGeometry) => (g.index ? g.index.count : g.getAttribute('position').count) / 3;
-  return kind === TREE.rain ? n(k.rainWood) + n(k.rainCrown) : kind === TREE.palm ? n(k.palmTrunk) + n(k.fronds) : n(k.trunk) + n(k.crown);
+export function treeTriangles(kind: number, tall = false): number {
+  const k = kitNow(), n = (g: THREE.BufferGeometry) => (g.index ? g.index.count : g.getAttribute('position').count) / 3;
+  return kind === TREE.rain ? n(k.rainWood) + n(k.rainCrown) : kind === TREE.palm ? n(k.palmTrunk) + n(k.fronds) : kind === TREE.royal ? n(k.royalTrunk) + n(k.royalFronds)
+    : n(k.trunk) + n(tall ? k.crownTall : k.crown);
 }
 function crownColour(t: TreeSite, c: THREE.Color, tone: readonly number[] | null): THREE.Color {
   // R2: neighbouring crowns of a wood differ in shade, or they merge into one repeated shape
@@ -439,6 +455,18 @@ function crownColour(t: TreeSite, c: THREE.Color, tone: readonly number[] | null
   return c;
 }
 function leafColour(t: TreeSite, c: THREE.Color): THREE.Color {
+  if (treesEnabled()) {
+    // Street fix round 2: a wider spread from tree to tree. Each tree leans to one of three greens (olive, a yellower
+    // green, a deep bluish green) and varies round it; the average stays near the colours before, which the land
+    // cover's tone (crownColour) was fitted to.
+    // (the bluish lean is half a step: a full one read as teal crowns; the olive one keeps its saturation, or it reads khaki)
+    const v = (t.a * 5.3 + t.b * 9.1) % 1, lean = v < 0.3 ? -0.028 : v < 0.62 ? 0 : 0.018, sat = v < 0.3 ? 0.02 : v < 0.62 ? 0.08 : 0;
+    if (t.kind === TREE.rain) return c.setHSL(0.285 + lean + (t.b - 0.5) * 0.04, 0.5 + sat + (t.a - 0.5) * 0.14, 0.19 + t.b * 0.06 - lean * 0.5);
+    if (t.kind === TREE.palm) return c.setHSL(0.275 + lean * 0.6 + (t.b - 0.5) * 0.05, 0.5 + sat, 0.28 + t.a * 0.09);
+    if (t.kind === TREE.royal) return c.setHSL(0.29 + (t.b - 0.5) * 0.03, 0.5, 0.25 + t.a * 0.05);
+    if (t.kind === TREE.small) return c.setHSL(0.285 + lean * 1.2 + (t.b - 0.5) * 0.08, 0.52 + sat + (t.a - 0.5) * 0.2, 0.235 + t.b * 0.09 - lean * 0.3);
+    return c.setHSL(0.31 + lean + (t.b - 0.5) * 0.06, 0.5 + sat + (t.a - 0.5) * 0.18, 0.18 + t.b * 0.1 - lean * 0.3);
+  }
   if (t.kind === TREE.rain) return c.setHSL(0.27 + t.b * 0.04, 0.4 + t.a * 0.12, 0.2 + t.b * 0.07);
   if (t.kind === TREE.palm) return c.setHSL(0.25 + t.b * 0.05, 0.5, 0.27 + t.a * 0.08);
   if (t.kind === TREE.small) return c.setHSL(0.24 + t.b * 0.09, 0.48 + t.a * 0.16, 0.26 + t.b * 0.1);
@@ -447,6 +475,14 @@ function leafColour(t: TreeSite, c: THREE.Color): THREE.Color {
 
 /** Bark colour of the shared trunk material (src/world/Materials.ts), for trees baked into one mesh. */
 const BARK = new THREE.Color(0x9a8468);
+/** The royal palm's pale grey stem (baked trees). */
+const ROYAL_BARK = new THREE.Color(0xb6b3ab);
+/** The tree shapes in use: the `trees` kit (trees.ts), or the kit before it with its one crown and its one palm. */
+function kitNow(): Kit & { crownTall: THREE.BufferGeometry; royalTrunk: THREE.BufferGeometry; royalFronds: THREE.BufferGeometry } {
+  if (treesEnabled()) return treeKit();
+  const k = shared();
+  return { ...k, crownTall: k.crown, royalTrunk: k.palmTrunk, royalFronds: k.fronds };
+}
 
 /**
  * Low preset: every tree of the chunk baked into ONE mesh (the plain vertex-colour furniture material), so trees cost
@@ -464,8 +500,10 @@ function bakeTrees(parts: { geo: THREE.BufferGeometry; matrix: THREE.Matrix4; co
     for (let i = 0; i < gp.count; i++) {
       v.fromBufferAttribute(gp, i).applyMatrix4(matrix).toArray(pos, (o + i) * 3);
       v.fromBufferAttribute(gn, i).applyMatrix3(nm).normalize().toArray(nor, (o + i) * 3);
-      const k = gc ? gc.getX(i) : 1;
-      col[(o + i) * 3] = colour.r * k; col[(o + i) * 3 + 1] = colour.g * k; col[(o + i) * 3 + 2] = colour.b * k;
+      // (street fix round 2: all three channels of the shape's own shading; only the first was read, so a tinted
+      // gradient came out grey. The kit before `trees` stores equal channels, so it draws as it did.)
+      const kr = gc ? gc.getX(i) : 1, kg = gc ? gc.getY(i) : 1, kb = gc ? gc.getZ(i) : 1;
+      col[(o + i) * 3] = colour.r * kr; col[(o + i) * 3 + 1] = colour.g * kg; col[(o + i) * 3 + 2] = colour.b * kb;
     }
     for (let i = 0; i < gi.length; i++) idx[io + i] = gi[i] + o;
     o += gp.count; io += gi.length;
@@ -486,7 +524,7 @@ export function buildVegetation(data: ChunkData, ctx: BuildContext): THREE.Objec
   const toneAt = (t: TreeSite) => (tone && !canopyUnseen(data.cm, t.x, t.z) ? tone : null);
   if (!sites.length) return [];
   if (ctx.quality.name === 'low') {
-    const k = shared(), parts: { geo: THREE.BufferGeometry; matrix: THREE.Matrix4; colour: THREE.Color }[] = [];
+    const k = kitNow(), parts: { geo: THREE.BufferGeometry; matrix: THREE.Matrix4; colour: THREE.Color }[] = [];
     const q = new THREE.Quaternion(), ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE;
     const add = (geo: THREE.BufferGeometry, x: number, y: number, z: number, sx: number, sy: number, sz: number, colour: THREE.Color) =>
       parts.push({ geo, matrix: new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(sx, sy, sz)), colour });
@@ -499,27 +537,33 @@ export function buildVegetation(data: ChunkData, ctx: BuildContext): THREE.Objec
       } else if (t.kind === TREE.palm) {
         add(k.palmTrunk, t.x, y, t.z, 1, h, 1, BARK);
         add(k.fronds, t.x, y + h, t.z, r, r, r, leaf);
+      } else if (t.kind === TREE.royal) {
+        add(k.royalTrunk, t.x, y, t.z, girth, h, girth, ROYAL_BARK);
+        add(k.royalFronds, t.x, y + h, t.z, r, r, r, leaf);
       } else {
         add(k.trunk, t.x, y, t.z, girth, h, girth, BARK.clone().multiplyScalar(0.8));
-        add(k.crown, t.x, y + cy, t.z, r, ry, r, leaf);
+        add(tallCrown(t) ? k.crownTall : k.crown, t.x, y + cy, t.z, r, ry, r, leaf);
       }
     }
     return [bakeTrees(parts, ctx)];
   }
-  const k = shared(), count = [0, 0, 0, 0];
-  for (const t of sites) count[t.kind]++;
+  const k = kitNow(), count = [0, 0, 0, 0, 0], two = k.crownTall !== k.crown;
+  let tall = 0;
+  for (const t of sites) { count[t.kind]++; if (two && (t.kind === TREE.small || t.kind === TREE.forest) && tallCrown(t)) tall++; }
   const mk = (g: THREE.BufferGeometry, mat: THREE.Material, n: number) => {
     const m = new THREE.InstancedMesh(g, mat, n);
     m.userData.sharedGeometry = true;
     return m;
   };
   const round = count[TREE.small] + count[TREE.forest];
-  const trunks = mk(k.trunk, ctx.mats.trunk, round), crowns = mk(k.crown, ctx.mats.crown, round);
+  // (street fix round 2: the round-headed tree has two crown shapes, so one more instanced mesh where both grow)
+  const trunks = mk(k.trunk, ctx.mats.trunk, round), crowns = mk(k.crown, ctx.mats.crown, round - tall), tcrowns = mk(k.crownTall, ctx.mats.crown, tall);
+  const ytrunks = mk(k.royalTrunk, ctx.mats.trunk, count[TREE.royal]), yfronds = mk(k.royalFronds, ctx.mats.frond, count[TREE.royal]);
   const ptrunks = mk(k.palmTrunk, ctx.mats.trunk, count[TREE.palm]), fronds = mk(k.fronds, ctx.mats.frond, count[TREE.palm]);
   const rwood = mk(k.rainWood, ctx.mats.trunk, count[TREE.rain]), rcrowns = mk(k.rainCrown, ctx.mats.crown, count[TREE.rain]);
   const m = new THREE.Matrix4(), q = new THREE.Quaternion(), s = new THREE.Vector3(), p = new THREE.Vector3(), c = new THREE.Color();
   const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE;
-  let it = 0, ip = 0, ir = 0;
+  let it = 0, ip = 0, ir = 0, ic = 0, itc = 0, iy = 0;
   for (const t of sites) {
     const { h, r, ry, cy, girth } = measure(t), y = ctx.height.sample(ox + t.x, oz + t.z);
     q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, t.a * 6.283);
@@ -538,22 +582,32 @@ export function buildVegetation(data: ChunkData, ctx: BuildContext): THREE.Objec
       fronds.setMatrixAt(ip, m);
       fronds.setColorAt(ip, crownColour(t, c, toneAt(t)));
       ip++;
+    } else if (t.kind === TREE.royal) {
+      m.compose(p.set(t.x, y, t.z), q, s.set(girth, h, girth));
+      ytrunks.setMatrixAt(iy, m);
+      const pale = 1 + t.b * 0.08;
+      ytrunks.setColorAt(iy, c.setRGB(1.45 * pale, 1.95 * pale, 2.95 * pale)); // pale grey: the shared bark colour (linear 0.32, 0.23, 0.14) taken out again
+      m.compose(p.set(t.x, y + h, t.z), q, s.set(r, r, r));
+      yfronds.setMatrixAt(iy, m);
+      yfronds.setColorAt(iy, crownColour(t, c, toneAt(t)));
+      iy++;
     } else {
       m.compose(p.set(t.x, y, t.z), q, s.set(girth, h, girth));
       trunks.setMatrixAt(it, m);
       trunks.setColorAt(it, c.setRGB(0.72 + t.a * 0.16, 0.64 + t.a * 0.16, 0.56 + t.a * 0.16));
       m.compose(p.set(t.x, y + cy, t.z), q, s.set(r, ry, r));
-      crowns.setMatrixAt(it, m);
-      crowns.setColorAt(it, crownColour(t, c, toneAt(t)));
+      const tallOne = two && tallCrown(t), cm = tallOne ? tcrowns : crowns, ci = tallOne ? itc++ : ic++;
+      cm.setMatrixAt(ci, m);
+      cm.setColorAt(ci, crownColour(t, c, toneAt(t)));
       it++;
     }
   }
   const out: THREE.Object3D[] = [];
-  for (const mesh of [trunks, crowns, ptrunks, fronds, rwood, rcrowns]) {
+  for (const mesh of [trunks, crowns, tcrowns, ptrunks, fronds, rwood, rcrowns, ytrunks, yfronds]) {
     if (!mesh.count) { mesh.dispose(); continue; }
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
-    mesh.castShadow = mesh === crowns || mesh === fronds || mesh === rcrowns;
+    mesh.castShadow = mesh === crowns || mesh === tcrowns || mesh === fronds || mesh === rcrowns || mesh === yfronds;
     mesh.receiveShadow = mesh === rwood;
     mesh.computeBoundingSphere();
     out.push(mesh);
@@ -570,7 +624,7 @@ export function addFarTrees(data: ChunkData, ctx: BuildContext, buf: GeoBuf): vo
   const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE, top = new THREE.Color(), low = new THREE.Color();
   for (const t of treeSites(data, ctx, true)) {
     const { h, r, ry, cy: mid } = measure(t), y = ctx.height.sample(ox + t.x, oz + t.z);
-    const palm = t.kind === TREE.palm, rain = t.kind === TREE.rain, real = t.top !== undefined;
+    const palm = t.kind === TREE.palm || t.kind === TREE.royal, rain = t.kind === TREE.rain, real = t.top !== undefined;
     const w = palm ? r * 0.75 : rain ? r * 1.05 : r, cy = palm ? y + h : rain ? y + h * 0.82 : real ? y + mid - 0.1 * ry : y + h + r * 0.4;
     const up = palm ? r * 0.3 : rain ? h * 0.14 : real ? ry * 0.95 : r * 0.75, down = rain ? h * 0.1 : up * 0.8;
     crownColour(t, top, toneAt(t)); low.copy(top).multiplyScalar(0.55);

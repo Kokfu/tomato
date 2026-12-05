@@ -9,7 +9,8 @@ import { readFileSync } from 'node:fs';
 const [a, b, out] = process.argv.slice(2).filter((x) => !x.startsWith('--'));
 const portrait = process.argv.includes('--portrait');
 const W = portrait ? 600 : 900;
-const boxes = portrait
+// Street fix round 2: --clean for shots taken with shots.ts --clean (no HUD in them): nothing is blacked out.
+const boxes = process.argv.includes('--clean') ? [] : portrait
   ? ['left:0;top:0;width:46%;height:8%', 'right:0;top:0;width:33%;height:17.5%']
   : ['left:0;top:0;width:15%;height:15%', 'right:0;top:0;width:18%;height:35%', 'left:0;bottom:0;width:52%;height:12%',
     'right:0;bottom:0;width:36%;height:4%', 'left:44%;top:0;width:12%;height:6%'];

@@ -1,0 +1,12 @@
+[
+ { "name": "00-warm", "cam": { "x": 1473.32, "z": 493.41, "eye": 1.3, "yaw": -2.1642, "pitch": 0.12, "fov": 62 }, "size": [1024, 768], "wait": 2500 },
+ { "name": "tr-padungan-median", "cam": { "x": 1473.32, "z": 493.41, "eye": 1.3, "yaw": -2.1642, "pitch": 0.12, "fov": 62 }, "size": [1024, 768], "wait": 1200 },
+ { "name": "tr-under-crown", "cam": { "x": 1492.5, "z": 510.0, "eye": 1.6, "yaw": -2.10, "pitch": 0.92, "fov": 70 }, "size": [1024, 768], "wait": 1200 },
+ { "name": "tr-padungan-east", "cam": { "x": 2124.06, "z": 681.94, "eye": 1.3, "yaw": -1.5882, "pitch": 0.12, "fov": 62 }, "size": [1024, 768], "wait": 1500 },
+ { "name": "tr-padang-merdeka", "cam": { "x": -73.77, "z": 218.18, "eye": 1.3, "yaw": 1.2566, "pitch": 0.12, "fov": 62 }, "size": [1024, 768], "wait": 1500 },
+ { "name": "tr-padang-merdeka-09", "cam": { "x": -20.84, "z": 203.92, "eye": 1.3, "yaw": -0.3665, "pitch": 0.12, "fov": 62 }, "size": [1024, 768], "wait": 1500 },
+ { "name": "tr-waterfront", "cam": { "x": 355.8, "z": 20.56, "eye": 1.5, "yaw": -0.2967, "pitch": 0.08, "fov": 62 }, "size": [1024, 768], "wait": 1200 },
+ { "name": "tr-petra-jaya", "cam": { "x": 1065.1, "z": -1072.68, "eye": 1.3, "yaw": 0.7156, "pitch": 0.10, "fov": 62 }, "size": [1024, 768], "wait": 1500 },
+ { "name": "tr-estate-stutong", "cam": { "x": 3336.83, "z": 5897.12, "eye": 1.3, "yaw": -1.7104, "pitch": 0.10, "fov": 62 }, "size": [1024, 768], "wait": 1500 },
+ { "name": "tr-estate-stutong-03", "cam": { "x": 1997.76, "z": 5522.19, "eye": 1.3, "yaw": 0.0524, "pitch": 0.10, "fov": 62 }, "size": [1024, 768], "wait": 1500 }
+]
