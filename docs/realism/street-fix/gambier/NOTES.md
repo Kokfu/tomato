@@ -41,6 +41,6 @@ Scope: the Gambier frontage of the mapped block 233689135 (chunk -1_-1), a cross
 ## Verification
 
 - Typecheck clean. Unit: 663 / 663 (new `tests/unit/streetfix-gambier.test.ts`, 5 tests: off under node and with `gbfix=0`, the gate's lot against the map, the lot rule, the crossing and the obstacles, mesh normals and budget).
-- E2E (Edge, `desktop-1920`): `m5-india`, `district`, `landmarks`: see `PROGRESS.md`. Production build: OK.
+- E2E (Edge, `desktop-1920`): `m5-india`, `district`, `landmarks` 11 / 11. Production build: OK.
 - Budget (block 233689135): row 4,714 -> 4,854 triangles near (232 -> 370 far), roof 101 -> 127, name sign 510 in the dressing mesh. No new material, texture or draw call.
 - Phone A/B: owed. Off arm: `OFFQ=gbfix=0`.

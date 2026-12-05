@@ -14,7 +14,8 @@ Flag: `streetfix` (on by default in a browser, `?streetfix=0` = the build before
 | 5 | West, north bank, south (files 04, 05): systemic generator fixes | DONE: two generator fixes, flags `shoprows` and `bwkerb`; the other repeating gaps listed and left | blind pairs 2.8 -> 3.3 (6 pairs; after chosen 4 times, no difference twice) | 28dac78 |
 | 6 | Old town leftovers (file 02 section 6): Lebuh Wayang | DONE: the opera stage opposite the temple, the west row's six lots; Yang Choon Tai (Carpenter Street) surveyed and left | 1.5 -> 3.5 (2 fixed pairs; 2.4 -> 3.4 over all 4) | 96576f2 |
 | 7 | Old town leftovers (file 02 section 7): India Street | DONE: the hexagon-pane canopy out past a new gateway, The Rock Shop's lots, black faces at the High preset; the floor and Lorong Ban Hock left | 1.8 -> 3.1 (6 pairs) | 3cdc77a |
-| 8 | Old town leftovers (file 02 section 8): Jalan Gambier | DONE for the street: the row as one building under a green roof, the old mosque's gate, a crossing, the floating mosque's name sign; the river road by the Courthouse surveyed and left | 1.3 -> 3.3 (2 fixed pairs; 2.1 -> 2.8 over all 6) | see `git log` |
+| 8 | Old town leftovers (file 02 section 8): Jalan Gambier | DONE for the street: the row as one building under a green roof, the old mosque's gate, a crossing, the floating mosque's name sign; the river road by the Courthouse surveyed and left | 1.3 -> 3.3 (2 fixed pairs; 2.1 -> 2.8 over all 6) | 004b728 |
+| 9 | Old town leftovers (file 02 section 4): Jalan Bishopsgate | DONE: lanterns over the lane; the lane itself was hand-built already | 3.0 -> 3.5 (2 pairs) | see `git log` |
 
 ## 1. Main Bazaar shophouse row
 
@@ -91,6 +92,14 @@ Flag: `streetfix` (on by default in a browser, `?streetfix=0` = the build before
 - Phone A/B owed. Off arm: `OFFQ=gbfix=0`.
 - Not built: nose-in parking on an apron (the mapped carriageway has none), lettering, and everything on the river road by the Courthouse: white tents where the game draws four small houses by Square Tower, the white bank on Main Bazaar's corner (a grey block in the game), the stone-paved square (lawn in the game), the Brooke Memorial.
 
+## 9. Jalan Bishopsgate: the lanterns
+
+- The lane is hand-built (night 1) and read about 3.5 in place 3's survey; the one gap its two photographs show is the lanterns. Added: six lines of five red lanterns from row to row down to Main Bazaar, four larger ones by the west row at the Carpenter Street end, one line of small lamps above them. Details: `bishopsgate/NOTES.md`, gap list: `bishopsgate/GAPS.md`.
+- Pairs: `bishopsgate/pairs/pairs.jpg`, `bishopsgate/pairs/<view>.jpg`. Before = `?bgfix=0`.
+- Budgets: 918 triangles over two chunks in the existing dressing mesh; no new material, texture or draw call. Unit 666 / 666, e2e 11 / 11 (`district`, `landmarks`, `m5-carpenter`), build OK.
+- Phone A/B owed. Off arm: `OFFQ=bgfix=0`.
+- The photographs are from May 2015: whether the lanterns hang all year, and today, they do not show. Not built: hanging signboards, the lamp on its arm.
+
 ## Phone (Huawei, Low, full resolution, routes A, C, E, F; `perf-phone-1/`)
 
 Order on-1, off-1, off-2, on-2 (off = `?streetfix=0`). p95 frame time in ms; the median was about 17 ms in every run.
@@ -139,7 +148,7 @@ Order on-1, off-1, off-2, on-2 (off = `?streetfix=0`). p95 frame time in ms; the
 
 ## What is left
 
-- Old town: the river road by the Courthouse (gambier-04 to -07: tents by Square Tower, the white bank on the corner, the paved square, the Brooke Memorial) and nose-in parking on Jalan Gambier (section 8 above); Bishopsgate has no lantern string yet; on Lebuh Wayang the car park behind the stage and the east row; on India Street the floor, Lorong Ban Hock and the arch's script (section 7 above); the phone A/B of places 6, 7 and 8 (`OFFQ=wyfix=0`, `OFFQ=infix=0`, `OFFQ=gbfix=0`).
+- Old town: the river road by the Courthouse (gambier-04 to -07: tents by Square Tower, the white bank on the corner, the paved square, the Brooke Memorial) and nose-in parking on Jalan Gambier (section 8 above); on Lebuh Wayang the car park behind the stage and the east row; on India Street the floor, Lorong Ban Hock and the arch's script (section 7 above); the phone A/B of places 6 to 9 (`OFFQ=wyfix=0`, `OFFQ=infix=0`, `OFFQ=gbfix=0`, `OFFQ=bgfix=0`).
 - Padungan: the Cat Column junction, the rest of file 03 (section 4 above).
 - West, north bank, south: the repeating gaps not fixed (section 5 above); the painted kerb on the Low preset; a phone measurement in a dense shop district (no bench route goes through one).
 - City-wide: a rain tree's crown drew black from directly below; place 7's fix at the High preset very likely cures it, not rechecked.
@@ -157,4 +166,5 @@ Order on-1, off-1, off-2, on-2 (off = `?streetfix=0`). p95 frame time in ms; the
 - Lebuh Wayang: that the stage stands exactly on the street end of the mapped block (placed from what is behind it in the photographs), what the rest of that block is, the row's paints today (the photograph is from 2015).
 - India Street: where exactly the gateway stands and how far the canopy reaches over Jalan Market (the photographs' positions are metres off); the canopy's east end (no photograph).
 - Jalan Gambier: whether the row outside the photographed 24 m looks the same; where the gate stands to better than a lot (the mapped lane meets the road 16 m east of the mapped crossing); where the floating mosque's name sign stands; what stands on the old market shed's site today.
-- Scores of places 1 to 4 and 6 to 8 are the author's own reading of before | after | photograph, not a blind test; place 5's six pairs were judged blind.
+- Jalan Bishopsgate: how many lines of lanterns there are and where, and whether they hang all year (the photographs are from May 2015).
+- Scores of places 1 to 4 and 6 to 9 are the author's own reading of before | after | photograph, not a blind test; place 5's six pairs were judged blind.
