@@ -22,7 +22,10 @@ const jpeg = rest.includes('--jpeg');
 const fpsArg = rest.find((a) => a === '--fps' || a.startsWith('--fps='));
 const fpsMs = fpsArg ? +(fpsArg.split('=')[1] ?? 5000) : 0;
 const quality = opt('quality', '');
-const timeOpt = opt('time', ''), rainOpt = opt('rain', '');
+// (over --cdp the phone's Chrome is not `navigator.webdriver`, so the game would run its clock and showers: stop them
+// at the dry 09:40 that an automated browser gets, unless --time / --rain say otherwise; docs/perf-phone/NIGHT-BENCH.md)
+const onPhone = rest.some((a) => a.startsWith('--cdp='));
+const timeOpt = opt('time', onPhone ? 'day' : ''), rainOpt = opt('rain', onPhone ? '0' : '');
 /** Stop the clock at an hour or a named setting, and set the rain (0 = dry). */
 const setSky = (time: string | number | undefined, rain: string | number | undefined) => page.evaluate(([t, r]) => {
   const k = (window as any).__k3d;

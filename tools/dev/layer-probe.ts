@@ -16,11 +16,14 @@ import type { Page } from '@playwright/test';
 import { createServer } from 'node:http';
 import { existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, extname, resolve } from 'node:path';
+import { pinDryDay } from './benchQuery.ts';
 
 const opt = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
 const flag = (k: string) => process.argv.some((a) => a === `--${k}` || a.startsWith(`--${k}=`));
 const DIST = opt('dist', 'dist'), PORT = +opt('port', '4198'), OUT = opt('out', 'test-results/layer-probe.json');
-const MOBILE = flag('mobile'), CPU = +opt('cpu', '1'), QUALITY = opt('quality', 'low'), QUERY = opt('query', '');
+// (QUERY: a dry day unless it names `time=` / `rain=`: over --cdp the phone's Chrome is not `navigator.webdriver`, so the
+// game would run its day/night cycle; docs/perf-phone/NIGHT-BENCH.md)
+const MOBILE = flag('mobile'), CPU = +opt('cpu', '1'), QUALITY = opt('quality', 'low'), QUERY = pinDryDay(opt('query', ''));
 const CDP = opt('cdp', ''), RES = +opt('res', '1');
 const TIMING = flag('timing') ? +(opt('timing', '2500') || 2500) || 2500 : 0;
 // P2: --gpu[=N] times N synchronous draws of the view (render, then a 1-pixel readPixels that waits for the GPU) and N

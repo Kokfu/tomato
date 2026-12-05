@@ -70,6 +70,9 @@ Order on-1, off-1, off-2, on-2 (off = `?streetfix=0`). p95 frame time in ms; the
 
 - No measurable change from the street fix: every on / off difference is inside the run-to-run spread of the same arm (E: 29.1 and 31.3 with it off).
 - Routes A and F were over the 33 ms budget that night with the street fix off as well, so that is not this branch's doing. Worth a look on its own.
+  (Looked at 2026-12-05, `docs/perf-phone/NIGHT-BENCH.md`: these runs had the game's clock running on the phone, so E
+  and F ran into dusk and night; with a dry day pinned the same builds measure A 35-36, C 33, E 22, F 21, as on 12-04.
+  The on / off comparisons above are still fair: both arms ran at the same game hours.)
 - Place 3 (Ewe Hai Street), second A/B, same order, off = `?ehfix=0` (`perf-phone-2/`), p95 ms:
 
 | Route | on-1 | on-2 | off-1 | off-2 |
