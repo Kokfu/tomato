@@ -21,3 +21,14 @@ export function setBwKerb(v: boolean | null): void { kerbs = v; }
 export function shopRowsEnabled(): boolean { return rows !== null ? rows : getFlags().shoprows; }
 /** The kerbs of trunk, primary and secondary roads are painted in black and white blocks. */
 export function bwKerbEnabled(): boolean { return kerbs !== null ? kerbs : getFlags().bwkerb; }
+
+// Street fix 7 (India Street): the hexagon-pane canopy, its west end and the gateway, and the High preset's ambient
+// occlusion reading away-facing normals as towards the camera (src/v5/pipeline.ts). `?infix=0` is a diagnostic (not a
+// flag): it leaves both out and keeps the rest of the street fix, for the before | after shots.
+let inOff: boolean | null = null;
+export function indiaFixEnabled(): boolean {
+  if (inOff === null) inOff = /[?&]infix=0(&|$)/.test((globalThis as { location?: { search?: string } }).location?.search ?? '');
+  return streetFixEnabled() && !inOff;
+}
+/** Tests and tools: leave place 7 out (true) or in (false) whatever the URL says; null follows the URL again. */
+export function setIndiaFixOff(v: boolean | null): void { inOff = v; }

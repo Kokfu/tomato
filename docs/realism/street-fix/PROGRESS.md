@@ -12,7 +12,8 @@ Flag: `streetfix` (on by default in a browser, `?streetfix=0` = the build before
 | 3 | Old town core (file 02): Ewe Hai Street only | DONE: Ewe Hai Street rebuilt; Carpenter, China, Bishopsgate surveyed and left | 1.6 -> 3.1 (7 pairs) | 9f9270a |
 | 4 | Padungan and the east (file 03): Jalan Padungan west of the gate, the gate | DONE for that street; the Cat Column junction surveyed and left; the rest of file 03 not looked at | 2.2 -> 3.2 (6 fixed pairs; 2.1 -> 2.9 over all 8) | 7e6ae4f |
 | 5 | West, north bank, south (files 04, 05): systemic generator fixes | DONE: two generator fixes, flags `shoprows` and `bwkerb`; the other repeating gaps listed and left | blind pairs 2.8 -> 3.3 (6 pairs; after chosen 4 times, no difference twice) | 28dac78 |
-| 6 | Old town leftovers (file 02 section 6): Lebuh Wayang | DONE: the opera stage opposite the temple, the west row's six lots; Yang Choon Tai (Carpenter Street) surveyed and left | 1.5 -> 3.5 (2 fixed pairs; 2.4 -> 3.4 over all 4) | (this commit) |
+| 6 | Old town leftovers (file 02 section 6): Lebuh Wayang | DONE: the opera stage opposite the temple, the west row's six lots; Yang Choon Tai (Carpenter Street) surveyed and left | 1.5 -> 3.5 (2 fixed pairs; 2.4 -> 3.4 over all 4) | 96576f2 |
+| 7 | Old town leftovers (file 02 section 7): India Street | DONE: the hexagon-pane canopy out past a new gateway, The Rock Shop's lots, black faces at the High preset; the floor and Lorong Ban Hock left | 1.8 -> 3.1 (6 pairs) | (this commit) |
 
 ## 1. Main Bazaar shophouse row
 
@@ -68,6 +69,16 @@ Flag: `streetfix` (on by default in a browser, `?streetfix=0` = the build before
 - The corner lot is drawn yellow (its other face in a 2024 photograph); the 2015 photograph of this face shows it pink.
 - Not built: the multi-storey car park behind the stage as a car park (it is a windowed tower block in the game; the generator has no car-park building), the 2015 boards of the row, street clutter, the east row (no photograph).
 
+## 7. India Street
+
+- A hand-built place already (night 1), so it was surveyed first from the six photographs' viewpoints and changed only where a photograph shows a clear gap. The full list: `india/GAPS.md`.
+- The survey's first finding was not about India Street: at the High preset the canopy, its columns and the stalls drew black. The ambient-occlusion pass read every face whose stored normal points away from the camera as fully occluded. Fixed in the pass's normal material (`src/v5/pipeline.ts`); it also repairs a black gable on Lebuh Wayang. On nine views outside India Street 0.0 to 1.9 % of the pixels got clearly brighter and nothing else changed. This is very likely the cause of the rain tree's crown drawing black from below (the open item of place 4); that was not rechecked.
+- Fixed from the photographs: the canopy is a flat deck of hexagon panes in a white frame (pale green, with yellow, green and dark panes) instead of a cloth vault; it runs 36 m further west, over the gateway, and ends in a raised lip over Jalan Market; two more columns carry it, and every column has four lower boughs; the gateway "Gerbang Perpaduan" stands in the west mouth (orange piers, yellow beam over a blue arch, honeycomb grilles, name board, tiled roof); The Rock Shop's lot is blue between a grey and an orange lot. Details: `india/NOTES.md`.
+- Pairs: `india/pairs/pairs.jpg`, `india/pairs/<view>.jpg`. Before = `?infix=0` (which also puts the black faces back).
+- Budgets: chunk -1_-1 at High, canopy 880 -> 5,256 triangles in the lane-marking mesh (2,072 at Low), structure 7,814 -> 8,566; no new material, texture or draw call. Unit 658 / 658, e2e 11 / 11 (`m5-india`, `district`, `landmarks`), build OK.
+- Phone A/B owed: another session's `drive-bench` held the phone when this place closed. Off arm: `OFFQ=infix=0`. The Low preset has no ambient occlusion, so on the phone this measures the canopy (+1,192 triangles at Low) and the gateway only.
+- Not built: the script "India Street Pedestrian Mall" in the arch, the floor's tile pattern, Lorong Ban Hock's stalls and sign, The Rock Shop's full-width fascia, the columns as clusters of tubes.
+
 ## Phone (Huawei, Low, full resolution, routes A, C, E, F; `perf-phone-1/`)
 
 Order on-1, off-1, off-2, on-2 (off = `?streetfix=0`). p95 frame time in ms; the median was about 17 ms in every run.
@@ -116,10 +127,10 @@ Order on-1, off-1, off-2, on-2 (off = `?streetfix=0`). p95 frame time in ms; the
 
 ## What is left
 
-- Old town: India Street, Jalan Gambier (not looked at); Bishopsgate has no lantern string yet; on Lebuh Wayang the car park behind the stage, the east row, the phone A/B (section 6 above).
+- Old town: Jalan Gambier (not looked at; its photographs are gambier-02 and -03 for the street, -04 to -07 for the river road by the Courthouse, -01 for the old market shed); Bishopsgate has no lantern string yet; on Lebuh Wayang the car park behind the stage and the east row; on India Street the floor, Lorong Ban Hock and the arch's script (section 7 above); the phone A/B of places 6 and 7 (`OFFQ=wyfix=0`, `OFFQ=infix=0`).
 - Padungan: the Cat Column junction, the rest of file 03 (section 4 above).
 - West, north bank, south: the repeating gaps not fixed (section 5 above); the painted kerb on the Low preset; a phone measurement in a dense shop district (no bench route goes through one).
-- City-wide: a rain tree's crown draws black from directly below.
+- City-wide: a rain tree's crown drew black from directly below; place 7's fix at the High preset very likely cures it, not rechecked.
 - Waterfront: see the list above.
 - Main Bazaar: street clutter (cables, banners, hanging signs), board artwork, the plaster ornament of Nos 32 and 45, the side-street face of the corner block.
 
@@ -132,4 +143,5 @@ Order on-1, off-1, off-2, on-2 (off = `?streetfix=0`). p95 frame time in ms; the
 - Jalan Padungan: the lots west of the white block, the number and stations of lantern strings and trees.
 - Which shop lot has which paint (drawn from the photographed paints by a hash), and whether every secondary road's kerb is painted.
 - Lebuh Wayang: that the stage stands exactly on the street end of the mapped block (placed from what is behind it in the photographs), what the rest of that block is, the row's paints today (the photograph is from 2015).
-- Scores of places 1 to 4 and 6 are the author's own reading of before | after | photograph, not a blind test; place 5's six pairs were judged blind.
+- India Street: where exactly the gateway stands and how far the canopy reaches over Jalan Market (the photographs' positions are metres off); the canopy's east end (no photograph).
+- Scores of places 1 to 4, 6 and 7 are the author's own reading of before | after | photograph, not a blind test; place 5's six pairs were judged blind.

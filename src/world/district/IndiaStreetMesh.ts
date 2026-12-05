@@ -5,9 +5,10 @@ import type { GeoBuf } from '../Materials.ts';
 import type { BuildContext } from '../ChunkManager.ts';
 import { edgeOutward, hash3 } from '../arch/frontage.ts';
 import { m5Enabled } from './m5.ts';
+import { indiaFixEnabled } from './streetfix.ts';
 import {
-  CANOPY_EAVES, CANOPY_INSET, CANOPY_RISE, INDIA_KEY, INDIA_LENGTH, INDIA_SOUTH, POST_R,
-  gambierParked, indiaFronts, indiaPosts, indiaSpine, indiaStalls,
+  CANOPY_EAVES, CANOPY_INSET, CANOPY_LIFT, CANOPY_RISE, CANOPY_WEST, GATE_HALF, GATE_PIER_R, GATE_S, INDIA_KEY, INDIA_LENGTH, INDIA_SOUTH, POST_R,
+  gambierParked, indiaFronts, indiaGate, indiaPosts, indiaSpine, indiaStalls,
 } from './indiaStreet.ts';
 import type { Parked, SpineNode, Stall } from './indiaStreet.ts';
 
@@ -83,18 +84,33 @@ function paving(buf: GeoBuf, ox: number, oz: number, ctx: BuildContext): void {
 
 /** The canopy: white steel columns with branching arms down the middle of the street, fabric vault above. */
 function canopy(solid: GeoBuf, fabric: GeoBuf, ox: number, oz: number, ctx: BuildContext, low: boolean): void {
-  const sp = indiaSpine().filter((n) => n.s >= CANOPY_INSET - 0.01 && n.s <= INDIA_LENGTH - CANOPY_INSET + 0.01);
+  // Street fix 7: a flat deck of hexagon panes, a little higher, that runs on west past the gateway and ends in a raised lip.
+  const fix = indiaFixEnabled(), rise = fix ? 0 : CANOPY_RISE;
+  let sp = indiaSpine().filter((n) => n.s >= (fix ? -0.01 : CANOPY_INSET - 0.01) && n.s <= INDIA_LENGTH - CANOPY_INSET + 0.01);
+  if (fix) {
+    const a = sp[0], ext: SpineNode[] = [];
+    for (let s = CANOPY_WEST; s < -0.5; s += 3) ext.push({ ...a, s, x: a.x + a.tx * s, z: a.z + a.tz * s });
+    sp = [...ext, ...sp];
+  }
+  const eaves = (n: { s: number }) => CANOPY_EAVES + (fix ? CANOPY_LIFT + Math.max(0, GATE_S - 2 - n.s) * 0.4 : 0);
   const half = (n: SpineNode) => Math.min(n.w / 2 - 0.8, 6.4);
   const gy = (n: SpineNode) => ctx.height.sample(n.x + n.nx * n.w / 2, n.z + n.nz * n.w / 2);
   const SEG = low ? 3 : 4;
   // cross-section point k of SEG at node n: a shallow vault
   const P = (n: SpineNode, k: number): [number, number, number] => {
     const u = (k / SEG) * 2 - 1, d = n.w / 2 + u * half(n);
-    return [n.x + n.nx * d - ox, gy(n) + CANOPY_EAVES + CANOPY_RISE * (1 - u * u), n.z + n.nz * d - oz];
+    return [n.x + n.nx * d - ox, gy(n) + eaves(n) + rise * (1 - u * u), n.z + n.nz * d - oz];
   };
   for (let i = 1; i < sp.length; i++) {
     const a = sp[i - 1], b = sp[i];
-    for (let k = 0; k < SEG; k++) {
+    if (fix) {
+      // the white frame, seen between the panes from below: one pale sheet just above them (higher over the raised
+      // lip, where a pane that spans the fold would otherwise cut through it)
+      c.setHex(0xf0f4ec);
+      const up = (n: SpineNode) => (n.s < GATE_S + 4 ? 0.34 : 0.07);
+      const q = [[P(a, 0), up(a)], [P(a, SEG), up(a)], [P(b, SEG), up(b)], [P(b, 0), up(b)]].map(([p, d]) => fabric.vert((p as number[])[0], (p as number[])[1] + (d as number), (p as number[])[2], ...UP, c));
+      fabric.tri(q[0], q[1], q[2]); fabric.tri(q[0], q[2], q[3]); fabric.tri(q[0], q[2], q[1]); fabric.tri(q[0], q[3], q[2]);
+    } else for (let k = 0; k < SEG; k++) {
       // panels of white and pale yellow cloth, a little darker towards the eaves
       const tone = 0.9 + 0.1 * (1 - Math.abs((k + 0.5) / SEG * 2 - 1));
       c.setHex(i % 4 === 0 ? 0xf5ebba : 0xfbfaf4).multiplyScalar(tone);
@@ -114,11 +130,33 @@ function canopy(solid: GeoBuf, fabric: GeoBuf, ox: number, oz: number, ctx: Buil
       quad(solid, [p[0], p[1] - 0.2, p[2]], [q[0], q[1] - 0.2, q[2]], [q[0], q[1] - 0.02, q[2]], [p[0], p[1] - 0.02, p[2]], [b.tx, 0, b.tz]);
     }
   }
+  if (fix) {
+    // Hexagon panes of pale green sheet, a few yellow, green and dark ones among them (oldtown-india-04): columns of
+    // hexagons along the street, points across it, the two edge columns cut in half. (s, u): station, -1..1 across.
+    const s0 = sp[0].s, s1 = sp[sp.length - 1].s, cl = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+    const M = (s: number, u: number): [number, number, number] => {
+      let i = 1;
+      while (i < sp.length - 1 && sp[i].s < s) i++;
+      const a = sp[i - 1], b = sp[i], f = cl((s - a.s) / (b.s - a.s), 0, 1), da = a.w / 2 + u * half(a), db = b.w / 2 + u * half(b);
+      const L = (p: number, q: number) => p + (q - p) * f;
+      return [L(a.x + a.nx * da, b.x + b.nx * db) - ox, L(gy(a) + eaves(a), gy(b) + eaves(b)), L(a.z + a.nz * da, b.z + b.nz * db) - oz];
+    };
+    const NC = low ? 4 : 6, hA = low ? 2.3 : 1.15, R = 2 / NC / 1.5, G = 0.93;
+    for (let j = 0; j <= NC; j++) {
+      const uc = -1 + (2 * j) / NC;
+      for (let sc = s0 + (j % 2 ? hA : 0); sc < s1 + hA; sc += 2 * hA) {
+        const hk = hash3(j, Math.round((sc - s0) / hA), 77), pick = j > 0 && j < NC ? hk % 100 : 99;
+        c.setHex(pick < 6 ? 0xd8c54c : pick < 12 ? 0x4d9a58 : pick < 18 ? 0x2e4034 : 0xd0e6c8).multiplyScalar(0.93 + ((hk >>> 8) % 8) * 0.01);
+        const v = [[-hA, -R / 2], [-hA, R / 2], [0, R], [hA, R / 2], [hA, -R / 2], [0, -R]].map(([ds, du]) => fabric.vert(...M(cl(sc + ds * G, s0, s1), cl(uc + du * G, -0.985, 0.985)), ...UP, c));
+        for (let k = 1; k < 5; k++) { fabric.tri(v[0], v[k], v[k + 1]); fabric.tri(v[0], v[k + 1], v[k]); }
+      }
+    }
+  }
   // columns: hexagonal shaft, branching arms up to the vault, a collar
   const all = indiaSpine();
   for (const p of indiaPosts()) {
     const n = all.reduce((m, q) => (Math.abs(q.s - p.s) < Math.abs(m.s - p.s) ? q : m));
-    const y0 = ctx.height.sample(p.x, p.z), yTop = y0 + CANOPY_EAVES + CANOPY_RISE - 0.1, yArm = y0 + 6.4, lx = p.x - ox, lz = p.z - oz;
+    const y0 = ctx.height.sample(p.x, p.z), top = eaves(p), yTop = y0 + top + rise - 0.1, yArm = y0 + 6.4, lx = p.x - ox, lz = p.z - oz;
     const N = 6;
     for (let k = 0; k < N; k++) {
       const u0 = (k / N) * Math.PI * 2, u1 = ((k + 1) / N) * Math.PI * 2, um = (u0 + u1) / 2;
@@ -130,14 +168,83 @@ function canopy(solid: GeoBuf, fabric: GeoBuf, ox: number, oz: number, ctx: Buil
     box(solid, lx, lz, n.tx, n.tz, POST_R + 0.1, POST_R + 0.1, y0, y0 + 0.5);
     c.setHex(STEEL).multiplyScalar(0.95);
     const h = half(n) * 0.72;
-    for (const [da, db] of [[0, 1], [0, -1], [1, 0.45], [-1, 0.45], [1, -0.45], [-1, -0.45]]) {
+    // street fix 7: four lower boughs, so the column reads as the tree the photographs show
+    for (const [da, db, low2] of [[0, 1], [0, -1], [1, 0.45], [-1, 0.45], [1, -0.45], [-1, -0.45], ...(fix ? [[1.5, 0.9, 1], [-1.5, 0.9, 1], [1.5, -0.9, 1], [-1.5, -0.9, 1]] : [])]) {
       // arm from the shaft up to the vault: across the street, and diagonally along it
       const ex = lx + n.tx * da * 3.2 + n.nx * db * h, ez = lz + n.tz * da * 3.2 + n.nz * db * h, u = (db * h) / half(n);
-      const ey = y0 + CANOPY_EAVES + CANOPY_RISE * (1 - u * u) - 0.2;
+      const ey = y0 + top + rise * (1 - u * u) - 0.2, yArm = y0 + (low2 ? 3.6 : 6.4);
       const sx = -(ez - lz), sz = ex - lx, sl = Math.hypot(sx, sz) || 1, t = 0.08;
       quad(solid, [lx, yArm - t, lz], [lx, yArm + t, lz], [ex, ey + t, ez], [ex, ey - t, ez], [sx / sl, 0, sz / sl]);
     }
   }
+}
+
+/**
+ * Street fix 7: the gateway "Gerbang Perpaduan" at the west mouth (oldtown-india-04, oldtown-market-gartak-power-08):
+ * two round orange piers, a yellow beam with a blue arch under it, a honeycomb grille each side of a brown name board,
+ * a small tiled roof with a white soffit. The coloured script "India Street Pedestrian Mall" in the arch is not drawn.
+ */
+function gateway(buf: GeoBuf, ox: number, oz: number, ctx: BuildContext): void {
+  const g = indiaGate(), y0 = ctx.height.sample(g.x, g.z) + 0.05, H = GATE_HALF + 0.15, TH = 0.3, TOP = 6.05;
+  type V3 = [number, number, number];
+  /** u metres across (towards the south row), y above the ground, v metres along the street (east). */
+  const P = (u: number, y: number, v = 0): V3 => [g.x + g.nx * u + g.tx * v - ox, y0 + y, g.z + g.nz * u + g.tz * v - oz];
+  /** A convex face with one normal, wound to face along it. */
+  const face = (hex: number, k: number, pts: V3[], n: V3) => {
+    c.setHex(hex).multiplyScalar(k);
+    const [p, q, r] = pts, gx = (q[1] - p[1]) * (r[2] - p[2]) - (q[2] - p[2]) * (r[1] - p[1]), gy = (q[2] - p[2]) * (r[0] - p[0]) - (q[0] - p[0]) * (r[2] - p[2]), gz = (q[0] - p[0]) * (r[1] - p[1]) - (q[1] - p[1]) * (r[0] - p[0]);
+    const flip = gx * n[0] + gy * n[1] + gz * n[2] < 0, i = pts.map((a) => buf.vert(a[0], a[1], a[2], n[0], n[1], n[2], c));
+    for (let m = 1; m < i.length - 1; m++) flip ? buf.tri(i[0], i[m + 1], i[m]) : buf.tri(i[0], i[m], i[m + 1]);
+  };
+  const T = (s: number): V3 => [g.tx * s, 0, g.tz * s];
+  // the piers: round, orange, a domed head
+  for (const side of [-1, 1]) for (let k = 0; k < 8; k++) {
+    const a0 = (k / 8) * Math.PI * 2, a1 = ((k + 1) / 8) * Math.PI * 2, am = (a0 + a1) / 2, r = GATE_PIER_R, u = side * GATE_HALF;
+    const Q = (a: number, rr: number, y: number): V3 => P(u + Math.cos(a) * rr, y, Math.sin(a) * rr);
+    const n: V3 = [g.nx * Math.cos(am) + g.tx * Math.sin(am), 0, g.nz * Math.cos(am) + g.tz * Math.sin(am)], sh = 0.86 + 0.14 * Math.cos(am - 0.9);
+    face(0xe8782e, sh, [Q(a0, r, 0), Q(a1, r, 0), Q(a1, r, 4.75), Q(a0, r, 4.75)], n);
+    face(0xe8782e, sh * 1.04, [Q(a0, r, 4.75), Q(a1, r, 4.75), Q(a1, r * 0.55, 5.2), Q(a0, r * 0.55, 5.2)], [n[0] * 0.7, 0.7, n[2] * 0.7]);
+    face(0xe8782e, 1.06, [Q(a0, r * 0.55, 5.2), Q(a1, r * 0.55, 5.2), P(u, 5.3)], [0, 1, 0]);
+    face(0x8a8a86, sh, [Q(a0, r + 0.06, 0), Q(a1, r + 0.06, 0), Q(a1, r + 0.06, 0.35), Q(a0, r + 0.06, 0.35)], n);
+  }
+  // the beam: yellow above a blue arch, both faces and the underside
+  const arc = (u: number) => 3.7 + 1.25 * (1 - (u / H) * (u / H)), N = 14;
+  for (let k = 0; k < N; k++) {
+    const u0 = -H + (2 * H * k) / N, u1 = -H + (2 * H * (k + 1)) / N, b0 = arc(u0), b1 = arc(u1);
+    for (const s of [-1, 1]) {
+      face(0xf2c230, s < 0 ? 1 : 0.9, [P(u0, b0 + 0.32, s * TH), P(u1, b1 + 0.32, s * TH), P(u1, TOP, s * TH), P(u0, TOP, s * TH)], T(s));
+      face(0x2a5cb8, s < 0 ? 1 : 0.9, [P(u0, b0, s * TH), P(u1, b1, s * TH), P(u1, b1 + 0.32, s * TH), P(u0, b0 + 0.32, s * TH)], T(s));
+    }
+    face(0x2a5cb8, 0.72, [P(u0, b0, -TH), P(u1, b1, -TH), P(u1, b1, TH), P(u0, b0, TH)], [0, -1, 0]);
+  }
+  for (const s of [-1, 1]) {
+    const v = s * (TH + 0.03), w = s * (TH + 0.06), n = T(s);
+    for (const side of [-1, 1]) {
+      // the honeycomb grille: a brown band with chamfered ends, six dark cells
+      const uA = side * 2.15, uB = side * 6.0, yc = 5.36, hh = 0.44;
+      face(0x5b4334, 1, [P(uA, yc, v), P(uA + side * 0.3, yc - hh, v), P(uB - side * 0.3, yc - hh, v), P(uB, yc, v), P(uB - side * 0.3, yc + hh, v), P(uA + side * 0.3, yc + hh, v)], n);
+      for (let k = 0; k < 6; k++) {
+        const uc = uA + side * (0.47 + k * 0.582), r = 0.27;
+        face(0x211812, 1, [0, 1, 2, 3, 4, 5].map((m) => P(uc + Math.cos((m / 6) * Math.PI * 2) * r, yc + Math.sin((m / 6) * Math.PI * 2) * r * 1.25, w)), n);
+      }
+      // two small arched openings beside the board
+      for (const uo of [1.25, 1.62]) face(0x2a1d16, 1, [P(side * uo - 0.11, 5.52, v), P(side * uo + 0.11, 5.52, v), P(side * uo + 0.11, 5.76, v), P(side * uo, 5.84, v), P(side * uo - 0.11, 5.76, v)], n);
+    }
+    // the name board, three lines of gold lettering as bars
+    face(0x5c3a22, 1, [P(-0.95, 4.98, w), P(0.95, 4.98, w), P(0.95, 6.2, w), P(-0.95, 6.2, w)], n);
+    const x = s * (TH + 0.09);
+    for (const [hw, y, hh] of [[0.5, 5.95, 0.07], [0.68, 5.68, 0.08], [0.5, 5.28, 0.14]]) face(0xe6cf8e, 1, [P(-hw, y - hh, x), P(hw, y - hh, x), P(hw, y + hh, x), P(-hw, y + hh, x)], n);
+  }
+  // the roof over the beam: brown tiles in two pitches, a white soffit, plain gable ends
+  const E = H + 0.55, RV = 1.15, RY = 6.78, EY = 6.2;
+  for (const s of [-1, 1]) {
+    face(0x8a5a40, s < 0 ? 1 : 0.88, [P(-E, EY, s * RV), P(E, EY, s * RV), P(E, RY, 0), P(-E, RY, 0)], [g.tx * s * 0.45, 0.89, g.tz * s * 0.45]);
+    face(0xf1f0ea, 0.9, [P(-E, EY - 0.06, s * RV), P(E, EY - 0.06, s * RV), P(E, TOP, s * TH), P(-E, TOP, s * TH)], [0, -1, 0]);
+    face(0x6f4632, 1, [P(-E, EY - 0.06, s * RV), P(E, EY - 0.06, s * RV), P(E, EY, s * RV), P(-E, EY, s * RV)], T(s));
+  }
+  for (const side of [-1, 1]) face(0xf1f0ea, 0.94, [P(side * E, EY - 0.06, -RV), P(side * E, EY - 0.06, RV), P(side * E, RY, 0)], [g.nx * side, 0, g.nz * side]);
+  face(0x6f4632, 1.05, [P(-E, RY, -0.09), P(E, RY, -0.09), P(E, RY + 0.12, 0), P(-E, RY + 0.12, 0)], [-g.tx * 0.6, 0.8, -g.tz * 0.6]);
+  face(0x6f4632, 0.95, [P(-E, RY, 0.09), P(E, RY, 0.09), P(E, RY + 0.12, 0), P(-E, RY + 0.12, 0)], [g.tx * 0.6, 0.8, g.tz * 0.6]);
 }
 
 function stall(buf: GeoBuf, s: Stall, ox: number, oz: number, ctx: BuildContext, low: boolean): void {
@@ -342,6 +449,7 @@ export function buildIndiaStreet(data: ChunkData, ctx: BuildContext, paved: GeoB
   const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE, low = ctx.quality.name === 'low';
   paving(paved, ox, oz, ctx);
   canopy(solid, marks, ox, oz, ctx, low);
+  if (indiaFixEnabled()) gateway(solid, ox, oz, ctx);
   for (const s of indiaStalls()) stall(near, s, ox, oz, ctx, low);
   frontDressing(near, data, ox, oz, ctx, low);
   for (const p of gambierParked(data)) (p.kind === 'car' ? car : kapcai)(near, p, ox, oz, ctx);
