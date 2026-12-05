@@ -19,6 +19,7 @@ import { Walkers } from './walkers.ts';
 import type { WalkOptions, Walker } from './walkers.ts';
 import { fritterOpen, fritterPeople, fritterState } from '../world/icons/places.ts';
 import { airportEnabled, frontXZ, kerbTravellers } from '../world/district/airport.ts';
+import { ehLaneWidth } from '../world/district/eweHai.ts';
 
 /** S3c: the middle of the airport's arrival kerb. */
 const KERB_MID = frontXZ(100, 0);
@@ -131,7 +132,8 @@ export class Life {
       this.traffic ??= new Traffic(graph, {
         ground: (x, z, y) => c.groundAt(x, z, y).h,
         loaded: (x, z) => c.isLoaded(x, z),
-        width: (x, z) => nearestDrivable(dataAt, x, z, 0, 12)?.width ?? null,
+        // (street fix: on Jalan Ewe Hai the traffic has the one lane between the parking bays, not the kerb-to-kerb width)
+        width: (x, z) => ehLaneWidth(x, z) ?? nearestDrivable(dataAt, x, z, 0, 12)?.width ?? null,
         // Jalan China is the hand-built street where the player's car waits in the only free lane between parked cars
         closed: (name) => name === 'Jalan China',
         roadRules: signalsEnabled(),

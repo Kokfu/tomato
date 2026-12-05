@@ -71,6 +71,22 @@ export function ehLength(): number {
   return l;
 }
 
+/**
+ * Street fix round 2: the width ambient traffic has on this street, or null away from it (and with the fix off). The
+ * carriageway is EH_WIDTH kerb to kerb, but both kerbs are parking bays: what a moving car has is the one lane between
+ * them. Without this the traffic kept a quarter of the kerb-to-kerb width to the left of the centre line, as on any
+ * wide one-way street, which is inside the north bays.
+ */
+export function ehLaneWidth(x: number, z: number): number | null {
+  if (!ehEnabled()) return null;
+  for (let i = 1; i < EH_LINE.length; i++) {
+    const [ax, az] = EH_LINE[i - 1], [bx, bz] = EH_LINE[i], vx = bx - ax, vz = bz - az;
+    const t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz)));
+    if (Math.hypot(ax + vx * t - x, az + vz * t - z) < 1.5) return EH_WIDTH - 2 * EH_BAY;
+  }
+  return null;
+}
+
 /** Chunk correction at load (worker/chunkData.ts): the street's centre line and width. Nothing with the street fix off. */
 export function patchEweHaiData(data: { cx: number; cz: number; roads: { id: number; w: number; rw?: number; p: number[] }[] }): void {
   if (data.cx !== EH_CHUNK.cx || data.cz !== EH_CHUNK.cz || !ehEnabled()) return;
