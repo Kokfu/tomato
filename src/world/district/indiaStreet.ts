@@ -18,6 +18,7 @@ import { ARCH_CLASSES, BUILDING_KINDS, FURN, ROAD_STYLE, ROAD_TYPES } from '../t
 import { edgeOutward, hash3, insetEdges, ringArea2, unitsAlong } from '../arch/frontage.ts';
 import { m5Enabled } from './m5.ts';
 import { indiaFixEnabled } from './streetfix.ts';
+import { GB_SIGN, GB_ZEBRA, gbEnabled } from './gambier.ts';
 
 export const INDIA_KEY = '-1_-1';
 /** The mapped block on the north side of India Street (one outline, 182 m of frontage on a street that climbs 3 m). */
@@ -121,6 +122,14 @@ export function patchHeroData(data: ChunkData): void {
     const add = SOUTH_FRONTS[b.id] ?? (b.id === GAMBIER_BLOCK ? [23] : null);
     if (!add || !b.a) continue;
     b.a = { ...b.a, f: [...new Set([...b.a.f, ...add])].sort((x, y) => x - y) };
+  }
+  // street fix 8 (oldtown-gambier-02): the crossing in front of the old mosque's gate, where the mapped footway meets
+  // Jalan Gambier (the parked cars keep clear of it like of any mapped crossing)
+  if (gbEnabled()) {
+    const f = (data.furn ??= []), lx = Math.round((GB_ZEBRA.x - data.cx * CHUNK_SIZE) * QUANT), lz = Math.round((GB_ZEBRA.z - data.cz * CHUNK_SIZE) * QUANT);
+    let had = false;
+    for (let i = 0; i + 4 < f.length; i += 5) if (f[i] === FURN.zebra && f[i + 1] === lx && f[i + 2] === lz) had = true;
+    if (!had) f.push(FURN.zebra, lx, lz, GB_ZEBRA.deg, Math.round(GB_ZEBRA.w * QUANT));
   }
 }
 
@@ -291,6 +300,8 @@ export function heroObstacles(data: ChunkData): Obstacle[] {
   for (const p of indiaPosts()) out.push({ ring: rect(p.x, p.z, 1, 0, POST_R + 0.06, POST_R + 0.06), h: 8 });
   if (indiaFixEnabled()) { const g = indiaGate(); for (const k of [-1, 1]) out.push({ ring: rect(g.x + g.nx * GATE_HALF * k, g.z + g.nz * GATE_HALF * k, 1, 0, GATE_PIER_R + 0.06, GATE_PIER_R + 0.06), h: 5 }); }
   for (const s of indiaStalls()) out.push({ ring: rect(s.x, s.z, s.tx, s.tz, 1.0, 0.45), h: 1.7 });
+  // street fix 8: the plinth of the floating mosque's name sign
+  if (gbEnabled()) { const a = (GB_SIGN.faces * Math.PI) / 180; out.push({ ring: rect(GB_SIGN.x, GB_SIGN.z, Math.cos(a), Math.sin(a), GB_SIGN.half, 0.7), h: 1.4 }); }
   for (const c of gambierParked(data)) out.push({ ring: c.kind === 'car' ? rect(c.x, c.z, c.tx, c.tz, 2.1, 0.88) : rect(c.x, c.z, c.tx, c.tz, 1.5, 0.75), h: c.kind === 'car' ? 1.4 : 1.1 });
   return out;
 }

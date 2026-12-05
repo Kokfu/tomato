@@ -14,6 +14,7 @@ Flag: `streetfix` (on by default in a browser, `?streetfix=0` = the build before
 | 5 | West, north bank, south (files 04, 05): systemic generator fixes | DONE: two generator fixes, flags `shoprows` and `bwkerb`; the other repeating gaps listed and left | blind pairs 2.8 -> 3.3 (6 pairs; after chosen 4 times, no difference twice) | 28dac78 |
 | 6 | Old town leftovers (file 02 section 6): Lebuh Wayang | DONE: the opera stage opposite the temple, the west row's six lots; Yang Choon Tai (Carpenter Street) surveyed and left | 1.5 -> 3.5 (2 fixed pairs; 2.4 -> 3.4 over all 4) | 96576f2 |
 | 7 | Old town leftovers (file 02 section 7): India Street | DONE: the hexagon-pane canopy out past a new gateway, The Rock Shop's lots, black faces at the High preset; the floor and Lorong Ban Hock left | 1.8 -> 3.1 (6 pairs) | 3cdc77a |
+| 8 | Old town leftovers (file 02 section 8): Jalan Gambier | DONE for the street: the row as one building under a green roof, the old mosque's gate, a crossing, the floating mosque's name sign; the river road by the Courthouse surveyed and left | 1.3 -> 3.3 (2 fixed pairs; 2.1 -> 2.8 over all 6) | see `git log` |
 
 ## 1. Main Bazaar shophouse row
 
@@ -79,6 +80,17 @@ Flag: `streetfix` (on by default in a browser, `?streetfix=0` = the build before
 - Phone A/B owed: another session's `drive-bench` held the phone when this place closed. Off arm: `OFFQ=infix=0`. The Low preset has no ambient occlusion, so on the phone this measures the canopy (+1,192 triangles at Low) and the gateway only.
 - Not built: the script "India Street Pedestrian Mall" in the arch, the floor's tile pattern, Lorong Ban Hock's stalls and sign, The Rock Shop's full-width fascia, the columns as clusters of tubes.
 
+## 8. Jalan Gambier
+
+- The Gambier row is part of the hand-built India Street place (night 1), so it was surveyed first from the photographs' viewpoints. Seven photographs: one shows the row (24 m of it, square on), one the floating mosque's name sign, four the river road by the Courthouse, one (2009) the inside of a derelict market shed 450 m to the west. The full list: `gambier/GAPS.md`.
+- Fixed from the photograph of the row: it was a string of different shophouses with a parapet and an orange roof per lot; it is one building under one low roof of pale green sheet with a deep eave, red-brown piers, louvred openings under flat arches on the upper floor, pent roofs of clay tile or blue sheet over the pavement. The old mosque's gate stands in it (white portal, pointed green doorway, tiled panel with a medallion, curved board between two finials) on the lot at the mapped crossing; the boards and the white balustrade beside the gate are the photographed ones (boards are blank panels); a crossing is painted on the carriageway. The row is 6.1 m to the eave now (8.2 m before). Details: `gambier/NOTES.md`.
+- The same form is carried along the whole Gambier frontage (about 270 m) by rule: only the 24 m around the gate are in a photograph.
+- Fixed from the second photograph: the name sign of the floating mosque (cream plinth, three steel panels, a rail of letters, shrubs) on the riverside lawn. Its position is Approximate.
+- Pairs: `gambier/pairs/pairs.jpg`, `gambier/pairs/<view>.jpg`. Before = `?gbfix=0`.
+- Budgets: the block's row 4,714 -> 4,854 triangles near (232 -> 370 far), its roof 101 -> 127, the name sign 510 in the place's dressing mesh; no new material, texture or draw call. Unit 663 / 663, e2e 11 / 11 (`m5-india`, `district`, `landmarks`), build OK.
+- Phone A/B owed. Off arm: `OFFQ=gbfix=0`.
+- Not built: nose-in parking on an apron (the mapped carriageway has none), lettering, and everything on the river road by the Courthouse: white tents where the game draws four small houses by Square Tower, the white bank on Main Bazaar's corner (a grey block in the game), the stone-paved square (lawn in the game), the Brooke Memorial.
+
 ## Phone (Huawei, Low, full resolution, routes A, C, E, F; `perf-phone-1/`)
 
 Order on-1, off-1, off-2, on-2 (off = `?streetfix=0`). p95 frame time in ms; the median was about 17 ms in every run.
@@ -127,7 +139,7 @@ Order on-1, off-1, off-2, on-2 (off = `?streetfix=0`). p95 frame time in ms; the
 
 ## What is left
 
-- Old town: Jalan Gambier (not looked at; its photographs are gambier-02 and -03 for the street, -04 to -07 for the river road by the Courthouse, -01 for the old market shed); Bishopsgate has no lantern string yet; on Lebuh Wayang the car park behind the stage and the east row; on India Street the floor, Lorong Ban Hock and the arch's script (section 7 above); the phone A/B of places 6 and 7 (`OFFQ=wyfix=0`, `OFFQ=infix=0`).
+- Old town: the river road by the Courthouse (gambier-04 to -07: tents by Square Tower, the white bank on the corner, the paved square, the Brooke Memorial) and nose-in parking on Jalan Gambier (section 8 above); Bishopsgate has no lantern string yet; on Lebuh Wayang the car park behind the stage and the east row; on India Street the floor, Lorong Ban Hock and the arch's script (section 7 above); the phone A/B of places 6, 7 and 8 (`OFFQ=wyfix=0`, `OFFQ=infix=0`, `OFFQ=gbfix=0`).
 - Padungan: the Cat Column junction, the rest of file 03 (section 4 above).
 - West, north bank, south: the repeating gaps not fixed (section 5 above); the painted kerb on the Low preset; a phone measurement in a dense shop district (no bench route goes through one).
 - City-wide: a rain tree's crown drew black from directly below; place 7's fix at the High preset very likely cures it, not rechecked.
@@ -144,4 +156,5 @@ Order on-1, off-1, off-2, on-2 (off = `?streetfix=0`). p95 frame time in ms; the
 - Which shop lot has which paint (drawn from the photographed paints by a hash), and whether every secondary road's kerb is painted.
 - Lebuh Wayang: that the stage stands exactly on the street end of the mapped block (placed from what is behind it in the photographs), what the rest of that block is, the row's paints today (the photograph is from 2015).
 - India Street: where exactly the gateway stands and how far the canopy reaches over Jalan Market (the photographs' positions are metres off); the canopy's east end (no photograph).
-- Scores of places 1 to 4, 6 and 7 are the author's own reading of before | after | photograph, not a blind test; place 5's six pairs were judged blind.
+- Jalan Gambier: whether the row outside the photographed 24 m looks the same; where the gate stands to better than a lot (the mapped lane meets the road 16 m east of the mapped crossing); where the floating mosque's name sign stands; what stands on the old market shed's site today.
+- Scores of places 1 to 4 and 6 to 8 are the author's own reading of before | after | photograph, not a blind test; place 5's six pairs were judged blind.

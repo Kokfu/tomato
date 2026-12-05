@@ -65,4 +65,5 @@ Since N1-M1 the merged features (and since N1-M5 the hero places) are **on by de
 - Street-fix diagnostic (not a flag): `?pdfix=0` leaves Jalan Padungan (place 4) out and keeps the rest of the street fix.
 - Street-fix diagnostic (not a flag): `?wyfix=0` leaves Lebuh Wayang (place 6: the opera stage, the west row's lots) out and keeps the rest of the street fix.
 - Street-fix diagnostic (not a flag): `?infix=0` leaves India Street (place 7: the hexagon-pane canopy and its west end, the gateway, The Rock Shop's lots) out and keeps the rest of the street fix. It also puts back the High preset's ambient occlusion as it was (faces whose normal points away from the camera draw black).
+- Street-fix diagnostic (not a flag): `?gbfix=0` leaves Jalan Gambier (place 8: the row under one green roof, the old mosque's gate, the crossing in front of it, the floating mosque's name sign) out and keeps the rest of the street fix.
 - P3 diagnostic (not a flag): `?adaptforce=<scale step 0..5>,<detail step 0..1>` holds those adaptive-quality steps and adapts nothing, to measure what each step costs and how it looks.

@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { GB_SIGN, gbEnabled } from './gambier.ts';
+import { gambierSign } from './GambierRow.ts';
 import { CHUNK_SIZE } from '../config.ts';
 import type { ChunkData } from '../types.ts';
 import type { GeoBuf } from '../Materials.ts';
@@ -453,4 +455,6 @@ export function buildIndiaStreet(data: ChunkData, ctx: BuildContext, paved: GeoB
   for (const s of indiaStalls()) stall(near, s, ox, oz, ctx, low);
   frontDressing(near, data, ox, oz, ctx, low);
   for (const p of gambierParked(data)) (p.kind === 'car' ? car : kapcai)(near, p, ox, oz, ctx);
+  // street fix 8: the name sign of the floating mosque on the riverside lawn (oldtown-gambier-03)
+  if (gbEnabled()) gambierSign((x, z, tx, tz, ha, hb, y0, y1) => box(near, x, z, tx, tz, ha, hb, y0, y1), paint, GB_SIGN.x - ox, GB_SIGN.z - oz, ctx.height.sample(GB_SIGN.x, GB_SIGN.z));
 }
