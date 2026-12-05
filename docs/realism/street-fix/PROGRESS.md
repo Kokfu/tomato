@@ -13,7 +13,7 @@ Flag: `streetfix` (on by default in a browser, `?streetfix=0` = the build before
 | 4 | Padungan and the east (file 03): Jalan Padungan west of the gate, the gate | DONE for that street; the Cat Column junction surveyed and left; the rest of file 03 not looked at | 2.2 -> 3.2 (6 fixed pairs; 2.1 -> 2.9 over all 8) | 7e6ae4f |
 | 5 | West, north bank, south (files 04, 05): systemic generator fixes | DONE: two generator fixes, flags `shoprows` and `bwkerb`; the other repeating gaps listed and left | blind pairs 2.8 -> 3.3 (6 pairs; after chosen 4 times, no difference twice) | 28dac78 |
 | 6 | Old town leftovers (file 02 section 6): Lebuh Wayang | DONE: the opera stage opposite the temple, the west row's six lots; Yang Choon Tai (Carpenter Street) surveyed and left | 1.5 -> 3.5 (2 fixed pairs; 2.4 -> 3.4 over all 4) | 96576f2 |
-| 7 | Old town leftovers (file 02 section 7): India Street | DONE: the hexagon-pane canopy out past a new gateway, The Rock Shop's lots, black faces at the High preset; the floor and Lorong Ban Hock left | 1.8 -> 3.1 (6 pairs) | (this commit) |
+| 7 | Old town leftovers (file 02 section 7): India Street | DONE: the hexagon-pane canopy out past a new gateway, The Rock Shop's lots, black faces at the High preset; the floor and Lorong Ban Hock left | 1.8 -> 3.1 (6 pairs) | 3cdc77a |
 
 ## 1. Main Bazaar shophouse row
 
