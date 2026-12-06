@@ -182,7 +182,7 @@ Branch `claude/street-fix-2`, in its own worktree, cut from `night/city-realism-
 | R2-1 | Bug: Jalan Ewe Hai's traffic drove along the old centre line | Fixed | ba158c90 |
 | R2-2 | Bug: a rain tree's crown black from below | Fixed (the cause was cured by place 7; now tied to `trees` as well) | with R2-3 |
 | R2-3 | The trees package (`trees`) | Done; blind verdict in; phone A/B: no measurable change | 49fa5546 |
-| 10 | The edge of Padang Merdeka | Done (trees, kerb, lamps); buildings left; phone A/B owed | c5a82b58 |
+| 10 | The edge of Padang Merdeka | Done (trees, kerb, lamps); buildings left; phone A/B: no measurable change | c5a82b58 |
 
 ## R2-1. Jalan Ewe Hai: traffic on the redrawn street
 
@@ -225,7 +225,7 @@ Notes: `padang/NOTES.md`; gaps and scores: `padang/GAPS.md`; sheets: `padang/pai
 - **Honest limits.** Every giant is the kit's one rain tree, scaled: flatter than the real crowns, trunks upright and under the measured tops rather than at the kerb. Not done: the buildings round the Padang (the white colonial row on Jalan Barrack, Plaza Merdeka, the Post Office from this side), the path inside the lawn, the fence with white posts, the bend's brick pavement and hedge. Jalan McDougall's own kerbs are not next to the lawn and keep the generator's layout. No blind round for this place.
 - **Cost.** Low: +1 % to +6 % triangles in the eight views measured, no new draw call, material or texture. High: unchanged or lower (46 trees in the shadow and occlusion passes in place of 163). Chunk 0_0's pin -70.
 - Verify: typecheck clean; unit 684/684; e2e 21/21 (three timed out loading while the desktop was busy with shots and a build, and pass on an idle one); build OK.
-- Phone A/B (`OFFQ=pmfix=0`): running at 23:30 into `perf-phone-6/`; PM_PHONE
+- Phone A/B (`OFFQ=pmfix=0`, `perf-phone-6/`, Low, full resolution, day pinned, order on-1, off-1, off-2, on-2; finished 00:22 on 2026-12-06). p95 in ms, on-1 / on-2 against off-1 / off-2: A 36.0 / 37.2 against 34.6 / 36.6; C 32.9 / 32.7 against 32.9 / 32.8; E 21.7 / 21.7 against 21.4 / 21.7; F 20.7 / 21.0 against 20.7 / 21.0. Median 16.7 to 17.6 ms in every arm. **No measurable change**: on C, E and F the arms are equal; on A (the route that looks at the Padang) the two off runs differ by 2.0 ms and the arms' means by 1.0 ms, inside that spread. Most triangles on A: 440 thousand on, 432 off.
 
 ## Round 2: what is left (state at 23:30, 2026-12-05)
 
