@@ -183,7 +183,7 @@ Branch `claude/street-fix-2`, in its own worktree, cut from `night/city-realism-
 | R2-2 | Bug: a rain tree's crown black from below | Fixed (the cause was cured by place 7; now tied to `trees` as well) | with R2-3 |
 | R2-3 | The trees package (`trees`) | Done; blind verdict in; phone A/B: no measurable change | 49fa5546 |
 | 10 | The edge of Padang Merdeka | Done (trees, kerb, lamps); buildings left; phone A/B: no measurable change | c5a82b58 |
-| 11 | The Cat Column junction and the Great Cat's garden | Done; phone A/B owed (no phone on adb that night) | the commit after 6d0e3edd |
+| 11 | The Cat Column junction and the Great Cat's garden | Done; phone A/B owed (no phone on adb that night) | 4840090b |
 
 ## R2-1. Jalan Ewe Hai: traffic on the redrawn street
 
