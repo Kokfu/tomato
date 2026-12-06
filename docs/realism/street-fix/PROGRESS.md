@@ -184,9 +184,9 @@ Branch `claude/street-fix-2`, in its own worktree, cut from `night/city-realism-
 | R2-3 | The trees package (`trees`) | Done; blind verdict in; phone A/B: no measurable change | 49fa5546 |
 | 10 | The edge of Padang Merdeka | Done (trees, kerb, lamps); buildings left; phone A/B: no measurable change | c5a82b58 |
 | 11 | The Cat Column junction and the Great Cat's garden | Done; phone A/B: no measurable change | 4840090b |
-| 12 | Jalan Padungan east of the gate (the dual carriageway) | Done (trees, median, kerb, lamps, footbridge, shelters); buildings left; phone A/B owed (the phone was busy) | 755053f1 |
-| 13 | Jalan Tunku Abdul Rahman's hotel side and the Tua Pek Kong temple's wall | Done (paver footpath, rail, hedge, palms, tower, temple wall); the temple model and the podium left; phone A/B owed (the phone was busy) | 3188d911 |
-| 14 | The two temples of the east (Kaliamman, Lim Fah San's gate and wall) | Done (wall, gate, towers, hall; gate, compound wall, fence); Lim Fah San's halls left; phone A/B owed (the phone was busy) | 13ebfa21 |
+| 12 | Jalan Padungan east of the gate (the dual carriageway) | Done (trees, median, kerb, lamps, footbridge, shelters); buildings left; phone A/B: no measurable change | 755053f1 |
+| 13 | Jalan Tunku Abdul Rahman's hotel side and the Tua Pek Kong temple's wall | Done (paver footpath, rail, hedge, palms, tower, temple wall); the temple model and the podium left; phone A/B: no measurable change | 3188d911 |
+| 14 | The two temples of the east (Kaliamman, Lim Fah San's gate and wall) | Done (wall, gate, towers, hall; gate, compound wall, fence); Lim Fah San's halls left; phone A/B: no measurable change | 13ebfa21 |
 
 ## R2-1. Jalan Ewe Hai: traffic on the redrawn street
 
@@ -251,7 +251,7 @@ Notes: `padungan-east/NOTES.md`; gaps and scores: `padungan-east/GAPS.md`; sheet
 - **Honest limits.** Where each plant of the median stands is by rule, and the plants are coarse. The palms on the strip are the kit's single-stem palm (the photographs' is bushy, many-stemmed). Every measure of the footbridge is read off one photograph against the cars under it; its south stair is inferred (no photograph shows it). The banners are plain colour fields. Not done: the Shell station (no footprint is mapped), the white hotel block and the steel fence behind the verge, the stadium's fence and masts, direction signs, parking in front of the rows. The view at the Shell station stays at 2. On the Low preset no kerb is painted. No blind round for this place.
 - **Cost.** Low: +3.5 % to +11.0 % triangles in the 12 views measured (the two highest: looking west along the median and from the air over the west end); draw calls unchanged; no new mesh, material or texture. About 7 thousand triangles in four chunks, of which the footbridge is 960 at every detail level. High: inside the run-to-run noise.
 - Verify: typecheck clean; unit 703 / 703; e2e 19 / 19 (`district`, `landmarks`, `m5-padungan`, `m5-waterfront`, `shader-prep`, `touch-lowprep`, `gps`), and `district` and `m5-padungan` again (6 / 6) after the median's planting was cut back to its photographed start; build OK.
-- Phone A/B: owed. The phone was attached, and busy all the while with another session's bench (see "what is left").
+- Phone A/B (`OFFQ=pefix=0`, `perf-phone-12/`, 2026-12-07): no measurable change on the bench routes, which see little of this place; see "Phone, 2026-12-07, second sitting" near the end.
 
 ## 13. Jalan Tunku Abdul Rahman's hotel side and the Tua Pek Kong temple's wall (six photographed views 1.5 -> 3.1)
 
@@ -263,7 +263,7 @@ Notes: `tunku-abdul-rahman/NOTES.md`; gaps and scores: `tunku-abdul-rahman/GAPS.
 - **Honest limits.** The tower's place and depth on the footprint and its height (15 storeys of 3.2 m over a 9 m podium, counted off two photographs) are approximate; its balconies are straight bands; the podium below it is still the generator's grey slab and the lawn is flat. The rail's panels, the hedge's ends, the posts and the palms are placed by rule. The relief is a rule, not a copy of the real one; the temple above the wall is the earlier plain model, without its pagoda roof or conifers. The stair is inferred (no photograph shows that side). The yellow edge line is not drawn. Three of the nine photographs (Jalan Borneo's footpath, the mall, the car park and its mural) lie outside the place and stay at 1.5; over all nine the mean goes from 1.5 to 2.6. Cameras of three photographs were moved from the carriageway onto the footpath where they were taken, and one recorded bearing was turned round (`GAPS.md` says which). On the Low preset no kerb is painted and the rail, hedge and posts are near-chunk detail. No blind round for this place.
 - **Cost.** Low: +1.4 % to +9.2 % triangles in the 13 views measured (the two highest: the footpath from the air and the tower from the far kerb); draw calls unchanged (one view +1); no new mesh, material or texture. About 6 thousand triangles in two chunks, nearly all of it the tower (570 when far). High: inside the run-to-run noise.
 - Verify: typecheck clean; unit 711 / 711; e2e 19 / 19 (`district`, `landmarks`, `m5-padungan`, `m5-waterfront`, `shader-prep`, `touch-lowprep`, `gps`); build OK.
-- Phone A/B: owed (`OFFQ=tafix=0`). The phone was busy with another session's bench (see "what is left").
+- Phone A/B (`OFFQ=tafix=0`, `perf-phone-13/`, 2026-12-07): no measurable change on the bench routes, which see little of this place; see "Phone, 2026-12-07, second sitting" near the end.
 
 ## 14. The two temples of the east: Kaliamman on Jalan Ban Hock, Lim Fah San on Jalan Tabuan (three photographed views 1.0 -> 3.2)
 
@@ -276,7 +276,7 @@ Notes: `temples/NOTES.md`; gaps and scores: `temples/GAPS.md`; sheets: `temples/
 - **Honest limits.** Everything is placed and sized from three frames: where the Kaliamman towers and hall stand inside the compound, every height, the gate's measures, the wall's length beyond the 25 m photographed. The towers are plain tiers with blocks where the real ones are covered in sculpture. Lim Fah San's own halls are still the generator's sheds behind the wall; the filling station beside the gate, the lay-by, the lantern columns and the big tree at Kaliamman are not drawn. Lettering is not reproduced (strips and marks stand for it). The walls, gate piers and the stone tower do not block the player. No blind round for this place.
 - **Cost.** Low: +1.1 % to +3.1 % triangles in the 7 views measured; draw calls the same or one more (the Kaliamman model is its own mesh on the shared landmark material); no new material or texture. Kaliamman about 2,200 triangles, the gate 400, the wall and fence 1,800 in the near chunk. High: inside the run-to-run noise.
 - Verify: typecheck clean; unit 717 / 717; e2e 19 / 19 (`district`, `landmarks`, `m5-padungan`, `m5-waterfront`, `shader-prep`, `touch-lowprep`, `gps`); build OK.
-- Phone A/B: owed (`OFFQ=tmfix=0`). The phone was busy with another session's bench (see "what is left").
+- Phone A/B (`OFFQ=tmfix=0`, `perf-phone-14/`, 2026-12-07): no measurable change on the bench routes, which see little of this place; see "Phone, 2026-12-07, second sitting" near the end.
 
 ## Phone, 2026-12-07: the owed A/Bs of places 11 and 6 to 9 (`perf-phone-7/` to `perf-phone-11/`)
 
@@ -296,11 +296,31 @@ Setup: the phone, Low preset, full resolution, day and dry weather pinned in bot
 - Route A. In the A/Bs of places 7, 8 and 9 the arms differ by 1.25 to 1.4 ms on the stationary route, and the sign changes (the default faster, slower, faster) with the same triangle count in both arms (440 thousand). The ten "on" arms are one unchanged build measured ten times, and they span 34.7 to 37.3 ms on that route. So this is drift between sittings, not the places.
 - Not verified: that each `=0` parameter changed the scene on the phone. On route A the triangle counts are the same in both arms of every A/B, so the bench does not show that the route sees these places at all; as in round 1, "no measurable change" holds for the four bench routes only.
 
-## Round 2: what is left (state at 04:43, 2026-12-07)
+## Phone, 2026-12-07, second sitting: the A/Bs of places 12, 13 and 14 (`perf-phone-12/` to `perf-phone-14/`)
+
+Run by the session that coordinates this round, through a subagent, 04:43 to 07:01, one sitting, no restart, no failed arm (commit 97fc4d1c). Tables, means and verdict: `perf-phone-12/OWED-AB-RESULTS.md`; arm files in the three folders.
+Setup: as in the section above, on a build of 70c7068b (the head after place 14). p95 in ms, on-1 / on-2 against off-1 / off-2:
+
+| Place | Off arm | Folder | A stationary | C block loop | E central loop | F fast trunk |
+|---|---|---|---|---|---|---|
+| 12 Jalan Padungan east | `pefix=0` | `perf-phone-12/` | 36.2 / 36.9 against 36.0 / 35.4 | 32.9 / 33.3 against 32.8 / 32.8 | 21.6 / 21.5 against 21.5 / 21.7 | 20.4 / 20.4 against 20.5 / 20.6 |
+| 13 Jalan Tunku Abdul Rahman | `tafix=0` | `perf-phone-13/` | 37.6 / 34.9 against 36.2 / 36.0 | 32.8 / 33.0 against 33.3 / 33.1 | 21.6 / 21.7 against 21.5 / 21.6 | 20.7 / 20.9 against 20.4 / 20.6 |
+| 14 The two temples of the east | `tmfix=0` | `perf-phone-14/` | 36.0 / 36.6 against 36.2 / 35.1 | 32.8 / 32.7 against 32.6 / 32.7 | 21.7 / 21.6 against 21.7 / 21.5 | 20.6 / 21.1 against 20.8 / 20.4 |
+
+**No measurable change** on the bench routes for all three.
+
+- Routes C, E and F: the arms' means differ by 0.3 ms or less in every A/B.
+- Route A: the default build's mean is higher by 0.85, 0.15 and 0.65 ms. That is inside the drift of the unchanged default build on that route (its six runs here span 34.9 to 37.6 ms, 2.7 ms inside the A/B of place 13 alone; ten runs earlier the same night spanned 34.7 to 37.3 ms), and the triangle counts on A are the same in both arms (440 / 441 thousand).
+- **What this does not show**: the cost of standing in the three places. The routes' triangle counts barely move between the arms, so the routes see little or nothing of Padungan east, Jalan Tunku Abdul Rahman's hotel side or the two temples. The Low triangle increases at the places' own views (+1.1 % to +11.0 %, desktop, in each place's `NOTES.md`) stay the only measure of that.
+- Caveat: before 11 of the 12 arms the battery read 37 or 38 C against the bench's 36 C gate (processor and graphics were inside theirs); the same for both arms.
+
+With this, no phone A/B is owed for places 6 to 14.
+
+## Round 2: what is left (state at 07:03, 2026-12-07)
 
 Done so far this round: the two bugs, the trees package, places 10 to 14, the survey of the east.
 
-The phone. The A/Bs of place 11 and of places 6 to 9 are in (the section above): no measurable change. Running since about 04:40 on 2026-12-07, by the session that coordinates this round, on a frozen build of the head: the A/Bs of place 12 (`OFFQ=pefix=0`), place 13 (`OFFQ=tafix=0`) and place 14 (`OFFQ=tmfix=0`), into `perf-phone-12/` to `perf-phone-14/`; sections 12 to 14 and the table above still say "owed" until their results are recorded here. The next free folder after them is `perf-phone-15/`. This branch does not hold the day pin, so pass `QUERY='time=day&rain=off'` and `OFFQ='time=day&rain=off&<x>fix=0'` to `tools/dev/street-fix/phone-ab.sh`.
+The phone. Nothing is owed: the A/Bs of places 6 to 14 are all in (the two sections above), no measurable change on the bench routes, and the phone is free. Not measured: the cost of standing in a place the routes do not pass (places 12 to 14, and the dense shop districts of round 1). The next free folder is `perf-phone-15/`. This branch does not hold the day pin, so pass `QUERY='time=day&rain=off'` and `OFFQ='time=day&rain=off&<x>fix=0'` to `tools/dev/street-fix/phone-ab.sh`.
 
 Not started, in the brief's order:
 
