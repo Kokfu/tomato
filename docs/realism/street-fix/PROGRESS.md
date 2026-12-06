@@ -255,7 +255,7 @@ Notes: `padungan-east/NOTES.md`; gaps and scores: `padungan-east/GAPS.md`; sheet
 
 Done so far this round: the two bugs, the trees package, places 10, 11 and 12, the survey of the east.
 
-Owed, the phone: the A/B of place 12 (`OFFQ=pefix=0`), of place 11 (`OFFQ=ctfix=0`) and of places 6 to 9 (`wyfix`, `infix`, `gbfix`, `bgfix`). On the night of 2026-12-07 the phone was attached, and busy from 00:32 with a bench another session started on the head before place 12 (`perf-phone-7/`, a build of e7044a61; that folder is that session's and is not committed here). The next free folder is `perf-phone-8/`. This branch does not hold the day pin, so pass `QUERY='time=day&rain=off'` and `OFFQ='time=day&rain=off&<x>fix=0'` to `tools/dev/street-fix/phone-ab.sh`.
+The phone. Running since 00:32 on 2026-12-07, by the session that coordinates this round, on a build of e7044a61 (the head before place 12): the A/Bs of place 11 (`ctfix`) and of places 6 to 9 (`wyfix`, `infix`, `gbfix`, `bgfix`), into `perf-phone-7/` to `perf-phone-11/`; their results are recorded here when they are in. Owed after that: the A/B of place 12 (`OFFQ=pefix=0`), which needs a build of this head. The next free folder is `perf-phone-12/`. This branch does not hold the day pin, so pass `QUERY='time=day&rain=off'` and `OFFQ='time=day&rain=off&<x>fix=0'` to `tools/dev/street-fix/phone-ab.sh`.
 
 Not started, in the brief's order:
 
