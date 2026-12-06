@@ -67,7 +67,7 @@ Flag: `streetfix` (on by default in a browser, `?streetfix=0` = the build before
 - Fixed: the opera stage the street is named after, where the game drew the end of a generic shop row (green tiled roof with a dragon ridge, open front under a teal awning, cafe tables, a black tent, potted shrubs, a lantern string; a plain shed over the rest of the block); the west row's six lots from the photograph (two storeys except the brown north lot; flat-topped louvre lot, black, salmon, white with a balcony, brown). Details: `wayang/NOTES.md`.
 - Pairs: `wayang/pairs/pairs.jpg`, `wayang/pairs/<view>.jpg`. Before = `?wyfix=0`.
 - Budgets: buildings of chunk 1_0 54,108 -> 51,266 triangles (-5.3 %), the stage 1,171 triangles in the existing dressing mesh; no new material, texture or draw call. Unit 653 / 653, e2e 12 / 12 (`district`, `landmarks`, `m5-carpenter`, `m5-waterfront`), build OK.
-- Phone A/B owed: another session was benching the phone when this place closed. Off arm: `OFFQ=wyfix=0`.
+- Phone A/B (`OFFQ=wyfix=0`, `perf-phone-8/`, 2026-12-07): no measurable change on the bench routes; see "Phone, 2026-12-07" near the end.
 - The corner lot is drawn yellow (its other face in a 2024 photograph); the 2015 photograph of this face shows it pink.
 - Not built: the multi-storey car park behind the stage as a car park (it is a windowed tower block in the game; the generator has no car-park building), the 2015 boards of the row, street clutter, the east row (no photograph).
 
@@ -78,7 +78,7 @@ Flag: `streetfix` (on by default in a browser, `?streetfix=0` = the build before
 - Fixed from the photographs: the canopy is a flat deck of hexagon panes in a white frame (pale green, with yellow, green and dark panes) instead of a cloth vault; it runs 36 m further west, over the gateway, and ends in a raised lip over Jalan Market; two more columns carry it, and every column has four lower boughs; the gateway "Gerbang Perpaduan" stands in the west mouth (orange piers, yellow beam over a blue arch, honeycomb grilles, name board, tiled roof); The Rock Shop's lot is blue between a grey and an orange lot. Details: `india/NOTES.md`.
 - Pairs: `india/pairs/pairs.jpg`, `india/pairs/<view>.jpg`. Before = `?infix=0` (which also puts the black faces back).
 - Budgets: chunk -1_-1 at High, canopy 880 -> 5,256 triangles in the lane-marking mesh (2,072 at Low), structure 7,814 -> 8,566; no new material, texture or draw call. Unit 658 / 658, e2e 11 / 11 (`m5-india`, `district`, `landmarks`), build OK.
-- Phone A/B owed: another session's `drive-bench` held the phone when this place closed. Off arm: `OFFQ=infix=0`. The Low preset has no ambient occlusion, so on the phone this measures the canopy (+1,192 triangles at Low) and the gateway only.
+- Phone A/B (`OFFQ=infix=0`, `perf-phone-9/`, 2026-12-07): no measurable change on the bench routes; see "Phone, 2026-12-07" near the end. The Low preset has no ambient occlusion, so on the phone this measures the canopy (+1,192 triangles at Low) and the gateway only.
 - Not built: the script "India Street Pedestrian Mall" in the arch, the floor's tile pattern, Lorong Ban Hock's stalls and sign, The Rock Shop's full-width fascia, the columns as clusters of tubes.
 
 ## 8. Jalan Gambier
@@ -89,7 +89,7 @@ Flag: `streetfix` (on by default in a browser, `?streetfix=0` = the build before
 - Fixed from the second photograph: the name sign of the floating mosque (cream plinth, three steel panels, a rail of letters, shrubs) on the riverside lawn. Its position is Approximate.
 - Pairs: `gambier/pairs/pairs.jpg`, `gambier/pairs/<view>.jpg`. Before = `?gbfix=0`.
 - Budgets: the block's row 4,714 -> 4,854 triangles near (232 -> 370 far), its roof 101 -> 127, the name sign 510 in the place's dressing mesh; no new material, texture or draw call. Unit 663 / 663, e2e 11 / 11 (`m5-india`, `district`, `landmarks`), build OK.
-- Phone A/B owed. Off arm: `OFFQ=gbfix=0`.
+- Phone A/B (`OFFQ=gbfix=0`, `perf-phone-10/`, 2026-12-07): no measurable change on the bench routes; see "Phone, 2026-12-07" near the end.
 - Not built: nose-in parking on an apron (the mapped carriageway has none), lettering, and everything on the river road by the Courthouse: white tents where the game draws four small houses by Square Tower, the white bank on Main Bazaar's corner (a grey block in the game), the stone-paved square (lawn in the game), the Brooke Memorial.
 
 ## 9. Jalan Bishopsgate: the lanterns
@@ -97,7 +97,7 @@ Flag: `streetfix` (on by default in a browser, `?streetfix=0` = the build before
 - The lane is hand-built (night 1) and read about 3.5 in place 3's survey; the one gap its two photographs show is the lanterns. Added: six lines of five red lanterns from row to row down to Main Bazaar, four larger ones by the west row at the Carpenter Street end, one line of small lamps above them. Details: `bishopsgate/NOTES.md`, gap list: `bishopsgate/GAPS.md`.
 - Pairs: `bishopsgate/pairs/pairs.jpg`, `bishopsgate/pairs/<view>.jpg`. Before = `?bgfix=0`.
 - Budgets: 918 triangles over two chunks in the existing dressing mesh; no new material, texture or draw call. Unit 666 / 666, e2e 11 / 11 (`district`, `landmarks`, `m5-carpenter`), build OK.
-- Phone A/B owed. Off arm: `OFFQ=bgfix=0`.
+- Phone A/B (`OFFQ=bgfix=0`, `perf-phone-11/`, 2026-12-07): no measurable change on the bench routes; see "Phone, 2026-12-07" near the end.
 - The photographs are from May 2015: whether the lanterns hang all year, and today, they do not show. Not built: hanging signboards, the lamp on its arm.
 
 ## Phone (Huawei, Low, full resolution, routes A, C, E, F; `perf-phone-1/`)
@@ -148,7 +148,7 @@ Order on-1, off-1, off-2, on-2 (off = `?streetfix=0`). p95 frame time in ms; the
 
 ## What is left
 
-- Old town: the river road by the Courthouse (gambier-04 to -07: tents by Square Tower, the white bank on the corner, the paved square, the Brooke Memorial) and nose-in parking on Jalan Gambier (section 8 above); on Lebuh Wayang the car park behind the stage and the east row; on India Street the floor, Lorong Ban Hock and the arch's script (section 7 above); the phone A/B of places 6 to 9 (`OFFQ=wyfix=0`, `OFFQ=infix=0`, `OFFQ=gbfix=0`, `OFFQ=bgfix=0`): another session's `drive-bench` held the phone through the whole third run of 2026-12-05 as well.
+- Old town: the river road by the Courthouse (gambier-04 to -07: tents by Square Tower, the white bank on the corner, the paved square, the Brooke Memorial) and nose-in parking on Jalan Gambier (section 8 above); on Lebuh Wayang the car park behind the stage and the east row; on India Street the floor, Lorong Ban Hock and the arch's script (section 7 above); the phone A/B of places 6 to 9 was owed when this was written and was run on 2026-12-07 (no measurable change; "Phone, 2026-12-07" near the end).
 - Padungan: the Cat Column junction, the rest of file 03 (section 4 above).
 - West, north bank, south: the repeating gaps not fixed (section 5 above); the painted kerb on the Low preset; a phone measurement in a dense shop district (no bench route goes through one).
 - City-wide: a rain tree's crown drew black from directly below; place 7's fix at the High preset very likely cures it, not rechecked.
@@ -183,7 +183,7 @@ Branch `claude/street-fix-2`, in its own worktree, cut from `night/city-realism-
 | R2-2 | Bug: a rain tree's crown black from below | Fixed (the cause was cured by place 7; now tied to `trees` as well) | with R2-3 |
 | R2-3 | The trees package (`trees`) | Done; blind verdict in; phone A/B: no measurable change | 49fa5546 |
 | 10 | The edge of Padang Merdeka | Done (trees, kerb, lamps); buildings left; phone A/B: no measurable change | c5a82b58 |
-| 11 | The Cat Column junction and the Great Cat's garden | Done; phone A/B owed (no phone on adb that night) | 4840090b |
+| 11 | The Cat Column junction and the Great Cat's garden | Done; phone A/B: no measurable change | 4840090b |
 | 12 | Jalan Padungan east of the gate (the dual carriageway) | Done (trees, median, kerb, lamps, footbridge, shelters); buildings left; phone A/B owed (the phone was busy) | 755053f1 |
 | 13 | Jalan Tunku Abdul Rahman's hotel side and the Tua Pek Kong temple's wall | Done (paver footpath, rail, hedge, palms, tower, temple wall); the temple model and the podium left; phone A/B owed (the phone was busy) | 3188d911 |
 | 14 | The two temples of the east (Kaliamman, Lim Fah San's gate and wall) | Done (wall, gate, towers, hall; gate, compound wall, fence); Lim Fah San's halls left; phone A/B owed (the phone was busy) | 13ebfa21 |
@@ -240,7 +240,7 @@ Notes: `padungan-cats/NOTES.md`; gaps and scores: `padungan-cats/GAPS.md`; sheet
 - **Honest limits.** The column's measures are read off one photograph (no measured source); its key-fret relief is raised diamonds and the arms on its block are gold bars. The white hall with pointed windows north-west of the column is not drawn (it is not mapped as a building of its own). No junction paint, zebra crossing or signals. The hotel's Jalan Padungan face is inferred from its photographed west face. The Great Cat is still 2.5 m (it looks larger in the photograph; no measured height). The garden's planting is coarse lumps. No blind round for this place.
 - **Cost.** Low: +0.2 % to +3.3 % triangles in the seven views measured; no new mesh, material or texture. About 6 thousand triangles in all. High: inside the run-to-run noise.
 - Verify: typecheck clean; unit 691 / 691; e2e 17 / 17 (`district`, `landmarks`, `m5-padungan`, `icons`, `which-cat`; `m5-padungan` pinned the column under 9.5 m and now allows 10); build OK.
-- Phone A/B: owed (no phone on adb on the night of 2026-12-06).
+- Phone A/B (`OFFQ=ctfix=0`, `perf-phone-7/`, 2026-12-07): no measurable change on the bench routes; see "Phone, 2026-12-07" near the end.
 
 ## 12. Jalan Padungan east of the gate, the dual carriageway (eight photographed views 2.1 -> 3.1)
 
@@ -278,11 +278,29 @@ Notes: `temples/NOTES.md`; gaps and scores: `temples/GAPS.md`; sheets: `temples/
 - Verify: typecheck clean; unit 717 / 717; e2e 19 / 19 (`district`, `landmarks`, `m5-padungan`, `m5-waterfront`, `shader-prep`, `touch-lowprep`, `gps`); build OK.
 - Phone A/B: owed (`OFFQ=tmfix=0`). The phone was busy with another session's bench (see "what is left").
 
-## Round 2: what is left (state at 01:45, 2026-12-07)
+## Phone, 2026-12-07: the owed A/Bs of places 11 and 6 to 9 (`perf-phone-7/` to `perf-phone-11/`)
+
+Run by the session that coordinates this round, through a subagent, 00:32 to 04:38 (commit 3484e773). Tables and verdicts: `perf-phone-7/OWED-AB-RESULTS.md`; arm files in the five folders.
+Setup: the phone, Low preset, full resolution, day and dry weather pinned in both arms, routes A, C, E, F, arm order on-1, off-1, off-2, on-2, a build of e7044a61 (the head before place 12). p95 in ms, on-1 / on-2 against off-1 / off-2:
+
+| Place | Off arm | Folder | A stationary | C block loop | E central loop | F fast trunk |
+|---|---|---|---|---|---|---|
+| 11 The Cat Column junction | `ctfix=0` | `perf-phone-7/` | 35.6 / 35.2 against 35.1 / 35.6 | 32.8 / 32.8 against 32.9 / 32.8 | 21.7 / 21.7 against 21.5 / 21.5 | 20.4 / 20.8 against 20.8 / 20.1 |
+| 6 Lebuh Wayang | `wyfix=0` | `perf-phone-8/` | 35.7 / 35.4 against 34.2 / 36.0 | 33.1 / 33.2 against 32.8 / 33.1 | 21.3 / 21.5 against 21.4 / 21.7 | 20.4 / 20.7 against 20.6 / 20.2 |
+| 7 India Street | `infix=0` | `perf-phone-9/` | 35.3 / 35.0 against 36.4 / 36.4 | 32.9 / 32.8 against 32.9 / 33.2 | 21.8 / 21.5 against 21.5 / 21.6 | 20.7 / 20.8 against 20.7 / 20.6 |
+| 8 Jalan Gambier | `gbfix=0` | `perf-phone-10/` | 36.7 / 37.3 against 35.9 / 35.6 | 32.9 / 32.6 against 32.6 / 33.2 | 21.8 / 21.2 against 21.8 / 21.8 | 20.7 / 20.6 against 20.5 / 20.7 |
+| 9 Jalan Bishopsgate | `bgfix=0` | `perf-phone-11/` | 35.1 / 34.7 against 36.3 / 36.3 | 32.7 / 32.5 against 32.8 / 32.9 | 21.6 / 21.6 against 21.5 / 21.3 | 20.6 / 20.7 against 20.8 / 20.7 |
+
+**No measurable change** for all five on these routes.
+
+- Route A. In the A/Bs of places 7, 8 and 9 the arms differ by 1.25 to 1.4 ms on the stationary route, and the sign changes (the default faster, slower, faster) with the same triangle count in both arms (440 thousand). The ten "on" arms are one unchanged build measured ten times, and they span 34.7 to 37.3 ms on that route. So this is drift between sittings, not the places.
+- Not verified: that each `=0` parameter changed the scene on the phone. On route A the triangle counts are the same in both arms of every A/B, so the bench does not show that the route sees these places at all; as in round 1, "no measurable change" holds for the four bench routes only.
+
+## Round 2: what is left (state at 04:43, 2026-12-07)
 
 Done so far this round: the two bugs, the trees package, places 10 to 14, the survey of the east.
 
-The phone. Running since 00:32 on 2026-12-07, by the session that coordinates this round, on a build of e7044a61 (the head before place 12): the A/Bs of place 11 (`ctfix`) and of places 6 to 9 (`wyfix`, `infix`, `gbfix`, `bgfix`), into `perf-phone-7/` to `perf-phone-11/`; their results are recorded here when they are in. Owed after that: the A/Bs of place 12 (`OFFQ=pefix=0`), place 13 (`OFFQ=tafix=0`) and place 14 (`OFFQ=tmfix=0`), which need a build of this head. The next free folder is `perf-phone-12/`. This branch does not hold the day pin, so pass `QUERY='time=day&rain=off'` and `OFFQ='time=day&rain=off&<x>fix=0'` to `tools/dev/street-fix/phone-ab.sh`.
+The phone. The A/Bs of place 11 and of places 6 to 9 are in (the section above): no measurable change. Running since about 04:40 on 2026-12-07, by the session that coordinates this round, on a frozen build of the head: the A/Bs of place 12 (`OFFQ=pefix=0`), place 13 (`OFFQ=tafix=0`) and place 14 (`OFFQ=tmfix=0`), into `perf-phone-12/` to `perf-phone-14/`; sections 12 to 14 and the table above still say "owed" until their results are recorded here. The next free folder after them is `perf-phone-15/`. This branch does not hold the day pin, so pass `QUERY='time=day&rain=off'` and `OFFQ='time=day&rain=off&<x>fix=0'` to `tools/dev/street-fix/phone-ab.sh`.
 
 Not started, in the brief's order:
 
