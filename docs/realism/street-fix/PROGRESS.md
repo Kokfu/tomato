@@ -185,7 +185,7 @@ Branch `claude/street-fix-2`, in its own worktree, cut from `night/city-realism-
 | 10 | The edge of Padang Merdeka | Done (trees, kerb, lamps); buildings left; phone A/B: no measurable change | c5a82b58 |
 | 11 | The Cat Column junction and the Great Cat's garden | Done; phone A/B owed (no phone on adb that night) | 4840090b |
 | 12 | Jalan Padungan east of the gate (the dual carriageway) | Done (trees, median, kerb, lamps, footbridge, shelters); buildings left; phone A/B owed (the phone was busy) | 755053f1 |
-| 13 | Jalan Tunku Abdul Rahman's hotel side and the Tua Pek Kong temple's wall | Done (paver footpath, rail, hedge, palms, tower, temple wall); the temple model and the podium left; phone A/B owed (the phone was busy) | (this commit) |
+| 13 | Jalan Tunku Abdul Rahman's hotel side and the Tua Pek Kong temple's wall | Done (paver footpath, rail, hedge, palms, tower, temple wall); the temple model and the podium left; phone A/B owed (the phone was busy) | 3188d911 |
 
 ## R2-1. Jalan Ewe Hai: traffic on the redrawn street
 
