@@ -14,6 +14,7 @@ import { patchMeasuredHeights } from '../heights.ts';
 import { patchEweHaiData } from '../district/eweHai.ts';
 import { patchPadunganData } from '../district/padunganStreet.ts';
 import { patchCatsData } from '../district/padunganCats.ts';
+import { patchPadunganEastData } from '../district/padunganEast.ts';
 
 /** Every correction to a downloaded chunk, in order. Add new ones here, not in ChunkManager.fetchChunk. */
 export function patchChunkData(data: ChunkData): void {
@@ -38,6 +39,8 @@ export function patchChunkData(data: ChunkData): void {
   patchPadunganData(data);
   // Street fix 11: the Kapit Hotel's three storeys at the Cat Column (district/padunganCats.ts; not with ?streetfix=0).
   patchCatsData(data);
+  // Street fix 12: Jalan Padungan east's footbridge, a level deck with a stair at each end (district/padunganEast.ts; not with ?streetfix=0).
+  patchPadunganEastData(data);
 }
 
 /** A cheap summary of a patched chunk (counts, ids, widths, heights) that differs when the corrections differ. */

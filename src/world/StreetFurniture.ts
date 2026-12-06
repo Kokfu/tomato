@@ -1,5 +1,6 @@
 import { pdMedianLamp } from './district/padunganStreet.ts';
 import { padangLamp } from './district/padang.ts';
+import { peHash, peLamp, peShelter } from './district/padunganEast.ts';
 import * as THREE from 'three';
 import { v5Exclusion } from '../v5/geo.ts';
 import { CHUNK_SIZE, QUANT } from './config.ts';
@@ -155,6 +156,7 @@ function stripe(buf: GeoBuf, ground: (x: number, z: number) => number, x: number
 }
 
 const PD_POST = new THREE.Color(0x2c4a3c);
+const PE_BANNER = [new THREE.Color(0x9c3a30), new THREE.Color(0xc9a43c), new THREE.Color(0x2f5a8c), new THREE.Color(0xd9d6cc)], PE_BANNER_FOOT = new THREE.Color(0xe2dfd6), PE_SHELTER_ROOF = new THREE.Color(0xc9d0cf);
 const PM_POST = new THREE.Color(0x23483a); // street fix round 2, place 10: Padang Merdeka's dark green lamp posts
 
 export function buildFurniture(data: ChunkData, ctx: BuildContext): THREE.Object3D[] {
@@ -170,6 +172,17 @@ export function buildFurniture(data: ChunkData, ctx: BuildContext): THREE.Object
     const y = ground(x, z);
     switch (furn[i]) {
       case FURN.lamp: {
+        // Street fix round 2, place 12 (Jalan Padungan east): the only columns stand at the median's two edges, each
+        // with a pair of banners (east-padungan-08 .. -11, -16).
+        const pe = peLamp(ox + x, oz + z, extra === 2);
+        if (pe === 'drop') break;
+        if (pe === 'banner') {
+          const k = Math.round(ox + x) + Math.round(oz + z) * 3, c = PE_BANNER[Math.floor(peHash(k, 5) * PE_BANNER.length)], c2 = PE_BANNER[Math.floor(peHash(k, 9) * PE_BANNER.length)];
+          for (const [z0, z1, col] of [[0.1, 0.72, c], [-0.72, -0.1, c2]] as const) {
+            box(solid, x, y + 3.5, y + 5.2, z, a, -0.02, 0.02, z0, z1, col);
+            box(solid, x, y + 3.15, y + 3.5, z, a, -0.02, 0.02, z0, z1, PE_BANNER_FOOT);
+          }
+        }
         // Street fix 4: on the median of Jalan Padungan's shophouse street the posts are ornamental ones with two
         // globes (east-padungan-01, -02, -05), not highway columns.
         if (pdMedianLamp(ox + x, oz + z)) {
@@ -301,7 +314,9 @@ export function buildFurniture(data: ChunkData, ctx: BuildContext): THREE.Object
       case FURN.busStop: {
         // Generic steel shelter open toward the carriageway (local +Z): four posts, a roof, a back panel and a bench.
         for (const [px, pz] of [[-2, -0.7], [2, -0.7], [-2, 0.45], [2, 0.45]]) box(solid, x, y, y + 2.4, z, a, px - 0.045, px + 0.045, pz - 0.045, pz + 0.045, SHELTER_FRAME);
-        box(solid, x, y + 2.4, y + 2.5, z, a, -2.3, 2.3, -0.9, 0.75, SHELTER_ROOF);
+        // Street fix round 2, place 12: the shelters on Jalan Padungan east's strip have a pale curved roof (east-padungan-08, -10)
+        if (peShelter(ox + x, oz + z)) for (const [z0, z1, h] of [[-1.0, -0.6, 2.3], [-0.64, -0.24, 2.52], [-0.28, 0.14, 2.62], [0.1, 0.5, 2.58], [0.46, 0.86, 2.42]]) box(solid, x, y + h, y + h + 0.07, z, a, -2.35, 2.35, z0, z1, PE_SHELTER_ROOF);
+        else box(solid, x, y + 2.4, y + 2.5, z, a, -2.3, 2.3, -0.9, 0.75, SHELTER_ROOF);
         box(solid, x, y + 0.55, y + 2.0, z, a, -1.95, 1.95, -0.72, -0.69, SHELTER_PANEL);
         box(solid, x, y + 0.4, y + 0.46, z, a, -1.5, 1.5, -0.55, -0.2, SHELTER_FRAME);
         for (const px of [-1.3, 1.3]) box(solid, x, y, y + 0.4, z, a, px - 0.04, px + 0.04, -0.5, -0.25, SHELTER_FRAME);

@@ -22,6 +22,7 @@ import { treeTone } from './landcover.ts';
 import { ROYAL_HEAD, treeKit, treesEnabled } from './trees.ts';
 import { ROYAL_CLEAR, royalPalmSites } from './royalPalms.ts';
 import { chunkInPadang, padangRainTrees, pmEnabled } from './district/padang.ts';
+import { chunkInEast, peEnabled, peOnMedian, peRainTrees, peTrees } from './district/padunganEast.ts';
 
 /** Tree forms (N1-M2). Species are not mapped anywhere: the mix stands in for Kuching's planting (inferred appearance). */
 export const TREE = { rain: 0, palm: 1, small: 2, forest: 3, royal: 4 } as const;
@@ -320,7 +321,7 @@ export function treeSites(data: ChunkData, ctx: BuildContext, far = false): Tree
           const wx = (gx + 0.22 + 0.56 * hash(gx + 3, gz + 41)) * mStep, wz = (gz + 0.22 + 0.56 * hash(gx + 53, gz + 7)) * mStep;
           const lx = wx - ox, lz = wz - oz;
           if (!clearInIsland(lx, lz, poly, 0.95)) continue;
-          if (pdOnMedian(wx, wz, 1)) continue; // street fix 4: Jalan Padungan's median has its own row of rain trees (below)
+          if (pdOnMedian(wx, wz, 1) || peOnMedian(wx, wz)) continue; // street fix 4 and 12: Jalan Padungan's medians have their own planting (below)
           const s = hash(gx + 29, gz + 11);
           out.push({ x: lx, z: lz, kind: s < 0.62 ? TREE.palm : s < 0.88 ? TREE.small : TREE.rain, a: hash(gx + 1, gz), b: hash(gx, gz + 2) });
         }
@@ -329,6 +330,13 @@ export function treeSites(data: ChunkData, ctx: BuildContext, far = false): Tree
   }
   // Street fix 4: the rain trees on the median of Jalan Padungan's shophouse street (district/padunganStreet.ts).
   for (const t of pdTrees(data.cx, data.cz)) out.push({ x: t.x - data.cx * CHUNK_SIZE, z: t.z - data.cz * CHUNK_SIZE, kind: TREE.rain, a: hash(Math.round(t.s) + 5, 71), b: hash(Math.round(t.s), 19) });
+  // Street fix 12: Jalan Padungan east (district/padunganEast.ts): the rain trees and palm clumps the photographs show
+  // where the height map holds no tops, and the median's palms and round-headed trees.
+  for (const t of peTrees(data.cx, data.cz)) {
+    const k = Math.round(t.s * 10), b = hash(k, 19);
+    const wide = t.kind === 'rain' ? (t.r ?? 10) / (crownRadius(t.top) * CANOPY_DRAWN * (0.8 + b * 0.35) * 1.25) : 1;
+    out.push({ x: t.x - data.cx * CHUNK_SIZE, z: t.z - data.cz * CHUNK_SIZE, kind: t.kind === 'rain' ? TREE.rain : t.kind === 'palm' ? TREE.palm : TREE.forest, a: hash(k + 5, 71), b, top: t.top, wide });
+  }
   // Scattered on open green ground: one candidate per 30 m cell.
   const paved = data.areas.filter((a) => NO_LOT_TREES.has(AREA_KINDS[a.k]));
   const CELL = 30, cells = Math.ceil(CHUNK_SIZE / CELL);
@@ -405,8 +413,14 @@ export function canopySites(data: ChunkData, preset: keyof typeof CANOPY_SHARE, 
     // measure() draws a measured rain tree crownRadius(top) x CANOPY_DRAWN x wide x (0.8 + 0.35 b) x 1.25 wide: `wide` is set to give r
     out.push({ x: t.x, z: t.z, kind: TREE.rain, a: hash(wx, wz), b, top: t.h, wide: t.r / (crownRadius(t.h) * CANOPY_DRAWN * (0.8 + b * 0.35) * 1.25) });
   }
+  // Street fix round 2, place 12 (district/padunganEast.ts): the same rule on the strip north of Jalan Padungan east.
+  const east = peEnabled() && chunkInEast(data.cx, data.cz) ? peRainTrees(all, data.cx, data.cz) : null;
+  if (east) for (const t of east.trees) {
+    const wx = Math.round((data.cx * CHUNK_SIZE + t.x) * 2), wz = Math.round((data.cz * CHUNK_SIZE + t.z) * 2), b = hash(wz + 17, wx - 5);
+    out.push({ x: t.x, z: t.z, kind: TREE.rain, a: hash(wx, wz), b, top: t.h, wide: t.r / (crownRadius(t.h) * CANOPY_DRAWN * (0.8 + b * 0.35) * 1.25) });
+  }
   for (let i = 0; i < n; i++) {
-    if (padang?.taken[i]) continue;
+    if (padang?.taken[i] || east?.taken[i]) continue;
     const { x, z, h } = all[i];
     const wx = Math.round((data.cx * CHUNK_SIZE + x) * 2), wz = Math.round((data.cz * CHUNK_SIZE + z) * 2);
     const s = hash(wx + 31, wz + 57), a = hash(wx, wz), b = hash(wz + 17, wx - 5);

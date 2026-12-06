@@ -13,6 +13,7 @@ import { inDistrict } from './district/mainBazaar.ts';
 import { bwKerbEnabled } from './district/streetfix.ts';
 import { coveredDrain } from './district/malls.ts';
 import { padangVerge, padangVergeWidth } from './district/padang.ts';
+import { peVergeWidth } from './district/padunganEast.ts';
 import { saradiseCoveredDrain } from './district/saradise.ts';
 import { airportCoveredDrain, airportNoKerb } from './district/airport.ts';
 import { roadsEnabled, ROAD_LINK, ROAD_ROUNDABOUT } from './roadsFlag.ts';
@@ -53,6 +54,8 @@ const LAYOUT_KERB: Layout = { kerb: 0.16, path: 0.16, drain: 0.16, lip: 0.16 };
  */
 const LAYOUT_VERGE: Layout = { kerb: 0.16, path: 0.16, drain: 0.16, lip: 0.16 };
 const VERGE_GRASS = new THREE.Color(0x558636);
+/** Street fix 12: the verge of Jalan Padungan east lies beside open textured grass, which the Padang's green outshines. */
+const PE_VERGE_GRASS = new THREE.Color(0x4f6f38);
 /** Residential and old-town streets: no raised footpath, the drain runs along the road edge. */
 const LAYOUT_SMALL: Layout = { kerb: 0.14, path: 0.14, drain: 0.74, lip: 0.86 };
 
@@ -120,7 +123,7 @@ export function streetEdges(
       if (!blocked(kx, kz) && !(inIsland && (inIsland(kx, kz) || inIsland(ix, iz))) && !(v5Exclusion.active && v5Exclusion.inCorridor(ox + kx, oz + kz)) && !airportNoKerb(r.id, ox + kx, oz + kz)) {
         // The widest layout that fits: clear of the next carriageway (a narrow median, a service road alongside), of
         // buildings and of water. A kerb stone alone is the last resort.
-        for (const L of type !== 'service' && !isLink && padangVerge(ox + kx, oz + kz) ? [LAYOUT_VERGE] : type === 'service' || isLink ? [LAYOUT_KERB] : small || inDistrict(wx, wz) ? [LAYOUT_SMALL, LAYOUT_KERB] : [type === 'tertiary' ? LAYOUT_TERTIARY : LAYOUT_BIG, LAYOUT_SMALL, LAYOUT_KERB]) {
+        for (const L of type !== 'service' && !isLink && (padangVerge(ox + kx, oz + kz) || peVergeWidth(ox + kx, oz + kz) > 0) ? [LAYOUT_VERGE] : type === 'service' || isLink ? [LAYOUT_KERB] : small || inDistrict(wx, wz) ? [LAYOUT_SMALL, LAYOUT_KERB] : [type === 'tertiary' ? LAYOUT_TERTIARY : LAYOUT_BIG, LAYOUT_SMALL, LAYOUT_KERB]) {
           const [fx, fz] = at(L.lip, i), [mx, mz] = at((L.kerb + L.lip) / 2, i);
           if (blocked(fx, fz) || blocked(mx, mz) || (inIsland && (inIsland(fx, fz) || inIsland(mx, mz))) || inside(mx, mz) || inside(fx, fz) || ctx.collision.inWater(ox + fx, oz + fz)) continue;
           pick = L;
@@ -183,8 +186,8 @@ export function streetEdges(
         strip(out.solid, L.kerb, top, L.kerb, 0, KERB, false, 1);
         let pa = -1, pb = -1;
         for (let k = 0; k < n; k++) {
-          const i = i0 + k, [ax, az] = at(L.kerb, i), [bx, bz] = at(L.kerb + padangVergeWidth(ox + ax, oz + az), i);
-          const a = out.floor.vert(ax, ground(ax, az) + 0.04, az, 0, 1, 0, VERGE_GRASS), b = out.floor.vert(bx, ground(bx, bz) + 0.04, bz, 0, 1, 0, VERGE_GRASS);
+          const i = i0 + k, [ax, az] = at(L.kerb, i), pe = peVergeWidth(ox + ax, oz + az), [bx, bz] = at(L.kerb + (pe || padangVergeWidth(ox + ax, oz + az)), i), grass = pe ? PE_VERGE_GRASS : VERGE_GRASS;
+          const a = out.floor.vert(ax, ground(ax, az) + 0.04, az, 0, 1, 0, grass), b = out.floor.vert(bx, ground(bx, bz) + 0.04, bz, 0, 1, 0, grass);
           if (k > 0) { out.floor.triUp(pa, pb, b); out.floor.triUp(pa, b, a); }
           pa = a; pb = b;
         }

@@ -21,6 +21,8 @@ import { buildPadunganStreet } from './district/PadunganStreetMesh.ts';
 import { buildCatsStreet } from './district/PadunganCatsMesh.ts';
 import { ctEnabled } from './district/padunganCats.ts';
 import { pdEnabled } from './district/padunganStreet.ts';
+import { buildPadunganEast } from './district/PadunganEastMesh.ts';
+import { peBridgeWay } from './district/padunganEast.ts';
 import { buildGraves } from './district/GravesMesh.ts';
 import { iconsEnabled } from './icons/iconsFlag.ts';
 import { onTerrace } from './icons/places.ts';
@@ -456,7 +458,8 @@ export function* buildRoads(data: ChunkData, ctx: BuildContext, structure: GeoBu
     tmpColor.setHex(unifiedAsphalt ? UNIFIED_ASPHALT : style.color);
     if (type === 'steps') tmpColor.multiplyScalar(0.92);
     ribbon(bufs[unifiedAsphalt ? 3 : style.group], pts, hw, tmpColor, ox, oz, ctx, !bridge, yOff, true);
-    if (bridge && !ctx.landmarks.replacesRoadStructure(r.id)) {
+    // (street fix 12: the footbridge of Jalan Padungan east has its own structure, district/PadunganEastMesh.ts)
+    if (bridge && !ctx.landmarks.replacesRoadStructure(r.id) && !peBridgeWay(r.id)) {
       bridgeStructure(structure, pts, hw, ox, oz, ctx, type === 'pier', trueRoads && (r.f & ROAD_SUSPENSION) !== 0);
     }
 
@@ -698,6 +701,8 @@ export function* buildRoads(data: ChunkData, ctx: BuildContext, structure: GeoBu
   if (high && pdEnabled()) buildPadunganStreet(data, structure, (lx, lz) => ctx.height.sample(ox + lx, oz + lz));
   // Street fix 11: lantern strings at the Cat Column junction, the Kapit Hotel's pink panels (district/PadunganCatsMesh.ts).
   if (high && ctEnabled()) buildCatsStreet(data, structure, (lx, lz) => ctx.height.sample(ox + lx, oz + lz));
+  // Street fix 12: Jalan Padungan east: the median's hedges and planting, the strip's footpath, the covered footbridge (district/PadunganEastMesh.ts).
+  buildPadunganEast(data, structure, bufs[1], (lx, lz) => ctx.height.sample(ox + lx, oz + lz), high);
   // N1-M5 place 6: the graves of the cemetery beside the Kuching City Mosque (district/GravesMesh.ts).
   if (high) {
     const before = nearBuf.count;
