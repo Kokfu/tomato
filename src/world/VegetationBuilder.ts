@@ -23,6 +23,7 @@ import { ROYAL_HEAD, treeKit, treesEnabled } from './trees.ts';
 import { ROYAL_CLEAR, royalPalmSites } from './royalPalms.ts';
 import { chunkInPadang, padangRainTrees, pmEnabled } from './district/padang.ts';
 import { chunkInEast, peEnabled, peOnMedian, peRainTrees, peTrees } from './district/padunganEast.ts';
+import { taPalms } from './district/tunkuAbdulRahman.ts';
 
 /** Tree forms (N1-M2). Species are not mapped anywhere: the mix stands in for Kuching's planting (inferred appearance). */
 export const TREE = { rain: 0, palm: 1, small: 2, forest: 3, royal: 4 } as const;
@@ -337,6 +338,8 @@ export function treeSites(data: ChunkData, ctx: BuildContext, far = false): Tree
     const wide = t.kind === 'rain' ? (t.r ?? 10) / (crownRadius(t.top) * CANOPY_DRAWN * (0.8 + b * 0.35) * 1.25) : 1;
     out.push({ x: t.x - data.cx * CHUNK_SIZE, z: t.z - data.cz * CHUNK_SIZE, kind: t.kind === 'rain' ? TREE.rain : t.kind === 'palm' ? TREE.palm : TREE.forest, a: hash(k + 5, 71), b, top: t.top, wide });
   }
+  // Street fix 13: the coconut palms on the hotel's lawn on Jalan Tunku Abdul Rahman (district/tunkuAbdulRahman.ts).
+  for (const t of taPalms(data.cx, data.cz)) out.push({ x: t.x - data.cx * CHUNK_SIZE, z: t.z - data.cz * CHUNK_SIZE, kind: TREE.palm, a: hash(t.k + 5, 71), b: hash(t.k, 19), top: t.top });
   // Scattered on open green ground: one candidate per 30 m cell.
   const paved = data.areas.filter((a) => NO_LOT_TREES.has(AREA_KINDS[a.k]));
   const CELL = 30, cells = Math.ceil(CHUNK_SIZE / CELL);

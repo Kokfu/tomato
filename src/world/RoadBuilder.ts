@@ -22,6 +22,7 @@ import { buildCatsStreet } from './district/PadunganCatsMesh.ts';
 import { ctEnabled } from './district/padunganCats.ts';
 import { pdEnabled } from './district/padunganStreet.ts';
 import { buildPadunganEast } from './district/PadunganEastMesh.ts';
+import { buildTunkuAbdulRahman } from './district/TunkuAbdulRahmanMesh.ts';
 import { peBridgeWay } from './district/padunganEast.ts';
 import { buildGraves } from './district/GravesMesh.ts';
 import { iconsEnabled } from './icons/iconsFlag.ts';
@@ -703,6 +704,8 @@ export function* buildRoads(data: ChunkData, ctx: BuildContext, structure: GeoBu
   if (high && ctEnabled()) buildCatsStreet(data, structure, (lx, lz) => ctx.height.sample(ox + lx, oz + lz));
   // Street fix 12: Jalan Padungan east: the median's hedges and planting, the strip's footpath, the covered footbridge (district/PadunganEastMesh.ts).
   buildPadunganEast(data, structure, bufs[1], (lx, lz) => ctx.height.sample(ox + lx, oz + lz), high);
+  // Street fix 13: Jalan Tunku Abdul Rahman's hotel side: the guard rail, the hedge, the solar posts, the brick paving by the temple's wall (district/TunkuAbdulRahmanMesh.ts).
+  buildTunkuAbdulRahman(data, structure, bufs[1], (lx, lz) => ctx.height.sample(ox + lx, oz + lz), high);
   // N1-M5 place 6: the graves of the cemetery beside the Kuching City Mosque (district/GravesMesh.ts).
   if (high) {
     const before = nearBuf.count;
