@@ -704,7 +704,7 @@
       "license": "CC BY-SA 4.0",
       "date": "2018-05-21",
       "source": "https://www.mapillary.com/app/?pKey=479041276710535",
-      "used_for": "Street fix 4: Jalan Padungan west of the gate (median planting, lanterns, bays, lots near the gate, the gate's colours and clock pillar)"
+      "used_for": "Street fix 4: Jalan Padungan west of the gate (median planting, lanterns, bays, lots near the gate, the gate's colours and clock pillar); street fix 11: the Cat Column junction and the Great Cat's garden"
     },
     {
       "title": "Mapillary 824615251486637 (street-photos east-padungan-04)",
@@ -712,7 +712,7 @@
       "license": "CC BY-SA 4.0",
       "date": "2018-05-21",
       "source": "https://www.mapillary.com/app/?pKey=824615251486637",
-      "used_for": "Street fix 4: Jalan Padungan west of the gate (median planting, lanterns, bays, lots near the gate, the gate's colours and clock pillar)"
+      "used_for": "Street fix 4: Jalan Padungan west of the gate (median planting, lanterns, bays, lots near the gate, the gate's colours and clock pillar); street fix 11: the Cat Column junction and the Great Cat's garden"
     },
     {
       "title": "Mapillary 219120790041296 (street-photos east-padungan-05)",
@@ -735,16 +735,16 @@
       "author": "Marufish",
       "license": "CC BY-SA 2.0",
       "date": "2015-05-13",
-      "source": "https://commons.wikimedia.org/wiki/File:Kuching_City_(17588030909",
-      "used_for": "Street fix 4: Jalan Padungan west of the gate (median planting, lanterns, bays, lots near the gate, the gate's colours and clock pillar)"
+      "source": "https://commons.wikimedia.org/wiki/File:Kuching_City_(17588030909).jpg",
+      "used_for": "Street fix 4: Jalan Padungan west of the gate (median planting, lanterns, bays, lots near the gate, the gate's colours and clock pillar); street fix 11: the Cat Column junction and the Great Cat's garden"
     },
     {
       "title": "Kuching City (17774300705).jpg (street-photos east-padungan-19)",
       "author": "Marufish",
       "license": "CC BY-SA 2.0",
       "date": "2015-05-13",
-      "source": "https://commons.wikimedia.org/wiki/File:Kuching_City_(17774300705",
-      "used_for": "Street fix 4: Jalan Padungan west of the gate (median planting, lanterns, bays, lots near the gate, the gate's colours and clock pillar)"
+      "source": "https://commons.wikimedia.org/wiki/File:Kuching_City_(17774300705).jpg",
+      "used_for": "Street fix 4: Jalan Padungan west of the gate (median planting, lanterns, bays, lots near the gate, the gate's colours and clock pillar); street fix 11: the Cat Column junction and the Great Cat's garden"
     },
     {
       "title": "Mapillary 762254111125682 (street-photos west-satok-east-02)",
@@ -1113,6 +1113,14 @@
       "date": "2018-05-21",
       "source": "https://www.mapillary.com/app/?pKey=319584466357317",
       "used_for": "street fix round 2, place 10 (the edge of Padang Merdeka): rain trees, kerb, lamps"
+    },
+    {
+      "title": "Kuching City (17586797570).jpg (street-photos east-padungan-17)",
+      "author": "Marufish",
+      "license": "CC BY-SA 2.0",
+      "date": "2015-05-13",
+      "source": "https://commons.wikimedia.org/wiki/File:Kuching_City_(17586797570).jpg",
+      "used_for": "Street fix 11: the Cat Column junction and the Great Cat's garden (the column, its island, the Kapit Hotel)"
     }
   ]
 }

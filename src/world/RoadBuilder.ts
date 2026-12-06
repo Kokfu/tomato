@@ -18,6 +18,8 @@ import { paintEweHai } from './district/EweHaiPaint.ts';
 import { buildPlazaEntrance } from './district/PlazaMesh.ts';
 import { buildPadungan } from './district/PadunganMesh.ts';
 import { buildPadunganStreet } from './district/PadunganStreetMesh.ts';
+import { buildCatsStreet } from './district/PadunganCatsMesh.ts';
+import { ctEnabled } from './district/padunganCats.ts';
 import { pdEnabled } from './district/padunganStreet.ts';
 import { buildGraves } from './district/GravesMesh.ts';
 import { iconsEnabled } from './icons/iconsFlag.ts';
@@ -694,6 +696,8 @@ export function* buildRoads(data: ChunkData, ctx: BuildContext, structure: GeoBu
   if (high) buildPadungan(data, ctx, structure);
   // Street fix 4: the planted median and the lantern strings of Jalan Padungan's shophouse street (district/PadunganStreetMesh.ts).
   if (high && pdEnabled()) buildPadunganStreet(data, structure, (lx, lz) => ctx.height.sample(ox + lx, oz + lz));
+  // Street fix 11: lantern strings at the Cat Column junction, the Kapit Hotel's pink panels (district/PadunganCatsMesh.ts).
+  if (high && ctEnabled()) buildCatsStreet(data, structure, (lx, lz) => ctx.height.sample(ox + lx, oz + lz));
   // N1-M5 place 6: the graves of the cemetery beside the Kuching City Mosque (district/GravesMesh.ts).
   if (high) {
     const before = nearBuf.count;

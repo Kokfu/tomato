@@ -13,7 +13,7 @@ type P3 = [number, number, number];
  * (Dressing.ts has the same helper as `Fr`; this module is loaded by RoadBuilder, which the node unit tests import with
  * type stripping only, and `Fr` uses parameter properties.)
  */
-class Fr {
+export class Fr {
   buf: GeoBuf; x: number; y: number; z: number; tx: number; tz: number;
   constructor(buf: GeoBuf, x: number, y: number, z: number, tx: number, tz: number) { this.buf = buf; this.x = x; this.y = y; this.z = z; this.tx = tx; this.tz = tz; }
   /** Convex polygon from points [a, b, h], flat shaded (the structure material is double-sided). */

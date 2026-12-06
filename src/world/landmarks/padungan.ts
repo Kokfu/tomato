@@ -9,7 +9,9 @@ import * as THREE from 'three';
 import type { LandmarkBuilder } from '../LandmarkManager.ts';
 import type { BuildContext } from '../ChunkManager.ts';
 import { CHUNK_SIZE } from '../config.ts';
-import { CAT, CAT_COLUMN, COLUMN, GATE, GREAT_CAT, gateClock, paifang } from '../district/padungan.ts';
+import { CAT, CAT_COLUMN, COLUMN, GATE, GREAT_CAT, carriageways, gateClock, paifang } from '../district/padungan.ts';
+import { ctColumnHeight, ctEnabled, ctIsland } from '../district/padunganCats.ts';
+import { catColumnPhoto, catColumnPhotoFar, catPink, gateConifers, greatCatGarden } from './padunganCats.ts';
 import { pdEnabled } from '../district/padunganStreet.ts';
 import { iconsEnabled } from '../icons/iconsFlag.ts';
 import { pageCalendar, type Outfit } from '../icons/calendar.ts';
@@ -65,6 +67,12 @@ export const buildCatColumn: LandmarkBuilder = ({ data, ctx }) => {
   const lx = CAT_COLUMN.x - data.cx * CHUNK_SIZE, lz = CAT_COLUMN.z - data.cz * CHUNK_SIZE;
   const g = ctx.height.sample(CAT_COLUMN.x, CAT_COLUMN.z), R = COLUMN.plinthR, r = COLUMN.shaftR;
   const m = new Model().world();
+  if (ctEnabled()) {
+    // street fix 11: the column as the photographs show it, on its planted island (landmarks/padunganCats.ts)
+    if (ctx.detail !== 'high') catColumnPhotoFar(m, lx, lz, g, g + ctColumnHeight());
+    else catColumnPhoto(m, lx, lz, g, ctIsland(CAT_COLUMN.x, CAT_COLUMN.z, carriageways(data)), (y, h, paw) => cat(m, y, h, paw));
+    return m.mesh(ctx, 'cat-column');
+  }
   const y1 = g + COLUMN.plinthH, y2 = y1 + 0.75, top = g + COLUMN.height;
   if (ctx.detail !== 'high') {
     m.lathe(lx, lz, [[R, g - 0.4], [R - 0.1, y1]], 6, PLINTH, Math.PI / 8, false, true);
@@ -208,18 +216,29 @@ export const buildPaifang: LandmarkBuilder = ({ data, ctx }) => {
   // The Great Cat, facing away from the gate, on a white plinth in a planted bed with a black and white kerb.
   const cx = GREAT_CAT.x - ox, cz = GREAT_CAT.z - oz, cg = ctx.height.sample(GREAT_CAT.x, GREAT_CAT.z);
   m.world();
-  const N = 28, R = CAT.bed;
+  const garden = ctEnabled();
+  const N = garden ? 0 : 28, R = CAT.bed;
   for (let k = 0; k < N; k++) {
     const u0 = (k / N) * Math.PI * 2, u1 = ((k + 1) / N) * Math.PI * 2, c = KERB[k % 2];
     const q = (r: number, u: number, y: number): V3 => [cx + Math.cos(u) * r, y, cz + Math.sin(u) * r];
     m.poly([q(R, u0, cg - 0.2), q(R, u1, cg - 0.2), q(R, u1, cg + 0.2), q(R, u0, cg + 0.2)], c, [cx, cg, cz]);
     m.poly([q(R - 0.28, u0, cg + 0.2), q(R, u0, cg + 0.2), q(R, u1, cg + 0.2), q(R - 0.28, u1, cg + 0.2)], c);
   }
-  disc(m, cx, cz, 2.6, R - 0.28, cg + 0.16, 14, BED);
-  disc(m, cx, cz, 0, 2.6, cg + 0.18, 14, PAVE);
   const P = CAT.plinth;
-  m.box(cx - P, cx + P, cz - P, cz + P, cg + 0.1, cg + 0.18 + CAT.plinthH, WHITE_2, WHITE);
-  for (let k = 0; k < 12; k++) {
+  if (garden) {
+    // street fix 11: a garden, not a lawn (east-padungan-19), and the columnar trees by the gate's south end (-18)
+    const side = Math.sign(p.fx * -p.uz + p.fz * p.ux) || 1;
+    m.frame({ cx: p.x - ox, cz: p.z - oz, ux: p.ux, uz: p.uz });
+    gateConifers(m, p3, side, (a, b) => ctx.height.sample(p.x + p.ux * a - p.uz * b, p.z + p.uz * a + p.ux * b));
+    m.frame({ cx, cz, ux: p.fx, uz: p.fz });
+    greatCatGarden(m, cg, P, cg + 0.18 + CAT.plinthH, (a, b) => ctx.height.sample(GREAT_CAT.x + p.fx * a - p.fz * b, GREAT_CAT.z + p.fz * a + p.fx * b));
+    m.world();
+  } else {
+    disc(m, cx, cz, 2.6, R - 0.28, cg + 0.16, 14, BED);
+    disc(m, cx, cz, 0, 2.6, cg + 0.18, 14, PAVE);
+    m.box(cx - P, cx + P, cz - P, cz + P, cg + 0.1, cg + 0.18 + CAT.plinthH, WHITE_2, WHITE);
+  }
+  for (let k = 0; k < (garden ? 0 : 12); k++) {
     const u = (k / 12) * Math.PI * 2 + 0.2, d = 3.3 + (k % 3) * 0.55;
     shrub(m, cx + Math.cos(u) * d, cz + Math.sin(u) * d, cg + 0.16, 0.5 + (k % 4) * 0.13, SHRUB[k % 3]);
   }
@@ -235,6 +254,7 @@ export const buildPaifang: LandmarkBuilder = ({ data, ctx }) => {
   m.frame({ cx, cz, ux: p.fx, uz: p.fz });
   const cy = cg + 0.18 + CAT.plinthH;
   cat(m, cy, CAT.height, true, iconsEnabled() ? EYE_BLUE : EYE);
+  if (garden) catPink(m, cy, CAT.height);
   dress(m, cy, CAT.height, outfit);
   return withGlow(m.mesh(ctx, 'padungan-paifang'), glow, ctx);
 };

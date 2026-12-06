@@ -7,7 +7,7 @@ import type { BuildContext } from '../ChunkManager.ts';
 import { ARCADE_DEPTH, edgeOutward, hash3, insetEdges, pointInRingFlat, ringArea2, unitsAlong } from './frontage.ts';
 import { TILE, tileUV, WHITE_UV } from './FacadeAtlas.ts';
 import { heroFront, heroLotStyle } from '../district/indiaStreet.ts';
-import { padunganLotStyle } from '../district/padungan.ts';
+import { padunganLotStyle, padunganSideWall } from '../district/padungan.ts';
 import { GB, GB_PAINT, gbFromGate, gbFront, gbGateUnit } from '../district/gambier.ts';
 import { gambierFar, gambierUnit } from '../district/GambierRow.ts';
 import type { GbUnit } from '../district/GambierRow.ts';
@@ -134,6 +134,8 @@ export function addShophouseRow(b: BuildingData, ox: number, oz: number, ctx: Bu
   const upperLevels = Math.max(1, Math.min(4, (b.a!.lv || 2) - 1));
   cTrim.setHex(TRIM);
   cSide.setHex(0xddd6c6).multiplyScalar(0.9 + (hash3(b.id) % 12) / 100);
+  const sidePaint = padunganSideWall(b.id); // street fix 11: a photographed block's gable end
+  if (sidePaint >= 0) cSide.setHex(sidePaint);
 
   for (let i = 0; i < n; i++) {
     const j = (i + 1) % n;

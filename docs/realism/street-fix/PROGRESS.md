@@ -183,6 +183,7 @@ Branch `claude/street-fix-2`, in its own worktree, cut from `night/city-realism-
 | R2-2 | Bug: a rain tree's crown black from below | Fixed (the cause was cured by place 7; now tied to `trees` as well) | with R2-3 |
 | R2-3 | The trees package (`trees`) | Done; blind verdict in; phone A/B: no measurable change | 49fa5546 |
 | 10 | The edge of Padang Merdeka | Done (trees, kerb, lamps); buildings left; phone A/B: no measurable change | c5a82b58 |
+| 11 | The Cat Column junction and the Great Cat's garden | Done; phone A/B owed (no phone on adb that night) | the commit after 6d0e3edd |
 
 ## R2-1. Jalan Ewe Hai: traffic on the redrawn street
 
@@ -227,10 +228,21 @@ Notes: `padang/NOTES.md`; gaps and scores: `padang/GAPS.md`; sheets: `padang/pai
 - Verify: typecheck clean; unit 684/684; e2e 21/21 (three timed out loading while the desktop was busy with shots and a build, and pass on an idle one); build OK.
 - Phone A/B (`OFFQ=pmfix=0`, `perf-phone-6/`, Low, full resolution, day pinned, order on-1, off-1, off-2, on-2; finished 00:22 on 2026-12-06). p95 in ms, on-1 / on-2 against off-1 / off-2: A 36.0 / 37.2 against 34.6 / 36.6; C 32.9 / 32.7 against 32.9 / 32.8; E 21.7 / 21.7 against 21.4 / 21.7; F 20.7 / 21.0 against 20.7 / 21.0. Median 16.7 to 17.6 ms in every arm. **No measurable change**: on C, E and F the arms are equal; on A (the route that looks at the Padang) the two off runs differ by 2.0 ms and the arms' means by 1.0 ms, inside that spread. Most triangles on A: 440 thousand on, 432 off.
 
-## Round 2: what is left (state at 23:30, 2026-12-05)
+## 11. The Cat Column junction and the Great Cat's garden (five photographed views 2.3 -> 3.1)
 
-Done so far this round: the two bugs, the trees package, place 10. Not started, in the brief's order:
+Notes: `padungan-cats/NOTES.md`; gaps and scores: `padungan-cats/GAPS.md`; sheets: `padungan-cats/pairs/pairs.jpg` (High), `padungan-cats/pairs-low/pairs.jpg`. Diagnostic: `?ctfix=0`. These are the two ends of Jalan Padungan that place 4 surveyed and left.
 
-1. The rest of the old town core: the river road by the Courthouse (tents in place of the four houses by Square Tower, the white bank on Main Bazaar's corner, the paved square, the Brooke Memorial: `gambier/GAPS.md` 8 to 11); the buildings round Padang Merdeka (`padang/GAPS.md` 6 to 9); Jalan McDougall's kerbs, the fence with white posts.
-2. Padungan and the east (research file 03): the Cat Column junction and the Great Cat's garden bed (`padungan/GAPS.md` 11, 12), Jalan Padungan east of the gate, Tunku Abdul Rahman, Song Thian Cheok, Ban Hock, Pending, Tabuan.
+- **What you will see.** The Cat Column as in the photograph: 9.3 m, the four white cats sitting on a wide slab 1.5 m up (they sat at its foot), a shaft with a raised relief, a capital of leaves and red flowers, a gold ribbon with scrolls under the blue crenellated block; it stands on a grass island with clipped ixora in flower. East of it the Kapit Hotel is three storeys, white with pink panels beside its windows and brown ledges. Across the junction the corner house is dark with a dark gable end, then a slate-blue, a green and a lilac lot; 21bistro is dark grey. Red lantern strings now run from the junction all the way to the gate. At the gate the Great Cat sits in a garden (bare earth, a horseshoe bed edged with upright logs, striped grasses, ixora, tall shrubs, the small clipped tree in its own bed, a white plinth with a plaque), with pink ears, nose and paw; six tall dark columnar trees stand by the gate's south end.
+- **How.** One rule file (`src/world/district/padunganCats.ts`); the column and the garden are drawn into the two landmark meshes that were there, the strings and the hotel's panels into the chunks' structure mesh, the lots through the shophouse builder's lot table. The island's outline is whatever the mapped carriageways leave free. The hotel's third storey is a chunk patch at load.
+- **Honest limits.** The column's measures are read off one photograph (no measured source); its key-fret relief is raised diamonds and the arms on its block are gold bars. The white hall with pointed windows north-west of the column is not drawn (it is not mapped as a building of its own). No junction paint, zebra crossing or signals. The hotel's Jalan Padungan face is inferred from its photographed west face. The Great Cat is still 2.5 m (it looks larger in the photograph; no measured height). The garden's planting is coarse lumps. No blind round for this place.
+- **Cost.** Low: +0.2 % to +3.3 % triangles in the seven views measured; no new mesh, material or texture. About 6 thousand triangles in all. High: inside the run-to-run noise.
+- Verify: typecheck clean; unit 691 / 691; e2e 17 / 17 (`district`, `landmarks`, `m5-padungan`, `icons`, `which-cat`; `m5-padungan` pinned the column under 9.5 m and now allows 10); build OK.
+- Phone A/B: owed (no phone on adb on the night of 2026-12-06).
+
+## Round 2: what is left (state at 00:30, 2026-12-07)
+
+Done so far this round: the two bugs, the trees package, places 10 and 11. Owed: the phone A/B of place 11 (`OFFQ=ctfix=0`, to `perf-phone-7/`) and of places 6 to 9 (`wyfix`, `infix`, `gbfix`, `bgfix`): no phone was attached on the night of 2026-12-06. Not started, in the brief's order:
+
+1. Padungan and the east (research file 03): Jalan Padungan east of the gate (the dual carriageway: rain trees and palms on a wide grass strip, the planted median, the covered footbridge, the bus shelter), Jalan Tunku Abdul Rahman (paver footpaths, guard rails, hedges, the Hong San Si wall), Song Thian Cheok, Ban Hock, Tabuan. Jalan Pending: its photographs lie at or beyond the edge of the built chunks (only pending-04 is on a mapped road). `tools/dev/street-fix/photo-views.mts` writes survey cameras for all of them from the research tables.
+2. The rest of the old town core: the river road by the Courthouse (tents in place of the four houses by Square Tower, the white bank on Main Bazaar's corner, the paved square, the Brooke Memorial: `gambier/GAPS.md` 8 to 11); the buildings round Padang Merdeka (`padang/GAPS.md` 6 to 9); Jalan McDougall's kerbs, the fence with white posts. At the Cat Column: the white hall north-west of it and the junction's paint (`padungan-cats/GAPS.md` 10, 11).
 3. The repeating generator gaps (signboard bands, parking in front of shop rows, verges with hedges, planted medians, kampung lanes, `bwkerb` on Low), each behind a new flag with a blind verdict.

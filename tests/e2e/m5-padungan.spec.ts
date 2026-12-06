@@ -6,7 +6,7 @@ import { watch, start, walk, teleport, waitChunks } from './helpers.ts';
 // carriageways: until this place it was drawn and blocked as a solid building.
 
 test.describe('N1-M5 Padungan + Cat Statue', () => {
-  test('the Cat Column stands on its island: a model about 8 m tall with a solid plinth', async ({ page }) => {
+  test('the Cat Column stands on its island: a model 8 to 10 m tall with a solid plinth', async ({ page }) => {
     const issues = watch(page);
     await start(page);
     await teleport(page, 1085, 244.5);
@@ -24,7 +24,8 @@ test.describe('N1-M5 Padungan + Cat Statue', () => {
     });
     expect(m).not.toBeNull();
     expect(m!.height).toBeGreaterThan(8);
-    expect(m!.height).toBeLessThan(9.5);
+    // 8.2 m before the street fix; 9.3 m with it (place 11, read off east-padungan-17), plus the apron's foot in the ground
+    expect(m!.height).toBeLessThan(10);
     expect(m!.plinth).toBe(true);
     expect(m!.road).toBe(false);
     expect(issues.errors).toEqual([]);
