@@ -14,6 +14,7 @@ import { MB_CARRIAGEWAY, MB_LINE, MB_NORTH, lineLength, pointAt, stationOf } fro
 import { m5Enabled } from './m5.ts';
 import { TOWER_APRON, offsetRing, squareTowerRing } from './promenade.ts';
 import { wfObstacles } from './waterfrontKit.ts';
+import { crObstacles } from './courtRiver.ts';
 
 const HALF = MB_CARRIAGEWAY / 2;
 
@@ -255,6 +256,7 @@ export function propObstacles(data: ChunkData): Obstacle[] {
     out.push({ ring: r, h: s.h });
   }
   out.push(...wfObstacles(data)); // street fix: the kiosks the map does not have
+  out.push(...crObstacles(data)); // street fix round 3: the Brooke Memorial's base
   return out;
 }
 

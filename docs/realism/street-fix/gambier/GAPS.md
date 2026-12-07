@@ -27,10 +27,10 @@ Shots: `before/` is the build with `?gbfix=0` (places 1 to 7 in, this place out)
 | 5 | No crossing in front of the gate. | gambier-02 | Yes: a crossing on the carriageway (yellow bars, as the game draws every mapped crossing); no tactile strip, no hump |
 | 6 | Cars parked along the kerb. They stand nose-in on an apron between the carriageway and the row. | gambier-02 | No: the mapped carriageway is 7.2 m with a 3 to 5 m pavement; an apron would move the kerb |
 | 7 | Nothing where the floating mosque's name sign stands (a cream plinth, steel panels with the name in Jawi, steel letters above, shrubs and palms behind). | gambier-03 | Yes: the sign on the riverside lawn; lettering is strokes and bars; no palms; the lawn is not paved |
-| 8 | By the Square Tower the game draws four small houses with orange hipped roofs. They are white peaked tents with a blue trim on a paved square. | gambier-05, -06 | No: left |
+| 8 | By the Square Tower the game draws four small houses with orange hipped roofs. They are white peaked tents with a blue trim on a paved square. | gambier-05, -06 | Yes, in round 3 (`../court-river/NOTES.md`) |
 | 9 | The corner building of Main Bazaar is a grey block. It is a white three-storey bank with ribbon windows, a blue fascia and a blue roof sign. | gambier-04, -05 | No: left (Main Bazaar Nos 1 to 25 have no frontal photograph; this one shows the corner at an angle) |
-| 10 | The square north of the road is lawn. It is stone paving with a pattern of squares, with market tents on it. | gambier-07 | No: left |
-| 11 | The Brooke Memorial (a stone obelisk with lion bollards) is not seen from the mouth of Jalan Court House. | gambier-06 | No: left |
+| 10 | The square north of the road is lawn. It is stone paving with a pattern of squares, with market tents on it. | gambier-07 | Yes, in round 3 (`../court-river/NOTES.md`) |
+| 11 | The Brooke Memorial (a stone obelisk with lion bollards) is not seen from the mouth of Jalan Court House. | gambier-06 | Yes, in round 3 (`../court-river/NOTES.md`) |
 | 12 | The old market shed (round arches on paired columns, tiled tables). | gambier-01 (2009) | No: no footprint is mapped there, and the photograph shows it derelict |
 
 ## Scores (1 = nothing in common, 5 = the same place at a glance)

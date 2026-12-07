@@ -445,3 +445,14 @@ They draw. `shots.ts`'s `cam` looks up for a positive pitch, so the first sessio
 Seen from above at Satok (`aprons/debug/`), the bays cross the service aisle and reach about a metre past it; from the
 judged street cameras the 0.1 m lines are a pixel or less. Left off; what a judged try needs is in `aprons/NOTES.md`.
 
+## Priority 2a: the river road by the Courthouse (second session, 2026-12-07)
+
+- Fixed under `streetfix` (`?crfix=0` leaves it out; `court-river/NOTES.md`, sheets `court-river/pairs/`, `pairs-low/`):
+  six small houses round the Square Tower are now white peaked market tents with a blue valance (open); the square
+  between the road and the river is grey stone paving with outlined squares instead of lawn; the Brooke Memorial
+  stands at its mapped node (stone pillar, stepped base, bollards and lions; its base blocks).
+- Not done: the corner bank of Main Bazaar (gambier row 9): no footprint pinned to it from one angled photograph.
+- Scores gb-04..07: 2.5 / 2.5 / 2.5 / 2.5 -> 2.5 / 3 / 3.5 / 3 (mean 2.5 -> 3.0), High and Low alike.
+- Desktop Low +0.1 % to +0.6 % triangles, draw calls unchanged. Unit 756, e2e 18 / 18, build clean.
+- Phone A/B (`OFFQ='crfix=0'`, `perf-phone-19/`): queued after perf-phone-15 to -18.
+
