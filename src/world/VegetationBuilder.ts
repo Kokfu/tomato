@@ -20,7 +20,7 @@ import { v5Exclusion } from '../v5/geo.ts';
 import { canopyEnabled, canopyUnseen, crownRadius, decodeCanopy } from './canopy.ts';
 import { treeTone } from './landcover.ts';
 import { ROYAL_HEAD, treeKit, treesEnabled } from './trees.ts';
-import { leavesEnabled } from './leaves.ts';
+import { halfAttribute, leavesEnabled } from './leaves.ts';
 import { ROYAL_CLEAR, royalPalmSites } from './royalPalms.ts';
 import { chunkInPadang, padangRainTrees, pmEnabled } from './district/padang.ts';
 import { chunkInEast, peEnabled, peOnMedian, peRainTrees, peTrees } from './district/padunganEast.ts';
@@ -516,43 +516,62 @@ function kitNow(): Kit & { crownTall: THREE.BufferGeometry; royalTrunk: THREE.Bu
  * Low preset: every tree of the chunk baked into ONE mesh (the plain vertex-colour furniture material), so trees cost
  * a phone one draw call per chunk instead of up to six. Same shapes and colours, without the leaf-noise shading.
  */
-function bakeTrees(parts: { geo: THREE.BufferGeometry; matrix: THREE.Matrix4; colour: THREE.Color }[], ctx: BuildContext): THREE.Mesh {
+/** (exported for tests/unit/leaves.test.ts) */
+export function bakeTrees(parts: { geo: THREE.BufferGeometry; matrix: THREE.Matrix4; colour: THREE.Color }[], ctx: BuildContext): THREE.Mesh {
   let nv = 0, ni = 0;
   for (const p of parts) { nv += p.geo.getAttribute('position').count; ni += p.geo.index!.count; }
-  const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), col = new Float32Array(nv * 3), idx = new Uint32Array(ni);
-  // Leaf cards (leaves.ts): every vertex carries its place in the leaf atlas and its pivot in chunk space (the wood and
-  // the palms keep still: their pivot is the vertex itself)
-  const leaves = leavesEnabled(), uvs = leaves ? new Float32Array(nv * 2) : null, piv = leaves ? new Float32Array(nv * 4) : null;
-  const v = new THREE.Vector3(), nm = new THREE.Matrix3();
+  // Leaf cards (leaves.ts): every vertex carries its place in the leaf atlas and the offset to its pivot (the wood and
+  // the palms keep still: offset 0). The cards add about a fifth more vertices; to keep the bytes a chunk uploads as
+  // they were (36 a vertex), a bake with cards stores normals in 4 bytes, colours, uv and pivot offsets in half floats
+  // (route E on the phone hitched as the bigger tree meshes streamed in). Without cards the bake is as before.
+  const leaves = leavesEnabled(), idx = new Uint32Array(ni), pos = new Float32Array(nv * 3);
+  const nor = leaves ? null : new Float32Array(nv * 3), col = leaves ? null : new Float32Array(nv * 3);
+  const nor8 = leaves ? new Int8Array(nv * 4) : null, col16 = leaves ? new Uint16Array(nv * 4) : null;
+  const uvs = leaves ? new Uint16Array(nv * 2) : null, piv = leaves ? new Uint16Array(nv * 4) : null;
+  const half = THREE.DataUtils.toHalfFloat, ONE = half(1), snorm = (x: number) => Math.round(Math.max(-1, Math.min(1, x)) * 127);
+  const v = new THREE.Vector3(), nm = new THREE.Matrix3(), lin = new THREE.Matrix3();
   let o = 0, io = 0;
   for (const { geo, matrix, colour } of parts) {
     const gp = geo.getAttribute('position'), gn = geo.getAttribute('normal'), gc = geo.getAttribute('color'), gi = geo.index!.array;
     const gu = geo.getAttribute('uv'), gl = geo.getAttribute('leaf');
-    nm.getNormalMatrix(matrix);
+    nm.getNormalMatrix(matrix); lin.setFromMatrix4(matrix);
     for (let i = 0; i < gp.count; i++) {
-      v.fromBufferAttribute(gp, i).applyMatrix4(matrix).toArray(pos, (o + i) * 3);
-      if (piv) {
-        if (gl) {
-          piv[(o + i) * 4 + 3] = gl.getW(i);
-          v.set(gl.getX(i), gl.getY(i), gl.getZ(i)).applyMatrix4(matrix);
-          uvs![(o + i) * 2] = gu.getX(i); uvs![(o + i) * 2 + 1] = gu.getY(i);
-        }
-        v.toArray(piv, (o + i) * 4);
-      }
-      v.fromBufferAttribute(gn, i).applyMatrix3(nm).normalize().toArray(nor, (o + i) * 3);
+      const j = o + i;
+      v.fromBufferAttribute(gp, i).applyMatrix4(matrix).toArray(pos, j * 3);
       // (street fix round 2: all three channels of the shape's own shading; only the first was read, so a tinted
       // gradient came out grey. The kit before `trees` stores equal channels, so it draws as it did.)
       const kr = gc ? gc.getX(i) : 1, kg = gc ? gc.getY(i) : 1, kb = gc ? gc.getZ(i) : 1;
-      col[(o + i) * 3] = colour.r * kr; col[(o + i) * 3 + 1] = colour.g * kg; col[(o + i) * 3 + 2] = colour.b * kb;
+      v.fromBufferAttribute(gn, i).applyMatrix3(nm).normalize();
+      if (!leaves) {
+        v.toArray(nor!, j * 3);
+        col![j * 3] = colour.r * kr; col![j * 3 + 1] = colour.g * kg; col![j * 3 + 2] = colour.b * kb;
+        continue;
+      }
+      nor8![j * 4] = snorm(v.x); nor8![j * 4 + 1] = snorm(v.y); nor8![j * 4 + 2] = snorm(v.z);
+      col16![j * 4] = half(colour.r * kr); col16![j * 4 + 1] = half(colour.g * kg); col16![j * 4 + 2] = half(colour.b * kb); col16![j * 4 + 3] = ONE;
+      if (gl) {
+        // (the offset is a vector: scaled and turned with the tree, not moved)
+        v.set(gl.getX(i), gl.getY(i), gl.getZ(i)).applyMatrix3(lin);
+        piv![j * 4] = half(v.x); piv![j * 4 + 1] = half(v.y); piv![j * 4 + 2] = half(v.z); piv![j * 4 + 3] = half(gl.getW(i));
+        uvs![j * 2] = half(gu.getX(i)); uvs![j * 2 + 1] = half(gu.getY(i));
+      }
     }
     for (let i = 0; i < gi.length; i++) idx[io + i] = gi[i] + o;
     o += gp.count; io += gi.length;
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-  g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
-  g.setAttribute('color', new THREE.BufferAttribute(col, 3));
-  if (uvs && piv) { g.setAttribute('uv', new THREE.BufferAttribute(uvs, 2)); g.setAttribute('leaf', new THREE.BufferAttribute(piv, 4)); }
+  if (!leaves) {
+    g.setAttribute('normal', new THREE.BufferAttribute(nor!, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(col!, 3));
+  } else {
+    // (four components, so every attribute stays 4-byte aligned: the normal's fourth is unused by the shader's vec3,
+    // the colour's is an alpha of 1, read as vertex alpha by the material)
+    g.setAttribute('normal', new THREE.BufferAttribute(nor8!, 4, true));
+    g.setAttribute('color', halfAttribute(col16!, 4));
+    g.setAttribute('uv', halfAttribute(uvs!, 2));
+    g.setAttribute('leaf', halfAttribute(piv!, 4));
+  }
   g.setIndex(new THREE.BufferAttribute(nv > 65535 ? idx : new Uint16Array(idx), 1));
   g.computeBoundingSphere();
   // (with leaf cards the baked trees have a material of their own, the furniture's plus the cards: no new draw call)

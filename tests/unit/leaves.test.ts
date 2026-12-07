@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { parseFlags } from '../../src/flags.ts';
 import { setTrees, treeKit } from '../../src/world/trees.ts';
 import { LEAF_CORE, LEAF_FADE, drawLeafAtlas, leavesEnabled, nextLevel, setLeaves } from '../../src/world/leaves.ts';
-import { TREE, treeTriangles } from '../../src/world/VegetationBuilder.ts';
+import { TREE, bakeTrees, treeTriangles } from '../../src/world/VegetationBuilder.ts';
 
 const tris = (g: THREE.BufferGeometry): number => g.index!.count / 3;
 /** The kit with the trees on and the leaves on or off. */
@@ -52,11 +52,13 @@ test('cards: two triangles each, a pivot at their centre, in the atlas, lit from
       assert.ok(n.getY(i) >= 0.299, 'a card is lit as the crown there, never from below');
     }
     assert.equal(cards % 4, 0);
-    // the four corners of a card share its centre as pivot, and the centre is the corners' mean
-    for (let i = 0; i < p.count; i++) {
-      if (l.getW(i) !== 1 || (i > 0 && l.getW(i - 1) === 1 && l.getX(i - 1) === l.getX(i) && l.getZ(i - 1) === l.getZ(i))) continue;
-      const mx = (p.getX(i) + p.getX(i + 1) + p.getX(i + 2) + p.getX(i + 3)) / 4, mz = (p.getZ(i) + p.getZ(i + 1) + p.getZ(i + 2) + p.getZ(i + 3)) / 4;
-      assert.ok(Math.abs(mx - l.getX(i)) < 1e-5 && Math.abs(mz - l.getZ(i)) < 1e-5);
+    // the four corners of a card share its centre as pivot (vertex + offset), and the centre is the corners' mean
+    const corners: number[] = [];
+    for (let i = 0; i < p.count; i++) if (l.getW(i) === 1) corners.push(i);
+    for (let c = 0; c < corners.length; c += 4) {
+      const q = corners.slice(c, c + 4), px = (i: number) => p.getX(i) + l.getX(i), pz = (i: number) => p.getZ(i) + l.getZ(i);
+      const mx = q.reduce((a, i) => a + p.getX(i), 0) / 4, mz = q.reduce((a, i) => a + p.getZ(i), 0) / 4;
+      for (const i of q) assert.ok(Math.abs(mx - px(i)) < 1e-5 && Math.abs(mz - pz(i)) < 1e-5, `card ${c / 4}`);
     }
   }
 });
@@ -72,7 +74,9 @@ test('far away the core grows back, about each clump, to exactly the crown witho
       if (w === 1) continue;
       assert.ok(Math.abs(w + (1 / LEAF_CORE - 1)) < 1e-6, 'a core vertex grows by 1 / LEAF_CORE');
       // what the vertex shader does at full distance: pivot + (p - pivot) * (1 + g)
-      v.set(pa.getX(i), pa.getY(i), pa.getZ(i)).sub(new THREE.Vector3(l.getX(i), l.getY(i), l.getZ(i))).multiplyScalar(1 - w).add(new THREE.Vector3(l.getX(i), l.getY(i), l.getZ(i)));
+      // (leaf xyz is the offset to the pivot: p - pivot = -offset)
+      const piv = new THREE.Vector3(pa.getX(i) + l.getX(i), pa.getY(i) + l.getY(i), pa.getZ(i) + l.getZ(i));
+      v.set(pa.getX(i), pa.getY(i), pa.getZ(i)).sub(piv).multiplyScalar(1 - w).add(piv);
       assert.ok(Math.abs(v.x - pb.getX(core)) < 1e-4 && Math.abs(v.y - pb.getY(core)) < 1e-4 && Math.abs(v.z - pb.getZ(core)) < 1e-4, `${key} vertex ${core}`);
       core++;
     }
@@ -111,4 +115,35 @@ test('atlas: every cell holds leaves, and the mipmaps keep the share that passes
 
 test('fade: the cards are gone well inside the near chunks of every preset', () => {
   for (const [near, far] of Object.values(LEAF_FADE)) { assert.ok(near < far); assert.ok(far <= 256); }
+});
+
+test('Low bake with cards: 36 bytes a vertex as without, and the half floats keep pivots, normals and colours', () => {
+  const ctx = { mats: { treeBake: { name: 'bake' }, furniture: { name: 'furniture' } } } as unknown as Parameters<typeof bakeTrees>[1];
+  const m = new THREE.Matrix4().compose(new THREE.Vector3(120, 4, -230), new THREE.Quaternion(), new THREE.Vector3(9, 7, 9));
+  const bytes = (g: THREE.BufferGeometry) => Object.values(g.attributes).reduce((a, x) => a + (x.array as ArrayLike<number> & { byteLength: number }).byteLength, 0) / g.getAttribute('position').count;
+  const tint = new THREE.Color(0.4, 0.6, 0.3);
+  const off = (() => { setTrees(true); try { const k = treeKit(); return bakeTrees([{ geo: k.rainCrown, matrix: m, colour: tint }, { geo: k.rainWood, matrix: m, colour: tint }], ctx); } finally { setTrees(null); } })();
+  setTrees(true); setLeaves(true);
+  try {
+    const k = treeKit(), mesh = bakeTrees([{ geo: k.rainCrown, matrix: m, colour: tint }, { geo: k.rainWood, matrix: m, colour: tint }], ctx);
+    const g = mesh.geometry;
+    assert.equal(bytes(off.geometry), 36);
+    assert.equal(bytes(g), 36);
+    assert.equal((mesh.material as THREE.Material).name, 'bake');
+    const kp = k.rainCrown.getAttribute('position'), kl = k.rainCrown.getAttribute('leaf'), kn = k.rainCrown.getAttribute('normal'), kc = k.rainCrown.getAttribute('color');
+    const p = g.getAttribute('position'), l = g.getAttribute('leaf'), n = g.getAttribute('normal'), c = g.getAttribute('color');
+    const nm = new THREE.Matrix3().getNormalMatrix(m), a = new THREE.Vector3(), b = new THREE.Vector3();
+    for (let i = 0; i < kp.count; i++) {
+      // the pivot in chunk space, through the half-float offset, within a centimetre
+      a.set(kp.getX(i) + kl.getX(i), kp.getY(i) + kl.getY(i), kp.getZ(i) + kl.getZ(i)).applyMatrix4(m);
+      b.set(p.getX(i) + l.getX(i), p.getY(i) + l.getY(i), p.getZ(i) + l.getZ(i));
+      assert.ok(a.distanceTo(b) < 0.01, `pivot ${i}: ${a.distanceTo(b)}`);
+      assert.ok(Math.abs(l.getW(i) - kl.getW(i)) < 1e-3);
+      a.fromBufferAttribute(kn, i).applyMatrix3(nm).normalize();
+      assert.ok(Math.abs(a.x - n.getX(i)) < 0.01 && Math.abs(a.y - n.getY(i)) < 0.01 && Math.abs(a.z - n.getZ(i)) < 0.01, `normal ${i}`);
+      assert.ok(Math.abs(tint.g * kc.getY(i) - c.getY(i)) < 2e-3 && c.getW(i) === 1, `colour ${i}`);
+    }
+    // the wood keeps still: offset 0
+    for (let i = kp.count; i < p.count; i++) assert.ok(l.getX(i) === 0 && l.getY(i) === 0 && l.getZ(i) === 0 && l.getW(i) === 0);
+  } finally { setTrees(null); setLeaves(null); }
 });

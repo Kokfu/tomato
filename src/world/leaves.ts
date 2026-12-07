@@ -4,8 +4,9 @@
 // sky between them. The cards live in the crown's own geometry (Medium, High: the instanced crowns; Low: the one baked
 // tree mesh of a chunk), so they add no draw call. Two attributes carry them:
 //   uv    where a card's corner is in the leaf atlas (unused by everything else)
-//   leaf  xyz: a pivot; w: 1 on a card (xyz its centre), -g on the core (xyz its clump's centre, g how much the core
-//         grows back when the cards are gone), 0 on everything else (xyz the vertex itself: nothing moves)
+//   leaf  xyz: the offset from the vertex to its pivot; w: 1 on a card (the pivot its centre), -g on the core (the
+//         pivot its clump's centre, g how much the core grows back when the cards are gone), 0 on everything else
+//         (offset 0: nothing moves). Offsets, not pivots, so that the Low bake stores them in half floats.
 // Far away (uLeafNear .. uLeafFar metres from the eye) the cards shrink to their centres and the core grows back to
 // about the crown before the cards: the distant crowns are today's lumps, and no card is drawn smaller than a leaf.
 // The alpha test is done in our own shader code (`discard` where a card's texel is clear), never by blending: no
@@ -218,14 +219,15 @@ varying vec4 vLeaf;`;
 /** After <begin_vertex>: cards shrink to their centres and the core grows back with distance from the eye. */
 const VERT = /* glsl */ `
   {
-    vec4 k3lp = vec4(leaf.xyz, 1.0);
+    vec3 k3pv = position + leaf.xyz;
+    vec4 k3lp = vec4(k3pv, 1.0);
     #ifdef USE_INSTANCING
       k3lp = instanceMatrix * k3lp;
     #endif
     k3lp = modelMatrix * k3lp;
     float k3far = smoothstep(uLeafNear, uLeafFar, distance(k3lp.xyz, uLeafEye));
     float k3card = step(0.5, leaf.w);
-    transformed = leaf.xyz + (transformed - leaf.xyz) * mix(1.0 + max(-leaf.w, 0.0) * k3far, 1.0 - k3far, k3card);
+    transformed = k3pv + (transformed - k3pv) * mix(1.0 + max(-leaf.w, 0.0) * k3far, 1.0 - k3far, k3card);
     // (z: 1 a card, 0.5 the core, which shows the atlas as shaded leaves, 0 anything else; w: how far gone)
     vLeaf = vec4(uv, k3card > 0.5 ? 1.0 : leaf.w < -0.001 ? 0.5 : 0.0, k3far);
   }`;
@@ -233,6 +235,17 @@ const FRAG_PARS = /* glsl */ `
 uniform sampler2D uLeafMap;
 varying vec4 vLeaf;`;
 /** How dark the core shows between the leaves of its atlas pattern (the crown's shaded inside). */
+/**
+ * A half-float attribute over an array of half floats as it is (three's Float16BufferAttribute copies its array): the
+ * Low tree bake's compact attributes, built in the chunk worker and rebuilt on the main thread (worker/serialize.ts).
+ */
+export function halfAttribute(array: Uint16Array, itemSize: number): THREE.Float16BufferAttribute {
+  const a = new THREE.Float16BufferAttribute(new Uint16Array(0), itemSize);
+  // (count is a plain property in three r170, typed read-only)
+  a.array = array; (a as { count: number }).count = array.length / itemSize;
+  return a;
+}
+
 export const LEAF_GAP = 0.65;
 /**
  * Brightness gains, so that near crowns are not darker than far ones (blind round 1: "tops too dark"). The core's

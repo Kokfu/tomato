@@ -41,7 +41,8 @@ const WARM = [1.04, 1.04, 0.8], COOL = [0.26, 0.37, 0.31];
 /** No stored crown normal points lower than this: an underside keeps some of the sun, as light through leaves does. */
 const MIN_UP = 0.3;
 
-/** A shape's vertices; `uv` and `leaf` only on a leaf crown (leaves.ts: atlas place, and pivot / card flag). */
+/** A shape's vertices; `uv` and `leaf` only on a leaf crown (leaves.ts: atlas place, and pivot / card flag; here the
+ * pivot itself, in the geometry the offset to it). */
 interface Part { pos: number[]; nor: number[]; col: number[]; idx: number[]; uv?: number[]; leaf?: number[] }
 const part = (): Part => ({ pos: [], nor: [], col: [], idx: [] });
 function build(parts: Part[]): THREE.BufferGeometry {
@@ -50,8 +51,12 @@ function build(parts: Part[]): THREE.BufferGeometry {
   for (const p of parts) {
     const base = pos.length / 3; pos.push(...p.pos); nor.push(...p.nor); col.push(...p.col); for (const i of p.idx) idx.push(base + i);
     if (!cards) continue;
-    // (a part without cards keeps still: its pivot is the vertex itself)
-    if (p.leaf) { uv.push(...p.uv!); leaf.push(...p.leaf); } else for (let i = 0; i < p.pos.length; i += 3) { uv.push(0, 0); leaf.push(p.pos[i], p.pos[i + 1], p.pos[i + 2], 0); }
+    // (`leaf` is stored as the offset from the vertex to its pivot: small numbers, which the Low bake can hold in half
+    // floats; a part without cards keeps still: its pivot is the vertex itself, offset 0)
+    if (p.leaf) {
+      uv.push(...p.uv!);
+      for (let i = 0; i < p.pos.length / 3; i++) leaf.push(p.leaf[i * 4] - p.pos[i * 3], p.leaf[i * 4 + 1] - p.pos[i * 3 + 1], p.leaf[i * 4 + 2] - p.pos[i * 3 + 2], p.leaf[i * 4 + 3]);
+    } else for (let i = 0; i < p.pos.length; i += 3) { uv.push(0, 0); leaf.push(0, 0, 0, 0); }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
