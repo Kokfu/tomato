@@ -9,6 +9,8 @@
 // Every shape is opaque geometry: no texture, no alpha test, nothing new to draw on the Low preset (trees are baked
 // into one mesh per chunk there). Crown vertices are welded (a lobe of 20 triangles has 12 vertices, not 60), and a
 // rain tree's clump is a dome of 50 triangles, not a ball of 80.
+// Leaf cards (flag `leaves`, leaves.ts): with it, the round and rain crowns are a core shrunk to LEAF_CORE plus
+// alpha-tested cards on every clump, in the same geometry (attributes `uv` and `leaf`); everything else is as above.
 //
 // Unit frames (the same as the kit this replaces, so measure() in VegetationBuilder.ts is unchanged):
 //   round crown   x, z scaled by the crown radius, y by its vertical radius; reaches about 0.8 above the centre, 0.55 below
@@ -16,6 +18,7 @@
 //   trunk, palm   y scaled by the stem's height; fronds scaled evenly by their length
 import * as THREE from 'three';
 import { getFlags } from '../flags.ts';
+import { LEAF_CELLS, LEAF_CORE, LEAF_TILE_REPEAT, leavesEnabled, rng } from './leaves.ts';
 
 let override: boolean | null = null;
 /** Explicit override (tests, tools). Pass null to follow the URL again. */
@@ -38,15 +41,28 @@ const WARM = [1.04, 1.04, 0.8], COOL = [0.26, 0.37, 0.31];
 /** No stored crown normal points lower than this: an underside keeps some of the sun, as light through leaves does. */
 const MIN_UP = 0.3;
 
-interface Part { pos: number[]; nor: number[]; col: number[]; idx: number[] }
+/** A shape's vertices; `uv` and `leaf` only on a leaf crown (leaves.ts: atlas place, and pivot / card flag; here the
+ * pivot itself, in the geometry the offset to it). */
+interface Part { pos: number[]; nor: number[]; col: number[]; idx: number[]; uv?: number[]; leaf?: number[] }
 const part = (): Part => ({ pos: [], nor: [], col: [], idx: [] });
 function build(parts: Part[]): THREE.BufferGeometry {
-  const pos: number[] = [], nor: number[] = [], col: number[] = [], idx: number[] = [];
-  for (const p of parts) { const base = pos.length / 3; pos.push(...p.pos); nor.push(...p.nor); col.push(...p.col); for (const i of p.idx) idx.push(base + i); }
+  const pos: number[] = [], nor: number[] = [], col: number[] = [], idx: number[] = [], uv: number[] = [], leaf: number[] = [];
+  const cards = parts.some((p) => p.leaf);
+  for (const p of parts) {
+    const base = pos.length / 3; pos.push(...p.pos); nor.push(...p.nor); col.push(...p.col); for (const i of p.idx) idx.push(base + i);
+    if (!cards) continue;
+    // (`leaf` is stored as the offset from the vertex to its pivot: small numbers, which the Low bake can hold in half
+    // floats; a part without cards keeps still: its pivot is the vertex itself, offset 0)
+    if (p.leaf) {
+      uv.push(...p.uv!);
+      for (let i = 0; i < p.pos.length / 3; i++) leaf.push(p.leaf[i * 4] - p.pos[i * 3], p.leaf[i * 4 + 1] - p.pos[i * 3 + 1], p.leaf[i * 4 + 2] - p.pos[i * 3 + 2], p.leaf[i * 4 + 3]);
+    } else for (let i = 0; i < p.pos.length; i += 3) { uv.push(0, 0); leaf.push(0, 0, 0, 0); }
+  }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  if (cards) { g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('leaf', new THREE.Float32BufferAttribute(leaf, 4)); }
   g.setIndex(idx);
   return g;
 }
@@ -117,33 +133,111 @@ interface CrownSpec {
   domes?: boolean;
   /** How far a lobe may lean from upright, radians (0.5 without it). */
   lean?: number;
+  /** Leaf cards (leaves.ts): the core is shrunk to LEAF_CORE and each clump carries cards. */
+  cards?: CardSpec;
+}
+/** Leaf cards on a crown's clumps (unit frame of the crown). */
+interface CardSpec {
+  /** Cards on a clump of radius r: round(r x perR), at least 2. */
+  perR: number;
+  /** Card centres stand this share of the clump's radius from its centre; the card's half width is `half` of it. */
+  place: number; half: number;
+  /** Physical height of a unit of y over a unit of x (the frame is scaled unevenly): cards stay about square. */
+  aspect: number;
+  /** The atlas cells to draw from, and how often the core's tile repeats per unit of the frame. */
+  cells: readonly (readonly [number, number])[]; tile: number;
+  /** Lowest card direction (y of a unit vector; -1: all round), and a seed. */
+  low: number; seed: number;
 }
 function crownOf(s: CrownSpec): THREE.BufferGeometry {
   const { dirs, faces } = s.domes ? domeBall() : ball(s.detail), out = part(), n = new THREE.Vector3(), d = new THREE.Vector3();
-  s.lobes.forEach(([lx, ly, lz, r, sy], k) => {
+  const cs = s.cards, core = cs ? LEAF_CORE : 1;
+  /** Colour and stored normal (r, g, b, nx, ny, nz) of a crown point (x, y, z) whose own direction in its clump is (dx, dy, dz). */
+  const shadeAt = (x: number, y: number, z: number, dx: number, dy: number, dz: number, sy: number, away: number, lx: number, lz: number, card: boolean) => {
+    d.set(x, (y - s.cy) / s.flat, z).normalize();
+    n.set(dx, dy / sy, dz).normalize().multiplyScalar(s.own).addScaledVector(d, 1 - s.own).normalize();
+    if (n.y < MIN_UP) { n.y = MIN_UP; n.normalize(); }
+    const raw = s.whole * ((y - s.lo) / (s.hi - s.lo)) + (1 - s.whole) * (dy * 0.5 + 0.5);
+    const t = s.plain ? Math.max(0, Math.min(1, raw)) : smooth(raw);
+    const inner = !s.plain && away > 0.05 ? Math.max(0, -(dx * lx + dz * lz) / away) * Math.min(1, away / 0.5) : 0;
+    // (a card's texel is a little darker than 1 on average: its colour is lifted a little)
+    const c = mix3(COOL, WARM, t), shade = (1 - 0.16 * inner) * (card ? 1.02 : 1);
+    return [c[0] * shade, c[1] * shade, c[2] * shade, n.x, n.y, n.z];
+  };
+  if (cs) { out.uv = []; out.leaf = []; }
+  s.lobes.forEach(([lx, ly, lz, r0, sy], k) => {
+    const r = r0 * core;
     const base = out.pos.length / 3, away = Math.hypot(lx, lz);
     // each lobe is turned its own way (a yaw and a lean), or every lobe would show the same six-sided outline
     const yaw = k * 2.1 + lx * 2.1 + lz, lean = (s.lean ?? 0.5) * Math.sin(k * 1.3 + 0.7), cyw = Math.cos(yaw), syw = Math.sin(yaw), cl = Math.cos(lean), sl = Math.sin(lean);
     for (const [ux, uy, uz] of dirs) {
       const ty = uy * cl - uz * sl, tz = uy * sl + uz * cl, dx = ux * cyw + tz * syw, dy = ty, dz = tz * cyw - ux * syw;
-      const f = 1 + s.rough * wobble(dx, dy, dz, k * 2.39 + r * 7);
+      const f = 1 + s.rough * wobble(dx, dy, dz, k * 2.39 + r0 * 7);
       const x = lx + dx * r * f, y = ly + dy * r * sy * f * (dy < 0 ? s.under : 1), z = lz + dz * r * f;
       out.pos.push(x, y, z);
-      // lit as part of one dome, with enough of the lobe's own roundness to tell the lobes apart
-      d.set(x, (y - s.cy) / s.flat, z).normalize();
-      n.set(dx, dy / sy, dz).normalize().multiplyScalar(s.own).addScaledVector(d, 1 - s.own).normalize();
-      if (n.y < MIN_UP) { n.y = MIN_UP; n.normalize(); }
-      out.nor.push(n.x, n.y, n.z);
-      // sunlit above, cool below: within the lobe and over the whole crown; darker where a lobe faces the stem
-      const raw = s.whole * ((y - s.lo) / (s.hi - s.lo)) + (1 - s.whole) * (dy * 0.5 + 0.5);
-      const t = s.plain ? Math.max(0, Math.min(1, raw)) : smooth(raw);
-      const inner = !s.plain && away > 0.05 ? Math.max(0, -(dx * lx + dz * lz) / away) * Math.min(1, away / 0.5) : 0;
-      const c = mix3(COOL, WARM, t), shade = 1 - 0.16 * inner;
-      out.col.push(c[0] * shade, c[1] * shade, c[2] * shade);
+      // lit as part of one dome, with enough of the lobe's own roundness to tell the lobes apart; sunlit above, cool
+      // below, within the lobe and over the whole crown; darker where a lobe faces the stem
+      // (a core vertex is shaded where it stands once grown back, so the core keeps the crown's gradient: shaded
+      // where it stands shrunk, it read cooler and darker than the crown without cards, near and far)
+      const c = shadeAt(lx + (x - lx) / core, ly + (y - ly) / core, lz + (z - lz) / core, dx, dy, dz, sy, away, lx, lz, false);
+      out.nor.push(c[3], c[4], c[5]);
+      out.col.push(c[0], c[1], c[2]);
+      // (the core grows back to the crown's size far away, where the cards are gone)
+      // (far away the core grows back about its clump's centre to the clump of the kit without cards)
+      // The core shows the atlas's tile of leaves with dark gaps (leaves.ts), laid on from above and repeated
+      if (cs) {
+        out.uv!.push(x * cs.tile + k * 0.37, z * cs.tile + y * 0.5 * cs.tile);
+        out.leaf!.push(lx, ly, lz, -(1 / core - 1));
+      }
     }
     for (const i of faces) out.idx.push(base + i);
+    if (cs) addCards(out, cs, lx, ly, lz, r0, sy, k, away, shadeAt);
   });
   return build([out]);
+}
+
+/**
+ * The cards of one clump (centre lx, ly, lz, radius r, squash sy): spread over the clump's surface (a golden spiral,
+ * jittered, from the top down to `low`), each turned its own way about the outward direction so that at the clump's
+ * edge some face the viewer and carry the outline past the core, as a crown's outer leaves do.
+ */
+function addCards(out: Part, cs: CardSpec, lx: number, ly: number, lz: number, r: number, sy: number, k: number, away: number,
+  shadeAt: (x: number, y: number, z: number, dx: number, dy: number, dz: number, sy: number, away: number, lx: number, lz: number, card: boolean) => number[]): void {
+  const rand = rng(cs.seed * 977 + k * 131), count = Math.max(2, Math.round(r * cs.perR)), half = r * cs.half;
+  const m = new THREE.Vector3(), u = new THREE.Vector3(), v = new THREE.Vector3(), tmp = new THREE.Vector3();
+  // two fifths of the cards stand round the clump's rim, tipped to face down and out: the rim is the clump's outline
+  // from the side and from below; the rest are spread over the clump from the top down to `low`
+  const rim = Math.ceil(count * 0.4);
+  for (let i = 0; i < count; i++) {
+    // direction from the clump's centre, jittered
+    const onRim = i < rim, f = onRim ? 0 : (i - rim + 0.5 + (rand() - 0.5) * 0.6) / (count - rim);
+    const dy = onRim ? -0.3 + 0.45 * rand() : 1 - f * (1 - cs.low), ring = Math.sqrt(Math.max(0, 1 - dy * dy));
+    const az = onRim ? ((i + 0.3 * rand()) / rim) * Math.PI * 2 + k : i * 2.39996 + rand() * 0.8 + k;
+    const dx = Math.cos(az) * ring, dz = Math.sin(az) * ring;
+    const cx = lx + dx * r * cs.place, cy = ly + dy * r * sy * cs.place, cz = lz + dz * r * cs.place;
+    // the card's plane: about the outward direction (a rim card's tipped down), tipped a random way by up to about 50 degrees
+    m.set(dx + (rand() - 0.5) * 1.3, (onRim ? -0.7 : dy * 0.8) + (rand() - 0.5) * 1.3, dz + (rand() - 0.5) * 1.3).normalize();
+    tmp.set(Math.abs(m.y) < 0.9 ? 0 : 1, Math.abs(m.y) < 0.9 ? 1 : 0, 0);
+    u.crossVectors(tmp, m).normalize(); v.crossVectors(m, u);
+    const spin = rand() * Math.PI * 2, cu = Math.cos(spin), su = Math.sin(spin);
+    tmp.copy(u).multiplyScalar(cu).addScaledVector(v, su); v.copy(v).multiplyScalar(cu).addScaledVector(u, -su); u.copy(tmp);
+    const cell = cs.cells[Math.floor(rand() * cs.cells.length)], base = out.pos.length / 3;
+    // every corner takes the crown's normal at the card's centre: a card is lit as the crown is there, not as a flat plane
+    const nc = shadeAt(cx, cy, cz, dx, dy, dz, sy, away, lx, lz, true);
+    for (const [a, b] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      // (y is shortened by the frame's aspect so the card is square in metres)
+      const x = cx + (u.x * a + v.x * b) * half, y = cy + (u.y * a + v.y * b) * half * cs.aspect, z = cz + (u.z * a + v.z * b) * half;
+      // the corner's own direction in the clump, for the colour and the normal
+      const ox = x - lx, oy = (y - ly) / Math.max(sy, 1e-3), oz = z - lz, ol = Math.hypot(ox, oy, oz) || 1;
+      const c = shadeAt(x, y, z, ox / ol, oy / ol, oz / ol, sy, away, lx, lz, true);
+      out.nor.push(nc[3], nc[4], nc[5]);
+      out.pos.push(x, y, z);
+      out.col.push(c[0], c[1], c[2]);
+      out.uv!.push(cell[0] + (a + 1) * 0.25, cell[1] + (b + 1) * 0.25);
+      out.leaf!.push(cx, cy, cz, 1);
+    }
+    out.idx.push(base, base + 1, base + 2, base, base + 2, base + 3);
+  }
 }
 
 /**
@@ -215,21 +309,25 @@ function frond(azimuth: number, segs: number, shape: (t: number) => [number, num
   return out;
 }
 
-let kit: TreeKit | null = null;
-/** The shared tree shapes of the `trees` flag (built once). */
+const kits = new Map<boolean, TreeKit>();
+/** The shared tree shapes of the `trees` flag (built once; with leaf cards when `leaves` is on). */
 export function treeKit(): TreeKit {
-  if (kit) return kit;
+  const leaves = leavesEnabled(), known = kits.get(leaves);
+  if (known) return known;
+  // Leaf cards (leaves.ts): about twenty on a round crown, five to seven on each of a rain tree's eleven clumps
+  const roundCards: CardSpec | undefined = leaves ? { perR: 7, place: 0.84, half: 0.48, aspect: 0.8, cells: LEAF_CELLS.round, tile: LEAF_TILE_REPEAT.round, low: -0.5, seed: 1 } : undefined;
+  const rainCards: CardSpec | undefined = leaves ? { perR: 18, place: 0.84, half: 0.45, aspect: 0.6, cells: LEAF_CELLS.rain, tile: LEAF_TILE_REPEAT.rain, low: -0.85, seed: 2 } : undefined;
   // --- the round-headed tree: a core, a cap and lobes that stand out from them, so the outline is uneven ---
   // (A lobe stands a quarter of its radius out of the core, no more: further out and the crown reads as separate
   // crystals, each a plain icosahedron. The normals are almost the dome's alone, so the lobes show in the outline
   // and in the colour, not as facets. The gradient's foot is below the crown's own: the Low preset has no light from
   // below, and a round crown's underside at the full underside tint was a near-black patch there.)
   const round: CrownSpec = { lobes: [], detail: 0, rough: 0.08, cy: -0.55, flat: 0.8, own: 0, lo: -0.8, hi: 0.9, whole: 1, under: 0.9, plain: true };
-  const crown = crownOf({ ...round, lobes: [
+  const crown = crownOf({ ...round, cards: roundCards, lobes: [
     [0, -0.04, 0, 0.9, 0.72], [0.1, 0.4, -0.06, 0.6, 0.74], [0.64, -0.1, 0.2, 0.56, 0.72],
     [-0.42, -0.04, 0.56, 0.58, 0.74], [-0.58, -0.14, -0.4, 0.54, 0.7], [0.26, -0.16, -0.64, 0.5, 0.7],
   ] });
-  const crownTall = crownOf({ ...round, lobes: [
+  const crownTall = crownOf({ ...round, cards: roundCards && { ...roundCards, seed: 3 }, lobes: [
     [0, -0.14, 0, 0.78, 0.84], [-0.06, 0.3, 0.08, 0.6, 0.86], [0.1, 0.56, -0.08, 0.4, 0.86], [0.52, -0.12, -0.22, 0.48, 0.8],
     [-0.5, 0, -0.26, 0.48, 0.78], [0.18, -0.24, 0.54, 0.5, 0.76], [-0.36, -0.28, 0.44, 0.42, 0.72],
   ] });
@@ -256,7 +354,7 @@ export function treeKit(): TreeKit {
     [0.8, 0.775, 0.0, 0.33, 0.4], [0.5, 0.77, 0.58, 0.34, 0.38], [-0.1, 0.78, 0.8, 0.32, 0.4], [-0.7, 0.765, 0.33, 0.35, 0.38],
     [-0.74, 0.78, -0.28, 0.3, 0.4], [-0.16, 0.77, -0.82, 0.34, 0.38], [0.5, 0.775, -0.6, 0.33, 0.4],
   ];
-  const rainCrown = crownOf({ lobes: pads, detail: 1, domes: true, lean: 0.22, rough: 0.1, cy: 0.42, flat: 0.5, own: 0.22, lo: 0.7, hi: 1.0, whole: 0.55, under: 0.7 });
+  const rainCrown = crownOf({ lobes: pads, detail: 1, domes: true, lean: 0.22, rough: 0.1, cy: 0.42, flat: 0.5, own: 0.22, lo: 0.7, hi: 1.0, whole: 0.55, under: 0.7, cards: rainCards });
   const barkTone = (i: number) => grey([0.6, 0.86, 1, 1, 1][i]);
   const wood: Part[] = [tube([[0, 0, 0], [0, 0.03, 0], [0, 0.1, 0], [0.01, 0.36, -0.01]], [0.105, 0.07, 0.058, 0.046], 6, barkTone)];
   // each limb leaves the fork, kinks, and ends under a rim pad (the fifth goes up into the middle)
@@ -281,7 +379,8 @@ export function treeKit(): TreeKit {
       [0, SHAFT, 0], tier === 0 ? leafTone(0.9, 0.05) : tier === 1 ? leafTone(1, 0.3) : leafTone(0.7, 1), 0.75));
   }
   const royalFronds = build(royal);
-  kit = { trunk, crown, crownTall, palmTrunk, fronds, rainWood, rainCrown, royalTrunk, royalFronds };
+  const kit = { trunk, crown, crownTall, palmTrunk, fronds, rainWood, rainCrown, royalTrunk, royalFronds };
+  kits.set(leaves, kit);
   return kit;
 }
 /** Height of the royal palm's crownshaft and head above the stem's top, in frond lengths. */

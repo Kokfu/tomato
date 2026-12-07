@@ -21,6 +21,13 @@ import { Rain } from './Rain.ts';
 import { NL, nightLightEnabled, noRoof } from './nightRain.ts';
 import { NightLights } from './NightLights.ts';
 import { loadGroundTextures } from './GroundTextures.ts';
+import { LEAF, LEAF_FADE } from './leaves.ts';
+/** `?leaffade=near,far` (bench and measurement only, not a feature flag): the cards' fade span in metres for every preset. */
+const LEAF_FADE_AT = ((): readonly number[] | null => {
+  const v = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('leaffade');
+  const n = v?.split(',').map(Number);
+  return n && n.length === 2 && n.every(Number.isFinite) ? n : null;
+})();
 import type { GroundTextures } from './GroundTextures.ts';
 
 /** The frozen times of day of the settings panel (kept for callers of `setTimeOfDay`). */
@@ -399,6 +406,10 @@ export class WorldManager {
     }
     this.applyLight();
     ENV.uEnvTime.value = this.time % 600;
+    // leaf cards (leaves.ts): they give way to the solid crowns by distance from the eye, over the preset's span
+    LEAF.uLeafEye.value.copy(camera.position);
+    const fade = LEAF_FADE_AT ?? LEAF_FADE[this.quality.name as keyof typeof LEAF_FADE] ?? LEAF_FADE.medium;
+    LEAF.uLeafNear.value = fade[0]; LEAF.uLeafFar.value = fade[1];
     this.rain.update(dt, camera.position, this.weather.rain, this.cA.copy(ENV.uSkyRefl.value).multiplyScalar(0.9).addScalar(0.05 * ENV.uNight.value));
     this.materials.update(this.time);
     this.skyMat.uniforms.uTime.value = this.time;

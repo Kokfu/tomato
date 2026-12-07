@@ -5,6 +5,7 @@ import { cityAtlas, cityGlow } from './arch/CityAtlas.ts';
 import { ENV, ENV_PARS } from './env.ts';
 import { NL, ROOF, WET_PARS, fadeInHaze, litAtNight, markNoRoof, nightLightEnabled, wetGround } from './nightRain.ts';
 import { treesEnabled } from './trees.ts';
+import { LEAF, leafDepthMaterial, leafMaterial, leafTexture, leavesEnabled } from './leaves.ts';
 import { signAtlas } from './arch/SignAtlas.ts';
 import { flatGroundTextures, GROUND_MEAN } from './GroundTextures.ts';
 import type { GroundTextures } from './GroundTextures.ts';
@@ -404,6 +405,11 @@ export class Materials {
   readonly landmark: THREE.MeshLambertMaterial;
   /** Street furniture (instanced, vertex colours). */
   readonly furniture: THREE.MeshLambertMaterial;
+  /**
+   * Leaf cards (leaves.ts), Low preset: the baked trees of a chunk, the furniture material plus the cards (one mesh,
+   * as before). Without `leaves` the baked trees use `furniture`.
+   */
+  readonly treeBake: THREE.MeshLambertMaterial;
   /** Lamp heads: glow in the evening. */
   readonly lampGlow: THREE.MeshBasicMaterial;
   /** N1-M6: pools of lamp light on the ground. Additive; not drawn at all by day (`visible` is false). */
@@ -507,6 +513,7 @@ export class Materials {
     if (trees) { sway(this.crown, 'k3d-crown-sway', 0.05); sway(this.frond, 'k3d-frond-sway', 0.11); }
     this.foliage = withDetail(new THREE.MeshLambertMaterial({ vertexColors: true }), leaf);
     this.furniture = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
+    this.treeBake = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     // N2-M3: `lampGlow` draws both street-lamp heads (`sig.x == 0`, warm sodium at night) and synchronised R/A/G
     // traffic-signal lenses (`sig.x >= 2`: `(jctId * 2 + group) + 2`, `sig.y`: `0 = red, 1 = amber, 2 = green`),
     // animated in the shader from `ENV.uSignalTime` and `ENV.uNight` with zero extra draw calls or late compiles.
@@ -543,8 +550,17 @@ export class Materials {
     litAtNight(this.structure, 'k3d-concrete-nl');
     litAtNight(this.landmark, 'k3d-landmark-nl');
     litAtNight(this.furniture, 'k3d-furniture-nl');
+    litAtNight(this.treeBake, 'k3d-furniture-nl');
     litAtNight(this.trunk, 'k3d-trunk-nl');
     for (const m of [this.crown, this.frond, this.foliage]) litAtNight(m, !trees || m === this.foliage ? 'k3d-foliage-nl' : m === this.crown ? 'k3d-crown-sway-nl' : 'k3d-frond-sway-nl');
+    // Leaf cards (leaves.ts): the round and rain crowns carry alpha-tested cards in their own geometry. The crowns are
+    // drawn double-sided (the core's back faces are dropped in the shader) and cast leafy shadows.
+    if (leavesEnabled()) {
+      LEAF.uLeafMap.value = leafTexture(256);
+      leafMaterial(this.crown, 'k3d-crown-leaf', true);
+      leafMaterial(this.treeBake, 'k3d-treebake-leaf', false);
+      this.crown.userData.k3LeafDepth = leafDepthMaterial();
+    }
     this.water = new THREE.ShaderMaterial({
       vertexShader: WATER_VERT,
       fragmentShader: WATER_FRAG,

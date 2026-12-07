@@ -20,8 +20,14 @@ import { prepareForDraw } from '../world/prepareDraw.ts';
 import type { Look } from '../world/WorldManager.ts';
 import { indiaFixEnabled } from '../world/district/streetfix.ts';
 import { treesEnabled } from '../world/trees.ts';
+import { leafNormalMaterial, leavesEnabled } from '../world/leaves.ts';
 
 const AO_SCALE = 0.5;
+/** The parts of three.js's GTAOPass used here that its typings leave out. */
+interface GtaoInternals {
+  normalMaterial: THREE.Material; camera: THREE.Camera;
+  renderOverride(renderer: THREE.WebGLRenderer, material: THREE.Material, target: THREE.WebGLRenderTarget, clearColor: number, clearAlpha: number): void;
+}
 /** Haze and sky-horizon colour by day (docs/night/refs/STYLE_GUIDE.md: horizon wash #c9d8df). */
 const HORIZON = 0xc9d8df;
 
@@ -129,6 +135,37 @@ export class V5Pipeline {
         nm.onBeforeCompile = (sh) => {
           sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAoEye;').replace('#include <project_vertex>', '#include <project_vertex>\n\tvAoEye = - mvPosition.xyz;');
           sh.fragmentShader = 'varying vec3 vAoEye;\n' + sh.fragmentShader.replace('packNormalToRGB( normal )', 'packNormalToRGB( dot( normal, vAoEye ) < -0.2 * length( vAoEye ) ? - normal : normal )');
+        };
+      }
+      // Leaf cards (world/leaves.ts): the pass's one opaque normal material would draw every card as a grey box. Leaf
+      // crowns (their material carries a leaf shadow material) are left out of its draw and drawn right after it, into
+      // the same target, with a normal material that cuts the cards out as the crown's own material does. They are
+      // drawn by a scene of their own that lists them without taking them from their chunks.
+      if (leavesEnabled()) {
+        const leafScene = new THREE.Scene(), leafList: THREE.Object3D[] = [], go = g as unknown as GtaoInternals;
+        leafScene.overrideMaterial = leafNormalMaterial(indiaFixEnabled() || treesEnabled());
+        leafScene.matrixWorldAutoUpdate = false;
+        const hideAo = gv.overrideVisibility;
+        gv.overrideVisibility = () => {
+          leafList.length = 0;
+          // (only what is drawn: a leaf crown in a hidden chunk stays hidden)
+          scene.traverseVisible((o) => { const m = (o as THREE.Mesh).material; if (m && !Array.isArray(m) && m.userData.k3LeafDepth) leafList.push(o); });
+          hideAo();
+          for (const o of leafList) o.visible = false; // (restoreVisibility shows them again)
+        };
+        const renderOverride = go.renderOverride.bind(g);
+        go.renderOverride = (renderer, material, target, clearColor, clearAlpha) => {
+          renderOverride(renderer, material, target, clearColor, clearAlpha);
+          if (material !== go.normalMaterial || !leafList.length) return;
+          for (const o of leafList) o.visible = true;
+          leafScene.children = leafList;
+          const autoClear = renderer.autoClear;
+          renderer.setRenderTarget(target);
+          renderer.autoClear = false;
+          renderer.render(leafScene, go.camera);
+          renderer.autoClear = autoClear;
+          leafScene.children = [];
+          for (const o of leafList) o.visible = false;
         };
       }
       g.updateGtaoMaterial({ radius: 0.5, distanceExponent: 1.3, thickness: 1.2, scale: 1.0, samples: 12, distanceFallOff: 1, screenSpaceRadius: false });

@@ -6,6 +6,7 @@
 // shared materials. Nothing in this file touches the GPU.
 import * as THREE from 'three';
 import { adoptRebuilt } from './adopt.ts';
+import { halfAttribute } from '../leaves.ts';
 
 /** A material reference: the name of a shared `Materials` entry ("roads.2", "wallsTextured", ...), or a terrain material with its texture. */
 export type SMat = string | { key: 'terrain' | 'labels'; tex: STex };
@@ -17,7 +18,7 @@ export interface STex {
   anisotropy: number; generateMipmaps: boolean;
 }
 
-export interface SAttr { name: string; array: THREE.TypedArray; itemSize: number; normalized: boolean }
+export interface SAttr { name: string; array: THREE.TypedArray; itemSize: number; normalized: boolean; half?: boolean }
 
 export interface SGeo {
   /** Set for a geometry shared by every chunk (tree templates): sent once, kept by the main thread for good. */
@@ -108,7 +109,8 @@ export function serializeObjects(objs: THREE.Object3D[], transfer: Transferable[
     for (const [name, a] of Object.entries(g.attributes)) {
       const attr = a as THREE.BufferAttribute;
       if ((attr as unknown as THREE.InterleavedBufferAttribute).isInterleavedBufferAttribute) throw new Error('chunk worker: interleaved attribute');
-      attrs.push({ name, array: attr.array, itemSize: attr.itemSize, normalized: attr.normalized });
+      // (a half-float attribute is a Uint16Array: say so, or it comes back as unsigned shorts; leaf cards on Low)
+      attrs.push({ name, array: attr.array, itemSize: attr.itemSize, normalized: attr.normalized, half: (attr as { isFloat16BufferAttribute?: boolean }).isFloat16BufferAttribute === true });
       // A shared template is used by later builds of this worker: send a copy, keep the original.
       if (shared) attrs[attrs.length - 1].array = attr.array.slice() as THREE.TypedArray;
       move(attrs[attrs.length - 1].array);
@@ -181,7 +183,7 @@ export function deserializeGeometry(s: SGeo): THREE.BufferGeometry {
     return g;
   }
   const g = new THREE.BufferGeometry();
-  for (const a of s.attrs) g.setAttribute(a.name, new THREE.BufferAttribute(a.array, a.itemSize, a.normalized));
+  for (const a of s.attrs) g.setAttribute(a.name, a.half ? halfAttribute(a.array as Uint16Array, a.itemSize) : new THREE.BufferAttribute(a.array, a.itemSize, a.normalized));
   if (s.index) g.setIndex(new THREE.BufferAttribute(s.index, 1));
   for (const gr of s.groups) g.addGroup(gr.start, gr.count, gr.materialIndex);
   g.setDrawRange(s.drawRange[0], s.drawRange[1]);
@@ -240,6 +242,9 @@ export function deserializeObjects(b: SBuild, src: MaterialSource): THREE.Object
         if (n.sphere) im.boundingSphere = new THREE.Sphere(new THREE.Vector3(n.sphere[0], n.sphere[1], n.sphere[2]), n.sphere[3]);
         o = im;
       } else o = new THREE.Mesh(geos[n.geo!], mat);
+      // leaf cards (leaves.ts): a leaf crown's shadow is cut out like its cards
+      const depth = !Array.isArray(mat) && mat.userData.k3LeafDepth;
+      if (depth) (o as THREE.Mesh).customDepthMaterial = depth as THREE.Material;
     } else o = n.type === 'Group' ? new THREE.Group() : new THREE.Object3D();
     o.name = n.name;
     o.position.fromArray(n.trs, 0); o.quaternion.fromArray(n.trs, 3); o.scale.fromArray(n.trs, 7);
