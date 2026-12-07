@@ -377,7 +377,7 @@ Priority 1 is the repeating generator gaps, one flag each, judged blind. Every f
 | `kampung` | **off** (`?kampung=1`) | one round **0:3:15** | `kampung/NOTES.md`: not preferred (the laterite edge read as a stain; the paints were liked), left off; next try written there |
 | `verges` | **off** (`?verges=1`) | round 1 7:5:6, round 2 **3:8:7** | `verges/NOTES.md`: not preferred, left off; what it would need is written there |
 | `aprons` | **off** (`?aprons=1`) | not judged: nothing showed in the judged views | `aprons/NOTES.md`: second version (bays over the service aisle) not yet seen in a shot |
-| `bwkerb` on Low | not started | | |
+| `bwkerb` on Low | on (no new flag; `?bwkerb=0`) | **13:0:5** (Low) | `bwkerb-low/NOTES.md`; blocks in near chunks only; Low +1.2 to +5.3 % triangles in main-road views |
 
 **Tests:**
 
@@ -411,6 +411,18 @@ High counts swing by tens of percent between two shots of one build, so they are
 
 **Phone A/B owed** for `signs` and `medians` (the flags left on), into `perf-phone-15/` and `perf-phone-16/`.
 
-**Not started this round:** `bwkerb` on Low; priority 2 (the river road by the Courthouse, `gambier/GAPS.md` 8-11;
+**Not started this round:** priority 2 (the river road by the Courthouse, `gambier/GAPS.md` 8-11;
 the buildings round Padang Merdeka, `padang/GAPS.md` 6-9; the Cat Column junction, `padungan-cats/GAPS.md` 10-11);
 priority 3 (the east's leftovers).
+
+## `bwkerb` on the Low preset (second session, 2026-12-07)
+
+- The main roads' kerbs and medians are painted white with black blocks on Low too, as on Medium and High; blocks in
+  near chunks only, far chunks get the white kerb alone. No new flag: `?bwkerb=0` gives the plain kerb on every preset.
+  Medium and High unchanged. Notes, table and sheets: `bwkerb-low/NOTES.md`, `bwkerb-low/pairs-low/`.
+- Blind verdict, 18 Low sheets: **13 new : 0 old : 5 same** (the "same" have no main-road kerb in frame).
+- Desktop Low: +1.2 % to +5.3 % triangles in the views with main roads, 0 in the kampung views; draw calls unchanged.
+  Chunk 0_0's pin (`c1-flag.test.ts`) +1,476 with a comment.
+- Verify: typecheck clean, unit 752 / 752 (one new test: Low near and far), e2e 18 / 18 (`district`, `landmarks`,
+  `m5-padungan`, `m5-waterfront`, `shader-prep`, `gps` on desktop-1920, `touch-lowprep` on mobile-390).
+- Phone A/B (`OFFQ='bwkerb=0'`, `perf-phone-17/`): queued after the `signs` and `medians` A/Bs; results below when in.

@@ -35,11 +35,11 @@ test('flags: off without a page, on by default in a page, each with its own swit
 const pts: Sample[] = [0, 6, 12, 18, 24, 30, 36, 42, 48].map((x) => ({ x, z: 100, y: 0.06 }));
 const offsets = (d: number): Offsets => pts.map((p) => ({ lx: p.x, lz: p.z + d, rx: p.x, rz: p.z - d }));
 const road = (type: RoadType, w: number): RoadData => ({ t: ROAD_TYPES.indexOf(type), w: w * 100, p: [0, 10000, 4800, 10000], f: 0, id: 77 });
-const ctx = (quality: 'low' | 'medium') => ({ quality: { name: quality }, height: { sample: () => 0 }, collision: { inWater: () => false, insideBuilding: () => false, insideStructure: () => false } }) as never;
-const edges = (type: RoadType, w: number, on: boolean, quality: 'low' | 'medium' = 'medium') => {
+const ctx = (quality: 'low' | 'medium', detail: 'high' | 'low' = 'high') => ({ quality: { name: quality }, detail, height: { sample: () => 0 }, collision: { inWater: () => false, insideBuilding: () => false, insideStructure: () => false } }) as never;
+const edges = (type: RoadType, w: number, on: boolean, quality: 'low' | 'medium' = 'medium', detail: 'high' | 'low' = 'high') => {
   setBwKerb(on);
   const out = { floor: new GeoBuf(), paving: new GeoBuf(), solid: new GeoBuf() };
-  streetEdges(road(type, w), type, pts, w / 2, 5000, 5000, ctx(quality), out, offsets, () => false);
+  streetEdges(road(type, w), type, pts, w / 2, 5000, 5000, ctx(quality, detail), out, offsets, () => false);
   setBwKerb(null);
   return out;
 };
@@ -73,12 +73,25 @@ test('bwkerb: a main road\'s kerb is white with black blocks on both sides; path
   }
 });
 
-test('bwkerb: smaller roads and the Low preset are untouched', () => {
-  for (const [type, w, q] of [['tertiary', 7, 'medium'], ['residential', 6, 'medium'], ['service', 4, 'medium'], ['primary', 9, 'low']] as [RoadType, number, 'low' | 'medium'][]) {
+test('bwkerb: smaller roads are untouched', () => {
+  for (const [type, w, q] of [['tertiary', 7, 'medium'], ['residential', 6, 'medium'], ['service', 4, 'medium'], ['tertiary', 7, 'low']] as [RoadType, number, 'low' | 'medium'][]) {
     const off = edges(type, w, false, q), on = edges(type, w, true, q);
     assert.deepEqual(on.solid.pos, off.solid.pos, `${type} ${q}`);
     assert.deepEqual(on.solid.col, off.solid.col, `${type} ${q}`);
   }
+});
+
+test('bwkerb on the Low preset: blocks in near chunks as on Medium, a white kerb alone in far chunks', () => {
+  const black = (b: GeoBuf) => ofColour(b, 0x2c2d2e).length, white = (b: GeoBuf) => ofColour(b, 0xdedbd0).length;
+  const med = edges('primary', 9, true, 'medium'), near = edges('primary', 9, true, 'low', 'high'), far = edges('primary', 9, true, 'low', 'low');
+  const offNear = edges('primary', 9, false, 'low', 'high'), offFar = edges('primary', 9, false, 'low', 'low');
+  assert.equal(black(offNear.solid), 0, 'no blocks without the flag');
+  assert.equal(white(offNear.solid), 0, 'a plain kerb without the flag');
+  assert.equal(black(near.solid), black(med.solid), 'near: the same blocks as Medium');
+  assert.equal(tris(near.solid) - tris(offNear.solid), (black(near.solid) / 8) * 4, 'near: 4 triangles a block, nothing else');
+  assert.equal(black(far.solid), 0, 'far: no blocks');
+  assert.ok(white(far.solid) > 0, 'far: white kerb');
+  assert.deepEqual(far.solid.pos, offFar.solid.pos, 'far: the geometry is unchanged');
 });
 
 // ---- shoprows ----

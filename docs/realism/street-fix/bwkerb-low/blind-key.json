@@ -1,0 +1,92 @@
+{
+ "10": {
+  "view": "p5-penrissen-01",
+  "A": "on",
+  "photo": "docs/research/street-photos/img/south-penrissen-01.jpg"
+ },
+ "11": {
+  "view": "ban-hock-04",
+  "A": "off",
+  "photo": "docs/research/street-photos/img/east-ban-hock-04.jpg"
+ },
+ "12": {
+  "view": "kampung-lorong-merdeka-05",
+  "A": "on",
+  "photo": "docs/research/street-photos/img/north-kampung-lorong-merdeka-05.jpg"
+ },
+ "13": {
+  "view": "p5-zaidi-01",
+  "A": "off",
+  "photo": "docs/research/street-photos/img/south-zaidi-adruce-01.jpg"
+ },
+ "14": {
+  "view": "stutong-01",
+  "A": "off",
+  "photo": "docs/research/street-photos/img/south-stutong-01.jpg"
+ },
+ "15": {
+  "view": "tabuan-02",
+  "A": "off",
+  "photo": "docs/research/street-photos/img/east-tabuan-02.jpg"
+ },
+ "16": {
+  "view": "satok-east-02",
+  "A": "off",
+  "photo": "docs/research/street-photos/img/west-satok-east-02.jpg"
+ },
+ "17": {
+  "view": "p5-petra-02",
+  "A": "on",
+  "photo": "docs/research/street-photos/img/north-petra-jaya-02.jpg"
+ },
+ "18": {
+  "view": "song-thian-cheok-06",
+  "A": "on",
+  "photo": "docs/research/street-photos/img/east-song-thian-cheok-06.jpg"
+ },
+ "01": {
+  "view": "rock-02",
+  "A": "off",
+  "photo": "docs/research/street-photos/img/south-rock-02.jpg"
+ },
+ "02": {
+  "view": "p5-satok-e01",
+  "A": "on",
+  "photo": "docs/research/street-photos/img/west-satok-east-01.jpg"
+ },
+ "03": {
+  "view": "p5-kampung-01",
+  "A": "off",
+  "photo": "docs/research/street-photos/img/north-kampung-lorong-merdeka-01.jpg"
+ },
+ "04": {
+  "view": "p5-satok-w01",
+  "A": "on",
+  "photo": "docs/research/street-photos/img/west-satok-west-01.jpg"
+ },
+ "05": {
+  "view": "p5-haji-taha-03",
+  "A": "off",
+  "photo": "docs/research/street-photos/img/west-haji-taha-03.jpg"
+ },
+ "06": {
+  "view": "jalan-petra-jaya-approach-01",
+  "A": "on",
+  "photo": "docs/research/street-photos/img/north-jalan-petra-jaya-approach-01.jpg"
+ },
+ "07": {
+  "view": "rock-05",
+  "A": "off",
+  "photo": "docs/research/street-photos/img/south-rock-05.jpg"
+ },
+ "08": {
+  "view": "song-thian-cheok-01",
+  "A": "on",
+  "photo": "docs/research/street-photos/img/east-song-thian-cheok-01.jpg"
+ },
+ "09": {
+  "view": "penrissen-04",
+  "A": "off",
+  "photo": "docs/research/street-photos/img/south-penrissen-04.jpg"
+ }
+}

@@ -126,6 +126,9 @@ export function streetEdges(
   const reach = EDGE_REACH[type];
   if (!reach || pts.length < 2) return;
   const low = ctx.quality.name === 'low';
+  // street fix round 3: `bwkerb` paints the main roads' kerbs and medians on the Low preset too: white everywhere, the
+  // black blocks (4 triangles each) in near chunks only
+  const paintLow = !low || bwKerbEnabled(), blocksOn = !low || ctx.detail === 'high';
   const trueRoads = roadsEnabled();
   const isLink = trueRoads && (r.f & ROAD_LINK) !== 0;
   if ((type === 'service' || isLink) && low) return;
@@ -202,19 +205,19 @@ export function streetEdges(
       const top = L === LAYOUT_BIG || L === LAYOUT_TERTIARY || L === LAYOUT_VERGE || L === LAYOUT_PAVER || grassy ? KERB_H : 0.07;
       if (median && mediansOn && plantedMedian(strip, i0, i1)) return;
       if (median) {
-        // Median: a kerb and a strip of raised concrete, painted in alternating blocks unless on the Low preset.
+        // Median: a kerb and a strip of raised concrete, painted in alternating blocks (on the Low preset with `bwkerb` only).
         const mw = Math.min(0.55, L.lip);
         strip(out.solid, 0, 0, 0, KERB_H, KERB, false, -1);
-        strip(out.solid, 0, KERB_H, mw, KERB_H, low ? KERB : KERB_WHITE, true);
+        strip(out.solid, 0, KERB_H, mw, KERB_H, paintLow ? KERB_WHITE : KERB, true);
         strip(out.solid, mw, KERB_H, mw, 0, KERB, false, 1);
-        if (!low) blocks(i0, i1, mw);
+        if (paintLow && blocksOn) blocks(i0, i1, mw);
         return;
       }
       // street fix 5 (`bwkerb`): the kerb of a main road is painted white with black blocks, as its median's is
-      const painted = !low && (((L === LAYOUT_BIG || L === LAYOUT_GRASS) && type !== 'tertiary' && bwKerbEnabled()) || L === LAYOUT_VERGE || L === LAYOUT_PAVER);
+      const painted = ((L === LAYOUT_BIG || L === LAYOUT_GRASS) && type !== 'tertiary' && bwKerbEnabled()) || (!low && (L === LAYOUT_VERGE || L === LAYOUT_PAVER));
       strip(out.solid, 0, 0, 0, top, painted ? KERB_WHITE : KERB, false, -1);
       strip(out.solid, 0, top, L.kerb, top, painted ? KERB_WHITE : KERB, true);
-      if (painted) blocks(i0, i1, L.kerb);
+      if (painted && blocksOn) blocks(i0, i1, L.kerb);
       if (L === LAYOUT_VERGE) {
         // grass from the kerb back to the lawn's mapped edge (the ground between is drawn as a road's apron)
         strip(out.solid, L.kerb, top, L.kerb, 0, KERB, false, 1);
@@ -351,9 +354,9 @@ export function streetEdges(
       const sorted = [...half].sort((a, b) => a - b), mid = sorted[sorted.length >> 1];
       if (mid < 1.2) return false;
       strip(out.solid, 0, 0, 0, KERB_H, KERB, false, -1);
-      strip(out.solid, 0, KERB_H, 0.16, KERB_H, low ? KERB : KERB_WHITE, true);
+      strip(out.solid, 0, KERB_H, 0.16, KERB_H, paintLow ? KERB_WHITE : KERB, true);
       strip(out.solid, 0.16, KERB_H, 0.16, 0, KERB, false, 1);
-      if (!low) blocks(i0, i1, 0.16);
+      if (paintLow && blocksOn) blocks(i0, i1, 0.16);
       // grass to the middle of the gap (each carriageway lays its own half; they meet in the middle)
       let pa = -1, pb = -1;
       for (let k = 0; k <= i1 - i0; k++) {
