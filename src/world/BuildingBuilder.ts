@@ -20,6 +20,7 @@ import { typedBuildings } from './arch/buildingType.ts';
 import { addTypedBuilding } from './arch/TypedBuilding.ts';
 import { FRONTAGE, inFrontageExperiment, streetFrontage } from './arch/frontageRow.ts';
 import { shopRowsEnabled } from './district/streetfix.ts';
+import { kampungHouse } from './roadside.ts';
 import { ROW, rowV, PLAIN_UV } from './arch/CityAtlas.ts';
 import { ARCADE_DEPTH, edgeOutward, hash3, ringArea2, unitsAlong } from './arch/frontage.ts';
 import { LIGHT_KIND, nightLightEnabled } from './nightRain.ts';
@@ -397,8 +398,9 @@ export function* buildBuildings(data: ChunkData, ctx: BuildContext): Generator<v
       // experiment areas (arch/frontageRow.ts); visual only, the footprint and collider are unchanged
       // street fix 5 (`shoprows`): every shophouse block, city-wide
       const rows = t.type === 'shophouse' && shopRowsEnabled();
-      const front = ctx.detail === 'high' && (rows || ((t.type === 'shophouse' || t.type === 'terrace') && inFrontageExperiment(ox + t.fp.cx, oz + t.fp.cz))) ? streetFrontage(rings[0], data, ox, oz, rows ? FRONTAGE.farReach : FRONTAGE.reach) : undefined;
-      addTypedBuilding(t, rings, ox, oz, ctx, walls, roofs, front);
+      const aisle = new Set<number>(); // (street fix round 3, `aprons`: walls with a car park's aisle in front)
+      const front = ctx.detail === 'high' && (rows || ((t.type === 'shophouse' || t.type === 'terrace') && inFrontageExperiment(ox + t.fp.cx, oz + t.fp.cz))) ? streetFrontage(rings[0], data, ox, oz, rows ? FRONTAGE.farReach : FRONTAGE.reach, rows ? aisle : undefined) : undefined;
+      addTypedBuilding(t, rings, ox, oz, ctx, walls, roofs, front, kampungHouse(data, t), aisle);
     }
   }
   const out: THREE.Object3D[] = [];

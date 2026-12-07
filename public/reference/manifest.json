@@ -752,7 +752,7 @@
       "license": "CC BY-SA 4.0",
       "date": "2018-08-12",
       "source": "https://www.mapillary.com/app/?pKey=762254111125682",
-      "used_for": "Street fix 5: generator fixes (shop rows lot by lot, painted kerbs on main roads)"
+      "used_for": "Street fix 5: generator fixes (shop rows lot by lot, painted kerbs on main roads); Street fix round 3: generator flags (signs, medians, kampung, verges, aprons), blind sheets"
     },
     {
       "title": "Mapillary 764647534128684 (street-photos west-satok-west-01)",
@@ -760,7 +760,7 @@
       "license": "CC BY-SA 4.0",
       "date": "2018-08-11",
       "source": "https://www.mapillary.com/app/?pKey=764647534128684",
-      "used_for": "Street fix 5: generator fixes (shop rows lot by lot, painted kerbs on main roads)"
+      "used_for": "Street fix 5: generator fixes (shop rows lot by lot, painted kerbs on main roads); Street fix round 3: generator flags (signs, medians, kampung, verges, aprons), blind sheets"
     },
     {
       "title": "Mapillary 996108964347581 (street-photos west-haji-taha-03)",
@@ -768,7 +768,7 @@
       "license": "CC BY-SA 4.0",
       "date": "2018-05-30",
       "source": "https://www.mapillary.com/app/?pKey=996108964347581",
-      "used_for": "Street fix 5: generator fixes (shop rows lot by lot, painted kerbs on main roads)"
+      "used_for": "Street fix 5: generator fixes (shop rows lot by lot, painted kerbs on main roads); Street fix round 3: generator flags (signs, medians, kampung, verges, aprons), blind sheets"
     },
     {
       "title": "Mapillary 969929423810961 (street-photos north-petra-jaya-02)",
@@ -776,7 +776,7 @@
       "license": "CC BY-SA 4.0",
       "date": "2018-05-28",
       "source": "https://www.mapillary.com/app/?pKey=969929423810961",
-      "used_for": "Street fix 5: generator fixes (shop rows lot by lot, painted kerbs on main roads)"
+      "used_for": "Street fix 5: generator fixes (shop rows lot by lot, painted kerbs on main roads); Street fix round 3: generator flags (signs, medians, kampung, verges, aprons), blind sheets"
     },
     {
       "title": "Mapillary 833117527297829 (street-photos south-penrissen-01)",
@@ -784,7 +784,7 @@
       "license": "CC BY-SA 4.0",
       "date": "2018-06-02",
       "source": "https://www.mapillary.com/app/?pKey=833117527297829",
-      "used_for": "Street fix 5: generator fixes (shop rows lot by lot, painted kerbs on main roads)"
+      "used_for": "Street fix 5: generator fixes (shop rows lot by lot, painted kerbs on main roads); Street fix round 3: generator flags (signs, medians, kampung, verges, aprons), blind sheets"
     },
     {
       "title": "Mapillary 500960841045896 (street-photos south-zaidi-adruce-01)",
@@ -792,7 +792,7 @@
       "license": "CC BY-SA 4.0",
       "date": "2017-04-18",
       "source": "https://www.mapillary.com/app/?pKey=500960841045896",
-      "used_for": "Street fix 5: generator fixes (shop rows lot by lot, painted kerbs on main roads)"
+      "used_for": "Street fix 5: generator fixes (shop rows lot by lot, painted kerbs on main roads); Street fix round 3: generator flags (signs, medians, kampung, verges, aprons), blind sheets"
     },
     {
       "title": "Mapillary 132388152265193 (street-photos south-rock-01)",
@@ -992,7 +992,7 @@
       "license": "CC BY-SA 4.0",
       "date": "2018-05-28",
       "source": "https://www.mapillary.com/app/?pKey=526902345137877",
-      "used_for": "Street fix round 2, trees: the royal palm (stout pale stem, green crownshaft, drooping head) and its rows on the Petra Jaya median and the approach"
+      "used_for": "Street fix round 2, trees: the royal palm (stout pale stem, green crownshaft, drooping head) and its rows on the Petra Jaya median and the approach; Street fix round 3: generator flags (signs, medians, kampung, verges, aprons), blind sheets"
     },
     {
       "title": "Mapillary 134439031999334 (street-photos north-jalan-petra-jaya-approach-02)",
@@ -1008,7 +1008,7 @@
       "license": "CC BY-SA 4.0",
       "date": "2018-05-28",
       "source": "https://www.mapillary.com/app/?pKey=1095205390981543",
-      "used_for": "Street fix round 2, trees: estate trees (dense dark ragged crowns), the comparison photographs"
+      "used_for": "Street fix round 2, trees: estate trees (dense dark ragged crowns), the comparison photographs; Street fix round 3: generator flags (signs, medians, kampung, verges, aprons), blind sheets"
     },
     {
       "title": "Mapillary 843679079584204 (street-photos south-stutong-03)",
@@ -1273,6 +1273,94 @@
       "date": "2019-12-26",
       "source": "https://www.mapillary.com/app/?pKey=761246884584709",
       "used_for": "Street fix round 2, place 14: the Kaliamman temple's wall, gate and towers; Lim Fah San's gate and compound wall"
+    },
+    {
+      "title": "Mapillary 374645538010718 (street-photos west-satok-east-01)",
+      "author": "morgana88 (Mapillary)",
+      "license": "CC BY-SA 4.0",
+      "date": "2018-05-30",
+      "source": "https://www.mapillary.com/app/?pKey=374645538010718",
+      "used_for": "Street fix round 3: generator flags (signs, medians, kampung, verges, aprons), blind sheets"
+    },
+    {
+      "title": "Mapillary 143515561020178 (street-photos north-kampung-lorong-merdeka-01)",
+      "author": "nigelramsay (Mapillary)",
+      "license": "CC BY-SA 4.0",
+      "date": "2018-09-25",
+      "source": "https://www.mapillary.com/app/?pKey=143515561020178",
+      "used_for": "Street fix round 3: generator flags (signs, medians, kampung, verges, aprons), blind sheets"
+    },
+    {
+      "title": "Mapillary 757733281581349 (street-photos north-kampung-lorong-merdeka-05)",
+      "author": "nigelramsay (Mapillary)",
+      "license": "CC BY-SA 4.0",
+      "date": "2018-09-25",
+      "source": "https://www.mapillary.com/app/?pKey=757733281581349",
+      "used_for": "Street fix round 3: generator flags (signs, medians, kampung, verges, aprons), blind sheets"
+    },
+    {
+      "title": "Mapillary 1612702795591340 (street-photos south-rock-02)",
+      "author": "roadroid",
+      "license": "CC BY-SA 4.0",
+      "date": "2017-04-18",
+      "source": "https://www.mapillary.com/app/?pKey=1612702795591340",
+      "used_for": "Street fix round 3: generator flags (signs, medians, kampung, verges, aprons), blind sheets"
+    },
+    {
+      "title": "Mapillary 869085630363695 (street-photos south-rock-05)",
+      "author": "roadroid",
+      "license": "CC BY-SA 4.0",
+      "date": "2017-04-18",
+      "source": "https://www.mapillary.com/app/?pKey=869085630363695",
+      "used_for": "Street fix round 3: generator flags (signs, medians, kampung, verges, aprons), blind sheets"
+    },
+    {
+      "title": "Mapillary 3908016082644747 (street-photos south-penrissen-04)",
+      "author": "evelyn_kong",
+      "license": "CC BY-SA 4.0",
+      "date": "2018-06-02",
+      "source": "https://www.mapillary.com/app/?pKey=3908016082644747",
+      "used_for": "Street fix round 3: generator flags (signs, medians, kampung, verges, aprons), blind sheets"
+    },
+    {
+      "title": "Mapillary 1677804145746944 (street-photos south-penrissen-08)",
+      "author": "roadroid",
+      "license": "CC BY-SA 4.0",
+      "date": "2017-04-18",
+      "source": "https://www.mapillary.com/app/?pKey=1677804145746944",
+      "used_for": "Street fix round 3: generator flags (signs, medians, kampung, verges, aprons), blind sheets"
+    },
+    {
+      "title": "Mapillary 297971741920832 (street-photos east-song-thian-cheok-01)",
+      "author": "addx",
+      "license": "CC BY-SA 4.0",
+      "date": "2019-07-05",
+      "source": "https://www.mapillary.com/app/?pKey=297971741920832",
+      "used_for": "Street fix round 3: generator flags (signs, medians, kampung, verges, aprons), blind sheets"
+    },
+    {
+      "title": "Mapillary 3863392843759125 (street-photos east-song-thian-cheok-06)",
+      "author": "ronny_mile",
+      "license": "CC BY-SA 4.0",
+      "date": "2018-05-21",
+      "source": "https://www.mapillary.com/app/?pKey=3863392843759125",
+      "used_for": "Street fix round 3: generator flags (signs, medians, kampung, verges, aprons), blind sheets"
+    },
+    {
+      "title": "Mapillary 167216792008637 (street-photos east-ban-hock-04)",
+      "author": "ronny_mile",
+      "license": "CC BY-SA 4.0",
+      "date": "2018-05-21",
+      "source": "https://www.mapillary.com/app/?pKey=167216792008637",
+      "used_for": "Street fix round 3: generator flags (signs, medians, kampung, verges, aprons), blind sheets"
+    },
+    {
+      "title": "Mapillary 1106169396541081 (street-photos east-tabuan-02)",
+      "author": "raito",
+      "license": "CC BY-SA 4.0",
+      "date": "2019-12-26",
+      "source": "https://www.mapillary.com/app/?pKey=1106169396541081",
+      "used_for": "Street fix round 3: generator flags (signs, medians, kampung, verges, aprons), blind sheets"
     }
   ]
 }

@@ -10,7 +10,8 @@ import { PD_BAY, PD_BAYS, PD_BAY_LEN, pdArrows, pdBayWay, pdPaintAt } from './di
 import * as THREE from 'three';
 import { v5Exclusion } from '../v5/geo.ts';
 import { inDistrict } from './district/mainBazaar.ts';
-import { bwKerbEnabled } from './district/streetfix.ts';
+import { bwKerbEnabled, genEnabled } from './district/streetfix.ts';
+import { Fr } from './district/PadunganStreetMesh.ts';
 import { coveredDrain } from './district/malls.ts';
 import { padangVerge, padangVergeWidth } from './district/padang.ts';
 import { peVergeWidth } from './district/padunganEast.ts';
@@ -18,6 +19,7 @@ import { taPaver } from './district/tunkuAbdulRahman.ts';
 import { saradiseCoveredDrain } from './district/saradise.ts';
 import { airportCoveredDrain, airportNoKerb } from './district/airport.ts';
 import { roadsEnabled, ROAD_LINK, ROAD_ROUNDABOUT } from './roadsFlag.ts';
+import { ROAD_TYPES } from './types.ts';
 import type { RoadData, RoadType } from './types.ts';
 import type { GeoBuf } from './Materials.ts';
 import type { BuildContext } from './ChunkManager.ts';
@@ -65,6 +67,23 @@ const LAYOUT_PAVER: Layout = { kerb: 0.16, path: 3.16, drain: 3.16, lip: 3.16 };
 const PAVER = new THREE.Color(0x8a5546);
 /** Residential and old-town streets: no raised footpath, the drain runs along the road edge. */
 const LAYOUT_SMALL: Layout = { kerb: 0.14, path: 0.14, drain: 0.74, lip: 0.86 };
+/**
+ * Street fix round 3 (`verges`): beside a main road with no building close behind it, grass from the kerb to the edge of
+ * the road's reach, no paved footpath and no open drain; clipped hedges on some roads, a shrub now and then on the
+ * others (west-satok-west-01, south-rock-03, south-stutong-01, south-penrissen-04). Town streets with buildings close
+ * behind the kerb keep the footpath.
+ */
+const LAYOUT_GRASS: Layout = { kerb: 0.16, path: 0.16, drain: 0.16, lip: 2.55 };
+const LAYOUT_GRASS_T: Layout = { kerb: 0.16, path: 0.16, drain: 0.16, lip: 2.4 };
+/** Verge grass: a mid green between the lawn's and the textured terrain's (a flat bright green reads as a neon band). */
+const GRASS = new THREE.Color(0x5a7140); // (a little duller than the first try: the blind judge found it plastic)
+const HEDGE = [new THREE.Color(0x4b6f35), new THREE.Color(0x5c8040)], HEDGE_SUN = new THREE.Color(0x7c9a4c);
+const hedgeC = new THREE.Color(), hedgeB = new THREE.Color(), hedgeT = new THREE.Color();
+const SHRUB = [new THREE.Color(0x47662f), new THREE.Color(0x587a36), new THREE.Color(0x6f8a3a)];
+const PALM = [new THREE.Color(0x3d6a2e), new THREE.Color(0x4c7a34)], STEM = new THREE.Color(0x6b6250);
+const CORDY = [new THREE.Color(0x4f1f2c), new THREE.Color(0x642838)];
+/** How far behind the kerb a building keeps a road's footpath (a town street), metres. */
+const VERGE_CLEAR = [4.5, 8, 12];
 
 /**
  * True on any other carriageway. With `oneWayWithin` (and the direction of travel): true within that many metres of
@@ -102,6 +121,7 @@ const hash = (a: number, b: number): number => {
 export function streetEdges(
   r: RoadData, type: RoadType, pts: Sample[], hw: number, ox: number, oz: number, ctx: BuildContext, out: EdgeBuffers,
   offsets: (d: number) => Offsets, blocked: Blocked, inIsland?: (x: number, z: number) => boolean,
+  town?: (x: number, z: number) => boolean,
 ): void {
   const reach = EDGE_REACH[type];
   if (!reach || pts.length < 2) return;
@@ -114,6 +134,7 @@ export function streetEdges(
   // A one-way main road with another one-way main road close on its right (traffic keeps left) is one half of a dual
   // carriageway: that side is the median, which gets the black-and-white kerb of Kuching's medians and no footpath.
   const oneWay = ((r.f & 8) !== 0 || (trueRoads && (r.f & (ROAD_ROUNDABOUT | ROAD_LINK)) !== 0)) && type !== 'residential';
+  const vergesOn = genEnabled('verges'), mediansOn = genEnabled('medians');
   for (const sgn of [0, 1] as const) {
     // Per sample: which layout applies (old-town streets keep the narrow one), or none.
     const lay: (Layout | null)[] = [];
@@ -130,7 +151,11 @@ export function streetEdges(
       if (!blocked(kx, kz) && !(inIsland && (inIsland(kx, kz) || inIsland(ix, iz))) && !(v5Exclusion.active && v5Exclusion.inCorridor(ox + kx, oz + kz)) && !airportNoKerb(r.id, ox + kx, oz + kz)) {
         // The widest layout that fits: clear of the next carriageway (a narrow median, a service road alongside), of
         // buildings and of water. A kerb stone alone is the last resort.
-        for (const L of type !== 'service' && !isLink && (padangVerge(ox + kx, oz + kz) || peVergeWidth(ox + kx, oz + kz) > 0) ? [LAYOUT_VERGE] : type !== 'service' && !isLink && taPaver(ox + kx, oz + kz) ? [LAYOUT_PAVER, LAYOUT_BIG, LAYOUT_SMALL, LAYOUT_KERB] : type === 'service' || isLink ? [LAYOUT_KERB] : small || inDistrict(wx, wz) ? [LAYOUT_SMALL, LAYOUT_KERB] : [type === 'tertiary' ? LAYOUT_TERTIARY : LAYOUT_BIG, LAYOUT_SMALL, LAYOUT_KERB]) {
+        // street fix round 3 (`verges`): grass to the kerb where no building stands close behind it and no shop row,
+        // office block or mall stands near (a town street keeps its footpath: roadside.ts townAt)
+        const verge = vergesOn && !small && type !== 'service' && !isLink && !inDistrict(wx, wz) && !town?.(kx, kz) && VERGE_CLEAR.every((d) => { const [qx, qz] = at(d, i); return !inside(qx, qz); });
+        const wide = type === 'tertiary' ? LAYOUT_TERTIARY : LAYOUT_BIG;
+        for (const L of type !== 'service' && !isLink && (padangVerge(ox + kx, oz + kz) || peVergeWidth(ox + kx, oz + kz) > 0) ? [LAYOUT_VERGE] : type !== 'service' && !isLink && taPaver(ox + kx, oz + kz) ? [LAYOUT_PAVER, LAYOUT_BIG, LAYOUT_SMALL, LAYOUT_KERB] : type === 'service' || isLink ? [LAYOUT_KERB] : small || inDistrict(wx, wz) ? [LAYOUT_SMALL, LAYOUT_KERB] : verge ? [type === 'tertiary' ? LAYOUT_GRASS_T : LAYOUT_GRASS, wide, LAYOUT_SMALL, LAYOUT_KERB] : [wide, LAYOUT_SMALL, LAYOUT_KERB]) {
           const [fx, fz] = at(L.lip, i), [mx, mz] = at((L.kerb + L.lip) / 2, i);
           if (blocked(fx, fz) || blocked(mx, mz) || (inIsland && (inIsland(fx, fz) || inIsland(mx, mz))) || inside(mx, mz) || inside(fx, fz) || ctx.collision.inWater(ox + fx, oz + fz)) continue;
           pick = L;
@@ -173,7 +198,9 @@ export function streetEdges(
           pa = a; pb = b;
         }
       };
-      const top = L === LAYOUT_BIG || L === LAYOUT_TERTIARY || L === LAYOUT_VERGE || L === LAYOUT_PAVER ? KERB_H : 0.07;
+      const grassy = L === LAYOUT_GRASS || L === LAYOUT_GRASS_T;
+      const top = L === LAYOUT_BIG || L === LAYOUT_TERTIARY || L === LAYOUT_VERGE || L === LAYOUT_PAVER || grassy ? KERB_H : 0.07;
+      if (median && mediansOn && plantedMedian(strip, i0, i1)) return;
       if (median) {
         // Median: a kerb and a strip of raised concrete, painted in alternating blocks unless on the Low preset.
         const mw = Math.min(0.55, L.lip);
@@ -184,7 +211,7 @@ export function streetEdges(
         return;
       }
       // street fix 5 (`bwkerb`): the kerb of a main road is painted white with black blocks, as its median's is
-      const painted = !low && ((L === LAYOUT_BIG && type !== 'tertiary' && bwKerbEnabled()) || L === LAYOUT_VERGE || L === LAYOUT_PAVER);
+      const painted = !low && (((L === LAYOUT_BIG || L === LAYOUT_GRASS) && type !== 'tertiary' && bwKerbEnabled()) || L === LAYOUT_VERGE || L === LAYOUT_PAVER);
       strip(out.solid, 0, 0, 0, top, painted ? KERB_WHITE : KERB, false, -1);
       strip(out.solid, 0, top, L.kerb, top, painted ? KERB_WHITE : KERB, true);
       if (painted) blocks(i0, i1, L.kerb);
@@ -201,6 +228,14 @@ export function streetEdges(
         return;
       }
       if (L === LAYOUT_KERB) { strip(out.solid, L.kerb, top, L.kerb, 0, KERB, false, 1); return; }
+      if (grassy) {
+        // street fix round 3 (`verges`): grass from the kerb to the reach, and on some roads a clipped hedge along it
+        strip(out.solid, L.kerb, top, L.kerb, 0, KERB, false, 1);
+        strip(out.floor, L.kerb, 0.04, L.lip, 0.04, GRASS, true);
+        if (hash(r.id, 31 + sgn) < 0.5) hedges(i0, i1, L.lip - 1.2, L.lip - 0.5, 0.82, 7, 15, 2.5, 8);
+        else if (!low) shrubs(i0, i1, L.lip - 0.95, 0.5, 14, 30, false);
+        return;
+      }
       if (L === LAYOUT_PAVER) {
         // pavers from the kerb to the lawn, a plain edge at the back
         strip(out.paving, L.kerb, top - 0.012, L.path, top - 0.012, PAVER, true);
@@ -218,6 +253,118 @@ export function streetEdges(
       strip(out.solid, L.drain, top - 0.012, L.lip, top - 0.012, LIP, true);
       if (!low) strip(out.solid, L.lip, top - 0.012, L.lip, 0, LIP, false, 1);
       covers(L, i0, i1, top);
+    }
+
+    /** Points along the run at arc length s (from sample i0) and lateral offset d: [x, z, tangent x, tangent z]. */
+    function along(i0: number, i1: number): { len: number; at: (s: number, d: number) => [number, number, number, number] } {
+      const cum = [0];
+      for (let i = i0 + 1; i <= i1; i++) cum.push(cum[cum.length - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z));
+      const len = cum[cum.length - 1];
+      return {
+        len,
+        at: (s, d) => {
+          let k = 1;
+          while (k < cum.length - 1 && cum[k] < s) k++;
+          const t = Math.max(0, Math.min(1, (s - cum[k - 1]) / (cum[k] - cum[k - 1] || 1))), [ax, az] = at(d, i0 + k - 1), [bx, bz] = at(d, i0 + k);
+          const l = Math.hypot(bx - ax, bz - az) || 1;
+          return [ax + (bx - ax) * t, az + (bz - az) * t, (bx - ax) / l, (bz - az) / l];
+        },
+      };
+    }
+
+    /**
+     * Street fix round 3: clipped hedge pieces between lateral offsets d0 and d1, `h` tall, `seg0`..`seg1` metres long with
+     * gaps of `gap0`..`gap1`, laid as boxes of about 4 m that follow the run.
+     */
+    function hedges(i0: number, i1: number, d0: number, d1: number, h: number, seg0: number, seg1: number, gap0: number, gap1: number): void {
+      const A = along(i0, i1);
+      let s = hash(r.id, 41 + sgn) * gap1, k = 0;
+      while (s < A.len - 2) {
+        const e = Math.min(A.len - 0.5, s + seg0 + hash(r.id, 50 + k) * (seg1 - seg0));
+        for (let a = s; a < e - 0.2; a += 4) {
+          const b = Math.min(e, a + 4), [x, z, tx, tz] = A.at((a + b) / 2, (d0 + d1) / 2);
+          const f = new Fr(out.solid, x, ground(x, z), z, tx, tz), hl = (b - a) / 2 + 0.02, hw2 = (d1 - d0) / 2, top2 = h + (hash(k, Math.round(a)) - 0.5) * 0.1;
+          const v = hash(k * 13 + Math.round(a), r.id), body = hedgeC.copy(HEDGE[0]).lerp(HEDGE[1], v * 0.5);
+          if (low) { f.box(-hl, hl, -hw2, hw2, 0, top2, body); continue; }
+          // a clipped hedge's top is rounded: the body, then a bevel all round to a lighter, sunlit top
+          const sh = Math.min(0.16, hw2 * 0.45), cut = top2 - sh, il = hl - sh * 0.8, iw = hw2 - sh;
+          f.box(-hl, hl, -hw2, hw2, 0, cut, body);
+          const bev = hedgeB.copy(body).lerp(HEDGE[1], 0.5), tp = hedgeT.copy(HEDGE[1]).lerp(HEDGE_SUN, v * 0.4);
+          f.poly([[-hl, -hw2, cut], [hl, -hw2, cut], [il, -iw, top2], [-il, -iw, top2]], bev);
+          f.poly([[hl, hw2, cut], [-hl, hw2, cut], [-il, iw, top2], [il, iw, top2]], bev);
+          f.poly([[hl, -hw2, cut], [hl, hw2, cut], [il, iw, top2], [il, -iw, top2]], bev);
+          f.poly([[-hl, hw2, cut], [-hl, -hw2, cut], [-il, -iw, top2], [-il, iw, top2]], bev);
+          f.poly([[-il, -iw, top2], [-il, iw, top2], [il, iw, top2], [il, -iw, top2]], tp);
+        }
+        s = e + gap0 + hash(r.id, 60 + k) * (gap1 - gap0);
+        k++;
+      }
+    }
+
+    /** Street fix round 3: round shrubs (and on medians palms and cordylines) at lateral offset d, every gap0..gap1 m. */
+    function shrubs(i0: number, i1: number, d: number, r0: number, gap0: number, gap1: number, mixed: boolean): void {
+      const A = along(i0, i1);
+      for (let s = 2 + hash(r.id, 71 + sgn) * gap0, k = 0; s < A.len - 1; s += gap0 + hash(r.id, 80 + k) * (gap1 - gap0), k++) {
+        const [x, z, tx, tz] = A.at(s, d), f = new Fr(out.solid, x, ground(x, z), z, tx, tz), v = hash(k, r.id + sgn), kind = mixed ? (v < 0.55 ? 0 : v < 0.82 ? 1 : 2) : 0;
+        const rr = r0 * (0.8 + 0.4 * hash(k, 7)), hh = rr * 2.1;
+        if (kind === 0) {
+          f.cyl(0, 0, 0, hh * 0.5, rr * 0.72, rr, 7, SHRUB[k % 3], false);
+          f.cyl(0, 0, hh * 0.5, hh * 0.86, rr, rr * 0.78, 7, SHRUB[(k + 1) % 3], false);
+          f.cyl(0, 0, hh * 0.86, hh, rr * 0.78, rr * 0.3, 7, SHRUB[k % 3]);
+        } else if (kind === 1) {
+          // a bushy palm: two stems, arching fronds (the planting of Jalan Padungan east's median, district/PadunganEastMesh.ts)
+          const ph = 2.6 + 1.4 * hash(k, 9), turn = v * 6.28;
+          for (let si = 0; si < 2; si++) {
+            const sa = si ? 0.35 : -0.25, sb = si ? -0.25 : 0.2, hs = ph * (si ? 0.55 : 0.75);
+            f.cyl(sa, sb, 0, hs, 0.09, 0.07, 4, STEM, false);
+            for (let j = 0; j < 6; j++) {
+              const u = turn + si + (j / 6) * 6.283, cx = Math.cos(u), cz = Math.sin(u), rf = 1.3 + 0.4 * hash(k + si, j), w = 0.2 * rf;
+              const m: [number, number, number] = [sa + cx * rf * 0.55, sb + cz * rf * 0.55, hs + rf * 0.42], t: [number, number, number] = [sa + cx * rf, sb + cz * rf, hs + rf * 0.05];
+              f.poly([[sa - cz * w * 0.4, sb + cx * w * 0.4, hs], [sa + cz * w * 0.4, sb - cx * w * 0.4, hs], [m[0] + cz * w, m[1] - cx * w, m[2]], [m[0] - cz * w, m[1] + cx * w, m[2]]], PALM[j % 2]);
+              f.poly([[m[0] - cz * w, m[1] + cx * w, m[2]], [m[0] + cz * w, m[1] - cx * w, m[2]], t], PALM[(j + 1) % 2]);
+            }
+          }
+        } else {
+          // a tuft of stiff dark red blades (cordyline)
+          for (let j = 0; j < 8; j++) {
+            const inner = j % 2 === 1, u = v * 6.28 + (j / 8) * 6.283, lean = inner ? 0.3 : 0.9, bh = 1.1 * (inner ? 1 : 0.7), cx = Math.cos(u), cz = Math.sin(u), w = 0.12;
+            f.poly([[cx * 0.06 - cz * w, cz * 0.06 + cx * w, 0.1], [cx * 0.06 + cz * w, cz * 0.06 - cx * w, 0.1], [cx * 0.5 * lean, cz * 0.5 * lean, bh]], CORDY[j % 2]);
+          }
+        }
+      }
+    }
+
+    /**
+     * Street fix round 3 (`medians`): the median side of a dual carriageway, where the gap to the other carriageway is wide
+     * enough: a painted kerb, grass to the gap's middle, a clipped hedge behind the kerb with breaks, and where wide a row
+     * of shrubs, bushy palms and cordylines on this half (south-rock-05, west-satok-east-01, Jalan Padungan east). Returns
+     * false (the plain median is drawn) where the gap is narrower than 2.4 m.
+     */
+    function plantedMedian(strip: (buf: GeoBuf, d0: number, h0: number, d1: number, h1: number, c: THREE.Color, up: boolean, face?: number) => void, i0: number, i1: number): boolean {
+      // the gap to the next carriageway at every sample, probed outward (half a metre steps, at most 16 m)
+      const half: number[] = [];
+      for (let i = i0; i <= i1; i++) {
+        let g = 16;
+        for (let d = 0.6; d < 16; d += 0.5) { const [qx, qz] = at(d, i); if (blocked(qx, qz)) { g = d; break; } }
+        half.push(g / 2);
+      }
+      const sorted = [...half].sort((a, b) => a - b), mid = sorted[sorted.length >> 1];
+      if (mid < 1.2) return false;
+      strip(out.solid, 0, 0, 0, KERB_H, KERB, false, -1);
+      strip(out.solid, 0, KERB_H, 0.16, KERB_H, low ? KERB : KERB_WHITE, true);
+      strip(out.solid, 0.16, KERB_H, 0.16, 0, KERB, false, 1);
+      if (!low) blocks(i0, i1, 0.16);
+      // grass to the middle of the gap (each carriageway lays its own half; they meet in the middle)
+      let pa = -1, pb = -1;
+      for (let k = 0; k <= i1 - i0; k++) {
+        const i = i0 + k, [ax, az] = at(0.16, i), [bx, bz] = at(Math.max(0.3, half[k] + 0.05), i);
+        const a = out.floor.vert(ax, ground(ax, az) + 0.04, az, 0, 1, 0, GRASS), b = out.floor.vert(bx, ground(bx, bz) + 0.04, bz, 0, 1, 0, GRASS);
+        if (k > 0) { out.floor.triUp(pa, pb, b); out.floor.triUp(pa, b, a); }
+        pa = a; pb = b;
+      }
+      if (mid >= 1.6) hedges(i0, i1, 0.5, 1.05, 0.72, 10, 22, 1.5, 4);
+      if (mid >= 2.4) shrubs(i0, i1, mid - 0.55, 0.55, 7, 13, true);
+      return true;
     }
 
     /** Slab covers over the drain: a few slabs in a row, at an interval that differs from road to road. */
@@ -393,4 +540,25 @@ export function stopLine(r: RoadData, pts: Sample[], hw: number, end: 0 | 1, cro
   const p = (lat: number, along: number): number => marks.vert(cx + tz * lat + tx * along, y, cz - tx * lat + tz * along, 0, 1, 0, PAINT_WHITE);
   const v0 = p(a, -0.3), v1 = p(b, -0.3), v2 = p(b, 0), v3 = p(a, 0);
   marks.triUp(v0, v1, v2); marks.triUp(v0, v2, v3);
+  // street fix round 3 (`medians`): yellow rumble bars across the approach of a main road before the junction
+  // (south-penrissen-08, north-kampung-lorong-merdeka-05): seven bars 0.3 m wide, 1.2 m apart, from 12 m before the line
+  const type = ROAD_TYPES[r.t];
+  if (!genEnabled('medians') || (type !== 'trunk' && type !== 'primary' && type !== 'secondary') || total < back + 34) return;
+  /** The centre line `dist` metres back from the node along the samples: position, height and direction of travel. */
+  const at = (dist: number): [number, number, number, number, number] => {
+    let left = dist;
+    for (let k = 1; k < n; k++) {
+      const p0 = end ? pts[n - k] : pts[k - 1], q0 = end ? pts[n - 1 - k] : pts[k], l2 = Math.hypot(q0.x - p0.x, q0.z - p0.z);
+      if (l2 >= left && l2 > 1e-3) { const t = left / l2, dx = (p0.x - q0.x) / l2, dz = (p0.z - q0.z) / l2; return [p0.x + (q0.x - p0.x) * t, p0.z + (q0.z - p0.z) * t, p0.y + (q0.y - p0.y) * t, dx, dz]; }
+      left -= l2;
+    }
+    const q0 = end ? pts[0] : pts[n - 1];
+    return [q0.x, q0.z, q0.y, tx, tz];
+  };
+  for (let k = 0; k < 7; k++) {
+    const [bx, bz, by, dx, dz] = at(back + 12 + k * 1.2), yy = by + 0.025;
+    const q = (lat: number, al: number): number => marks.vert(bx + dz * lat + dx * al, yy, bz - dx * lat + dz * al, 0, 1, 0, PAINT_YELLOW);
+    const w0 = q(a + 0.15, -0.15), w1 = q(b - 0.1, -0.15), w2 = q(b - 0.1, 0.15), w3 = q(a + 0.15, 0.15);
+    marks.triUp(w0, w1, w2); marks.triUp(w0, w2, w3);
+  }
 }

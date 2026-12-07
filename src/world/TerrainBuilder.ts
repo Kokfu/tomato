@@ -8,6 +8,7 @@ import { stationOfChunk } from './district/props.ts';
 import { roadsEnabled, roadWidthCm, ROAD_DEEP_TUNNEL } from './roadsFlag.ts';
 import { paintAirfield } from './district/airport.ts';
 import { canopyEnabled, crownRadius, decodeCanopy } from './canopy.ts';
+import { kampungLane } from './roadside.ts';
 import { realMapEnabled, decodeLandCover, vegLayer, bareLayer, builtLayer, LC_COLOURS, LC_NODES, LC_STEP, type LandCoverNode } from './landcover.ts';
 
 /**
@@ -97,14 +98,14 @@ function* groundTexture(data: ChunkData, size: number): Generator<void, THREE.Ca
   for (const r of data.roads) {
     if (r.f & 3 || (trueRoads && (r.f & ROAD_DEEP_TUNNEL)) || r.p.length < 4) continue; // bridges and tunnels have no ground beside them
     const wCm = roadWidthCm(r);
-    const key = r.t * 4096 + Math.min(4095, Math.round(wCm / 20));
+    const key = (kampungLane(data, r) ? 1 << 22 : 0) + r.t * 4096 + Math.min(4095, Math.round(wCm / 20)); // (street fix round 3: kampung lanes apart)
     const l = roads.get(key);
     if (l) l.push(r); else roads.set(key, [r]);
   }
-  const strokeRoads = (width: (type: RoadType, w: number) => number, colour: (type: RoadType) => string, alpha = 1) => {
+  const strokeRoads = (width: (type: RoadType, w: number, kampung: boolean) => number, colour: (type: RoadType) => string, alpha = 1) => {
     g.globalAlpha = alpha;
     for (const list of roads.values()) {
-      const type = ROAD_TYPES[list[0].t], w = width(type, roadWidthCm(list[0]) / QUANT);
+      const type = ROAD_TYPES[list[0].t], w = width(type, roadWidthCm(list[0]) / QUANT, kampungLane(data, list[0]));
       if (w <= 0) continue;
       g.strokeStyle = colour(type); g.lineWidth = w * QUANT * s;
       g.beginPath();
@@ -113,9 +114,10 @@ function* groundTexture(data: ChunkData, size: number): Generator<void, THREE.Ca
     }
     g.globalAlpha = 1;
   };
-  strokeRoads((t, w) => (ROAD_APRON[t] && ROAD_STYLE[t].major ? w + 2 * ROAD_APRON[t]! + 1.6 : 0), () => LATERITE, 0.45);
+  // (street fix round 3, `kampung`: a kampung lane meets the ground with a dusty edge and no concrete apron)
+  strokeRoads((t, w, k) => (k ? w + 1.4 : ROAD_APRON[t] && ROAD_STYLE[t].major ? w + 2 * ROAD_APRON[t]! + 1.6 : 0), () => LATERITE, 0.45);
   yield;
-  strokeRoads((t, w) => (ROAD_APRON[t] ? w + 2 * ROAD_APRON[t]! : 0), () => CONCRETE);
+  strokeRoads((t, w, k) => (ROAD_APRON[t] && !k ? w + 2 * ROAD_APRON[t]! : 0), () => CONCRETE);
   yield;
   strokeRoads((t, w) => (ROAD_STYLE[t].group === 0 || t === 'rail' ? 0 : w), (t) => (ROAD_STYLE[t].group >= 2 ? ASPHALT : '#' + ROAD_STYLE[t].color.toString(16).padStart(6, '0')));
   yield;

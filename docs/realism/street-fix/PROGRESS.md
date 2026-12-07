@@ -349,3 +349,68 @@ Phone (Low, full resolution, on-1, off-1, off-2, on-2): routes A, C, F no measur
 36 bytes a vertex, as without (half floats, packed normals); route E, three arms a side: +0.5 ms p95, uploads equal,
 medians equal. Left: that half millisecond (drawing), the district trees, open crowns, palm fronds. Not merged, not
 pushed: the owner approves both.
+
+# Round 3 (branch `claude/street-fix-3`, cut from `night/city-realism-2` at ad2391bc; 2026-12-07)
+
+Priority 1 is the repeating generator gaps, one flag each, judged blind. Every flag goes in `src/flags.ts`,
+`docs/FLAGS.md` and `LAB_FLAGS`.
+
+**Shots and judging:**
+
+- 18 cameras in `tools/dev/street-fix/gen-views.json`, with photos mapped in `gen-photo-map.json`:
+  - West: Satok, Haji Taha.
+  - South: Penrissen, Rock Road, Stutong, Zaidi Adruce.
+  - East: Song Thian Cheok, Ban Hock, Tabuan.
+  - North: the two kampung lanes, Petra Jaya and its approach.
+- 101 survey cameras in `r3-survey-views.json`.
+- Shots come from frozen production builds served by `vite preview` (so editing `src/` cannot reload a shot run), at
+  1024 x 768, `life=0`, High and Low.
+- Blind sheets come from `tools/dev/street-fix/blind-set.mts`: sides shuffled, the key kept apart, a Sonnet judge told
+  neither the change nor which side is new.
+
+## Generator flags: state
+
+| Flag | Default | Blind verdict (new : old : same) | Notes |
+|---|---|---|---|
+| `signs` | on | round 1 5:3:10, round 2 **11:0:7** | `signs/NOTES.md`; board hash remixed after round 2 |
+| `medians` | on | round 1 2:0:16, round 2 2:1:15 | `medians/NOTES.md`; preferred where a median is in frame; few views have one |
+| `kampung` | **off** (`?kampung=1`) | one round **0:3:15** | `kampung/NOTES.md`: not preferred (the laterite edge read as a stain; the paints were liked), left off; next try written there |
+| `verges` | **off** (`?verges=1`) | round 1 7:5:6, round 2 **3:8:7** | `verges/NOTES.md`: not preferred, left off; what it would need is written there |
+| `aprons` | **off** (`?aprons=1`) | not judged: nothing showed in the judged views | `aprons/NOTES.md`: second version (bays over the service aisle) not yet seen in a shot |
+| `bwkerb` on Low | not started | | |
+
+**Tests:**
+
+- Unit: 751 (741 + 10 new: `streetfix-signs.test.ts`, `streetfix-roadside.test.ts`). The only failure in the full run
+  was U1.4, the known flake under load, which passes alone.
+- Re-pinned:
+  - `c1-flag.test.ts`, chunk 0_0: +403 (signs +110, medians +293, kampung 0).
+  - `v9-arcade.test.ts`, two hashes: the city atlas grew from 20 rows to 23, which scales v by 20/23. With 20 rows the
+    old hashes hold.
+  - `flags.test.ts`: the new flag names.
+
+**Desktop Low budgets** (18 views, triangles; draw calls unchanged on every view):
+
+| Flag | Triangles |
+|---|---|
+| signs | +0 to +3.3 % |
+| medians | +0 to +0.2 % |
+
+High counts swing by tens of percent between two shots of one build, so they are not reported.
+
+**Flags awaiting the owner's approval:** `signs` and `medians` (on by default on this branch). `verges`, `aprons` and
+`kampung` stay off.
+
+**Verify** (kuching-verify, 2026-12-07):
+
+- Typecheck clean.
+- Unit tests 751.
+- Targeted e2e in Edge, all 18 passed: `district`, `landmarks`, `m5-padungan`, `m5-waterfront`, `shader-prep`, `gps`
+  on desktop-1920, `touch-lowprep` on mobile-390.
+- Production build clean.
+
+**Phone A/B owed** for `signs` and `medians` (the flags left on), into `perf-phone-15/` and `perf-phone-16/`.
+
+**Not started this round:** `bwkerb` on Low; priority 2 (the river road by the Courthouse, `gambier/GAPS.md` 8-11;
+the buildings round Padang Merdeka, `padang/GAPS.md` 6-9; the Cat Column junction, `padungan-cats/GAPS.md` 10-11);
+priority 3 (the east's leftovers).

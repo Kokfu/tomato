@@ -37,7 +37,10 @@ const INNER = process.env.V9_INNER === '1';
 // 2026-12-01 corner fix (HeritageRow planRow/addHeritageRoof): the two corner lots of adjacent district frontages share
 // one height and no gable fin is drawn up the hip, so chunk 0_1 (was 4690de4a..., 55667 tris), R2_OTHER_LOTS (was
 // f376179c...) and the 1A hashes of corner lots No 49 and No 64 (were 12676946..., ce096558...) were re-pinned.
-const V86_CHUNK_0_1 = { hash: '79ca850a2587cf40c4265436da9d53476ad97f1c5a21b8e29cf70660967ea465', tris: 56073 };
+// 2026-12-07 street fix round 3 re-pinned the chunk hash (was 79ca850a...): the city atlas grew from 20 rows to 23 (shop
+// signboards and a shop ground storey without boards), so the v of every atlas-mapped wall is scaled by 20/23. With
+// ROWS set back to 20 the old hash holds; positions, normals, colours, indices and the triangle count are unchanged.
+const V86_CHUNK_0_1 = { hash: 'ab77933e1256ae06cbe72859b7cfba81a7f8cd9c7c905b4f60a0144dec17f489', tris: 56073 };
 /** sha256 over (chunk key + chunk hash), keys sorted, of every chunk that contains buildings (503 before S2). */
 // S2: re-pinned on the grown map (1,242 chunks, OSM of 2026-11-28). On the pre-S2 data the V8.6 digest
 // '06e1f363be50d495e358d58b6f224039594d0c8ad3db03a4d0399de779eb7119' still holds with this code (checked 2026-11-28):
@@ -48,7 +51,8 @@ const V86_CHUNK_0_1 = { hash: '79ca850a2587cf40c4265436da9d53476ad97f1c5a21b8e29
 // S1 map growth (owner: "Grow both": 1,316 chunks, one row north and one column west): re-pinned; on the ca4a679 data
 // '0dffeb45858234817db905e5346e20d485f54f95571149997dbcb2951bef165a' still holds with this code (checked 2026-11-30).
 // 2026-12-01 corner fix: re-pinned (was 9c46b145...); on the same data only the district corner lots changed.
-const V86_ALL_CHUNKS = 'f510e66453a4af31022497cdd301f911ca6611b8ea6e5c679150d9553b01955d';
+// 2026-12-07 street fix round 3 re-pinned (was f510e664...): the atlas's 20 rows became 23, as for V86_CHUNK_0_1 above.
+const V86_ALL_CHUNKS = 'ddd4a83bdf4d13086615041ccd44a3c816f44a2dda2375c504441d38ff6fb699';
 
 test('v9flag: false when location is undefined, true only for ?v9=1, read once', () => {
   assert.equal(typeof (globalThis as { location?: unknown }).location, 'undefined');
