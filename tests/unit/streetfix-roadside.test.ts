@@ -11,14 +11,14 @@ import type { ChunkData } from '../../src/world/types.ts';
 const chunk = (k: string): ChunkData => JSON.parse(readFileSync(`public/data/kuching/chunks/${k}.json`, 'utf8'));
 
 test('flags: off without a page, on by default in a page, off with ?<flag>=0, in LAB_FLAGS', () => {
-  for (const f of ['medians'] as GenFlag[]) {
+  for (const f of ['medians', 'kampung'] as GenFlag[]) {
     assert.equal(genEnabled(f), false, f);
     assert.equal(parseFlags('')[f], true, f);
     assert.equal(parseFlags(`?${f}=0`)[f], false, f);
     assert.ok((LAB_FLAGS as readonly string[]).includes(f), f);
   }
-  // `aprons`, `verges` and `kampung` have no favourable blind verdict: off by default, on with ?<flag>=1
-  for (const f of ['aprons', 'verges', 'kampung'] as const) {
+  // `aprons` and `verges` have no favourable blind verdict: off by default, on with ?<flag>=1 (`kampung` won its second try)
+  for (const f of ['aprons', 'verges'] as const) {
     assert.equal(parseFlags('')[f], false, f);
     assert.equal(parseFlags(`?${f}=1`)[f], true, f);
     assert.equal(parseFlags('?lab=1')[f], false, f);

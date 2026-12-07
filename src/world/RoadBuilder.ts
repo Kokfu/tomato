@@ -5,7 +5,7 @@ import type { ChunkData, RoadData } from './types.ts';
 import { ROAD_TYPES, ROAD_STYLE } from './types.ts';
 import { GeoBuf } from './Materials.ts';
 import type { BuildContext } from './ChunkManager.ts';
-import { streetEdges, laneMarkings, stopLine, KERB_H, PAINT_WHITE } from './StreetEdges.ts';
+import { streetEdges, laneMarkings, kampungBars, stopLine, KERB_H, PAINT_WHITE } from './StreetEdges.ts';
 import { kampungLane, townAt } from './roadside.ts';
 import { pointInRing } from './CollisionWorld.ts';
 import { roadsEnabled, roadWidthCm, ROAD_DEEP_TUNNEL, ROAD_LINK, ROAD_ROUNDABOUT, ROAD_SUSPENSION } from './roadsFlag.ts';
@@ -459,6 +459,8 @@ export function* buildRoads(data: ChunkData, ctx: BuildContext, structure: GeoBu
     const yOff = bridge ? 0 : style.group === 0 ? 0.03 : unifiedAsphalt ? 0.075 : 0.06 + (ROAD_TYPES.length - r.t) * 0.002;
     const pts = samplePolyline(r, ox, oz, ctx, high ? 6 : 24, yOff);
     tmpColor.setHex(unifiedAsphalt ? UNIFIED_ASPHALT : style.color);
+    // (street fix round 3, `kampung`: a kampung lane's worn chip seal is a lighter grey, north-kampung-lorong-merdeka-02, -05)
+    if (!bridge && kampungLane(data, r)) tmpColor.multiplyScalar(1.3);
     if (type === 'steps') tmpColor.multiplyScalar(0.92);
     ribbon(bufs[unifiedAsphalt ? 3 : style.group], pts, hw, tmpColor, ox, oz, ctx, !bridge, yOff, true);
     // (street fix 12: the footbridge of Jalan Padungan east has its own structure, district/PadunganEastMesh.ts)
@@ -477,6 +479,7 @@ export function* buildRoads(data: ChunkData, ctx: BuildContext, structure: GeoBu
       const edge = off(hw);
       const edgeY = pts.map((p, i): [number, number] => (bridge ? [p.y, p.y] : [ctx.height.sample(ox + edge[i].lx, oz + edge[i].lz) + yOff, ctx.height.sample(ox + edge[i].rx, oz + edge[i].rz) + yOff]));
       laneMarkings(r, type, pts, hw, marks, off, edgeY, ctx.quality.name === 'low', blocked, ox, oz);
+      if (!bridge && kampungLane(data, r)) kampungBars(r, pts, hw, marks, edgeY); // (street fix round 3, `kampung`)
       // (a closed way, a roundabout drawn as one loop, has no end to stop at; roundabout entries use `gwl` give-way lines)
       if (!bridge && !(r.f & 2) && !(trueRoads && (r.f & ROAD_ROUNDABOUT)) && r === r0 && style.major && (r.p[0] !== r.p[r.p.length - 2] || r.p[1] !== r.p[r.p.length - 1])) {
         const n = r.p.length / 2;

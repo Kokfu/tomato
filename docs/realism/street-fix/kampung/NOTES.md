@@ -1,6 +1,7 @@
-# Street fix round 3: `kampung` (kampung lanes): OFF by default
+# Street fix round 3: `kampung` (kampung lanes): ON by default after a second try
 
-Flag `kampung`, **off by default**; `?kampung=1` turns it on. The blind judge did not prefer it, so it is left off.
+Flag `kampung`, **on by default** since the second try (below); `?kampung=0` gives the old lanes. The first try lost
+blind (0 to 3) and was left off; the second won 6 to 0.
 Code: `src/world/roadside.ts` (the lane and house tests, the paints), `RoadBuilder.ts` (no street edges on a kampung
 lane), `TerrainBuilder.ts` (no concrete apron, a dusty edge), `BuildingBuilder.ts` / `arch/TypedBuilding.ts` (paints).
 
@@ -42,7 +43,7 @@ arms): new **0**, old **3**, same 15, counting the two kampung views and the noi
 
 Sheets: `pairs/` and `pairs-low/` (the two kampung views and `pairs.jpg`).
 
-## Next try (not done)
+## Next try (as planned after the first round; done in the second try below)
 
 - Keep the paints.
 - Drop the laterite stroke.
@@ -53,3 +54,37 @@ Sheets: `pairs/` and `pairs-low/` (the two kampung views and `pairs.jpg`).
 
 - **Desktop Low** (18 views): triangles -4.4 to 0 % (no kerbs or drains on the kampung lanes), draw calls unchanged.
 - **Chunk 0_0:** 0.
+
+## Second try (second session, 2026-12-07)
+
+What changed (the paints and the lane test are as before):
+
+- **No laterite stroke**: the orange fringe the judge read as a stain is gone (`TerrainBuilder.ts`).
+- **A narrow concrete edge**, about 0.4 m a side, painted in the ground texture where the town's lanes have their wide
+  apron (north-kampung-lorong-merdeka-01, -02 show a pale concrete strip, then grass).
+- **Yellow bar groups** (`StreetEdges.ts` `kampungBars`, in the chunk's `marks` buffer): five bars 0.35 m wide, 1.2 m
+  apart, across one half of the lane, the half alternating, a group every 35 to 55 m by the lane's hash; none on a
+  lane under 30 m (north-kampung-lorong-merdeka-02, -05 show such groups). Two triangles a bar.
+- **A lighter lane surface**: the kampung lane's vertex colour times 1.3 (the photographs' worn chip seal is paler than
+  the town's asphalt).
+
+Cameras: `tools/dev/street-fix/kampung-views.json` (photos -01 to -05 and -10, from the 101-camera survey, plus
+satok-east-02 and rock-02 as controls), photos in `kampung-photo-map.json`.
+
+Sheets: `pairs-2/` (High) and `pairs-2-low/` (Low), before = `?kampung=0`, after = `?kampung=1`, same frozen build.
+
+**Blind verdict** (Sonnet judge, 8 sheets, sides shuffled with seed 917, key `blind-key-2.json`, verdict
+`verdict-blind-2.md`): **new 6, old 0, same 2** (the two controls). The judge: the new lanes have the photographs'
+painted houses and an unkerbed edge with grass to the lane; the yellow bars match. Still wrong: the lane is a smooth
+uniform grey (no patches, stains or cracks), the lanes are empty (no parked cars, motorbikes, bins, fences, plants,
+wires or poles), the houses are plain boxes without verandas or carports, the grass too clean.
+
+Scores (mine, High, 1-5): kampung views 2 -> 3 (the kerbed town lane with dull houses becomes a lane with painted
+houses, grass to the edge and the bar groups; still too clean and empty); controls 3 -> 3, unchanged.
+
+**Cost** (desktop Low, triangles drawn; draw calls unchanged): kampung views -1.6 % to -3.5 % (no kerbs and drains;
+the bars add 10 triangles a group), the controls 0. Chunk 0_0 (the c1-flag pin): 0 (no kampung lane there).
+
+**Left** (from the judge and the photographs): patched and stained lane surface, timber poles and overhead wires, fences
+and gates at the lane, verandas, carports and steps on the houses, potted plants; parked cars on the verges are the
+play code's (`src/play/`).

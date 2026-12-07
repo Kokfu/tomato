@@ -374,9 +374,9 @@ Priority 1 is the repeating generator gaps, one flag each, judged blind. Every f
 |---|---|---|---|
 | `signs` | on | round 1 5:3:10, round 2 **11:0:7** | `signs/NOTES.md`; board hash remixed after round 2 |
 | `medians` | on | round 1 2:0:16, round 2 2:1:15 | `medians/NOTES.md`; preferred where a median is in frame; few views have one |
-| `kampung` | **off** (`?kampung=1`) | one round **0:3:15** | `kampung/NOTES.md`: not preferred (the laterite edge read as a stain; the paints were liked), left off; next try written there |
+| `kampung` | **on** (`?kampung=0`) since the second try | first try 0:3:15; second try **6:0:2** | `kampung/NOTES.md`: no laterite, a narrow concrete edge, yellow bar groups, a lighter lane |
 | `verges` | **off** (`?verges=1`) | round 1 7:5:6, round 2 **3:8:7** | `verges/NOTES.md`: not preferred, left off; what it would need is written there |
-| `aprons` | **off** (`?aprons=1`) | not judged: nothing showed in the judged views | `aprons/NOTES.md`: second version (bays over the service aisle) not yet seen in a shot |
+| `aprons` | **off** (`?aprons=1`) | not judged: nothing showed in the judged views | `aprons/NOTES.md`: the bays do draw (the old debug camera looked at the sky); too thin and far for the street cameras |
 | `bwkerb` on Low | on (no new flag; `?bwkerb=0`) | **13:0:5** (Low) | `bwkerb-low/NOTES.md`; blocks in near chunks only; Low +1.2 to +5.3 % triangles in main-road views |
 
 **Tests:**
@@ -398,8 +398,8 @@ Priority 1 is the repeating generator gaps, one flag each, judged blind. Every f
 
 High counts swing by tens of percent between two shots of one build, so they are not reported.
 
-**Flags awaiting the owner's approval:** `signs` and `medians` (on by default on this branch). `verges`, `aprons` and
-`kampung` stay off.
+**Flags awaiting the owner's approval:** `signs`, `medians` and (since its second try) `kampung`, on by default on this
+branch; `bwkerb` now also on the Low preset. `verges` and `aprons` stay off.
 
 **Verify** (kuching-verify, 2026-12-07):
 
@@ -426,3 +426,22 @@ priority 3 (the east's leftovers).
 - Verify: typecheck clean, unit 752 / 752 (one new test: Low near and far), e2e 18 / 18 (`district`, `landmarks`,
   `m5-padungan`, `m5-waterfront`, `shader-prep`, `gps` on desktop-1920, `touch-lowprep` on mobile-390).
 - Phone A/B (`OFFQ='bwkerb=0'`, `perf-phone-17/`): queued after the `signs` and `medians` A/Bs; results below when in.
+
+## `kampung`, second try (second session, 2026-12-07): now ON by default
+
+- Changed: no laterite stroke; a concrete edge about 0.4 m a side; groups of five yellow bars across one half of the
+  lane every 35 to 55 m (`kampungBars`, `marks` buffer); the lane 1.3 times lighter. Paints and the lane test as before.
+- New cameras: `tools/dev/street-fix/kampung-views.json` (photos -01 to -05 and -10, two controls).
+- Blind verdict, 8 High sheets: **6 new : 0 old : 2 same** (the controls). Scores 2 -> 3 in the kampung views.
+- Desktop Low: -1.6 % to -3.5 % triangles in the kampung views, controls 0, draw calls unchanged; chunk 0_0 0.
+- Flag flipped on by default (`src/flags.ts` `resolve('kampung')`, `docs/FLAGS.md`), so it now awaits the owner's
+  approval with `signs`, `medians`.
+- Left (judge and photographs): patched lane surface, poles and wires, fences, verandas and carports, plants; parked
+  cars are the play code's.
+
+## `aprons`: why the bays did not show
+
+They draw. `shots.ts`'s `cam` looks up for a positive pitch, so the first session's top-down debug shot was of the sky.
+Seen from above at Satok (`aprons/debug/`), the bays cross the service aisle and reach about a metre past it; from the
+judged street cameras the 0.1 m lines are a pixel or less. Left off; what a judged try needs is in `aprons/NOTES.md`.
+

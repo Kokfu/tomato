@@ -424,6 +424,39 @@ export function streetEdges(
   }
 }
 
+/**
+ * Street fix round 3 (`kampung`, second try): groups of yellow bars painted across one half of a kampung lane, the
+ * lane's speed warnings (north-kampung-lorong-merdeka-02, -05): five bars 0.35 m wide, 1.2 m apart, a group every 35 to
+ * 55 m (by the lane's hash), the half alternating; none on a lane shorter than 30 m. `edgeY` as in laneMarkings.
+ */
+export function kampungBars(r: RoadData, pts: Sample[], hw: number, marks: GeoBuf, edgeY: [number, number][]): void {
+  if (pts.length < 2 || hw < 1.2) return;
+  const cum = [0];
+  for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + Math.hypot(pts[i].x - pts[i - 1].x, pts[i].z - pts[i - 1].z));
+  const len = cum[cum.length - 1];
+  if (len < 30) return;
+  let s = 8 + hash(r.id, 71) * 20, g = 0;
+  while (s < len - 12) {
+    const side = (g + Math.floor(hash(r.id, 72) * 2)) % 2 ? 1 : -1;
+    for (let k = 0; k < 5; k++) {
+      const d = s + k * 1.2;
+      let i = 1;
+      while (i < pts.length - 1 && cum[i] < d) i++;
+      const l = cum[i] - cum[i - 1] || 1, t = Math.max(0, Math.min(1, (d - cum[i - 1]) / l));
+      const tx = (pts[i].x - pts[i - 1].x) / l, tz = (pts[i].z - pts[i - 1].z) / l;
+      const cx = pts[i - 1].x + (pts[i].x - pts[i - 1].x) * t, cz = pts[i - 1].z + (pts[i].z - pts[i - 1].z) * t;
+      const [yl, yr] = edgeY[i - 1], y = Math.max(yl, yr, pts[i - 1].y + (pts[i].y - pts[i - 1].y) * t) + 0.025;
+      // one half of the lane: from the centre line to 0.35 m short of that edge
+      const a = side > 0 ? 0.15 : -(hw - 0.35), b = side > 0 ? hw - 0.35 : -0.15;
+      const q = (lat: number, al: number): number => marks.vert(cx - tz * lat + tx * al, y, cz + tx * lat + tz * al, 0, 1, 0, PAINT_YELLOW);
+      const w0 = q(a, -0.175), w1 = q(b, -0.175), w2 = q(b, 0.175), w3 = q(a, 0.175);
+      marks.triUp(w0, w1, w2); marks.triUp(w0, w2, w3);
+    }
+    s += 35 + hash(r.id, 80 + g) * 20;
+    g++;
+  }
+}
+
 /** Street fix 4: the shops of Jalan Padungan are on this side of each one-way carriageway (sign of the lateral offset). */
 const PD_SHOP_SIDE = -1;
 /**

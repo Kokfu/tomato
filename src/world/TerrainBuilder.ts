@@ -114,10 +114,11 @@ function* groundTexture(data: ChunkData, size: number): Generator<void, THREE.Ca
     }
     g.globalAlpha = 1;
   };
-  // (street fix round 3, `kampung`: a kampung lane meets the ground with a dusty edge and no concrete apron)
-  strokeRoads((t, w, k) => (k ? w + 1.4 : ROAD_APRON[t] && ROAD_STYLE[t].major ? w + 2 * ROAD_APRON[t]! + 1.6 : 0), () => LATERITE, 0.45);
+  // (street fix round 3, `kampung`, second try: a kampung lane has no laterite fringe and a narrow concrete edge, about
+  // 0.4 m a side, where the town's lanes have their apron; north-kampung-lorong-merdeka-01, -02)
+  strokeRoads((t, w, k) => (k ? 0 : ROAD_APRON[t] && ROAD_STYLE[t].major ? w + 2 * ROAD_APRON[t]! + 1.6 : 0), () => LATERITE, 0.45);
   yield;
-  strokeRoads((t, w, k) => (ROAD_APRON[t] && !k ? w + 2 * ROAD_APRON[t]! : 0), () => CONCRETE);
+  strokeRoads((t, w, k) => (k ? w + 0.8 : ROAD_APRON[t] ? w + 2 * ROAD_APRON[t]! : 0), () => CONCRETE);
   yield;
   strokeRoads((t, w) => (ROAD_STYLE[t].group === 0 || t === 'rail' ? 0 : w), (t) => (ROAD_STYLE[t].group >= 2 ? ASPHALT : '#' + ROAD_STYLE[t].color.toString(16).padStart(6, '0')));
   yield;

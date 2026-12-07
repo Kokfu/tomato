@@ -117,11 +117,11 @@ export function parseFlags(search: string, defaultOn = true): Flags {
     verges: q.get('verges') === '1',
     medians: resolve('medians'), // street fix round 3: planted medians on divided roads, yellow rumble bars before junctions (StreetEdges.ts)
     // street fix round 3: the paved walk and painted bays in front of shop rows (TypedBuilding.ts). OFF by default, on with
-    // ?aprons=1: no blind verdict yet (the bays did not show in the judged views; docs/realism/street-fix/aprons/NOTES.md)
+    // ?aprons=1: no blind verdict yet (the bays draw but are too thin to see from the judged views; aprons/NOTES.md)
     aprons: q.get('aprons') === '1',
-    // street fix round 3: kampung lanes without kerb or drain, brighter kampung houses (roadside.ts). OFF by default, on
-    // with ?kampung=1: the blind judge preferred the old lanes (0 to 3; docs/realism/street-fix/kampung/NOTES.md)
-    kampung: q.get('kampung') === '1',
+    // street fix round 3: kampung lanes without kerb or drain, a narrow concrete edge, yellow bars, a lighter lane surface
+    // and brighter kampung houses (roadside.ts); second try preferred blind 6 to 0 (docs/realism/street-fix/kampung/NOTES.md)
+    kampung: resolve('kampung'),
     trees: resolve('trees'), // street fix round 2: crown colours and shading, irregular crowns, roots and limbs, royal palms, wind (docs/realism/street-fix/trees)
     leaves: resolve('leaves'), // leaf cards: near rain-tree and round crowns break up into leaves against the sky (docs/realism/street-fix/leaves)
     canopy: resolve('canopy'), // R2: generated trees stand where the Meta / WRI canopy height map (v2) has canopy, at its heights

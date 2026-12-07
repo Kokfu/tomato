@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { GeoBuf } from '../../src/world/Materials.ts';
-import { streetEdges, KERB_H } from '../../src/world/StreetEdges.ts';
+import { streetEdges, kampungBars, KERB_H } from '../../src/world/StreetEdges.ts';
 import type { Sample, Offsets } from '../../src/world/StreetEdges.ts';
 import { ROAD_TYPES } from '../../src/world/types.ts';
 import type { RoadData, RoadType, ChunkData } from '../../src/world/types.ts';
@@ -79,6 +79,24 @@ test('bwkerb: smaller roads are untouched', () => {
     assert.deepEqual(on.solid.pos, off.solid.pos, `${type} ${q}`);
     assert.deepEqual(on.solid.col, off.solid.col, `${type} ${q}`);
   }
+});
+
+test('kampung bars: groups of five yellow bars on one half of the lane, none on a short lane', () => {
+  const long: Sample[] = Array.from({ length: 41 }, (_, i) => ({ x: i * 6, z: 100, y: 0.06 })), r = road('residential', 6);
+  const m = new GeoBuf();
+  kampungBars(r, long, 3, m, long.map(() => [0.06, 0.06]));
+  const bars = m.idx.length / 6;
+  assert.ok(bars % 5 === 0 && bars >= 15 && bars <= 35, `${bars} bars on 240 m`);
+  for (let i = 0; i < m.pos.length; i += 12) {
+    // each bar: within the lane, 0.35 m short of the edge, on one side of the centre line, over the surface
+    const zs = [0, 3, 6, 9].map((k) => m.pos[i + k + 2] - 100);
+    assert.ok(zs.every((z) => Math.abs(z) <= 2.65 + 1e-6) && (zs.every((z) => z >= 0.14) || zs.every((z) => z <= -0.14)), `bar at ${zs.map((z) => z.toFixed(2))}`);
+    assert.ok(m.pos[i + 1] > 0.06, 'over the lane');
+  }
+  assert.ok(ofColour(m, 0xe9bf2f).length === m.pos.length / 3, 'all yellow');
+  const short = new GeoBuf();
+  kampungBars(r, pts.slice(0, 5), 3, short, pts.slice(0, 5).map(() => [0, 0]));
+  assert.equal(short.idx.length, 0, 'none on 24 m');
 });
 
 test('bwkerb on the Low preset: blocks in near chunks as on Medium, a white kerb alone in far chunks', () => {
