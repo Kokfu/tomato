@@ -201,8 +201,8 @@ left is drawing more triangles and the cards' fragments, not uploads.
 
 ## What is left
 
-- The remaining ~0.5 ms p95 on route E (drawing, not uploads): fewer cards per clump on Low, or a nearer fade on
-  Low (70-120 m today), would trade some of the look for it.
+- The remaining ~0.5 ms p95 on route E (drawing, not uploads): the owner chose on 2026-12-07 to keep it rather
+  than trade the look on Low (fewer cards or a nearer fade) for it. Not owed.
 
 - The district `foliage` trees (`Dressing.ts`, the Waterfront and other hand-built places) have no cards: the same
   patch could go on the foliage material if their geometry gains `uv` / `leaf`.
