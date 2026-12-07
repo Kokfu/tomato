@@ -36,7 +36,7 @@ buffer, no new mesh or material). The paving is texture only.
 
 Typecheck clean; unit 756 / 756 (3 new in `tests/unit/streetfix-court-river.test.ts`); e2e 18 / 18 (`district`,
 `landmarks`, `m5-padungan`, `m5-waterfront`, `shader-prep`, `gps` on desktop-1920, `touch-lowprep` on mobile-390);
-build clean. Phone A/B (`OFFQ='crfix=0'`): see PROGRESS.md "Round 3".
+build clean. Phone A/B (`OFFQ='crfix=0'`, `../perf-phone-19/`): no measurable change (p95 mean of routes A, C, E, F 29.2 ms on against 29.5 off; median 17.0 against 17.1); table in PROGRESS.md "Round 3".
 
 ## Left
 

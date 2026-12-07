@@ -454,7 +454,7 @@ judged street cameras the 0.1 m lines are a pixel or less. Left off; what a judg
 - Not done: the corner bank of Main Bazaar (gambier row 9): no footprint pinned to it from one angled photograph.
 - Scores gb-04..07: 2.5 / 2.5 / 2.5 / 2.5 -> 2.5 / 3 / 3.5 / 3 (mean 2.5 -> 3.0), High and Low alike.
 - Desktop Low +0.1 % to +0.6 % triangles, draw calls unchanged. Unit 756, e2e 18 / 18, build clean.
-- Phone A/B (`OFFQ='crfix=0'`, `perf-phone-19/`): queued after perf-phone-15 to -18.
+- Phone A/B (`OFFQ='crfix=0'`, `perf-phone-19/`): no measurable change; see "Phone, 2026-12-07, third sitting".
 
 ## Phone, 2026-12-07, third sitting: `signs`, `medians`, `bwkerb` (`perf-phone-15/` to `perf-phone-17/`)
 
@@ -478,3 +478,34 @@ routes E and F is about 6 ms and 1.4 ms slower at p95 in both arms alike: a drif
 are in the phone's "other" time, not render or chunk builds), balanced by the arm order. Most triangles, on / off
 (thousand): `signs` A 451 / 449, E 592 / 594; `medians` E 593 / 589, F 168 / 164; `bwkerb` A 454 / 450, C 544 / 538,
 F 173 / 165, so the kerb blocks are seen on the routes.
+
+### The third sitting, continued: `crfix` (`perf-phone-19/`), 2026-12-07 23:10 to 00:11
+
+Run by the second session itself, same setup, build a31da05b (`dist-cr2`), `OFFQ='crfix=0'`. p95 in ms, on-1 / on-2
+against off-1 / off-2: A 36.3 / 35.6 against 34.2 / 36.7 (+0.5); C 33.2 / 33.3 against 33.1 / 33.2 (+0.1); E 29.7 / 22.2
+against 29.3 / 25.2 (-1.3); F 21.9 / 21.8 against 22.1 / 22.2 (-0.3); mean of routes 29.2 against 29.5 (-0.2); median
+17.0 against 17.1. **No measurable change.** Route E swung 22 to 30 ms between runs of one arm this late in the sitting,
+in both arms (the drift seen in bench 17); the bench routes do not pass the river road by the Courthouse (most
+triangles equal in both arms). The desktop was taking shots and building while it ran (it only serves the files).
+
+The `kampung` bench (`perf-phone-18/`, first run, order on, off, off, on) read +1.7 ms on A and +2.2 ms on E with the
+same triangle counts in both arms; it is being re-run in the reversed order (off, on, on, off) into `perf-phone-18b/`
+to tell drift from cost. Results below when in.
+
+## Priority 2b: the buildings round Padang Merdeka (second session, 2026-12-08)
+
+- Fixed under `streetfix` (`?pbfix=0` leaves it out; `padang-buildings/NOTES.md`, sheets `padang-buildings/pairs/`,
+  `pairs-low/`; `padang/GAPS.md` rows 6-9): Plaza Merdeka in tan and cream with arched windows and gabled bays (25 m,
+  the N1-M5 portal kept); the General Post Office white with round-arched openings and hooded windows; the glass block on
+  Jalan Barrack a white tower on a white podium; the beige slab the dark yellow-brown 1960s clinic with eaves over each
+  storey and a lattice band; the pastel shophouse arcade south of it a white colonial row with columns and arched windows.
+  Vertex colours in the dressing material; collision unchanged; no sign, name or logo.
+- Scores kb-03, kb-04, kb-05, kb-06, kb-07, pm-02, pm-03: 1.5 / 2 / 3 / 3.5 / 2 / 2 / 2.5 -> 2.5 / 2.5 / 3.5 / 4 / 3 / 3 /
+  3.5 (mean 2.4 -> 3.1).
+- Desktop Low +0.3 % to +2.3 % triangles in the nine views; draw calls up to +3 where chunks -1_0 and -1_-1 are near
+  (one dressing mesh each). Chunk 0_0's pin +993 (the Post Office).
+- Verify, in a clean copy of the head plus only these files (the Cat Column session was editing the shared worktree and
+  its saves reloaded the dev server mid-test in a first run): typecheck clean, unit 758, e2e 18 / 18, build clean.
+- Not done: the mall's glass canopy and round middle arch, the curved glass corner building at Jalan Barrack's north
+  end, the Post Office's portico, Jalan McDougall's kerbs and the fence with white posts.
+- Phone A/B owed (`OFFQ='pbfix=0'`).

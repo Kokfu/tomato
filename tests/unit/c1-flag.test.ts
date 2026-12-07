@@ -56,7 +56,9 @@ test('budget: chunk 0_0 grows by at most +16,487 tris (< 12 % of the 137,397 V8.
   // ?aprons=1 would add about 230. With all five off the old figure holds.
   // 2026-12-07 street fix round 3 (`bwkerb` on the Low preset, which this helper builds at detail high): the main roads'
   // kerbs and medians painted white with black blocks, 4 triangles a block, +1,476. With ?bwkerb=0 the sum without it holds.
-  assert.equal(off, 137397 + 10636 + 545 + 2922 + 144 - 604 + 78 + 228 + 2814 - 70 + 2538 + 403 + 1476, 'flag-off chunk 0_0 baseline moved');
+  // 2026-12-08 street fix round 3, priority 2b (the buildings round Padang Merdeka, under `streetfix`): the General Post
+  // Office's walls drawn by the place (arched openings, windows, cornices) in place of the typed block, +993.
+  assert.equal(off, 137397 + 10636 + 545 + 2922 + 144 - 604 + 78 + 228 + 2814 - 70 + 2538 + 403 + 1476 + 993, 'flag-off chunk 0_0 baseline moved');
   assert.ok(on - off <= 16487, `delta ${on - off}`);
   assert.ok(on - off < 0.12 * 137397);
   assert.deepEqual(ON.perChunk['0_-1'], OFF.perChunk['0_-1'], 'chunk 0_-1 must not change');
