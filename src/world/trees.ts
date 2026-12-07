@@ -172,7 +172,9 @@ function crownOf(s: CrownSpec): THREE.BufferGeometry {
       out.pos.push(x, y, z);
       // lit as part of one dome, with enough of the lobe's own roundness to tell the lobes apart; sunlit above, cool
       // below, within the lobe and over the whole crown; darker where a lobe faces the stem
-      const c = shadeAt(x, y, z, dx, dy, dz, sy, away, lx, lz, false);
+      // (a core vertex is shaded where it stands once grown back, so the core keeps the crown's gradient: shaded
+      // where it stands shrunk, it read cooler and darker than the crown without cards, near and far)
+      const c = shadeAt(lx + (x - lx) / core, ly + (y - ly) / core, lz + (z - lz) / core, dx, dy, dz, sy, away, lx, lz, false);
       out.nor.push(c[3], c[4], c[5]);
       out.col.push(c[0], c[1], c[2]);
       // (the core grows back to the crown's size far away, where the cards are gone)

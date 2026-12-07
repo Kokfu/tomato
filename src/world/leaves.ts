@@ -233,7 +233,13 @@ const FRAG_PARS = /* glsl */ `
 uniform sampler2D uLeafMap;
 varying vec4 vLeaf;`;
 /** How dark the core shows between the leaves of its atlas pattern (the crown's shaded inside). */
-export const LEAF_GAP = 0.42;
+export const LEAF_GAP = 0.65;
+/**
+ * Brightness gains, so that near crowns are not darker than far ones (blind round 1: "tops too dark"). The core's
+ * tile averages 0.74 (gaps at LEAF_GAP, leaves at 0.82 over 54 % of it; gaps at 0.42 gave near-black blotches on the cool undersides), a card's leaves 0.82: both are brought to
+ * about 0.9 of the plain crown, the gaps still reading as shade between leaves.
+ */
+export const LEAF_CORE_GAIN = 1.22, LEAF_CARD_GAIN = 1.1;
 /**
  * At the top of main(): a card's clear texel is dropped; the core takes the atlas as colour (leaves, and darker
  * gaps where the atlas is clear), fading to plain with distance as the cards do. `backCore` drops the core's back
@@ -252,7 +258,8 @@ const fragTest = (backCore: boolean, edgeOn: boolean): string => /* glsl */ `
     ${edgeOn ? `vec3 k3fn = normalize(cross(dFdx(vViewPosition), dFdy(vViewPosition)));
     k3cut = mix(0.5, 1.01, smoothstep(0.32, 0.1, abs(dot(k3fn, normalize(vViewPosition)))));` : ''}
     if (k3leaf.a < k3cut) discard;
-  } else if (vLeaf.z > 0.25) k3leaf = vec4(mix(vec3(1.0), mix(vec3(${LEAF_GAP.toFixed(2)}), k3leaf.rgb, k3leaf.a), 1.0 - vLeaf.w), 1.0);
+    k3leaf.rgb *= ${LEAF_CARD_GAIN.toFixed(2)};
+  } else if (vLeaf.z > 0.25) k3leaf = vec4(mix(vec3(1.0), mix(vec3(${LEAF_GAP.toFixed(2)}), k3leaf.rgb, k3leaf.a) * ${LEAF_CORE_GAIN.toFixed(2)}, 1.0 - vLeaf.w), 1.0);
   else k3leaf = vec4(1.0);`;
 
 function uniformsOf(shader: THREE.WebGLProgramParametersWithUniforms): void {

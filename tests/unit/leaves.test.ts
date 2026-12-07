@@ -77,6 +77,13 @@ test('far away the core grows back, about each clump, to exactly the crown witho
       core++;
     }
     assert.equal(core, pb.count, `${key}: the core is the crown before, vertex for vertex`);
+    // and it keeps the crown's colours and normals (blind round 1: shaded shrunk, the tops read too dark)
+    const ca = a.getAttribute('color'), cb = b.getAttribute('color'), na = a.getAttribute('normal'), nb = b.getAttribute('normal');
+    for (let i = 0, j = 0; i < pa.count; i++) {
+      if (l.getW(i) === 1) continue;
+      for (const [x, y] of [[ca, cb], [na, nb]]) assert.ok(Math.abs(x.getX(i) - y.getX(j)) < 1e-4 && Math.abs(x.getY(i) - y.getY(j)) < 1e-4 && Math.abs(x.getZ(i) - y.getZ(j)) < 1e-4, `${key} colour / normal ${j}`);
+      j++;
+    }
   }
 });
 
