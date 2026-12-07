@@ -48,7 +48,9 @@ test('budget: chunk 0_0 grows by at most +16,487 tris (< 12 % of the 137,397 V8.
   // 666 triangles for 516, a round-headed tree 140 or 160 for 112, a coconut palm 134 for 114), +2,814.
   // 2026-12-05 street fix round 2, place 10 (the Padang's edge reaches into this chunk east of x = 0): six very large rain
   // trees for nineteen measured tops, and a kerb with grass behind it where a footpath and a drain were, -70.
-  assert.equal(off, 137397 + 10636 + 545 + 2922 + 144 - 604 + 78 + 228 + 2814 - 70, 'flag-off chunk 0_0 baseline moved');
+  // 2026-12-07 leaf cards (`leaves`, on in this helper's page): leaf cards on the chunk's rain and round crowns (two
+  // triangles a card: about 75 on a rain tree, 26 on a round one), +2,538.
+  assert.equal(off, 137397 + 10636 + 545 + 2922 + 144 - 604 + 78 + 228 + 2814 - 70 + 2538, 'flag-off chunk 0_0 baseline moved');
   assert.ok(on - off <= 16487, `delta ${on - off}`);
   assert.ok(on - off < 0.12 * 137397);
   assert.deepEqual(ON.perChunk['0_-1'], OFF.perChunk['0_-1'], 'chunk 0_-1 must not change');

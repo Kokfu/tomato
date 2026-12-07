@@ -345,3 +345,10 @@ Real-versus-game comparison pairs and their contact sheet. Not shipped with the 
 | https://www.mapillary.com/app/?pKey=774566259895165 | addx | 2019-07-09 | Jalan Padungan |
 | https://www.mapillary.com/app/?pKey=828383044432715 | ronny_mile | 2018-05-25 | Jalan Padungan |
 | https://www.mapillary.com/app/?pKey=175886937873918 | ronny_mile | 2018-05-25 | Jalan Padungan |
+
+## Leaf cards (2026-12-07): the leaf atlas is drawn by code (no asset)
+
+The leaf texture of the `leaves` flag is not a file: `drawLeafAtlas()` in `src/world/leaves.ts` draws a 256 px
+alpha atlas at start-up (two rain-tree sprays of small paired leaflets, one cluster of broad round-tree leaves, and a
+seamless tile of leaves for the crown cores) from a fixed seed, and builds its mipmaps keeping the alpha coverage. No
+image was downloaded or copied; nothing to license.

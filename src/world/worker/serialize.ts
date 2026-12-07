@@ -240,6 +240,9 @@ export function deserializeObjects(b: SBuild, src: MaterialSource): THREE.Object
         if (n.sphere) im.boundingSphere = new THREE.Sphere(new THREE.Vector3(n.sphere[0], n.sphere[1], n.sphere[2]), n.sphere[3]);
         o = im;
       } else o = new THREE.Mesh(geos[n.geo!], mat);
+      // leaf cards (leaves.ts): a leaf crown's shadow is cut out like its cards
+      const depth = !Array.isArray(mat) && mat.userData.k3LeafDepth;
+      if (depth) (o as THREE.Mesh).customDepthMaterial = depth as THREE.Material;
     } else o = n.type === 'Group' ? new THREE.Group() : new THREE.Object3D();
     o.name = n.name;
     o.position.fromArray(n.trs, 0); o.quaternion.fromArray(n.trs, 3); o.scale.fromArray(n.trs, 7);

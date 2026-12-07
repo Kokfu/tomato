@@ -472,6 +472,7 @@ async function boot(): Promise<void> {
       let shadowWarm: THREE.Group | null = null;
       let warmGeoUv: THREE.BufferGeometry | null = null;
       let warmGeoNoUv: THREE.BufferGeometry | null = null;
+      let warmGeoLeaf: THREE.BufferGeometry | null = null;
       if (quality.name !== 'low') {
         warmGeoNoUv = new THREE.BufferGeometry();
         warmGeoNoUv.setAttribute('position', new THREE.Float32BufferAttribute([0, 0, 0, 0.2, 0, 0, 0, 0, 0.2], 3));
@@ -491,8 +492,14 @@ async function boot(): Promise<void> {
           m.frustumCulled = false;
           shadowWarm!.add(m);
         };
+        // leaf cards (world/leaves.ts): a crown carries uv and leaf attributes and casts its shadow with its own depth material
+        const leafDepth = world.materials.crown.userData.k3LeafDepth as THREE.Material | undefined;
+        warmGeoLeaf = leafDepth ? warmGeoUv.clone() : null;
+        warmGeoLeaf?.setAttribute('leaf', new THREE.Float32BufferAttribute([0, 0, 0, 0, 0.2, 0, 0, 0, 0, 0, 0.2, 0], 4));
         const addInst = (mat: THREE.Material, colored: boolean) => {
-          const im = new THREE.InstancedMesh(warmGeoNoUv!, mat, 1);
+          const leafy = mat === world.materials.crown ? warmGeoLeaf : null;
+          const im = new THREE.InstancedMesh(leafy ?? warmGeoNoUv!, mat, 1);
+          if (leafy && leafDepth) im.customDepthMaterial = leafDepth;
           im.setMatrixAt(0, idMat);
           if (colored) im.setColorAt(0, warmWhite);
           im.castShadow = true;
@@ -527,6 +534,7 @@ async function boot(): Promise<void> {
         shadowWarm.traverse((o) => { if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose(); });
         warmGeoUv?.dispose();
         warmGeoNoUv?.dispose();
+        warmGeoLeaf?.dispose();
       }
     }).finally(done);
   };

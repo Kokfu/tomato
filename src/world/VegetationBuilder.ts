@@ -20,6 +20,7 @@ import { v5Exclusion } from '../v5/geo.ts';
 import { canopyEnabled, canopyUnseen, crownRadius, decodeCanopy } from './canopy.ts';
 import { treeTone } from './landcover.ts';
 import { ROYAL_HEAD, treeKit, treesEnabled } from './trees.ts';
+import { leavesEnabled } from './leaves.ts';
 import { ROYAL_CLEAR, royalPalmSites } from './royalPalms.ts';
 import { chunkInPadang, padangRainTrees, pmEnabled } from './district/padang.ts';
 import { chunkInEast, peEnabled, peOnMedian, peRainTrees, peTrees } from './district/padunganEast.ts';
@@ -519,13 +520,25 @@ function bakeTrees(parts: { geo: THREE.BufferGeometry; matrix: THREE.Matrix4; co
   let nv = 0, ni = 0;
   for (const p of parts) { nv += p.geo.getAttribute('position').count; ni += p.geo.index!.count; }
   const pos = new Float32Array(nv * 3), nor = new Float32Array(nv * 3), col = new Float32Array(nv * 3), idx = new Uint32Array(ni);
+  // Leaf cards (leaves.ts): every vertex carries its place in the leaf atlas and its pivot in chunk space (the wood and
+  // the palms keep still: their pivot is the vertex itself)
+  const leaves = leavesEnabled(), uvs = leaves ? new Float32Array(nv * 2) : null, piv = leaves ? new Float32Array(nv * 4) : null;
   const v = new THREE.Vector3(), nm = new THREE.Matrix3();
   let o = 0, io = 0;
   for (const { geo, matrix, colour } of parts) {
     const gp = geo.getAttribute('position'), gn = geo.getAttribute('normal'), gc = geo.getAttribute('color'), gi = geo.index!.array;
+    const gu = geo.getAttribute('uv'), gl = geo.getAttribute('leaf');
     nm.getNormalMatrix(matrix);
     for (let i = 0; i < gp.count; i++) {
       v.fromBufferAttribute(gp, i).applyMatrix4(matrix).toArray(pos, (o + i) * 3);
+      if (piv) {
+        if (gl) {
+          piv[(o + i) * 4 + 3] = gl.getW(i);
+          v.set(gl.getX(i), gl.getY(i), gl.getZ(i)).applyMatrix4(matrix);
+          uvs![(o + i) * 2] = gu.getX(i); uvs![(o + i) * 2 + 1] = gu.getY(i);
+        }
+        v.toArray(piv, (o + i) * 4);
+      }
       v.fromBufferAttribute(gn, i).applyMatrix3(nm).normalize().toArray(nor, (o + i) * 3);
       // (street fix round 2: all three channels of the shape's own shading; only the first was read, so a tinted
       // gradient came out grey. The kit before `trees` stores equal channels, so it draws as it did.)
@@ -539,9 +552,11 @@ function bakeTrees(parts: { geo: THREE.BufferGeometry; matrix: THREE.Matrix4; co
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
   g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  if (uvs && piv) { g.setAttribute('uv', new THREE.BufferAttribute(uvs, 2)); g.setAttribute('leaf', new THREE.BufferAttribute(piv, 4)); }
   g.setIndex(new THREE.BufferAttribute(nv > 65535 ? idx : new Uint16Array(idx), 1));
   g.computeBoundingSphere();
-  return new THREE.Mesh(g, ctx.mats.furniture);
+  // (with leaf cards the baked trees have a material of their own, the furniture's plus the cards: no new draw call)
+  return new THREE.Mesh(g, leaves ? ctx.mats.treeBake : ctx.mats.furniture);
 }
 
 /** Trees of a nearby (high-detail) chunk: at most six instanced meshes whatever the number of trees (one baked mesh on Low). */
@@ -635,6 +650,8 @@ export function buildVegetation(data: ChunkData, ctx: BuildContext): THREE.Objec
     mesh.instanceMatrix.needsUpdate = true;
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     mesh.castShadow = mesh === crowns || mesh === tcrowns || mesh === fronds || mesh === rcrowns || mesh === yfronds;
+    // leaf cards cast leafy shadows (built in the worker: serialize.ts gives the rebuilt mesh the same material)
+    if (mesh.material === ctx.mats.crown && ctx.mats.crown.userData.k3LeafDepth) mesh.customDepthMaterial = ctx.mats.crown.userData.k3LeafDepth as THREE.Material;
     mesh.receiveShadow = mesh === rwood;
     mesh.computeBoundingSphere();
     out.push(mesh);
