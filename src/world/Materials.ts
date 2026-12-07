@@ -4,6 +4,7 @@ import { heritageAtlas } from './arch/HeritageAtlas.ts';
 import { cityAtlas, cityGlow } from './arch/CityAtlas.ts';
 import { ENV, ENV_PARS } from './env.ts';
 import { NL, ROOF, WET_PARS, fadeInHaze, litAtNight, markNoRoof, nightLightEnabled, wetGround } from './nightRain.ts';
+import { treesEnabled } from './trees.ts';
 import { signAtlas } from './arch/SignAtlas.ts';
 import { flatGroundTextures, GROUND_MEAN } from './GroundTextures.ts';
 import type { GroundTextures } from './GroundTextures.ts';
@@ -244,7 +245,50 @@ const DETAIL = {
     col = mix(col, col * vec3(1.15, 1.2, 0.8), smoothstep(0.55, 0.85, lf) * 0.5);`,
   concrete: /* glsl */ `
     col *= 0.88 + 0.2 * k3n(p.xz * 0.9 + p.y * 1.7);`,
+  // Street fix round 2 (`trees`): the leaf noise above adds the height to both axes of its two samples, so both patterns
+  // run on along one slanted line in the same vertical plane and a crown shows slanted bands. Here the two samples
+  // run on along lines well apart (about 105 degrees), so neither shows; the dark end of the noise turns cooler as
+  // the bright end turns yellower.
+  foliage2: /* glsl */ `
+    float lf = k3n(p.xz * 1.7 + vec2(p.y * 1.3, -p.y * 1.9)) * 0.55 + k3n(vec2(p.z * 4.6 - p.x * 3.1, p.y * 3.9 + p.x * 2.2)) * 0.45;
+    col *= 0.58 + 0.86 * lf;
+    col = mix(col, col * vec3(1.16, 1.18, 0.78), smoothstep(0.55, 0.85, lf) * 0.5);
+    col = mix(col, col * vec3(0.84, 0.97, 0.94), smoothstep(0.45, 0.15, lf) * 0.5);`,
+  // Street fix round 2 (`trees`): bark. Furrows run up the stem (fine across it, long along it); lichen in patches.
+  bark: /* glsl */ `
+    float bk = k3n(vec2((p.x + p.z) * 7.0, p.y * 1.1)) * 0.6 + k3n(vec2((p.x - p.z) * 19.0, p.y * 4.3)) * 0.4;
+    col *= mix(0.94, 0.58 + 0.72 * bk, 0.3 + 0.7 * fade);
+    col = mix(col, col * vec3(0.84, 0.98, 0.82), smoothstep(0.6, 0.8, k3n(p.xz * 2.1 + vec2(p.y * 0.9, -p.y * 0.6))) * 0.4 * fade);`,
 };
+
+/**
+ * Street fix round 2 (`trees`): leaves move in the wind. Vertex shader only, for the instanced crowns and fronds: a
+ * vertex sways by up to `amp` metres (more in rain), more the further it is from its stem, each tree in its own time.
+ * The frequencies are whole multiples of 2 pi / 600 s, the period ENV.uEnvTime wraps at. The leaf noise stays on the
+ * leaves: it is read at the vertex's place at rest.
+ */
+function sway<T extends THREE.Material>(mat: T, key: string, amp: number): T {
+  return patch(mat, key, (shader) => {
+    shader.uniforms.uEnvTime = ENV.uEnvTime; shader.uniforms.uRain = ENV.uRain;
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nuniform float uEnvTime;\nuniform float uRain;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        vec3 k3rest = transformed;
+        #ifdef USE_INSTANCING
+        {
+          vec3 k3o = instanceMatrix[3].xyz;
+          float k3ph = k3o.x * 0.37 + k3o.z * 0.23, k3t = uEnvTime;
+          float k3a = (length(transformed.xz) * 0.6 + max(transformed.y, 0.0) * 0.4) * ${amp.toFixed(3)} * (1.0 + 1.6 * uRain);
+          vec3 k3s = vec3(length(instanceMatrix[0].xyz), length(instanceMatrix[1].xyz), length(instanceMatrix[2].xyz));
+          vec2 k3d = vec2(sin(k3t * 1.047198 + k3ph) + 0.5 * sin(k3t * 2.303835 + k3ph * 1.7 + transformed.z * 2.0),
+                          cos(k3t * 0.837758 + k3ph * 1.3) + 0.5 * sin(k3t * 2.722714 + k3ph + transformed.x * 2.0));
+          transformed.xz += k3d * k3a / k3s.xz;
+          transformed.y += sin(k3t * 1.675516 + k3ph * 2.1 + transformed.x * 3.0) * 0.45 * k3a / k3s.y;
+        }
+        #endif`)
+      .replace('vec4 k3w = vec4(transformed, 1.0);', 'vec4 k3w = vec4(k3rest, 1.0);');
+  });
+}
 
 /**
  * N1-M6 rain on a road or pavement (inside a DETAIL block): the surface darkens, water stands in the low spots, and
@@ -452,10 +496,16 @@ export class Materials {
         .replace('#include <common>', `#include <common>${ENV_PARS}`)
         .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += diffuseColor.rgb * vec3(1.0, 0.85, 0.6) * (uNight * 0.3);');
     });
-    this.trunk = new THREE.MeshLambertMaterial({ color: 0x9a8468 }); // multiplied by each tree's bark colour
-    this.crown = withDetail(new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true }), 'foliage');
-    this.frond = withDetail(new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, side: THREE.DoubleSide }), 'foliage');
-    this.foliage = withDetail(new THREE.MeshLambertMaterial({ vertexColors: true }), 'foliage');
+    // Street fix round 2 (`trees`, trees.ts): bark with furrows and a darker root (the kit's vertex colours), the leaf
+    // noise without its slanted bands, crowns and fronds that move in the wind. (The Low preset bakes its trees into
+    // the furniture material and uses none of these.)
+    const trees = treesEnabled(), leaf = trees ? 'foliage2' : 'foliage';
+    this.trunk = trees ? withDetail(new THREE.MeshLambertMaterial({ color: 0x9a8468, vertexColors: true }), 'bark')
+      : new THREE.MeshLambertMaterial({ color: 0x9a8468 }); // multiplied by each tree's bark colour
+    this.crown = withDetail(new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true }), leaf);
+    this.frond = withDetail(new THREE.MeshLambertMaterial({ color: 0xffffff, vertexColors: true, side: THREE.DoubleSide }), leaf);
+    if (trees) { sway(this.crown, 'k3d-crown-sway', 0.05); sway(this.frond, 'k3d-frond-sway', 0.11); }
+    this.foliage = withDetail(new THREE.MeshLambertMaterial({ vertexColors: true }), leaf);
     this.furniture = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide });
     // N2-M3: `lampGlow` draws both street-lamp heads (`sig.x == 0`, warm sodium at night) and synchronised R/A/G
     // traffic-signal lenses (`sig.x >= 2`: `(jctId * 2 + group) + 2`, `sig.y`: `0 = red, 1 = amber, 2 = green`),
@@ -494,7 +544,7 @@ export class Materials {
     litAtNight(this.landmark, 'k3d-landmark-nl');
     litAtNight(this.furniture, 'k3d-furniture-nl');
     litAtNight(this.trunk, 'k3d-trunk-nl');
-    for (const m of [this.crown, this.frond, this.foliage]) litAtNight(m, 'k3d-foliage-nl');
+    for (const m of [this.crown, this.frond, this.foliage]) litAtNight(m, !trees || m === this.foliage ? 'k3d-foliage-nl' : m === this.crown ? 'k3d-crown-sway-nl' : 'k3d-frond-sway-nl');
     this.water = new THREE.ShaderMaterial({
       vertexShader: WATER_VERT,
       fragmentShader: WATER_FRAG,

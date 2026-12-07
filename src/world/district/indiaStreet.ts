@@ -17,6 +17,8 @@ import type { BuildingData, ChunkData } from '../types.ts';
 import { ARCH_CLASSES, BUILDING_KINDS, FURN, ROAD_STYLE, ROAD_TYPES } from '../types.ts';
 import { edgeOutward, hash3, insetEdges, ringArea2, unitsAlong } from '../arch/frontage.ts';
 import { m5Enabled } from './m5.ts';
+import { indiaFixEnabled } from './streetfix.ts';
+import { GB_SIGN, GB_ZEBRA, gbEnabled } from './gambier.ts';
 
 export const INDIA_KEY = '-1_-1';
 /** The mapped block on the north side of India Street (one outline, 182 m of frontage on a street that climbs 3 m). */
@@ -45,6 +47,16 @@ export const CANOPY_INSET = 6;
 export const CANOPY_EAVES = 9.6;
 export const CANOPY_RISE = 1.15;
 export const POST_R = 0.26;
+// Street fix 7 (oldtown-india-04, oldtown-market-gartak-power-08): the canopy is a flat deck of hexagon panes that runs
+// on west past the gateway "Gerbang Perpaduan" and ends in a raised lip over Jalan Market. Stations are metres along
+// the north frontage (negative: west of its end); the gate stands between the north mouth corner and the south row.
+/** How much higher than the old eaves the flat deck is; the station of its west end; the gateway's station, its centre's distance from the north line, half its span between the pier centres. */
+export const CANOPY_LIFT = 0.9, CANOPY_WEST = -30, GATE_S = -19, GATE_D = 5.65, GATE_HALF = 6.85, GATE_PIER_R = 0.42;
+/** The gateway's frame: centre, the street's direction (tx, tz) and the direction across to the south row (nx, nz). */
+export function indiaGate(): { x: number; z: number; tx: number; tz: number; nx: number; nz: number } {
+  const a = indiaSpine()[0];
+  return { x: a.x + a.tx * GATE_S + a.nx * GATE_D, z: a.z + a.tz * GATE_S + a.nz * GATE_D, tx: a.tx, tz: a.tz, nx: a.nx, nz: a.nz };
+}
 /** Stalls stand this far out from the frontage line (their middle), one per STALL_STEP metres a side. */
 export const STALL_OUT = 2.1;
 export const STALL_STEP = 7.5;
@@ -62,10 +74,14 @@ export function heroFront(id: number, edge: number): 'india' | 'gambier' | null 
 const INDIA_WALLS = [0xf4c63a, 0x3c82c8, 0x58b56e, 0xf28b3a, 0xea6f9a, 0xf6f1e4, 0x35b0ae, 0xf7e08a, 0xd9534a, 0x9a7bc9, 0xf4c63a, 0x7cc4e8];
 const GAMBIER_BLINDS = [0x3f6b4f, 0x2f5d85, 0xb9a271, 0x8a3b32, 0xc7462f, 0xd9a43a];
 /** Paint, blind and air-conditioner of one lot of a hero frontage (replaces the generic rule of arch/Shophouse.ts). */
+/** The Rock Shop (OSM node 7092437991) hangs its board on this lot of the south row; the paint of it and its two neighbours. */
+export const ROCK_SHOP: { b: number; e: number; unit: number; walls: Record<number, number> } = { b: 235772967, e: 3, unit: 6, walls: { 5: 0xb4b7ba, 6: 0x2f6fd0, 7: 0xf0883c } };
 export function heroLotStyle(id: number, edge: number, unit: number): { wall?: number; blind: number; ac: boolean } | null {
   const front = heroFront(id, edge);
   if (!front) return null;
   const h = hash3(id, edge * 17 + 5, unit);
+  // street fix 7 (oldtown-india-02, -03): The Rock Shop's lot is blue, grey corrugated sheet east of it, orange west of it
+  if (indiaFixEnabled() && id === ROCK_SHOP.b && edge === ROCK_SHOP.e && ROCK_SHOP.walls[unit] !== undefined) return { wall: ROCK_SHOP.walls[unit], blind: -1, ac: unit !== ROCK_SHOP.unit + 1 };
   if (front === 'gambier') return { blind: h % 100 < 45 ? GAMBIER_BLINDS[(h >>> 8) % GAMBIER_BLINDS.length] : -1, ac: (h >>> 14) % 2 === 0 };
   let u = unit;
   while (u > 0 && hash3(id, edge * 29 + 3, u) % 100 < 28) u--; // two or three lots under one coat of paint now and then
@@ -106,6 +122,14 @@ export function patchHeroData(data: ChunkData): void {
     const add = SOUTH_FRONTS[b.id] ?? (b.id === GAMBIER_BLOCK ? [23] : null);
     if (!add || !b.a) continue;
     b.a = { ...b.a, f: [...new Set([...b.a.f, ...add])].sort((x, y) => x - y) };
+  }
+  // street fix 8 (oldtown-gambier-02): the crossing in front of the old mosque's gate, where the mapped footway meets
+  // Jalan Gambier (the parked cars keep clear of it like of any mapped crossing)
+  if (gbEnabled()) {
+    const f = (data.furn ??= []), lx = Math.round((GB_ZEBRA.x - data.cx * CHUNK_SIZE) * QUANT), lz = Math.round((GB_ZEBRA.z - data.cz * CHUNK_SIZE) * QUANT);
+    let had = false;
+    for (let i = 0; i + 4 < f.length; i += 5) if (f[i] === FURN.zebra && f[i + 1] === lx && f[i + 2] === lz) had = true;
+    if (!had) f.push(FURN.zebra, lx, lz, GB_ZEBRA.deg, Math.round(GB_ZEBRA.w * QUANT));
   }
 }
 
@@ -156,7 +180,8 @@ export function indiaSpine(): SpineNode[] {
 /** Canopy columns: on the middle line of the street. */
 export function indiaPosts(): { x: number; z: number; s: number }[] {
   const sp = indiaSpine(), out: { x: number; z: number; s: number }[] = [];
-  for (let s = CANOPY_INSET + 3; s < INDIA_LENGTH - CANOPY_INSET - 2; s += POST_STEP) {
+  // street fix 7: two more columns carry the canopy out to the gateway
+  for (let s = CANOPY_INSET + 3 - (indiaFixEnabled() ? 2 * POST_STEP : 0); s < INDIA_LENGTH - CANOPY_INSET - 2; s += POST_STEP) {
     const a = sp.reduce((m, q) => (Math.abs(q.s - s) < Math.abs(m.s - s) ? q : m));
     out.push({ x: a.x + a.nx * a.w / 2 + a.tx * (s - a.s), z: a.z + a.nz * a.w / 2 + a.tz * (s - a.s), s });
   }
@@ -273,7 +298,10 @@ export function heroObstacles(data: ChunkData): Obstacle[] {
   if (!m5Enabled() || `${data.cx}_${data.cz}` !== INDIA_KEY) return [];
   const out: Obstacle[] = [];
   for (const p of indiaPosts()) out.push({ ring: rect(p.x, p.z, 1, 0, POST_R + 0.06, POST_R + 0.06), h: 8 });
+  if (indiaFixEnabled()) { const g = indiaGate(); for (const k of [-1, 1]) out.push({ ring: rect(g.x + g.nx * GATE_HALF * k, g.z + g.nz * GATE_HALF * k, 1, 0, GATE_PIER_R + 0.06, GATE_PIER_R + 0.06), h: 5 }); }
   for (const s of indiaStalls()) out.push({ ring: rect(s.x, s.z, s.tx, s.tz, 1.0, 0.45), h: 1.7 });
+  // street fix 8: the plinth of the floating mosque's name sign
+  if (gbEnabled()) { const a = (GB_SIGN.faces * Math.PI) / 180; out.push({ ring: rect(GB_SIGN.x, GB_SIGN.z, Math.cos(a), Math.sin(a), GB_SIGN.half, 0.7), h: 1.4 }); }
   for (const c of gambierParked(data)) out.push({ ring: c.kind === 'car' ? rect(c.x, c.z, c.tx, c.tz, 2.1, 0.88) : rect(c.x, c.z, c.tx, c.tz, 1.5, 0.75), h: c.kind === 'car' ? 1.4 : 1.1 });
   return out;
 }

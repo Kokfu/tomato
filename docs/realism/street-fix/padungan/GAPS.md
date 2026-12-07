@@ -20,8 +20,8 @@ Scope: the 400 m of dual carriageway from the bend east of the Cat Column to the
 | 8 | The south row near the gate was a run of teal, orange and yellow lots. It is cream flat-topped modern shops with air conditioners, and one brick-red block. | pd-02, -06 | Yes: 15 lots |
 | 9 | Parked cars fill the bays in every photograph. | all | No: parked cars belong to `src/play/`, which this run leaves alone |
 | 10 | Overhead cables, hanging signs, road signs, shop boards with brand artwork. | pd-02, -06 | No |
-| 11 | The Cat Column junction: the corner blocks' paint, the junction's paint and its narrow median. | pd-03, -04 | No: surveyed only |
-| 12 | The Great Cat's garden: the log edging, the low planting around the plinth, the tall conifers behind the gate. | pd-18, -19 | No |
+| 11 | The Cat Column junction: the corner blocks' paint, the junction's paint and its narrow median. | pd-03, -04 | Place 11 (`../padungan-cats/`): the corner blocks, the column and its island. The junction's paint: no |
+| 12 | The Great Cat's garden: the log edging, the low planting around the plinth, the tall conifers behind the gate. | pd-18, -19 | Place 11 (`../padungan-cats/`) |
 | 13 | The gate's inscriptions and painted beam scenes; the swept roof corners. | pd-05, -18 | No |
 
 ## Scores (1 = nothing in common, 5 = the same place at a glance)

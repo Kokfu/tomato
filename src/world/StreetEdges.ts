@@ -12,6 +12,9 @@ import { v5Exclusion } from '../v5/geo.ts';
 import { inDistrict } from './district/mainBazaar.ts';
 import { bwKerbEnabled } from './district/streetfix.ts';
 import { coveredDrain } from './district/malls.ts';
+import { padangVerge, padangVergeWidth } from './district/padang.ts';
+import { peVergeWidth } from './district/padunganEast.ts';
+import { taPaver } from './district/tunkuAbdulRahman.ts';
 import { saradiseCoveredDrain } from './district/saradise.ts';
 import { airportCoveredDrain, airportNoKerb } from './district/airport.ts';
 import { roadsEnabled, ROAD_LINK, ROAD_ROUNDABOUT } from './roadsFlag.ts';
@@ -46,6 +49,20 @@ const LAYOUT_BIG: Layout = { kerb: 0.16, path: 1.75, drain: 2.43, lip: 2.55 };
 const LAYOUT_TERTIARY: Layout = { kerb: 0.16, path: 1.6, drain: 2.28, lip: 2.4 };
 /** Service roads (car parks, back lanes): a low kerb stone only, and none on the Low preset. */
 const LAYOUT_KERB: Layout = { kerb: 0.16, path: 0.16, drain: 0.16, lip: 0.16 };
+/**
+ * Street fix round 2, place 10: the Padang Merdeka side of the roads round it. A kerb painted in black and white blocks
+ * and grass behind it: no paved footpath along the kerb, no open drain (district/padang.ts).
+ */
+const LAYOUT_VERGE: Layout = { kerb: 0.16, path: 0.16, drain: 0.16, lip: 0.16 };
+const VERGE_GRASS = new THREE.Color(0x558636);
+/** Street fix 12: the verge of Jalan Padungan east lies beside open textured grass, which the Padang's green outshines. */
+const PE_VERGE_GRASS = new THREE.Color(0x4f6f38);
+/**
+ * Street fix 13: the hotel side of Jalan Tunku Abdul Rahman: a painted kerb and 3 m of red-brown pavers, no open drain
+ * (district/tunkuAbdulRahman.ts).
+ */
+const LAYOUT_PAVER: Layout = { kerb: 0.16, path: 3.16, drain: 3.16, lip: 3.16 };
+const PAVER = new THREE.Color(0x8a5546);
 /** Residential and old-town streets: no raised footpath, the drain runs along the road edge. */
 const LAYOUT_SMALL: Layout = { kerb: 0.14, path: 0.14, drain: 0.74, lip: 0.86 };
 
@@ -113,7 +130,7 @@ export function streetEdges(
       if (!blocked(kx, kz) && !(inIsland && (inIsland(kx, kz) || inIsland(ix, iz))) && !(v5Exclusion.active && v5Exclusion.inCorridor(ox + kx, oz + kz)) && !airportNoKerb(r.id, ox + kx, oz + kz)) {
         // The widest layout that fits: clear of the next carriageway (a narrow median, a service road alongside), of
         // buildings and of water. A kerb stone alone is the last resort.
-        for (const L of type === 'service' || isLink ? [LAYOUT_KERB] : small || inDistrict(wx, wz) ? [LAYOUT_SMALL, LAYOUT_KERB] : [type === 'tertiary' ? LAYOUT_TERTIARY : LAYOUT_BIG, LAYOUT_SMALL, LAYOUT_KERB]) {
+        for (const L of type !== 'service' && !isLink && (padangVerge(ox + kx, oz + kz) || peVergeWidth(ox + kx, oz + kz) > 0) ? [LAYOUT_VERGE] : type !== 'service' && !isLink && taPaver(ox + kx, oz + kz) ? [LAYOUT_PAVER, LAYOUT_BIG, LAYOUT_SMALL, LAYOUT_KERB] : type === 'service' || isLink ? [LAYOUT_KERB] : small || inDistrict(wx, wz) ? [LAYOUT_SMALL, LAYOUT_KERB] : [type === 'tertiary' ? LAYOUT_TERTIARY : LAYOUT_BIG, LAYOUT_SMALL, LAYOUT_KERB]) {
           const [fx, fz] = at(L.lip, i), [mx, mz] = at((L.kerb + L.lip) / 2, i);
           if (blocked(fx, fz) || blocked(mx, mz) || (inIsland && (inIsland(fx, fz) || inIsland(mx, mz))) || inside(mx, mz) || inside(fx, fz) || ctx.collision.inWater(ox + fx, oz + fz)) continue;
           pick = L;
@@ -156,7 +173,7 @@ export function streetEdges(
           pa = a; pb = b;
         }
       };
-      const top = L === LAYOUT_BIG || L === LAYOUT_TERTIARY ? KERB_H : 0.07;
+      const top = L === LAYOUT_BIG || L === LAYOUT_TERTIARY || L === LAYOUT_VERGE || L === LAYOUT_PAVER ? KERB_H : 0.07;
       if (median) {
         // Median: a kerb and a strip of raised concrete, painted in alternating blocks unless on the Low preset.
         const mw = Math.min(0.55, L.lip);
@@ -167,11 +184,29 @@ export function streetEdges(
         return;
       }
       // street fix 5 (`bwkerb`): the kerb of a main road is painted white with black blocks, as its median's is
-      const painted = !low && L === LAYOUT_BIG && type !== 'tertiary' && bwKerbEnabled();
+      const painted = !low && ((L === LAYOUT_BIG && type !== 'tertiary' && bwKerbEnabled()) || L === LAYOUT_VERGE || L === LAYOUT_PAVER);
       strip(out.solid, 0, 0, 0, top, painted ? KERB_WHITE : KERB, false, -1);
       strip(out.solid, 0, top, L.kerb, top, painted ? KERB_WHITE : KERB, true);
       if (painted) blocks(i0, i1, L.kerb);
+      if (L === LAYOUT_VERGE) {
+        // grass from the kerb back to the lawn's mapped edge (the ground between is drawn as a road's apron)
+        strip(out.solid, L.kerb, top, L.kerb, 0, KERB, false, 1);
+        let pa = -1, pb = -1;
+        for (let k = 0; k < n; k++) {
+          const i = i0 + k, [ax, az] = at(L.kerb, i), pe = peVergeWidth(ox + ax, oz + az), [bx, bz] = at(L.kerb + (pe || padangVergeWidth(ox + ax, oz + az)), i), grass = pe ? PE_VERGE_GRASS : VERGE_GRASS;
+          const a = out.floor.vert(ax, ground(ax, az) + 0.04, az, 0, 1, 0, grass), b = out.floor.vert(bx, ground(bx, bz) + 0.04, bz, 0, 1, 0, grass);
+          if (k > 0) { out.floor.triUp(pa, pb, b); out.floor.triUp(pa, b, a); }
+          pa = a; pb = b;
+        }
+        return;
+      }
       if (L === LAYOUT_KERB) { strip(out.solid, L.kerb, top, L.kerb, 0, KERB, false, 1); return; }
+      if (L === LAYOUT_PAVER) {
+        // pavers from the kerb to the lawn, a plain edge at the back
+        strip(out.paving, L.kerb, top - 0.012, L.path, top - 0.012, PAVER, true);
+        strip(out.solid, L.path, top - 0.012, L.path, 0, KERB, false, 1);
+        return;
+      }
       if (L.path > L.kerb) strip(out.paving, L.kerb, top - 0.012, L.path, top - 0.012, PAVE, true);
       strip(out.solid, L.path, top - 0.012, L.path, 0.03, DRAIN_WALL, false, 1);
       // the channel: dark water line in the middle, the foot of each wall a little lighter, so it reads as a trough

@@ -12,6 +12,10 @@ Flag: `streetfix` (on by default in a browser, `?streetfix=0` = the build before
 | 3 | Old town core (file 02): Ewe Hai Street only | DONE: Ewe Hai Street rebuilt; Carpenter, China, Bishopsgate surveyed and left | 1.6 -> 3.1 (7 pairs) | 9f9270a |
 | 4 | Padungan and the east (file 03): Jalan Padungan west of the gate, the gate | DONE for that street; the Cat Column junction surveyed and left; the rest of file 03 not looked at | 2.2 -> 3.2 (6 fixed pairs; 2.1 -> 2.9 over all 8) | 7e6ae4f |
 | 5 | West, north bank, south (files 04, 05): systemic generator fixes | DONE: two generator fixes, flags `shoprows` and `bwkerb`; the other repeating gaps listed and left | blind pairs 2.8 -> 3.3 (6 pairs; after chosen 4 times, no difference twice) | 28dac78 |
+| 6 | Old town leftovers (file 02 section 6): Lebuh Wayang | DONE: the opera stage opposite the temple, the west row's six lots; Yang Choon Tai (Carpenter Street) surveyed and left | 1.5 -> 3.5 (2 fixed pairs; 2.4 -> 3.4 over all 4) | 96576f2 |
+| 7 | Old town leftovers (file 02 section 7): India Street | DONE: the hexagon-pane canopy out past a new gateway, The Rock Shop's lots, black faces at the High preset; the floor and Lorong Ban Hock left | 1.8 -> 3.1 (6 pairs) | 3cdc77a |
+| 8 | Old town leftovers (file 02 section 8): Jalan Gambier | DONE for the street: the row as one building under a green roof, the old mosque's gate, a crossing, the floating mosque's name sign; the river road by the Courthouse surveyed and left | 1.3 -> 3.3 (2 fixed pairs; 2.1 -> 2.8 over all 6) | 004b728 |
+| 9 | Old town leftovers (file 02 section 4): Jalan Bishopsgate | DONE: lanterns over the lane; the lane itself was hand-built already | 3.0 -> 3.5 (2 pairs) | 5c13d87 |
 
 ## 1. Main Bazaar shophouse row
 
@@ -56,6 +60,45 @@ Flag: `streetfix` (on by default in a browser, `?streetfix=0` = the build before
 - Scores are from a blind test this time (`tools/dev/blind-pair.ts`, sides shuffled, judged by a second model that did not know which side was which): the new build was chosen in 4 of 6 views, no difference seen in 2 (far rows, and a road where the kerb alone does not carry the likeness), the old build never.
 - Budgets: the generic-building mesh of a dense shop chunk grows from about 3,000 to about 9,000 triangles near the camera (Satok -4_3: 3,302 -> 9,172; Penrissen -5_21: 1,935 -> 4,627); far chunks are identical. The whole of a near chunk was not totalled, so the +12 % rule is not shown either way: the phone decides. No new mesh, material, texture or draw call. Unit 649 / 649 (one pinned count re-derived: chunk 0_0 +228 triangles), e2e 22 / 22 (`district`, `driving`, `landmarks`, `m5-padungan`), build OK.
 - Not done, seen in the same photographs: grass verges with hedges in place of the wide footpath beside main roads, signboards and name signs on the rows, parking in front of the rows, kampung lanes without kerb or drain, planted medians, yellow rumble bars. Tabuan Tranquility is outside the built world.
+
+## 6. Lebuh Wayang (Theatre Street)
+
+- The four photographs carry no position. Two are on this street: the stage with the green roof (placed at the east kerb opposite the Hong San Si Temple, on the street end of a mapped block) and the west row north of Jalan Ewe Hai (placed by the hostel mapped at "1 Wayang Street"). The other two are the gateway and stage of Yang Choon Tai on Carpenter Street, a finished landmark: surveyed (about 3.5 and 3), left. How each was placed: `wayang/GAPS.md`.
+- Fixed: the opera stage the street is named after, where the game drew the end of a generic shop row (green tiled roof with a dragon ridge, open front under a teal awning, cafe tables, a black tent, potted shrubs, a lantern string; a plain shed over the rest of the block); the west row's six lots from the photograph (two storeys except the brown north lot; flat-topped louvre lot, black, salmon, white with a balcony, brown). Details: `wayang/NOTES.md`.
+- Pairs: `wayang/pairs/pairs.jpg`, `wayang/pairs/<view>.jpg`. Before = `?wyfix=0`.
+- Budgets: buildings of chunk 1_0 54,108 -> 51,266 triangles (-5.3 %), the stage 1,171 triangles in the existing dressing mesh; no new material, texture or draw call. Unit 653 / 653, e2e 12 / 12 (`district`, `landmarks`, `m5-carpenter`, `m5-waterfront`), build OK.
+- Phone A/B (`OFFQ=wyfix=0`, `perf-phone-8/`, 2026-12-07): no measurable change on the bench routes; see "Phone, 2026-12-07" near the end.
+- The corner lot is drawn yellow (its other face in a 2024 photograph); the 2015 photograph of this face shows it pink.
+- Not built: the multi-storey car park behind the stage as a car park (it is a windowed tower block in the game; the generator has no car-park building), the 2015 boards of the row, street clutter, the east row (no photograph).
+
+## 7. India Street
+
+- A hand-built place already (night 1), so it was surveyed first from the six photographs' viewpoints and changed only where a photograph shows a clear gap. The full list: `india/GAPS.md`.
+- The survey's first finding was not about India Street: at the High preset the canopy, its columns and the stalls drew black. The ambient-occlusion pass read every face whose stored normal points away from the camera as fully occluded. Fixed in the pass's normal material (`src/v5/pipeline.ts`); it also repairs a black gable on Lebuh Wayang. On nine views outside India Street 0.0 to 1.9 % of the pixels got clearly brighter and nothing else changed. This is very likely the cause of the rain tree's crown drawing black from below (the open item of place 4); that was not rechecked.
+- Fixed from the photographs: the canopy is a flat deck of hexagon panes in a white frame (pale green, with yellow, green and dark panes) instead of a cloth vault; it runs 36 m further west, over the gateway, and ends in a raised lip over Jalan Market; two more columns carry it, and every column has four lower boughs; the gateway "Gerbang Perpaduan" stands in the west mouth (orange piers, yellow beam over a blue arch, honeycomb grilles, name board, tiled roof); The Rock Shop's lot is blue between a grey and an orange lot. Details: `india/NOTES.md`.
+- Pairs: `india/pairs/pairs.jpg`, `india/pairs/<view>.jpg`. Before = `?infix=0` (which also puts the black faces back).
+- Budgets: chunk -1_-1 at High, canopy 880 -> 5,256 triangles in the lane-marking mesh (2,072 at Low), structure 7,814 -> 8,566; no new material, texture or draw call. Unit 658 / 658, e2e 11 / 11 (`m5-india`, `district`, `landmarks`), build OK.
+- Phone A/B (`OFFQ=infix=0`, `perf-phone-9/`, 2026-12-07): no measurable change on the bench routes; see "Phone, 2026-12-07" near the end. The Low preset has no ambient occlusion, so on the phone this measures the canopy (+1,192 triangles at Low) and the gateway only.
+- Not built: the script "India Street Pedestrian Mall" in the arch, the floor's tile pattern, Lorong Ban Hock's stalls and sign, The Rock Shop's full-width fascia, the columns as clusters of tubes.
+
+## 8. Jalan Gambier
+
+- The Gambier row is part of the hand-built India Street place (night 1), so it was surveyed first from the photographs' viewpoints. Seven photographs: one shows the row (24 m of it, square on), one the floating mosque's name sign, four the river road by the Courthouse, one (2009) the inside of a derelict market shed 450 m to the west. The full list: `gambier/GAPS.md`.
+- Fixed from the photograph of the row: it was a string of different shophouses with a parapet and an orange roof per lot; it is one building under one low roof of pale green sheet with a deep eave, red-brown piers, louvred openings under flat arches on the upper floor, pent roofs of clay tile or blue sheet over the pavement. The old mosque's gate stands in it (white portal, pointed green doorway, tiled panel with a medallion, curved board between two finials) on the lot at the mapped crossing; the boards and the white balustrade beside the gate are the photographed ones (boards are blank panels); a crossing is painted on the carriageway. The row is 6.1 m to the eave now (8.2 m before). Details: `gambier/NOTES.md`.
+- The same form is carried along the whole Gambier frontage (about 270 m) by rule: only the 24 m around the gate are in a photograph.
+- Fixed from the second photograph: the name sign of the floating mosque (cream plinth, three steel panels, a rail of letters, shrubs) on the riverside lawn. Its position is Approximate.
+- Pairs: `gambier/pairs/pairs.jpg`, `gambier/pairs/<view>.jpg`. Before = `?gbfix=0`.
+- Budgets: the block's row 4,714 -> 4,854 triangles near (232 -> 370 far), its roof 101 -> 127, the name sign 510 in the place's dressing mesh; no new material, texture or draw call. Unit 663 / 663, e2e 11 / 11 (`m5-india`, `district`, `landmarks`), build OK.
+- Phone A/B (`OFFQ=gbfix=0`, `perf-phone-10/`, 2026-12-07): no measurable change on the bench routes; see "Phone, 2026-12-07" near the end.
+- Not built: nose-in parking on an apron (the mapped carriageway has none), lettering, and everything on the river road by the Courthouse: white tents where the game draws four small houses by Square Tower, the white bank on Main Bazaar's corner (a grey block in the game), the stone-paved square (lawn in the game), the Brooke Memorial.
+
+## 9. Jalan Bishopsgate: the lanterns
+
+- The lane is hand-built (night 1) and read about 3.5 in place 3's survey; the one gap its two photographs show is the lanterns. Added: six lines of five red lanterns from row to row down to Main Bazaar, four larger ones by the west row at the Carpenter Street end, one line of small lamps above them. Details: `bishopsgate/NOTES.md`, gap list: `bishopsgate/GAPS.md`.
+- Pairs: `bishopsgate/pairs/pairs.jpg`, `bishopsgate/pairs/<view>.jpg`. Before = `?bgfix=0`.
+- Budgets: 918 triangles over two chunks in the existing dressing mesh; no new material, texture or draw call. Unit 666 / 666, e2e 11 / 11 (`district`, `landmarks`, `m5-carpenter`), build OK.
+- Phone A/B (`OFFQ=bgfix=0`, `perf-phone-11/`, 2026-12-07): no measurable change on the bench routes; see "Phone, 2026-12-07" near the end.
+- The photographs are from May 2015: whether the lanterns hang all year, and today, they do not show. Not built: hanging signboards, the lamp on its arm.
 
 ## Phone (Huawei, Low, full resolution, routes A, C, E, F; `perf-phone-1/`)
 
@@ -105,10 +148,10 @@ Order on-1, off-1, off-2, on-2 (off = `?streetfix=0`). p95 frame time in ms; the
 
 ## What is left
 
-- Old town: Wayang Street, India Street, Jalan Gambier (not looked at); Bishopsgate has no lantern string yet.
+- Old town: the river road by the Courthouse (gambier-04 to -07: tents by Square Tower, the white bank on the corner, the paved square, the Brooke Memorial) and nose-in parking on Jalan Gambier (section 8 above); on Lebuh Wayang the car park behind the stage and the east row; on India Street the floor, Lorong Ban Hock and the arch's script (section 7 above); the phone A/B of places 6 to 9 was owed when this was written and was run on 2026-12-07 (no measurable change; "Phone, 2026-12-07" near the end).
 - Padungan: the Cat Column junction, the rest of file 03 (section 4 above).
 - West, north bank, south: the repeating gaps not fixed (section 5 above); the painted kerb on the Low preset; a phone measurement in a dense shop district (no bench route goes through one).
-- City-wide: a rain tree's crown draws black from directly below.
+- City-wide: a rain tree's crown drew black from directly below; place 7's fix at the High preset very likely cures it, not rechecked.
 - Waterfront: see the list above.
 - Main Bazaar: street clutter (cables, banners, hanging signs), board artwork, the plaster ornament of Nos 32 and 45, the side-street face of the corner block.
 
@@ -120,4 +163,167 @@ Order on-1, off-1, off-2, on-2 (off = `?streetfix=0`). p95 frame time in ms; the
 - Waterfront: the positions of the eight placed structures (good to about 8 m), and whether the 2019 kiosks still stand.
 - Jalan Padungan: the lots west of the white block, the number and stations of lantern strings and trees.
 - Which shop lot has which paint (drawn from the photographed paints by a hash), and whether every secondary road's kerb is painted.
-- Scores of places 1 to 4 are the author's own reading of before | after | photograph, not a blind test; place 5's six pairs were judged blind.
+- Lebuh Wayang: that the stage stands exactly on the street end of the mapped block (placed from what is behind it in the photographs), what the rest of that block is, the row's paints today (the photograph is from 2015).
+- India Street: where exactly the gateway stands and how far the canopy reaches over Jalan Market (the photographs' positions are metres off); the canopy's east end (no photograph).
+- Jalan Gambier: whether the row outside the photographed 24 m looks the same; where the gate stands to better than a lot (the mapped lane meets the road 16 m east of the mapped crossing); where the floating mosque's name sign stands; what stands on the old market shed's site today.
+- Jalan Bishopsgate: how many lines of lanterns there are and where, and whether they hang all year (the photographs are from May 2015).
+- Scores of places 1 to 4 and 6 to 9 are the author's own reading of before | after | photograph, not a blind test; place 5's six pairs were judged blind.
+
+# Round 2 (the night of 2026-12-05)
+
+Branch `claude/street-fix-2`, in its own worktree, cut from `night/city-realism-2` at bd84342. Nothing merged into `night/city-realism-2` or `main`, nothing pushed. Flag for the trees: `trees` (`docs/FLAGS.md`).
+
+**Read this first: the base.** The round-2 brief was written as if round 1 had stopped after place 5. It had not: places 6 to 9 (Lebuh Wayang, India Street, Jalan Gambier, the Bishopsgate lanterns) were done on `claude/street-fix`, local and unmerged. This branch was cut from `night/city-realism-2` as the brief says and `claude/street-fix` was then merged into it (1ee7260a, no conflicts), so round 2 stands on places 1 to 9. Merging `claude/street-fix-2` therefore brings `claude/street-fix` with it; `claude/street-fix` needs no merge of its own.
+
+## Round 2 at a glance
+
+| # | What | State | Commit |
+|---|---|---|---|
+| R2-1 | Bug: Jalan Ewe Hai's traffic drove along the old centre line | Fixed | ba158c90 |
+| R2-2 | Bug: a rain tree's crown black from below | Fixed (the cause was cured by place 7; now tied to `trees` as well) | with R2-3 |
+| R2-3 | The trees package (`trees`) | Done; blind verdict in; phone A/B: no measurable change | 49fa5546 |
+| 10 | The edge of Padang Merdeka | Done (trees, kerb, lamps); buildings left; phone A/B: no measurable change | c5a82b58 |
+| 11 | The Cat Column junction and the Great Cat's garden | Done; phone A/B: no measurable change | 4840090b |
+| 12 | Jalan Padungan east of the gate (the dual carriageway) | Done (trees, median, kerb, lamps, footbridge, shelters); buildings left; phone A/B: no measurable change | 755053f1 |
+| 13 | Jalan Tunku Abdul Rahman's hotel side and the Tua Pek Kong temple's wall | Done (paver footpath, rail, hedge, palms, tower, temple wall); the temple model and the podium left; phone A/B: no measurable change | 3188d911 |
+| 14 | The two temples of the east (Kaliamman, Lim Fah San's gate and wall) | Done (wall, gate, towers, hall; gate, compound wall, fence); Lim Fah San's halls left; phone A/B: no measurable change | 13ebfa21 |
+
+## R2-1. Jalan Ewe Hai: traffic on the redrawn street
+
+- Two causes, both fixed. (a) `drive-graph.json` still carried the mapped centre line, up to 2.9 m north of the carriageway place 3 drew. `patchEweHaiGraph` (`src/world/district/eweHaiGraph.ts`) replaces that one edge's shape with the redrawn line when the car graph is loaded (`src/ui/Router.ts`); the file on disk is untouched, and with `?ehfix=0` or `?streetfix=0` nothing is patched. (b) Traffic keeps left of a one-way road's centre line by a quarter of its width when the road is 6.2 m or wider; Ewe Hai is 7.4 m between kerbs but only 3.4 m between its parking bays, so cars drove in the north bays. `ehLaneWidth` gives the traffic the lane's width there.
+- Measured in the running game (`tools/dev/street-fix/eh-traffic.mts`, 90 s of traffic): before, vehicles 0.51 to 2.86 m north of the lane's centre; after, within 0.04 m of it.
+- Proof that nothing else moved (`tests/unit/streetfix-ewehai-graph.test.ts`, 7 tests): only edge 1054 changes and its end nodes do not; a GPS route through the street, every job and every ride stop resolve as before; 200 city-wide trips have identical routes and lengths apart from the 3 that use the street (shorter by the line's 1.2 m).
+
+## R2-2 and R2-3. The trees
+
+Notes: `trees/NOTES.md`; gap list, scores and both blind rounds: `trees/GAPS.md`; sheets: `trees/pairs/pairs.jpg` (High), `trees/pairs-low/pairs.jpg` (Low).
+
+- Built from the plan on `antigravity/trees-plan` (options A, B, D, the royal palm, the wind); none of its prototype code was merged or copied.
+- **What you will see.** Rain trees with a flared bole, five crooked limbs and an umbrella of eleven clumps with sky between them (it was two or three discs on a V). Round-headed trees in two shapes on tapered trunks with a root flare. Rows of royal palms on the Petra Jaya median (38), on the first 460 m of the approach to it (42) and on the north verge at Jalan Padungan's far east end (36). Every crown yellower in the sun and darker, still green, underneath; trees differ more from one to the next. On Medium and High: bark, leaf noise without the slanted bands, crowns and fronds that sway. From under a crown: green, with sky between the clumps (it was one flat ceiling, black on High before place 7).
+- **Honest scores.** Mine, nine views: 2.1 before, 2.8 after. Two blind rounds by subagents (18 sheets each, sides shuffled): the new trees were preferred on 12 of 18 sheets in round 1 (old on 2, both at low confidence; 4 ties), and after acting on round 1's defects on 16 of 18 in round 2 (old on 1, low confidence; 1 tie). Mean blind score in round 2: High 2.1 -> 2.9, Low 2.0 -> 2.7. No sheet scored above 3 in either round: the trees are better, and still a game's trees. What is still wrong, in the judges' order: crowns are coarse lumps with no leaf outline; limbs end in points; palm fronds are flat straps; a few colour outliers.
+- **Cost.** One tree: rain 516 -> 666 triangles, round 112 -> 140 or 160, coconut palm 114 -> 134, royal palm 408 (116 in the city). Low preset: no new draw call, material or texture; triangles drawn +1.5 % to +10.5 % in seven of the nine views, +16 % at Padungan east and +20 % at Petra Jaya (over the 12 % guideline: the palm rows and woods). High preset: up to three more instanced meshes a chunk; where a view holds a wood the triangle count rises by a quarter to two thirds (Waterfront 883 -> 1,478 thousand with the far bank in view). The desktop held its 60 frames a second in every shot; a High drive bench was not run.
+- **Left out on purpose**: leaf cards (the plan's phone numbers allow them on Low, but they cost a draw call a chunk there and need an occlusion fix on High: your call), far-tree impostors, shade decals, terrain-baked shade.
+- Verify: typecheck clean; unit 680/680; e2e 21/21, run before the last colour and limb-tip tweaks (`district`, `landmarks`, `m5-padungan`, `m5-waterfront`, `shader-prep`, `touch-lowprep`, `m6-daynight`, `gps`); build OK.
+
+### Phone A/B of the trees (`perf-phone-5/`)
+
+`OFFQ=trees=0`, Low preset, full resolution, day, no rain, routes A, C, E, F, order on-1, off-1, off-2, on-2. p95 frame time in ms:
+
+| Route | on-1 | on-2 | off-1 | off-2 | most triangles on / off (thousand) |
+|---|---|---|---|---|---|
+| A stationary | 35.5 | 35.7 | 36.9 | 35.8 | 439 / 425 |
+| C block loop | 32.9 | 32.9 | 32.9 | 33.0 | 522 / 503 |
+| E central loop | 21.4 | 21.4 | 21.3 | 21.5 | 576 / 563 |
+| F fast trunk | 20.8 | 20.7 | 20.3 | 20.6 | 164 / 131 |
+
+Median 16.7 to 18.2 ms in every arm. **No measurable change**: the two arms differ by less than the two runs of one arm on A, C and E; on F the trees arm is 0.3 ms slower at p95 (20.75 against 20.45), with 25 % more triangles on that route (the royal palm rows and roadside woods), still inside the 33 ms frame. Routes A and C read 35 and 33 ms in both arms, as in round 1's four benches: that is the phone's known state on those routes, not this change.
+Caveats: the bench's build had the heavier rain tree (996 triangles; the committed one is 666), so the committed build costs less than measured; the first attempt failed with the phone's screen off (the page never became ready); the phone was woken and all four arms are from the retry, whose arm on-1 started with the processor above the 42 C cool-down target (45 to 47 C; its numbers match on-2, so it is kept); the desktop was taking shots during the bench (it only serves the files).
+
+
+## 10. The edge of Padang Merdeka (2.0 -> 2.8; the seven views of the Padang itself 2.1 -> 3.2)
+
+Notes: `padang/NOTES.md`; gaps and scores: `padang/GAPS.md`; sheets: `padang/pairs/pairs.jpg` (High), `padang/pairs-low/pairs.jpg`. Diagnostic: `?pmfix=0`.
+
+- **What you will see.** The Padang is an open lawn under a ring of 46 very large rain trees (crowns 19 to 30 m across) that reach over Jalan Barrack and Jalan Tun Abang Haji Openg, where about 160 small round trees stood. On the Padang's side of the three roads next to the lawn: a kerb in black and white blocks with grass behind it (a paved footpath and a wide open drain before). The lamps by the lawn are dark green posts with two arms.
+- **How.** The trees come from the measured canopy: the tallest crown tops become rain trees, each taking in the tops round it and drawn as wide as what it took in (`src/world/district/padang.ts`); the same giants on Low, Medium, High and in far chunks. The kerb is a new layout of the street-edge generator, used only where a kerb lies within 7.5 m of the lawn's mapped outline.
+- **Honest limits.** Every giant is the kit's one rain tree, scaled: flatter than the real crowns, trunks upright and under the measured tops rather than at the kerb. Not done: the buildings round the Padang (the white colonial row on Jalan Barrack, Plaza Merdeka, the Post Office from this side), the path inside the lawn, the fence with white posts, the bend's brick pavement and hedge. Jalan McDougall's own kerbs are not next to the lawn and keep the generator's layout. No blind round for this place.
+- **Cost.** Low: +1 % to +6 % triangles in the eight views measured, no new draw call, material or texture. High: unchanged or lower (46 trees in the shadow and occlusion passes in place of 163). Chunk 0_0's pin -70.
+- Verify: typecheck clean; unit 684/684; e2e 21/21 (three timed out loading while the desktop was busy with shots and a build, and pass on an idle one); build OK.
+- Phone A/B (`OFFQ=pmfix=0`, `perf-phone-6/`, Low, full resolution, day pinned, order on-1, off-1, off-2, on-2; finished 00:22 on 2026-12-06). p95 in ms, on-1 / on-2 against off-1 / off-2: A 36.0 / 37.2 against 34.6 / 36.6; C 32.9 / 32.7 against 32.9 / 32.8; E 21.7 / 21.7 against 21.4 / 21.7; F 20.7 / 21.0 against 20.7 / 21.0. Median 16.7 to 17.6 ms in every arm. **No measurable change**: on C, E and F the arms are equal; on A (the route that looks at the Padang) the two off runs differ by 2.0 ms and the arms' means by 1.0 ms, inside that spread. Most triangles on A: 440 thousand on, 432 off.
+
+## 11. The Cat Column junction and the Great Cat's garden (five photographed views 2.3 -> 3.1)
+
+Notes: `padungan-cats/NOTES.md`; gaps and scores: `padungan-cats/GAPS.md`; sheets: `padungan-cats/pairs/pairs.jpg` (High), `padungan-cats/pairs-low/pairs.jpg`. Diagnostic: `?ctfix=0`. These are the two ends of Jalan Padungan that place 4 surveyed and left.
+
+- **What you will see.** The Cat Column as in the photograph: 9.3 m, the four white cats sitting on a wide slab 1.5 m up (they sat at its foot), a shaft with a raised relief, a capital of leaves and red flowers, a gold ribbon with scrolls under the blue crenellated block; it stands on a grass island with clipped ixora in flower. East of it the Kapit Hotel is three storeys, white with pink panels beside its windows and brown ledges. Across the junction the corner house is dark with a dark gable end, then a slate-blue, a green and a lilac lot; 21bistro is dark grey. Red lantern strings now run from the junction all the way to the gate. At the gate the Great Cat sits in a garden (bare earth, a horseshoe bed edged with upright logs, striped grasses, ixora, tall shrubs, the small clipped tree in its own bed, a white plinth with a plaque), with pink ears, nose and paw; six tall dark columnar trees stand by the gate's south end.
+- **How.** One rule file (`src/world/district/padunganCats.ts`); the column and the garden are drawn into the two landmark meshes that were there, the strings and the hotel's panels into the chunks' structure mesh, the lots through the shophouse builder's lot table. The island's outline is whatever the mapped carriageways leave free. The hotel's third storey is a chunk patch at load.
+- **Honest limits.** The column's measures are read off one photograph (no measured source); its key-fret relief is raised diamonds and the arms on its block are gold bars. The white hall with pointed windows north-west of the column is not drawn (it is not mapped as a building of its own). No junction paint, zebra crossing or signals. The hotel's Jalan Padungan face is inferred from its photographed west face. The Great Cat is still 2.5 m (it looks larger in the photograph; no measured height). The garden's planting is coarse lumps. No blind round for this place.
+- **Cost.** Low: +0.2 % to +3.3 % triangles in the seven views measured; no new mesh, material or texture. About 6 thousand triangles in all. High: inside the run-to-run noise.
+- Verify: typecheck clean; unit 691 / 691; e2e 17 / 17 (`district`, `landmarks`, `m5-padungan`, `icons`, `which-cat`; `m5-padungan` pinned the column under 9.5 m and now allows 10); build OK.
+- Phone A/B (`OFFQ=ctfix=0`, `perf-phone-7/`, 2026-12-07): no measurable change on the bench routes; see "Phone, 2026-12-07" near the end.
+
+## 12. Jalan Padungan east of the gate, the dual carriageway (eight photographed views 2.1 -> 3.1)
+
+Notes: `padungan-east/NOTES.md`; gaps and scores: `padungan-east/GAPS.md`; sheets: `padungan-east/pairs/pairs.jpg` (High), `padungan-east/pairs-low/pairs.jpg`. Diagnostic: `?pefix=0`. The survey's item (a): about 700 m from the Jalan Petanak junction to where the street turns south.
+
+- **What you will see.** North of the eastbound carriageway a kerb in black and white blocks and grass (a paved footpath, an open drain and a row of lamp columns before), with 14 very large rain trees right behind the kerb, their crowns over the road, and clumps of palms between them. The median is a clipped hedge behind each kerb with breaks, and behind it bushy palms, dark red cordylines, round bushes and a few tall slim trees; its lamp columns stand at its two edges and carry a pair of banners (the twin-arm columns down its middle and the columns on the outer kerbs are gone). West of the footbridge the median is plain grass, as photographed. The footbridge is a level covered deck on buff-yellow piers with flared heads, planters along its edge and a stair down along the road at each end, and you can walk over it (it was a bare ramp up to a point and down again). The two bus shelters have a pale curved roof and stand on a pad in the grass, a narrow footpath leading to them.
+- **How.** One rule file (`src/world/district/padunganEast.ts`) and one mesh builder (`PadunganEastMesh.ts`) that draws into the chunks' structure mesh and paving layer. The rain trees come from the measured canopy by place 10's rule (12 of them; two more by rule at the footbridge, where the height map has no tops). The kerb is place 10's verge layout. The footbridge's mapped way and its walkable decks are re-shaped by a chunk patch at load, so the surface you walk on is the one drawn.
+- **Honest limits.** Where each plant of the median stands is by rule, and the plants are coarse. The palms on the strip are the kit's single-stem palm (the photographs' is bushy, many-stemmed). Every measure of the footbridge is read off one photograph against the cars under it; its south stair is inferred (no photograph shows it). The banners are plain colour fields. Not done: the Shell station (no footprint is mapped), the white hotel block and the steel fence behind the verge, the stadium's fence and masts, direction signs, parking in front of the rows. The view at the Shell station stays at 2. On the Low preset no kerb is painted. No blind round for this place.
+- **Cost.** Low: +3.5 % to +11.0 % triangles in the 12 views measured (the two highest: looking west along the median and from the air over the west end); draw calls unchanged; no new mesh, material or texture. About 7 thousand triangles in four chunks, of which the footbridge is 960 at every detail level. High: inside the run-to-run noise.
+- Verify: typecheck clean; unit 703 / 703; e2e 19 / 19 (`district`, `landmarks`, `m5-padungan`, `m5-waterfront`, `shader-prep`, `touch-lowprep`, `gps`), and `district` and `m5-padungan` again (6 / 6) after the median's planting was cut back to its photographed start; build OK.
+- Phone A/B (`OFFQ=pefix=0`, `perf-phone-12/`, 2026-12-07): no measurable change on the bench routes, which see little of this place; see "Phone, 2026-12-07, second sitting" near the end.
+
+## 13. Jalan Tunku Abdul Rahman's hotel side and the Tua Pek Kong temple's wall (six photographed views 1.5 -> 3.1)
+
+Notes: `tunku-abdul-rahman/NOTES.md`; gaps and scores: `tunku-abdul-rahman/GAPS.md`; sheets: `tunku-abdul-rahman/pairs/pairs.jpg` (High), `tunku-abdul-rahman/pairs-low/pairs.jpg`. Diagnostic: `?tafix=0`. The survey's item (b): the street's south side from the junction with Main Bazaar and Jalan Temple to Jalan Borneo, about 250 m, and the temple at the junction.
+
+- **A correction first.** The research file and the survey name the temple at this junction "Hong San Si". The temple mapped where the two photographs stand is the Tua Pek Kong, which the game already had as a landmark; Hong San Si is at the top of Lebuh Wayang. The wall was added to the Tua Pek Kong.
+- **What you will see.** In front of the hotel a footpath of red-brown pavers 3 m wide behind a kerb in black and white blocks (a narrow pale footpath and an open drain before), a galvanised guard rail in groups of panels at the kerb, a clipped hedge behind the footpath, slim posts with a solar panel, and tall palms on the lawn. The hotel is a white tower of 15 balcony storeys with a plain stair core at its east end (it was a grey slab 15 m high). The temple stands 2.4 m above the street on a terrace with a round corner, behind a wall with a red base, a blue band of relief with six dragons, white waves and clouds, a grey stone balustrade and pennants; the ground in front is red brick, and a stair on the plot's south-west side leads up.
+- **How.** One rule file (`src/world/district/tunkuAbdulRahman.ts`), one mesh builder (`TunkuAbdulRahmanMesh.ts`) that draws into the chunks' structure mesh and paving layer, a new layout of the street-edge generator used only on this kerb, and the wall as part of the temple's landmark model (`src/world/landmarks/tuaPekKong.ts`).
+- **Honest limits.** The tower's place and depth on the footprint and its height (15 storeys of 3.2 m over a 9 m podium, counted off two photographs) are approximate; its balconies are straight bands; the podium below it is still the generator's grey slab and the lawn is flat. The rail's panels, the hedge's ends, the posts and the palms are placed by rule. The relief is a rule, not a copy of the real one; the temple above the wall is the earlier plain model, without its pagoda roof or conifers. The stair is inferred (no photograph shows that side). The yellow edge line is not drawn. Three of the nine photographs (Jalan Borneo's footpath, the mall, the car park and its mural) lie outside the place and stay at 1.5; over all nine the mean goes from 1.5 to 2.6. Cameras of three photographs were moved from the carriageway onto the footpath where they were taken, and one recorded bearing was turned round (`GAPS.md` says which). On the Low preset no kerb is painted and the rail, hedge and posts are near-chunk detail. No blind round for this place.
+- **Cost.** Low: +1.4 % to +9.2 % triangles in the 13 views measured (the two highest: the footpath from the air and the tower from the far kerb); draw calls unchanged (one view +1); no new mesh, material or texture. About 6 thousand triangles in two chunks, nearly all of it the tower (570 when far). High: inside the run-to-run noise.
+- Verify: typecheck clean; unit 711 / 711; e2e 19 / 19 (`district`, `landmarks`, `m5-padungan`, `m5-waterfront`, `shader-prep`, `touch-lowprep`, `gps`); build OK.
+- Phone A/B (`OFFQ=tafix=0`, `perf-phone-13/`, 2026-12-07): no measurable change on the bench routes, which see little of this place; see "Phone, 2026-12-07, second sitting" near the end.
+
+## 14. The two temples of the east: Kaliamman on Jalan Ban Hock, Lim Fah San on Jalan Tabuan (three photographed views 1.0 -> 3.2)
+
+Notes: `temples/NOTES.md`; gaps and scores: `temples/GAPS.md`; sheets: `temples/pairs/pairs.jpg` (High), `temples/pairs-low/pairs.jpg`. Diagnostic: `?tmfix=0`. The survey's item (c). One photograph of the first temple, two of the second.
+
+- **What you will see.** South of Jalan Ban Hock, where a plain gabled hall stood on grass: a street wall of maroon piers and cream panels with an orange name board beside the gate, a lamp, a small lion and an arched grille on it; through the gate a paved forecourt, an open hall under a curved metal roof, a stone tower in three tiers with a bulb dome, a domed shrine and a taller tower in coloured tiers. On Jalan Tabuan, where there were sheds on grass: a Chinese gate with two tiled roofs, a yellow name board, dragons on the ridge, paired red columns and two lanterns over the temple's entrance road, and beside it a long compound wall, pale green over pale yellow with a maroon rail, a row of grilled windows and a ridge of tiles, a low red fence with a yellow fret in front.
+- **The second temple has a name.** The research file calls it "the temple on Jalan Tabuan"; the map and the gate's own board say Lim Fah San.
+- **How.** One rule file (`src/world/district/temples.ts`). Kaliamman is a landmark model (`src/world/landmarks/kaliamman.ts`) that replaces the generator's hall on the mapped footprint. Lim Fah San's gate, wall and fence are drawn into the chunk's structure mesh (`TemplesMesh.ts`), the gate at every detail level.
+- **Where the cameras stand.** None of the three photographs was where the survey had it. The Kaliamman frame's recorded position is the temple itself and its bearing points away; the camera was put on the street in front of the gate. The Tabuan frames come from a moving car through an unrecorded wide lens; read against the cars in them the wall and gate are about 11 m away, and cars show through the wall's windows, so the wall stands between the street and the mapped service road (the first build had it behind that road, and the gate a third larger; both were redone). `temples/GAPS.md` says what was moved.
+- **Honest limits.** Everything is placed and sized from three frames: where the Kaliamman towers and hall stand inside the compound, every height, the gate's measures, the wall's length beyond the 25 m photographed. The towers are plain tiers with blocks where the real ones are covered in sculpture. Lim Fah San's own halls are still the generator's sheds behind the wall; the filling station beside the gate, the lay-by, the lantern columns and the big tree at Kaliamman are not drawn. Lettering is not reproduced (strips and marks stand for it). The walls, gate piers and the stone tower do not block the player. No blind round for this place.
+- **Cost.** Low: +1.1 % to +3.1 % triangles in the 7 views measured; draw calls the same or one more (the Kaliamman model is its own mesh on the shared landmark material); no new material or texture. Kaliamman about 2,200 triangles, the gate 400, the wall and fence 1,800 in the near chunk. High: inside the run-to-run noise.
+- Verify: typecheck clean; unit 717 / 717; e2e 19 / 19 (`district`, `landmarks`, `m5-padungan`, `m5-waterfront`, `shader-prep`, `touch-lowprep`, `gps`); build OK.
+- Phone A/B (`OFFQ=tmfix=0`, `perf-phone-14/`, 2026-12-07): no measurable change on the bench routes, which see little of this place; see "Phone, 2026-12-07, second sitting" near the end.
+
+## Phone, 2026-12-07: the owed A/Bs of places 11 and 6 to 9 (`perf-phone-7/` to `perf-phone-11/`)
+
+Run by the session that coordinates this round, through a subagent, 00:32 to 04:38 (commit 3484e773). Tables and verdicts: `perf-phone-7/OWED-AB-RESULTS.md`; arm files in the five folders.
+Setup: the phone, Low preset, full resolution, day and dry weather pinned in both arms, routes A, C, E, F, arm order on-1, off-1, off-2, on-2, a build of e7044a61 (the head before place 12). p95 in ms, on-1 / on-2 against off-1 / off-2:
+
+| Place | Off arm | Folder | A stationary | C block loop | E central loop | F fast trunk |
+|---|---|---|---|---|---|---|
+| 11 The Cat Column junction | `ctfix=0` | `perf-phone-7/` | 35.6 / 35.2 against 35.1 / 35.6 | 32.8 / 32.8 against 32.9 / 32.8 | 21.7 / 21.7 against 21.5 / 21.5 | 20.4 / 20.8 against 20.8 / 20.1 |
+| 6 Lebuh Wayang | `wyfix=0` | `perf-phone-8/` | 35.7 / 35.4 against 34.2 / 36.0 | 33.1 / 33.2 against 32.8 / 33.1 | 21.3 / 21.5 against 21.4 / 21.7 | 20.4 / 20.7 against 20.6 / 20.2 |
+| 7 India Street | `infix=0` | `perf-phone-9/` | 35.3 / 35.0 against 36.4 / 36.4 | 32.9 / 32.8 against 32.9 / 33.2 | 21.8 / 21.5 against 21.5 / 21.6 | 20.7 / 20.8 against 20.7 / 20.6 |
+| 8 Jalan Gambier | `gbfix=0` | `perf-phone-10/` | 36.7 / 37.3 against 35.9 / 35.6 | 32.9 / 32.6 against 32.6 / 33.2 | 21.8 / 21.2 against 21.8 / 21.8 | 20.7 / 20.6 against 20.5 / 20.7 |
+| 9 Jalan Bishopsgate | `bgfix=0` | `perf-phone-11/` | 35.1 / 34.7 against 36.3 / 36.3 | 32.7 / 32.5 against 32.8 / 32.9 | 21.6 / 21.6 against 21.5 / 21.3 | 20.6 / 20.7 against 20.8 / 20.7 |
+
+**No measurable change** for all five on these routes.
+
+- Route A. In the A/Bs of places 7, 8 and 9 the arms differ by 1.25 to 1.4 ms on the stationary route, and the sign changes (the default faster, slower, faster) with the same triangle count in both arms (440 thousand). The ten "on" arms are one unchanged build measured ten times, and they span 34.7 to 37.3 ms on that route. So this is drift between sittings, not the places.
+- Not verified: that each `=0` parameter changed the scene on the phone. On route A the triangle counts are the same in both arms of every A/B, so the bench does not show that the route sees these places at all; as in round 1, "no measurable change" holds for the four bench routes only.
+
+## Phone, 2026-12-07, second sitting: the A/Bs of places 12, 13 and 14 (`perf-phone-12/` to `perf-phone-14/`)
+
+Run by the session that coordinates this round, through a subagent, 04:43 to 07:01, one sitting, no restart, no failed arm (commit 97fc4d1c). Tables, means and verdict: `perf-phone-12/OWED-AB-RESULTS.md`; arm files in the three folders.
+Setup: as in the section above, on a build of 70c7068b (the head after place 14). p95 in ms, on-1 / on-2 against off-1 / off-2:
+
+| Place | Off arm | Folder | A stationary | C block loop | E central loop | F fast trunk |
+|---|---|---|---|---|---|---|
+| 12 Jalan Padungan east | `pefix=0` | `perf-phone-12/` | 36.2 / 36.9 against 36.0 / 35.4 | 32.9 / 33.3 against 32.8 / 32.8 | 21.6 / 21.5 against 21.5 / 21.7 | 20.4 / 20.4 against 20.5 / 20.6 |
+| 13 Jalan Tunku Abdul Rahman | `tafix=0` | `perf-phone-13/` | 37.6 / 34.9 against 36.2 / 36.0 | 32.8 / 33.0 against 33.3 / 33.1 | 21.6 / 21.7 against 21.5 / 21.6 | 20.7 / 20.9 against 20.4 / 20.6 |
+| 14 The two temples of the east | `tmfix=0` | `perf-phone-14/` | 36.0 / 36.6 against 36.2 / 35.1 | 32.8 / 32.7 against 32.6 / 32.7 | 21.7 / 21.6 against 21.7 / 21.5 | 20.6 / 21.1 against 20.8 / 20.4 |
+
+**No measurable change** on the bench routes for all three.
+
+- Routes C, E and F: the arms' means differ by 0.3 ms or less in every A/B.
+- Route A: the default build's mean is higher by 0.85, 0.15 and 0.65 ms. That is inside the drift of the unchanged default build on that route (its six runs here span 34.9 to 37.6 ms, 2.7 ms inside the A/B of place 13 alone; ten runs earlier the same night spanned 34.7 to 37.3 ms), and the triangle counts on A are the same in both arms (440 / 441 thousand).
+- **What this does not show**: the cost of standing in the three places. The routes' triangle counts barely move between the arms, so the routes see little or nothing of Padungan east, Jalan Tunku Abdul Rahman's hotel side or the two temples. The Low triangle increases at the places' own views (+1.1 % to +11.0 %, desktop, in each place's `NOTES.md`) stay the only measure of that.
+- Caveat: before 11 of the 12 arms the battery read 37 or 38 C against the bench's 36 C gate (processor and graphics were inside theirs); the same for both arms.
+
+With this, no phone A/B is owed for places 6 to 14.
+
+## Round 2: what is left (state at 07:03, 2026-12-07)
+
+Done so far this round: the two bugs, the trees package, places 10 to 14, the survey of the east.
+
+The phone. Nothing is owed: the A/Bs of places 6 to 14 are all in (the two sections above), no measurable change on the bench routes, and the phone is free. Not measured: the cost of standing in a place the routes do not pass (places 12 to 14, and the dense shop districts of round 1). The next free folder is `perf-phone-15/`. This branch does not hold the day pin, so pass `QUERY='time=day&rain=off'` and `OFFQ='time=day&rain=off&<x>fix=0'` to `tools/dev/street-fix/phone-ab.sh`.
+
+Not started, in the brief's order:
+
+1. Padungan and the east (research file 03; `east-survey/SURVEY.md`, cameras in `tools/dev/street-fix/east-views.json`). (a) is place 12 and (b) is place 13 (Jalan Tunku Abdul Rahman; its temple is the Tua Pek Kong, not Hong San Si), (c) is place 14 (the Kaliamman temple; the temple on Jalan Tabuan is Lim Fah San): all done. Left: (d) Song Thian Cheok, Ban Hock, Ellis, Tabuan (2: their gaps are the generator's, item 3). On Jalan Padungan east itself (`padungan-east/GAPS.md` 9, 11, 12, 14): the Shell station (not mapped), the white hotel block and the fence, the stadium side, direction signs. On Jalan Tunku Abdul Rahman (`tunku-abdul-rahman/GAPS.md` 10, 11, 14): the temple's own halls and roofs, the hotel's podium and lawn, the yellow edge line, and the mall, car park and Jalan Borneo footpath east of it. At the temples (`temples/GAPS.md` 5, 8 to 11): Lim Fah San's own halls, the filling station beside its gate, the lay-by and lantern columns, the Kaliamman compound's tree. Jalan Pending: six of its seven photographs lie off the mapped roads or beyond the built chunks.
+2. The rest of the old town core: the river road by the Courthouse (tents in place of the four houses by Square Tower, the white bank on Main Bazaar's corner, the paved square, the Brooke Memorial: `gambier/GAPS.md` 8 to 11); the buildings round Padang Merdeka (`padang/GAPS.md` 6 to 9); Jalan McDougall's kerbs, the fence with white posts. At the Cat Column: the white hall north-west of it and the junction's paint (`padungan-cats/GAPS.md` 10, 11).
+3. The repeating generator gaps (signboard bands, parking in front of shop rows, verges with hedges, planted medians, kampung lanes, `bwkerb` on Low), each behind a new flag with a blind verdict.

@@ -28,6 +28,8 @@ import { buildSaradise } from './saradise.ts';
 import { buildSaradiseParking } from './saradiseParking.ts';
 import { AIRPORT_PARK_CHUNKS, airfieldChunks, airportEnabled } from '../district/airport.ts';
 import { TERMINAL_IDS, TOWER } from '../district/airportData.ts';
+import { KALI, tmEnabled } from '../district/temples.ts';
+import { buildKaliamman } from './kaliamman.ts';
 import { JET_BRIDGE_IDS, buildAirfield, buildAirportPark, buildJetBridges, buildTerminal, buildTower } from './airport.ts';
 
 /**
@@ -69,6 +71,8 @@ export function registerLandmarks(manager: LandmarkManager): void {
     manager.register({ buildingIds: [...SARADISE_IDS, ...EDGE_IDS], build: buildSaradise });
     manager.register({ buildingIds: [], chunks: SARADISE_PARK_CHUNKS, build: buildSaradiseParking });
   }
+  // Street fix round 2, place 14: the Kaliamman temple on Jalan Ban Hock (`?tmfix=0` keeps the generic hall).
+  if (tmEnabled()) manager.register({ buildingIds: [KALI.way], build: buildKaliamman });
   // S3c: Kuching International Airport (?airport=0 = S2): the airfield's paint, fence and airliners by chunk, the
   // terminal and the tower over their mapped outlines, glazed tunnels on the mapped jet bridges, the car park's bays.
   if (airportEnabled()) {

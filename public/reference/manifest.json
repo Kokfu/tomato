@@ -704,7 +704,7 @@
       "license": "CC BY-SA 4.0",
       "date": "2018-05-21",
       "source": "https://www.mapillary.com/app/?pKey=479041276710535",
-      "used_for": "Street fix 4: Jalan Padungan west of the gate (median planting, lanterns, bays, lots near the gate, the gate's colours and clock pillar)"
+      "used_for": "Street fix 4: Jalan Padungan west of the gate (median planting, lanterns, bays, lots near the gate, the gate's colours and clock pillar); street fix 11: the Cat Column junction and the Great Cat's garden"
     },
     {
       "title": "Mapillary 824615251486637 (street-photos east-padungan-04)",
@@ -712,7 +712,7 @@
       "license": "CC BY-SA 4.0",
       "date": "2018-05-21",
       "source": "https://www.mapillary.com/app/?pKey=824615251486637",
-      "used_for": "Street fix 4: Jalan Padungan west of the gate (median planting, lanterns, bays, lots near the gate, the gate's colours and clock pillar)"
+      "used_for": "Street fix 4: Jalan Padungan west of the gate (median planting, lanterns, bays, lots near the gate, the gate's colours and clock pillar); street fix 11: the Cat Column junction and the Great Cat's garden"
     },
     {
       "title": "Mapillary 219120790041296 (street-photos east-padungan-05)",
@@ -735,16 +735,16 @@
       "author": "Marufish",
       "license": "CC BY-SA 2.0",
       "date": "2015-05-13",
-      "source": "https://commons.wikimedia.org/wiki/File:Kuching_City_(17588030909",
-      "used_for": "Street fix 4: Jalan Padungan west of the gate (median planting, lanterns, bays, lots near the gate, the gate's colours and clock pillar)"
+      "source": "https://commons.wikimedia.org/wiki/File:Kuching_City_(17588030909).jpg",
+      "used_for": "Street fix 4: Jalan Padungan west of the gate (median planting, lanterns, bays, lots near the gate, the gate's colours and clock pillar); street fix 11: the Cat Column junction and the Great Cat's garden"
     },
     {
       "title": "Kuching City (17774300705).jpg (street-photos east-padungan-19)",
       "author": "Marufish",
       "license": "CC BY-SA 2.0",
       "date": "2015-05-13",
-      "source": "https://commons.wikimedia.org/wiki/File:Kuching_City_(17774300705",
-      "used_for": "Street fix 4: Jalan Padungan west of the gate (median planting, lanterns, bays, lots near the gate, the gate's colours and clock pillar)"
+      "source": "https://commons.wikimedia.org/wiki/File:Kuching_City_(17774300705).jpg",
+      "used_for": "Street fix 4: Jalan Padungan west of the gate (median planting, lanterns, bays, lots near the gate, the gate's colours and clock pillar); street fix 11: the Cat Column junction and the Great Cat's garden"
     },
     {
       "title": "Mapillary 762254111125682 (street-photos west-satok-east-02)",
@@ -801,6 +801,478 @@
       "date": "2017-04-18",
       "source": "https://www.mapillary.com/app/?pKey=132388152265193",
       "used_for": "Street fix 5: generator fixes (shop rows lot by lot, painted kerbs on main roads)"
+    },
+    {
+      "title": "Commons 17153708754 (street-photos oldtown-wayang-01)",
+      "author": "Marufish",
+      "license": "CC BY-SA 2.0",
+      "date": "2015-05-13",
+      "source": "https://commons.wikimedia.org/wiki/File:Kuching_City_(17153708754",
+      "used_for": "Street fix 6, Lebuh Wayang: the opera stage opposite the temple and the west row's lots (docs/realism/street-fix/wayang/)"
+    },
+    {
+      "title": "Commons 17153762404 (street-photos oldtown-wayang-02)",
+      "author": "Marufish",
+      "license": "CC BY-SA 2.0",
+      "date": "2015-05-13",
+      "source": "https://commons.wikimedia.org/wiki/File:Kuching_City_(17153762404",
+      "used_for": "Street fix 6, Lebuh Wayang: the opera stage opposite the temple and the west row's lots (docs/realism/street-fix/wayang/)"
+    },
+    {
+      "title": "Commons 17749503686 (street-photos oldtown-wayang-03)",
+      "author": "Marufish",
+      "license": "CC BY-SA 2.0",
+      "date": "2015-05-13",
+      "source": "https://commons.wikimedia.org/wiki/File:Kuching_City_(17749503686",
+      "used_for": "Street fix 6, Lebuh Wayang: the opera stage opposite the temple and the west row's lots (docs/realism/street-fix/wayang/)"
+    },
+    {
+      "title": "Commons 17773145392 (street-photos oldtown-wayang-04)",
+      "author": "Marufish",
+      "license": "CC BY-SA 2.0",
+      "date": "2015-05-13",
+      "source": "https://commons.wikimedia.org/wiki/File:Kuching_City_(17773145392",
+      "used_for": "Street fix 6, Lebuh Wayang: the opera stage opposite the temple and the west row's lots (docs/realism/street-fix/wayang/)"
+    },
+    {
+      "title": "Mapillary 379864080029733 (street-photos oldtown-india-03)",
+      "author": "raito",
+      "license": "CC BY-SA 4.0",
+      "date": "2019-12-26",
+      "source": "https://www.mapillary.com/app/?pKey=379864080029733",
+      "used_for": "Street fix 7, India Street: the hexagon-pane canopy, the gateway and The Rock Shop's lots (docs/realism/street-fix/india/)"
+    },
+    {
+      "title": "Mapillary 3562395887194748 (street-photos oldtown-india-04)",
+      "author": "raito",
+      "license": "CC BY-SA 4.0",
+      "date": "2019-12-24",
+      "source": "https://www.mapillary.com/app/?pKey=3562395887194748",
+      "used_for": "Street fix 7, India Street: the hexagon-pane canopy, the gateway and The Rock Shop's lots (docs/realism/street-fix/india/)"
+    },
+    {
+      "title": "Mapillary 814495572506449 (street-photos oldtown-india-05)",
+      "author": "raito",
+      "license": "CC BY-SA 4.0",
+      "date": "2019-12-24",
+      "source": "https://www.mapillary.com/app/?pKey=814495572506449",
+      "used_for": "Street fix 7, India Street: the hexagon-pane canopy, the gateway and The Rock Shop's lots (docs/realism/street-fix/india/)"
+    },
+    {
+      "title": "Mapillary 480302846507776 (street-photos oldtown-india-06)",
+      "author": "raito",
+      "license": "CC BY-SA 4.0",
+      "date": "2019-12-24",
+      "source": "https://www.mapillary.com/app/?pKey=480302846507776",
+      "used_for": "Street fix 7, India Street: the hexagon-pane canopy, the gateway and The Rock Shop's lots (docs/realism/street-fix/india/)"
+    },
+    {
+      "title": "Mapillary 171940994852991 (street-photos oldtown-india-02)",
+      "author": "janvanbekkum",
+      "license": "CC BY-SA 4.0",
+      "date": "2020-01-14",
+      "source": "https://www.mapillary.com/app/?pKey=171940994852991",
+      "used_for": "Street fix 7, India Street: the hexagon-pane canopy, the gateway and The Rock Shop's lots (docs/realism/street-fix/india/)"
+    },
+    {
+      "title": "Mapillary 3199405223714986 (street-photos oldtown-market-gartak-power-08)",
+      "author": "morgana88",
+      "license": "CC BY-SA 4.0",
+      "date": "2018-05-30",
+      "source": "https://www.mapillary.com/app/?pKey=3199405223714986",
+      "used_for": "Street fix 7, India Street: the hexagon-pane canopy, the gateway and The Rock Shop's lots (docs/realism/street-fix/india/)"
+    },
+    {
+      "title": "Commons 3679446910 (street-photos oldtown-gambier-01)",
+      "author": "Peter Gronemann",
+      "license": "CC BY 2.0",
+      "date": "2009-03-28",
+      "source": "https://commons.wikimedia.org/wiki/File:Old_fish_market_in_Kuching_(3679446910",
+      "used_for": "street fix, place 8: Jalan Gambier (the row, the old mosque's gate, the floating mosque's name sign; the river road by the Courthouse surveyed)"
+    },
+    {
+      "title": "Mapillary 2864257493822119 (street-photos oldtown-gambier-02)",
+      "author": "raito",
+      "license": "CC BY-SA 4.0",
+      "date": "2019-12-26",
+      "source": "https://www.mapillary.com/app/?pKey=2864257493822119",
+      "used_for": "street fix, place 8: Jalan Gambier (the row, the old mosque's gate, the floating mosque's name sign; the river road by the Courthouse surveyed)"
+    },
+    {
+      "title": "Mapillary 201780551761398 (street-photos oldtown-gambier-03)",
+      "author": "raito",
+      "license": "CC BY-SA 4.0",
+      "date": "2019-12-26",
+      "source": "https://www.mapillary.com/app/?pKey=201780551761398",
+      "used_for": "street fix, place 8: Jalan Gambier (the row, the old mosque's gate, the floating mosque's name sign; the river road by the Courthouse surveyed)"
+    },
+    {
+      "title": "Mapillary 319545899546820 (street-photos oldtown-gambier-04)",
+      "author": "ronny_mile",
+      "license": "CC BY-SA 4.0",
+      "date": "2018-05-21",
+      "source": "https://www.mapillary.com/app/?pKey=319545899546820",
+      "used_for": "street fix, place 8: Jalan Gambier (the row, the old mosque's gate, the floating mosque's name sign; the river road by the Courthouse surveyed)"
+    },
+    {
+      "title": "Mapillary 1936447889827701 (street-photos oldtown-gambier-05)",
+      "author": "ronny_mile",
+      "license": "CC BY-SA 4.0",
+      "date": "2018-05-21",
+      "source": "https://www.mapillary.com/app/?pKey=1936447889827701",
+      "used_for": "street fix, place 8: Jalan Gambier (the row, the old mosque's gate, the floating mosque's name sign; the river road by the Courthouse surveyed)"
+    },
+    {
+      "title": "Mapillary 776298869752741 (street-photos oldtown-gambier-06)",
+      "author": "ronny_mile",
+      "license": "CC BY-SA 4.0",
+      "date": "2018-05-21",
+      "source": "https://www.mapillary.com/app/?pKey=776298869752741",
+      "used_for": "street fix, place 8: Jalan Gambier (the row, the old mosque's gate, the floating mosque's name sign; the river road by the Courthouse surveyed)"
+    },
+    {
+      "title": "Mapillary 303884107908905 (street-photos oldtown-gambier-07)",
+      "author": "raito",
+      "license": "CC BY-SA 4.0",
+      "date": "2019-12-26",
+      "source": "https://www.mapillary.com/app/?pKey=303884107908905",
+      "used_for": "street fix, place 8: Jalan Gambier (the row, the old mosque's gate, the floating mosque's name sign; the river road by the Courthouse surveyed)"
+    },
+    {
+      "title": "Commons 17589791899 (street-photos oldtown-bishopsgate-01)",
+      "author": "Marufish",
+      "license": "CC BY-SA 2.0",
+      "date": "2015-05-13",
+      "source": "https://commons.wikimedia.org/wiki/File:Kuching_City_(17589791899",
+      "used_for": "street fix, place 9: Jalan Bishopsgate (the lanterns over the lane)"
+    },
+    {
+      "title": "Commons 17776019945 (street-photos oldtown-bishopsgate-02)",
+      "author": "Marufish",
+      "license": "CC BY-SA 2.0",
+      "date": "2015-05-13",
+      "source": "https://commons.wikimedia.org/wiki/File:Kuching_City_(17776019945",
+      "used_for": "street fix, place 9: Jalan Bishopsgate (the lanterns over the lane)"
+    },
+    {
+      "title": "Mapillary 222220329319152 (street-photos east-padungan-08)",
+      "author": "addx",
+      "license": "CC BY-SA 4.0",
+      "date": "2019-07-09",
+      "source": "https://www.mapillary.com/app/?pKey=222220329319152",
+      "used_for": "Street fix round 2, trees: rain tree form (dark crooked limbs, an open umbrella of clumps) and the royal palm row at Jalan Padungan's far east end"
+    },
+    {
+      "title": "Mapillary 1210194049397826 (street-photos east-padungan-13)",
+      "author": "addx",
+      "license": "CC BY-SA 4.0",
+      "date": "2019-07-09",
+      "source": "https://www.mapillary.com/app/?pKey=1210194049397826",
+      "used_for": "Street fix round 2, trees: rain tree form (dark crooked limbs, an open umbrella of clumps) and the royal palm row at Jalan Padungan's far east end"
+    },
+    {
+      "title": "Mapillary 1886055344891792 (street-photos east-padungan-14)",
+      "author": "addx",
+      "license": "CC BY-SA 4.0",
+      "date": "2019-07-09",
+      "source": "https://www.mapillary.com/app/?pKey=1886055344891792",
+      "used_for": "Street fix round 2, trees: rain tree form (dark crooked limbs, an open umbrella of clumps) and the royal palm row at Jalan Padungan's far east end"
+    },
+    {
+      "title": "Mapillary 763634857675789 (street-photos north-petra-jaya-03)",
+      "author": "morgana88 (Mapillary)",
+      "license": "CC BY-SA 4.0",
+      "date": "2018-05-28",
+      "source": "https://www.mapillary.com/app/?pKey=763634857675789",
+      "used_for": "Street fix round 2, trees: the royal palm (stout pale stem, green crownshaft, drooping head) and its rows on the Petra Jaya median and the approach"
+    },
+    {
+      "title": "Mapillary 526902345137877 (street-photos north-jalan-petra-jaya-approach-01)",
+      "author": "morgana88 (Mapillary)",
+      "license": "CC BY-SA 4.0",
+      "date": "2018-05-28",
+      "source": "https://www.mapillary.com/app/?pKey=526902345137877",
+      "used_for": "Street fix round 2, trees: the royal palm (stout pale stem, green crownshaft, drooping head) and its rows on the Petra Jaya median and the approach"
+    },
+    {
+      "title": "Mapillary 134439031999334 (street-photos north-jalan-petra-jaya-approach-02)",
+      "author": "morgana88 (Mapillary)",
+      "license": "CC BY-SA 4.0",
+      "date": "2018-05-28",
+      "source": "https://www.mapillary.com/app/?pKey=134439031999334",
+      "used_for": "Street fix round 2, trees: the royal palm (stout pale stem, green crownshaft, drooping head) and its rows on the Petra Jaya median and the approach"
+    },
+    {
+      "title": "Mapillary 1095205390981543 (street-photos south-stutong-01)",
+      "author": "morgana88",
+      "license": "CC BY-SA 4.0",
+      "date": "2018-05-28",
+      "source": "https://www.mapillary.com/app/?pKey=1095205390981543",
+      "used_for": "Street fix round 2, trees: estate trees (dense dark ragged crowns), the comparison photographs"
+    },
+    {
+      "title": "Mapillary 843679079584204 (street-photos south-stutong-03)",
+      "author": "evelyn_kong",
+      "license": "CC BY-SA 4.0",
+      "date": "2018-06-02",
+      "source": "https://www.mapillary.com/app/?pKey=843679079584204",
+      "used_for": "Street fix round 2, trees: estate trees (dense dark ragged crowns), the comparison photographs"
+    },
+    {
+      "title": "Mapillary 2250903441708105 (street-photos oldtown-padang-merdeka-07)",
+      "author": "raito",
+      "license": "CC BY-SA 4.0",
+      "date": "2019-12-23",
+      "source": "https://www.mapillary.com/app/?pKey=2250903441708105",
+      "used_for": "Street fix round 2, trees: rain trees round Padang Merdeka, the comparison photographs"
+    },
+    {
+      "title": "Mapillary 224125045808517 (street-photos oldtown-padang-merdeka-09)",
+      "author": "raito",
+      "license": "CC BY-SA 4.0",
+      "date": "2019-12-23",
+      "source": "https://www.mapillary.com/app/?pKey=224125045808517",
+      "used_for": "Street fix round 2, trees: rain trees round Padang Merdeka, the comparison photographs"
+    },
+    {
+      "title": "Mapillary 2847878355423899 (street-photos oldtown-khoo-barrack-03)",
+      "author": "raito",
+      "license": "CC BY-SA 4.0",
+      "date": "2019-12-26",
+      "source": "https://www.mapillary.com/app/?pKey=2847878355423899",
+      "used_for": "street fix round 2, place 10 (the edge of Padang Merdeka): rain trees, kerb, lamps"
+    },
+    {
+      "title": "Mapillary 3003188163248660 (street-photos oldtown-khoo-barrack-04)",
+      "author": "ronny_mile",
+      "license": "CC BY-SA 4.0",
+      "date": "2018-05-21",
+      "source": "https://www.mapillary.com/app/?pKey=3003188163248660",
+      "used_for": "street fix round 2, place 10 (the edge of Padang Merdeka): rain trees, kerb, lamps"
+    },
+    {
+      "title": "Mapillary 225074415745543 (street-photos oldtown-khoo-barrack-05)",
+      "author": "ronny_mile",
+      "license": "CC BY-SA 4.0",
+      "date": "2018-05-21",
+      "source": "https://www.mapillary.com/app/?pKey=225074415745543",
+      "used_for": "street fix round 2, place 10 (the edge of Padang Merdeka): rain trees, kerb, lamps"
+    },
+    {
+      "title": "Mapillary 521977075637985 (street-photos oldtown-khoo-barrack-06)",
+      "author": "ronny_mile",
+      "license": "CC BY-SA 4.0",
+      "date": "2018-05-21",
+      "source": "https://www.mapillary.com/app/?pKey=521977075637985",
+      "used_for": "street fix round 2, place 10 (the edge of Padang Merdeka): rain trees, kerb, lamps"
+    },
+    {
+      "title": "Mapillary 165782255547694 (street-photos oldtown-khoo-barrack-07)",
+      "author": "remonet",
+      "license": "CC BY-SA 4.0",
+      "date": "2018-08-11",
+      "source": "https://www.mapillary.com/app/?pKey=165782255547694",
+      "used_for": "street fix round 2, place 10 (the edge of Padang Merdeka): rain trees, kerb, lamps"
+    },
+    {
+      "title": "Mapillary 383486959582127 (street-photos oldtown-padang-merdeka-02)",
+      "author": "raito",
+      "license": "CC BY-SA 4.0",
+      "date": "2019-12-26",
+      "source": "https://www.mapillary.com/app/?pKey=383486959582127",
+      "used_for": "street fix round 2, place 10 (the edge of Padang Merdeka): rain trees, kerb, lamps"
+    },
+    {
+      "title": "Mapillary 1165149757259247 (street-photos oldtown-padang-merdeka-03)",
+      "author": "raito",
+      "license": "CC BY-SA 4.0",
+      "date": "2019-12-26",
+      "source": "https://www.mapillary.com/app/?pKey=1165149757259247",
+      "used_for": "street fix round 2, place 10 (the edge of Padang Merdeka): rain trees, kerb, lamps"
+    },
+    {
+      "title": "Mapillary 529016248441832 (street-photos oldtown-padang-merdeka-06)",
+      "author": "raito",
+      "license": "CC BY-SA 4.0",
+      "date": "2019-12-26",
+      "source": "https://www.mapillary.com/app/?pKey=529016248441832",
+      "used_for": "street fix round 2, place 10 (the edge of Padang Merdeka): rain trees, kerb, lamps"
+    },
+    {
+      "title": "Mapillary 950748265746861 (street-photos oldtown-padang-merdeka-08)",
+      "author": "raito",
+      "license": "CC BY-SA 4.0",
+      "date": "2019-12-23",
+      "source": "https://www.mapillary.com/app/?pKey=950748265746861",
+      "used_for": "street fix round 2, place 10 (the edge of Padang Merdeka): rain trees, kerb, lamps"
+    },
+    {
+      "title": "Mapillary 319584466357317 (street-photos oldtown-padang-merdeka-10)",
+      "author": "ronny_mile",
+      "license": "CC BY-SA 4.0",
+      "date": "2018-05-21",
+      "source": "https://www.mapillary.com/app/?pKey=319584466357317",
+      "used_for": "street fix round 2, place 10 (the edge of Padang Merdeka): rain trees, kerb, lamps"
+    },
+    {
+      "title": "Kuching City (17586797570).jpg (street-photos east-padungan-17)",
+      "author": "Marufish",
+      "license": "CC BY-SA 2.0",
+      "date": "2015-05-13",
+      "source": "https://commons.wikimedia.org/wiki/File:Kuching_City_(17586797570).jpg",
+      "used_for": "Street fix 11: the Cat Column junction and the Great Cat's garden (the column, its island, the Kapit Hotel)"
+    },
+    {
+      "title": "Mapillary 526005831745776 (street-photos east-padungan-07)",
+      "author": "addx",
+      "license": "CC BY-SA 4.0",
+      "date": "2019-07-09",
+      "source": "https://www.mapillary.com/app/?pKey=526005831745776",
+      "used_for": "street fix 12: Jalan Padungan east of the gate (verge, rain trees, median planting, lamp columns, footbridge, bus shelter)"
+    },
+    {
+      "title": "Mapillary 3484490531650634 (street-photos east-padungan-09)",
+      "author": "addx",
+      "license": "CC BY-SA 4.0",
+      "date": "2019-07-09",
+      "source": "https://www.mapillary.com/app/?pKey=3484490531650634",
+      "used_for": "street fix 12: Jalan Padungan east of the gate (verge, rain trees, median planting, lamp columns, footbridge, bus shelter)"
+    },
+    {
+      "title": "Mapillary 1225837171186493 (street-photos east-padungan-10)",
+      "author": "addx",
+      "license": "CC BY-SA 4.0",
+      "date": "2019-07-09",
+      "source": "https://www.mapillary.com/app/?pKey=1225837171186493",
+      "used_for": "street fix 12: Jalan Padungan east of the gate (verge, rain trees, median planting, lamp columns, footbridge, bus shelter)"
+    },
+    {
+      "title": "Mapillary 135188065314086 (street-photos east-padungan-11)",
+      "author": "addx",
+      "license": "CC BY-SA 4.0",
+      "date": "2019-07-09",
+      "source": "https://www.mapillary.com/app/?pKey=135188065314086",
+      "used_for": "street fix 12: Jalan Padungan east of the gate (verge, rain trees, median planting, lamp columns, footbridge, bus shelter)"
+    },
+    {
+      "title": "Mapillary 3991740624240289 (street-photos east-padungan-12)",
+      "author": "addx",
+      "license": "CC BY-SA 4.0",
+      "date": "2019-07-09",
+      "source": "https://www.mapillary.com/app/?pKey=3991740624240289",
+      "used_for": "street fix 12: Jalan Padungan east of the gate (verge, rain trees, median planting, lamp columns, footbridge, bus shelter)"
+    },
+    {
+      "title": "Mapillary 338071081072253 (street-photos east-padungan-15)",
+      "author": "addx",
+      "license": "CC BY-SA 4.0",
+      "date": "2019-07-09",
+      "source": "https://www.mapillary.com/app/?pKey=338071081072253",
+      "used_for": "street fix 12: Jalan Padungan east of the gate (verge, rain trees, median planting, lamp columns, footbridge, bus shelter)"
+    },
+    {
+      "title": "Mapillary 461742001558507 (street-photos east-padungan-16)",
+      "author": "addx",
+      "license": "CC BY-SA 4.0",
+      "date": "2019-07-08",
+      "source": "https://www.mapillary.com/app/?pKey=461742001558507",
+      "used_for": "street fix 12: Jalan Padungan east of the gate (verge, rain trees, median planting, lamp columns, footbridge, bus shelter)"
+    },
+    {
+      "title": "Mapillary 1727797774647292 (street-photos east-tunku-abdul-rahman-01)",
+      "author": "filipb",
+      "license": "CC BY-SA 4.0",
+      "date": "2024-09-26",
+      "source": "https://www.mapillary.com/app/?pKey=1727797774647292",
+      "used_for": "street fix 13: Jalan Tunku Abdul Rahman (paver footpath, guard rail, hedge, palms, the hotel's tower) and the Tua Pek Kong temple's wall"
+    },
+    {
+      "title": "Mapillary 857703399428227 (street-photos east-tunku-abdul-rahman-02)",
+      "author": "filipb",
+      "license": "CC BY-SA 4.0",
+      "date": "2024-09-26",
+      "source": "https://www.mapillary.com/app/?pKey=857703399428227",
+      "used_for": "street fix 13: Jalan Tunku Abdul Rahman (paver footpath, guard rail, hedge, palms, the hotel's tower) and the Tua Pek Kong temple's wall"
+    },
+    {
+      "title": "Mapillary 1255289522157779 (street-photos east-tunku-abdul-rahman-03)",
+      "author": "filipb",
+      "license": "CC BY-SA 4.0",
+      "date": "2024-09-26",
+      "source": "https://www.mapillary.com/app/?pKey=1255289522157779",
+      "used_for": "street fix 13: Jalan Tunku Abdul Rahman (paver footpath, guard rail, hedge, palms, the hotel's tower) and the Tua Pek Kong temple's wall"
+    },
+    {
+      "title": "Mapillary 1585409225519769 (street-photos east-tunku-abdul-rahman-04)",
+      "author": "filipb",
+      "license": "CC BY-SA 4.0",
+      "date": "2024-09-26",
+      "source": "https://www.mapillary.com/app/?pKey=1585409225519769",
+      "used_for": "street fix 13: Jalan Tunku Abdul Rahman (paver footpath, guard rail, hedge, palms, the hotel's tower) and the Tua Pek Kong temple's wall"
+    },
+    {
+      "title": "Mapillary 1552782562300801 (street-photos east-tunku-abdul-rahman-05)",
+      "author": "filipb",
+      "license": "CC BY-SA 4.0",
+      "date": "2024-09-26",
+      "source": "https://www.mapillary.com/app/?pKey=1552782562300801",
+      "used_for": "street fix 13: Jalan Tunku Abdul Rahman (paver footpath, guard rail, hedge, palms, the hotel's tower) and the Tua Pek Kong temple's wall"
+    },
+    {
+      "title": "Mapillary 543858164723257 (street-photos east-tunku-abdul-rahman-06)",
+      "author": "filipb",
+      "license": "CC BY-SA 4.0",
+      "date": "2024-09-26",
+      "source": "https://www.mapillary.com/app/?pKey=543858164723257",
+      "used_for": "street fix 13: Jalan Tunku Abdul Rahman (paver footpath, guard rail, hedge, palms, the hotel's tower) and the Tua Pek Kong temple's wall"
+    },
+    {
+      "title": "Mapillary 2013290529129530 (street-photos east-tunku-abdul-rahman-07)",
+      "author": "filipb",
+      "license": "CC BY-SA 4.0",
+      "date": "2024-09-26",
+      "source": "https://www.mapillary.com/app/?pKey=2013290529129530",
+      "used_for": "street fix 13: Jalan Tunku Abdul Rahman (paver footpath, guard rail, hedge, palms, the hotel's tower) and the Tua Pek Kong temple's wall"
+    },
+    {
+      "title": "Mapillary 445902998471732 (street-photos east-tunku-abdul-rahman-08)",
+      "author": "filipb",
+      "license": "CC BY-SA 4.0",
+      "date": "2024-09-26",
+      "source": "https://www.mapillary.com/app/?pKey=445902998471732",
+      "used_for": "street fix 13: Jalan Tunku Abdul Rahman (paver footpath, guard rail, hedge, palms, the hotel's tower) and the Tua Pek Kong temple's wall"
+    },
+    {
+      "title": "Mapillary 1217410056264139 (street-photos east-tunku-abdul-rahman-09)",
+      "author": "filipb",
+      "license": "CC BY-SA 4.0",
+      "date": "2024-09-26",
+      "source": "https://www.mapillary.com/app/?pKey=1217410056264139",
+      "used_for": "street fix 13: Jalan Tunku Abdul Rahman (paver footpath, guard rail, hedge, palms, the hotel's tower) and the Tua Pek Kong temple's wall"
+    },
+    {
+      "title": "Mapillary 1278762595852479 (street-photos east-ban-hock-07)",
+      "author": "morgana88",
+      "license": "CC BY-SA 4.0",
+      "date": "2016-11-11",
+      "source": "https://www.mapillary.com/app/?pKey=1278762595852479",
+      "used_for": "Street fix round 2, place 14: the Kaliamman temple's wall, gate and towers; Lim Fah San's gate and compound wall"
+    },
+    {
+      "title": "Mapillary 520517002656287 (street-photos east-tabuan-03)",
+      "author": "raito",
+      "license": "CC BY-SA 4.0",
+      "date": "2019-12-26",
+      "source": "https://www.mapillary.com/app/?pKey=520517002656287",
+      "used_for": "Street fix round 2, place 14: the Kaliamman temple's wall, gate and towers; Lim Fah San's gate and compound wall"
+    },
+    {
+      "title": "Mapillary 761246884584709 (street-photos east-tabuan-04)",
+      "author": "raito",
+      "license": "CC BY-SA 4.0",
+      "date": "2019-12-26",
+      "source": "https://www.mapillary.com/app/?pKey=761246884584709",
+      "used_for": "Street fix round 2, place 14: the Kaliamman temple's wall, gate and towers; Lim Fah San's gate and compound wall"
     }
   ]
 }

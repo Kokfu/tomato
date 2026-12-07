@@ -18,6 +18,8 @@ import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { FXAAShader } from 'three/addons/shaders/FXAAShader.js';
 import { prepareForDraw } from '../world/prepareDraw.ts';
 import type { Look } from '../world/WorldManager.ts';
+import { indiaFixEnabled } from '../world/district/streetfix.ts';
+import { treesEnabled } from '../world/trees.ts';
 
 const AO_SCALE = 0.5;
 /** Haze and sky-horizon colour by day (docs/night/refs/STYLE_GUIDE.md: horizon wash #c9d8df). */
@@ -117,6 +119,18 @@ export class V5Pipeline {
       // the ground (lamp pools, headlights) and rain streaks are not surfaces: they are hidden for it.
       const gv = g as unknown as { overrideVisibility(): void }, hide = gv.overrideVisibility.bind(g), scene = this.rig.scene;
       gv.overrideVisibility = () => { hide(); scene.traverse((o) => { if (o.userData.noAO) o.visible = false; }); };
+      // Street fix 7: a double-sided mesh shows faces whose stored normal points away from the camera (India Street's
+      // cloth canopy from below, a box wound inside out, a tree crown from underneath). The pass read those as fully
+      // occluded and drew them black. Its normal material now turns a normal that clearly faces away (more than
+      // about 12 degrees past edge-on, so smooth silhouettes are left alone) to face the camera.
+      // (round 2: also with the `trees` flag alone, whose crowns are seen from below wherever a tree overhangs a road)
+      if (indiaFixEnabled() || treesEnabled()) {
+        const nm = (g as unknown as { normalMaterial: THREE.MeshNormalMaterial }).normalMaterial;
+        nm.onBeforeCompile = (sh) => {
+          sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAoEye;').replace('#include <project_vertex>', '#include <project_vertex>\n\tvAoEye = - mvPosition.xyz;');
+          sh.fragmentShader = 'varying vec3 vAoEye;\n' + sh.fragmentShader.replace('packNormalToRGB( normal )', 'packNormalToRGB( dot( normal, vAoEye ) < -0.2 * length( vAoEye ) ? - normal : normal )');
+        };
+      }
       g.updateGtaoMaterial({ radius: 0.5, distanceExponent: 1.3, thickness: 1.2, scale: 1.0, samples: 12, distanceFallOff: 1, screenSpaceRadius: false });
       g.updatePdMaterial({ lumaPhi: 10, depthPhi: 2, normalPhi: 3, radius: 8, radiusExponent: 1.3, rings: 2, samples: 12 });
       g.blendIntensity = 1.0;

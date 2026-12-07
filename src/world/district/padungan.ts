@@ -28,6 +28,7 @@ import { edgeOutward, hash3, unitsAlong } from '../arch/frontage.ts';
 import { onRoadsFlagChange, roadWidthCm } from '../roadsFlag.ts';
 import { m5Enabled } from './m5.ts';
 import { pdEnabled, pdLot } from './padunganStreet.ts';
+import { ctLot, ctSideWall } from './padunganCats.ts';
 
 /** OSM node 2404396149 ("Cat Statue"), world metres: the Cat Column. Same point as `cat-statue` in landmarks.json. */
 export const CAT_COLUMN = { x: 1104.13, z: 243.7, key: '4_0' };
@@ -63,6 +64,9 @@ const WALLS = [0xa82a40, 0xefc02f, 0xf2e2b4, 0x2aa598, 0xc4483a, 0xf5efe2, 0xf3d
 /** Paint, blind and air-conditioner of one Padungan lot (replaces the generic rule of arch/Shophouse.ts). */
 export function padunganLotStyle(id: number, edge: number, unit: number): { wall: number; blind: number; ac: boolean; upper?: number; parapet?: number } | null {
   if (!padunganFront(id, edge)) return null;
+  // street fix 11: the corner blocks at the Cat Column as photographed (padunganCats.ts CT_LOTS)
+  const ct = ctLot(id, edge, unit);
+  if (ct) return { wall: ct.wall, blind: ct.blind ?? -1, ac: !!ct.ac, upper: ct.upper, parapet: ct.parapet };
   // street fix 4: the lots next to the gate as photographed (padunganStreet.ts PD_LOTS)
   const ph = pdLot(id, edge, unit);
   if (ph) return { wall: ph.wall, blind: -1, ac: !!ph.ac, upper: ph.upper, parapet: ph.parapet };
@@ -72,11 +76,14 @@ export function padunganLotStyle(id: number, edge: number, unit: number): { wall
   return { wall: WALLS[hash3(id, edge * 19 + 3, u) % WALLS.length], blind: -1, ac: (h >>> 14) % 10 < 7 };
 }
 
+/** Paint of a Padungan block's side and rear walls where a photograph shows it (street fix 11), or -1. */
+export function padunganSideWall(id: number): number { return m5Enabled() ? ctSideWall(id) : -1; }
+
 const BOARDS = [0x1f8f86, 0x2f7d4f, 0x1f5f9a, 0x8a1f2d];
 /** Painted timber fascia board of a lot (colour, gold trim), or null: about half the lots carry one. */
 export function padunganBoard(id: number, edge: number, unit: number): { colour: number; awning: boolean } | null {
   if (!padunganFront(id, edge)) return null;
-  if (pdLot(id, edge, unit)) return null; // street fix 4: the photographed lots carry no invented timber board
+  if (pdLot(id, edge, unit) || ctLot(id, edge, unit)) return null; // street fix 4 and 11: the photographed lots carry no invented timber board
   const h = hash3(id, edge * 41 + 9, unit);
   if (h % 100 >= 52) return null;
   return { colour: BOARDS[(h >>> 8) % BOARDS.length], awning: (h >>> 12) % 5 === 0 };
@@ -91,7 +98,8 @@ const segDist = (p: number[], x: number, z: number): number => {
   }
   return best;
 };
-const carriageways = (data: ChunkData): { p: number[]; hw: number }[] =>
+/** The chunk's carriageways (not footways or paths): world-metre points and half width as drawn. */
+export const carriageways = (data: ChunkData): { p: number[]; hw: number }[] =>
   data.roads.filter((r) => ROAD_STYLE[ROAD_TYPES[r.t]].group >= 2).map((r) => ({ p: world(data, r.p), hw: roadWidthCm(r) / QUANT / 2 }));
 
 export interface Front { b: BuildingData; edge: number; ring: number[]; lots: number }
