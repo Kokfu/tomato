@@ -24,6 +24,7 @@ import { ctEnabled } from './district/padunganCats.ts';
 import { pdEnabled } from './district/padunganStreet.ts';
 import { buildPadunganEast } from './district/PadunganEastMesh.ts';
 import { buildTunkuAbdulRahman } from './district/TunkuAbdulRahmanMesh.ts';
+import { paintCatJunction } from './district/CatJunctionPaint.ts';
 import { buildTemples } from './district/TemplesMesh.ts';
 import { peBridgeWay } from './district/padunganEast.ts';
 import { buildGraves } from './district/GravesMesh.ts';
@@ -700,6 +701,8 @@ export function* buildRoads(data: ChunkData, ctx: BuildContext, structure: GeoBu
     // Street fix 3: Ewe Hai Street's parking bays, arrows and yellow box (district/EweHaiPaint.ts).
     if (ehEnabled()) paintEweHai(data, marks, (lx, lz) => ctx.height.sample(ox + lx, oz + lz));
   }
+  // Street fix round 3, 2c: the zebra and the yellow kerb line west of the Cat Column junction (district/CatJunctionPaint.ts), every detail level.
+  paintCatJunction(data, marks, (lx, lz) => ctx.height.sample(ox + lx, oz + lz));
   // N1-M5 place 4: the entrance of Plaza Merdeka (district/PlazaMesh.ts).
   if (high) buildPlazaEntrance(data, ctx, bufs[1], structure);
   // N1-M5 place 5: fascia boards, awnings and kapcai of the Jalan Padungan rows (district/PadunganMesh.ts).

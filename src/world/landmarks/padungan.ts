@@ -11,7 +11,8 @@ import type { BuildContext } from '../ChunkManager.ts';
 import { CHUNK_SIZE } from '../config.ts';
 import { CAT, CAT_COLUMN, COLUMN, GATE, GREAT_CAT, carriageways, gateClock, paifang } from '../district/padungan.ts';
 import { ctColumnHeight, ctEnabled, ctIsland } from '../district/padunganCats.ts';
-import { catColumnPhoto, catColumnPhotoFar, catPink, gateConifers, greatCatGarden } from './padunganCats.ts';
+import { catColumnPhoto, catColumnPhotoFar, catHall, catPink, gateConifers, greatCatGarden } from './padunganCats.ts';
+import { cjHall } from '../district/catJunction.ts';
 import { pdEnabled } from '../district/padunganStreet.ts';
 import { iconsEnabled } from '../icons/iconsFlag.ts';
 import { pageCalendar, type Outfit } from '../icons/calendar.ts';
@@ -71,7 +72,17 @@ export const buildCatColumn: LandmarkBuilder = ({ data, ctx }) => {
     // street fix 11: the column as the photographs show it, on its planted island (landmarks/padunganCats.ts)
     if (ctx.detail !== 'high') catColumnPhotoFar(m, lx, lz, g, g + ctColumnHeight());
     else catColumnPhoto(m, lx, lz, g, ctIsland(CAT_COLUMN.x, CAT_COLUMN.z, carriageways(data)), (y, h, paw) => cat(m, y, h, paw));
-    return m.mesh(ctx, 'cat-column');
+    // street fix round 3, 2c: the white hall on the block's corner north-west of the column (district/catJunction.ts),
+    // a mesh of its own so the column's bounds (and the tests that read them) stay the column's
+    const hall = cjHall(), column = m.mesh(ctx, 'cat-column');
+    if (!hall) return column;
+    const hm = new Model().world();
+    catHall(hm, hall, data.cx * CHUNK_SIZE, data.cz * CHUNK_SIZE, (x, z) => ctx.height.sample(data.cx * CHUNK_SIZE + x, data.cz * CHUNK_SIZE + z), ctx.detail === 'high');
+    const group = new THREE.Group(), hallMesh = hm.mesh(ctx, 'cat-hall');
+    group.name = 'cat-column-group';
+    if (column) group.add(column);
+    if (hallMesh) group.add(hallMesh);
+    return group;
   }
   const y1 = g + COLUMN.plinthH, y2 = y1 + 0.75, top = g + COLUMN.height;
   if (ctx.detail !== 'high') {

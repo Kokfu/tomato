@@ -22,12 +22,13 @@
 // APPROXIMATE: every dimension (the column's 9.3 m is read from the cats' size in two photographs); where each plant
 // stands; that the Kapit Hotel's Jalan Padungan face looks like its photographed west face; which lot of a row is which
 // to a lot or two (the photographs look along the rows).
-// NOT REPRODUCED: the hall with pointed windows north-west of the column (its footprint is not mapped apart from the
-// block it belongs to), signs and their wording, the wording on the column's ribbon.
+// NOT REPRODUCED: signs and their wording, the wording on the column's ribbon. (The hall with pointed windows
+// north-west of the column and the junction's paint came in street fix round 3, 2c: catJunction.ts.)
 import { CHUNK_SIZE, QUANT } from '../config.ts';
 import { TILE } from '../arch/FacadeAtlas.ts';
 import { streetFixEnabled } from './streetfix.ts';
 import { PD_ROAD, PD_LANTERN_STEP } from './padunganStreet.ts';
+import { patchCatJunction } from './catJunction.ts';
 
 let ctOff: boolean | null = null;
 /** `?ctfix=0` is a diagnostic (not a flag): it leaves this place out and keeps the rest of the street fix. */
@@ -126,9 +127,11 @@ export function ctKapitFront(id: number, edge: number): boolean { return ctEnabl
 export const CT_PINK = 0xd8336c, CT_LEDGE = 0x8f5f3e;
 export const CT_KEYS = ['4_0', '4_1', '6_2'];
 /** Chunk correction at load (worker/chunkData.ts): the Kapit Hotel's three storeys (mapped without levels). Nothing with the place off. */
-export function patchCatsData(data: { cx: number; cz: number; buildings: { id: number; h: number; a?: { lv: number } }[] }): void {
+export function patchCatsData(data: { cx: number; cz: number; buildings: { id: number; h: number; r: number[][]; a?: { lv: number } }[] }): void {
   if (!ctEnabled() || `${data.cx}_${data.cz}` !== '4_0') return;
   for (const b of data.buildings) if (b.id === CT_KAPIT && b.a) { b.h = Math.max(b.h, Math.round(CT_KAPIT_H * QUANT)); b.a.lv = 3; }
+  // street fix round 3, 2c: the white hall's corner is cut out of the block north-west of the column (catJunction.ts; not with ?cjfix=0)
+  patchCatJunction(data);
 }
 
 // ---- lantern strings from the column to where place 4's begin ---------------------------------------------------------

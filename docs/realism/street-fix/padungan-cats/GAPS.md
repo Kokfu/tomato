@@ -17,8 +17,8 @@ Shots: before = `?ctfix=0`, after = the default build, same commit, High (`pairs
 | 7 | The Great Cat sat on a lawn disc with a black and white kerb and round bushes. It sits in a garden: bare earth, beds edged with upright logs, striped grasses, ixora, tall planting behind, a small clipped tree in its own bed. | -19 | Yes |
 | 8 | The cat was all white. Its inner ears, nose and paw pads are pink. | -19 | Yes (small: it reads from close by) |
 | 9 | No tall dark columnar trees beside the gate. | -18, -19 | Yes: six |
-| 10 | The white hall with pointed windows north-west of the column. | -17 | No: not mapped as a building of its own |
-| 11 | The zebra crossing and the junction's paint; traffic signals; the yellow line along the kerb. | -03, -17 | No |
+| 10 | The white hall with pointed windows north-west of the column. | -17 | Yes, round 3 (2c, `../cat-junction/NOTES.md`): a hall cut out of the block's corner, its size approximate |
+| 11 | The zebra crossing and the junction's paint; traffic signals; the yellow line along the kerb. | -03, -17 | Round 3 (2c): the zebra west of the junction and the yellow kerb line, yes; signals and stop lines, no |
 | 12 | The Great Cat is larger in the photograph than the game's 2.5 m suggests. | -19 | No: no measured height |
 | 13 | West of the junction (-03): the maroon and the yellow corner buildings on the left, the crane and towers behind. | -03 | No: outside this place |
 | 14 | Parked and moving cars fill every photograph. | all | No (`src/play/`) |

@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { CT_COLUMN, CT_CONIFERS, CT_GARDEN, CT_ISLAND_N, ctGardenPlants, ctIxora } from '../district/padunganCats.ts';
 import { Model, col, type V3 } from './kit.ts';
+import { CJ_COLOURS, CJ_HALL, type Hall } from '../district/catJunction.ts';
 
 const STONE = col(0x8b877d), STONE_2 = col(0x7b776e), PEDESTAL = col(0x7a7c7e), SLAB = col(0x878a8c), DRUM = col(0x9a9ea3);
 const SHAFT = col(0x9aa0a8), SHAFT_2 = col(0x8d939c), RELIEF = col(0xb1b6bd), WHITE = col(0xf1efe8);
@@ -213,5 +214,67 @@ export function gateConifers(m: Model, a0: number, side: number, ground: (a: num
   for (let k = 0; k < K.n; k++) {
     const a = a0 + K.beyond + (k % 2) * 0.5, b = side * (0.8 + K.step * k);
     conifer(m, a, b, ground(a, b), K.h[k], K.r * (0.9 + (k % 3) * 0.08), k);
+  }
+}
+
+// ---- street fix round 3, 2c: the white hall north-west of the column (district/catJunction.ts says what and why) ----
+const HALL_C = { wall: col(CJ_COLOURS.wall), roof: col(CJ_COLOURS.roof), under: col(0x8a7a70), trim: col(CJ_COLOURS.trim), glass: col(CJ_COLOURS.glass), door: col(CJ_COLOURS.door), plinth: col(CJ_COLOURS.plinth) };
+
+/**
+ * The hall on the block's corner, in the model's chunk-local frame (`ox`, `oz`: the chunk's origin in world metres).
+ * `ground` samples the terrain at a chunk-local point. Far, only its walls, gables and roof.
+ */
+export function catHall(m: Model, hall: Hall, ox: number, oz: number, ground: (x: number, z: number) => number, near: boolean): void {
+  const K = CJ_HALL, L = (p: [number, number]): [number, number] => [p[0] - ox, p[1] - oz];
+  const A = L(hall.a), B = L(hall.b), C = L(hall.c), D = L(hall.d), [ux, uz] = hall.u, [vx, vz] = hall.v;
+  const gs = [A, B, C, D].map(([x, z]) => ground(x, z)), g = gs.reduce((s, y) => s + y, 0) / 4, base = Math.min(...gs) - 0.3;
+  const eave = g + K.eave, ridge = g + K.ridge, mid = (p: [number, number], q: [number, number]): [number, number] => [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2];
+  const cx = (A[0] + B[0] + C[0] + D[0]) / 4, cz = (A[1] + B[1] + C[1] + D[1]) / 4, inside: V3 = [cx, g + K.eave / 2, cz];
+  const P = (p: [number, number], y: number): V3 => [p[0], y, p[1]];
+  // walls and the two gables (east, to the junction, and west)
+  m.walls([...A, ...B, ...C, ...D], base, eave, HALL_C.wall);
+  const mE = mid(A, B), mW = mid(D, C);
+  m.poly([P(A, eave), P(B, eave), P(mE, ridge)], HALL_C.wall, inside);
+  m.poly([P(D, eave), P(C, eave), P(mW, ridge)], HALL_C.wall, inside);
+  // the roof: two planes with eaves and gable overhangs, soffits under them, dark bargeboards and fascias
+  const oe = K.overEave, og = K.overGable, drop = (oe * (K.ridge - K.eave)) / (K.w / 2);
+  const off = (p: [number, number], a: number, b: number): [number, number] => [p[0] + ux * a + vx * b, p[1] + uz * a + vz * b];
+  const A2 = off(A, -oe, -og), B2 = off(B, oe, -og), C2 = off(C, oe, og), D2 = off(D, -oe, og), R1 = off(mE, 0, -og), R2 = off(mW, 0, og);
+  const ye = eave - drop, ridgeRef: V3 = [cx, eave - 3, cz];
+  for (const [p, q] of [[A2, D2], [B2, C2]] as const) {
+    m.poly([P(p, ye), P(q, ye), P(R2, ridge), P(R1, ridge)], HALL_C.roof, ridgeRef);
+    if (near) m.poly([P(p, ye - 0.12), P(q, ye - 0.12), P(R2, ridge - 0.12), P(R1, ridge - 0.12)], HALL_C.under, [cx, ridge + 3, cz]);
+    // fascia along the eaves
+    m.poly([P(p, ye - 0.3), P(q, ye - 0.3), P(q, ye + 0.02), P(p, ye + 0.02)], HALL_C.trim, inside);
+  }
+  // bargeboards along the four rakes
+  for (const [p, r] of [[A2, R1], [B2, R1], [D2, R2], [C2, R2]] as const) m.poly([P(p, ye - 0.3), P(r, ridge - 0.3), P(r, ridge + 0.04), P(p, ye + 0.02)], HALL_C.trim, inside);
+  if (!near) return;
+  // the photographed faces: the east gable end (A to B) and the street face (A to D)
+  const faces: { p: [number, number]; t: [number, number]; len: number; wins: { at: number; tall: number }[]; doors: number[] }[] = [
+    { p: A, t: [ux, uz], len: K.w, wins: [{ at: 3.2, tall: 0 }, { at: 6, tall: 0.8 }, { at: 8.8, tall: 0 }], doors: [9.4] },
+    { p: A, t: [vx, vz], len: K.d, wins: [{ at: 3, tall: 0 }, { at: 7, tall: 0 }, { at: 11, tall: 0 }, { at: 15, tall: 0 }], doors: [4.6, 13.2] },
+  ];
+  for (const f of faces) {
+    // outward normal of this face: away from the hall's centre
+    let nx = -f.t[1], nz = f.t[0];
+    const fx = f.p[0] + f.t[0] * f.len / 2, fz = f.p[1] + f.t[1] * f.len / 2;
+    if (nx * (fx - cx) + nz * (fz - cz) < 0) { nx = -nx; nz = -nz; }
+    const at = (s: number, y: number, o: number): V3 => [f.p[0] + f.t[0] * s + nx * o, y, f.p[1] + f.t[1] * s + nz * o];
+    const ref = at(f.len / 2, g + 3, -1);
+    // a plinth and the dark string course
+    m.poly([at(0, base + 0.25, 0.02), at(f.len, base + 0.25, 0.02), at(f.len, g + 0.45, 0.02), at(0, g + 0.45, 0.02)], HALL_C.plinth, ref);
+    m.poly([at(0, g + K.string, 0.03), at(f.len, g + K.string, 0.03), at(f.len, g + K.string + 0.16, 0.03), at(0, g + K.string + 0.16, 0.03)], HALL_C.trim, ref);
+    // tall pointed windows: a dark blue-grey frame, the glass inside it
+    for (const w of f.wins) {
+      const spring = g + K.spring + w.tall, sill = g + K.sill;
+      const lancet = (hw: number, y0: number, y1: number, o: number): V3[] => [at(w.at - hw, y0, o), at(w.at + hw, y0, o), at(w.at + hw, y1, o), at(w.at + hw * 0.72, y1 + hw * 0.62, o), at(w.at, y1 + hw * 1.5, o), at(w.at - hw * 0.72, y1 + hw * 0.62, o), at(w.at - hw, y1, o)];
+      m.poly(lancet(K.win / 2 + 0.12, sill - 0.12, spring, 0.04), HALL_C.trim, ref);
+      m.poly(lancet(K.win / 2 - 0.05, sill, spring, 0.06), HALL_C.glass, ref);
+    }
+    for (const s of f.doors) {
+      m.poly([at(s - 0.85, g, 0.04), at(s + 0.85, g, 0.04), at(s + 0.85, g + 2.6, 0.04), at(s - 0.85, g + 2.6, 0.04)], HALL_C.trim, ref);
+      m.poly([at(s - 0.7, g, 0.06), at(s + 0.7, g, 0.06), at(s + 0.7, g + 2.45, 0.06), at(s - 0.7, g + 2.45, 0.06)], HALL_C.door, ref);
+    }
   }
 }

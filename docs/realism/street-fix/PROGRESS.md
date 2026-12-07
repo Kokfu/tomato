@@ -509,3 +509,20 @@ to tell drift from cost. Results below when in.
 - Not done: the mall's glass canopy and round middle arch, the curved glass corner building at Jalan Barrack's north
   end, the Post Office's portico, Jalan McDougall's kerbs and the fence with white posts.
 - Phone A/B owed (`OFFQ='pbfix=0'`).
+
+## Priority 2c: the Cat Column junction (third session, 2026-12-08)
+
+- Fixed under `streetfix` (`?cjfix=0` leaves it out; `cat-junction/NOTES.md`, sheets `cat-junction/pairs/`,
+  `pairs-low/`; `padungan-cats/GAPS.md` rows 10-11): the white hall north-west of the column, its gable to the junction
+  (12 by 18 m cut out of the corner of the block it belongs to, OSM way 236513587; steep red-brown roof, dark
+  bargeboards, pointed windows, string course; its walls block), drawn as its own landmark mesh `cat-hall` beside the
+  column; west of the junction the zebra across Jalan Padungan past the mouth of Jalan Song Thian Cheok and the
+  yellow line along the south kerb, in the road-marking mesh, on every preset.
+- Scores ct-17, ct-03, cj-03b: 3.5 / 2.5 / 2.5 -> 4 / 3 / 3 (mean 2.8 -> 3.3), High and Low alike.
+- Desktop Low: +108 triangles and +1 draw call where the hall is in view, nothing elsewhere.
+- Verify, in a clean copy of 6158c2d1 plus only these files: typecheck clean; e2e 18 / 18 after one fix (the hall
+  first lived in the column's mesh and the test that reads the column's height failed; it is a mesh of its own now:
+  `m5-padungan` and `landmarks` re-run 8 / 8); build clean. Unit 767 / 767 in the worktree with 2b committed.
+- Not done: the junction's traffic signals (traffic logic, the signals data's), stop lines, the paint east of the
+  column.
+- Phone A/B owed (`OFFQ='cjfix=0'`): the phone is busy with 18b and 20.
