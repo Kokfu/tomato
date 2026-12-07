@@ -88,3 +88,11 @@ the bars add 10 triangles a group), the controls 0. Chunk 0_0 (the c1-flag pin):
 **Left** (from the judge and the photographs): patched and stained lane surface, timber poles and overhead wires, fences
 and gates at the lane, verandas, carports and steps on the houses, potted plants; parked cars on the verges are the
 play code's (`src/play/`).
+
+**Phone** (`?kampung=0` against the default, Low, full resolution; `../perf-phone-18/` order on, off, off, on and
+`../perf-phone-18b/` the reverse): render time per frame on the routes is the same in both arms (route E 6.25 against
+6.20 ms in the first run). Route E's p95 reads higher with kampung on in both runs (+2.2 and +3.4 ms), with the same
+triangles and draw calls in matched arms; the difference follows the count of frames over 50 ms, which are phone-side
+("other" time, not render or chunk builds) and drifted through the sitting. The second run is weaker evidence: the phone
+had restarted before it and its first arm ran in a different state (153 draw calls against 227 in the other three).
+**Not settled**: no render cost measured, but a clean re-run on a rested phone is owed before calling it free.

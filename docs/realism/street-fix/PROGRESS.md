@@ -490,7 +490,7 @@ triangles equal in both arms). The desktop was taking shots and building while i
 
 The `kampung` bench (`perf-phone-18/`, first run, order on, off, off, on) read +1.7 ms on A and +2.2 ms on E with the
 same triangle counts in both arms; it is being re-run in the reversed order (off, on, on, off) into `perf-phone-18b/`
-to tell drift from cost. Results below when in.
+to tell drift from cost: see "`kampung` on the phone" below.
 
 ## Priority 2b: the buildings round Padang Merdeka (second session, 2026-12-08)
 
@@ -545,3 +545,23 @@ to tell drift from cost. Results below when in.
   its own survey), Lim Fah San's own halls, the filling station and the lay-by (temples 8-10), the Kaliamman's tree
   (5).
 - Phone A/B owed (`OFFQ='elfix=0'`).
+
+## `kampung` on the phone (`perf-phone-18/`, `perf-phone-18b/`; second session, 2026-12-08)
+
+Build 23efec29 (`dist-r3b`), `OFFQ='kampung=0'`. p95 in ms, kampung on against off (means of two runs each), and the
+difference:
+
+| Run | Order | A | C | E | F | Mean of routes | Median |
+|---|---|---|---|---|---|---|---|
+| `perf-phone-18/` (22:10 to 23:08) | on, off, off, on | 36.3 / 34.6 (+1.7) | 33.1 / 33.2 (-0.1) | 27.1 / 24.9 (+2.2) | 22.1 / 22.1 (+0.1) | 29.7 / 28.7 (+0.9) | 17.0 / 17.1 |
+| `perf-phone-18b/` (00:38 to 01:30) | off, on, on, off | 35.7 / 35.4 (+0.4) | 35.0 / 34.0 (+0.9) | 27.4 / 24.0 (+3.4) | 21.8 / 21.4 (+0.4) | 30.0 / 28.7 (+1.3) | 17.0 / 17.0 |
+
+**Not settled; possibly a cost on route E.** Route E reads 2 to 3 ms higher at p95 with kampung on in both orders. Render
+time per frame is the same in matched arms (6.25 against 6.20 ms on E in the first run; 8.06 and 8.25 against 8.13 in
+the second), and so are triangles and draw calls; the difference follows the number of frames over 50 ms (34 and 35
+against 32 and 33; 29 and 31 against 24), which the bench puts in the phone's "other" time, not in render or chunk
+builds. The second run is weaker: the phone restarted on its own at 00:19 during a first attempt (discarded), and the
+first arm of the re-run ran in a different state from the other three (153 draw calls and 598 thousand triangles at
+most on E, against 227 and 701), which also makes 18b's numbers not comparable with the other benches of the night.
+Medians are equal. A clean re-run on a rested phone (and a look at what on route E is kampung) is owed before calling
+the flag free; until then it is the one flag of this round with a possible phone cost.
