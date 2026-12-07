@@ -23,6 +23,7 @@
 // temple's landmark model and the unit tests.
 import { CHUNK_SIZE } from '../config.ts';
 import { streetFixEnabled } from './streetfix.ts';
+import { elEnabled } from './eastLeftovers.ts';
 
 let taOff: boolean | null = null;
 /** `?tafix=0` is a diagnostic (not a flag): it leaves this place out and keeps the rest of the street fix. */
@@ -49,6 +50,14 @@ export const TA_LINE: [number, number][] = [
  */
 export const TA_PAVE: [number, number] = [3, 251], TA_RAIL: [number, number] = [69, 245], TA_HEDGE: [number, number] = [71, 243], TA_DOOR = 220;
 export const TA_PATH_W = 3.0;
+
+/**
+ * Street fix round 3, priority 3 (GAPS row 11): the edge line along the south kerb is yellow (-02, -06: no stopping),
+ * not the generator's white. The way's node order runs west (traffic's way), so its kerb side, the south, is the right
+ * of its offsets: the side whose edge line is yellow, as the sign of the lane-marking offset (negative = right), or 0
+ * for every other way.
+ */
+export function taYellowEdge(id: number): -1 | 0 { return id === TA_WAY && taEnabled() && elEnabled() ? -1 : 0; }
 
 export interface TaPoint { x: number; z: number; tx: number; tz: number }
 const segLen = (i: number) => Math.hypot(TA_LINE[i + 1][0] - TA_LINE[i][0], TA_LINE[i + 1][1] - TA_LINE[i][1]);

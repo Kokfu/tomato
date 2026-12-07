@@ -15,7 +15,7 @@ import { Fr } from './district/PadunganStreetMesh.ts';
 import { coveredDrain } from './district/malls.ts';
 import { padangVerge, padangVergeWidth } from './district/padang.ts';
 import { peVergeWidth } from './district/padunganEast.ts';
-import { taPaver } from './district/tunkuAbdulRahman.ts';
+import { taPaver, taYellowEdge } from './district/tunkuAbdulRahman.ts';
 import { saradiseCoveredDrain } from './district/saradise.ts';
 import { airportCoveredDrain, airportNoKerb } from './district/airport.ts';
 import { roadsEnabled, ROAD_LINK, ROAD_ROUNDABOUT } from './roadsFlag.ts';
@@ -542,7 +542,11 @@ export function laneMarkings(r: RoadData, type: RoadType, pts: Sample[], hw: num
     paint(0.14, 0.05, 0, 0); paint(-0.14, 0.05, 0, 0);
     paint(hw / 2, 0.06, 3, 9); paint(-hw / 2, 0.06, 3, 9);
   } else if (hw >= 3) paint(0, 0.07, 3, 9);
-  if (!low && (isLink || (type !== 'tertiary' && type !== 'motorway'))) { paint(hw - 0.28, 0.05, 0, 0); paint(-(hw - 0.28), 0.05, 0, 0); }
+  // street fix round 3, priority 3: a yellow edge line where the photographs show one (taYellowEdge), on Low too
+  const yellow = taYellowEdge(r.id);
+  if (!low && (isLink || (type !== 'tertiary' && type !== 'motorway'))) {
+    paint(hw - 0.28, 0.05, 0, 0); paint(-(hw - 0.28), 0.05, 0, 0, yellow < 0 ? PAINT_YELLOW : PAINT_WHITE);
+  } else if (yellow) paint(yellow * (hw - 0.28), 0.05, 0, 0, PAINT_YELLOW);
 }
 
 /**

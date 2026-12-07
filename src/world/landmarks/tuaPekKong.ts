@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import type { LandmarkBuilder } from '../LandmarkManager.ts';
 import { Model, col, findBuilding, fitFootprint, towardWater, windowRow, type V3 } from './kit.ts';
 import { CHUNK_SIZE } from '../config.ts';
+import { elEnabled } from '../district/eastLeftovers.ts';
 import { TA_TEMPLE, taDragonWave, taDragons, taEnabled, taFlags, taHash, taWall, type TaWall } from '../district/tunkuAbdulRahman.ts';
 
 export const TUA_PEK_KONG_BUILDING = 269781302;
@@ -30,7 +31,7 @@ const DARK = col(0x33211c);
  * Curved Chinese roof. The ridge runs along local b (parallel to the facade), centred on
  * (ca, cb). halfS = half ridge length, halfT = half span across the ridge (both to the walls).
  */
-function curvedRoof(m: Model, ca: number, cb: number, halfS: number, halfT: number, yEave: number, rise: number, over: number, gable: THREE.Color): void {
+function curvedRoof(m: Model, ca: number, cb: number, halfS: number, halfT: number, yEave: number, rise: number, over: number, gable: THREE.Color, tiles: [THREE.Color, THREE.Color] = [TILE, TILE_2]): void {
   const N = 8;
   const S = halfS + over, T = halfT + over;
   const line = (u: number, tt: number): V3 => {
@@ -45,7 +46,7 @@ function curvedRoof(m: Model, ca: number, cb: number, halfS: number, halfT: numb
     const u0 = -1 + (2 * i) / N, u1 = -1 + (2 * (i + 1)) / N;
     const ref: V3 = [ca, yEave - 2, cb + ((u0 + u1) / 2) * S];
     for (let k = 0; k < 4; k++) {
-      const c = (i + k) % 2 ? TILE : TILE_2;
+      const c = (i + k) % 2 ? tiles[0] : tiles[1];
       const p00 = line(u0, ts[k]), p01 = line(u1, ts[k]), p10 = line(u0, ts[k + 1]), p11 = line(u1, ts[k + 1]);
       m.poly([p00, p01, p11], c, ref);
       m.poly([p00, p11, p10], c, ref);
@@ -157,12 +158,14 @@ export const buildTuaPekKong: LandmarkBuilder = ({ data, ctx }) => {
   let mu = flip ? { cx: fp.cx, cz: fp.cz, ux: -fp.ux, uz: -fp.uz } : { cx: fp.cx, cz: fp.cz, ux: fp.ux, uz: fp.uz };
   const m = new Model().frame(mu);
 
+  let sideSW = 1;
   if (ta) {
     const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE, wall = taWall(), T = TA_TEMPLE;
     // the front is the end that faces the junction (D-A), whatever the river test said
     const fx = (T.D[0] + T.A[0]) / 2 - ox - fp.cx, fz = (T.D[1] + T.A[1]) / 2 - oz - fp.cz;
     if (mu.ux * fx + mu.uz * fz < 0) mu = { cx: fp.cx, cz: fp.cz, ux: -mu.ux, uz: -mu.uz };
     const sSW = -mu.uz * wall.e1[0] + mu.ux * wall.e1[1] > 0 ? 1 : -1; // the b side of the plot's south-west side
+    sideSW = sSW;
     // the terrace: the plot, out to the wall's face on its two street sides, with the round corner
     m.world();
     const ring = wall.ring.map((v, i) => v - (i % 2 ? oz : ox));
@@ -191,6 +194,12 @@ export const buildTuaPekKong: LandmarkBuilder = ({ data, ctx }) => {
     for (const s of [-1, 1]) m.box(-L / 2, L / 2 - 0.3, s * (W / 2) - (s > 0 ? 0.3 : 0), s * (W / 2) + (s > 0 ? 0 : 0.3), floor, floor + 0.9, CREAM);
   }
 
+  // Street fix round 3, priority 3: the temple's own buildings at the photographs' scale (templeHalls, below).
+  if (ta && elEnabled()) {
+    templeHalls(m, L, W, floor, sideSW);
+    return m.mesh(ctx, 'tua-pek-kong');
+  }
+
   // Main hall (rear).
   const hA0 = -L / 2 + 1.6, hA1 = L * 0.1, hB = W / 2 - 2.2;
   const hallEave = floor + 4.6;
@@ -214,3 +223,62 @@ export const buildTuaPekKong: LandmarkBuilder = ({ data, ctx }) => {
   curvedRoof(m, pc, 0, uB, uA, pavEave + 3.0, 2.3, 1.3, RED_DARK);
   return m.mesh(ctx, 'tua-pek-kong');
 };
+
+// ---- street fix round 3, priority 3 (tunku-abdul-rahman/GAPS.md row 10): the temple's own buildings ----
+// VERIFIED FORM (east-tunku-abdul-rahman-04, -05; Mapillary, filipb, 2024-09-26, CC BY-SA 4.0): from the street the
+// temple is low behind its balustrade: a red hall whose dark tiled roof, edged in green, rises about 4 m above the
+// terrace, swallowtail ridge ends and figures on the ridge; a second red hall beside and behind it; a small red
+// pagoda of two six-sided tiers with dark roofs edged in green and a gold finial, as high as the hall's ridge.
+// APPROXIMATE: every measure (read off -04 against the wall's 3.4 m), where each building stands on the plot (no
+// outline of its own is mapped), the number of tiers, the ridge figures (gold and green strokes, not a copy).
+const HALL_TILE = col(0x5c4e47), HALL_TILE_2 = col(0x574a43), HALL_EDGE = col(0x3f7a55);
+
+/** Model frame: a along the plot (+a the junction end), b across; `sw` the b side of the plot's south-west side. */
+export function templeHalls(m: Model, L: number, W: number, floor: number, sw: number): void {
+  // the main hall: 7.5 m across, 8 m deep, 7 m back from the junction end; a porch in front of it
+  const hB = W / 2 - 4, hA1 = L / 2 - 7, hA0 = hA1 - 8, eave = floor + 3.0;
+  m.box(hA0, hA1, -hB, hB, floor, eave, RED, null);
+  m.box(hA0 - 0.05, hA1 + 0.05, -hB - 0.05, hB + 0.05, floor, floor + 0.6, CREAM, null);
+  const mid: [number, number] = [(hA0 + hA1) / 2, 0];
+  windowRow(m, hA1, -hB, hA1, hB, floor + 0.2, floor + 2.5, (2 * hB) / 3, 1.6, DARK, mid);
+  curvedRoof(m, (hA0 + hA1) / 2, 0, hB, (hA1 - hA0) / 2, eave, 1.6, 0.8, RED, [HALL_TILE, HALL_TILE_2]);
+  ridgeFigures(m, (hA0 + hA1) / 2, hB, eave + 1.6);
+  // the porch: four columns and a low roof
+  const pA0 = hA1 + 0.2, pA1 = hA1 + 3.0, pB = hB - 1.2, pEave = floor + 2.6;
+  for (const a of [pA0 + 0.3, pA1 - 0.3]) for (const bb of [-pB + 0.3, pB - 0.3]) m.lathe(a, bb, [[0.22, floor], [0.2, pEave]], 6, RED);
+  curvedRoof(m, (pA0 + pA1) / 2, 0, pB, (pA1 - pA0) / 2, pEave, 1.0, 0.7, RED_DARK, [HALL_TILE, HALL_TILE_2]);
+  // the rear hall across an open court: as wide, a little higher
+  const rA1 = hA0 - 2.5, rA0 = Math.max(-L / 2 + 1.5, rA1 - 7), rEave = floor + 3.4;
+  m.box(rA0, rA1, -hB, hB, floor, rEave, RED, null);
+  windowRow(m, rA1, -hB, rA1, hB, floor + 1.2, floor + 2.6, 2.6, 1.2, DARK, [(rA0 + rA1) / 2, 0]);
+  curvedRoof(m, (rA0 + rA1) / 2, 0, hB, (rA1 - rA0) / 2, rEave, 1.7, 0.8, RED, [HALL_TILE, HALL_TILE_2]);
+  ridgeFigures(m, (rA0 + rA1) / 2, hB, rEave + 1.7);
+  // the pagoda beside the main hall on the south-west side, behind the stair: two six-sided tiers
+  const ca = hA1 - 2.5, cb = sw * (W / 2 - 2.3);
+  m.lathe(ca, cb, [[1.3, floor], [1.3, floor + 2.4]], 6, RED, 0, false, false);
+  pagodaRoof(m, ca, cb, floor + 2.4, 1.9, 0.8);
+  m.lathe(ca, cb, [[0.9, floor + 3.0], [0.9, floor + 4.3]], 6, RED, 0, false, false);
+  pagodaRoof(m, ca, cb, floor + 4.3, 1.45, 0.9);
+  m.lathe(ca, cb, [[0.22, floor + 5.2], [0.3, floor + 5.5], [0.12, floor + 6.0], [0, floor + 6.5]], 6, GOLD);
+}
+
+/** A six-sided roof tier: dark tiles from its eave ring to the next body, a green edge, gold tips at the corners. */
+function pagodaRoof(m: Model, ca: number, cb: number, y: number, r: number, rise: number): void {
+  m.lathe(ca, cb, [[r, y], [r * 0.62, y + rise * 0.45], [r * 0.38, y + rise]], 6, HALL_TILE, 0, false, true);
+  m.lathe(ca, cb, [[r + 0.05, y - 0.22], [r + 0.05, y]], 6, HALL_EDGE);
+  for (let k = 0; k < 6; k++) {
+    const t = (k / 6) * Math.PI * 2, x = ca + Math.cos(t) * r, z = cb + Math.sin(t) * r;
+    m.tube([x, y - 0.05, z], [ca + Math.cos(t) * (r + 0.45), y + 0.45, cb + Math.sin(t) * (r + 0.45)], 0.09, 0.02, 4, GOLD);
+  }
+}
+
+/** Figures on a ridge running along b at a: a pair of dragons (gold and green strokes) facing the roof's gold ornament. */
+function ridgeFigures(m: Model, a: number, half: number, y: number): void {
+  for (const s of [-1, 1]) {
+    const b0 = s * half * 0.75, b1 = s * half * 0.2;
+    for (let k = 0; k < 4; k++) {
+      const t0 = k / 4, t1 = (k + 1) / 4, w = (t: number) => y + 0.45 + 0.28 * Math.sin(t * Math.PI * 2);
+      m.tube([a, w(t0), b0 + (b1 - b0) * t0], [a, w(t1), b0 + (b1 - b0) * t1], 0.16 - 0.02 * k, 0.14 - 0.02 * k, 5, k % 2 ? HALL_EDGE : GOLD);
+    }
+  }
+}

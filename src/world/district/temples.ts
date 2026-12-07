@@ -34,6 +34,7 @@
 // No three.js: read by the landmark model (Kaliamman), the place's mesh builder (Lim Fah San) and the unit tests.
 import { CHUNK_SIZE } from '../config.ts';
 import { streetFixEnabled } from './streetfix.ts';
+import { elEnabled } from './eastLeftovers.ts';
 
 let tmOff: boolean | null = null;
 /** `?tmfix=0` is a diagnostic (not a flag): it leaves this place out and keeps the rest of the street fix. */
@@ -119,6 +120,20 @@ export function lfsBays(): { s: number; x: number; z: number; fence: boolean }[]
   const g = lfsGate(), G = LFS.gate, W = LFS.wall, s0 = G.span + G.pair + G.col / 2 + 0.3, out: { s: number; x: number; z: number; fence: boolean }[] = [];
   for (let i = -W.side; i < W.bays; i++) { const s = i < 0 ? -s0 + (i + 0.5) * W.bay : s0 + (i + 0.5) * W.bay; out.push({ s, x: g.x + g.tx * s, z: g.z + g.tz * s, fence: i >= 0 }); }
   return out;
+}
+
+/**
+ * Street fix round 3, priority 3 (GAPS.md row 11): lamp columns just behind the wall (their feet hidden by it in -03),
+ * two arms along the street with a lamp at each end and red lanterns stacked under each arm's end, and draped strings
+ * of small red lanterns between them (east-tabuan-03, -04: form only). APPROXIMATE: where the columns stand (stations
+ * `at` from the gate's centre, `behind` metres on the temple's side of the wall's line), their height and arms, the
+ * strings' sag and how many there are. NOT DRAWN: the overhead wires, the lay-by's bricks (row 10).
+ */
+export const LFS_LAMPS = { at: [-10, 12, 36, 60, 84], behind: 0.8, h: 8, arm: 1.7, sags: [1.3, 2.3], step: 1.1 } as const;
+export function lfsLamps(): { s: number; x: number; z: number }[] {
+  if (!tmEnabled() || !elEnabled()) return [];
+  const g = lfsGate(), L = LFS_LAMPS;
+  return L.at.map((s) => ({ s, x: g.x + g.tx * s + g.nx * L.behind, z: g.z + g.tz * s + g.nz * L.behind }));
 }
 
 export const chunkOf = (x: number, z: number): string => `${Math.floor(x / CHUNK_SIZE)}_${Math.floor(z / CHUNK_SIZE)}`;

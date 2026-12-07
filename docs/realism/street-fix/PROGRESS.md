@@ -526,3 +526,22 @@ to tell drift from cost. Results below when in.
 - Not done: the junction's traffic signals (traffic logic, the signals data's), stop lines, the paint east of the
   column.
 - Phone A/B owed (`OFFQ='cjfix=0'`): the phone is busy with 18b and 20.
+
+## Priority 3: the east's leftovers, three of them (third session, 2026-12-08)
+
+- Fixed under `streetfix` (`?elfix=0` leaves all three out; `east-leftovers/NOTES.md`, sheets `east-leftovers/pairs/`,
+  `pairs-low/`): the yellow edge line along Jalan Tunku Abdul Rahman's hotel-side kerb, on Low too
+  (`tunku-abdul-rahman/GAPS.md` 11); the Tua Pek Kong's own buildings at the photographs' scale, low red halls with
+  dark green-edged roofs and ridge figures, a porch, a rear hall, a two-tier pagoda, in place of the 10 m red model
+  (row 10); at Lim Fah San five lamp columns behind the wall with stacked red lanterns and draped lantern strings
+  (`temples/GAPS.md` 11).
+- Scores ta-02, ta-04, ta-05, ta-06, tm-gate, tm-wall: 3 / 3 / 3 / 3 / 3 / 3.5 -> 3 / 3.5 / 3.5 / 3 / 3 / 4 (mean 3.1 ->
+  3.3), High and Low alike.
+- Desktop Low: +160 to +490 triangles at Tunku Abdul Rahman, +2,742 (+1.3 % to +1.9 %) at Lim Fah San; draw calls
+  unchanged.
+- Verify, in a clean copy of eef59df0 plus only these files: typecheck clean, e2e 18 / 18, build clean; unit 767 / 767
+  in the worktree.
+- Not done: Jalan Padungan east's rows 11, 12, 14 (the white block is the generator's building; the stadium side needs
+  its own survey), Lim Fah San's own halls, the filling station and the lay-by (temples 8-10), the Kaliamman's tree
+  (5).
+- Phone A/B owed (`OFFQ='elfix=0'`).
