@@ -53,3 +53,11 @@ are about as many triangles as the model they replace); tm-gate and tm-gate-near
 ## Verify
 
 See PROGRESS.md "Round 3", priority 3.
+
+## Phone
+
+`perf-phone-22/` (build a946374a, Low, routes A, C, E, F, order on, off, off, on, 03:03 to 03:52 on 2026-12-08; the phone had
+restarted on its own at 00:19, and all four arms ran in portrait, so they compare): **no measurable change**. p95 on
+against off: A -0.8, C -0.1, E +0.0, F +0.1 ms, mean of routes -0.2; medians equal; triangles at most within the run's
+spread. A, the stationary view, reads in the flag's favour with matched triangles: noise. Details: PROGRESS.md
+"Round 3", "Phone, 2026-12-08".

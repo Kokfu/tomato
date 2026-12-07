@@ -508,7 +508,7 @@ to tell drift from cost: see "`kampung` on the phone" below.
   its saves reloaded the dev server mid-test in a first run): typecheck clean, unit 758, e2e 18 / 18, build clean.
 - Not done: the mall's glass canopy and round middle arch, the curved glass corner building at Jalan Barrack's north
   end, the Post Office's portico, Jalan McDougall's kerbs and the fence with white posts.
-- Phone A/B owed (`OFFQ='pbfix=0'`).
+- Phone (`perf-phone-20/`): no measurable change; see "Phone, 2026-12-08" below.
 
 ## Priority 2c: the Cat Column junction (third session, 2026-12-08)
 
@@ -525,7 +525,7 @@ to tell drift from cost: see "`kampung` on the phone" below.
   `m5-padungan` and `landmarks` re-run 8 / 8); build clean. Unit 767 / 767 in the worktree with 2b committed.
 - Not done: the junction's traffic signals (traffic logic, the signals data's), stop lines, the paint east of the
   column.
-- Phone A/B owed (`OFFQ='cjfix=0'`): the phone is busy with 18b and 20.
+- Phone (`perf-phone-21/`): no measurable change; see "Phone, 2026-12-08" below.
 
 ## Priority 3: the east's leftovers, three of them (third session, 2026-12-08)
 
@@ -544,7 +544,7 @@ to tell drift from cost: see "`kampung` on the phone" below.
 - Not done: Jalan Padungan east's rows 11, 12, 14 (the white block is the generator's building; the stadium side needs
   its own survey), Lim Fah San's own halls, the filling station and the lay-by (temples 8-10), the Kaliamman's tree
   (5).
-- Phone A/B owed (`OFFQ='elfix=0'`).
+- Phone (`perf-phone-22/`): no measurable change; see "Phone, 2026-12-08" below.
 
 ## `kampung` on the phone (`perf-phone-18/`, `perf-phone-18b/`; second session, 2026-12-08)
 
@@ -565,3 +565,35 @@ first arm of the re-run ran in a different state from the other three (153 draw 
 most on E, against 227 and 701), which also makes 18b's numbers not comparable with the other benches of the night.
 Medians are equal. A clean re-run on a rested phone (and a look at what on route E is kampung) is owed before calling
 the flag free; until then it is the one flag of this round with a possible phone cost.
+
+The phone's orientation, found after this was written (see the next section): in `perf-phone-18b/` the first `off` arm
+ran in portrait and the other three in landscape, and landscape draws about 227 calls and 700 thousand triangles on E
+against 153 and 597 in portrait. That accounts for the "different state" above. Matched in landscape, kampung on
+against off on E is 27.4 against 25.9 (+1.5; one off arm). `perf-phone-18/` ran all in portrait (+2.2 on E, driven by
+one on arm at 29.0, the other at 25.2). Route E's p95 also moved from 29.7 to 22.2 within the all-portrait `crfix`
+bench `perf-phone-19/` with no cost from the flag. So E's p95 drifts by several ms on its own, and kampung's
++1.5 to +2.2 sits inside that drift. Still not settled, but weaker than it read. The re-run owed should pin portrait.
+
+## Phone, 2026-12-08: `pbfix`, `cjfix`, `elfix` (`perf-phone-20/` to `-22/`; second session)
+
+Build a946374a (`dist-r3c`, all three places in it), Low, full resolution, routes A, C, E, F, order on, off, off, on,
+02:13 to 03:52 after the phone's own restart at 00:19. p95 in ms, on against off (means of two runs each), and the
+difference:
+
+| Flag | A | C | E | F | Mean of routes | Median |
+|---|---|---|---|---|---|---|
+| `pbfix` (20) | 35.8 / 35.6 (+0.1) | 33.9 / 34.8 (-0.9) | 25.0 / 27.2 (-2.2) | 21.3 / 21.7 (-0.4) | 29.0 / 29.9 (-0.9) | 17.1 / 17.0 |
+| `pbfix` (20), landscape arms only | 35.9 / 35.7 (+0.3) | 34.7 / 34.9 (-0.2) | 27.8 / 27.3 (+0.6) | 21.7 / 21.7 (+0.0) | 30.0 / 29.9 (+0.2) | |
+| `cjfix` (21) | 35.1 / 36.1 (-1.0) | 33.2 / 33.1 (+0.1) | 22.4 / 22.3 (+0.1) | 20.9 / 20.9 (+0.0) | 27.9 / 28.1 (-0.2) | 17.1 / 17.2 |
+| `elfix` (22) | 35.2 / 36.0 (-0.8) | 33.1 / 33.3 (-0.1) | 22.4 / 22.4 (+0.0) | 21.0 / 20.9 (+0.1) | 27.9 / 28.1 (-0.2) | 17.1 / 17.1 |
+
+**No measurable change for any of the three.** `pbfix`'s -2.2 on E is not the flag: its last arm (`on-2`) ran in
+portrait (css 360 x 700) and the other three in landscape (780 x 280). Landscape draws about 228 calls and 700 thousand
+triangles at most on E against 153 and 597, and E's p95 reads about 5 ms higher. With only the landscape arms
+compared (one on, two off) the difference is +0.6 on E and +0.2 over the routes, with +8 thousand triangles at most
+(708 against 700; the Padang walls, as on the desktop). Benches 21 and 22 ran all in portrait: within 0.1 ms on C, E
+and F. The -1.0 and -0.8 on A, the stationary view, are in the flags' favour, with matched triangles; that is noise.
+
+Pitfall for the next phone runs: the bench does not set the phone's orientation, and after the 00:19 restart the phone
+sometimes ran in landscape. Read `css` in each arm's `meta` line (or the draw calls on E) before comparing arms, and
+pin portrait before a run. Earlier benches that ran all in portrait (15 to 19, 21, 22) compare fine.

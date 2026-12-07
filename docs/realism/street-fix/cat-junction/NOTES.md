@@ -45,3 +45,11 @@ gables and roof.
 ## Verify
 
 See PROGRESS.md "Round 3", priority 2c.
+
+## Phone
+
+`perf-phone-21/` (build a946374a, Low, routes A, C, E, F, order on, off, off, on, 02:13 to 03:03 on 2026-12-08; the phone had
+restarted on its own at 00:19, and all four arms ran in portrait, so they compare): **no measurable change**. p95 on
+against off: A -1.0, C +0.1, E +0.1, F +0.0 ms, mean of routes -0.2; medians equal; triangles at most within the run's
+spread. A, the stationary view, reads in the flag's favour with matched triangles: noise. Details: PROGRESS.md
+"Round 3", "Phone, 2026-12-08".

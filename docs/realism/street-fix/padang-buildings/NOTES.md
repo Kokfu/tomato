@@ -74,8 +74,11 @@ typecheck clean, unit 758 / 758, e2e 18 / 18 (`district`, `landmarks`, `m5-padun
 
 ## Phone
 
-Phone A/B owed (`OFFQ='pbfix=0'`, next free folder): the phone restarted during the night's benches and the kampung
-re-run took the slot first.
+`perf-phone-20/` (build a946374a, Low, routes A, C, E, F, on, off, off, on, 02:13 to 03:52 on 2026-12-08, after the
+phone restarted on its own at 00:19): **no measurable change**. The table's -2.2 ms on route E is the phone's
+orientation, not the flag: the last arm ran in portrait and the other three in landscape, which draws more. With only
+the landscape arms compared, p95 on against off is A +0.3, C -0.2, E +0.6, F +0.0 ms (mean of routes +0.2), and E
+draws +8 thousand triangles at most (708 against 700). Medians equal. Details: PROGRESS.md "Phone, 2026-12-08".
 
 ## Left
 
