@@ -60,7 +60,7 @@ Chunk 0_0 at Low and detail high (the pin of `tests/unit/c1-flag.test.ts`): +1,4
 
 ## Phone
 
-`?bwkerb=0` against the default, into `../perf-phone-17/`: see PROGRESS.md "Round 3".
+`?bwkerb=0` against the default (`../perf-phone-17/`, Low, full resolution): **no measurable change**. p95 mean of routes A, C, E, F 29.0 ms on against 28.7 off; A +0.7 ms (inside the spread of two runs), C, E, F within 0.4 ms; median 17.0 in both. Most triangles on route F 173 thousand on, 165 off. Table in PROGRESS.md "Round 3".
 
 ## Left
 

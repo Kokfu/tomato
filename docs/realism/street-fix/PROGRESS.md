@@ -425,7 +425,7 @@ priority 3 (the east's leftovers).
   Chunk 0_0's pin (`c1-flag.test.ts`) +1,476 with a comment.
 - Verify: typecheck clean, unit 752 / 752 (one new test: Low near and far), e2e 18 / 18 (`district`, `landmarks`,
   `m5-padungan`, `m5-waterfront`, `shader-prep`, `gps` on desktop-1920, `touch-lowprep` on mobile-390).
-- Phone A/B (`OFFQ='bwkerb=0'`, `perf-phone-17/`): queued after the `signs` and `medians` A/Bs; results below when in.
+- Phone A/B (`OFFQ='bwkerb=0'`, `perf-phone-17/`): no measurable change; see "Phone, 2026-12-07, third sitting" below.
 
 ## `kampung`, second try (second session, 2026-12-07): now ON by default
 
@@ -456,3 +456,25 @@ judged street cameras the 0.1 m lines are a pixel or less. Left off; what a judg
 - Desktop Low +0.1 % to +0.6 % triangles, draw calls unchanged. Unit 756, e2e 18 / 18, build clean.
 - Phone A/B (`OFFQ='crfix=0'`, `perf-phone-19/`): queued after perf-phone-15 to -18.
 
+## Phone, 2026-12-07, third sitting: `signs`, `medians`, `bwkerb` (`perf-phone-15/` to `perf-phone-17/`)
+
+Run by the second session through a Sonnet subagent, 19:35 to 22:10, one bench after another, no arm re-run, no
+error or lost connection in the logs, thermal status 0 throughout. The phone, Low preset, full resolution, routes A, C,
+E, F, arm order on-1, off-1, off-2, on-2 (the benches pin a dry day themselves). Builds: a10e5e86 (`dist-r3`) for 15
+and 16; 23efec29 (`dist-r3b`) for 17. Tables (p95, median, most triangles): each folder's `AB-RESULTS.md`; the `.json`
+traces stay out of git.
+
+p95 in ms, on-1 / on-2 against off-1 / off-2, and on minus off (means of the two runs):
+
+| Flag | Off arm | Folder | A | C | E | F | Mean of routes | Median, mean of routes |
+|---|---|---|---|---|---|---|---|---|
+| `signs` | `signs=0` | `perf-phone-15/` | 34.5 / 36.0 against 35.1 / 35.4 (+0.0) | 33.4 / 33.4 against 33.6 / 33.4 (-0.1) | 22.2 / 22.1 against 22.3 / 21.9 (+0.0) | 21.0 / 20.9 against 21.0 / 20.6 (+0.1) | 27.9 against 27.9 (+0.0) | 17.1 against 17.0 |
+| `medians` | `medians=0` | `perf-phone-16/` | 34.7 / 35.3 against 35.6 / 35.4 (-0.5) | 33.2 / 33.4 against 33.4 / 33.2 (+0.0) | 22.1 / 22.0 against 22.0 / 22.3 (-0.1) | 21.0 / 20.8 against 20.6 / 20.6 (+0.3) | 27.8 against 27.9 (-0.1) | 17.1 against 17.0 |
+| `bwkerb` (now on Low) | `bwkerb=0` | `perf-phone-17/` | 35.9 / 35.6 against 35.2 / 34.9 (+0.7) | 33.3 / 33.3 against 33.3 / 33.2 (+0.0) | 22.1 / 28.5 against 22.1 / 27.7 (+0.4) | 20.7 / 22.3 against 20.9 / 22.2 (-0.0) | 29.0 against 28.7 (+0.3) | 17.0 against 17.0 |
+
+**No measurable change** for any of the three. Route A (standing still) moves most, +0.7 ms for `bwkerb` and -0.5 ms
+for `medians`, the size of the spread between two runs of one arm on A. In bench 17 the second half (off-2, on-2) of
+routes E and F is about 6 ms and 1.4 ms slower at p95 in both arms alike: a drift late in the sitting (the slow frames
+are in the phone's "other" time, not render or chunk builds), balanced by the arm order. Most triangles, on / off
+(thousand): `signs` A 451 / 449, E 592 / 594; `medians` E 593 / 589, F 168 / 164; `bwkerb` A 454 / 450, C 544 / 538,
+F 173 / 165, so the kerb blocks are seen on the routes.
