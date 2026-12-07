@@ -439,11 +439,20 @@ plan's 4, and each is at or above the old-city view it was compared with. The ol
   game cannot tell a careful emergency stop from a careless one). A delivery is not rated. Below 4.0 stars the offers are
   short and come from farther away (an invented stand-in for the requests other drivers passed on); no real e-hailing
   app's rating or dispatch is claimed. Jobs done before E3b count as clean towards the levels: they were not measured.
+- **E-hail hot spots** (E3c, flag `hotspots`): the people waiting are invented and never seen. In a downpour (rain above
+  0.5) the three mapped bus stops nearest the player within 1.2 km (42 in `services.json`, from OpenStreetMap's
+  `highway=bus_stop` and bus platforms as fetched on 2026-11-28; the grown map's thin north and west strips were not
+  fetched for stops) each send one request, once a shower; at 22:00 the two malls nearest within 3 km send 3-4. A stop
+  or mall more than twice that reach away by road (across the river) sends nothing. The requests stay on the phone for
+  90 s (a downpour) or 120 s (closing time) of real play, whatever the game clock does, and only one can be taken
+  before they go. Bus stops are not on the minimap. The three cinemas of the idea (a later, bigger burst) are not in
+  any data file and are left out. A mall's closing time is the same 22:00 for every mall (invented; no opening hours
+  are mapped). With a rating below 4.0 a burst has one short request, shown beside the one ordinary short offer.
 - **A night-2 save is carried over once** (money, job counts, the vehicle); money already spent shows in the Wallet as
   "Before the Wallet". The old value is never written again, except that `?econ=0` plays night 2's game on it: the two
   saves then move apart.
 - **All prices, fares, tips and repair costs are invented** (`src/play/economy.json`). Most of the table is for later
-  milestones; the game charges repairs and, since E1b, hire and, since E2a, fuel and, since E2b, upgrades and paint; E3a pays e-hail rides, and E3b's levels and streaks raise fares and tips. `?econ=0` reads its fares and repair price from the same file.
+  milestones; the game charges repairs and, since E1b, hire and, since E2a, fuel and, since E2b, upgrades and paint; E3a pays e-hail rides, E3b's levels and streaks raise fares and tips, and E3c's hot spots add short bursts of ride requests. `?econ=0` reads its fares and repair price from the same file.
 
 ## Characters, quick guide and night-1 merges (N1-M1)
 

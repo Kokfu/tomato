@@ -12,6 +12,8 @@ export const SERVICE_GROUPS = [
   'fuel', 'car_workshop', 'moto_workshop', 'paint', 'car_dealer', 'moto_dealer', 'clothes', 'flats', 'terrace', 'cargo', 'courier', 'jetty',
   // E3a: shopping malls and department stores, for the e-hail surge near them (not findable, no minimap icon)
   'mall',
+  // E3c: mapped bus stops, where people wait for a ride in a downpour (not findable, no minimap icon)
+  'bus_stop',
 ] as const;
 export type ServiceGroup = (typeof SERVICE_GROUPS)[number];
 
@@ -47,11 +49,13 @@ export const SERVICE_KINDS: Record<ServiceGroup, ServiceKind> = {
   courier: { group: 'courier', title: 'Post and courier', one: 'a post office or courier depot', icon: '✉️', color: '#b9770e' },
   jetty: { group: 'jetty', title: 'Jetty', one: 'a jetty', icon: '⛴️', color: '#1f8a70' },
   mall: { group: 'mall', title: 'Shopping mall', one: 'a shopping mall', icon: '\u{1F6CD}\u{FE0F}', color: '#2874a6' },
+  bus_stop: { group: 'bus_stop', title: 'Bus stop', one: 'a bus stop', icon: '\u{1F68F}', color: '#16a085' },
 };
 
 /**
  * The kinds on the phone's list and on the minimap, in the order shown. Terrace streets are left out: they are inferred
- * from building shapes, not mapped, and are only homes (E5). Malls are left out too: they only raise the e-hail surge (E3a).
+ * from building shapes, not mapped, and are only homes (E5). Malls are left out too: they raise the e-hail surge (E3a)
+ * and send out rides at closing time (E3c); so are bus stops (E3c: ride requests in a downpour).
  */
 export const FINDABLE: readonly ServiceGroup[] = ['fuel', 'car_workshop', 'moto_workshop', 'paint', 'car_dealer', 'moto_dealer', 'clothes', 'cargo', 'courier', 'flats', 'jetty'];
 

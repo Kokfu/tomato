@@ -1,7 +1,7 @@
 # E3 notes: e-hailing with surge, and the rating
 
 E3 runs as three sessions: **E3a** (rides and surge, the long-trip taper, `earn-rate.ts` at road-class speeds), **E3b**
-(the star rating, skill levels and streaks) and **E3c** (hot spots). E3a and E3b are DONE; E3c is TODO.
+(the star rating, skill levels and streaks) and **E3c** (hot spots). All three are DONE, and with them E3.
 
 ## E3a: rides and surge
 
@@ -294,3 +294,111 @@ way to the pick-up or with no job does not end the streak.
   placed at rest, then given 10 m/s) fell between two samples that both read zero, and the test failed once. It now looks
   every frame over 0.2 s windows (`watchBrake`); 9/9 on a repeat run.
 - Short offers pay well a minute in the sim; any rule that restricts offers needs a measured cost, not only fewer offers.
+
+## E3c: hot spots (bus stops in a downpour, the malls at closing time)
+
+Branch `claude/econ-e3c-hotspots-adc6c2` (worktree `econ-e3c-hotspots-adc6c2`), from `night/city-realism-2` at `85894c1`.
+Status: **DONE** at `781f899` (local; not merged or pushed). One session.
+
+**What a player sees** (flag `hotspots`, on by default; off with `?hotspots=0`, `?ride=0` or `?econ=0`)
+- **A downpour**: when the rain passes 0.5, people at the three mapped bus stops nearest the player (within 1.2 km in a
+  line, 2.4 km by road) each ask for a ride, for **90 real seconds**, once a shower (the next only after the rain has
+  stopped). Trips of 0.5-2 km of road to a ride's kind of place, so the rain surge is the owner's short-ride cap, x1.4.
+- **Closing time**: when the game clock passes 22:00 (a forward step of under an hour; setting the clock past it starts
+  nothing), the two malls nearest (3 km in a line, 6 km by road) send **3-4 requests** between them for **120 real
+  seconds**, whatever the clock does meanwhile. Trips 0.8-3.2 km at the **closing surge x1.25 in place of near-a-mall
+  x1.15**: x1.5 on a dry night (IDEAS' RM 13.70 for 2 km), with rain up to x2.0 (x1.4 if short).
+- A toast tells a player at the wheel of a car with no job ("Pouring: people at 3 bus stops near you want a ride, for
+  1.5 minutes. Phone: E-hail rides." / "The malls are closing: 4 ride requests near you for 2 minutes, closing surge
+  x1.25. ..."). The Jobs app's ride row says "Any car · Mall closing time: 4 requests, 1:52 left"; the rides screen has
+  a note (`#ph-hot`) and the requests first: "a bus stop, Jalan Rock", meta "Waiting in the downpour · 1:20 left · Surge
+  x1.4 · rain · ...". A taken request leaves the burst; the screen is drawn again when a burst begins or ends; a request
+  kept past its burst is refused ("That request has gone: the passenger found another way.").
+- The rating's gate (E3b): below 4.0 a burst has one request, a short trip (the short band's road length), surge at most
+  x1.2, shown beside the one ordinary short offer. Levels on top as on every ride; a hot ride counts for the ride level
+  and the streak like any ride.
+
+**Changed**
+- `src/play/hotspots.ts` (new, pure): `hotClock` / `hotStep` / `tried` (when a burst is due), `crossedHour`, `pouring`,
+  `spotsNear`, `spotSite` (a `landmark`-group Site named "a bus stop, <street>", so saved jobs read back), `tripRange`,
+  `approachMax`, `burstRequests`, `burst`, `live`, `timeLeft`, `hotOffers` (priced when shown), `takeRequest`.
+- `src/play/rides.ts`: `SurgeWhy` `closing` ("mall closing"), `SurgeAt.closing`, `surgeOffer(..., closing)`.
+  `src/play/missions.ts`: `Offer.hot`, `BANDS` / `ROAD_STRETCH` exported, `readJob` keeps `closing`.
+- `src/play/economy.json` + `economy.ts`: section `hotspots` (all the numbers above, `tries`, `approachStretch`) and checks.
+- `src/flags.ts`: `hotspots` (an economy system). `src/play/Play.ts`: `stepHot` (4 Hz), `startBurst`, `hotNow`, hot
+  offers first in `offers('ride')`, `accept` takes the request out (or refuses a gone one), `status().ride.hot`.
+  `src/ui/Phone.ts`: the ride row's burst text, `#ph-hot`, `hotChanged()`, `OfferView.hot`.
+- Data: `services.json` group `bus_stop` (42 stops; rules in `tools/generate-world/services.ts`: `highway=bus_stop`, a
+  `public_transport=platform` only with `bus=yes`; one place within 40 m, the two sides of a road too). `build-services.ts`
+  reads `data-src/osm/street.json`. **1,024 places** (982 before: every old place identical, same index; the stops come
+  last), 26.3 kB.
+- `tools/dev/earn-rate.ts`: `loadWorld` (shared), `sampleHotOffers`, `hotSession`, `DAY_REAL_SECONDS`, `SHOWER`; a `hot`
+  block in `earn-rate.json` here.
+- Tests: `tests/unit/econ-e3c-hotspots.test.ts` (13), `economy-sim.test.ts` (+3), `services.test.ts`,
+  `play-services.test.ts`, `economy.test.ts`; `tests/e2e/econ-e3c.spec.ts` (3, desktop), `econ-e3c-touch.spec.ts` (2,
+  mobile-390 / mobile-360), `econ-e3c-helpers.ts`. The E3a and E3b specs now open with `?hotspots=0` (full rain would
+  put a downpour's requests first in their lists).
+- Docs: `docs/FLAGS.md` (`hotspots`), `docs/LIMITATIONS.md`, `PLAN_ECONOMY.md` (E3c and E3 rows, decision log).
+
+**The simulated player** (`node tools/dev/earn-rate.ts`, `earn-rate.json`; RM a real minute, 4.5 stars, level 0)
+
+| | RM/min | x median (2.00) | requests | median approach / trip | surge |
+|---|---|---|---|---|---|
+| ride (E3b, unchanged) | 2.00 | 1.00 | 45 | 1,233 / 1,889 m | x1.31 expected |
+| downpour at a bus stop | **2.70** | 1.35 | 44 (15 of 18 samples) | 453 / 1,190 m | x1.4 |
+| closing time at a mall | **2.56** | 1.28 | 60 (15 of 18) | 959 / 1,897 m | x1.48 (x1.5 dry, rain 22 %) |
+
+- Fort Margherita's samples have no stop or mall within reach by road (they are across the river): before the road
+  limit, those requests (10 km of approach) pulled the rates to 1.56 / 1.73 (decision log).
+- **A session of rides with the hot spots** (`hotSession`: one request taken per burst in place of a plain ride, a burst
+  finding the player free; 1.09 downpours and 0.83 closings a game day of 805 real s): **2.45 RM/min, +0.45** (IDEAS:
+  +0.30-0.60). An upper bound: a player on a job when a burst comes, or far from a stop, gets less.
+- **Income shares**: deliveries 47 : fares 53 without the hot spots (unchanged); **44.4 : 55.6** with them (ride 30.4,
+  taxi 25.2), inside section 3's 50 : 50 ±25 %.
+
+**Checks**
+- `npm run typecheck` clean; `npm test` 633/633 (13 new in `econ-e3c-hotspots`, 3 in `economy-sim`).
+- e2e `econ-e3c` 3/3 (desktop-1920), `econ-e3c-touch` 2/2 on mobile-390 and mobile-360; again after the review fixes
+  7/7. Regressions before the review fixes: `econ-e3a`, `econ-e3b` (+ touch), `econ-e0`, `m7-play` (+ touch),
+  `n3-night-rain`, `icons` on desktop-1920 and mobile-390: 22/22. No full e2e run. No phone (EP's).
+
+**Performance** (desktop, production builds, medium, `drive-bench` A and B cold, three pairs, the third in reverse
+order; base `85894c1` from `git archive`; `bench/e3c-*.txt`). Another session's shot run shared the GPU from pair 2 on
+(CPU 35-45 % between runs), so the times swing far more than any E3c change could:
+
+| p95 ms | base 1 | E3c 1 | base 2 | E3c 2 | E3c 3 | base 3 | median base / E3c |
+|---|---|---|---|---|---|---|---|
+| A stationary | 25.8 | 30.7 | 63.4 | 50.8 | 30.7 | 46.3 | 46.3 / 30.7 |
+| B Jalan China lane | 27.2 | 41.8 | 57.7 | 55.4 | 28.7 | 42.3 | 42.3 / 41.8 |
+
+No consistent direction (E3c slower in pair 1, faster in pairs 2 and 3): read as no measurable cost, with a quiet-machine
+A/B still owed (EP). The structure is unchanged: 87 shader programs, 258-259 draw calls and no compiles in every run;
+the bench has neither rain nor 22:00, so E3c's only frame work is `stepHot` four times a second (a filter and a few
+comparisons), `play` 0.03-0.09 ms a frame in both builds. Bundle: JS +7.1 kB (+2.5 kB gzipped), CSS unchanged;
+services.json +0.8 kB (the bus stops). The bench builds include the review fixes.
+
+**Review** (one subagent read the diff). Fixed: (1) the rides screen was not drawn again when a burst began or ended
+(`Phone.refresh` only updates the money on an offers screen), so an expired request could still be tapped and taken
+(now `Phone.hotChanged`, and `accept` refuses a request whose burst is gone); (2) a downpour retried after no stop was
+near could start once the rain had eased to 0.1-0.5 (now only while it pours); (3) closing time was lost if a downpour's
+burst was being made at 22:00 (now `closingDue`); (4) the ride row counted requests a 3.9-star player is not shown, and
+the note showed with no hot offer in the list; (5) six stop pairs 25-40 m apart (the two sides of a road) merged (47 ->
+42 stops). Left: the row's count includes requests whose pick-up is now beyond the road limit (the list drops them).
+
+**For E4**
+- Nothing E4 needs from E3c. The hot spots are rides only (cars); the kapcai express is untouched by them. If E4's
+  pickup cargo wants a market-closing burst, `hotspots.ts`' clock (`hotStep`, `crossedHour`) and `burst` / `live` /
+  `timeLeft` are kind-agnostic; `hotOffers` prices rides only.
+- The E3a / E3b specs need `?hotspots=0` when they turn full rain on; a new spec with full rain and ride offers should
+  either expect the downpour's requests first or open with `?hotspots=0`.
+
+**Pitfalls**
+- `data-src/osm/street.json` (the bus stops) is in neither the main checkout's nor the merge-all worktree's `data-src`
+  in its S2 form: it was copied from `perf-south-s2-dde55c/data-src/osm` (55 elements, the same file the chunks' 50
+  shelters were placed from). To regenerate, make `data-src/osm` a real folder with the merge-all worktree's
+  `kuching.json`, `pois.json` (+ metas) and that `street.json`, junction `data-src/overture` to the merge-all worktree,
+  run `node tools/generate-world/build-services.ts`, then put the `osm` junction back to the main checkout.
+- `setRain('on', x)` builds towards full rain, so a drizzle cannot be held in e2e: the 0.5 threshold is unit-tested.
+- Closing time in e2e: `setTime(21.95)`, wait over 0.25 s (the game looks four times a second), then `setTime(22.02)`.
+- `Phone.refresh()` does not redraw an offers screen (only the money): use `hotChanged()` or `show()` for that.
+- The bursts are in `k.play.bursts`; `k.play.time` is the play clock they run on (real seconds of play).

@@ -2,6 +2,7 @@
 // taps, in the player's own hatch in rain at night: the Jobs app's three rows fit, the ride offers show their surge and
 // fit the screen's width, a ride is taken and paid fare x surge + tip, and nothing new overlaps the HUD. With a ride in
 // hand in a hired taxi, the upright home screen (job card with the surge, hire card, apps) still does not scroll.
+// (E3c: with `?hotspots=0`: full rain would start a downpour's burst of bus-stop requests, first in the ride list.)
 import { test, expect } from '@playwright/test';
 import { watch, frames } from './helpers.ts';
 import { fits, k3d, openWith, overlaps, standByCar, startAtCar } from './econ-helpers.ts';
@@ -21,7 +22,7 @@ test.describe('E3a e-hail rides by touch', () => {
   test('in rain at night: three job rows fit, ride offers show the surge, a ride by taps paid fare x surge + tip', async ({ page }) => {
     test.setTimeout(240_000);
     const issues = watch(page);
-    await openWith(page, { 'k3d.save2': save2With(10) });
+    await openWith(page, { 'k3d.save2': save2With(10) }, './?hotspots=0');
     await startAtCar(page);
     expect(await k3d(page, () => document.body.classList.contains('touch'))).toBe(true);
     // (the player's own hatch, in use, is not among the parked vehicles: stand by it the E0 way)
@@ -74,7 +75,7 @@ test.describe('E3a e-hail rides by touch', () => {
   test('a ride in a hired taxi: the upright home with the job card and the hire card does not scroll', async ({ page }) => {
     test.setTimeout(240_000);
     const issues = watch(page);
-    await openWith(page, { 'k3d.save2': save2With(10) });
+    await openWith(page, { 'k3d.save2': save2With(10) }, './?hotspots=0');
     await startAtCar(page);
     await k3d(page, (k) => { k.setRain('on', 1); k.setTime('night'); k.play.seed(5); });
     await standBy(page, { key: 'start:0' });

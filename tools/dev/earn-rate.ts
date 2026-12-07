@@ -8,6 +8,8 @@
 // E3b: the rating shapes the offers of taxi fares and rides (`sampleOffers(rating)`: short ones only below 4.0 with the
 // surge held low, nearer pick-ups from 4.5 up; the player who crashes once in five jobs stays at the starting 4.5), and
 // the pay counts the streak (a clean job after three in a row tips 20 % more) and a skill level (`earningRate`'s `level`).
+// E3c: the hot spots (`sampleHotOffers`): the requests a downpour brings at the bus stops and closing time at the malls
+// near each of the six places, and what taking one a burst adds to a session of rides (`hotSession`).
 // No browser: the same offers come out of the same data and tuning file, so two builds can be compared exactly.
 // tests/unit/economy-sim.test.ts holds the result to the plan's curve; E1b adds the rates on hire (play-hire.test.ts).
 // Usage: node tools/dev/earn-rate.ts [out.json]
@@ -23,8 +25,12 @@ import { rng } from '../../src/life/traffic.ts';
 import { hiredRate } from '../../src/play/hire.ts';
 import { fuelPerMinute } from '../../src/play/fuel.ts';
 import { mobileRepair, workshopRepair } from '../../src/play/workshop.ts';
-import { expectedSurge, nearPlace, rideFare } from '../../src/play/rides.ts';
+import { expectedSurge, nearPlace, rideFare, surgeFor } from '../../src/play/rides.ts';
 import { parseServices } from '../../src/play/services.ts';
+import type { ServicePlaces } from '../../src/play/services.ts';
+import { burstRequests, spotSite, spotsNear } from '../../src/play/hotspots.ts';
+import type { HotKind } from '../../src/play/hotspots.ts';
+import { SECONDS_PER_HOUR } from '../../src/world/dayCycle.ts';
 import { geoToWorld } from '../../src/world/GeoProjection.ts';
 import { fareFor, paidKm } from '../../src/play/missions.ts';
 import { tuning } from '../../src/play/economy.ts';
@@ -55,14 +61,23 @@ const SEEDS = [1, 2, 3];
 const DATA = 'public/data/kuching';
 const read = <T>(f: string): T => JSON.parse(readFileSync(`${DATA}/${f}`, 'utf8')) as T;
 
-/** `rating`: the passenger rating the taxi fares and rides are offered at (E3b; default the starting rating). */
-export function sampleOffers(rating: number = tuning('rating').start): Record<JobKind, TimedOffer[]> {
+interface World {
+  landmarks: { id: string; kind: string; name: string; x: number; z: number }[];
+  sites: Site[]; hotels: Site[]; services: ServicePlaces; malls: readonly { x: number; z: number }[];
+  /** The road route between two points: its length, and its time at road-class speeds (null: none). */
+  road: (ax: number, az: number, bx: number, bz: number) => { length: number; seconds: number } | null;
+}
+let world: World | null = null;
+/** The map's data, read once (and each route searched once, whichever sample asks for it). */
+function loadWorld(): World {
+  if (world) return world;
   const graph = new RouteGraph(read<GraphFile>('drive-graph.json'));
   const landmarks = read<{ id: string; kind: string; name: string; x: number; z: number }[]>('landmarks.json');
   const stopping = (e: number) => isStoppingEdge(graph, e);
   const sites: Site[] = sitesOf(read<JobsFile>('jobs.json'));
   for (const l of landmarks) if (isPublicLandmark(l) && graph.snap(l.x, l.z, 150, undefined, stopping).length) sites.push({ x: l.x, z: l.z, group: 'landmark', name: l.name });
-  const hotels = sites.filter((s) => s.group === 'stay'), malls = parseServices(read('services.json')).byGroup.get('mall') ?? [];
+  const services = parseServices(read('services.json'));
+  const hotels = sites.filter((s) => s.group === 'stay'), malls = services.byGroup.get('mall') ?? [];
   // (each route is searched once: its length for the offer, its time by road class for the player)
   const routes = new Map<string, { length: number; seconds: number } | null>();
   const road = (ax: number, az: number, bx: number, bz: number) => {
@@ -78,6 +93,12 @@ export function sampleOffers(rating: number = tuning('rating').start): Record<Jo
     }
     return routes.get(key)!;
   };
+  return (world = { landmarks, sites, hotels, services, malls, road });
+}
+
+/** `rating`: the passenger rating the taxi fares and rides are offered at (E3b; default the starting rating). */
+export function sampleOffers(rating: number = tuning('rating').start): Record<JobKind, TimedOffer[]> {
+  const { landmarks, sites, hotels, malls, road } = loadWorld();
   const out: Record<JobKind, TimedOffer[]> = { delivery: [], taxi: [], ride: [] };
   for (const id of FROM_PLACES) {
     const at = landmarks.find((l) => l.id === id);
@@ -192,6 +213,63 @@ export function longTrip(approach: TimedOffer[]): { km: number; metresPerSecond:
   };
 }
 
+/** E3c: the real seconds of a game day (the daytime hours 06:00-19:00 at the clock's day rate, the rest at its night rate). */
+export const DAY_REAL_SECONDS = 13 * SECONDS_PER_HOUR.day + 11 * SECONDS_PER_HOUR.night;
+/** E3c: the weather of dayCycle.ts's `Showers` (as rides.ts `expectedSurge`): showers of 1.5-3 min after dry spells of 5-11 min. */
+export const SHOWER = { share: 2.25 / 10.25, strength: 0.8, everySeconds: 10.25 * 60 };
+
+/**
+ * E3c: the hot spots' requests near the six places (three seeds each), priced as the game prices them: a downpour's
+ * at rain of the showers' strength at any hour (weighted by real time), closing time's at 22:00 in the rain's share of
+ * evenings and dry in the rest. `places`: how many of the place-and-seed samples had a burst (a hot spot in reach).
+ */
+export function sampleHotOffers(rating: number = tuning('rating').start): Record<HotKind, { offers: TimedOffer[]; samples: number; withBurst: number }> {
+  const { landmarks, sites, hotels, malls, services, road } = loadWorld(), h = tuning('hotspots'), cap = surgeCap(rating);
+  const out: Record<HotKind, { offers: TimedOffer[]; samples: number; withBurst: number }> = { downpour: { offers: [], samples: 0, withBurst: 0 }, closing: { offers: [], samples: 0, withBurst: 0 } };
+  for (const id of FROM_PLACES) {
+    const at = landmarks.find((l) => l.id === id)!;
+    for (const seed of SEEDS) for (const kind of ['downpour', 'closing'] as const) {
+      const downpour = kind === 'downpour';
+      const spots = spotsNear(services.byGroup.get(downpour ? 'bus_stop' : 'mall') ?? [], at.x, at.z, downpour ? h.stopM : h.mallM, downpour ? h.stops : h.malls).map(spotSite);
+      const requests = burstRequests(kind, spots, sites, { rand: rng(seed), rating, road: (ax, az, bx, bz) => road(ax, az, bx, bz)?.length ?? null, approach: (s) => road(at.x, at.z, s.x, s.z)?.length ?? null });
+      out[kind].samples++;
+      let made = 0;
+      for (const r of requests) {
+        const approach = road(at.x, at.z, r.from.x, r.from.z), trip = road(r.from.x, r.from.z, r.to.x, r.to.z);
+        if (!approach || !trip) continue;
+        const surge = downpour
+          ? expectedSurge(r.trip, nearPlace(r.from.x, r.from.z, hotels, malls), 1, SHOWER.strength, cap)
+          : (1 - SHOWER.share) * surgeFor({ rain: 0, hour: h.closingHour + 0.05, trip: r.trip, closing: true, cap }).factor
+            + SHOWER.share * surgeFor({ rain: SHOWER.strength, hour: h.closingHour + 0.05, trip: r.trip, closing: true, cap }).factor;
+        out[kind].offers.push({ id: 0, kind: 'ride', from: r.from, to: r.to, approach: approach.length, trip: r.trip, surge, fare: rideFare(r.trip, surge), hot: kind,
+          approachSeconds: approach.seconds, tripSeconds: trip.seconds, screen: `${id}:${seed}:${kind}` });
+        made++;
+      }
+      if (made) out[kind].withBurst++;
+    }
+  }
+  return out;
+}
+
+/**
+ * E3c: a session of rides with the hot spots: a player who takes one request of every burst near them in place of a
+ * plain ride (a ride takes longer than a burst lasts, so one is all a burst gives; the burst is assumed to find them
+ * free, so this is the most the hot spots add). Bursts a game day: one closing time, and a downpour a shower; each only
+ * where a hot spot is in reach (the share of samples that had one). `added`: RM a minute over the plain ride rate.
+ */
+export function hotSession(ride: Rate, hot: ReturnType<typeof sampleHotOffers>): { perMinute: number; added: number; burstsADay: { downpour: number; closing: number } } {
+  const gain = (k: HotKind) => {
+    const list = hot[k].offers, rate = earningRate(list);
+    const each = list.reduce((s, o) => s + seconds(o), 0) / Math.max(1, list.length);
+    // (what the hot request paid, less what a plain ride would have paid in that time)
+    return ((rate.perMinute - ride.perMinute) * each) / 60;
+  };
+  const odds = (k: HotKind) => hot[k].withBurst / Math.max(1, hot[k].samples);
+  const burstsADay = { downpour: round((DAY_REAL_SECONDS / SHOWER.everySeconds) * odds('downpour')), closing: round(odds('closing')) };
+  const added = ((burstsADay.downpour * gain('downpour') + burstsADay.closing * gain('closing')) * 60) / DAY_REAL_SECONDS;
+  return { perMinute: round(ride.perMinute + added), added: round(added), burstsADay };
+}
+
 /**
  * E3a: the income shares of section 3 for the jobs there are. A player who spends equal time on the two sources
  * (deliveries; e-hail and taxi fares, half each) earns them in proportion to their rates a minute: the plan's 35 % and
@@ -229,7 +307,14 @@ if (process.argv[1]?.replaceAll('\\', '/').endsWith('tools/dev/earn-rate.ts')) {
   const noStreak = { delivery: earningRate(offers.delivery, undefined, { streak: false }).perMinute, taxi: earningRate(offers.taxi, undefined, { streak: false }).perMinute, ride: earningRate(offers.ride, undefined, { streak: false }).perMinute };
   const top5 = { delivery: earningRate(offers.delivery, undefined, { level: 5 }), taxi: earningRate(top.taxi, undefined, { level: 5 }), ride: earningRate(top.ride, undefined, { level: 5 }) };
   const rating = { start: at(offers), low3_9: at(low), top5_0: at(top), noStreak, levels, best: { delivery: top5.delivery.perMinute, taxi: top5.taxi.perMinute, ride: top5.ride.perMinute, income: incomeShares(top5.delivery, top5.taxi, top5.ride) } };
-  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating };
+  // E3c: the hot spots: a downpour's and closing time's requests a minute, and a session of rides that takes them
+  const hotOffers = sampleHotOffers(), session = hotSession(ride, hotOffers);
+  const hot = {
+    downpour: { ...earningRate(hotOffers.downpour.offers), samples: hotOffers.downpour.samples, withBurst: hotOffers.downpour.withBurst },
+    closing: { ...earningRate(hotOffers.closing.offers), samples: hotOffers.closing.samples, withBurst: hotOffers.closing.withBurst },
+    session, income: incomeShares(delivery, taxi, { ...ride, perMinute: session.perMinute }),
+  };
+  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating, hot };
   console.log(JSON.stringify(result, null, 1));
   if (process.argv[2]) writeFileSync(process.argv[2], `${JSON.stringify(result, null, 1)}\n`);
 }

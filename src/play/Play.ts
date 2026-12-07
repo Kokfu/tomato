@@ -82,6 +82,8 @@ import { getFlags } from '../flags.ts';
 import { FINDABLE, SERVICE_KINDS, ServiceGrid, describeService, nearestByRoad, nearestStraight, parseServices } from './services.ts';
 import type { ServiceGroup, ServicePlace, ServicePlaces } from './services.ts';
 import { canCarry, surgeFor, surgeLabel, surgeOffer, surgeText } from './rides.ts';
+import { HOT_WORD, burst, burstRequests, hotClock, hotOffers, hotStep, live, spotSite, spotsNear, takeRequest, timeLeft, tried } from './hotspots.ts';
+import type { Burst, HotKind } from './hotspots.ts';
 
 /** A vehicle standing parked: one placed by the rule (`key`), or one the player left behind (`owned`: their own). */
 export interface Parked extends ParkedDraw {
@@ -235,6 +237,14 @@ export class Play {
   private brake: (BrakeSample & { t: number }) | null = null;
   /** E3a: the job places that raise the ride surge as hotels (jobs.json `stay`), picked out once. */
   private hotels: Site[] | null = null;
+  /** E3c: e-hail hot spots (bus stops in a downpour, malls at closing time; `?hotspots=0`: off). Rides must be on. */
+  private readonly hotOn = getFlags().hotspots && getFlags().ride;
+  private readonly hotClock = hotClock();
+  /** E3c: the bursts of ride requests on the phone now (at most one of each kind; tests read them). */
+  bursts: Burst[] = [];
+  private hotBusy = false;
+  /** E3c: closing time came while another burst was being made: it is made next. */
+  private closingDue = false;
   /** E1b: the hire price of each kind, as the take prompt shows it (worked out once, not every frame). */
   private readonly prices = Object.fromEntries(DRIVE_KINDS.map((k) => [k, hirePrice(k)])) as Record<DriveKind, string>;
   /** Street cars: what the take prompt says over the price ("Hire this saloon"), worked out once. */
@@ -1225,6 +1235,15 @@ export class Play {
       this.hotels ??= this.sites!.filter((s) => s.group === 'stay');
       const malls = this.services?.byGroup.get('mall') ?? [];
       for (const o of list) surgeOffer(o, now, this.hotels, malls, rating === undefined ? undefined : surgeCap(rating));
+      // E3c: the requests waiting at hot spots come first, priced now as every ride is (the rating's gate, the surge of
+      // this moment; the level below)
+      this.bursts = this.bursts.filter((b) => live(b, this.time));
+      if (this.hotOn && this.bursts.length) {
+        list.unshift(...hotOffers(this.bursts, {
+          nextId: this.nextOffer + list.length, ...now, hotels: this.hotels, malls, rating,
+          approach: (s) => g.route(p.x, p.z, s.x, s.z, { maxSnapStart: 250, maxSnap: 160, endEdge: stopping })?.length ?? null,
+        }));
+      }
     }
     if (this.econ && kind === 'taxi' && list.length) {
       for (const [i, offer] of list.entries()) offer.passenger = i % 2 ? 'rafi' : 'mei';
@@ -1277,10 +1296,12 @@ export class Play {
   }
 
   private view(o: Offer): OfferView {
+    const hot = o.hot ? this.bursts.find((b) => b.kind === o.hot) : undefined;
     return {
       id: o.id, from: describeSite(o.from), to: o.via ? describeSite(o.via)+' → '+describeSite(o.to) : describeSite(o.to),
-      meta: (o.starter ? 'Once a day · ' : '') + (o.kind === 'ride' ? (o.surge && o.surge > 1 ? `Surge ${surgeText(o.surge, o.surgeWhy ?? [])} · ` : 'No surge · ') : '') + (o.level ? `Level ${o.level}: ${bonusText(levelBonus(o.level))} pay${o.surge && o.surge > 1 ? ', not part of the surge' : ''} · ` : '') + (o.passenger ?passengers[o.passenger]+' · ' : o.via && o.kind === 'taxi' ? 'Shared taxi · two passenger stops · RM 4 clean-run tip · ' : o.via ? 'Two orders · '+(o.priority === 'hot' ? 'Hot lunch first for punctuality' : 'Glass jars first for safe handling')+' · ' : '') + `${formatDistance(o.approach)} away · ${formatDistance(o.trip)} trip`,
+      meta: (hot ? `${HOT_WORD[hot.kind]} · ${timeLeft(hot, this.time)} left · ` : '') + (o.starter ? 'Once a day · ' : '') + (o.kind === 'ride' ? (o.surge && o.surge > 1 ? `Surge ${surgeText(o.surge, o.surgeWhy ?? [])} · ` : 'No surge · ') : '') + (o.level ? `Level ${o.level}: ${bonusText(levelBonus(o.level))} pay${o.surge && o.surge > 1 ? ', not part of the surge' : ''} · ` : '') + (o.passenger ?passengers[o.passenger]+' · ' : o.via && o.kind === 'taxi' ? 'Shared taxi · two passenger stops · RM 4 clean-run tip · ' : o.via ? 'Two orders · '+(o.priority === 'hot' ? 'Hot lunch first for punctuality' : 'Glass jars first for safe handling')+' · ' : '') + `${formatDistance(o.approach)} away · ${formatDistance(o.trip)} trip`,
       fare: `${formatRM(o.fare)} + tip`,
+      ...(o.hot ? { hot: true } : {}),
     };
   }
 
@@ -1294,9 +1315,17 @@ export class Play {
       return;
     }
     if (o.starter && !starterOpen(this.book.trials, o.kind)) return;
+    // (E3c: a hot spot's request is gone once its burst has run out, though the phone may still show it)
+    if (o.hot && !this.bursts.some((b) => live(b, this.time) && b.requests.some((r) => r.from === o.from && r.to === o.to))) {
+      this.host.toast('That request has gone: the passenger found another way.', 3);
+      this.phone.hotChanged();
+      return;
+    }
     if (this.stopRun) this.endStop('Practice ended when you took the job.');
     if (this.job) return;
     this.job = startJob(o);
+    // (E3c: a hot spot's request, once taken, is no longer waiting there)
+    if (o.hot) takeRequest(this.bursts, o);
     this.save();
     this.route();
     const where = describeSite(o.from);
@@ -1540,8 +1569,67 @@ export class Play {
       taxiBlock: inTaxi ? '' : this.host.life ? 'Fares are driven in a taxi: get into one first.' : 'Fares are driven in a taxi, and no vehicles stand parked with ?life=0.',
       taxiNear: inTaxi ? null : this.taxiNear(),
       standing: this.standingView(),
-      ride: this.rideOn ? { block: canCarry(d.kind, d.active) ? '' : this.rideBlock(), toCar: !d.active && canCarry(d.kind, true), surge: this.surgeNow(), shortCap: surgeLabel(tuning('surge').rainShortCap) } : null,
+      ride: this.rideOn ? { block: canCarry(d.kind, d.active) ? '' : this.rideBlock(), toCar: !d.active && canCarry(d.kind, true), surge: this.surgeNow(), shortCap: surgeLabel(tuning('surge').rainShortCap), hot: this.hotOn ? this.hotNow() : '' } : null,
     };
+  }
+
+  /** E3c, four times a second: let bursts run out, and start one when the clock or the rain says one is due. */
+  private stepHot(): void {
+    const w = this.host.world, n = this.bursts.length;
+    this.bursts = this.bursts.filter((b) => live(b, this.time));
+    if (this.bursts.length !== n) this.phone.hotChanged();
+    const kind = hotStep(this.hotClock, { t: this.time, hour: w.hour, rain: w.weather.rain });
+    // (closing time is not lost while a downpour's burst is being made; a downpour due is simply asked again)
+    if (kind === 'closing') this.closingDue = true;
+    if (this.hotBusy) return;
+    if (this.closingDue) { this.closingDue = false; void this.startBurst('closing'); }
+    else if (kind === 'downpour') void this.startBurst('downpour');
+  }
+
+  /**
+   * E3c: a burst of ride requests at the hot spots near the player: the bus stops in a downpour, the malls at closing
+   * time (services.json). None when no hot spot is near or no request can be made there.
+   */
+  private async startBurst(kind: HotKind): Promise<void> {
+    this.hotBusy = true;
+    let made = false;
+    try {
+      await this.load();
+      const s = this.services ?? (!this.servicesLoading && this.time - this.servicesFailed < SERVICES_RETRY ? null : await this.loadServices().catch(() => null));
+      if (!s || !this.graph || !this.sites) return;
+      const h = tuning('hotspots'), p = this.host.player.position, g = this.graph, downpour = kind === 'downpour';
+      const spots = spotsNear(s.byGroup.get(downpour ? 'bus_stop' : 'mall') ?? [], p.x, p.z, downpour ? h.stopM : h.mallM, downpour ? h.stops : h.malls).map(spotSite);
+      const stopping = (e: number) => isStoppingEdge(g, e);
+      const road = (ax: number, az: number, bx: number, bz: number) => g.route(ax, az, bx, bz, { maxSnapStart: 250, maxSnap: 160, endEdge: stopping })?.length ?? null;
+      const requests = burstRequests(kind, spots, this.sites, {
+        rand: this.rand, rating: this.ratingOn ? this.book.rating : undefined, road, approach: (s) => road(p.x, p.z, s.x, s.z),
+      });
+      if (!requests.length) return;
+      made = true;
+      this.bursts = [...this.bursts.filter((b) => b.kind !== kind), burst(kind, requests, this.time)];
+      const n = requests.length, secs = downpour ? h.downpourSeconds : h.closingSeconds;
+      const left = secs >= 90 ? `${Math.round(secs / 60 * 2) / 2} minutes` : `${Math.round(secs)} seconds`;
+      // (told only to a player at the wheel of a car with no job in hand: the phone's rides list has them for anyone else)
+      if (!this.job && canCarry(this.host.driving.kind, this.host.driving.active)) {
+        this.host.toast(downpour
+          ? `Pouring: people at ${n === 1 ? 'a bus stop' : `${n} bus stops`} near you want a ride, for ${left}. Phone: E-hail rides.`
+          : `The malls are closing: ${n} ride request${n === 1 ? '' : 's'} near you for ${left}, closing surge ${surgeLabel(h.closing)}. Phone: E-hail rides.`, 5);
+      }
+      this.phone.hotChanged();
+    } finally {
+      tried(this.hotClock, kind, made, this.time);
+      this.hotBusy = false;
+    }
+  }
+
+  /** E3c: the burst on the phone now, for the ride row ("Mall closing time: 4 requests, 1:52 left"; '' for none). */
+  private hotNow(): string {
+    const b = this.bursts.filter((q) => live(q, this.time)).sort((q, r) => q.until - r.until)[0];
+    if (!b) return '';
+    let n = this.bursts.reduce((sum, q) => sum + (live(q, this.time) ? q.requests.length : 0), 0);
+    // (below 4.0 stars only one is shown: hotspots.ts `hotOffers`)
+    if (this.ratingOn && shortOnly(this.book.rating)) n = Math.min(n, 1);
+    return `${HOT_WORD[b.kind]}: ${n} request${n === 1 ? '' : 's'}, ${timeLeft(b, this.time)} left`;
   }
 
   /** E3a: why rides cannot be taken now. */
@@ -1926,6 +2014,7 @@ export class Play {
     }
     if (this.job) this.watchBrake();
     if (this.job && this.tick % 15 === 0) this.stepJob();
+    if (this.hotOn && this.tick % 15 === 7) this.stepHot();
     if (this.job || this.stopRun) {
       if (this.beacon.visible && this.beaconAt) {
         const b = this.beaconAt, c = world.collision;

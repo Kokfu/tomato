@@ -4,7 +4,7 @@
 // the curve of section 3 once the other jobs, fuel and rent exist.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bestOfScreens, earningRate, incomeShares, longTrip, sampleOffers } from '../../tools/dev/earn-rate.ts';
+import { bestOfScreens, earningRate, hotSession, incomeShares, longTrip, sampleHotOffers, sampleOffers } from '../../tools/dev/earn-rate.ts';
 import { tuning } from '../../src/play/economy.ts';
 import { rideFare } from '../../src/play/rides.ts';
 import { SECONDS_PER_HOUR } from '../../src/world/dayCycle.ts';
@@ -135,4 +135,31 @@ test('E3b: the rating pays: below 4.0 less than the choice of three at 4.5, and 
 test("E3b: levels and the rating are means to the curve's later rates, not extras on top: the best player stays under 5 hours' RM 3.5-4", () => {
   const best = [bestOfScreens(offers.delivery, undefined, { level: 5 }), bestOfScreens(top.taxi, undefined, { level: 5 }), bestOfScreens(top.ride, undefined, { level: 5 })];
   for (const r of best) assert.ok(r.perMinute < 4, `${r.perMinute}`);
+});
+
+// ---- E3c: the hot spots ------------------------------------------------------------------------------------------------
+
+const hot = sampleHotOffers(), session = hotSession(ride, hot);
+
+test('E3c: most of the six places have bus stops and malls in reach by road (Fort Margherita has them only across the river)', () => {
+  for (const k of ['downpour', 'closing'] as const) {
+    assert.ok(hot[k].withBurst >= 12 && hot[k].withBurst < hot[k].samples, `${k}: ${hot[k].withBurst} of ${hot[k].samples}`);
+    assert.ok(hot[k].offers.every((o) => !o.screen.startsWith('fort-margherita')), `${k}: a pick-up across the river`);
+    assert.ok(earningRate(hot[k].offers).approach < 1200, `${k}: approach ${earningRate(hot[k].offers).approach} m`);
+  }
+});
+
+test('E3c: a downpour at a bus stop and closing time at a mall pay more a minute than a plain ride, under 1.5x the median (measured 2026-12-05: 2.70 and 2.56 against 2.00)', () => {
+  const down = earningRate(hot.downpour.offers), close = earningRate(hot.closing.offers);
+  assert.equal(down.surge, tuning('surge').rainShortCap, 'every downpour trip is a short ride in the rain: x1.4');
+  assert.ok(close.surge! >= 1.45 && close.surge! <= 1.6, `closing surge ${close.surge}`);
+  for (const r of [down, close]) assert.ok(r.perMinute > ride.perMinute && r.perMinute <= medianRate * 1.5, `${r.perMinute} against ${ride.perMinute}, median ${medianRate}`);
+});
+
+test("E3c: bursts, not a standing surge: a session of rides gains at most RM 0.6 a minute (IDEAS: 0.30-0.60), and section 3's shares hold", () => {
+  assert.ok(session.added > 0.1 && session.added <= 0.6, `added ${session.added}`);
+  assert.ok(session.burstsADay.closing <= 1 && session.burstsADay.downpour <= 1.31, JSON.stringify(session.burstsADay));
+  const s = incomeShares(delivery, taxi, { ...ride, perMinute: session.perMinute });
+  within(s.fares, 50, 50, 'e-hail and taxi fares with the hot spots, %');
+  within(s.delivery, 50, 50, 'deliveries with the hot spots, %');
 });

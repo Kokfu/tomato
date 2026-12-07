@@ -3,6 +3,7 @@
 // only short offers. Also: the level's share on every fare ("not part of the surge"), the streak's bigger tip after
 // three clean jobs, a level reached, a real harsh stop at the drop-off (the car's own brakes) lowering the rating, and
 // `?rating=0` (E3a's game: no standing line, every offer).
+// (E3c: with `?hotspots=0`: full rain would start a downpour's burst of bus-stop requests, first in the ride list.)
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { watch } from './helpers.ts';
@@ -29,7 +30,7 @@ test.describe('E3b rating, levels and streaks', () => {
     test.setTimeout(240_000);
     const issues = watch(page);
     // 19 clean rides (level 1, one short of level 2), three clean jobs in a row
-    await openWith(page, { 'k3d.save2': save2At({ rating: 4.5, jobs: { delivery: 1, ride: 19 }, clean: { ride: 19 }, streak: 3 }) });
+    await openWith(page, { 'k3d.save2': save2At({ rating: 4.5, jobs: { delivery: 1, ride: 19 }, clean: { ride: 19 }, streak: 3 }) }, './?hotspots=0');
     await startAtCar(page);
     await getIn(page);
     await k3d(page, (k) => { k.setRain('on', 1); k.setTime('night'); k.play.seed(7); });
@@ -112,7 +113,7 @@ test.describe('E3b rating, levels and streaks', () => {
     test.setTimeout(240_000);
     const issues = watch(page);
     // 3.95 stars: shown as 3.9, below 4.0
-    await openWith(page, { 'k3d.save2': save2At({ rating: 3.95 }) });
+    await openWith(page, { 'k3d.save2': save2At({ rating: 3.95 }) }, './?hotspots=0');
     await startAtCar(page);
     await getIn(page);
     await k3d(page, (k) => { k.setRain('on', 1); k.setTime('night'); k.play.seed(7); });
@@ -160,7 +161,7 @@ test.describe('E3b rating, levels and streaks', () => {
   test('?rating=0: no standing line, every offer at a low rating, the full surge', async ({ page }) => {
     test.setTimeout(120_000);
     const issues = watch(page);
-    await openWith(page, { 'k3d.save2': save2At({ rating: 3, jobs: { ride: 30 }, streak: 5 }) }, './?rating=0');
+    await openWith(page, { 'k3d.save2': save2At({ rating: 3, jobs: { ride: 30 }, streak: 5 }) }, './?rating=0&hotspots=0');
     await startAtCar(page);
     await getIn(page);
     await k3d(page, (k) => { k.setRain('on', 1); k.setTime('night'); k.play.seed(7); });

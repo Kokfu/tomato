@@ -4,6 +4,7 @@
 // the way costs the tip's share and dents the car (E2b's damage). On a dry day the surge is gone (or only the x1.15 of
 // a hotel or mall near the pick-up). Rides need a car: on foot or on a kapcai they are refused. A hired taxi takes
 // rides too (with its hire meter running). A ride in hand survives a reload with its surge. `?ride=0` has no rides.
+// (E3c: with `?hotspots=0`: full rain would start a downpour's burst of bus-stop requests, first in the ride list.)
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { watch } from './helpers.ts';
@@ -24,7 +25,7 @@ test.describe('E3a e-hail rides', () => {
   test('rain and night: offers above x1.5, a ride paid fare x surge + tip, in the Wallet; a bump costs tip and dents the car', async ({ page }) => {
     test.setTimeout(240_000);
     const issues = watch(page);
-    await openWith(page, { 'k3d.save2': save2With(10) });
+    await openWith(page, { 'k3d.save2': save2With(10) }, './?hotspots=0');
     await startAtCar(page);
     await getIn(page);
     await k3d(page, (k) => { k.setRain('on', 1); k.setTime('night'); k.play.seed(7); });
@@ -105,7 +106,7 @@ test.describe('E3a e-hail rides', () => {
   test('rides need a car: refused on foot and on a kapcai; a hired taxi takes them with its meter; a ride survives a reload', async ({ page }) => {
     test.setTimeout(240_000);
     const issues = watch(page);
-    await openWith(page, { 'k3d.save2': save2With(20) });
+    await openWith(page, { 'k3d.save2': save2With(20) }, './?hotspots=0');
     await startAtCar(page);
     await k3d(page, (k) => { k.setRain('on', 0.6); k.setTime('day'); k.play.seed(3); });
 

@@ -192,5 +192,59 @@
     "taxi": 27.5
    }
   }
+ },
+ "hot": {
+  "downpour": {
+   "offers": 44,
+   "perMinute": 2.7,
+   "best": 4.34,
+   "worst": 1.92,
+   "perMinuteAfterRepairs": 2.04,
+   "fare": 9.5,
+   "approach": 453,
+   "trip": 1190,
+   "kmPerMinute": 0.46,
+   "repairsPerMinute": 0.66,
+   "mechanicPerMinute": 1.43,
+   "metresPerSecond": 8.51,
+   "level": 0,
+   "streakJobs": 9,
+   "surge": 1.4,
+   "samples": 18,
+   "withBurst": 15
+  },
+  "closing": {
+   "offers": 60,
+   "perMinute": 2.56,
+   "best": 3.48,
+   "worst": 1.51,
+   "perMinuteAfterRepairs": 2.06,
+   "fare": 13,
+   "approach": 959,
+   "trip": 1897,
+   "kmPerMinute": 0.455,
+   "repairsPerMinute": 0.5,
+   "mechanicPerMinute": 1.08,
+   "metresPerSecond": 8.14,
+   "level": 0,
+   "streakJobs": 9,
+   "surge": 1.48,
+   "samples": 18,
+   "withBurst": 15
+  },
+  "session": {
+   "perMinute": 2.45,
+   "added": 0.45,
+   "burstsADay": {
+    "downpour": 1.09,
+    "closing": 0.83
+   }
+  },
+  "income": {
+   "delivery": 44.4,
+   "fares": 55.6,
+   "ride": 30.4,
+   "taxi": 25.2
+  }
  }
 }

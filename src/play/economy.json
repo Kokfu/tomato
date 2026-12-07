@@ -29,6 +29,11 @@
     "clean": 0.05, "late": 0.1, "perCrash": 0.2, "harshStop": 0.1, "harshBrake": 7, "harshFrom": 10, "harshM": 30
   },
   "skill": { "jobsPerLevel": 10, "perLevel": 0.04, "maxLevel": 5, "streakJobs": 3, "streakTip": 0.2 },
+  "hotspots": {
+    "downpourRain": 0.5, "stopM": 1200, "stops": 3, "downpourSeconds": 90, "downpourTripMin": 500, "downpourTripMax": 2000, "retrySeconds": 5,
+    "closingHour": 22, "closing": 1.25, "mallM": 3000, "malls": 2, "closingMin": 3, "closingMax": 4, "closingSeconds": 120,
+    "closingTripMin": 800, "closingTripMax": 3200, "tries": 6, "approachStretch": 2
+  },
   "fuel": {
     "hatch": { "rangeKm": 20, "perKm": 0.4 },
     "kapcai": { "rangeKm": 14, "perKm": 0.2 },

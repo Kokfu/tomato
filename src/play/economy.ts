@@ -50,6 +50,18 @@ const SPEC = {
   // E3b: skill levels per job kind (a level for every `jobsPerLevel` clean jobs, `perLevel` more pay each, up to
   // `maxLevel`) and the streak (after `streakJobs` clean jobs in a row, the tip `streakTip` higher)
   skill: { jobsPerLevel: count, perLevel: num(0, 0.2), maxLevel: num(0, 20), streakJobs: count, streakTip: num(0, 1) },
+  // E3c: e-hail hot spots (src/play/hotspots.ts). In a downpour (rain above `downpourRain`) people wait at the `stops`
+  // nearest mapped bus stops within `stopM` of the player, one request each, for trips of `downpourTripMin`-`Max` road
+  // metres, on the phone for `downpourSeconds` real seconds (once a shower; where no stop is near, looked for again every
+  // `retrySeconds`). At `closingHour` the `malls` nearest within `mallM` send `closingMin`-`Max` requests between them
+  // (`closingTripMin`-`Max` road metres) for `closingSeconds` real seconds, at a closing surge of `closing` (in place of
+  // the near-a-mall factor, inside surge.max). `tries`: destinations tried a request. A hot spot more than
+  // `approachStretch` times its reach away by road sends nothing (a stop across the river)
+  hotspots: {
+    downpourRain: share, stopM: num(50, 10_000), stops: count, downpourSeconds: num(5, 1200), downpourTripMin: num(80, 20_000), downpourTripMax: num(80, 20_000), retrySeconds: num(0.25, 600),
+    closingHour: hour, closing: factor, mallM: num(50, 20_000), malls: count, closingMin: count, closingMax: count, closingSeconds: num(5, 1200),
+    closingTripMin: num(80, 20_000), closingTripMax: num(80, 20_000), tries: count, approachStretch: num(1, 10),
+  },
   fuel: {
     hatch: tank, kapcai: tank, pickup: tank, taxi: tank, saloon: tank, suv: tank,
     lowShare: num(0.01, 0.9), limpKmh: num(2, 30), forecourtM: num(5, 120), hireMin: share, hireMax: share,
@@ -113,6 +125,11 @@ export function parseEconomy(data: unknown): Economy {
   check(rating.lowNearMin < rating.lowNearMax, 'rating.lowNearMin must be less than lowNearMax');
   check(rating.lowSurgeCap <= surge.max, 'rating.lowSurgeCap must not pass surge.max');
   check(e.skill.maxLevel * e.skill.perLevel <= 0.5, 'skill levels may add at most half the pay');
+  const hot = e.hotspots;
+  check(hot.downpourTripMin < hot.downpourTripMax && hot.closingTripMin < hot.closingTripMax, 'each hot spot trip range must run from short to long');
+  check(hot.closingMin <= hot.closingMax, 'hotspots.closingMin must not pass closingMax');
+  check(hot.closing <= surge.max, 'the closing surge must not pass surge.max');
+  check(hot.downpourRain >= surge.rainFrom, 'a downpour is rain that already raises the surge (hotspots.downpourRain >= surge.rainFrom)');
   check(trials.bronze <= trials.silver && trials.silver <= trials.gold, 'medals must pay more the better they are');
   check(ferry.passengersMin <= ferry.passengersMax, 'ferry.passengersMin must not pass passengersMax');
   check(paint.outfitMin <= paint.outfitMax, 'paint.outfitMin must not pass outfitMax');

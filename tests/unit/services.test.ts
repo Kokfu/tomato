@@ -23,6 +23,11 @@ test('OpenStreetMap tags map to service groups', () => {
   assert.deepEqual(osmGroups({ amenity: 'marketplace' }), ['cargo']);
   assert.deepEqual(osmGroups({ amenity: 'post_office' }), ['courier']);
   assert.deepEqual(osmGroups({ amenity: 'ferry_terminal' }), ['jetty']);
+  // E3c: bus stops, the pole and the platform (a platform only when it is for buses)
+  assert.deepEqual(osmGroups({ highway: 'bus_stop' }), ['bus_stop']);
+  assert.deepEqual(osmGroups({ highway: 'bus_stop', public_transport: 'platform', bus: 'yes' }), ['bus_stop']);
+  assert.deepEqual(osmGroups({ public_transport: 'platform', bus: 'yes' }), ['bus_stop']);
+  assert.deepEqual(osmGroups({ public_transport: 'platform', railway: 'platform' }), []);
   assert.deepEqual(osmGroups({ shop: 'car;car_repair' }), ['car_workshop', 'car_dealer']);
   assert.deepEqual(osmGroups({ amenity: 'fuel', disused: 'yes' }), []);
   for (const tags of none) assert.deepEqual(osmGroups(tags), []);
