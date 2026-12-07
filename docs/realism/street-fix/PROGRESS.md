@@ -327,3 +327,20 @@ Not started, in the brief's order:
 1. Padungan and the east (research file 03; `east-survey/SURVEY.md`, cameras in `tools/dev/street-fix/east-views.json`). (a) is place 12 and (b) is place 13 (Jalan Tunku Abdul Rahman; its temple is the Tua Pek Kong, not Hong San Si), (c) is place 14 (the Kaliamman temple; the temple on Jalan Tabuan is Lim Fah San): all done. Left: (d) Song Thian Cheok, Ban Hock, Ellis, Tabuan (2: their gaps are the generator's, item 3). On Jalan Padungan east itself (`padungan-east/GAPS.md` 9, 11, 12, 14): the Shell station (not mapped), the white hotel block and the fence, the stadium side, direction signs. On Jalan Tunku Abdul Rahman (`tunku-abdul-rahman/GAPS.md` 10, 11, 14): the temple's own halls and roofs, the hotel's podium and lawn, the yellow edge line, and the mall, car park and Jalan Borneo footpath east of it. At the temples (`temples/GAPS.md` 5, 8 to 11): Lim Fah San's own halls, the filling station beside its gate, the lay-by and lantern columns, the Kaliamman compound's tree. Jalan Pending: six of its seven photographs lie off the mapped roads or beyond the built chunks.
 2. The rest of the old town core: the river road by the Courthouse (tents in place of the four houses by Square Tower, the white bank on Main Bazaar's corner, the paved square, the Brooke Memorial: `gambier/GAPS.md` 8 to 11); the buildings round Padang Merdeka (`padang/GAPS.md` 6 to 9); Jalan McDougall's kerbs, the fence with white posts. At the Cat Column: the white hall north-west of it and the junction's paint (`padungan-cats/GAPS.md` 10, 11).
 3. The repeating generator gaps (signboard bands, parking in front of shop rows, verges with hedges, planted medians, kampung lanes, `bwkerb` on Low), each behind a new flag with a blind verdict.
+
+## Leaf cards (flag `leaves`, branch `claude/leaf-cards`, 2026-12-07)
+
+The near crowns of rain trees and round-headed trees now break up into leaves (`leaves/NOTES.md`, sheets in
+`leaves/pairs/` and `leaves/pairs-low/`). Each clump keeps a shrunk solid core wearing a code-drawn leaf tile and
+carries small alpha-tested cards, drawn inside the existing crown meshes on every preset (no draw call added); far
+trees shrink back to the old lumps in the vertex shader (70-120 m on Low). On High the GTAO normal pass and the
+shadows honour the cards (leafy shadows on the road). Palms and the district `foliage` trees (the Waterfront) are
+untouched. A rain tree 666 -> 808 triangles, a round crown 140 -> 192; Low's tree views +2 to +20 % triangles.
+
+Blind verdict, two rounds of 18 shuffled sheets: the cards preferred on all 16 sheets that differ, both rounds (mean
+score 2.8 against 1.9 on High, 2.8 against 1.7 on Low); the Waterfront pair identical. Still "lace round solid blobs":
+no light through the middle of a crown, some floating lone cards and edge-on streaks seen from below.
+
+Phone (Low, full resolution, on-1, off-1, off-2, on-2): routes A, C, F no measurable change; route E probably pays
+about 1-2 ms p95 in hitches (three of four on arms above every off arm; medians equal). Left: that cost, the district
+trees, open crowns, palm fronds. Not merged, not pushed: the owner approves both.

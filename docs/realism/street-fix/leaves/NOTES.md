@@ -151,9 +151,39 @@ read alike. Trunks are the same on both sides (out of this job).
 
 ## Phone A/B (Low, full resolution, routes A, C, E, F; order on-1, off-1, off-2, on-2)
 
-PHONE_TABLE
+Run by a Sonnet subagent with `tools/dev/street-fix/phone-ab.sh`, `QUERY='time=day&rain=off'`,
+`OFFQ='time=day&rain=off&leaves=0'`; raw files and `SUMMARY.md` in `perf-phone/`. The build of round 1 (the three
+colour constants changed after it; no geometry or cost). Thermal status 0 throughout, screen kept on, no reruns.
+Median / p95 ms (frames over 50 ms):
+
+| Route | on-1 | off-1 | off-2 | on-2 | p95 on - off (means) |
+|---|---|---|---|---|---|
+| A | 17.9 / 37.1 (2) | 17.5 / 35.0 (0) | 17.3 / 36.8 (4) | 17.9 / 34.6 (0) | -0.05 |
+| C | 16.8 / 33.5 (10) | 16.8 / 33.0 (8) | 16.8 / 32.6 (7) | 17.0 / 33.4 (8) | +0.65 |
+| E | 16.8 / 22.2 (15) | 16.8 / 22.9 (16) | 16.7 / 22.2 (21) | 16.8 / 31.1 (28) | +4.1 (on-2 alone) |
+| F | 16.7 / 21.2 (3) | 16.8 / 21.2 (2) | 16.7 / 21.2 (4) | 16.8 / 21.6 (3) | +0.2 |
+
+A, C and F: no measurable change (A's same-arm spread is 2.5 ms, as in past A/Bs). E: on-1 equals both off arms;
+on-2 alone jumped to 31.1 ms p95 with an unchanged median.
+
+Route E recheck on the final build (`perf-phone/e-recheck/`, same order, route E alone):
+
+| Arm | on-1 | off-1 | off-2 | on-2 | p95 on - off (means) |
+|---|---|---|---|---|---|
+| E | 16.8 / 24.5 (36) | 16.7 / 21.7 (14) | 16.7 / 21.4 (16) | 16.8 / 22.4 (18) | +1.9 |
+
+**Plainly: the cards probably cost something on route E** (the central loop, which streams new chunks all the
+way). Over the six E runs every off arm read 21.4-22.9 ms p95, and three of the four on arms read above that
+(31.1, 24.5, 22.4; one 22.2); medians are the same (16.7-16.8), so it is hitches, not a slower frame: more frames
+over 50 ms in three on arms. The likely cause is the bigger crown geometry (about 20 % more vertices, plus the `uv`
+and `leaf` attributes) built and uploaded as chunks stream in. A p95 of about 1-2 ms on E; nothing measurable on
+A, C and F, where most of the time is spent standing or in already-loaded streets.
 
 ## What is left
+
+- The route E cost (above): try uploading the crown's `leaf` attribute as half floats or packing it with `uv`
+  (one vec4 less per vertex), or keeping cards only on the chunks around the player (the fade already hides them past
+  120 m on Low), then A/B route E again with more than two arms a side.
 
 - The district `foliage` trees (`Dressing.ts`, the Waterfront and other hand-built places) have no cards: the same
   patch could go on the foliage material if their geometry gains `uv` / `leaf`.
