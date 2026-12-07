@@ -179,11 +179,30 @@ over 50 ms in three on arms. The likely cause is the bigger crown geometry (abou
 and `leaf` attributes) built and uploaded as chunks stream in. A p95 of about 1-2 ms on E; nothing measurable on
 A, C and F, where most of the time is spent standing or in already-loaded streets.
 
+**The cost cut (owner's request, commit c5d24a26).** No late shader compiles in any arm; the difference was in the
+trees' uploads (decor upload of the same chunks 4.9-5.2 ms with cards against 2.7-3.3 ms without): on Low each
+chunk's trees are one baked mesh, and with cards a baked vertex carried 60 bytes (uv and absolute pivots in Float32)
+on about a fifth more vertices. Now the kit's `leaf` holds the offset to the pivot (small numbers), and the Low bake
+with cards stores uv, offsets and colours as half floats and normals as 4-byte snorm: 36 bytes a vertex, as without
+cards (`tests/unit/leaves.test.ts` checks the size, and that pivots stay within a centimetre, normals within 0.01).
+Shots are unchanged (Low: mean pixel difference 0.1-0.4 of 255 against the previous build; High within its
+run-to-run noise). `?leaves=0` bakes exactly as before.
+
+Route E again on that build (`perf-phone/e-compact/`, three arms a side, order on, off, off, on, on, off; Sonnet
+subagent; thermal status 0, screen on, no reruns):
+
+| Arm | on-1 | off-1 | off-2 | on-2 | on-3 | off-3 | p95 on - off (means) |
+|---|---|---|---|---|---|---|---|
+| E | 16.7 / 22.0 (18) | 16.7 / 21.8 (17) | 16.7 / 21.5 (11) | 16.7 / 22.0 (20) | 16.7 / 22.1 (18) | 16.7 / 21.3 (17) | +0.5 |
+
+The decor uploads are now the same in both arms (median 2.6 ms). Plainly: a cost remains on E, but it is about
+0.5 ms p95 (every on arm 22.0-22.1, every off arm 21.3-21.8; medians equal), down from 1-2 ms with spikes. What is
+left is drawing more triangles and the cards' fragments, not uploads.
+
 ## What is left
 
-- The route E cost (above): try uploading the crown's `leaf` attribute as half floats or packing it with `uv`
-  (one vec4 less per vertex), or keeping cards only on the chunks around the player (the fade already hides them past
-  120 m on Low), then A/B route E again with more than two arms a side.
+- The remaining ~0.5 ms p95 on route E (drawing, not uploads): fewer cards per clump on Low, or a nearer fade on
+  Low (70-120 m today), would trade some of the look for it.
 
 - The district `foliage` trees (`Dressing.ts`, the Waterfront and other hand-built places) have no cards: the same
   patch could go on the foliage material if their geometry gains `uv` / `leaf`.

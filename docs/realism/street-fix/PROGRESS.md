@@ -341,6 +341,8 @@ Blind verdict, two rounds of 18 shuffled sheets: the cards preferred on all 16 s
 score 2.8 against 1.9 on High, 2.8 against 1.7 on Low); the Waterfront pair identical. Still "lace round solid blobs":
 no light through the middle of a crown, some floating lone cards and edge-on streaks seen from below.
 
-Phone (Low, full resolution, on-1, off-1, off-2, on-2): routes A, C, F no measurable change; route E probably pays
-about 1-2 ms p95 in hitches (three of four on arms above every off arm; medians equal). Left: that cost, the district
-trees, open crowns, palm fronds. Not merged, not pushed: the owner approves both.
+Phone (Low, full resolution, on-1, off-1, off-2, on-2): routes A, C, F no measurable change; route E paid about
+1-2 ms p95 in hitches as the bigger tree meshes streamed in. Cut (c5d24a26): the Low tree bake with cards now stores
+36 bytes a vertex, as without (half floats, packed normals); route E, three arms a side: +0.5 ms p95, uploads equal,
+medians equal. Left: that half millisecond (drawing), the district trees, open crowns, palm fronds. Not merged, not
+pushed: the owner approves both.
