@@ -23,6 +23,7 @@ import { chainOfWays, DATA } from '../../tests/e2e/helpers.ts';
 import { RouteGraph, isStoppingEdge } from '../../src/ui/Router.ts';
 import { CHINA } from '../../src/v5/geo.ts';
 import { geoToWorld } from '../../src/world/GeoProjection.ts';
+import { pinDryDay } from './benchQuery.ts';
 
 const opt = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
 const DIST = opt('dist', 'dist'), PORT = +opt('port', '4181'), OUT = opt('out', 'test-results/drive-bench.json');
@@ -42,8 +43,13 @@ const TRACE_LIGHT = process.argv.includes('--trace-light');
 const CPU = +opt('cpu', '1');
 /** --gps=fort-margherita: V8.4 builds only: keep a GPS (driving) route to this landmark active during every scenario. */
 const GPS = opt('gps', '');
-/** --query=time=21&rain=on: N1-M6: address parameters for the page (the bench otherwise runs on a frozen dry day). */
-const QUERY = opt('query', '');
+/**
+ * --query=time=21&rain=on: N1-M6: address parameters for the page. Without `time=` / `rain=` the bench adds
+ * `time=day` / `rain=off` itself: the game freezes a dry day only for `navigator.webdriver`, which the phone's Chrome
+ * driven over --cdp is not, so there the day/night cycle used to run on (09:40 + 45 s per game hour) and route F, last
+ * in the page, ran at dusk and night: p95 35-37 ms instead of 21 (docs/perf-phone/NIGHT-BENCH.md).
+ */
+const QUERY = pinDryDay(opt('query', ''));
 /** --cdp=http://localhost:9222 (P0): drive an already-running Chrome over its DevTools socket (the real phone: `adb reverse
  *  tcp:<port> tcp:<port>` and `adb forward tcp:9222 localabstract:chrome_devtools_remote`) instead of launching Edge. The page
  *  opens in a new tab and is closed at the end; the phone's other tabs are not touched. Files are served `no-store`, so
@@ -449,7 +455,11 @@ function summarise(frames: any[], builds: any[], loaf: any[]) {
 
 async function run(page: Page, name: string, fn: () => Promise<any>) {
   await page.evaluate(() => { const P = (window as any).__prof, ch = (window as any).__k3d.world.chunks; P.frames = []; P.builds = []; P.loaf = []; P.last = 0; P.on = true; if (ch.jobLog) ch.jobLog = []; });
+  const envNow = () => page.evaluate(() => { const w = (window as any).__k3d.world; return { hour: +(+w.hour).toFixed(2), rain: +(+(w.weather?.rain ?? 0)).toFixed(2), time: w.timeMode }; });
+  const envStart = await envNow();
   const res = await fn();
+  // The game's hour and rain at both ends of the run (a bench meant to be a dry day must read the same hour twice).
+  const env = { start: envStart, end: await envNow() };
   const { frames, builds, loaf } = await page.evaluate(() => {
     const P = (window as any).__prof, ch = (window as any).__k3d.world.chunks;
     P.on = false;
@@ -461,10 +471,11 @@ async function run(page: Page, name: string, fn: () => Promise<any>) {
     ? { reached: res.reached, distance: Math.round(res.distance), maxKmh: +res.maxKmh.toFixed(0), everInBuilding: res.everInBuilding, everInWater: res.everInWater, blocked: res.blocked, impacts: res.impacts, maxImpact: +res.maxImpact.toFixed(1), unbuiltFrames: res.unbuiltFrames, offRoadFrames: res.offRoadFrames, recoveries: res.recoveries, maxHeightError: +res.maxHeightError.toFixed(2) }
     : res;
   console.log(`\n=== ${name}\n${JSON.stringify({ ...s, worst: undefined, loaf: undefined, collision })}`);
+  console.log('  env', JSON.stringify(env));
   for (const w of s.worst.slice(0, 5)) console.log('  worst', JSON.stringify(w));
   for (const b of s.worstBuilds) console.log('  build', JSON.stringify(b));
   for (const c of s.compiles) console.log('  compile', JSON.stringify({ ...c, keys: undefined }));
-  return { name, ...s, collision, frameTimes: frames.map((f: any) => [Math.round(f.t), f.dt, f.sp, f.heap, +(f.physics ?? 0).toFixed(1), +(f.pipeline ?? f.render ?? 0).toFixed(1), +(f.other ?? 0).toFixed(1), f.built, f.disposed, f.geo, f.tex, +(f.build ?? 0).toFixed(1), f.pr, f.step]) };
+  return { name, ...s, collision, env, frameTimes: frames.map((f: any) => [Math.round(f.t), f.dt, f.sp, f.heap, +(f.physics ?? 0).toFixed(1), +(f.pipeline ?? f.render ?? 0).toFixed(1), +(f.other ?? 0).toFixed(1), f.built, f.disposed, f.geo, f.tex, +(f.build ?? 0).toFixed(1), f.pr, f.step]) };
 }
 
 async function toCar(page: Page) {
