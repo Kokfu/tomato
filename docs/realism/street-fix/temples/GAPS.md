@@ -25,7 +25,7 @@ Shots: before = `?tmfix=0`, after = the default build, same commit, High (`pairs
 | 8 | Lim Fah San: the temple's own buildings (a red and white hall of two storeys with tiled roofs behind the gate). | tabuan-04 | No: the generator's sheds on the mapped roofs |
 | 9 | The filling station north-west of the gate (canopy, shop, price board). | tabuan-04 | No |
 | 10 | Brick-paved lay-by between the kerb and the fence, where a car is parked. | tabuan-03 | No (grass) |
-| 11 | Lamp columns with red lantern ornaments and strings of lanterns across the street; overhead wires. | tabuan-03, -04 | No |
+| 11 | Lamp columns with red lantern ornaments and strings of lanterns across the street; overhead wires. | tabuan-03, -04 | Round 3 (priority 3, `../east-leftovers/NOTES.md`): five lamp columns with stacked lanterns and draped strings between them. No overhead wires |
 
 ## Scores, the author's reading (1 = nothing in common, 5 = the same place at a glance)
 

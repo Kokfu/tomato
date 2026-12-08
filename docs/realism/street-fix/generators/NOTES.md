@@ -10,7 +10,7 @@ These places are generator-made, so nothing here is built by hand: the two diffe
   - Paints (`SHOP_PAINT`): cream and white most often, pastel yellow, green and blue, a few saturated yellow, pink, red, green, teal and orange lots, as in west-satok-east-02, south-penrissen-01, south-zaidi-adruce-01.
   - The far rule (`FRONTAGE.farReach`, 26 m; the phase-2 rule is 14 m): a row behind its own parking forecourt still faces the street; a bridge approach counts as a street; a wall the map puts on a lane is painted but gets no canopy (the Satok row of west-satok-east-02 is a machine-detected footprint lying on a mapped service lane).
   - Cost: city-wide the pilaster is one flat band (2 triangles) instead of the phase-2 box (10). Far chunks, footprints, collision and the walk and drive graphs are untouched.
-- **`bwkerb`: painted kerbs on main roads** (`StreetEdges.ts`). The kerb stone of trunk, primary and secondary roads is white with black blocks, 1.2 m every 2.4 m, the same blocks the medians already had. Not on the Low preset (as the medians' blocks); tertiary and smaller roads keep the plain kerb.
+- **`bwkerb`: painted kerbs on main roads** (`StreetEdges.ts`). The kerb stone of trunk, primary and secondary roads is white with black blocks, 1.2 m every 2.4 m, the same blocks the medians already had. Not on the Low preset (as the medians' blocks) until round 3 (`../bwkerb-low/NOTES.md`: now on Low too, blocks in near chunks only); tertiary and smaller roads keep the plain kerb.
 
 ## Numbers
 
@@ -32,4 +32,4 @@ These places are generator-made, so nothing here is built by hand: the two diffe
 - Kampung lanes of the north bank: no kerb, no drain, wires on poles (the generator still gives them the small drain).
 - Planted medians with hedges and shrubs on Jalan Satok and Jalan Tun Abdul Rahman; royal palm avenues in Petra Jaya.
 - Tabuan Tranquility (south-tabuan-tranquility-01..03) lies outside the built world: there is nothing to compare.
-- The painted kerb is not drawn on the Low preset, so the phone does not show it.
+- The painted kerb was not drawn on the Low preset, so the phone did not show it (round 3 draws it there: `../bwkerb-low/NOTES.md`).

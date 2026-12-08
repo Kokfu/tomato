@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { paintSignBands, signBandV } from './ShopSigns.ts';
 
 // One painted facade atlas for every typed building in the city (N1-M3): no downloads, one texture, one material.
 //
@@ -14,9 +15,9 @@ import * as THREE from 'three';
 export const ROW = {
   plain: 0, houseUp: 1, houseGround: 2, kampung: 3, shopUpA: 4, shopUpB: 5, shopGround: 6, ribbon: 7, balcony: 8, curtain: 9,
   podium: 10, mallClad: 11, mallGround: 12, wareUp: 13, wareGround: 14, school: 15, colonialUp: 16, colonialGround: 17,
-  worship: 18, shed: 19,
+  worship: 18, shed: 19, signA: 20, signB: 21, shopGroundBare: 22,
 } as const;
-export const ROWS = 20;
+export const ROWS = 23;
 const PAD = 0.002; // about five texels of a row: keeps the next row out of a storey's head and foot in the first mip levels
 /** [v at the foot of the storey, v at its head] of a row. */
 export function rowV(row: number): readonly [number, number] {
@@ -24,6 +25,8 @@ export function rowV(row: number): readonly [number, number] {
 }
 /** A point on blank wall, for untextured faces that only carry the building's colour. */
 export const PLAIN_UV: readonly [number, number] = [0.02, (ROW.plain + 0.5) / ROWS];
+/** Street fix round 3 (`signs`): [v at the foot, v at the head] of signboard band 0..7 (arch/ShopSigns.ts). */
+export function signV(band: number): readonly [number, number] { return signBandV(band, ROW.signA, ROWS); }
 /** Mean brightness of a wall once its row is laid on it: far chunks draw walls without the atlas, in this tone. */
 export const ROW_TONE = 0.84;
 
@@ -203,15 +206,22 @@ function paint(p: Painter): void {
   p.r(0, 118, W, 4, '#d5d2c8', 1);
 
   // -- shophouse ground floor: generic sign boards (no words), a roller shutter, an open shop --
-  p.row(ROW.shopGround);
-  p.r(8, 4, 114, 24, '#a8473c');
-  p.r(16, 12, 60, 3, '#e8d9c0');
-  p.r(16, 18, 38, 2, '#e8d9c0');
-  p.r(136, 4, 114, 24, '#e3dcc6');
-  p.r(144, 11, 72, 3, '#3f6a4a');
-  p.r(144, 18, 46, 2, '#3f6a4a');
-  p.lit(8, 4, 114, 24, 0, 1);
-  p.lit(136, 4, 114, 24, 0, 1);
+  // (street fix round 3, `signs`: the same without the boards, for rows that carry signboards above the canopy)
+  for (const boards of [true, false]) {
+  p.row(boards ? ROW.shopGround : ROW.shopGroundBare);
+  if (boards) {
+    p.r(8, 4, 114, 24, '#a8473c');
+    p.r(16, 12, 60, 3, '#e8d9c0');
+    p.r(16, 18, 38, 2, '#e8d9c0');
+    p.r(136, 4, 114, 24, '#e3dcc6');
+    p.r(144, 11, 72, 3, '#3f6a4a');
+    p.r(144, 18, 46, 2, '#3f6a4a');
+    p.lit(8, 4, 114, 24, 0, 1);
+    p.lit(136, 4, 114, 24, 0, 1);
+  } else {
+    // a glazed transom over each shopfront, plaster between
+    for (const x of [12, 140]) { p.r(x, 12, 106, 14, '#4f5b5e'); p.grille(x, 12, 106, 14, 8, 1, '#8c9190'); p.lit(x + 2, 14, 102, 10, 0.4); }
+  }
   p.shade(0, 28, W, 7, 0.34);
   p.r(12, 35, 106, 93, '#7f8d8f');
   p.slats(12, 35, 106, 93, 22, 0.24);
@@ -225,6 +235,7 @@ function paint(p: Painter): void {
   p.shade(140, 35, 106, 20, 0.35);
   p.lit(140, 35, 106, 93, 0.55, 1); // an open shop: a lit room and its goods
   p.shade(0, 120, W, 8, 0.2, '70,74,60');
+  }
 
   // -- mid-rise: ribbon windows between plaster spandrels --
   p.row(ROW.ribbon);
@@ -369,6 +380,10 @@ function paint(p: Painter): void {
   p.r(150, 34, 44, 94, '#6f5d4a');
   p.shade(0, 0, W, 6, 0.3);
   p.shade(0, 96, W, 32, 0.22, '110,70,44');
+
+  // -- street fix round 3 (`signs`): two rows of signboard bands, painted by arch/ShopSigns.ts after this --
+  p.row(ROW.signA);
+  p.row(ROW.signB);
 }
 
 let cached: { small: boolean; tex: THREE.DataTexture; glow: THREE.DataTexture } | null = null;
@@ -395,6 +410,7 @@ export function cityAtlas(small = false): THREE.DataTexture {
   lit.fillStyle = '#000';
   lit.fillRect(0, 0, W, H * ROWS);
   paint(new Painter(col, mask, lit));
+  paintSignBands(col, mask, lit, ROW.signA * H);
   const rgba = col.getImageData(0, 0, w, h).data, m = mask.getImageData(0, 0, w, h).data;
   const data = new Uint8Array(w * h * 4);
   for (let i = 0; i < data.length; i += 4) { data[i] = rgba[i]; data[i + 1] = rgba[i + 1]; data[i + 2] = rgba[i + 2]; data[i + 3] = m[i]; }

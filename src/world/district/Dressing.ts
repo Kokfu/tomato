@@ -4,6 +4,8 @@ import { buildWaterfrontKit } from './WaterfrontKitMesh.ts';
 import { wfEnabled } from './waterfrontKit.ts';
 import { buildEweHai } from './EweHaiMesh.ts';
 import { buildWayang } from './WayangMesh.ts';
+import { buildPadangBuildings } from './PadangBuildingsMesh.ts';
+import { pbChunk } from './padangBuildings.ts';
 import { wyEnabled } from './wayang.ts';
 import { buildBishopsgate } from './BishopsgateMesh.ts';
 import { ehEnabled } from './eweHai.ts';
@@ -252,10 +254,20 @@ function kerb(buf: GeoBuf, pts: [number, number][], h: (x: number, z: number) =>
 }
 
 export function buildDressing(data: ChunkData, ctx: BuildContext): THREE.Object3D[] {
-  if (!stationOfChunk(data)) return [];
   const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE;
-  const solid = new GeoBuf(), leaf = new GeoBuf(), glow = new GeoBuf(), pools = new GeoBuf();
   const H = (x: number, z: number) => ctx.height.sample(ox + x, oz + z);
+  if (!stationOfChunk(data)) {
+    // Street fix round 3, priority 2b: the buildings round Padang Merdeka west of the district's chunks.
+    if (!pbChunk(data)) return [];
+    const pb = new GeoBuf();
+    buildPadangBuildings(data, pb, H);
+    const g = pb.build();
+    if (!g) return [];
+    const m = new THREE.Mesh(g, ctx.mats.furniture);
+    m.castShadow = m.receiveShadow = true;
+    return [m];
+  }
+  const solid = new GeoBuf(), leaf = new GeoBuf(), glow = new GeoBuf(), pools = new GeoBuf();
   const low = ctx.quality.name === 'low';
   const inside = (x: number, z: number) => x >= 0 && x < CHUNK_SIZE && z >= 0 && z < CHUNK_SIZE;
   const white = new THREE.Color(0xffffff);
@@ -266,6 +278,8 @@ export function buildDressing(data: ChunkData, ctx: BuildContext): THREE.Object3
   if (ehEnabled()) buildEweHai(data, solid, H);
   // Street fix, place 6: the opera stage of Lebuh Wayang.
   if (wyEnabled()) buildWayang(data, solid, H);
+  // Street fix round 3, priority 2b: the General Post Office (the rest of the place is in the chunks west of here).
+  if (pbChunk(data)) buildPadangBuildings(data, solid, H);
   // Street fix, place 9: the lanterns over Jalan Bishopsgate (nothing with the place off: bishopsgate.ts).
   buildBishopsgate(data, solid, H);
   // Individually mapped trees (OpenStreetMap natural=tree) inside the district: real positions.

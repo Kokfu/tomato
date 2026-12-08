@@ -29,6 +29,7 @@ import { onRoadsFlagChange, roadWidthCm } from '../roadsFlag.ts';
 import { m5Enabled } from './m5.ts';
 import { pdEnabled, pdLot } from './padunganStreet.ts';
 import { ctLot, ctSideWall } from './padunganCats.ts';
+import { cjObstacles } from './catJunction.ts';
 
 /** OSM node 2404396149 ("Cat Statue"), world metres: the Cat Column. Same point as `cat-statue` in landmarks.json. */
 export const CAT_COLUMN = { x: 1104.13, z: 243.7, key: '4_0' };
@@ -227,6 +228,7 @@ export function padunganObstacles(data: ChunkData): Obstacle[] {
   const clock = gateClock(data);
   if (clock && p) out.push({ ring: square(clock.x, clock.z, p.ux, p.uz, 0.85, 0.85), h: 4.8 });
   for (const k of padunganBikes(data)) out.push({ ring: square(k.x, k.z, k.tx, k.tz, 1.5, 0.95), h: 1.1 });
+  out.push(...cjObstacles(data)); // street fix round 3, 2c: the white hall's walls (the block it was cut from no longer covers it)
   return out;
 }
 

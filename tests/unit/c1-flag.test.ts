@@ -50,7 +50,15 @@ test('budget: chunk 0_0 grows by at most +16,487 tris (< 12 % of the 137,397 V8.
   // trees for nineteen measured tops, and a kerb with grass behind it where a footpath and a drain were, -70.
   // 2026-12-07 leaf cards (`leaves`, on in this helper's page): leaf cards on the chunk's rain and round crowns (two
   // triangles a card: about 75 on a rain tree, 26 on a round one), +2,538.
-  assert.equal(off, 137397 + 10636 + 545 + 2922 + 144 - 604 + 78 + 228 + 2814 - 70 + 2538, 'flag-off chunk 0_0 baseline moved');
+  // 2026-12-07 street fix round 3 (`signs`, `medians` on in this helper's page; `verges`, `aprons` and `kampung` are off
+  // by default): +403. Each off alone: signs +110 (boards on the chunk's shop rows), medians +293 (planted medians, rumble
+  // bars); ?kampung=1 changes nothing here. ?verges=1 would take 962 off (grass and hedges where a footpath, a drain and its covers were),
+  // ?aprons=1 would add about 230. With all five off the old figure holds.
+  // 2026-12-07 street fix round 3 (`bwkerb` on the Low preset, which this helper builds at detail high): the main roads'
+  // kerbs and medians painted white with black blocks, 4 triangles a block, +1,476. With ?bwkerb=0 the sum without it holds.
+  // 2026-12-08 street fix round 3, priority 2b (the buildings round Padang Merdeka, under `streetfix`): the General Post
+  // Office's walls drawn by the place (arched openings, windows, cornices) in place of the typed block, +993.
+  assert.equal(off, 137397 + 10636 + 545 + 2922 + 144 - 604 + 78 + 228 + 2814 - 70 + 2538 + 403 + 1476 + 993, 'flag-off chunk 0_0 baseline moved');
   assert.ok(on - off <= 16487, `delta ${on - off}`);
   assert.ok(on - off < 0.12 * 137397);
   assert.deepEqual(ON.perChunk['0_-1'], OFF.perChunk['0_-1'], 'chunk 0_-1 must not change');

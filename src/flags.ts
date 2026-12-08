@@ -44,6 +44,11 @@ export interface Flags {
   readonly streetfix: boolean;
   readonly shoprows: boolean;
   readonly bwkerb: boolean;
+  readonly signs: boolean;
+  readonly verges: boolean;
+  readonly medians: boolean;
+  readonly aprons: boolean;
+  readonly kampung: boolean;
   readonly trees: boolean;
   readonly leaves: boolean;
   readonly econ: boolean;
@@ -76,7 +81,7 @@ export interface Flags {
 export const ECON_SYSTEMS = ['services', 'hire', 'fuel', 'workshops', 'paint', 'ride', 'rating', 'hotspots', 'express', 'cargo', 'dealer', 'home', 'courier', 'photo', 'tour', 'trials', 'fines', 'ferry', 'clothes'] as const;
 
 /** Flags that ?lab=1 switches on. Add a name here only when the owner approves it for the preview. */
-export const LAB_FLAGS = ['v9', 'ux1', 'c1', 'char', 'm5', 'life', 'm7', 'roads', 'signals', 'inferredSignals', 'icons', 'places', 'nightlight', 'malls', 'saradise', 'airport', 'heights', 'canopy', 'realmap', 'streetfix', 'shoprows', 'bwkerb', 'trees', 'leaves', 'econ', ...ECON_SYSTEMS] as const;
+export const LAB_FLAGS = ['v9', 'ux1', 'c1', 'char', 'm5', 'life', 'm7', 'roads', 'signals', 'inferredSignals', 'icons', 'places', 'nightlight', 'malls', 'saradise', 'airport', 'heights', 'canopy', 'realmap', 'streetfix', 'shoprows', 'bwkerb', 'signs', 'verges', 'medians', 'aprons', 'kampung', 'trees', 'leaves', 'econ', ...ECON_SYSTEMS] as const;
 
 /** Pure: parse a query string such as "?v9=0". `defaultOn` is what a flag without a parameter means. */
 export function parseFlags(search: string, defaultOn = true): Flags {
@@ -106,6 +111,17 @@ export function parseFlags(search: string, defaultOn = true): Flags {
     streetfix: resolve('streetfix'), // street fix: Main Bazaar's lot table and the places after it, from docs/research/street-photos
     shoprows: resolve('shoprows'), // street fix 5: every generic shophouse block's street walls lot by lot (arch/frontageRow.ts), city-wide
     bwkerb: resolve('bwkerb'), // street fix 5: black-and-white painted kerbs along trunk, primary and secondary roads
+    signs: resolve('signs'), // street fix round 3: signboard bands on the generic shop rows (arch/ShopSigns.ts; needs shoprows)
+    // street fix round 3: grass verges and hedges (StreetEdges.ts). OFF by default, on with ?verges=1: the blind judge
+    // preferred the footpath in round 2 (3 to 8; docs/realism/street-fix/verges/NOTES.md)
+    verges: q.get('verges') === '1',
+    medians: resolve('medians'), // street fix round 3: planted medians on divided roads, yellow rumble bars before junctions (StreetEdges.ts)
+    // street fix round 3: the paved walk and painted bays in front of shop rows (TypedBuilding.ts). OFF by default, on with
+    // ?aprons=1: no blind verdict yet (the bays draw but are too thin to see from the judged views; aprons/NOTES.md)
+    aprons: q.get('aprons') === '1',
+    // street fix round 3: kampung lanes without kerb or drain, a narrow concrete edge, yellow bars, a lighter lane surface
+    // and brighter kampung houses (roadside.ts); second try preferred blind 6 to 0 (docs/realism/street-fix/kampung/NOTES.md)
+    kampung: resolve('kampung'),
     trees: resolve('trees'), // street fix round 2: crown colours and shading, irregular crowns, roots and limbs, royal palms, wind (docs/realism/street-fix/trees)
     leaves: resolve('leaves'), // leaf cards: near rain-tree and round crowns break up into leaves against the sky (docs/realism/street-fix/leaves)
     canopy: resolve('canopy'), // R2: generated trees stand where the Meta / WRI canopy height map (v2) has canopy, at its heights

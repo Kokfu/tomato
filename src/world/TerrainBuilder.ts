@@ -7,7 +7,9 @@ import { MB_LINE, MB_NORTH } from './district/mainBazaar.ts';
 import { stationOfChunk } from './district/props.ts';
 import { roadsEnabled, roadWidthCm, ROAD_DEEP_TUNNEL } from './roadsFlag.ts';
 import { paintAirfield } from './district/airport.ts';
+import { CR_SQUARE, crEnabled } from './district/courtRiver.ts';
 import { canopyEnabled, crownRadius, decodeCanopy } from './canopy.ts';
+import { kampungLane } from './roadside.ts';
 import { realMapEnabled, decodeLandCover, vegLayer, bareLayer, builtLayer, LC_COLOURS, LC_NODES, LC_STEP, type LandCoverNode } from './landcover.ts';
 
 /**
@@ -97,14 +99,14 @@ function* groundTexture(data: ChunkData, size: number): Generator<void, THREE.Ca
   for (const r of data.roads) {
     if (r.f & 3 || (trueRoads && (r.f & ROAD_DEEP_TUNNEL)) || r.p.length < 4) continue; // bridges and tunnels have no ground beside them
     const wCm = roadWidthCm(r);
-    const key = r.t * 4096 + Math.min(4095, Math.round(wCm / 20));
+    const key = (kampungLane(data, r) ? 1 << 22 : 0) + r.t * 4096 + Math.min(4095, Math.round(wCm / 20)); // (street fix round 3: kampung lanes apart)
     const l = roads.get(key);
     if (l) l.push(r); else roads.set(key, [r]);
   }
-  const strokeRoads = (width: (type: RoadType, w: number) => number, colour: (type: RoadType) => string, alpha = 1) => {
+  const strokeRoads = (width: (type: RoadType, w: number, kampung: boolean) => number, colour: (type: RoadType) => string, alpha = 1) => {
     g.globalAlpha = alpha;
     for (const list of roads.values()) {
-      const type = ROAD_TYPES[list[0].t], w = width(type, roadWidthCm(list[0]) / QUANT);
+      const type = ROAD_TYPES[list[0].t], w = width(type, roadWidthCm(list[0]) / QUANT, kampungLane(data, list[0]));
       if (w <= 0) continue;
       g.strokeStyle = colour(type); g.lineWidth = w * QUANT * s;
       g.beginPath();
@@ -113,9 +115,11 @@ function* groundTexture(data: ChunkData, size: number): Generator<void, THREE.Ca
     }
     g.globalAlpha = 1;
   };
-  strokeRoads((t, w) => (ROAD_APRON[t] && ROAD_STYLE[t].major ? w + 2 * ROAD_APRON[t]! + 1.6 : 0), () => LATERITE, 0.45);
+  // (street fix round 3, `kampung`, second try: a kampung lane has no laterite fringe and a narrow concrete edge, about
+  // 0.4 m a side, where the town's lanes have their apron; north-kampung-lorong-merdeka-01, -02)
+  strokeRoads((t, w, k) => (k ? 0 : ROAD_APRON[t] && ROAD_STYLE[t].major ? w + 2 * ROAD_APRON[t]! + 1.6 : 0), () => LATERITE, 0.45);
   yield;
-  strokeRoads((t, w) => (ROAD_APRON[t] ? w + 2 * ROAD_APRON[t]! : 0), () => CONCRETE);
+  strokeRoads((t, w, k) => (k ? w + 0.8 : ROAD_APRON[t] ? w + 2 * ROAD_APRON[t]! : 0), () => CONCRETE);
   yield;
   strokeRoads((t, w) => (ROAD_STYLE[t].group === 0 || t === 'rail' ? 0 : w), (t) => (ROAD_STYLE[t].group >= 2 ? ASPHALT : '#' + ROAD_STYLE[t].color.toString(16).padStart(6, '0')));
   yield;
@@ -197,6 +201,34 @@ function paintDistrict(g: CanvasRenderingContext2D, data: ChunkData, size: numbe
   const rails = (data.rail ?? []).map((r) => { const p: [number, number][] = []; for (let i = 0; i < r.length; i += 2) p.push([ox + r[i] / QUANT, oz + r[i + 1] / QUANT]); return p; });
   const near = (p: [number, number][]) => p.filter(([x, z]) => x > 40 && x < 470 && z > -280 && z < 110);
   for (const r of rails) if (near(r).length > 1) stroke(near(r), 58, '#6f9258');
+  // street fix round 3 (courtRiver.ts): the square between the road and the river by the Square Tower is grey stone
+  // paving with large squares outlined in light stone (gambier-07), not lawn
+  if (crEnabled()) {
+    const Q = CR_SQUARE;
+    g.save();
+    g.beginPath();
+    const edge = Q.edge.filter(([x]) => x >= Q.x0 - 15 && x <= Q.x1 + 15);
+    edge.forEach(([x, z], i) => (i ? g.lineTo((x - ox) * s, (z - oz) * s) : g.moveTo((x - ox) * s, (z - oz) * s)));
+    g.lineTo((edge[edge.length - 1][0] - ox) * s, (Q.far - oz) * s);
+    g.lineTo((edge[0][0] - ox) * s, (Q.far - oz) * s);
+    g.closePath();
+    g.clip();
+    g.beginPath();
+    g.rect((Q.x0 - ox) * s, (Q.far - oz) * s, (Q.x1 - Q.x0) * s, (oz + CHUNK_SIZE - Q.far) * s);
+    g.clip();
+    g.fillStyle = Q.stone;
+    g.fillRect(0, 0, CHUNK_SIZE * s, CHUNK_SIZE * s);
+    // the squares: a grid along the road, each square outlined
+    const [dx, dz] = Q.dir, h = Q.side / 2;
+    g.strokeStyle = Q.line; g.lineWidth = Q.width * s;
+    for (let u = -10; u <= 10; u++) for (let w = -6; w <= 6; w++) {
+      const cx = 92 + (u * dx - w * dz) * Q.grid, cz = -190 + (u * dz + w * dx) * Q.grid;
+      g.beginPath();
+      [[-h, -h], [h, -h], [h, h], [-h, h]].forEach(([a, b], i) => { const x = (cx + a * dx - b * dz - ox) * s, z = (cz + a * dz + b * dx - oz) * s; if (i) g.lineTo(x, z); else g.moveTo(x, z); });
+      g.closePath(); g.stroke();
+    }
+    g.restore();
+  }
   for (const r of rails) if (near(r).length > 1) stroke(near(r), 21, '#a9a194');
   stroke(MB_NORTH, 5.4 + 6.2, '#a39c8f');
   stroke(MB_LINE, 5.4 + 5.6, '#a39c8f');

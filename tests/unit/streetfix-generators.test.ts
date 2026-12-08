@@ -6,7 +6,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { GeoBuf } from '../../src/world/Materials.ts';
-import { streetEdges, KERB_H } from '../../src/world/StreetEdges.ts';
+import { streetEdges, kampungBars, KERB_H } from '../../src/world/StreetEdges.ts';
 import type { Sample, Offsets } from '../../src/world/StreetEdges.ts';
 import { ROAD_TYPES } from '../../src/world/types.ts';
 import type { RoadData, RoadType, ChunkData } from '../../src/world/types.ts';
@@ -35,11 +35,11 @@ test('flags: off without a page, on by default in a page, each with its own swit
 const pts: Sample[] = [0, 6, 12, 18, 24, 30, 36, 42, 48].map((x) => ({ x, z: 100, y: 0.06 }));
 const offsets = (d: number): Offsets => pts.map((p) => ({ lx: p.x, lz: p.z + d, rx: p.x, rz: p.z - d }));
 const road = (type: RoadType, w: number): RoadData => ({ t: ROAD_TYPES.indexOf(type), w: w * 100, p: [0, 10000, 4800, 10000], f: 0, id: 77 });
-const ctx = (quality: 'low' | 'medium') => ({ quality: { name: quality }, height: { sample: () => 0 }, collision: { inWater: () => false, insideBuilding: () => false, insideStructure: () => false } }) as never;
-const edges = (type: RoadType, w: number, on: boolean, quality: 'low' | 'medium' = 'medium') => {
+const ctx = (quality: 'low' | 'medium', detail: 'high' | 'low' = 'high') => ({ quality: { name: quality }, detail, height: { sample: () => 0 }, collision: { inWater: () => false, insideBuilding: () => false, insideStructure: () => false } }) as never;
+const edges = (type: RoadType, w: number, on: boolean, quality: 'low' | 'medium' = 'medium', detail: 'high' | 'low' = 'high') => {
   setBwKerb(on);
   const out = { floor: new GeoBuf(), paving: new GeoBuf(), solid: new GeoBuf() };
-  streetEdges(road(type, w), type, pts, w / 2, 5000, 5000, ctx(quality), out, offsets, () => false);
+  streetEdges(road(type, w), type, pts, w / 2, 5000, 5000, ctx(quality, detail), out, offsets, () => false);
   setBwKerb(null);
   return out;
 };
@@ -73,12 +73,43 @@ test('bwkerb: a main road\'s kerb is white with black blocks on both sides; path
   }
 });
 
-test('bwkerb: smaller roads and the Low preset are untouched', () => {
-  for (const [type, w, q] of [['tertiary', 7, 'medium'], ['residential', 6, 'medium'], ['service', 4, 'medium'], ['primary', 9, 'low']] as [RoadType, number, 'low' | 'medium'][]) {
+test('bwkerb: smaller roads are untouched', () => {
+  for (const [type, w, q] of [['tertiary', 7, 'medium'], ['residential', 6, 'medium'], ['service', 4, 'medium'], ['tertiary', 7, 'low']] as [RoadType, number, 'low' | 'medium'][]) {
     const off = edges(type, w, false, q), on = edges(type, w, true, q);
     assert.deepEqual(on.solid.pos, off.solid.pos, `${type} ${q}`);
     assert.deepEqual(on.solid.col, off.solid.col, `${type} ${q}`);
   }
+});
+
+test('kampung bars: groups of five yellow bars on one half of the lane, none on a short lane', () => {
+  const long: Sample[] = Array.from({ length: 41 }, (_, i) => ({ x: i * 6, z: 100, y: 0.06 })), r = road('residential', 6);
+  const m = new GeoBuf();
+  kampungBars(r, long, 3, m, long.map(() => [0.06, 0.06]));
+  const bars = m.idx.length / 6;
+  assert.ok(bars % 5 === 0 && bars >= 15 && bars <= 35, `${bars} bars on 240 m`);
+  for (let i = 0; i < m.pos.length; i += 12) {
+    // each bar: within the lane, 0.35 m short of the edge, on one side of the centre line, over the surface
+    const zs = [0, 3, 6, 9].map((k) => m.pos[i + k + 2] - 100);
+    assert.ok(zs.every((z) => Math.abs(z) <= 2.65 + 1e-6) && (zs.every((z) => z >= 0.14) || zs.every((z) => z <= -0.14)), `bar at ${zs.map((z) => z.toFixed(2))}`);
+    assert.ok(m.pos[i + 1] > 0.06, 'over the lane');
+  }
+  assert.ok(ofColour(m, 0xe9bf2f).length === m.pos.length / 3, 'all yellow');
+  const short = new GeoBuf();
+  kampungBars(r, pts.slice(0, 5), 3, short, pts.slice(0, 5).map(() => [0, 0]));
+  assert.equal(short.idx.length, 0, 'none on 24 m');
+});
+
+test('bwkerb on the Low preset: blocks in near chunks as on Medium, a white kerb alone in far chunks', () => {
+  const black = (b: GeoBuf) => ofColour(b, 0x2c2d2e).length, white = (b: GeoBuf) => ofColour(b, 0xdedbd0).length;
+  const med = edges('primary', 9, true, 'medium'), near = edges('primary', 9, true, 'low', 'high'), far = edges('primary', 9, true, 'low', 'low');
+  const offNear = edges('primary', 9, false, 'low', 'high'), offFar = edges('primary', 9, false, 'low', 'low');
+  assert.equal(black(offNear.solid), 0, 'no blocks without the flag');
+  assert.equal(white(offNear.solid), 0, 'a plain kerb without the flag');
+  assert.equal(black(near.solid), black(med.solid), 'near: the same blocks as Medium');
+  assert.equal(tris(near.solid) - tris(offNear.solid), (black(near.solid) / 8) * 4, 'near: 4 triangles a block, nothing else');
+  assert.equal(black(far.solid), 0, 'far: no blocks');
+  assert.ok(white(far.solid) > 0, 'far: white kerb');
+  assert.deepEqual(far.solid.pos, offFar.solid.pos, 'far: the geometry is unchanged');
 });
 
 // ---- shoprows ----

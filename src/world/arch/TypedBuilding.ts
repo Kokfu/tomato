@@ -3,14 +3,16 @@ import type { GeoBuf } from '../Materials.ts';
 import type { BuildContext } from '../ChunkManager.ts';
 import { insetRing, pointInRing } from '../landmarks/kit.ts';
 import { toVec2 } from '../RoadBuilder.ts';
-import { ROW, rowV, PLAIN_UV, ROW_TONE } from './CityAtlas.ts';
+import { ROW, rowV, PLAIN_UV, ROW_TONE, signV } from './CityAtlas.ts';
+import { SIGN, planSigns } from './ShopSigns.ts';
+import { KAMPUNG_PAINT } from '../roadside.ts';
 import type { BuildingType, TypedBuilding } from './buildingType.ts';
 import { ringArea } from './buildingType.ts';
 import { pickRoof } from './roofPalette.ts';
 import { FRONTAGE, lotsAlong, canopyDepth } from './frontageRow.ts';
 import { hash3 } from './frontage.ts';
 import { realMapEnabled } from '../landcover.ts';
-import { shopRowsEnabled } from '../district/streetfix.ts';
+import { genEnabled, shopRowsEnabled } from '../district/streetfix.ts';
 
 /** ?realmap: brightness of a palette roof colour (plus 0..0.15 by hash); the palette is already as seen from above. */
 const ROOF_TONE = 0.82;
@@ -155,7 +157,7 @@ function flatCap(roofs: GeoBuf, outer: number[], holes: number[][], y: number, c
  * (ox, oz) the chunk origin. Far chunks (`ctx.detail` low) get the same silhouette and colours with one quad per
  * wall, no atlas and no small parts.
  */
-export function addTypedBuilding(t: TypedBuilding, rings: number[][], ox: number, oz: number, ctx: BuildContext, walls: GeoBuf, roofs: GeoBuf, front?: ReadonlyMap<number, number>): void {
+export function addTypedBuilding(t: TypedBuilding, rings: number[][], ox: number, oz: number, ctx: BuildContext, walls: GeoBuf, roofs: GeoBuf, front?: ReadonlyMap<number, number>, kampung = false, aisle?: ReadonlySet<number>): void {
   if (t.type === 'open_roof') return;
   const st = STYLE[t.type], h = t.hash, near = ctx.detail === 'high', fine = near && ctx.quality?.name !== 'low';
   const outer = rings[0], fp = t.fp;
@@ -169,7 +171,8 @@ export function addTypedBuilding(t: TypedBuilding, rings: number[][], ox: number
   const top = ground + t.height, floor = ground + t.stilt;
   const base = t.stilt && near ? floor : gMin - 0.3;
 
-  wallC.setHex(st.walls[h % st.walls.length]);
+  // (street fix round 3, `kampung`: kampung houses in the brighter paints of the lane photographs, roadside.ts kampungHouse)
+  wallC.setHex(kampung ? KAMPUNG_PAINT[h % KAMPUNG_PAINT.length] : st.walls[h % st.walls.length]);
   // Painted plaster reads a little lighter in the equatorial sun than the weathered swatches of the style guide.
   if (!st.zinc) wallC.lerp(WHITE, 0.22);
   wallC.multiplyScalar(0.94 + (((h >>> 16) % 100) / 100) * 0.12);
@@ -220,7 +223,7 @@ export function addTypedBuilding(t: TypedBuilding, rings: number[][], ox: number
       // MAP-REALISM-03 phase 2 (?realmap, experiment areas): a street wall of a shophouse block or terrace row is drawn
       // lot by lot (arch/frontageRow.ts); everything else of the building is drawn as before.
       if (front && ri === 0 && front.has(j / 2) && len >= 4) {
-        run = frontageWall(t, st, ax, az, bx, bz, nx, nz, ccw, front.get(j / 2)!, base, ground, gMin, floor, top, upperH, fine, run, walls, quad);
+        run = frontageWall(t, st, ax, az, bx, bz, nx, nz, ccw, front.get(j / 2)!, base, ground, gMin, floor, top, upperH, fine, run, walls, quad, (x, z) => ctx.height.sample(ox + x, oz + z), !!aisle?.has(j / 2));
         continue;
       }
       const blank = len < 1.7;
@@ -405,10 +408,12 @@ const SHOP_PAINT = [0xeee6d0, 0xf1efe8, 0xecc94f, 0xe9e2cf, 0xf0dc8c, 0xe9a9b0, 
  * ground-storey head. Returns the running bay count (the atlas u offset), as the plain wall would.
  */
 function frontageWall(t: TypedBuilding, st: Style, ax: number, az: number, bx: number, bz: number, nx: number, nz: number, ccw: boolean, room: number,
-  base: number, ground: number, gMin: number, floor: number, top: number, upperH: number, fine: boolean, run: number, walls: GeoBuf, quad: QuadFn): number {
+  base: number, ground: number, gMin: number, floor: number, top: number, upperH: number, fine: boolean, run: number, walls: GeoBuf, quad: QuadFn,
+  H: (x: number, z: number) => number, aisle = false): number {
   const len = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / len, dz = (bz - az) / len;
   const shop = t.type !== 'terrace' && t.type !== 'house';
   const lean = shop && shopRowsEnabled(); // street fix 5 (`shoprows`): the city-wide rule, with its own paints
+  const signs = lean && t.storeys >= 2 && genEnabled('signs'); // street fix round 3: boards above the canopy, none in the atlas's ground row
   const { count, width } = lotsAlong(len, shop ? FRONTAGE.shopLot : FRONTAGE.terraceUnit);
   const [pu, pv] = PLAIN_UV;
   const plinth = !t.stilt && ground - gMin > 0.25;
@@ -428,7 +433,7 @@ function frontageWall(t: TypedBuilding, st: Style, ax: number, az: number, bx: n
     if (plinth) quad(x0, z0, x1, z1, base, ground, nx, nz, ccw, lotFoot, lotFoot, pu, pu, pv, pv);
     for (let k = 0; k < t.storeys; k++) {
       const y0 = k === 0 ? (plinth ? ground : base) : floor + t.ground + (k - 1) * upperH, y1 = floor + t.ground + k * upperH;
-      const v = rowV(k === 0 ? st.ground : upper), uo = ((t.hash >>> 3) % 53) + k * 7;
+      const v = rowV(k === 0 ? (signs && st.ground === ROW.shopGround ? ROW.shopGroundBare : st.ground) : upper), uo = ((t.hash >>> 3) % 53) + k * 7;
       quad(x0, z0, x1, z1, y0, y1, nx, nz, ccw, k === 0 && !t.stilt ? lotFoot : lotC, lotC, u0 + uo, u1 + uo, v[0], v[1]);
     }
     // parapet: each lot its own height (flat-roofed rows), so the skyline steps lot by lot
@@ -439,6 +444,12 @@ function frontageWall(t: TypedBuilding, st: Style, ax: number, az: number, bx: n
       if (fine) quad(x0, z0, x1, z1, top, top + par, -nx, -nz, !ccw, lotFoot, lotFoot, pu, pu, pv, pv);
     }
   }
+  // street fix round 3 (`signs`): a signboard band on the lots, blade signs, a few boards higher up (arch/ShopSigns.ts)
+  // (where the five-foot way's canopy is drawn, the boards stand on its front edge, as the rows of the photographs show)
+  const canopy = fine && shop && canopyDepth(room) > 0 && floor + t.ground - 0.16 - ground >= FRONTAGE.minClear ? canopyDepth(room) : 0;
+  if (signs) shopSigns(t, ax, az, dx, dz, nx, nz, count, width, edgeKey, floor + t.ground, upperH, top, fine, walls, canopy);
+  // street fix round 3 (`aprons`): the paved walk and the car park's bays in front of a row that stands back from the road
+  if (lean && genEnabled('aprons')) shopApron(ax, az, dx, dz, nx, nz, len, room, canopy || FRONTAGE.maxDepth, edgeKey, walls, H, aisle);
   if (!fine) return run;
   // pilasters on the lot lines (party walls), standing a little proud of the wall
   const hw = FRONTAGE.pilaster / 2, hd = (FRONTAGE.proud + 0.05) / 2, off = (FRONTAGE.proud - 0.05) / 2;
@@ -461,7 +472,9 @@ function frontageWall(t: TypedBuilding, st: Style, ax: number, az: number, bx: n
     face(walls, [[ax, y - 0.16, az], [bx, y - 0.16, bz], [bx + ex, y - 0.16, bz + ez], [ax + ex, y - 0.16, az + ez]], darkC, false, pu, pv);
     for (let q = 0; q < count; q++) {
       const lh = hash3(t.hash, edgeKey, q);
-      fasciaC.setHex(FASCIA[(lh >>> 7) % FASCIA.length]);
+      // (street fix round 3, `signs`: the boards carry the colour now; the canopy's edge is the lot's own paint, shaded)
+      if (signs) fasciaC.setHex(SHOP_PAINT[lh % SHOP_PAINT.length]).multiplyScalar(0.78);
+      else fasciaC.setHex(FASCIA[(lh >>> 7) % FASCIA.length]);
       const x0 = ax + dx * width * q + ex, z0 = az + dz * width * q + ez, x1 = x0 + dx * width, z1 = z0 + dz * width;
       face(walls, [[x0, y - 0.16, z0], [x1, y - 0.16, z1], [x1, y + 0.3, z1], [x0, y + 0.3, z0]], fasciaC, null, pu, pv, x0 - nx, z0 - nz);
     }
@@ -470,6 +483,111 @@ function frontageWall(t: TypedBuilding, st: Style, ax: number, az: number, bx: n
     for (const [px, pz] of [[ax, az], [bx, bz]]) face(walls, [[px, y - 0.16, pz], [px + ex, y - 0.16, pz + ez], [px + ex, y + 0.3, pz + ez], [px, y + 0.3, pz]], darkC, null, pu, pv, (ax + bx) / 2, (az + bz) / 2);
   }
   return run;
+}
+
+const signC = new THREE.Color(), signEdge = new THREE.Color();
+const APRON_TAR = new THREE.Color(0x5b5d5f), APRON_WALK = new THREE.Color(0xa7a399), APRON_LINE = new THREE.Color(0xeeede6);
+/** Street fix round 3 (`aprons`): the apron's measures (m): least depth of bays, bay width and length, the road's own edge left clear. */
+export const APRON = { minDepth: 5.4, bay: 2.5, bayLen: 5.0, roadEdge: 2.7, line: 0.1, overRoad: 0.09 }; // (overRoad: paint over a service road's surface)
+
+/**
+ * Street fix round 3 (`aprons`): in front of a shop row that stands back from its street (south-penrissen-01,
+ * west-satok-east-02): the five-foot way paved to the canopy's edge, then tarmac to the road's edge with a row of
+ * painted bays at right angles to the row. Paint and paving only (flat pieces a few centimetres over the ground, lot by
+ * lot so they follow a slope); the parked cars are the play code's (src/play/), not drawn here. Nothing is added to
+ * collision. A row with less room than a bay's length gets the paved walk only.
+ */
+function shopApron(ax: number, az: number, dx: number, dz: number, nx: number, nz: number, len: number, room: number, walk: number, edgeKey: number, walls: GeoBuf,
+  H: (x: number, z: number) => number, aisle = false): void {
+  const [pu, pv] = PLAIN_UV, end = room - APRON.roadEdge, lift = 0.05 + (edgeKey & 1) * 0.004; // (two walls meeting at a corner do not fight)
+  walk = Math.min(walk, room - 0.3); // the walk stops short of a lane that runs close in front
+  if (walk < 0.8) return;
+  const flat = (s0: number, s1: number, d0: number, d1: number, c: THREE.Color, up: number): void => {
+    const P = [[s0, d0], [s1, d0], [s1, d1], [s0, d1]].map(([s, d]) => { const x = ax + dx * s + nx * d, z = az + dz * s + nz * d; return [x, H(x, z) + lift + up, z]; });
+    face(walls, P, c, true, pu, pv);
+  };
+  const step = Math.max(2, len / Math.max(1, Math.round(len / 5)));
+  const bays = aisle || end - walk >= APRON.minDepth;
+  for (let s = 0; s < len - 0.01; s += step) {
+    const s1 = Math.min(len, s + step);
+    flat(s, s1, 0, walk, APRON_WALK, 0.01);
+    if (bays && !aisle) flat(s, s1, walk, end, APRON_TAR, 0);
+  }
+  if (!bays) return;
+  // bay lines at right angles to the row, a line along the bays' far end; where the map's service road is the car
+  // park's aisle (frontageRow.ts APRON_AISLE) the bays are painted on its near side, over its surface
+  const b0 = aisle ? room + 0.1 : walk + 0.4, b1 = aisle ? b0 + APRON.bayLen : Math.min(end, b0 + APRON.bayLen), h = APRON.line / 2, n = Math.floor((len - 1) / APRON.bay);
+  const up = aisle ? APRON.overRoad : 0.02;
+  const off = (len - n * APRON.bay) / 2;
+  for (let k = 0; k <= n; k++) flat(off + k * APRON.bay - h, off + k * APRON.bay + h, b0, b1, APRON_LINE, up);
+  if (aisle || b1 < end - 0.3) for (let s = off; s < off + n * APRON.bay - 0.01; s += step) flat(s, Math.min(off + n * APRON.bay, s + step), b1 - h, b1 + h, APRON_LINE, up);
+}
+/** Four corners as one quad with its own uv per corner, wound to face (nx, ny, nz). */
+function panel(buf: GeoBuf, P: number[][], uv: number[][], nx: number, ny: number, nz: number, c: THREE.Color): void {
+  const v = P.map((p, k) => buf.vert(p[0], p[1], p[2], nx, ny, nz, c, uv[k][0], uv[k][1]));
+  const ux = P[1][0] - P[0][0], uy = P[1][1] - P[0][1], uz = P[1][2] - P[0][2], wx = P[2][0] - P[0][0], wy = P[2][1] - P[0][1], wz = P[2][2] - P[0][2];
+  if ((uy * wz - uz * wy) * nx + (uz * wx - ux * wz) * ny + (ux * wy - uy * wx) * nz >= 0) { buf.tri(v[0], v[1], v[2]); buf.tri(v[0], v[2], v[3]); } else { buf.tri(v[0], v[2], v[1]); buf.tri(v[0], v[3], v[2]); }
+}
+
+/**
+ * Street fix round 3 (`signs`): the signboards of one street wall of a shop row (plan: arch/ShopSigns.ts). Boards are
+ * textured quads of the walls mesh standing a few centimetres proud of the wall at the first-floor level (`y`), in
+ * the board's paint, lettered from the atlas's sign bands; blades stand out from the lot lines; on Medium and High
+ * every board shows its edges. Visual only: nothing is added to collision.
+ */
+function shopSigns(t: TypedBuilding, ax: number, az: number, dx: number, dz: number, nx: number, nz: number, count: number, width: number, edgeKey: number,
+  y: number, upperH: number, top: number, fine: boolean, walls: GeoBuf, canopy: number): void {
+  const [pu, pv] = PLAIN_UV;
+  // text reads left to right for someone facing the wall: their right is (nz, -nx)
+  const ltr = dx * nz - dz * nx > 0;
+  for (const s of planSigns(count, (q) => hash3(t.hash, edgeKey, q), t.storeys)) {
+    signC.setHex(s.hex);
+    signEdge.copy(signC).multiplyScalar(0.5);
+    const [vf, vh] = signV(s.band);
+    if (s.kind === 'blade') {
+      // a vertical board out from the lot line, glyphs running down it, on both faces
+      const l = s.q0 * width, y0 = y + SIGN.bladeFoot, y1 = Math.min(y + SIGN.bladeFoot + SIGN.bladeH, top - 0.3);
+      if (y1 - y0 < 1) continue;
+      const bx = ax + dx * l, bz = az + dz * l, o0 = SIGN.bladeOut, o1 = SIGN.bladeOut + SIGN.bladeW, ht = SIGN.bladeT / 2;
+      for (const side of [-1, 1]) {
+        const px = bx + dx * ht * side, pz = bz + dz * ht * side;
+        const P = [[px + nx * o0, y1, pz + nz * o0], [px + nx * o1, y1, pz + nz * o1], [px + nx * o1, y0, pz + nz * o1], [px + nx * o0, y0, pz + nz * o0]];
+        panel(walls, P, [[0, vh], [0, vf], [0.5, vf], [0.5, vh]], dx * side, 0, dz * side, signC);
+      }
+      if (fine) {
+        const E = (o: number, yy: number, sd: number) => [bx + dx * ht * sd + nx * o, yy, bz + dz * ht * sd + nz * o];
+        panel(walls, [E(o1, y0, -1), E(o1, y0, 1), E(o1, y1, 1), E(o1, y1, -1)], [[pu, pv], [pu, pv], [pu, pv], [pu, pv]], nx, 0, nz, signEdge);
+        panel(walls, [E(o0, y0, -1), E(o1, y0, -1), E(o1, y0, 1), E(o0, y0, 1)], [[pu, pv], [pu, pv], [pu, pv], [pu, pv]], 0, -1, 0, signEdge);
+      }
+      continue;
+    }
+    let y0: number, y1: number, l0: number, l1: number;
+    if (s.kind === 'upper') {
+      if (upperH < 2.4) continue;
+      const y2 = y + upperH, c = (s.q0 + 0.5) * width, hw = (width * SIGN.upShare) / 2;
+      y0 = y2 + SIGN.upFoot; y1 = y2 + SIGN.upHead; l0 = c - hw; l1 = c + hw;
+    } else {
+      if (canopy > 0) {
+        // on the canopy's front edge, from its soffit up past its roof: a band the full width of the lot
+        y0 = y + SIGN.canopyFoot; y1 = y + (s.kind === 'wide' ? SIGN.canopyWideHead : SIGN.canopyHead);
+        l0 = s.q0 * width + 0.06; l1 = (s.q1 + 1) * width - 0.06;
+      } else {
+        y0 = y + SIGN.foot; y1 = y + (s.kind === 'wide' ? SIGN.wideHead : SIGN.head);
+        l0 = s.q0 * width + SIGN.margin; l1 = (s.q1 + 1) * width - SIGN.margin;
+      }
+    }
+    if (y1 > top - 0.15 || l1 - l0 < 1) continue;
+    const p = s.kind !== 'upper' && canopy > 0 ? canopy + 0.03 : SIGN.proud, x0 = ax + dx * l0 + nx * p, z0 = az + dz * l0 + nz * p, x1 = ax + dx * l1 + nx * p, z1 = az + dz * l1 + nz * p;
+    const [u0, u1] = ltr ? [0, 1] : [1, 0];
+    panel(walls, [[x0, y0, z0], [x1, y0, z1], [x1, y1, z1], [x0, y1, z0]], [[u0, vf], [u1, vf], [u1, vh], [u0, vh]], nx, 0, nz, signC);
+    if (!fine) continue;
+    // its edges: the foot (seen from the walk), the head and the two ends
+    const e = SIGN.proud, w0x = x0 - nx * e, w0z = z0 - nz * e, w1x = x1 - nx * e, w1z = z1 - nz * e, U = [[pu, pv], [pu, pv], [pu, pv], [pu, pv]];
+    panel(walls, [[w0x, y0, w0z], [w1x, y0, w1z], [x1, y0, z1], [x0, y0, z0]], U, 0, -1, 0, signEdge);
+    panel(walls, [[w0x, y1, w0z], [w1x, y1, w1z], [x1, y1, z1], [x0, y1, z0]], U, 0, 1, 0, signEdge);
+    panel(walls, [[w0x, y0, w0z], [x0, y0, z0], [x0, y1, z0], [w0x, y1, w0z]], U, -dx, 0, -dz, signEdge);
+    panel(walls, [[w1x, y0, w1z], [x1, y0, z1], [x1, y1, z1], [w1x, y1, w1z]], U, dx, 0, dz, signEdge);
+  }
 }
 
 /** Fire walls of a terrace row: a gable-shaped slab at every unit boundary, standing FRONTAGE.fireWall above the roof. */

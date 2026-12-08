@@ -49,7 +49,7 @@ export function inFrontageExperiment(x: number, z: number): boolean {
 
 /** Drivable carriageway centre lines near a chunk, world metres, with half widths: the chunk's own roads and its
  * neighbours' (EdgeContext, whole metres, no widths: the class default is used). */
-interface Lane { p: number[]; half: number; street: boolean; bridge: boolean; x0: number; z0: number; x1: number; z1: number }
+interface Lane { p: number[]; half: number; street: boolean; bridge: boolean; service?: boolean; x0: number; z0: number; x1: number; z1: number }
 const laneCache = new WeakMap<ChunkData, Lane[]>();
 function carriageways(data: ChunkData, ox: number, oz: number): Lane[] {
   const hit = laneCache.get(data);
@@ -58,7 +58,7 @@ function carriageways(data: ChunkData, ox: number, oz: number): Lane[] {
   for (const r of data.roads) {
     const type = ROAD_TYPES[r.t], st = ROAD_STYLE[type];
     if (st.group < 1 || r.f & 2) continue; // not a footway; no tunnels (a bridge is kept for the far rule only: `bridge`)
-    out.push({ p: r.p.map((v, i) => (i % 2 ? oz : ox) + v / QUANT), half: roadWidthCm(r) / QUANT / 2, street: true, bridge: (r.f & 1) !== 0 } as Lane); // OSM often maps estate and shophouse-block streets as `service`
+    out.push({ p: r.p.map((v, i) => (i % 2 ? oz : ox) + v / QUANT), half: roadWidthCm(r) / QUANT / 2, street: true, bridge: (r.f & 1) !== 0, service: type === 'service' } as Lane); // OSM often maps estate and shophouse-block streets as `service`
   }
   // neighbouring chunks (EdgeContext, whole metres, no widths: a class default)
   for (const l of data.ctx?.m ?? []) out.push({ p: l.map((v, i) => (i % 2 ? oz : ox) + v), half: 3.5, street: true } as Lane);
@@ -67,7 +67,7 @@ function carriageways(data: ChunkData, ox: number, oz: number): Lane[] {
   const segs: Lane[] = [];
   for (const r of out) for (let k = 0; k + 3 < r.p.length; k += 2) {
     const p = r.p.slice(k, k + 4);
-    segs.push({ p, half: r.half, street: r.street, bridge: !!r.bridge, x0: Math.min(p[0], p[2]) - r.half, x1: Math.max(p[0], p[2]) + r.half, z0: Math.min(p[1], p[3]) - r.half, z1: Math.max(p[1], p[3]) + r.half });
+    segs.push({ p, half: r.half, street: r.street, bridge: !!r.bridge, service: !!r.service, x0: Math.min(p[0], p[2]) - r.half, x1: Math.max(p[0], p[2]) + r.half, z0: Math.min(p[1], p[3]) - r.half, z1: Math.max(p[1], p[3]) + r.half });
   }
   laneCache.set(data, segs);
   return segs;
@@ -78,7 +78,13 @@ function carriageways(data: ChunkData, ox: number, oz: number): Lane[] {
  * between the wall and the nearest carriageway edge in front of it. Edges under 4 m, and edges whose street is not
  * roughly parallel, are left out.
  */
-export function streetFrontage(ring: number[], data: ChunkData, ox: number, oz: number, reach: number = FRONTAGE.reach): Map<number, number> {
+/**
+ * (street fix round 3, `aprons`) `aisle`, when given, receives the walls whose first carriageway in front (on every
+ * probe) is a `service` way running along the wall within APRON_AISLE m: the aisle of the car park in front of a row
+ * (west-satok-east-02, south-penrissen-01), which the map draws as a service road against the five-foot way.
+ */
+export const APRON_AISLE = 6;
+export function streetFrontage(ring: number[], data: ChunkData, ox: number, oz: number, reach: number = FRONTAGE.reach, aisle?: Set<number>): Map<number, number> {
   const roads = carriageways(data, ox, oz), far = reach > FRONTAGE.reach, n = ring.length / 2, a2 = ringArea2(ring), out = new Map<number, number>();
   for (let i = 0; i < n; i++) {
     const j = (i + 1) % n, ax = ring[i * 2], az = ring[i * 2 + 1], bx = ring[j * 2], bz = ring[j * 2 + 1];
@@ -91,7 +97,7 @@ export function streetFrontage(ring: number[], data: ChunkData, ox: number, oz: 
     // (street fix 5: with the far reach a bridge approach counts as a street too; the phase-2 rule skips bridges)
     const near = roads.filter((r) => (far || !r.bridge) && r.x1 >= sx0 && r.x0 <= sx1 && r.z1 >= sz0 && r.z0 <= sz1);
     if (!near.length) continue;
-    let street = Infinity, room = Infinity;
+    let street = Infinity, room = Infinity, aisles = 0;
     // three probes along the wall, each marching straight out (0.25 m steps) until it enters a carriageway: the first
     // carriageway of any kind limits the canopy (room); the frontage needs a street running along the wall
     for (const f of [0.25, 0.5, 0.75]) {
@@ -104,13 +110,13 @@ export function streetFrontage(ring: number[], data: ChunkData, ox: number, oz: 
           if (d > r.half) continue;
           room = Math.min(room, t);
           const sx = r.p[2] - r.p[0], sz = r.p[3] - r.p[1], sl = Math.hypot(sx, sz);
-          if (r.street && sl > 0.5 && Math.abs((sx * dx + sz * dz) / sl) >= 0.8) street = Math.min(street, t);
+          if (r.street && sl > 0.5 && Math.abs((sx * dx + sz * dz) / sl) >= 0.8) { street = Math.min(street, t); if (r.service && t <= APRON_AISLE) aisles++; }
           break march;
         }
       }
     }
     // (far rule: a wall the map puts on a carriageway is still painted lot by lot; with no room it gets no canopy)
-    if (street <= reach && (far || room >= FRONTAGE.minRoom)) out.set(i, room);
+    if (street <= reach && (far || room >= FRONTAGE.minRoom)) { out.set(i, room); if (aisle && aisles === 3) aisle.add(i); }
   }
   return out;
 }

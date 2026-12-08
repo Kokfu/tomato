@@ -6,10 +6,11 @@ import * as THREE from 'three';
 import { CHUNK_SIZE } from '../config.ts';
 import type { GeoBuf } from '../Materials.ts';
 import { Fr } from './PadunganStreetMesh.ts';
-import { LFS, lfsBays, lfsGate, tmEnabled } from './temples.ts';
+import { LFS, LFS_LAMPS, lfsBays, lfsGate, lfsLamps, tmEnabled } from './temples.ts';
 
 const C = (hex: number) => new THREE.Color(hex);
 const RED = C(0xa8322a), RED_DARK = C(0x7a2a25), CREAM = C(0xe6dcc4), YELLOW = C(0xdcb23a), TILE = C(0xb2603a), TILE_DARK = C(0x8f4a2c);
+const POLE = C(0x6d7275), LAMP_HEAD = C(0x3b3f42);
 const TEAL = C(0x2f7f86), LANTERN = C(0xb02a24), MAROON = C(0x7a3030), WASH_YELLOW = C(0xd9d48c), WASH_GREEN = C(0xc3d79c), GRILLE = C(0x8f9690);
 
 /** A tiled roof over a..-a, b..-b: two slopes, gable ends, a yellow eave edge, a ridge, upturned corner tips. */
@@ -91,6 +92,43 @@ export function buildTemples(data: { cx: number; cz: number }, solid: GeoBuf, H:
       q(0.6, 0.14, fh - 0.12, 0.05, YELLOW);
       q(0.48, 0.24, fh - 0.22, 0.06, RED_DARK);
       q(0.3, 0.36, fh - 0.34, 0.07, YELLOW);
+    }
+  }  lampsAndLanterns(solid, ox, oz, H);
+}
+
+/** Street fix round 3, priority 3: the lamp columns with their lanterns and the strings between them (temples.ts lfsLamps). */
+function lampsAndLanterns(solid: GeoBuf, ox: number, oz: number, H: (lx: number, lz: number) => number): void {
+  const lamps = lfsLamps(), g = lfsGate(), L = LFS_LAMPS;
+  const frame = (x: number, z: number): Fr => new Fr(solid, x - ox, H(x - ox, z - oz), z - oz, g.tx, g.tz);
+  for (const p of lamps) {
+    const f = frame(p.x, p.z);
+    f.cyl(0, 0, -0.1, L.h, 0.13, 0.09, 6, POLE);
+    f.box(-L.arm, L.arm, -0.05, 0.05, L.h - 0.35, L.h - 0.25, POLE);
+    for (const s of [-1, 1]) {
+      f.box(s * L.arm - 0.3, s * L.arm + 0.3, -0.16, 0.16, L.h - 0.45, L.h - 0.22, LAMP_HEAD);
+      const a = s * (L.arm - 0.15);
+      f.box(a - 0.015, a + 0.015, -0.015, 0.015, L.h - 0.75, L.h - 0.45, POLE);
+      // three lanterns under the arm's end: a barrel each, wider at its middle
+      for (let k = 0; k < 3; k++) {
+        const top = L.h - 0.75 - k * 0.62;
+        f.cyl(a, 0, top - 0.25, top, 0.3, 0.22, 8, LANTERN);
+        f.cyl(a, 0, top - 0.5, top - 0.25, 0.22, 0.3, 8, LANTERN, false);
+      }
+    }
+  }
+  // the strings: between neighbouring columns south-east of the gate, a thin cord and a small lantern every `step` metres
+  for (let i = 0; i + 1 < lamps.length; i++) {
+    const p = lamps[i], q = lamps[i + 1];
+    if (p.s < 0) continue;
+    const f = frame(p.x, p.z), D = q.s - p.s, dh = H(q.x - ox, q.z - oz) - f.y, n = Math.round(D / L.step);
+    for (const [k, sag] of L.sags.entries()) {
+      const b = k ? 0.12 : -0.12, top = L.h - 0.3 - k * 0.5;
+      const h = (t: number): number => top + dh * t - sag * 4 * t * (1 - t);
+      for (let j = 0; j < n; j++) {
+        const t0 = j / n, t1 = (j + 1) / n, a0 = D * t0, a1 = D * t1;
+        f.poly([[a0, b, h(t0)], [a1, b, h(t1)], [a1, b, h(t1) - 0.03], [a0, b, h(t0) - 0.03]], LAMP_HEAD);
+        if (j > 0) f.cyl(a0, b, h(t0) - 0.24, h(t0) - 0.03, 0.1, 0.1, 4, LANTERN, false);
+      }
     }
   }
 }

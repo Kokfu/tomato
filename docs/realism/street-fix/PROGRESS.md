@@ -349,3 +349,251 @@ Phone (Low, full resolution, on-1, off-1, off-2, on-2): routes A, C, F no measur
 36 bytes a vertex, as without (half floats, packed normals); route E, three arms a side: +0.5 ms p95, uploads equal,
 medians equal. Left: that half millisecond (drawing), the district trees, open crowns, palm fronds. Not merged, not
 pushed: the owner approves both.
+
+# Round 3 (branch `claude/street-fix-3`, cut from `night/city-realism-2` at ad2391bc; 2026-12-07)
+
+Priority 1 is the repeating generator gaps, one flag each, judged blind. Every flag goes in `src/flags.ts`,
+`docs/FLAGS.md` and `LAB_FLAGS`.
+
+**Shots and judging:**
+
+- 18 cameras in `tools/dev/street-fix/gen-views.json`, with photos mapped in `gen-photo-map.json`:
+  - West: Satok, Haji Taha.
+  - South: Penrissen, Rock Road, Stutong, Zaidi Adruce.
+  - East: Song Thian Cheok, Ban Hock, Tabuan.
+  - North: the two kampung lanes, Petra Jaya and its approach.
+- 101 survey cameras in `r3-survey-views.json`.
+- Shots come from frozen production builds served by `vite preview` (so editing `src/` cannot reload a shot run), at
+  1024 x 768, `life=0`, High and Low.
+- Blind sheets come from `tools/dev/street-fix/blind-set.mts`: sides shuffled, the key kept apart, a Sonnet judge told
+  neither the change nor which side is new.
+
+## Generator flags: state
+
+| Flag | Default | Blind verdict (new : old : same) | Notes |
+|---|---|---|---|
+| `signs` | on | round 1 5:3:10, round 2 **11:0:7** | `signs/NOTES.md`; board hash remixed after round 2 |
+| `medians` | on | round 1 2:0:16, round 2 2:1:15 | `medians/NOTES.md`; preferred where a median is in frame; few views have one |
+| `kampung` | **on** (`?kampung=0`) since the second try | first try 0:3:15; second try **6:0:2** | `kampung/NOTES.md`: no laterite, a narrow concrete edge, yellow bar groups, a lighter lane |
+| `verges` | **off** (`?verges=1`) | round 1 7:5:6, round 2 **3:8:7** | `verges/NOTES.md`: not preferred, left off; what it would need is written there |
+| `aprons` | **off** (`?aprons=1`) | not judged: nothing showed in the judged views | `aprons/NOTES.md`: the bays do draw (the old debug camera looked at the sky); too thin and far for the street cameras |
+| `bwkerb` on Low | on (no new flag; `?bwkerb=0`) | **13:0:5** (Low) | `bwkerb-low/NOTES.md`; blocks in near chunks only; Low +1.2 to +5.3 % triangles in main-road views |
+
+**Tests:**
+
+- Unit: 751 (741 + 10 new: `streetfix-signs.test.ts`, `streetfix-roadside.test.ts`). The only failure in the full run
+  was U1.4, the known flake under load, which passes alone.
+- Re-pinned:
+  - `c1-flag.test.ts`, chunk 0_0: +403 (signs +110, medians +293, kampung 0).
+  - `v9-arcade.test.ts`, two hashes: the city atlas grew from 20 rows to 23, which scales v by 20/23. With 20 rows the
+    old hashes hold.
+  - `flags.test.ts`: the new flag names.
+
+**Desktop Low budgets** (18 views, triangles; draw calls unchanged on every view):
+
+| Flag | Triangles |
+|---|---|
+| signs | +0 to +3.3 % |
+| medians | +0 to +0.2 % |
+
+High counts swing by tens of percent between two shots of one build, so they are not reported.
+
+**Flags awaiting the owner's approval:** `signs`, `medians` and (since its second try) `kampung`, on by default on this
+branch; `bwkerb` now also on the Low preset. `verges` and `aprons` stay off.
+
+**Verify** (kuching-verify, 2026-12-07):
+
+- Typecheck clean.
+- Unit tests 751.
+- Targeted e2e in Edge, all 18 passed: `district`, `landmarks`, `m5-padungan`, `m5-waterfront`, `shader-prep`, `gps`
+  on desktop-1920, `touch-lowprep` on mobile-390.
+- Production build clean.
+
+**Phone A/B owed** for `signs` and `medians` (the flags left on), into `perf-phone-15/` and `perf-phone-16/`.
+
+**Not started this round:** priority 2 (the river road by the Courthouse, `gambier/GAPS.md` 8-11;
+the buildings round Padang Merdeka, `padang/GAPS.md` 6-9; the Cat Column junction, `padungan-cats/GAPS.md` 10-11);
+priority 3 (the east's leftovers).
+
+## `bwkerb` on the Low preset (second session, 2026-12-07)
+
+- The main roads' kerbs and medians are painted white with black blocks on Low too, as on Medium and High; blocks in
+  near chunks only, far chunks get the white kerb alone. No new flag: `?bwkerb=0` gives the plain kerb on every preset.
+  Medium and High unchanged. Notes, table and sheets: `bwkerb-low/NOTES.md`, `bwkerb-low/pairs-low/`.
+- Blind verdict, 18 Low sheets: **13 new : 0 old : 5 same** (the "same" have no main-road kerb in frame).
+- Desktop Low: +1.2 % to +5.3 % triangles in the views with main roads, 0 in the kampung views; draw calls unchanged.
+  Chunk 0_0's pin (`c1-flag.test.ts`) +1,476 with a comment.
+- Verify: typecheck clean, unit 752 / 752 (one new test: Low near and far), e2e 18 / 18 (`district`, `landmarks`,
+  `m5-padungan`, `m5-waterfront`, `shader-prep`, `gps` on desktop-1920, `touch-lowprep` on mobile-390).
+- Phone A/B (`OFFQ='bwkerb=0'`, `perf-phone-17/`): no measurable change; see "Phone, 2026-12-07, third sitting" below.
+
+## `kampung`, second try (second session, 2026-12-07): now ON by default
+
+- Changed: no laterite stroke; a concrete edge about 0.4 m a side; groups of five yellow bars across one half of the
+  lane every 35 to 55 m (`kampungBars`, `marks` buffer); the lane 1.3 times lighter. Paints and the lane test as before.
+- New cameras: `tools/dev/street-fix/kampung-views.json` (photos -01 to -05 and -10, two controls).
+- Blind verdict, 8 High sheets: **6 new : 0 old : 2 same** (the controls). Scores 2 -> 3 in the kampung views.
+- Desktop Low: -1.6 % to -3.5 % triangles in the kampung views, controls 0, draw calls unchanged; chunk 0_0 0.
+- Flag flipped on by default (`src/flags.ts` `resolve('kampung')`, `docs/FLAGS.md`), so it now awaits the owner's
+  approval with `signs`, `medians`.
+- Left (judge and photographs): patched lane surface, poles and wires, fences, verandas and carports, plants; parked
+  cars are the play code's.
+
+## `aprons`: why the bays did not show
+
+They draw. `shots.ts`'s `cam` looks up for a positive pitch, so the first session's top-down debug shot was of the sky.
+Seen from above at Satok (`aprons/debug/`), the bays cross the service aisle and reach about a metre past it; from the
+judged street cameras the 0.1 m lines are a pixel or less. Left off; what a judged try needs is in `aprons/NOTES.md`.
+
+## Priority 2a: the river road by the Courthouse (second session, 2026-12-07)
+
+- Fixed under `streetfix` (`?crfix=0` leaves it out; `court-river/NOTES.md`, sheets `court-river/pairs/`, `pairs-low/`):
+  six small houses round the Square Tower are now white peaked market tents with a blue valance (open); the square
+  between the road and the river is grey stone paving with outlined squares instead of lawn; the Brooke Memorial
+  stands at its mapped node (stone pillar, stepped base, bollards and lions; its base blocks).
+- Not done: the corner bank of Main Bazaar (gambier row 9): no footprint pinned to it from one angled photograph.
+- Scores gb-04..07: 2.5 / 2.5 / 2.5 / 2.5 -> 2.5 / 3 / 3.5 / 3 (mean 2.5 -> 3.0), High and Low alike.
+- Desktop Low +0.1 % to +0.6 % triangles, draw calls unchanged. Unit 756, e2e 18 / 18, build clean.
+- Phone A/B (`OFFQ='crfix=0'`, `perf-phone-19/`): no measurable change; see "Phone, 2026-12-07, third sitting".
+
+## Phone, 2026-12-07, third sitting: `signs`, `medians`, `bwkerb` (`perf-phone-15/` to `perf-phone-17/`)
+
+Run by the second session through a Sonnet subagent, 19:35 to 22:10, one bench after another, no arm re-run, no
+error or lost connection in the logs, thermal status 0 throughout. The phone, Low preset, full resolution, routes A, C,
+E, F, arm order on-1, off-1, off-2, on-2 (the benches pin a dry day themselves). Builds: a10e5e86 (`dist-r3`) for 15
+and 16; 23efec29 (`dist-r3b`) for 17. Tables (p95, median, most triangles): each folder's `AB-RESULTS.md`; the `.json`
+traces stay out of git.
+
+p95 in ms, on-1 / on-2 against off-1 / off-2, and on minus off (means of the two runs):
+
+| Flag | Off arm | Folder | A | C | E | F | Mean of routes | Median, mean of routes |
+|---|---|---|---|---|---|---|---|---|
+| `signs` | `signs=0` | `perf-phone-15/` | 34.5 / 36.0 against 35.1 / 35.4 (+0.0) | 33.4 / 33.4 against 33.6 / 33.4 (-0.1) | 22.2 / 22.1 against 22.3 / 21.9 (+0.0) | 21.0 / 20.9 against 21.0 / 20.6 (+0.1) | 27.9 against 27.9 (+0.0) | 17.1 against 17.0 |
+| `medians` | `medians=0` | `perf-phone-16/` | 34.7 / 35.3 against 35.6 / 35.4 (-0.5) | 33.2 / 33.4 against 33.4 / 33.2 (+0.0) | 22.1 / 22.0 against 22.0 / 22.3 (-0.1) | 21.0 / 20.8 against 20.6 / 20.6 (+0.3) | 27.8 against 27.9 (-0.1) | 17.1 against 17.0 |
+| `bwkerb` (now on Low) | `bwkerb=0` | `perf-phone-17/` | 35.9 / 35.6 against 35.2 / 34.9 (+0.7) | 33.3 / 33.3 against 33.3 / 33.2 (+0.0) | 22.1 / 28.5 against 22.1 / 27.7 (+0.4) | 20.7 / 22.3 against 20.9 / 22.2 (-0.0) | 29.0 against 28.7 (+0.3) | 17.0 against 17.0 |
+
+**No measurable change** for any of the three. Route A (standing still) moves most, +0.7 ms for `bwkerb` and -0.5 ms
+for `medians`, the size of the spread between two runs of one arm on A. In bench 17 the second half (off-2, on-2) of
+routes E and F is about 6 ms and 1.4 ms slower at p95 in both arms alike: a drift late in the sitting (the slow frames
+are in the phone's "other" time, not render or chunk builds), balanced by the arm order. Most triangles, on / off
+(thousand): `signs` A 451 / 449, E 592 / 594; `medians` E 593 / 589, F 168 / 164; `bwkerb` A 454 / 450, C 544 / 538,
+F 173 / 165, so the kerb blocks are seen on the routes.
+
+### The third sitting, continued: `crfix` (`perf-phone-19/`), 2026-12-07 23:10 to 00:11
+
+Run by the second session itself, same setup, build a31da05b (`dist-cr2`), `OFFQ='crfix=0'`. p95 in ms, on-1 / on-2
+against off-1 / off-2: A 36.3 / 35.6 against 34.2 / 36.7 (+0.5); C 33.2 / 33.3 against 33.1 / 33.2 (+0.1); E 29.7 / 22.2
+against 29.3 / 25.2 (-1.3); F 21.9 / 21.8 against 22.1 / 22.2 (-0.3); mean of routes 29.2 against 29.5 (-0.2); median
+17.0 against 17.1. **No measurable change.** Route E swung 22 to 30 ms between runs of one arm this late in the sitting,
+in both arms (the drift seen in bench 17); the bench routes do not pass the river road by the Courthouse (most
+triangles equal in both arms). The desktop was taking shots and building while it ran (it only serves the files).
+
+The `kampung` bench (`perf-phone-18/`, first run, order on, off, off, on) read +1.7 ms on A and +2.2 ms on E with the
+same triangle counts in both arms; it is being re-run in the reversed order (off, on, on, off) into `perf-phone-18b/`
+to tell drift from cost: see "`kampung` on the phone" below.
+
+## Priority 2b: the buildings round Padang Merdeka (second session, 2026-12-08)
+
+- Fixed under `streetfix` (`?pbfix=0` leaves it out; `padang-buildings/NOTES.md`, sheets `padang-buildings/pairs/`,
+  `pairs-low/`; `padang/GAPS.md` rows 6-9): Plaza Merdeka in tan and cream with arched windows and gabled bays (25 m,
+  the N1-M5 portal kept); the General Post Office white with round-arched openings and hooded windows; the glass block on
+  Jalan Barrack a white tower on a white podium; the beige slab the dark yellow-brown 1960s clinic with eaves over each
+  storey and a lattice band; the pastel shophouse arcade south of it a white colonial row with columns and arched windows.
+  Vertex colours in the dressing material; collision unchanged; no sign, name or logo.
+- Scores kb-03, kb-04, kb-05, kb-06, kb-07, pm-02, pm-03: 1.5 / 2 / 3 / 3.5 / 2 / 2 / 2.5 -> 2.5 / 2.5 / 3.5 / 4 / 3 / 3 /
+  3.5 (mean 2.4 -> 3.1).
+- Desktop Low +0.3 % to +2.3 % triangles in the nine views; draw calls up to +3 where chunks -1_0 and -1_-1 are near
+  (one dressing mesh each). Chunk 0_0's pin +993 (the Post Office).
+- Verify, in a clean copy of the head plus only these files (the Cat Column session was editing the shared worktree and
+  its saves reloaded the dev server mid-test in a first run): typecheck clean, unit 758, e2e 18 / 18, build clean.
+- Not done: the mall's glass canopy and round middle arch, the curved glass corner building at Jalan Barrack's north
+  end, the Post Office's portico, Jalan McDougall's kerbs and the fence with white posts.
+- Phone (`perf-phone-20/`): no measurable change; see "Phone, 2026-12-08" below.
+
+## Priority 2c: the Cat Column junction (third session, 2026-12-08)
+
+- Fixed under `streetfix` (`?cjfix=0` leaves it out; `cat-junction/NOTES.md`, sheets `cat-junction/pairs/`,
+  `pairs-low/`; `padungan-cats/GAPS.md` rows 10-11): the white hall north-west of the column, its gable to the junction
+  (12 by 18 m cut out of the corner of the block it belongs to, OSM way 236513587; steep red-brown roof, dark
+  bargeboards, pointed windows, string course; its walls block), drawn as its own landmark mesh `cat-hall` beside the
+  column; west of the junction the zebra across Jalan Padungan past the mouth of Jalan Song Thian Cheok and the
+  yellow line along the south kerb, in the road-marking mesh, on every preset.
+- Scores ct-17, ct-03, cj-03b: 3.5 / 2.5 / 2.5 -> 4 / 3 / 3 (mean 2.8 -> 3.3), High and Low alike.
+- Desktop Low: +108 triangles and +1 draw call where the hall is in view, nothing elsewhere.
+- Verify, in a clean copy of 6158c2d1 plus only these files: typecheck clean; e2e 18 / 18 after one fix (the hall
+  first lived in the column's mesh and the test that reads the column's height failed; it is a mesh of its own now:
+  `m5-padungan` and `landmarks` re-run 8 / 8); build clean. Unit 767 / 767 in the worktree with 2b committed.
+- Not done: the junction's traffic signals (traffic logic, the signals data's), stop lines, the paint east of the
+  column.
+- Phone (`perf-phone-21/`): no measurable change; see "Phone, 2026-12-08" below.
+
+## Priority 3: the east's leftovers, three of them (third session, 2026-12-08)
+
+- Fixed under `streetfix` (`?elfix=0` leaves all three out; `east-leftovers/NOTES.md`, sheets `east-leftovers/pairs/`,
+  `pairs-low/`): the yellow edge line along Jalan Tunku Abdul Rahman's hotel-side kerb, on Low too
+  (`tunku-abdul-rahman/GAPS.md` 11); the Tua Pek Kong's own buildings at the photographs' scale, low red halls with
+  dark green-edged roofs and ridge figures, a porch, a rear hall, a two-tier pagoda, in place of the 10 m red model
+  (row 10); at Lim Fah San five lamp columns behind the wall with stacked red lanterns and draped lantern strings
+  (`temples/GAPS.md` 11).
+- Scores ta-02, ta-04, ta-05, ta-06, tm-gate, tm-wall: 3 / 3 / 3 / 3 / 3 / 3.5 -> 3 / 3.5 / 3.5 / 3 / 3 / 4 (mean 3.1 ->
+  3.3), High and Low alike.
+- Desktop Low: +160 to +490 triangles at Tunku Abdul Rahman, +2,742 (+1.3 % to +1.9 %) at Lim Fah San; draw calls
+  unchanged.
+- Verify, in a clean copy of eef59df0 plus only these files: typecheck clean, e2e 18 / 18, build clean; unit 767 / 767
+  in the worktree.
+- Not done: Jalan Padungan east's rows 11, 12, 14 (the white block is the generator's building; the stadium side needs
+  its own survey), Lim Fah San's own halls, the filling station and the lay-by (temples 8-10), the Kaliamman's tree
+  (5).
+- Phone (`perf-phone-22/`): no measurable change; see "Phone, 2026-12-08" below.
+
+## `kampung` on the phone (`perf-phone-18/`, `perf-phone-18b/`; second session, 2026-12-08)
+
+Build 23efec29 (`dist-r3b`), `OFFQ='kampung=0'`. p95 in ms, kampung on against off (means of two runs each), and the
+difference:
+
+| Run | Order | A | C | E | F | Mean of routes | Median |
+|---|---|---|---|---|---|---|---|
+| `perf-phone-18/` (22:10 to 23:08) | on, off, off, on | 36.3 / 34.6 (+1.7) | 33.1 / 33.2 (-0.1) | 27.1 / 24.9 (+2.2) | 22.1 / 22.1 (+0.1) | 29.7 / 28.7 (+0.9) | 17.0 / 17.1 |
+| `perf-phone-18b/` (00:38 to 01:30) | off, on, on, off | 35.7 / 35.4 (+0.4) | 35.0 / 34.0 (+0.9) | 27.4 / 24.0 (+3.4) | 21.8 / 21.4 (+0.4) | 30.0 / 28.7 (+1.3) | 17.0 / 17.0 |
+
+**Not settled; possibly a cost on route E.** Route E reads 2 to 3 ms higher at p95 with kampung on in both orders. Render
+time per frame is the same in matched arms (6.25 against 6.20 ms on E in the first run; 8.06 and 8.25 against 8.13 in
+the second), and so are triangles and draw calls; the difference follows the number of frames over 50 ms (34 and 35
+against 32 and 33; 29 and 31 against 24), which the bench puts in the phone's "other" time, not in render or chunk
+builds. The second run is weaker: the phone restarted on its own at 00:19 during a first attempt (discarded), and the
+first arm of the re-run ran in a different state from the other three (153 draw calls and 598 thousand triangles at
+most on E, against 227 and 701), which also makes 18b's numbers not comparable with the other benches of the night.
+Medians are equal. A clean re-run on a rested phone (and a look at what on route E is kampung) is owed before calling
+the flag free; until then it is the one flag of this round with a possible phone cost.
+
+The phone's orientation, found after this was written (see the next section): in `perf-phone-18b/` the first `off` arm
+ran in portrait and the other three in landscape, and landscape draws about 227 calls and 700 thousand triangles on E
+against 153 and 597 in portrait. That accounts for the "different state" above. Matched in landscape, kampung on
+against off on E is 27.4 against 25.9 (+1.5; one off arm). `perf-phone-18/` ran all in portrait (+2.2 on E, driven by
+one on arm at 29.0, the other at 25.2). Route E's p95 also moved from 29.7 to 22.2 within the all-portrait `crfix`
+bench `perf-phone-19/` with no cost from the flag. So E's p95 drifts by several ms on its own, and kampung's
++1.5 to +2.2 sits inside that drift. Still not settled, but weaker than it read. The re-run owed should pin portrait.
+
+## Phone, 2026-12-08: `pbfix`, `cjfix`, `elfix` (`perf-phone-20/` to `-22/`; second session)
+
+Build a946374a (`dist-r3c`, all three places in it), Low, full resolution, routes A, C, E, F, order on, off, off, on,
+02:13 to 03:52 after the phone's own restart at 00:19. p95 in ms, on against off (means of two runs each), and the
+difference:
+
+| Flag | A | C | E | F | Mean of routes | Median |
+|---|---|---|---|---|---|---|
+| `pbfix` (20) | 35.8 / 35.6 (+0.1) | 33.9 / 34.8 (-0.9) | 25.0 / 27.2 (-2.2) | 21.3 / 21.7 (-0.4) | 29.0 / 29.9 (-0.9) | 17.1 / 17.0 |
+| `pbfix` (20), landscape arms only | 35.9 / 35.7 (+0.3) | 34.7 / 34.9 (-0.2) | 27.8 / 27.3 (+0.6) | 21.7 / 21.7 (+0.0) | 30.0 / 29.9 (+0.2) | |
+| `cjfix` (21) | 35.1 / 36.1 (-1.0) | 33.2 / 33.1 (+0.1) | 22.4 / 22.3 (+0.1) | 20.9 / 20.9 (+0.0) | 27.9 / 28.1 (-0.2) | 17.1 / 17.2 |
+| `elfix` (22) | 35.2 / 36.0 (-0.8) | 33.1 / 33.3 (-0.1) | 22.4 / 22.4 (+0.0) | 21.0 / 20.9 (+0.1) | 27.9 / 28.1 (-0.2) | 17.1 / 17.1 |
+
+**No measurable change for any of the three.** `pbfix`'s -2.2 on E is not the flag: its last arm (`on-2`) ran in
+portrait (css 360 x 700) and the other three in landscape (780 x 280). Landscape draws about 228 calls and 700 thousand
+triangles at most on E against 153 and 597, and E's p95 reads about 5 ms higher. With only the landscape arms
+compared (one on, two off) the difference is +0.6 on E and +0.2 over the routes, with +8 thousand triangles at most
+(708 against 700; the Padang walls, as on the desktop). Benches 21 and 22 ran all in portrait: within 0.1 ms on C, E
+and F. The -1.0 and -0.8 on A, the stationary view, are in the flags' favour, with matched triangles; that is noise.
+
+Pitfall for the next phone runs: the bench does not set the phone's orientation, and after the 00:19 restart the phone
+sometimes ran in landscape. Read `css` in each arm's `meta` line (or the draw calls on E) before comparing arms, and
+pin portrait before a run. Earlier benches that ran all in portrait (15 to 19, 21, 22) compare fine.

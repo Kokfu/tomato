@@ -22,6 +22,14 @@ export function shopRowsEnabled(): boolean { return rows !== null ? rows : getFl
 /** The kerbs of trunk, primary and secondary roads are painted in black and white blocks. */
 export function bwKerbEnabled(): boolean { return kerbs !== null ? kerbs : getFlags().bwkerb; }
 
+// Street fix round 3: the generator flags, one each (docs/FLAGS.md `signs`, ...). Off under node, like every flag.
+export type GenFlag = 'signs' | 'verges' | 'medians' | 'aprons' | 'kampung';
+const genOv: Partial<Record<GenFlag, boolean | null>> = {};
+/** Explicit override of one round-3 generator flag (tests, tools). Pass null to follow the URL again. */
+export function setGenFlag(name: GenFlag, v: boolean | null): void { genOv[name] = v; }
+/** Whether a round-3 generator flag is on (its override, else the page's flags). */
+export function genEnabled(name: GenFlag): boolean { const o = genOv[name]; return o !== undefined && o !== null ? o : getFlags()[name]; }
+
 // Street fix 7 (India Street): the hexagon-pane canopy, its west end and the gateway, and the High preset's ambient
 // occlusion reading away-facing normals as towards the camera (src/v5/pipeline.ts). `?infix=0` is a diagnostic (not a
 // flag): it leaves both out and keeps the rest of the street fix, for the before | after shots.

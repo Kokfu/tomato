@@ -1,0 +1,42 @@
+{
+ "01": {
+  "view": "p5-kampung-01",
+  "A": "off",
+  "photo": "docs/research/street-photos/img/north-kampung-lorong-merdeka-01.jpg"
+ },
+ "02": {
+  "view": "rock-02",
+  "A": "on",
+  "photo": "docs/research/street-photos/img/south-rock-02.jpg"
+ },
+ "03": {
+  "view": "kampung-lorong-merdeka-10",
+  "A": "off",
+  "photo": "docs/research/street-photos/img/north-kampung-lorong-merdeka-10.jpg"
+ },
+ "04": {
+  "view": "kampung-lorong-merdeka-03",
+  "A": "off",
+  "photo": "docs/research/street-photos/img/north-kampung-lorong-merdeka-03.jpg"
+ },
+ "05": {
+  "view": "satok-east-02",
+  "A": "on",
+  "photo": "docs/research/street-photos/img/west-satok-east-02.jpg"
+ },
+ "06": {
+  "view": "kampung-lorong-merdeka-04",
+  "A": "off",
+  "photo": "docs/research/street-photos/img/north-kampung-lorong-merdeka-04.jpg"
+ },
+ "07": {
+  "view": "kampung-lorong-merdeka-05",
+  "A": "off",
+  "photo": "docs/research/street-photos/img/north-kampung-lorong-merdeka-05.jpg"
+ },
+ "08": {
+  "view": "kampung-lorong-merdeka-02",
+  "A": "on",
+  "photo": "docs/research/street-photos/img/north-kampung-lorong-merdeka-02.jpg"
+ }
+}

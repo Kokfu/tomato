@@ -157,7 +157,10 @@ it('the meshes: unit normals, nothing underground, inside the budget; the gate a
     import { buildTemples } from './src/world/district/TemplesMesh.ts';
     import { buildKaliamman } from './src/world/landmarks/kaliamman.ts';
     import { KALI, LFS } from './src/world/district/temples.ts';
+    import { setEastLeftoversOff } from './src/world/district/eastLeftovers.ts';
     setStreetFix(true);
+    // round 3's lamp columns (priority 3) apart: they are measured on their own below
+    setEastLeftoversOff(true);
     const G = 5;
     const stat = (pos, nor, n, tris, y0, y1) => {
       let bad = 0, far = 0;
@@ -172,6 +175,10 @@ it('the meshes: unit normals, nothing underground, inside the budget; the gate a
     buildTemples(data, near, () => G, true);
     buildTemples(data, far, () => G, false);
     buildTemples({ cx: 0, cz: 0 }, other, () => G, true);
+    setEastLeftoversOff(false);
+    const lamps = new GeoBuf(), lampsFar = new GeoBuf();
+    buildTemples(data, lamps, () => G, true);
+    buildTemples(data, lampsFar, () => G, false);
     const kd = JSON.parse(readFileSync('public/data/kuching/chunks/' + KALI.key + '.json', 'utf8'));
     const mesh = buildKaliamman({ data: kd, ctx: { height: { sample: () => G }, mats: {}, detail: 'high' } });
     const p = mesh.geometry.getAttribute('position'), q = mesh.geometry.getAttribute('normal');
@@ -179,6 +186,8 @@ it('the meshes: unit normals, nothing underground, inside the budget; the gate a
       near: stat(near.pos, near.nor, near.count, near.idx.length / 3, G - 0.3, G + 9.5),
       far: stat(far.pos, far.nor, far.count, far.idx.length / 3, G - 0.3, G + 9.5),
       other: other.count,
+      lamps: stat(lamps.pos, lamps.nor, lamps.count, lamps.idx.length / 3 - near.idx.length / 3, G - 0.3, G + 9.5),
+      lampsFar: lampsFar.count - far.count,
       kali: stat(p.array, q.array, p.count, mesh.userData.triangles, G - 0.4, G + 16.5),
       none: buildKaliamman({ data, ctx: { height: { sample: () => G }, mats: {}, detail: 'high' } }) === null,
     }));`;
@@ -190,6 +199,11 @@ it('the meshes: unit normals, nothing underground, inside the budget; the gate a
     assert.equal(out[part].far, 0, `${part}: nothing below the ground or far above`);
   }
   assert.equal(out.other, 0, 'nothing in another chunk');
+  // street fix round 3, priority 3: the lamp columns and lantern strings, near chunks only
+  assert.equal(out.lamps.bad, 0, 'lamps: every vertex has a unit normal');
+  assert.equal(out.lamps.far, 0, 'lamps: nothing below the ground or far above');
+  assert.ok(out.lamps.tris > 1000 && out.lamps.tris < 3200, `the lamps and lanterns are ${out.lamps.tris} triangles`);
+  assert.equal(out.lampsFar, 0, 'no lamps in a far chunk');
   assert.equal(out.none, true, 'no Kaliamman model without its footprint');
   assert.ok(out.far.tris > 250 && out.far.tris < 700, `the gate is ${out.far.tris} triangles`);
   assert.ok(out.near.tris - out.far.tris > 1000 && out.near.tris - out.far.tris < 2200, `the wall and fence are ${out.near.tris - out.far.tris} triangles`);

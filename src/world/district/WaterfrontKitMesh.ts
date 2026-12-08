@@ -6,6 +6,7 @@ import type { ChunkData } from '../types.ts';
 import type { GeoBuf } from '../Materials.ts';
 import { Fr } from './Dressing.ts';
 import { PAVILION_INSET, WF, WF_HEDGE_H, WF_HEDGE_W, WF_MAPPED, pavilionLayout, wfFrame, wfHedge, wfItemsIn } from './waterfrontKit.ts';
+import { CR_MEMORIAL, CR_TENT, CR_TENTS, crEnabled } from './courtRiver.ts';
 
 export type Rect = [number, number, number, number]; // a0, a1, b0, b1
 const C = (hex: number) => new THREE.Color(hex);
@@ -248,6 +249,79 @@ function museum(f: Fr, ha: number, hb: number): void {
   for (const s of [-1, 1]) f.box(-1.6, 1.6, s > 0 ? hb - 0.3 : -hb - 0.5, s > 0 ? hb + 0.5 : -hb + 0.3, -0.6, 0.25, STONE);
 }
 
+/**
+ * Street fix round 3 (courtRiver.ts): a market tent over footprint half sizes (ha, hb): a row of white peaked canopies
+ * of about CR_TENT.module metres, a blue valance under the eave all round, thin posts at the module corners on the
+ * perimeter (gambier-05, -06, -07).
+ */
+function tent(f: Fr, ha: number, hb: number): void {
+  const T = CR_TENT, na = Math.max(1, Math.round((2 * ha) / T.module)), nb = Math.max(1, Math.round((2 * hb) / T.module)), wa = (2 * ha) / na, wb = (2 * hb) / nb;
+  const canvas = C(0xf4f4ef), under = C(0xd9dbd8), blue = C(0x2c5aa0), post = C(0xb8bcbf), e = T.eave;
+  for (let i = 0; i <= na; i++) for (let j = 0; j <= nb; j++) {
+    if (i > 0 && i < na && j > 0 && j < nb) continue;
+    const a = -ha + i * wa, b = -hb + j * wb;
+    f.box(a - T.post, a + T.post, b - T.post, b + T.post, 0, e, post);
+  }
+  for (let i = 0; i < na; i++) for (let j = 0; j < nb; j++) {
+    const a0 = -ha + i * wa, a1 = a0 + wa, b0 = -hb + j * wb, b1 = b0 + wb, am = (a0 + a1) / 2, bm = (b0 + b1) / 2, top = e + T.rise * Math.min(wa, wb);
+    const c: [number, number][] = [[a0, b0], [a1, b0], [a1, b1], [a0, b1]];
+    for (let k = 0; k < 4; k++) {
+      const [p, q] = [c[k], c[(k + 1) % 4]];
+      f.poly([[p[0], p[1], e], [q[0], q[1], e], [am, bm, top]], k % 2 ? canvas : under.clone().lerp(canvas, 0.6));
+    }
+  }
+  // the valance: four bands hanging from the eave
+  const v = e - T.valance;
+  f.poly([[-ha, -hb, v], [ha, -hb, v], [ha, -hb, e], [-ha, -hb, e]], blue);
+  f.poly([[ha, hb, v], [-ha, hb, v], [-ha, hb, e], [ha, hb, e]], blue);
+  f.poly([[-ha, hb, v], [-ha, -hb, v], [-ha, -hb, e], [-ha, hb, e]], blue);
+  f.poly([[ha, -hb, v], [ha, hb, v], [ha, hb, e], [ha, -hb, e]], blue);
+}
+
+/** Street fix round 3 (courtRiver.ts): the Brooke Memorial, a stone pillar on a stepped base, bollards and lions round it (gambier-06). */
+function memorial(f: Fr): void {
+  const M = CR_MEMORIAL, stone = C(0xbdb29c), dark = C(0x9d9482), light = C(0xcdc4af);
+  let h0 = -0.4;
+  for (const [s, top] of M.steps) { f.box(-s, s, -s, s, h0, top, dark); h0 = top; }
+  const [p, pt, cor] = M.pedestal;
+  f.box(-p, p, -p, p, h0, pt, stone);
+  f.box(-p - cor, p + cor, -p - cor, p + cor, pt, pt + 0.22, light);                       // the pedestal's cornice
+  const [s0, s1, st] = M.shaft, b = pt + 0.22;
+  for (const [q0, q1] of [[[-s0, -s0], [s0, -s0]], [[s0, -s0], [s0, s0]], [[s0, s0], [-s0, s0]], [[-s0, s0], [-s0, -s0]]] as [number, number][][]) {
+    const k = s1 / s0;
+    f.poly([[q0[0], q0[1], b], [q1[0], q1[1], b], [q1[0] * k, q1[1] * k, st], [q0[0] * k, q0[1] * k, st]], stone);
+  }
+  f.box(-s1 - 0.08, s1 + 0.08, -s1 - 0.08, s1 + 0.08, st, st + 0.16, light);                // a band under the cap
+  const c: [number, number][] = [[-s1, -s1], [s1, -s1], [s1, s1], [-s1, s1]];
+  for (let k = 0; k < 4; k++) { const [q, r] = [c[k], c[(k + 1) % 4]]; f.poly([[q[0], q[1], st + 0.16], [r[0], r[1], st + 0.16], [0, 0, M.apex]], k % 2 ? stone : light); }
+  // bollards on the ring, lions (a crouched block on a plinth) on its corners
+  const R = M.ring, [ph, phh] = M.post, [lw, ll, lh] = M.lion;
+  for (const a of [-1, 0, 1]) for (const bb of [-1, 0, 1]) {
+    if (a === 0 && bb === 0) continue;
+    const x = a * R, z = bb * R;
+    if (a !== 0 && bb !== 0) {
+      f.box(x - 0.3, x + 0.3, z - 0.3, z + 0.3, -0.2, 0.45, dark);
+      f.box(x - lw, x + lw, z - ll, z + ll, 0.45, 0.45 + lh * 0.6, stone);                // the body
+      f.box(x - lw * 0.8, x + lw * 0.8, z + ll * 0.3, z + ll, 0.45 + lh * 0.6, 0.45 + lh, stone); // the head and mane
+    } else f.box(x - ph, x + ph, z - ph, z + ph, -0.2, phh, stone);
+  }
+}
+
+/** Street fix round 3: the river road by the Courthouse (courtRiver.ts), the tents and the memorial in this chunk. */
+function courtRiver(data: ChunkData, solid: GeoBuf, H: (x: number, z: number) => number): void {
+  const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE;
+  for (const b of data.buildings) {
+    if (!CR_TENTS.includes(b.id)) continue;
+    const fr = wfFrame(b.r[0].map((v, i) => (i % 2 ? oz : ox) + v / QUANT)), lx = fr.x - ox, lz = fr.z - oz;
+    tent(new Fr(solid, lx, H(lx, lz), lz, fr.tx, fr.tz), fr.ha, fr.hb);
+  }
+  const M = CR_MEMORIAL;
+  if (Math.floor(M.x / CHUNK_SIZE) === data.cx && Math.floor(M.z / CHUNK_SIZE) === data.cz) {
+    const lx = M.x - ox, lz = M.z - oz;
+    memorial(new Fr(solid, lx, H(lx, lz), lz, M.tx, M.tz));
+  }
+}
+
 /** Everything of the kit that stands in this chunk, into `solid` (the dressing's furniture buffer). */
 export function buildWaterfrontKit(data: ChunkData, solid: GeoBuf, H: (x: number, z: number) => number): void {
   const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE;
@@ -263,6 +337,7 @@ export function buildWaterfrontKit(data: ChunkData, solid: GeoBuf, H: (x: number
     else if (kind === WF.museum) museum(f, fr.ha, fr.hb);
     else stalls(f, fr.ha - 0.5, fr.hb - 0.5, 0);
   }
+  if (crEnabled()) courtRiver(data, solid, H);
   for (const i of wfItemsIn(data)) {
     const lx = i.x - ox, lz = i.z - oz, f = new Fr(solid, lx, H(lx, lz), lz, i.tx, i.tz);
     if (i.kind === WF.booth) booth(f, i.ha, i.hb);

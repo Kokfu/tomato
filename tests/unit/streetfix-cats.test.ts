@@ -15,6 +15,7 @@ import {
   ctGardenPlants, ctIsland, ctIxora, ctKapitFront, ctLot, ctSideWall, ctStrings, ctStringsIn, patchCatsData, setCatsFixOff,
 } from '../../src/world/district/padunganCats.ts';
 import { unitsAlong } from '../../src/world/arch/frontage.ts';
+import { CJ_BLOCK } from '../../src/world/district/catJunction.ts';
 import type { ChunkData } from '../../src/world/types.ts';
 
 const HAVE_DATA = fs.existsSync('public/data/kuching/chunks/4_0.json');
@@ -56,6 +57,8 @@ test('chunk patch: only the Kapit Hotel changes, to three storeys; nothing with 
     const d = chunk('4_0');
     patchCatsData(d);
     for (const [i, b] of d.buildings.entries()) {
+      // street fix round 3, 2c cuts the white hall out of block CJ_BLOCK (streetfix-cat-junction.test.ts tests that cut)
+      if (b.id === CJ_BLOCK) continue;
       if (b.id !== CT_KAPIT) { assert.deepEqual(b, raw.buildings[i]); continue; }
       assert.ok(b.h >= CT_KAPIT_H * 100 && b.h < 1400, `Kapit Hotel ${b.h} cm`);
       assert.equal(b.a!.lv, 3);
