@@ -597,3 +597,21 @@ and F. The -1.0 and -0.8 on A, the stationary view, are in the flags' favour, wi
 Pitfall for the next phone runs: the bench does not set the phone's orientation, and after the 00:19 restart the phone
 sometimes ran in landscape. Read `css` in each arm's `meta` line (or the draw calls on E) before comparing arms, and
 pin portrait before a run. Earlier benches that ran all in portrait (15 to 19, 21, 22) compare fine.
+
+## `kampung` on the phone, re-run in portrait (`perf-phone-18c/`; second session, 2026-12-08 14:20 to 15:30)
+
+Build of 6e861268 (`dist-r3c`, the same `src` as a946374a and as round 3's merge 1e75f268), `OFFQ='kampung=0'`, Low,
+full resolution, routes A, C, E, F. Six arms in three alternating pairs, on, off, off, on, on, off. The phone's
+auto-rotate was left as it was; the script waited for `ROTATION_0` before each arm and checked the page's css size
+after it, ready to set aside and re-run an arm that ran in landscape: all six ran in portrait (360 x 700). p95 in ms,
+on against off (means of three runs each):
+
+| A | C | E | F | Mean of routes | Median |
+|---|---|---|---|---|---|
+| 36.1 / 35.6 (+0.5) | 33.2 / 33.2 (+0.0) | 22.3 / 22.5 (-0.2) | 20.9 / 20.8 (+0.0) | 28.1 / 28.0 (+0.1) | 17.1 / 17.1 |
+
+**No measurable change; `kampung` is settled as free on the phone.** Route E, where 18 and 18b read +2.2 and +3.4, is
+-0.2 here, with 153 to 154 draw calls, 596 to 600 thousand triangles and 6.07 to 6.28 ms render per frame in every arm.
+Frames over 50 ms on E: 13.7 on against 16.7 off. A's +0.5 is the stationary view, within its arm-to-arm spread
+(35.2 to 36.7). The earlier readings were the phone's orientation (18b) and E's own drift (18), not the flag. Round 3's
+phone A/Bs are now all in: no flag of the round has a measurable phone cost.

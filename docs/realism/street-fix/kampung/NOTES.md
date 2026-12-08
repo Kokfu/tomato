@@ -95,4 +95,12 @@ play code's (`src/play/`).
 triangles and draw calls in matched arms; the difference follows the count of frames over 50 ms, which are phone-side
 ("other" time, not render or chunk builds) and drifted through the sitting. The second run is weaker evidence: the phone
 had restarted before it and its first arm ran in a different state (153 draw calls against 227 in the other three).
-**Not settled**: no render cost measured, but a clean re-run on a rested phone is owed before calling it free.
+Then: not settled: no render cost measured, but a clean re-run on a rested phone is owed before calling it free.
+
+**Re-run, settled: no measurable change** (`../perf-phone-18c/`, 2026-12-08 14:20 to 15:30, build of 6e861268, six
+arms on, off, off, on, on, off, every arm checked in portrait, css 360 x 700, before it started and from its page size
+after). p95 on against off (three arms each): A 36.1 / 35.6 (+0.5), C 33.2 / 33.2 (+0.0), E 22.3 / 22.5 (-0.2), F 20.9 /
+20.8 (+0.0), mean of routes +0.1 ms; medians equal; on route E 153 to 154 draw calls, 596 to 600 thousand triangles and
+6.07 to 6.28 ms render per frame in every arm. The earlier +2.2 and +3.4 on E were the phone, not the flag: 18b mixed
+landscape and portrait arms (the "different state" above was the orientation), and E's p95 drifted between 22 and 30 ms
+on its own in the all-portrait benches of that night.
