@@ -6,7 +6,7 @@ E4 runs as two sessions: **E4a** (kapcai express: old-town sites, the kapcai rou
 ## E4a: kapcai express
 
 Branch `claude/econ-e4a-express-205f03` (worktree `econ-e4a-express-205f03`), from `night/city-realism-2` at `bc75fbd7`.
-Status: **DONE** (local; not merged or pushed). One session.
+Status: **DONE** at `678ef4d6` (local; not merged or pushed). One session.
 
 **What a player sees** (flag `express`, on by default; off with `?econ=0` or `?express=0`)
 - The Jobs app has a fourth row, after taxi and before rides: **Kapcai express**, "Old town back lanes · you are in
