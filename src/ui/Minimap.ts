@@ -8,6 +8,7 @@ import type { ThirdPersonCamera } from '../player/ThirdPersonCamera.ts';
 import { worldToGeo, worldDirToBearing } from '../world/GeoProjection.ts';
 import { MAP_COLORS, Overview, drawChunks, drawLabel, drawMarker, drawPlayer, drawRoute, drawStop, landmarkColor } from './MapDraw.ts';
 import type { OverviewFile } from './MapDraw.ts';
+import type { DriveProfile } from './Router.ts';
 import { compassPoint, describeManeuver, formatDistance, formatDuration, isStoppingEdge, loadRouteGraph, progressOnRoute, trimEndConnector, TURN_GLYPH, WALK_SPEED } from './Router.ts';
 import type { Route, RouteGraph } from './Router.ts';
 import { serviceSprite } from './ServiceIcons.ts';
@@ -43,6 +44,8 @@ export interface NavState {
   walkMapped: boolean;
   /** Why there is no route (drive mode), shown instead of a line. */
   reason: string;
+  /** E4a, drive mode: whose route profile ('kapcai': the back lanes of an express run; default the car's). */
+  profile?: DriveProfile;
 }
 
 /** Drive mode: how far the car may be from a mapped carriageway's centre line to start a route (metres). */
@@ -275,7 +278,7 @@ export class Minimap {
    * target. Resolves to the navigation state; its `route` is null when no mapped walking
    * connection exists (the HUD then shows straight-line distance and bearing instead).
    */
-  async routeTo(l: Landmark | string, mode?: NavMode): Promise<NavState | null> {
+  async routeTo(l: Landmark | string, mode?: NavMode, profile?: DriveProfile): Promise<NavState | null> {
     const lm = typeof l === 'string' ? this.deps.world.landmarks.landmarks.find((x) => x.id === l) : l;
     if (!lm || this.routeBusy) return null;
     const m: NavMode = mode ?? (this.deps.isDriving?.() ? 'drive' : 'walk');
@@ -284,7 +287,7 @@ export class Minimap {
     this.renderInfo();
     try {
       await this.loadGraphs(m);
-      this.nav = { target: lm, route: null, connectorOk: [], arrivedAt: 0, mode: m, stop: null, walkAfter: 0, walkMapped: false, reason: '' };
+      this.nav = { target: lm, route: null, connectorOk: [], arrivedAt: 0, mode: m, stop: null, walkAfter: 0, walkMapped: false, reason: '', ...(profile && profile !== 'car' ? { profile } : {}) };
       this.computeRoute();
       this.routeBusy = false;
       this.renderInfo(); // the card's final height feeds the route framing
@@ -347,7 +350,7 @@ export class Minimap {
   setDriving(driving: boolean): void {
     const nav = this.nav;
     if (!nav || nav.mode === (driving ? 'drive' : 'walk')) return;
-    if (!driving || !nav.arrivedAt) void this.routeTo(nav.target, driving ? 'drive' : 'walk');
+    if (!driving || !nav.arrivedAt) void this.routeTo(nav.target, driving ? 'drive' : 'walk', nav.profile);
   }
 
   update(dt: number): void {
@@ -658,7 +661,7 @@ export class Minimap {
    * and ends at the nearest public, uncovered carriageway point from which the landmark can be reached on foot
    * without crossing water. The walk from there is measured on the pedestrian graph.
    */
-  private planDrive(x: number, z: number, lm: Landmark): Pick<NavState, 'route' | 'stop' | 'walkAfter' | 'walkMapped' | 'reason'> {
+  private planDrive(x: number, z: number, lm: Landmark, profile?: DriveProfile): Pick<NavState, 'route' | 'stop' | 'walkAfter' | 'walkMapped' | 'reason'> {
     const g = this.driveGraph!;
     const none = { route: null, stop: null, walkAfter: 0, walkMapped: false };
     if (!g.snap(x, z, DRIVE_START_SNAP).length) return { ...none, reason: 'Drive onto a mapped road to start the route' };
@@ -668,7 +671,7 @@ export class Minimap {
       maxSnapStart: DRIVE_START_SNAP, maxSnap: DRIVE_END_SNAP, blocked: this.connectorBlocked,
       endEdge: (e) => isStoppingEdge(g, e),
       // Heading 0 faces +z. A parked car can set off either way without a penalty for turning.
-      heading: [Math.sin(h), Math.cos(h)], uTurnCost: moving ? 120 : 40,
+      heading: [Math.sin(h), Math.cos(h)], uTurnCost: moving ? 120 : 40, profile,
     });
     if (!r) return { ...none, reason: 'No mapped road connection from here' };
     const { route } = trimEndConnector(r);
@@ -691,7 +694,7 @@ export class Minimap {
     if (!nav || !this.graph) return;
     const t0 = performance.now();
     const p = this.deps.player.position;
-    if (nav.mode === 'drive' && this.driveGraph) Object.assign(nav, this.planDrive(p.x, p.z, nav.target));
+    if (nav.mode === 'drive' && this.driveGraph) Object.assign(nav, this.planDrive(p.x, p.z, nav.target, nav.profile));
     else nav.route = this.graph.route(p.x, p.z, nav.target.x, nav.target.z, { blocked: this.connectorBlocked });
     this.lastRouteMs = performance.now() - t0;
     this.routeCount++;

@@ -10,6 +10,8 @@
 // the pay counts the streak (a clean job after three in a row tips 20 % more) and a skill level (`earningRate`'s `level`).
 // E3c: the hot spots (`sampleHotOffers`): the requests a downpour brings at the bus stops and closing time at the malls
 // near each of the six places, and what taking one a burst adds to a session of rides (`hotSession`).
+// E4a: the kapcai express (`sampleExpressOffers`): runs from old-town places on the kapcai route profile, ridden at
+// `EXPRESS_PACE` (measured in the game on a back-lane run), and income with deliveries and express as one source.
 // No browser: the same offers come out of the same data and tuning file, so two builds can be compared exactly.
 // tests/unit/economy-sim.test.ts holds the result to the plan's curve; E1b adds the rates on hire (play-hire.test.ts).
 // Usage: node tools/dev/earn-rate.ts [out.json]
@@ -35,6 +37,7 @@ import { geoToWorld } from '../../src/world/GeoProjection.ts';
 import { fareFor, paidKm } from '../../src/play/missions.ts';
 import { tuning } from '../../src/play/economy.ts';
 import { isClean, levelOffer, nextStreak, surgeCap } from '../../src/play/rating.ts';
+import { makeExpressOffers } from '../../src/play/express.ts';
 
 /**
  * What is assumed about the player (test settings, not prices). `speed` is E0's flat speed, kept to compare with;
@@ -62,6 +65,7 @@ const DATA = 'public/data/kuching';
 const read = <T>(f: string): T => JSON.parse(readFileSync(`${DATA}/${f}`, 'utf8')) as T;
 
 interface World {
+  graph: RouteGraph;
   landmarks: { id: string; kind: string; name: string; x: number; z: number }[];
   sites: Site[]; hotels: Site[]; services: ServicePlaces; malls: readonly { x: number; z: number }[];
   /** The road route between two points: its length, and its time at road-class speeds (null: none). */
@@ -93,13 +97,45 @@ function loadWorld(): World {
     }
     return routes.get(key)!;
   };
-  return (world = { landmarks, sites, hotels, services, malls, road });
+  return (world = { landmarks, sites, hotels, services, malls, road, graph });
+}
+
+/**
+ * E4a: the kapcai's pace on an express run (m/s, approach and trip, stops apart): the route driver's kapcai on a
+ * Padungan back-lane run (525 m, 14 alley edges) at a brisk cruise averaged 9.0 m/s from rest to rest (5.1 at an easy
+ * one; tests/e2e/express-pace.spec.ts). At this pace every run is inside its par (15 s + 1 s per 9 m), so the full tip.
+ */
+export const EXPRESS_PACE = 9;
+/** E4a: the old-town places express runs are sampled from (the express is offered in the old town only). */
+export const EXPRESS_PLACES = ['waterfront', 'india-street', 'old-courthouse', 'main-bazaar', 'carpenter-street', 'cat-statue'];
+
+/** E4a: express offers at the old-town places, three seeds each, timed at the kapcai's pace. */
+export function sampleExpressOffers(): TimedOffer[] {
+  const { landmarks, sites, graph } = loadWorld(), out: TimedOffer[] = [];
+  const opts = { maxSnapStart: 250, maxSnap: 160, endEdge: (e: number) => isStoppingEdge(graph, e) };
+  const kapcai = (ax: number, az: number, bx: number, bz: number) => {
+    const r = graph.route(ax, az, bx, bz, { ...opts, profile: 'kapcai' });
+    if (!r) return null;
+    let lanes = 0;
+    for (let i = 0; i < r.segEdge.length; i++) if (r.segEdge[i] >= 0 && graph.typeOf(r.segEdge[i]) === 'service') lanes += r.cum[i + 1] - r.cum[i];
+    return { length: r.length, lanes };
+  };
+  for (const id of EXPRESS_PLACES) {
+    const at = landmarks.find((l) => l.id === id);
+    if (!at) throw new Error(`no landmark ${id}`);
+    for (const seed of SEEDS) {
+      for (const o of makeExpressOffers(sites, at.x, at.z, { rand: rng(seed), kapcai, car: (ax, az, bx, bz) => graph.route(ax, az, bx, bz, opts)?.length ?? null })) {
+        out.push({ ...o, approachSeconds: o.approach / EXPRESS_PACE, tripSeconds: o.trip / EXPRESS_PACE, screen: `${id}:${seed}` });
+      }
+    }
+  }
+  return out;
 }
 
 /** `rating`: the passenger rating the taxi fares and rides are offered at (E3b; default the starting rating). */
 export function sampleOffers(rating: number = tuning('rating').start): Record<JobKind, TimedOffer[]> {
   const { landmarks, sites, hotels, malls, road } = loadWorld();
-  const out: Record<JobKind, TimedOffer[]> = { delivery: [], taxi: [], ride: [] };
+  const out: Record<JobKind, TimedOffer[]> = { delivery: [], taxi: [], ride: [], express: [] };
   for (const id of FROM_PLACES) {
     const at = landmarks.find((l) => l.id === id);
     if (!at) throw new Error(`no landmark ${id}`);
@@ -281,6 +317,17 @@ export function incomeShares(delivery: Rate, taxi: Rate, ride: Rate): { delivery
   return { delivery: pct(delivery.perMinute), fares: pct(fares), ride: pct(ride.perMinute / 2), taxi: pct(taxi.perMinute / 2) };
 }
 
+/**
+ * E4a: section 3's sources with the express: deliveries and express runs are one source (with courier rounds, none yet:
+ * the plan's 35 %), fares the other (35 %). A player who spends equal time on the two sources, and on the kinds inside
+ * each, earns them in proportion to their rates a minute. Each share is of what the two sources earn together.
+ */
+export function incomeWithExpress(delivery: Rate, express: Rate, taxi: Rate, ride: Rate): { deliveriesAndExpress: number; fares: number; delivery: number; express: number; taxi: number; ride: number } {
+  const a = (delivery.perMinute + express.perMinute) / 2, b = (taxi.perMinute + ride.perMinute) / 2, all = a + b;
+  const pct = (v: number) => Math.round((v / all) * 1000) / 10;
+  return { deliveriesAndExpress: pct(a), fares: pct(b), delivery: pct(delivery.perMinute / 2), express: pct(express.perMinute / 2), taxi: pct(taxi.perMinute / 2), ride: pct(ride.perMinute / 2) };
+}
+
 if (process.argv[1]?.replaceAll('\\', '/').endsWith('tools/dev/earn-rate.ts')) {
   const offers = sampleOffers();
   const delivery = earningRate(offers.delivery), taxi = earningRate(offers.taxi), ride = earningRate(offers.ride);
@@ -314,7 +361,15 @@ if (process.argv[1]?.replaceAll('\\', '/').endsWith('tools/dev/earn-rate.ts')) {
     closing: { ...earningRate(hotOffers.closing.offers), samples: hotOffers.closing.samples, withBurst: hotOffers.closing.withBurst },
     session, income: incomeShares(delivery, taxi, { ...ride, perMinute: session.perMinute }),
   };
-  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating, hot };
+  // E4a: the kapcai express against the other kinds, and the income shares with it
+  const expressOffers = sampleExpressOffers(), express = earningRate(expressOffers);
+  const kinds = [delivery.perMinute, taxi.perMinute, ride.perMinute, express.perMinute], mid = [...kinds].sort((p, q) => p - q);
+  const expressBlock = {
+    pace: EXPRESS_PACE, places: EXPRESS_PLACES, rate: express, fuelKapcai: fuelPerMinute('kapcai', express.kmPerMinute),
+    lanes: Math.round(median(expressOffers.map((o) => o.lanes ?? 0))), screensWithOffers: new Set(expressOffers.map((o) => o.screen)).size,
+    vsMedian: round(express.perMinute / ((mid[1] + mid[2]) / 2)), income: incomeWithExpress(delivery, express, taxi, ride),
+  };
+  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating, hot, express: expressBlock };
   console.log(JSON.stringify(result, null, 1));
   if (process.argv[2]) writeFileSync(process.argv[2], `${JSON.stringify(result, null, 1)}\n`);
 }
