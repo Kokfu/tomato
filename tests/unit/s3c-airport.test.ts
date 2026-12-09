@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import type { ChunkData } from '../../src/world/types.ts';
 import { CHUNK_SIZE, QUANT } from '../../src/world/config.ts';
 import {
-  AIRPORT_PARK_CHUNKS, CROSSINGS, FRONT, airportNoKerb, FACADE_S, FENCE_RING, KERB, VERGE, aircraft, kerbBollards, kerbCars, kerbTravellers, vergeBeds, vergePalms, vergeRuns, airfieldChunks, fenceGates, LEAF, airportBays, layoutAirportBays, airportCoveredDrain, airportObstacles,
+  AIRPORT_PARK_CHUNKS, CROSSINGS, FRONT, WEST_PICKUP_CARS, airportNoKerb, FACADE_S, FENCE_RING, KERB, VERGE, aircraft, kerbBollards, kerbCars, kerbTravellers, vergeBeds, vergePalms, vergeRuns, airfieldChunks, fenceGates, LEAF, airportBays, layoutAirportBays, airportCoveredDrain, airportObstacles,
   airportParkChunkList, airportSigns, fencePieces, frontS, frontT, frontXZ, hallRing, inAirportCarPark, inRing, onAirfield, patchAirportData, setAirport,
 } from '../../src/world/district/airport.ts';
 import { AERODROME, APRONS, CAR_PARK, GATES, PARK_ROADS, RUNWAY, TERMINAL_IDS, TERMINAL_RINGS, TOWER } from '../../src/world/district/airportData.ts';
@@ -160,6 +160,14 @@ test('the arrival kerb: cars in the lay-by off the lanes and the crossings, boll
     for (const r of carriageways) assert.ok(polyDist(x, z, r.p) > (r.id === 998305622 ? 2.6 : r.w / 2), `car off road ${r.id}`);
   }
   for (let i = 1; i < cars.length; i++) assert.ok(Math.hypot(cars[i].x - cars[i - 1].x, cars[i].z - cars[i - 1].z) > 4.6, 'nose to tail, not overlapping');
+  for (const c of WEST_PICKUP_CARS) {
+    const t = frontT(c.x, c.z);
+    assert.ok(Math.abs(t - (FRONT.len + 14)) > 2.26 + 1, 'clear of the first west ramp pier');
+    for (const [x, z] of corners(c.x, c.z, c.tx, c.tz, 2.26, 0.88)) {
+      for (const road of carriageways) assert.ok(polyDist(x, z, road.p) > road.w / 2, 'west pickup car clear of traffic');
+      assert.ok(frontS(x, z) < 0.1 - 0.16, 'inside the west kerb');
+    }
+  }
   const bollards = kerbBollards();
   for (const [x, z] of bollards) assert.ok(Math.abs(frontS(x, z) - KERB.kerbS) < 0.01 && KERB.kerbS < -1.1, 'bollards on the kerb line, clear of the piers');
   for (const c of cars) assert.ok(frontS(c.x, c.z) + 0.88 < KERB.kerbS - 0.15, 'cars clear of the kerb');

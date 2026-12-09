@@ -115,6 +115,10 @@ export function paintAirfield(g: CanvasRenderingContext2D, cx: number, cz: numbe
   const quad = (t0: number, t1: number, s0: number, s1: number) => trace([...frontXZ(t0, s0), ...frontXZ(t1, s0), ...frontXZ(t1, s1), ...frontXZ(t0, s1)], true);
   g.fillStyle = AIRFIELD_TINT.pavement; g.beginPath(); quad(-14, 172, KERB.roadS, FACADE_S + 3.5); g.fill();
   g.fillStyle = AIRFIELD_TINT.layby; g.beginPath(); quad(KERB.t0, KERB.t1, KERB.roadS - 0.3, KERB.kerbS); g.fill();
+  if (getFlags().airportfix) {
+    g.fillStyle = AIRFIELD_TINT.layby;
+    g.beginPath(); quad(KERB.t1, WEST_PICKUP_END, KERB.roadS, 0.1); g.fill();
+  }
   g.fillStyle = AIRFIELD_TINT.verge; g.beginPath(); quad(VERGE.t0 - 6, VERGE.t1 + 14, -34.6, -18.8); g.fill();
   g.restore();
 }
@@ -166,6 +170,13 @@ const nearCrossing = (t: number, pad: number) => CROSSINGS.some((c) => Math.abs(
 const INNER_LANE = 998305622;
 
 export interface KerbCar { x: number; z: number; tx: number; tz: number; seed: number }
+// The west ramp continues beyond the covered viaduct. Two spaces between its piers
+// use the pavement side of the inner arrival lane, beyond the original lay-by.
+export const WEST_PICKUP_END = 177;
+export const WEST_PICKUP_CARS: KerbCar[] = [155, 171].map((t, i) => {
+  const [x, z] = frontXZ(t, -1.25);
+  return { x, z, tx: FRONT.dx, tz: FRONT.dz, seed: [26, 147][i] };
+});
 let KCARS_: KerbCar[] | null = null;
 /** Cars waiting nose to tail in the lay-by (the shared parked car, static props), with a few gaps. */
 export function kerbCars(): KerbCar[] {
@@ -289,7 +300,7 @@ export function laneZebras(): { x: number; z: number; deg: number; w: number }[]
 export function airportNoKerb(roadId: number, x: number, z: number): boolean {
   if (roadId !== INNER_LANE || !airportEnabled()) return false;
   const t = frontT(x, z);
-  return t > KERB.t0 - 1 && t < KERB.t1 + 1 && frontS(x, z) > -6;
+  return t > KERB.t0 - 1 && t < (getFlags().airportfix ? WEST_PICKUP_END : KERB.t1) + 1 && frontS(x, z) > -6;
 }
 
 /** The kerb roads and the car park's ring roads: their drains are covered end to end (StreetEdges), as at the malls. APPROXIMATE. */
@@ -536,7 +547,8 @@ export function airportObstacles(data: ChunkData): { ring: number[]; h: number }
   }
   const key = `${data.cx}_${data.cz}`;
   // the kerb: waiting cars, bollards, palms, the hedge and the planter beds in walls of at most 8 m (each with its own ground)
-  for (const c of kerbCars()) if (chunkOf(c.x, c.z) === key) out.push({ ring: rect(c.x, c.z, c.tx, c.tz, 2.25, 0.88), h: 1.4 });
+  const waiting = getFlags().airportfix ? [...kerbCars(), ...WEST_PICKUP_CARS] : kerbCars();
+  for (const c of waiting) if (chunkOf(c.x, c.z) === key) out.push({ ring: rect(c.x, c.z, c.tx, c.tz, 2.25, 0.88), h: 1.4 });
   for (const [x, z] of kerbBollards()) if (chunkOf(x, z) === key) out.push({ ring: rect(x, z, FRONT.dx, FRONT.dz, 0.12, 0.12), h: 1 });
   for (const [x, z] of vergePalms()) if (chunkOf(x, z) === key) out.push({ ring: rect(x, z, FRONT.dx, FRONT.dz, 0.22, 0.22), h: 6 });
   const strip = (t0: number, t1: number, s0: number, s1: number, h: number) => {
@@ -558,5 +570,10 @@ export function airportSigns(data: ChunkData): { text: string; style: number; x:
   const t = 70, [x, z] = frontXZ(t, FACADE_S - 0.35);
   if (chunkOf(x, z) !== `${data.cx}_${data.cz}`) return [];
   // the wall's outward normal faces the kerb (-s); `e` runs along the wall
-  return [{ text: 'KUCHING INTERNATIONAL AIRPORT', style: 17, x, y: deckY(t) + 6.85, z, ex: FRONT.dx, ez: FRONT.dz, nx: -FRONT.nx, nz: -FRONT.nz, maxW: 40, h: 1.9 }];
+  const boards = [{ text: 'KUCHING INTERNATIONAL AIRPORT', style: 17, x, y: deckY(t) + 6.85, z, ex: FRONT.dx, ez: FRONT.dz, nx: -FRONT.nx, nz: -FRONT.nz, maxW: 40, h: 1.9 }];
+  if (getFlags().airportfix) {
+    const [wx, wz] = frontXZ(146, FACADE_S - 0.45);
+    boards.push({ ...boards[0], text: 'KETIBAAN  /  ARRIVALS', x: wx, z: wz, y: deckY(70) - 0.46, maxW: 13, h: 1.12 });
+  }
+  return boards;
 }

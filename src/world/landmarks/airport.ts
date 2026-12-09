@@ -15,7 +15,7 @@ import { CHUNK_SIZE, QUANT } from '../config.ts';
 import { Model, col, type V3 } from './kit.ts';
 import { drawBays } from './saradiseParking.ts';
 import {
-  CROSSINGS, DOORS, FACADE_S, FENCE_H, FRONT, HALL_H, AIRSIDE_H, KERB, LEAF, RUNWAY_W, TOWER_BASE_H, TOWER_H, VERGE,
+  CROSSINGS, DOORS, FACADE_S, FENCE_H, FRONT, HALL_H, AIRSIDE_H, KERB, WEST_PICKUP_END, LEAF, RUNWAY_W, TOWER_BASE_H, TOWER_H, VERGE,
   aircraft, airportEnabled, chunkAirportBays, fenceGates, deckY, fencePieces, frontS, frontT, frontXZ, inRing, kerbBollards, kerbCars, kerbTravellers,
   nearAirportCar, taxiwayWidth, vergeBeds, vergePalms, vergeRuns, type Aircraft,
 } from '../district/airport.ts';
@@ -31,6 +31,12 @@ const JET = { white: col(0xf3f3f1), wing: col(0xe3e5e6), nacelle: col(0xd9dbdc),
 const HALL = { glass: col(0x4f6d7a), panel: col(0xb9bdbe), panelLow: col(0xa8acad), band: col(0x8d9293), roof: col(0x9c9fa0), fascia: col(0xd3d5d5), mullion: col(0xc6cacd) };
 /** Glass tones (a pane's lower part) and the sky's reflection in its upper part; the arrival doors' lit interior. */
 const GLASS = [col(0x4c6a78), col(0x587784), col(0x445f6c), col(0x5f7f8c), col(0x4f6e7b)], SKY = [col(0x8eabba), col(0x7f9eaf), col(0x9bb6c3)];
+const REFLECT = [col(0x8aa9ac), col(0x94b5bd), col(0x78999e)];
+const INSIDE = [col(0xc9bca7), col(0x98a7a4), col(0xa5b5af)];
+const COUNTER = col(0x768b8b), FIGURE = col(0x536366);
+const LAMP = col(0xffe2ac), LOUVRE = col(0x829298), FIN = col(0xc4ccca);
+const SOFFIT = [col(0x705f54), col(0x796b5e), col(0x827265)];
+const JOINT = col(0x928d86), LIP = col(0xb1aeaa);
 const DOOR = { inside: col(0xa39d90), frame: col(0xd9dcde), canopy: col(0xe4e5e3), canopyUnder: col(0x9fa2a3) };
 /** The leaf roofs: a pale timber-look slatted soffit (darker toward the columns), steel cross beams and struts. */
 const LEAFC = { under: col(0xe2c49a), underIn: col(0xcfb188), slat: col(0xf2dcb6), groove: col(0xb39069), beam: col(0x9ba0a3), strut: col(0xc9cdcf), collar: col(0x7c8083), top: col(0xc4c7c8), rim: col(0xd8dada), column: col(0xb0b4b5) };
@@ -278,6 +284,7 @@ const FP = (t: number, s: number, y: number, ox: number, oz: number): V3 => { co
  * (grooves every 0.8 m from the column line to the rim), two steel cross beams, and a raking strut from each column.
  */
 function leafRoof(m: Model, tc: number, ox: number, oz: number, high: boolean): void {
+  const fix = getFlags().airportfix;
   const N = 10, hs = LEAF.step / 2, yH = deckY(tc) + LEAF.hubAboveDeck;
   const P = (t: number, s: number, y: number): V3 => FP(t, s, y, ox, oz);
   const rimAt = (a: number) => ({ t: tc - hs * Math.cos(a), s: LEAF.hubS - (LEAF.hubS - LEAF.rimS) * Math.sin(a) ** 0.8, y: yH + LEAF.rise * Math.sin(a) });
@@ -286,11 +293,18 @@ function leafRoof(m: Model, tc: number, ox: number, oz: number, high: boolean): 
   const above = P(tc, LEAF.hubS - 4, yH + 30), below = P(tc, LEAF.hubS - 4, yH - 20), QIN = 0.1;
   for (let i = 0; i < N; i++) {
     const a0 = (i / N) * Math.PI, a1 = ((i + 1) / N) * Math.PI, r0 = rimAt(a0), r1 = rimAt(a1);
-    m.poly([U(a0, 0), U(a1, 0), U(a1, QIN), U(a0, QIN)], LEAFC.underIn, above);
-    m.poly([U(a0, QIN), U(a1, QIN), U(a1, 1), U(a0, 1)], LEAFC.under, above);
+    m.poly([U(a0, 0), U(a1, 0), U(a1, QIN), U(a0, QIN)], fix ? SOFFIT[0] : LEAFC.underIn, above);
+    m.poly([U(a0, QIN), U(a1, QIN), U(a1, 1), U(a0, 1)], fix ? SOFFIT[1 + i % 2] : LEAFC.under, above);
     m.poly([P(r0.t, LEAF.hubS, yH + 0.35), P(r1.t, LEAF.hubS, yH + 0.35), P(r1.t, r1.s, r1.y + 0.35), P(r0.t, r0.s, r0.y + 0.35)], LEAFC.top, below);
     m.poly([P(r0.t, r0.s, r0.y - 0.1), P(r1.t, r1.s, r1.y - 0.1), P(r1.t, r1.s, r1.y + 0.95), P(r0.t, r0.s, r0.y + 0.95)], LEAFC.rim, P(tc, LEAF.hubS + 10, yH));
-    if (high) for (const q of [0.42, 0.78]) {
+    if (fix) {
+      // The fascia turns under at the rim. Short joints follow the curve of the metal panels.
+      m.poly([U(a0, 1, 0.11), U(a1, 1, 0.11), U(a1, 0.94, 0.13), U(a0, 0.94, 0.13)], LIP, above);
+      const joint = rimAt(a0 + 0.018);
+      m.poly([P(r0.t, r0.s - 0.035, r0.y - 0.09), P(joint.t, joint.s - 0.035, joint.y - 0.09),
+        P(joint.t, joint.s - 0.035, joint.y + 0.95), P(r0.t, r0.s - 0.035, r0.y + 0.95)], JOINT, above);
+    }
+    if (high && !fix) for (const q of [0.42, 0.78]) {
       // a steel cross beam, a web 0.45 m deep hanging under the soffit
       m.poly([U(a0, q, 0.04), U(a1, q, 0.04), U(a1, q, 0.5), U(a0, q, 0.5)], LEAFC.beam, P(tc, LEAF.hubS + 12, yH));
     }
@@ -303,13 +317,17 @@ function leafRoof(m: Model, tc: number, ox: number, oz: number, high: boolean): 
       while (i < N - 1 && rimAt(((i + 1) / N) * Math.PI).t < t) i++;
       const r0 = rimAt((i / N) * Math.PI), r1 = rimAt(((i + 1) / N) * Math.PI), f = Math.max(0, Math.min(1, (t - r0.t) / (r1.t - r0.t || 1)));
       const s = r0.s + (r1.s - r0.s) * f, y = r0.y + (r1.y - r0.y) * f;
-      m.poly([P(t - 0.05, LEAF.hubS, yH - 0.06), P(t + 0.05, LEAF.hubS, yH - 0.06), P(t + 0.05, s, y - 0.06), P(t - 0.05, s, y - 0.06)], LEAFC.groove, above);
+      m.poly([P(t - 0.05, LEAF.hubS, yH - 0.06), P(t + 0.05, LEAF.hubS, yH - 0.06), P(t + 0.05, s, y - 0.06), P(t - 0.05, s, y - 0.06)], fix ? SOFFIT[0] : LEAFC.groove, above);
     }
     // a raking strut from each column up to the leaf's middle
-    for (const [tCol, a] of [[tc - hs, 0.3 * Math.PI], [tc + hs, 0.7 * Math.PI]] as const) m.tube(P(tCol, LEAF.hubS, yH - 4.5), U(a, 0.5, 0.1), 0.17, 0.12, 6, LEAFC.strut);
+    if (fix) {
+      // Straight braces from the column heads meet below the outer third of the leaf.
+      const joint = U(Math.PI / 2, 0.68, 0.22);
+      for (const t of [tc - hs, tc + hs]) m.tube(P(t, LEAF.hubS, yH - 0.95), joint, 0.21, 0.19, 5, JOINT);
+    } else for (const [tCol, a] of [[tc - hs, 0.3 * Math.PI], [tc + hs, 0.7 * Math.PI]] as const) m.tube(P(tCol, LEAF.hubS, yH - 4.5), U(a, 0.5, 0.1), 0.17, 0.12, 6, LEAFC.strut);
   }
   // the flat roof between the leaf and the hall's facade (in the shade of the leaf: the darker soffit)
-  m.poly([P(tc - hs, LEAF.hubS, yH), P(tc + hs, LEAF.hubS, yH), P(tc + hs, FACADE_S, yH), P(tc - hs, FACADE_S, yH)], LEAFC.underIn, P(tc, 10, yH + 20));
+  m.poly([P(tc - hs, LEAF.hubS, yH), P(tc + hs, LEAF.hubS, yH), P(tc + hs, FACADE_S, yH), P(tc - hs, FACADE_S, yH)], fix ? SOFFIT[0] : LEAFC.underIn, P(tc, 10, yH + 20));
   m.poly([P(tc - hs, LEAF.hubS, yH + 0.35), P(tc + hs, LEAF.hubS, yH + 0.35), P(tc + hs, FACADE_S, yH + 0.35), P(tc - hs, FACADE_S, yH + 0.35)], LEAFC.top, P(tc, 10, yH - 20));
 }
 
@@ -350,6 +368,51 @@ function glazing(m: Model, ax: number, az: number, bx: number, bz: number, nx: n
     m.poly([W(e0, yc + 0.3, 0), W(e1, yc + 0.3, 0), W(e1, yc + 0.3, 2.2), W(e0, yc + 0.3, 2.2)], DOOR.canopy);
     m.poly([W(e0, yc, 0), W(e1, yc, 0), W(e1, yc, 2.2), W(e0, yc, 2.2)], DOOR.canopyUnder, W((e0 + e1) / 2, yc + 5, 1));
     m.poly([W(e0, yc, 2.2), W(e1, yc, 2.2), W(e1, yc + 0.3, 2.2), W(e0, yc + 0.3, 2.2)], DOOR.canopy, W((e0 + e1) / 2, yc, 0));
+  }
+}
+
+// Glazed bays of the west hall. A warm backing sits behind each opening, with a
+// reflected landscape band on the outer plane. The offset reveals jambs when
+// looking along the facade from the garden. The service-end return is approximate.
+function westGlazing(m: Model, a: V3, b: V3, nx: number, nz: number, bottom: number, top: number, service: boolean): void {
+  const dx = b[0] - a[0], dz = b[2] - a[2], len = Math.hypot(dx, dz);
+  const W = (d: number, y: number, depth: number): V3 => [a[0] + dx * d / len + nx * depth, y, a[2] + dz * d / len + nz * depth];
+  const face = (l: number, r: number, lo: number, hi: number, depth: number, colour: C) =>
+    m.poly([W(l, lo, depth), W(r, lo, depth), W(r, hi, depth), W(l, hi, depth)], colour, W((l + r) / 2, lo, depth - 1));
+  const bays = Math.max(1, Math.round(len / 5.4)), width = len / bays;
+  const sill = bottom + 0.45, shoulder = bottom + (top - bottom) * 0.64;
+  for (let i = 0; i < bays; i++) {
+    const l = i * width, r = (i + 1) * width;
+    const tint = REFLECT[Math.floor(i / 3) % REFLECT.length];
+    face(l, r, bottom, top, -0.66, INSIDE[i % INSIDE.length]);
+    face(l, r, bottom, sill, 0.01, FIN);
+    face(l, r, shoulder, top, 0.01, tint);
+    // A continuous reflected horizon spans several panes. Door bays open onto the lit hall.
+    if (i % 4 !== 1 || service) {
+      const horizon = (j: number) => shoulder - 0.6 - 0.45 * Math.sin(j * 0.9);
+      m.poly([W(l, horizon(i), 0.02), W(r, horizon(i + 1), 0.02),
+        W(r, shoulder, 0.02), W(l, shoulder, 0.02)], GLASS[1], W(l, sill, -1));
+    }
+    if (!service && i % 4 === 1 && width > 3) {
+      // Figures are seen through the glass in the recessed waiting area. The
+      // silhouettes and the counter share the wall batch, including on Low.
+      const floor = sill + 0.15;
+      for (const d of [l + width * 0.31, l + width * 0.66]) {
+        const head = W(d, floor + 1.59, -0.39);
+        m.lathe(head[0], head[2], [[0.11, head[1] - 0.13], [0.15, head[1]], [0.1, head[1] + 0.13]], 6, FIGURE);
+        m.poly([W(d - 0.14, floor + 0.65, -0.36), W(d + 0.18, floor + 0.65, -0.36),
+          W(d + 0.23, floor + 1.32, -0.36), W(d, floor + 1.47, -0.36),
+          W(d - 0.21, floor + 1.32, -0.36)], FIGURE, W(d, floor + 1, -1));
+      }
+      face(l + 0.4, r - 0.5, floor, floor + 0.84, -0.22, COUNTER);
+      m.poly([W(l, shoulder, 0.14), W(r, shoulder, 0.14), W(r, shoulder - 0.27, -0.65),
+        W(l, shoulder - 0.27, -0.65)], DOOR.canopyUnder, W(l, shoulder + 1, 0));
+    }
+    face(l + width * 0.10, r - width * 0.12, shoulder - 0.59, shoulder - 0.29, -0.48, LAMP);
+    face(l, l + 0.15, sill, top, 0.13, FIN);
+    m.poly([W(l, sill, -0.66), W(l, sill, 0.13), W(l, top, 0.13), W(l, top, -0.66)], LOUVRE, W(l - 1, sill, 0));
+    face(l, r, shoulder - 0.065, shoulder + 0.065, 0.14, FIN);
+    face((l + r) / 2 - 0.045, (l + r) / 2 + 0.045, sill, shoulder, 0.06, HALL.mullion);
   }
 }
 
@@ -396,7 +459,12 @@ function kerbAndVerge(m: Model, ox: number, oz: number, ctx: BuildContext): void
   }
   // the kerb stones (dropped at the crossings) and the bollards along them
   let k0 = KERB.t0 - 10;
-  for (const c of [...CROSSINGS, KERB.t1 + 10]) { line(k0, KERB.kerbS, Math.min(c - 1.6, KERB.t1 + 10), KERB.kerbS, 0.32, KERBC.stone, 0.15); k0 = c + 1.6; }
+  const kerbEnd = getFlags().airportfix ? KERB.t1 : KERB.t1 + 10;
+  for (const c of [...CROSSINGS, kerbEnd]) { line(k0, KERB.kerbS, c - 1.6, KERB.kerbS, 0.32, KERBC.stone, 0.15); k0 = c + 1.6; }
+  if (getFlags().airportfix) {
+    line(kerbEnd - 1.6, KERB.kerbS, kerbEnd + 3, 0.1, 0.32, KERBC.stone, 0.15);
+    line(kerbEnd + 3, 0.1, WEST_PICKUP_END, 0.1, 0.32, KERBC.stone, 0.15);
+  }
   for (const [x, z] of kerbBollards()) {
     const y = gy(x, z);
     m.lathe(x - ox, z - oz, [[0.1, y - 0.05], [0.1, y + 0.74], [0.1, y + 0.84], [0.1, y + 0.94], [0, y + 0.98]], 6, (r) => (r === 1 || r === 3 ? KERBC.bollardTop : KERBC.bollard));
@@ -407,7 +475,11 @@ function kerbAndVerge(m: Model, ox: number, oz: number, ctx: BuildContext): void
     m.box(x - 0.2 - big / 2, x + 0.2 + big / 2, z - 0.12, z + 0.12, y + 0.07, y + 0.66 + big, bag);
     m.box(x - 0.02, x + 0.02, z - 0.1, z + 0.1, y + 0.66 + big, y + 0.98 + big, POST);
   });
-  for (const [a, b] of vergeRuns()) for (let t = a; t < b - 0.1; t += 6) prism(m, t, Math.min(t + 6, b), VERGE.hedge[0], VERGE.hedge[1], 0.9, KERBC.hedge, KERBC.hedgeTop, ox, oz, ctx);
+  for (const [a, b] of vergeRuns()) for (let t = a; t < b - 0.1; t += 6) {
+    const end = Math.min(t + 6, b, getFlags().airportfix ? 135.1 : Infinity);
+    if (t >= end) break;
+    prism(m, t, end, VERGE.hedge[0], VERGE.hedge[1], 0.9, KERBC.hedge, KERBC.hedgeTop, ox, oz, ctx);
+  }
   for (const [a, b] of vergeBeds()) {
     prism(m, a, b, VERGE.bed[0], VERGE.bed[1], 0.42, KERBC.bed, KERBC.soil, ox, oz, ctx);
     const h0 = hash(Math.round(a * 10), 77);
@@ -426,6 +498,22 @@ export const buildTerminal: LandmarkBuilder = ({ data, ctx }) => {
       const w = ringOf(b.r[0], ox, oz), base = minGround(w, ctx) - 0.5, top = gK + HALL_H, dk = deckY(70);
       bandedWalls(m, w, ox, oz, (ax, az, bx, bz, nx, nz) => {
         const facade = Math.abs(frontS(ax, az) - FACADE_S) < 0.5 && Math.abs(frontS(bx, bz) - FACADE_S) < 0.5;
+        const westEnd = Math.min(frontT(ax, az), frontT(bx, bz)) > FRONT.len + 8;
+        if (getFlags().airportfix && (facade || westEnd)) {
+          const a: V3 = [ax - ox, 0, az - oz], b: V3 = [bx - ox, 0, bz - oz];
+          westGlazing(m, a, b, nx, nz, base, dk - 1.2, westEnd);
+          if (facade) westGlazing(m, a, b, nx, nz, dk + 0.3, dk + 6.5, false);
+          const bands: [number, number, C][] = [[dk - 1.2, dk + 0.3, HALL.band], [dk + 6.5, top, HALL.panel], [top, top + 1.2, HALL.fascia]];
+          if (westEnd) {
+            // Horizontal sun blades shade the upper service windows.
+            bands.push([dk + 0.3, dk + 6.5, SKY[1]]);
+            for (let y = dk + 0.8; y < dk + 6.5; y += 0.85) {
+              m.poly([[a[0], y + 0.28, a[2]], [b[0], y + 0.28, b[2]], [b[0] + nx * 0.44, y, b[2] + nz * 0.44],
+                [a[0] + nx * 0.44, y, a[2] + nz * 0.44]], FIN);
+            }
+          }
+          return bands;
+        }
         if (!facade) return [[base, dk - 1.2, HALL.panelLow], [dk - 1.2, dk + 0.3, HALL.band], [dk + 0.3, top, HALL.panel], [top, top + 1.2, HALL.fascia]];
         if (high) {
           // panes, mullions, transoms and doors: the arrival hall at the kerb, the departure hall on the deck
@@ -437,9 +525,11 @@ export const buildTerminal: LandmarkBuilder = ({ data, ctx }) => {
       });
       m.cap(w.map((v, i) => v - (i % 2 ? oz : ox)), [], top, HALL.roof);
       // the departure deck's grey panel parapet on its outer edge (the photographs), over the covered stretch
-      for (let t = 0; t < FRONT.len - 0.5; t += 6) {
-        const t1 = Math.min(FRONT.len, t + 6), [ax, az] = frontXZ(t, -3.15), [bx, bz] = frontXZ(t1, -3.15), y0 = deckY(t), y1 = deckY(t1);
-        m.poly([[ax - ox, y0 - 1.7, az - oz], [bx - ox, y1 - 1.7, bz - oz], [bx - ox, y1 + 1.15, bz - oz], [ax - ox, y0 + 1.15, az - oz]], (t / 6) % 2 ? HALL.panel : HALL.fascia, [(ax + bx) / 2 - ox + FRONT.nx, y0, (az + bz) / 2 - oz + FRONT.nz]);
+      const panelStep = getFlags().airportfix ? 2.4 : 6;
+      for (let t = 0; t < FRONT.len - 0.5; t += panelStep) {
+        const t1 = Math.min(FRONT.len, t + panelStep), joint = getFlags().airportfix ? 0.055 : 0;
+        const [ax, az] = frontXZ(t + joint, -3.15), [bx, bz] = frontXZ(t1, -3.15), y0 = deckY(t), y1 = deckY(t1);
+        m.poly([[ax - ox, y0 - 1.7, az - oz], [bx - ox, y1 - 1.7, bz - oz], [bx - ox, y1 + 1.15, bz - oz], [ax - ox, y0 + 1.15, az - oz]], getFlags().airportfix ? HALL.fascia : (t / 6) % 2 ? HALL.panel : HALL.fascia, [(ax + bx) / 2 - ox + FRONT.nx, y0, (az + bz) / 2 - oz + FRONT.nz]);
       }
       // the kerb (lay-by, bollards, waiting cars, suitcases) and the verge's hedge, beds and palms
       if (high) kerbAndVerge(m, ox, oz, ctx);

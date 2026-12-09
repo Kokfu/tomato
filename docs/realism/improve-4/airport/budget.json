@@ -1,0 +1,55 @@
+{
+  "camera": "19-airport-kerb",
+  "quality": "low",
+  "chunk": "-2_30",
+  "arms": {
+    "airportfix=0": {
+      "chunk": {
+        "tris": 73132,
+        "meshes": 18
+      },
+      "desktop": {
+        "calls": 60,
+        "tris": 133045,
+        "pos": [
+          -440,
+          19.4,
+          7858
+        ]
+      },
+      "phone": {
+        "calls": 37,
+        "tris": 89656,
+        "pos": [
+          -440,
+          19.4,
+          7858
+        ]
+      }
+    },
+    "airportfix=1": {
+      "chunk": {
+        "tris": 77262,
+        "meshes": 18
+      },
+      "desktop": {
+        "calls": 60,
+        "tris": 137175,
+        "pos": [
+          -440,
+          19.4,
+          7858
+        ]
+      },
+      "phone": {
+        "calls": 37,
+        "tris": 93786,
+        "pos": [
+          -440,
+          19.4,
+          7858
+        ]
+      }
+    }
+  }
+}
