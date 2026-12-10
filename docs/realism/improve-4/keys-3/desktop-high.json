@@ -1,0 +1,100 @@
+[
+  {
+    "sheet": "01.jpg",
+    "camera": "10-the-spring",
+    "A": {
+      "carfix": 0,
+      "source": "cars/frames/desktop-high/off/10-the-spring.jpg",
+      "sha256": "3cacdc230d9a3f9565557c85ebeabad7e8f71c323899e6b9cd7e9918992abe38"
+    },
+    "B": {
+      "carfix": 1,
+      "source": "cars/frames/desktop-high/on/10-the-spring.jpg",
+      "sha256": "249db983357cccb78a9542a952b40441c8ac9c1c859462f42a2949bfed84c641"
+    }
+  },
+  {
+    "sheet": "02.jpg",
+    "camera": "gambier-close",
+    "A": {
+      "carfix": 1,
+      "source": "cars/frames/desktop-high/on/gambier-close.jpg",
+      "sha256": "cec61c4c73adfaea2ee36af8c8263ac702247f265ec449abf356122ca6ad291b"
+    },
+    "B": {
+      "carfix": 0,
+      "source": "cars/frames/desktop-high/off/gambier-close.jpg",
+      "sha256": "4e45f8a9fdac2b695873f43b8c5429d03fa42351546007d5dfb008056abc2990"
+    }
+  },
+  {
+    "sheet": "03.jpg",
+    "camera": "16-the-spring-west",
+    "A": {
+      "carfix": 0,
+      "source": "cars/frames/desktop-high/off/16-the-spring-west.jpg",
+      "sha256": "37370f990fb31afb92dad1abfb323b9d60a4e867e3399358531c3d79b458ec52"
+    },
+    "B": {
+      "carfix": 1,
+      "source": "cars/frames/desktop-high/on/16-the-spring-west.jpg",
+      "sha256": "88b6e9ee87914d1be99bf4679c00ac6fe7acd989f4639b1b598af36d4d514cc6"
+    }
+  },
+  {
+    "sheet": "04.jpg",
+    "camera": "19-airport-kerb",
+    "A": {
+      "carfix": 1,
+      "source": "cars/frames/desktop-high/on/19-airport-kerb.jpg",
+      "sha256": "4b60af25f2f267b30524adc328487e70c5986fb85d4f20eb8495ac48f157bd45"
+    },
+    "B": {
+      "carfix": 0,
+      "source": "cars/frames/desktop-high/off/19-airport-kerb.jpg",
+      "sha256": "69732bc6d9771b71d50372f0fc50ee8c7ce0db50f8e3392f112f268d2bda3ee5"
+    }
+  },
+  {
+    "sheet": "05.jpg",
+    "camera": "05-jalan-gambier",
+    "A": {
+      "carfix": 0,
+      "source": "cars/frames/desktop-high/off/05-jalan-gambier.jpg",
+      "sha256": "d855ed80e7a67120cae630e3e88023b6e13bed2aafa3d1acfc0cd7fa71f152f1"
+    },
+    "B": {
+      "carfix": 1,
+      "source": "cars/frames/desktop-high/on/05-jalan-gambier.jpg",
+      "sha256": "287f561d7a65a4c215cda9e9048ec439508ef3cefc392aa146b3da5cdb602ec2"
+    }
+  },
+  {
+    "sheet": "06.jpg",
+    "camera": "18-saradise-a2-front",
+    "A": {
+      "carfix": 1,
+      "source": "cars/frames/desktop-high/on/18-saradise-a2-front.jpg",
+      "sha256": "75a096a614dfa878e1c0ac4ecd3983fe04774081d252e00f3a9d9822ee3e9469"
+    },
+    "B": {
+      "carfix": 0,
+      "source": "cars/frames/desktop-high/off/18-saradise-a2-front.jpg",
+      "sha256": "8895ce2400336b12808389f60aab2a4101a2b4fe275c3c046e462ac6726072c1"
+    }
+  },
+  {
+    "sheet": "07.jpg",
+    "camera": "17-saradise-d1-plaza",
+    "A": {
+      "carfix": 0,
+      "source": "cars/frames/desktop-high/off/17-saradise-d1-plaza.jpg",
+      "sha256": "d11bc8c4604200c2ac22970cd96b8e04d01e39847b2e43edd3343c4f11c031b9"
+    },
+    "B": {
+      "carfix": 1,
+      "source": "cars/frames/desktop-high/on/17-saradise-d1-plaza.jpg",
+      "sha256": "03cfc3a5ea781117654b7c6ef445ad0cd467d3dad36d6d814c5712b83f1f55dd"
+    }
+  }
+]
