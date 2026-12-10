@@ -20,6 +20,11 @@
 // is saved for buying one while the room's rent is paid (after the used kapcai only, and after the whole vehicle path).
 // E5a: the progression (`progression`): how many minutes of play buy a used kapcai, a taxi and a pickup at the rates
 // above, net of repairs and fuel, against section 3's curve (a used kapcai in the first hour, a taxi by about five).
+// E11a: airport work (`sampleAirportOffers`): the Arrival Hall queue's passengers from the kerb at their zone's fixed
+// fare, the queue's wait (`queueWait`: the flights as airport.ts lands them, the cars ahead) in place of the approach;
+// the queue's loop with the empty drive back to the kerb (`airportLoop`); deadline transfers from hotels near the six
+// places (the Departure Hall, the cruise and the show), each on time or not by its real-second deadline at road speeds;
+// and the income shares with airport work counted among the fares.
 // No browser: the same offers come out of the same data and tuning file, so two builds can be compared exactly.
 // tests/unit/economy-sim.test.ts holds the result to the plan's curve; E1b adds the rates on hire (play-hire.test.ts).
 // Usage: node tools/dev/earn-rate.ts [out.json]
@@ -50,6 +55,8 @@ import { conditionAfter, makeCargoOffers } from '../../src/play/cargo.ts';
 import type { CargoGroup } from '../../src/play/sites.ts';
 import type { DriveKind } from '../../src/vehicle/VehiclePhysics.ts';
 import { houseNeeds } from '../../src/play/home.ts';
+import { flightGap, KERB, passengerOffer, transferOffers, ZONES } from '../../src/play/airport.ts';
+import type { Zone } from '../../src/play/airport.ts';
 
 /**
  * What is assumed about the player (test settings, not prices). `speed` is E0's flat speed, kept to compare with;
@@ -182,7 +189,7 @@ export function incomeWithCargo(delivery: Rate, express: Rate, taxi: Rate, ride:
 /** `rating`: the passenger rating the taxi fares and rides are offered at (E3b; default the starting rating). */
 export function sampleOffers(rating: number = tuning('rating').start): Record<JobKind, TimedOffer[]> {
   const { landmarks, sites, hotels, malls, road } = loadWorld();
-  const out: Record<JobKind, TimedOffer[]> = { delivery: [], taxi: [], ride: [], express: [], cargo: [] };
+  const out: Record<JobKind, TimedOffer[]> = { delivery: [], taxi: [], ride: [], express: [], cargo: [], airport: [] };
   for (const id of FROM_PLACES) {
     const at = landmarks.find((l) => l.id === id);
     if (!at) throw new Error(`no landmark ${id}`);
@@ -379,6 +386,87 @@ export function incomeWithExpress(delivery: Rate, express: Rate, taxi: Rate, rid
   return { deliveriesAndExpress: pct(a), fares: pct(b), delivery: pct(delivery.perMinute / 2), express: pct(express.perMinute / 2), taxi: pct(taxi.perMinute / 2), ride: pct(ride.perMinute / 2) };
 }
 
+/**
+ * E11a: the mean real seconds from joining the taxi queue to a passenger, at a game hour: joined at a random moment
+ * between two landings, behind `queueMin`-`queueMax` cars (none: `head`, back after a zone A fare), each flight's
+ * `paxMin`-`paxMax` passengers taking the cars at the front (airport.ts `serve`). Many joins on one seeded generator.
+ */
+export function queueWait(hour = MIDDAY, head = false, joins = 4000): number {
+  const a = tuning('airport'), rand = rng(11);
+  const between = (lo: number, hi: number) => lo + Math.floor(rand() * (hi - lo + 1)) % (hi - lo + 1);
+  let total = 0;
+  for (let j = 0; j < joins; j++) {
+    let ahead = head ? 0 : between(a.queueMin, a.queueMax), wait = flightGap(hour, rand) * rand();
+    for (;;) {
+      const pax = between(a.paxMin, a.paxMax);
+      if (ahead < pax) break;
+      ahead -= pax;
+      wait += flightGap(hour, rand);
+    }
+    total += wait;
+  }
+  return total / joins;
+}
+
+/** E11a: the seeds of the queue's passengers sampled (one a landed flight). */
+const AIRPORT_SEEDS = Array.from({ length: 40 }, (_, k) => k + 1);
+
+/**
+ * E11a: airport work as the game offers it. `queue`: a landed flight's passenger for each seed, from the kerb at the
+ * zone's fixed fare, the queue's mean wait as its approach (no metres driven); `back`: the road seconds from each drop-off
+ * back to the kerb. `transfers`: the transfers from hotels near the six places at noon (the Departure Hall and the
+ * cruise) and at 18:00 (the Departure Hall and the fountain show), three seeds each.
+ */
+export function sampleAirportOffers(hour = MIDDAY): { queue: (TimedOffer & { back: number })[]; transfers: TimedOffer[]; wait: number; headWait: number } {
+  const { landmarks, sites, road } = loadWorld(), wait = queueWait(hour), headWait = queueWait(hour, true);
+  const length = (ax: number, az: number, bx: number, bz: number) => road(ax, az, bx, bz)?.length ?? null;
+  const queue: (TimedOffer & { back: number })[] = [];
+  for (const seed of AIRPORT_SEEDS) {
+    const o = passengerOffer({ id: seed, from: 'Kuala Lumpur', lands: 0, pax: 3 }, sites, { rand: rng(seed), road: length, nextId: seed });
+    if (!o) continue;
+    const trip = road(KERB.x, KERB.z, o.to.x, o.to.z)!, back = road(o.to.x, o.to.z, KERB.x, KERB.z);
+    queue.push({ ...o, approachSeconds: wait, tripSeconds: trip.seconds, back: back?.seconds ?? trip.seconds, screen: `kerb:${seed}` });
+  }
+  const transfers: TimedOffer[] = [];
+  for (const id of FROM_PLACES) {
+    const at = landmarks.find((l) => l.id === id)!;
+    for (const seed of SEEDS) for (const h of [MIDDAY, 18]) {
+      for (const o of transferOffers(sites, at.x, at.z, h, { rand: rng(seed), road: length, nextId: 1 })) {
+        // (each kind once a place and seed: the Departure Hall is offered at both hours)
+        if (h === 18 && o.transfer === 'departure') continue;
+        transfers.push({ ...o, approachSeconds: road(at.x, at.z, o.from.x, o.from.z)!.seconds, tripSeconds: road(o.from.x, o.from.z, o.to.x, o.to.z)!.seconds, screen: `${id}:${seed}:${h}` });
+      }
+    }
+  }
+  return { queue, transfers, wait, headWait };
+}
+
+/**
+ * E11a: the queue as a loop: wait, drive the passenger, drive back to the kerb empty, again. After a zone A fare the
+ * next wait is at the head of the queue (`headWait`). What a minute pays, and the share of the time spent waiting.
+ */
+export function airportLoop(s: ReturnType<typeof sampleAirportOffers>, crashEvery = PLAYER.crashEvery): { perMinute: number; perMinuteAfterRepairs: number; waitShare: number; backShare: number; kmPerMinute: number } {
+  let paid = 0, time = 0, waited = 0, backs = 0, repairs = 0, metres = 0, prevA = false;
+  s.queue.forEach((o, i) => {
+    const crash = (i + 1) % crashEvery === 0, w = prevA ? s.headWait : s.wait;
+    paid += payout({ offer: o, stage: 'dropoff', time: o.tripSeconds, crashes: crash ? 1 : 0 }).total;
+    if (crash) repairs += repairCost(damageFrom(PLAYER.crashSpeed));
+    time += w + o.tripSeconds + o.back + PLAYER.stopSeconds; waited += w; backs += o.back; metres += o.trip * 2;
+    prevA = o.zone === 'A';
+  });
+  return { perMinute: round((paid * 60) / time), perMinuteAfterRepairs: round(((paid - repairs) * 60) / time), waitShare: round(waited / time), backShare: round(backs / time), kmPerMinute: Math.round((metres / 1000 / time) * 60 * 1000) / 1000 };
+}
+
+/**
+ * E11a: section 3's sources with airport work counted among the fares (taxi, ride and airport, a third of the fares'
+ * time each), deliveries and express the other (35 %), cargo the third (25 %; with tours and tambang, none yet).
+ */
+export function incomeWithAirport(delivery: Rate, express: Rate, taxi: Rate, ride: Rate, cargo: Rate, airport: number): { deliveriesAndExpress: number; fares: number; cargo: number; airportOfFares: number } {
+  const a = (delivery.perMinute + express.perMinute) / 2, b = (taxi.perMinute + ride.perMinute + airport) / 3, c = cargo.perMinute, all = a + b + c;
+  const pct = (v: number) => Math.round((v / all) * 1000) / 10;
+  return { deliveriesAndExpress: pct(a), fares: pct(b), cargo: pct(c), airportOfFares: Math.round((airport / 3 / b) * 1000) / 10 };
+}
+
 /** E5a: a stage of play: the kinds of job taken in turn, each in the vehicle it needs, and what is left a minute. */
 export interface Stage { kinds: string[]; gross: number; net: number }
 
@@ -522,7 +610,23 @@ if (process.argv[1]?.replaceAll('\\', '/').endsWith('tools/dev/earn-rate.ts')) {
   };
   // E5b: the home: the room, terrace houses open, the house bought (on the path, and for a careful player)
   const home = { path: homeProgression(dealer.path), careful: homeProgression(dealer.careful) };
-  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating, hot, express: expressBlock, cargo: cargoBlock, dealer, home };
+  // E11a: airport work: the queue's fares (the wait in place of the approach), the queue as a loop (back to the kerb
+  // empty), transfers (on time by their real-second deadlines at road speeds), a round trip, and the income shares
+  const air = sampleAirportOffers(), queueRate = earningRate(air.queue), transferRate = earningRate(air.transfers);
+  const loop = airportLoop(air), night = { wait: Math.round(queueWait(2)), headWait: Math.round(queueWait(2, true)) };
+  const byZone = Object.fromEntries(ZONES.map((z: Zone) => { const q = air.queue.filter((o) => o.zone === z); return [z, { offers: q.length, trip: q.length ? Math.round(median(q.map((o) => o.trip))) : 0, rate: q.length ? earningRate(q).perMinute : 0 }]; }));
+  const byTransfer = Object.fromEntries((['departure', 'cruise', 'fountain'] as const).map((t) => {
+    const q = air.transfers.filter((o) => o.transfer === t);
+    return [t, { offers: q.length, trip: q.length ? Math.round(median(q.map((o) => o.trip))) : 0, onTime: q.filter((o) => o.tripSeconds <= (o.deadline ?? 0)).length, rate: q.length ? earningRate(q).perMinute : 0 }];
+  }));
+  const roundTrip = earningRate([...air.queue.filter((o) => o.zone === 'C'), ...air.transfers.filter((o) => o.transfer === 'departure')]);
+  const all6 = [delivery.perMinute, taxi.perMinute, ride.perMinute, express.perMinute, cargo.perMinute, loop.perMinute].sort((p, q) => p - q);
+  const airport = {
+    wait: Math.round(air.wait), headWait: Math.round(air.headWait), night, queue: queueRate, byZone, loop, transfers: transferRate, byTransfer, roundTrip: roundTrip.perMinute,
+    fuelLoop: fuelPerMinute('hatch', loop.kmPerMinute), vsMedian: round(loop.perMinute / ((all6[2] + all6[3]) / 2)), queueVsMedian: round(queueRate.perMinute / ((all6[2] + all6[3]) / 2)),
+    income: incomeWithAirport(delivery, express, taxi, ride, cargo, roundTrip.perMinute), incomeLoop: incomeWithAirport(delivery, express, taxi, ride, cargo, loop.perMinute),
+  };
+  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating, hot, express: expressBlock, cargo: cargoBlock, dealer, home, airport };
   console.log(JSON.stringify(result, null, 1));
   if (process.argv[2]) writeFileSync(process.argv[2], `${JSON.stringify(result, null, 1)}\n`);
 }

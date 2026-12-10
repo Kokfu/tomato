@@ -2,14 +2,14 @@
 // one for this session and one in the saved progress ("in all"); the phone's Wallet shows both.
 
 /** Everything money can come from, in the order the Wallet lists it. 'earlier': earned before there was a ledger. */
-export const INCOME = ['delivery', 'taxi', 'ride', 'express', 'cargo', 'courier', 'tour', 'ferry', 'photo', 'trials', 'stories', 'earlier'] as const;
+export const INCOME = ['delivery', 'taxi', 'ride', 'express', 'cargo', 'airport', 'courier', 'tour', 'ferry', 'photo', 'trials', 'stories', 'earlier'] as const;
 /** Everything money can go on. 'earlier': spent before there was a ledger. */
 export const SPENDING = ['souvenirs', 'repair', 'fuel', 'upgrades', 'paint', 'clothes', 'hire', 'vehicles', 'home', 'upkeep', 'fines', 'trials', 'earlier'] as const;
 export type IncomeCategory = (typeof INCOME)[number];
 export type SpendCategory = (typeof SPENDING)[number];
 
 export const INCOME_LABEL: Record<IncomeCategory, string> = {
-  delivery: 'Food delivery', taxi: 'Taxi fares', ride: 'E-hail rides', express: 'Kapcai express', cargo: 'Pickup cargo', courier: 'Courier rounds', tour: 'Tours', ferry: 'River ferry', photo: 'Photographs', trials: 'Time trials', stories: 'Stories & commissions', earlier: 'Before the Wallet',
+  delivery: 'Food delivery', taxi: 'Taxi fares', ride: 'E-hail rides', express: 'Kapcai express', cargo: 'Pickup cargo', airport: 'Airport', courier: 'Courier rounds', tour: 'Tours', ferry: 'River ferry', photo: 'Photographs', trials: 'Time trials', stories: 'Stories & commissions', earlier: 'Before the Wallet',
 };
 export const SPENDING_LABEL: Record<SpendCategory, string> = {
   souvenirs: 'Studio prints', repair: 'Repairs', fuel: 'Fuel', upgrades: 'Upgrades', paint: 'Paint', clothes: 'Clothes', hire: 'Vehicle hire', vehicles: 'Vehicles bought', home: 'Home', upkeep: 'Road tax', fines: 'Fines', trials: 'Time trial entries', earlier: 'Before the Wallet',

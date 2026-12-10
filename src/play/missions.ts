@@ -9,11 +9,14 @@ import { tuning } from './economy.ts';
 import { isClean, lowNear, nearFactor, shortOnly, streakBonus } from './rating.ts';
 import type { HotKind } from './hotspots.ts';
 import type { SurgeWhy } from './rides.ts';
+import type { TransferTo, Zone } from './airport.ts';
 import { CARGO_GROUPS } from './sites.ts';
 import type { Site } from './sites.ts';
 
-export type JobKind = 'delivery' | 'taxi' | 'ride' | 'express' | 'cargo';
-export const JOB_KINDS: readonly JobKind[] = ['delivery', 'taxi', 'ride', 'express', 'cargo'];
+export type JobKind = 'delivery' | 'taxi' | 'ride' | 'express' | 'cargo' | 'airport';
+export const JOB_KINDS: readonly JobKind[] = ['delivery', 'taxi', 'ride', 'express', 'cargo', 'airport'];
+/** The kinds paid by the kilometre (E11a: airport work is paid by its zone, or a transfer's own fare: airport.ts). */
+export type MeterKind = Exclude<JobKind, 'airport'>;
 
 export interface Offer {
   /** The Jalan China short round (see `starterOpen`). */
@@ -44,6 +47,16 @@ export interface Offer {
   /** E4b, cargo: the load's units (1 to `cargo.maxUnits`; its pay is in `fare`), and a dawn market run (x1.3 in `fare`). */
   units?: number;
   dawn?: boolean;
+  /**
+   * E11a, airport work (airport.ts): the zone of a fixed fare (the queue's, a Departure Hall transfer's), the place the
+   * queue's passenger flew in from; a deadline transfer's destination, its deadline in real seconds from the pick-up and
+   * its on-time bonus.
+   */
+  zone?: Zone;
+  flight?: string;
+  transfer?: TransferTo;
+  deadline?: number;
+  bonus?: number;
 }
 
 export interface Job {
@@ -76,6 +89,8 @@ export const FROM: Record<JobKind, readonly string[]> = {
   express: ['food'],
   // (E4b: cargo runs are offered by cargo.ts, from services.json's hardware shops, markets and freight yards)
   cargo: ['cargo'],
+  // (E11a: the queue's passengers come from the Arrival Hall kerb, transfers' travellers from hotels: airport.ts)
+  airport: ['stay'],
 };
 export const TO: Record<JobKind, readonly string[]> = {
   delivery: ['stay', 'office', 'school', 'care', 'shop'], taxi: ['stay', 'sight', 'care', 'shop', 'worship', 'office', 'landmark'],
@@ -83,6 +98,8 @@ export const TO: Record<JobKind, readonly string[]> = {
   express: ['stay', 'office', 'school', 'care', 'shop'],
   // (E4b: homes, shops and restaurants)
   cargo: ['flats', 'terrace', 'shop', 'food'],
+  // (E11a: airport.ts `PASSENGER_TO`, and the transfers' three destinations)
+  airport: ['stay', 'office', 'shop', 'care', 'sight', 'landmark'],
 };
 
 /**
@@ -115,7 +132,7 @@ export function paidKm(tripMetres: number): number {
  * Fare by road distance: a flag-fall plus a rate per kilometre, tapered above 5 km (`taper` false: night 2's fare, for
  * `?econ=0`). A ride's surge comes on top.
  */
-export function fareFor(kind: JobKind, tripMetres: number, taper = true): number {
+export function fareFor(kind: MeterKind, tripMetres: number, taper = true): number {
   const { base, perKm } = tuning('fares')[kind];
   return sen(base + perKm * (taper ? paidKm(tripMetres) : Math.max(0, tripMetres) / 1000));
 }
@@ -136,7 +153,10 @@ export function parTime(tripMetres: number, kind?: JobKind): number {
  * tip raised by `skill.streakTip` (0, the default: no streak counted).
  */
 export function payout(job: Job, streak = 0): Payout {
-  const p = basePayout(job), bonus = streakBonus(streak, isClean(p.onTime, job.crashes));
+  const p = basePayout(job);
+  // (E11a: a transfer's on-time bonus is a fixed sum, not a tip a streak raises)
+  if (job.offer.transfer) return { ...p, streak: 0 };
+  const bonus = streakBonus(streak, isClean(p.onTime, job.crashes));
   if (!(bonus > 0) || !(p.tip > 0)) return { ...p, streak: 0 };
   const tip = sen(p.tip * (1 + bonus));
   return { fare: p.fare, tip, total: sen(p.fare + tip), onTime: p.onTime, streak: bonus };
@@ -144,6 +164,11 @@ export function payout(job: Job, streak = 0): Payout {
 
 function basePayout(job: Job): Omit<Payout, 'streak'> {
   const { offer } = job, par = parTime(offer.trip, offer.kind);
+  // (E11a: a deadline transfer pays its fare, and its on-time bonus when reached inside the deadline; no tip)
+  if (offer.transfer) {
+    const onTime = job.time <= (offer.deadline ?? Infinity), bonus = onTime ? Math.max(0, offer.bonus ?? 0) : 0;
+    return { fare: offer.fare, tip: bonus, total: sen(offer.fare + bonus), onTime };
+  }
   // (E4b: a cargo run pays its fare times the load's condition, no tip; the par says only whether it was on time)
   if (offer.kind === 'cargo') {
     const c = job.condition ?? 1, total = sen(offer.fare * Math.min(1, Math.max(0, Number.isFinite(c) ? c : 0)));
@@ -207,7 +232,7 @@ export interface OfferOptions {
  * Up to three offers of one kind from where the player is: a short one close by, a middling one and a long one. Each
  * is checked on the road network, so every offer can be driven.
  */
-export function makeOffers(kind: JobKind, sites: readonly Site[], x: number, z: number, o: OfferOptions): Offer[] {
+export function makeOffers(kind: MeterKind, sites: readonly Site[], x: number, z: number, o: OfferOptions): Offer[] {
   const from = sites.filter((s) => FROM[kind].includes(s.group)), to = sites.filter((s) => TO[kind].includes(s.group));
   const out: Offer[] = [], used = new Set<Site>();
   let id = o.nextId ?? 1;
@@ -311,6 +336,13 @@ export function readJob(raw: unknown): Job | null {
   const units = offer.kind === 'cargo' ? offer.units : undefined;
   if (offer.kind === 'cargo' && !(Number.isInteger(units) && units! >= 1 && units! <= tuning('cargo').maxUnits)) return null;
   if (offer.kind !== 'cargo' && (offer.units !== undefined || offer.dawn !== undefined)) return null;
+  // (E11a: only airport work has a zone, a flight or a transfer; a transfer has its deadline and bonus, a queue fare its flight)
+  const airport = offer.kind === 'airport';
+  if (!airport && (offer.zone !== undefined || offer.flight !== undefined || offer.transfer !== undefined || offer.deadline !== undefined || offer.bonus !== undefined)) return null;
+  if (airport && (via || offer.starter || offer.soup || offer.passenger)) return null;
+  if (offer.zone !== undefined && !['A', 'B', 'C'].includes(offer.zone)) return null;
+  if (offer.transfer !== undefined && (!['departure', 'cruise', 'fountain'].includes(offer.transfer) || !within(offer.deadline, 1e5) || !within(offer.bonus, 100))) return null;
+  if (airport && offer.transfer === undefined && (!offer.zone || typeof offer.flight !== 'string')) return null;
   const why = Array.isArray(offer.surgeWhy) ? offer.surgeWhy.filter((w): w is SurgeWhy => ['rain', 'night', 'rush', 'hotel', 'mall', 'closing'].includes(w as string)).slice(0, 5) : undefined;
   if (via && (!within(offer.firstLeg,offer.trip) || (offer.kind === 'delivery' && !['hot','fragile'].includes(offer.priority ?? '')))) return null;
   // (E3b: a level from 1 to the top one, kept to say so on the job card; its share is already in the fare)
@@ -324,5 +356,8 @@ export function readJob(raw: unknown): Job | null {
       approach:offer.approach,trip:offer.trip,fare:offer.fare, ...(level ? { level } : {}),
       ...(offer.kind === 'express' && within(offer.lanes, offer.trip) ? { lanes: offer.lanes } : {}),
       ...(offer.kind === 'cargo' ? { units, ...(offer.dawn === true ? { dawn: true } : {}) } : {}),
+      ...(airport && offer.zone ? { zone: offer.zone } : {}),
+      ...(airport && offer.transfer === undefined ? { flight: offer.flight!.slice(0, 40) } : {}),
+      ...(airport && offer.transfer ? { transfer: offer.transfer, deadline: offer.deadline, bonus: offer.bonus } : {}),
       ...(offer.kind === 'ride' ? { surge: offer.surge ?? 1, surgeWhy: why ?? [] } : {})} };
 }

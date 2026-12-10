@@ -7,6 +7,7 @@
     "cargo": { "base": 6, "perKm": 3.5, "perLoadUnit": 2, "dawnFactor": 1.3, "dawnFromHour": 5, "dawnToHour": 8 },
     "courier": { "perDrop": 2.5, "perKm": 1.5, "roundBonus": 0.25, "dropsMin": 3, "dropsMax": 5 },
     "tour": { "base": 12, "perStop": 4, "stops": 3 },
+    "airport": { "zoneA": 13, "zoneB": 21, "zoneC": 29, "onTimeDeparture": 5, "onTimeShow": 4 },
     "taper": { "fromKm": 5, "rate": 0.6667 }
   },
   "tips": {
@@ -15,6 +16,7 @@
     "ride": 0.15,
     "express": 0.6,
     "tour": 0.3,
+    "airport": 0.15,
     "perCrash": 0.2,
     "par": { "seconds": 25, "metresPerSecond": 7 },
     "expressPar": { "seconds": 15, "metresPerSecond": 9 }
@@ -35,6 +37,13 @@
     "downpourRain": 0.5, "stopM": 1200, "stops": 3, "downpourSeconds": 90, "downpourTripMin": 500, "downpourTripMax": 2000, "retrySeconds": 5,
     "closingHour": 22, "closing": 1.25, "mallM": 3000, "malls": 2, "closingMin": 3, "closingMax": 4, "closingSeconds": 120,
     "closingTripMin": 800, "closingTripMax": 3200, "tries": 6, "approachStretch": 2
+  },
+  "airport": {
+    "zoneAKm": 4, "zoneBKm": 7, "zoneCKm": 10.5, "weightA": 0.3, "weightB": 0.3, "weightC": 0.4, "stretch": 1.6, "tries": 6,
+    "flightSeconds": 150, "flightSpread": 0.3, "nightFlights": 2, "nightFrom": 23, "nightTo": 6, "paxMin": 2, "paxMax": 4, "board": 4, "landedSeconds": 45,
+    "queueMin": 1, "queueMax": 3, "returnSeconds": 240,
+    "deadlinePace": 9, "deadlineExtra": 60, "cruiseFrom": 12, "cruiseTo": 17.5, "fountainFrom": 17.5, "fountainTo": 20.5,
+    "hotelM": 1200, "showTripMin": 800, "showTripMax": 6000
   },
   "fuel": {
     "hatch": { "rangeKm": 20, "perKm": 0.4 },

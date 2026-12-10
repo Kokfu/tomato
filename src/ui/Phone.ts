@@ -7,11 +7,13 @@
 // nearest of that kind by road.
 // E1b (`hire`): a vehicle on hire shows its meter on the home screen and in the Vehicles app.
 // E5b (`home`): a fifth app, Home (renting, buying, sleeping, the way home); "Bring it home" in the Vehicles app.
+// E11a (`airportJobs`): a Jobs row, Airport: the taxi queue at the Arrival Hall, the arrivals board, deadline transfers.
 // DOM and text only: what the buttons do lives in src/play/Play.ts.
 import type { JobKind } from '../play/missions.ts';
 import type { WorkshopView } from '../play/workshopDesk.ts';
 import type { DealerView } from '../play/dealerDesk.ts';
 import type { HomeView } from '../play/homeDesk.ts';
+import type { AirportView } from '../play/airportDesk.ts';
 import { STAMP_REWARD, type Stamp } from '../play/passport.ts';
 import { VERSES, verseText, type VerseBook } from '../play/streetVerse.ts';
 import { echoes } from '../play/streetEcho.ts';
@@ -73,6 +75,8 @@ export interface PhoneStatus {
   } | null;
   /** E5b: the Home app (null with `?home=0`). */
   home?: HomeView | null;
+  /** E11a: the Airport screen, a Jobs row (null with `?airportJobs=0`). */
+  airport?: AirportView | null;
 }
 
 import type { AdventureView } from './AdventureView.ts';
@@ -134,6 +138,8 @@ export interface PhoneHost {
   findKapcai?(): void;
   /** E4b: a walking route to the nearest parked pickup. */
   findPickup?(): void;
+  /** E11a: the GPS (or a walking route) to the Arrival Hall kerb. */
+  toKerb?(): void;
   /** E1a: "Find the nearest..." is on the Map app. */
   places: boolean;
   /** E1a: the kinds of place, with how far the nearest is ('' while the places load). */
@@ -226,7 +232,7 @@ export class Phone {
         this.nearbyChild = null;
         this.show('nearby');
       }
-      else if (this.host.apps && (this.screen === 'delivery' || this.screen === 'taxi' || this.screen === 'ride' || this.screen === 'express' || this.screen === 'cargo')) this.show('jobs');
+      else if (this.host.apps && (this.screen === 'delivery' || this.screen === 'taxi' || this.screen === 'ride' || this.screen === 'express' || this.screen === 'cargo' || this.screen === 'airport')) this.show('jobs');
       else this.show(this.screen === 'find' ? 'map' : this.screen === 'workshop' || this.screen === 'dealer' ? 'garage' : 'home');
       this.confirmHome = '';
     });
@@ -281,7 +287,7 @@ export class Phone {
   refresh(): void {
     // (not the find screen: a search may be under way on it, and nothing on it shows money or the job)
     if (!this.open || this.screen === 'find') return;
-    if (this.screen === 'delivery' || this.screen === 'taxi' || this.screen === 'ride' || this.screen === 'express' || this.screen === 'cargo') {
+    if (this.screen === 'delivery' || this.screen === 'taxi' || this.screen === 'ride' || this.screen === 'express' || this.screen === 'cargo' || this.screen === 'airport') {
       const status = this.host.status();
       if (!status.job) { this.money.textContent = status.money; return; }
     }
@@ -299,6 +305,36 @@ export class Phone {
       if (sub) sub.textContent = ownedSub(o);
     }
   }
+
+  /**
+   * E11a: a second passed at the airport: the board's countdowns and the queue's line change in place (a redraw would
+   * drop the transfers listed below them), and the Jobs app's Airport row.
+   */
+  boardTick(): void {
+    if (!this.open || (this.screen !== 'airport' && this.screen !== 'jobs')) return;
+    const a = this.host.status().airport;
+    if (!a) return;
+    if (this.screen === 'jobs') { const sub = this.body.querySelector('#ph-airport .ph-sub'); if (sub) sub.textContent = a.line; return; }
+    this.body.querySelector('#ph-board')?.replaceWith(this.board(a));
+    const q = this.body.querySelector('#ph-queue');
+    if (q) q.textContent = a.queue;
+    const k = this.body.querySelector('#ph-to-kerb .ph-sub');
+    if (k) k.textContent = this.kerbSub(a);
+  }
+
+  /** E11a: the arrivals board ("From Kuala Lumpur · lands in 1:40"). */
+  private board(a: AirportView): HTMLElement {
+    const b = el('div', 'ph-note ph-board');
+    b.id = 'ph-board';
+    b.append(el('b', '', 'Arrivals'));
+    for (const f of a.board) {
+      const line = el('div', `ph-flight${f.landed ? ' landed' : ''}`, `From ${f.from} · ${f.when}`);
+      line.dataset.id = String(f.id);
+      b.append(line);
+    }
+    return b;
+  }
+  private kerbSub(a: AirportView): string { return a.kerb === 'here' ? 'You are at the kerb' : `Kuching International Airport · ${a.kerb}`; }
 
   /** E3c: a burst of hot-spot requests began or ended: the rides screen, if open with no job in hand, is drawn again. */
   hotChanged(): void {
@@ -372,6 +408,7 @@ export class Phone {
       this.row('Taxi fares', st.taxiBlock || 'Collect a passenger, drive them there.', 'ph-taxi', () => this.show('taxi')),
       ...(st.express ? [this.row('Kapcai express', st.express.block || (st.express.district ? `Old town back lanes · you are in ${st.express.district}` : 'Old town back lanes · ride to the old town'), 'ph-express', () => this.show('express'))] : []),
       ...(st.cargo ? [this.row('Pickup cargo', st.cargo.block || st.cargo.dawn || 'Hardware, markets, freight · a heavy, careful drive', 'ph-cargo', () => this.show('cargo'))] : []),
+      ...(st.airport ? [this.row('Airport', st.airport.line, 'ph-airport', () => this.show('airport'))] : []),
       ...(st.ride ? [this.row('E-hail rides', st.ride.block || (st.ride.hot ? `Any car · ${st.ride.hot}` : st.ride.surge ? `Any car · surge ${st.ride.surge} now` : 'Any car · no surge just now'), 'ph-ride', () => this.show('ride'))] : []),
     ];
   }
@@ -1276,8 +1313,27 @@ export class Phone {
       return;
     }
     // job offers
-    this.title.textContent = screen === 'taxi' ? 'Taxi fares' : screen === 'ride' ? 'E-hail rides' : screen === 'express' ? 'Kapcai express' : screen === 'cargo' ? 'Pickup cargo' : 'Food delivery';
+    this.title.textContent = screen === 'taxi' ? 'Taxi fares' : screen === 'ride' ? 'E-hail rides' : screen === 'express' ? 'Kapcai express' : screen === 'cargo' ? 'Pickup cargo' : screen === 'airport' ? 'Airport' : 'Food delivery';
+    // E11a: the airport's board and queue come first, whatever is in hand; the transfers are the offers below
+    if (screen === 'airport') {
+      const a = st.airport;
+      if (!a) { body.append(el('div', 'ph-note', 'Airport work is off.')); return; }
+      const q = el('div', 'ph-note', a.queue);
+      q.id = 'ph-queue';
+      body.append(q);
+      if (a.kerb !== 'here' && this.host.toKerb) body.append(this.row('Go to the Arrival Hall kerb', this.kerbSub(a), 'ph-to-kerb', () => { this.host.toKerb!(); this.toggle(false); }, !st.job));
+      body.append(this.board(a));
+      const fares = el('div', 'ph-note', a.fares);
+      fares.id = 'ph-zones';
+      body.append(fares);
+      if (!st.job) {
+        const t = el('div', 'ph-note', 'Transfers: a traveller at a hotel near you, against the clock in real seconds. On time pays a bonus; late pays without it and costs 0.1 star.');
+        t.id = 'ph-transfers';
+        body.append(t);
+      }
+    }
     if (st.job) { body.append(el('div', 'ph-note', 'Finish or give up the job in hand first.')); return; }
+    if (screen === 'airport' && st.airport?.block) { const b = el('div', 'ph-note', st.airport.block); b.id = 'ph-airport-block'; body.append(b); return; }
     if (screen === 'taxi' && st.taxiBlock) {
       body.append(el('div', 'ph-note', st.taxiBlock));
       if (st.taxiNear !== null) body.append(this.row('Show the way to a taxi', `About ${Math.max(10, Math.round(st.taxiNear / 10) * 10)} m`, 'ph-find-taxi', () => { this.host.findTaxi(); this.toggle(false); }, true));
@@ -1336,7 +1392,7 @@ export class Phone {
       wait.remove();
       // (E3c: the note on a burst only when one of its requests is in the list)
       if (!list.some((o) => o.hot)) body.querySelector('#ph-hot')?.remove();
-      if (!list.length) { body.append(el('div', 'ph-note', 'No jobs near here just now. Try again somewhere else.')); return; }
+      if (!list.length) { body.append(el('div', 'ph-note', screen === 'airport' ? 'No traveller at a hotel near here needs a transfer just now.' : 'No jobs near here just now. Try again somewhere else.')); return; }
       let soup = false;
       if (this.host.apps && screen === 'delivery') {
         const select = this.row('Carry a bowl of laksa','Full tip at any pace if you avoid collisions after pickup.','ph-soup',() => {

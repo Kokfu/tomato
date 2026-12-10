@@ -27,10 +27,12 @@ const SPEC = {
     cargo: { ...fare, perLoadUnit: price, dawnFactor: factor, dawnFromHour: hour, dawnToHour: hour },
     courier: { perDrop: price, perKm: price, roundBonus: share, dropsMin: count, dropsMax: count },
     tour: { base: price, perStop: price, stops: count },
+    // (E11a: the Arrival Hall queue's fixed fare by zone, and the deadline transfers' on-time bonuses)
+    airport: { zoneA: price, zoneB: price, zoneC: price, onTimeDeparture: price, onTimeShow: price },
     // E3a: above `fromKm` of trip the rate a km falls to `rate` of itself, for every kind (owner, 2026-11-29)
     taper: { fromKm: num(0.5, 100), rate: num(0.1, 1) },
   },
-  tips: { delivery: share, taxi: share, ride: share, express: share, tour: share, perCrash: share, par, expressPar: par },
+  tips: { delivery: share, taxi: share, ride: share, express: share, tour: share, airport: share, perCrash: share, par, expressPar: par },
   // E3a: the e-hail surge (src/play/rides.ts): rain by its strength from `rainFrom`, the hours (a window may wrap past
   // midnight), near a hotel or mall within `nearM`; a ride of `shortKm` or less in the rain at most `rainShortCap`
   surge: {
@@ -73,6 +75,13 @@ const SPEC = {
     downpourRain: share, stopM: num(50, 10_000), stops: count, downpourSeconds: num(5, 1200), downpourTripMin: num(80, 20_000), downpourTripMax: num(80, 20_000), retrySeconds: num(0.25, 600),
     closingHour: hour, closing: factor, mallM: num(50, 20_000), malls: count, closingMin: count, closingMax: count, closingSeconds: num(5, 1200),
     closingTripMin: num(80, 20_000), closingTripMax: num(80, 20_000), tries: count, approachStretch: num(1, 10),
+  },
+  airport: {
+    zoneAKm: num(0.5, 50), zoneBKm: num(0.5, 50), zoneCKm: num(0.5, 50), weightA: share, weightB: share, weightC: share, stretch: num(1, 5), tries: count,
+    flightSeconds: num(10, 3600), flightSpread: num(0, 0.9), nightFlights: num(1, 10), nightFrom: hour, nightTo: hour, paxMin: count, paxMax: count, board: count, landedSeconds: num(0, 600),
+    queueMin: num(0, 20), queueMax: num(0, 20), returnSeconds: num(0, 3600),
+    deadlinePace: num(1, 50), deadlineExtra: num(0, 600), cruiseFrom: hour, cruiseTo: hour, fountainFrom: hour, fountainTo: hour,
+    hotelM: num(50, 20_000), showTripMin: num(80, 20_000), showTripMax: num(80, 20_000),
   },
   fuel: {
     hatch: tank, kapcai: tank, pickup: tank, taxi: tank, saloon: tank, suv: tank,
@@ -166,6 +175,14 @@ export function parseEconomy(data: unknown): Economy {
   check(fuel.hireMin <= fuel.hireMax, 'fuel.hireMin must not pass hireMax');
   check(fuel.can.share + fuel.lowShare <= 1, 'a fuel can must fit in a tank that is low');
   check(e.home.roomPerDay <= e.home.housePerDay && e.home.roomParking <= e.home.houseParking, 'a room may not cost more a day, nor park more, than a terrace house');
+  const air = e.airport, zones = fares.airport;
+  check(air.zoneAKm < air.zoneBKm && air.zoneBKm < air.zoneCKm, 'the airport zones must run outward: zoneAKm < zoneBKm < zoneCKm');
+  check(zones.zoneA <= zones.zoneB && zones.zoneB <= zones.zoneC, 'an airport zone farther out may not cost less');
+  check(air.weightA + air.weightB + air.weightC > 0, 'at least one airport zone must be drawn (weightA + weightB + weightC > 0)');
+  check(air.paxMin <= air.paxMax && air.queueMin <= air.queueMax, 'airport.paxMin and queueMin must not pass paxMax and queueMax');
+  check(air.cruiseFrom < air.cruiseTo && air.fountainFrom < air.fountainTo, 'each transfer window must end after it begins');
+  check(air.cruiseTo <= 17.5 && air.fountainTo <= 20.5, 'the cruise leaves at 17:30 and the fountain show starts at 20:30: no transfer is offered after them');
+  check(air.showTripMin < air.showTripMax, 'airport.showTripMin must be less than showTripMax');
   check(Math.max(...Object.values(e.dealer.car)) === 1 && Math.max(...Object.values(e.dealer.moto)) === 1, 'every dealer must stock at least one kind (a share of 1 in dealer.car and dealer.moto)');
   return e;
 }

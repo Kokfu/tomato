@@ -4,7 +4,7 @@
 // the curve of section 3 once the other jobs, fuel and rent exist.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bestOfScreens, DAWN, earningRate, EXPRESS_PACE, homeProgression, hotSession, incomeShares, incomeWithCargo, incomeWithExpress, longTrip, PLAYER, progression, sampleCargoOffers, sampleExpressOffers, sampleHotOffers, sampleOffers } from '../../tools/dev/earn-rate.ts';
+import { airportLoop, bestOfScreens, DAWN, earningRate, sampleAirportOffers, EXPRESS_PACE, homeProgression, hotSession, incomeShares, incomeWithCargo, incomeWithExpress, longTrip, PLAYER, progression, sampleCargoOffers, sampleExpressOffers, sampleHotOffers, sampleOffers } from '../../tools/dev/earn-rate.ts';
 import { cargoFare, conditionAfter } from '../../src/play/cargo.ts';
 import { damageFrom } from '../../src/play/crash.ts';
 import { expressPar, inOldTown } from '../../src/play/express.ts';
@@ -284,4 +284,26 @@ test('E5b, a finding for E8: the room\'s rent takes about a third of what a minu
   near(home.minutes.houseAfterKapcai, 4538, 'minutes to the house, after the used kapcai');
   near(home.minutes.houseAfterVehicles, 6711, 'minutes to the house, after the kapcai, taxi and pickup');
   assert.ok(home.minutes.houseAfterKapcai > home.plan.houseBy[1] * 1.25, 'if this fails, the curve is met: replace this finding with the curve');
+});
+
+// ---- E11a: work at the airport ----------------------------------------------------------------------------------------
+const air = sampleAirportOffers(), queueRate = earningRate(air.queue), loop = airportLoop(air), transferRate = earningRate(air.transfers);
+const median5 = [delivery.perMinute, taxi.perMinute, earningRate(offers.ride).perMinute, earningRate(sampleExpressOffers()).perMinute, cargo.perMinute].sort((p, q) => p - q)[2];
+
+test('E11a: a queue fare from the Arrival Hall pays about the median kind a minute (wait included), never above 1.5x it; every zone comes', () => {
+  assert.ok(air.queue.length >= 36, `${air.queue.length} passengers`);
+  assert.deepEqual([...new Set(air.queue.map((o) => o.zone))].sort(), ['A', 'B', 'C']);
+  within(queueRate.perMinute, median5, median5, 'queue fares, RM a minute');
+  assert.ok(queueRate.perMinute <= 1.5 * median5, `${queueRate.perMinute} against ${median5}`);
+  // (the wait is driven by landed flights: about one flight's gap by day, two at night)
+  assert.ok(air.wait > 60 && air.wait < 3 * tuning('airport').flightSeconds, `${air.wait} s`);
+  assert.ok(air.headWait < air.wait);
+});
+
+test('E11a: transfers are on time at road speeds and pay under 1.5x the median; a finding for E8: the queue as a loop (empty back to the kerb) pays about 0.6x (measured 2026-12-10: 1.15 against 2.0)', () => {
+  assert.ok(air.transfers.length >= 36, `${air.transfers.length} transfers`);
+  assert.deepEqual([...new Set(air.transfers.map((o) => o.transfer))].sort(), ['cruise', 'departure', 'fountain']);
+  assert.ok(air.transfers.every((o) => o.tripSeconds <= (o.deadline ?? 0)), 'a careful driver makes every deadline');
+  assert.ok(transferRate.perMinute <= 1.5 * median5 && transferRate.perMinute >= 0.6 * median5, `${transferRate.perMinute}`);
+  within(loop.perMinute, 1.15, 1.15, 'the queue loop, RM a minute (pinned: fails once E8 moves it)');
 });
