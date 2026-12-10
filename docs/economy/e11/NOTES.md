@@ -171,7 +171,7 @@ the `airport` block; day, level 0, the five kinds as E5b left them)
 ## E11b: Kuching Sentral
 
 Branch `claude/econ-e11b-sentral-9f5b24` (worktree `econ-e11b-sentral-9f5b24`), from `night/city-realism-2` at
-`29d8b402` (E11a merged). Status: **DONE** in `COMMIT` (local; not merged or pushed). One session.
+`29d8b402` (E11a merged). Status: **DONE** in `f047db5d` (local; not merged or pushed). One session.
 
 **What a player sees** (flag `sentral`, on by default; off with `?econ=0` or `?sentral=0`)
 - Kuching Sentral is mapped: OSM node 4394277355 (amenity=bus_station, "Kuching Sentral") at world (-1320, 8467), the
