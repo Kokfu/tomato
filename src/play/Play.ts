@@ -82,6 +82,7 @@ import { getFlags } from '../flags.ts';
 import { FINDABLE, SERVICE_KINDS, ServiceGrid, describeService, nearestByRoad, nearestStraight, parseServices } from './services.ts';
 import type { ServiceGroup, ServicePlace, ServicePlaces } from './services.ts';
 import { canCarry, surgeFor, surgeLabel, surgeOffer, surgeText } from './rides.ts';
+import { districtOf, expressBlock, inOldTown, makeExpressOffers } from './express.ts';
 import { HOT_WORD, burst, burstRequests, hotClock, hotOffers, hotStep, live, spotSite, spotsNear, takeRequest, timeLeft, tried } from './hotspots.ts';
 import type { Burst, HotKind } from './hotspots.ts';
 
@@ -134,11 +135,11 @@ const NEAR_R = 400, NEAR_MAX = 24;
 const FIND_ROUTES = 6;
 /** E1a: after services.json fails to load, the minimap's lookup asks for it again only after this many seconds. */
 const SERVICES_RETRY = 30;
-const JOB_TITLE: Record<JobKind, string> = { delivery: 'Food delivery', taxi: 'Taxi fare', ride: 'E-hail ride' };
+const JOB_TITLE: Record<JobKind, string> = { delivery: 'Food delivery', taxi: 'Taxi fare', ride: 'E-hail ride', express: 'Kapcai express' };
 /** E3b: the harsh stop is measured over windows of at least this many game seconds (rating.ts `harshBrake`). */
 const BRAKE_WINDOW = 0.2;
 /** E3b: each kind's skill, as the toasts and the phone name it ("Ride level 2"). */
-const SKILL_NAME: Record<JobKind, string> = { delivery: 'Delivery', taxi: 'Taxi', ride: 'Ride' };
+const SKILL_NAME: Record<JobKind, string> = { delivery: 'Delivery', taxi: 'Taxi', ride: 'Ride', express: 'Express' };
 /** Parked vehicles become walls for the walking player within this distance; the driven vehicle tests boxes within `HIT`. */
 const WALLS = 6, WALL_RANGE = 14, HIT = 9;
 /** Street cars: a borrowed vehicle left standing is forgotten beyond this distance (m) from the player. */
@@ -231,6 +232,8 @@ export class Play {
   private readonly hireOn = getFlags().hire;
   /** E3a: e-hail rides in any car (`?ride=0`: off). */
   private readonly rideOn = getFlags().ride;
+  /** E4a: kapcai express runs in the old town (`?express=0`: off). */
+  private readonly expressOn = getFlags().express;
   /** E3b: the passenger rating shapes offers; skill levels per kind; streaks (`?rating=0`: off, E3a's game). */
   private readonly ratingOn = getFlags().rating;
   /** E3b: the vehicle's last sample on a rated drop-off leg, for the harsh stop (game seconds). */
@@ -521,6 +524,7 @@ export class Play {
       cancelJob: () => this.cancelJob(),
       showRoute: () => this.route(),
       findTaxi: () => this.findTaxi(),
+      findKapcai: () => this.findTaxi('kapcai'),
       places: this.servicesOn,
       placeKinds: () => this.placeKinds(),
       findNearest: (group) => this.findNearest(group as ServiceGroup),
@@ -566,8 +570,8 @@ export class Play {
   }
 
   /** Totals shown by tests and the phone. */
-  get stats(): { delivery: number; taxi: number; ride: number; earned: number } {
-    return { delivery: this.book.jobs.delivery, taxi: this.book.jobs.taxi, ride: this.book.jobs.ride, earned: this.book.earned };
+  get stats(): { delivery: number; taxi: number; ride: number; express: number; earned: number } {
+    return { delivery: this.book.jobs.delivery, taxi: this.book.jobs.taxi, ride: this.book.jobs.ride, express: this.book.jobs.express, earned: this.book.earned };
   }
 
   /** Money in, entered in both ledgers. */
@@ -1217,6 +1221,7 @@ export class Play {
   /** Up to three offers of one kind from where the player is. */
   async offers(kind: JobKind): Promise<Offer[]> {
     if (kind === 'ride' && !this.rideOn) return [];
+    if (kind === 'express') return this.expressOffers();
     await this.load();
     // (E3a: the malls that raise the ride surge are in services.json; without it, hotels alone count)
     if (kind === 'ride' && !this.services && this.time - this.servicesFailed >= SERVICES_RETRY) await this.loadServices().catch(() => null);
@@ -1295,11 +1300,46 @@ export class Play {
     return list;
   }
 
+  /**
+   * E4a: up to three kapcai express runs from where the player is (none until they unlock, or off a kapcai). The kapcai
+   * route profile is searched only here and for the GPS of a run in hand.
+   */
+  private async expressOffers(): Promise<Offer[]> {
+    if (!this.expressOn || this.expressView().block) return [];
+    await this.load();
+    const g = this.graph!, p = this.host.player.position, stopping = (e: number) => isStoppingEdge(g, e);
+    const opts = { maxSnapStart: 250, maxSnap: 160, endEdge: stopping };
+    const list = makeExpressOffers(this.sites!, p.x, p.z, {
+      rand: this.rand, nextId: this.nextOffer, taper: this.econ,
+      kapcai: (ax, az, bx, bz) => {
+        const r = g.route(ax, az, bx, bz, { ...opts, profile: 'kapcai' });
+        if (!r) return null;
+        let lanes = 0;
+        for (let i = 0; i < r.segEdge.length; i++) if (r.segEdge[i] >= 0 && g.typeOf(r.segEdge[i]) === 'service') lanes += r.cum[i + 1] - r.cum[i];
+        return { length: r.length, lanes };
+      },
+      car: (ax, az, bx, bz) => g.route(ax, az, bx, bz, opts)?.length ?? null,
+    });
+    if (this.ratingOn) { const level = levelOf(this.book.clean.express); for (const o of list) levelOffer(o, level); }
+    this.nextOffer += list.length;
+    for (const o of list) { this.street(o.from); this.street(o.to); }
+    this.offersShown = list;
+    return list;
+  }
+
+  /** E4a: why express runs cannot be taken now ('' when they can), the district the player is in, and the way to a kapcai. */
+  private expressView(): NonNullable<PhoneStatus['express']> {
+    const d = this.host.driving, b = this.book, done = Object.values(b.jobs).reduce((s, n) => s + n, 0);
+    const onKapcai = d.active && d.kind === 'kapcai', p = this.host.player.position;
+    const block = expressBlock(done, onKapcai);
+    return { block, district: inOldTown(p) ? districtOf(p) : '', kapcaiNear: !block || onKapcai || done < tuning('unlocks').expressJobs ? null : this.taxiNear('kapcai') };
+  }
+
   private view(o: Offer): OfferView {
     const hot = o.hot ? this.bursts.find((b) => b.kind === o.hot) : undefined;
     return {
       id: o.id, from: describeSite(o.from), to: o.via ? describeSite(o.via)+' → '+describeSite(o.to) : describeSite(o.to),
-      meta: (hot ? `${HOT_WORD[hot.kind]} · ${timeLeft(hot, this.time)} left · ` : '') + (o.starter ? 'Once a day · ' : '') + (o.kind === 'ride' ? (o.surge && o.surge > 1 ? `Surge ${surgeText(o.surge, o.surgeWhy ?? [])} · ` : 'No surge · ') : '') + (o.level ? `Level ${o.level}: ${bonusText(levelBonus(o.level))} pay${o.surge && o.surge > 1 ? ', not part of the surge' : ''} · ` : '') + (o.passenger ?passengers[o.passenger]+' · ' : o.via && o.kind === 'taxi' ? 'Shared taxi · two passenger stops · RM 4 clean-run tip · ' : o.via ? 'Two orders · '+(o.priority === 'hot' ? 'Hot lunch first for punctuality' : 'Glass jars first for safe handling')+' · ' : '') + `${formatDistance(o.approach)} away · ${formatDistance(o.trip)} trip`,
+      meta: (hot ? `${HOT_WORD[hot.kind]} · ${timeLeft(hot, this.time)} left · ` : '') + (o.starter ? 'Once a day · ' : '') + (o.kind === 'ride' ? (o.surge && o.surge > 1 ? `Surge ${surgeText(o.surge, o.surgeWhy ?? [])} · ` : 'No surge · ') : '') + (o.level ? `Level ${o.level}: ${bonusText(levelBonus(o.level))} pay${o.surge && o.surge > 1 ? ', not part of the surge' : ''} · ` : '') + (o.kind === 'express' ? `Back lanes ${formatDistance(o.lanes ?? 0)} · full tip inside ${Math.round(parTime(o.trip, 'express'))} s · ` : '') + (o.passenger ?passengers[o.passenger]+' · ' : o.via && o.kind === 'taxi' ? 'Shared taxi · two passenger stops · RM 4 clean-run tip · ' : o.via ? 'Two orders · '+(o.priority === 'hot' ? 'Hot lunch first for punctuality' : 'Glass jars first for safe handling')+' · ' : '') + `${formatDistance(o.approach)} away · ${formatDistance(o.trip)} trip`,
       fare: `${formatRM(o.fare)} + tip`,
       ...(o.hot ? { hot: true } : {}),
     };
@@ -1312,6 +1352,11 @@ export class Play {
     }
     if (o.kind === 'ride' && !canCarry(this.host.driving.kind, this.host.driving.active)) {
       this.host.toast(this.rideBlock(), 3);
+      return;
+    }
+    // (E4a: an express run is taken on a kapcai, once unlocked)
+    if (o.kind === 'express' && (!this.expressOn || this.expressView().block)) {
+      this.host.toast(this.expressOn ? this.expressView().block : 'Kapcai express is off.', 3);
       return;
     }
     if (o.starter && !starterOpen(this.book.trials, o.kind)) return;
@@ -1329,7 +1374,7 @@ export class Play {
     this.save();
     this.route();
     const where = describeSite(o.from);
-    this.host.toast(o.kind === 'taxi' ? `Fare accepted. Collect the passenger: ${where}.` : o.kind === 'ride' ? `Ride accepted${o.surge && o.surge > 1 ? ` at ${surgeLabel(o.surge)}` : ''}. Collect the passenger: ${where}.` : `Order accepted. Collect it: ${where}.`, 4);
+    this.host.toast(o.kind === 'express' ? `Express order accepted. Collect it: ${where}. The GPS takes the back lanes.` : o.kind === 'taxi' ? `Fare accepted. Collect the passenger: ${where}.` : o.kind === 'ride' ? `Ride accepted${o.surge && o.surge > 1 ? ` at ${surgeLabel(o.surge)}` : ''}. Collect the passenger: ${where}.` : `Order accepted. Collect it: ${where}.`, 4);
     this.showJob();
   }
 
@@ -1370,20 +1415,22 @@ export class Play {
     const goal = goalOf(job), g = this.graph;
     const snap = g ? g.snap(goal.x, goal.z, 160, undefined, (e) => isStoppingEdge(g, e))[0] : undefined;
     this.goalStop = snap ? { x: snap.x, z: snap.z } : null;
-    void this.host.minimap.routeTo(this.target(JOB_ID, `${job.stage === 'pickup' ? 'pick-up' : 'drop-off'}: ${describeSite(goal)}`, goal.x, goal.z), this.host.driving.active ? 'drive' : 'walk');
+    // (E4a: an express run's GPS shows the kapcai's route, through the back lanes)
+    void this.host.minimap.routeTo(this.target(JOB_ID, `${job.stage === 'pickup' ? 'pick-up' : 'drop-off'}: ${describeSite(goal)}`, goal.x, goal.z), this.host.driving.active ? 'drive' : 'walk', job.offer.kind === 'express' ? 'kapcai' : undefined);
   }
 
-  private findTaxi(): void {
+  /** A walking route to the nearest parked taxi (E4a: or kapcai). */
+  private findTaxi(kind: 'taxi' | 'kapcai' = 'taxi'): void {
     const { x, z } = this.host.player.position;
     let best: Parked | null = null, bd = Infinity;
-    for (const p of this.parked) { const d = Math.hypot(p.x - x, p.z - z); if (p.drive === 'taxi' && d < bd) { bd = d; best = p; } }
-    if (best) void this.host.minimap.routeTo(this.target(TAXI_ID, 'a parked taxi', best.x, best.z), 'walk');
+    for (const p of this.parked) { const d = Math.hypot(p.x - x, p.z - z); if (p.drive === kind && d < bd) { bd = d; best = p; } }
+    if (best) void this.host.minimap.routeTo(this.target(TAXI_ID, `a parked ${kind}`, best.x, best.z), 'walk');
   }
 
-  private taxiNear(): number | null {
+  private taxiNear(kind: 'taxi' | 'kapcai' = 'taxi'): number | null {
     const { x, z } = this.host.player.position;
     let bd = Infinity;
-    for (const p of this.parked) if (p.drive === 'taxi') bd = Math.min(bd, Math.hypot(p.x - x, p.z - z));
+    for (const p of this.parked) if (p.drive === kind) bd = Math.min(bd, Math.hypot(p.x - x, p.z - z));
     return bd === Infinity ? null : bd;
   }
 
@@ -1414,13 +1461,17 @@ export class Play {
       this.host.toast('The passenger rides in a car: bring a car here.', 2.5);
       return;
     }
+    if (job.offer.kind === 'express' && !(driving.active && driving.kind === 'kapcai')) {
+      this.host.toast('An express order goes by kapcai: bring the kapcai here.', 2.5);
+      return;
+    }
     const pay = arrive(job, this.ratingOn ? this.book.streak : 0);
     if (!pay) {
       this.save();
       // collected: now to the customer
       this.route();
-      const to = describeSite(goalOf(job)), secs = Math.round(parTime(job.offer.trip) / 5) * 5;
-      this.host.toast(job.offer.via ? (job.offer.kind === 'taxi' ? (job.firstDone ? 'First passenger alighted' : 'Both passengers aboard') : job.firstDone ? 'First order delivered' : 'Both orders collected')+' · Next stop '+to : job.offer.soup ? `Laksa collected. Deliver to ${to}. Take your time and keep the bowl steady.` : job.offer.passenger ? passengers[job.offer.passenger]+' · Drive to '+to : job.offer.kind !== 'delivery' ? `Passenger aboard. Take them to ${to}. Full tip inside ${secs} s.` : `Order collected. Deliver it to ${to}. Full tip inside ${secs} s.`, 4.5);
+      const to = describeSite(goalOf(job)), secs = job.offer.kind === 'express' ? Math.round(parTime(job.offer.trip, 'express')) : Math.round(parTime(job.offer.trip) / 5) * 5;
+      this.host.toast(job.offer.via ? (job.offer.kind === 'taxi' ? (job.firstDone ? 'First passenger alighted' : 'Both passengers aboard') : job.firstDone ? 'First order delivered' : 'Both orders collected')+' · Next stop '+to : job.offer.soup ? `Laksa collected. Deliver to ${to}. Take your time and keep the bowl steady.` : job.offer.passenger ? passengers[job.offer.passenger]+' · Drive to '+to : job.offer.kind === 'express' ? `Order collected, still hot. Ride the back lanes to ${to}. Full tip inside ${secs} s.` : job.offer.kind !== 'delivery' ? `Passenger aboard. Take them to ${to}. Full tip inside ${secs} s.` : `Order collected. Deliver it to ${to}. Full tip inside ${secs} s.`, 4.5);
       this.showJob();
       return;
     }
@@ -1441,7 +1492,7 @@ export class Play {
     this.beacon.visible = false; this.beaconAt = null; this.goalStop = null;
     this.sfx.cash();
     const extras = [job.offer.surge && job.offer.surge > 1 ? `surge ${surgeLabel(job.offer.surge)}` : '', job.offer.level ? `level ${bonusText(levelBonus(job.offer.level))}` : ''].filter(Boolean).join(', ');
-    this.host.toast(`${job.offer.kind === 'taxi' ? 'Fare paid' : job.offer.kind === 'ride' ? 'Ride paid' : 'Delivered'}: ${job.offer.passenger ? (job.crashes ? 'Bumpy ride · ' : 'Comfortable ride · ') : ''}${formatRM(pay.fare)}${extras ? ` (${extras})` : ''}${pay.tip > 0 ? ` + ${formatRM(pay.tip)} tip${pay.streak > 0 ? ` (streak ${bonusText(pay.streak)})` : ''}` : ', no tip'}. ${standing || 'The phone has more jobs.'}`, standing ? 6 : 5);
+    this.host.toast(`${job.offer.kind === 'taxi' ? 'Fare paid' : job.offer.kind === 'ride' ? 'Ride paid' : job.offer.kind === 'express' ? 'Express delivered' : 'Delivered'}: ${job.offer.passenger ? (job.crashes ? 'Bumpy ride · ' : 'Comfortable ride · ') : ''}${formatRM(pay.fare)}${extras ? ` (${extras})` : ''}${pay.tip > 0 ? ` + ${formatRM(pay.tip)} tip${pay.streak > 0 ? ` (streak ${bonusText(pay.streak)})` : ''}` : ', no tip'}. ${standing || 'The phone has more jobs.'}`, standing ? 6 : 5);
     this.showJob();
     this.save();
     this.phone.refresh();
@@ -1492,7 +1543,7 @@ export class Play {
   /** E3b: the rating, the levels and the streak, as the phone shows them (null with `?rating=0`). */
   private standingView(): PhoneStatus['standing'] {
     if (!this.ratingOn) return null;
-    const b = this.book, kinds = this.rideOn ? (['delivery', 'taxi', 'ride'] as const) : (['delivery', 'taxi'] as const);
+    const b = this.book, kinds: JobKind[] = ['delivery', 'taxi', ...(this.rideOn ? ['ride' as const] : []), ...(this.expressOn ? ['express' as const] : [])];
     const { streakJobs, streakTip } = tuning('skill');
     return {
       rating: starsText(b.rating), short: shortOnly(b.rating), near: b.rating > tuning('rating').nearFrom,
@@ -1553,7 +1604,7 @@ export class Play {
       money: formatRM(this.money),
       job: job ? {
         title: job.offer.via ? (job.offer.kind === 'taxi' ? 'Shared taxi shuttle' : 'Two-order kitchen round') : job.offer.soup ? 'Laksa delivery' : JOB_TITLE[job.offer.kind],
-        step: job.stage === 'pickup' ? (job.offer.kind !== 'delivery' ? 'Collect the passenger' : 'Collect the order') : job.offer.kind !== 'delivery' ? 'Drive the passenger to' : 'Deliver the order to',
+        step: job.stage === 'pickup' ? (job.offer.kind !== 'delivery' && job.offer.kind !== 'express' ? 'Collect the passenger' : 'Collect the order') : job.offer.kind === 'express' ? 'Ride the order to' : job.offer.kind !== 'delivery' ? 'Drive the passenger to' : 'Deliver the order to',
         place: describeSite(goalOf(job)),
         pay: job.offer.soup ? formatRM(job.offer.fare)+(job.crashes ? ' · bowl spilled' : ' + spill-free tip') : `${formatRM(job.offer.fare)} + tip${job.offer.surge && job.offer.surge > 1 ? ` · surge ${surgeLabel(job.offer.surge)}` : ''}`,
       } : null,
@@ -1564,11 +1615,12 @@ export class Play {
         fuel: this.fuelOn ? this.fuelView() : null,
         workshop: this.desk?.view() ?? null,
       },
-      stats: `${this.stats.delivery} deliveries · ${this.stats.taxi} fares${this.rideOn ? ` · ${this.stats.ride} rides` : ''} · ${formatRM(this.stats.earned)} earned`,
+      stats: `${this.stats.delivery} deliveries · ${this.stats.taxi} fares${this.rideOn ? ` · ${this.stats.ride} rides` : ''}${this.expressOn ? ` · ${this.stats.express} express` : ''} · ${formatRM(this.stats.earned)} earned`,
       wallet: this.walletView(),
       taxiBlock: inTaxi ? '' : this.host.life ? 'Fares are driven in a taxi: get into one first.' : 'Fares are driven in a taxi, and no vehicles stand parked with ?life=0.',
       taxiNear: inTaxi ? null : this.taxiNear(),
       standing: this.standingView(),
+      express: this.expressOn ? this.expressView() : null,
       ride: this.rideOn ? { block: canCarry(d.kind, d.active) ? '' : this.rideBlock(), toCar: !d.active && canCarry(d.kind, true), surge: this.surgeNow(), shortCap: surgeLabel(tuning('surge').rainShortCap), hot: this.hotOn ? this.hotNow() : '' } : null,
     };
   }

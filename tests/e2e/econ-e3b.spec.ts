@@ -37,7 +37,7 @@ test.describe('E3b rating, levels and streaks', () => {
 
     await page.keyboard.press('KeyT');
     await page.locator('#ph-app-jobs').click();
-    await expect(page.locator('#ph-standing')).toHaveText('Passenger rating 4.5 ★ · Levels: delivery 0, taxi 0, ride 1 (+4 %) · Streak 3: clean jobs tip +20 %');
+    await expect(page.locator('#ph-standing')).toHaveText('Passenger rating 4.5 ★ · Levels: delivery 0, taxi 0, ride 1 (+4 %), express 0 · Streak 3: clean jobs tip +20 %');
     await page.locator('#ph-ride').click();
     await expect(page.locator('.ph-offer').first()).toBeVisible({ timeout: 30_000 });
     // (no rating note between 4.0 and 4.5)
@@ -92,7 +92,7 @@ test.describe('E3b rating, levels and streaks', () => {
     await startAtCar(page);
     await page.keyboard.press('KeyT');
     await page.locator('#ph-app-jobs').click();
-    await expect(page.locator('#ph-standing')).toHaveText('Passenger rating 4.3 ★ · Levels: delivery 0, taxi 0, ride 2 (+8 %) · Streak 0 of 3');
+    await expect(page.locator('#ph-standing')).toHaveText('Passenger rating 4.3 ★ · Levels: delivery 0, taxi 0, ride 2 (+8 %), express 0 · Streak 0 of 3');
 
     // giving up with the passenger aboard is rated as a late ride: no way out of a bad rating
     await page.keyboard.press('KeyT');

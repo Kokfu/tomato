@@ -45,6 +45,11 @@ export interface PhoneStatus {
   /** A parked taxi is known nearby: metres to it. */
   taxiNear: number | null;
   /** E3a: e-hail rides (null with `?ride=0`): why they cannot be taken now ('' when they can), and the surge of the weather and hour now ('' for none). */
+  /**
+   * E4a: kapcai express runs (null with `?express=0`): why they cannot be taken now ('' when they can), the old-town
+   * district the player is in ('' outside it), and how far the nearest parked kapcai is (null: none, or no need).
+   */
+  express?: { block: string; district: string; kapcaiNear: number | null } | null;
   ride?: { block: string; /** on foot, and the player's vehicle is a car ("Walk to my vehicle") */ toCar: boolean; surge: string; /** a short ride in the rain at most this ("x1.4") */ shortCap: string; /** E3c: a burst of requests at hot spots now ("Mall closing time: 4 requests, 1:52 left"; '' for none) */ hot?: string } | null;
   /**
    * E3b (null with `?rating=0`): the passenger rating ("4.5"; `short`: below `shortBelow`, short offers only and the
@@ -106,6 +111,8 @@ export interface PhoneHost {
   cancelJob(): void;
   showRoute(): void;
   findTaxi(): void;
+  /** E4a: a walking route to the nearest parked kapcai. */
+  findKapcai?(): void;
   /** E1a: "Find the nearest..." is on the Map app. */
   places: boolean;
   /** E1a: the kinds of place, with how far the nearest is ('' while the places load). */
@@ -187,7 +194,7 @@ export class Phone {
         this.nearbyChild = null;
         this.show('nearby');
       }
-      else if (this.host.apps && (this.screen === 'delivery' || this.screen === 'taxi' || this.screen === 'ride')) this.show('jobs');
+      else if (this.host.apps && (this.screen === 'delivery' || this.screen === 'taxi' || this.screen === 'ride' || this.screen === 'express')) this.show('jobs');
       else this.show(this.screen === 'find' ? 'map' : this.screen === 'workshop' ? 'garage' : 'home');
     });
     this.title = el('b', 'ph-title', 'Phone');
@@ -240,7 +247,7 @@ export class Phone {
   refresh(): void {
     // (not the find screen: a search may be under way on it, and nothing on it shows money or the job)
     if (!this.open || this.screen === 'find') return;
-    if (this.screen === 'delivery' || this.screen === 'taxi' || this.screen === 'ride') {
+    if (this.screen === 'delivery' || this.screen === 'taxi' || this.screen === 'ride' || this.screen === 'express') {
       const status = this.host.status();
       if (!status.job) { this.money.textContent = status.money; return; }
     }
@@ -317,6 +324,7 @@ export class Phone {
     return [
       this.row('Food delivery', 'Collect an order, take it to the customer. Any vehicle.', 'ph-delivery', () => this.show('delivery'), true),
       this.row('Taxi fares', st.taxiBlock || 'Collect a passenger, drive them there.', 'ph-taxi', () => this.show('taxi')),
+      ...(st.express ? [this.row('Kapcai express', st.express.block || (st.express.district ? `Old town back lanes · you are in ${st.express.district}` : 'Old town back lanes · ride to the old town'), 'ph-express', () => this.show('express'))] : []),
       ...(st.ride ? [this.row('E-hail rides', st.ride.block || (st.ride.hot ? `Any car · ${st.ride.hot}` : st.ride.surge ? `Any car · surge ${st.ride.surge} now` : 'Any car · no surge just now'), 'ph-ride', () => this.show('ride'))] : []),
     ];
   }
@@ -1102,7 +1110,7 @@ export class Phone {
       return;
     }
     // job offers
-    this.title.textContent = screen === 'taxi' ? 'Taxi fares' : screen === 'ride' ? 'E-hail rides' : 'Food delivery';
+    this.title.textContent = screen === 'taxi' ? 'Taxi fares' : screen === 'ride' ? 'E-hail rides' : screen === 'express' ? 'Kapcai express' : 'Food delivery';
     if (st.job) { body.append(el('div', 'ph-note', 'Finish or give up the job in hand first.')); return; }
     if (screen === 'taxi' && st.taxiBlock) {
       body.append(el('div', 'ph-note', st.taxiBlock));
@@ -1113,6 +1121,17 @@ export class Phone {
       body.append(el('div', 'ph-note', st.ride?.block || 'E-hail rides are off.'));
       if (st.ride?.toCar) body.append(this.row('Walk to my vehicle', st.vehicle.name, 'ph-ride-car', () => { this.host.findVehicle(); this.toggle(false); }, true));
       return;
+    }
+    // E4a: the express needs its unlock and a kapcai; its runs start in the old town
+    if (screen === 'express' && (!st.express || st.express.block)) {
+      body.append(el('div', 'ph-note', st.express?.block || 'Kapcai express is off.'));
+      if (st.express?.kapcaiNear != null && this.host.findKapcai) body.append(this.row('Show the way to a kapcai', `About ${Math.max(10, Math.round(st.express.kapcaiNear / 10) * 10)} m`, 'ph-find-kapcai', () => { this.host.findKapcai!(); this.toggle(false); }, true));
+      return;
+    }
+    if (screen === 'express') {
+      const n = el('div', 'ph-note', st.express!.district ? `Hot food, short runs: the GPS takes the kapcai through the back lanes. You are in ${st.express!.district}.` : 'Express runs start in the old town: Main Bazaar, Carpenter Street, Jalan China, India Street, Jalan Gambier or Padungan.');
+      n.id = 'ph-express-note';
+      body.append(n);
     }
     // E3b: what the passenger rating does to these offers
     if (st.standing && (screen === 'taxi' || screen === 'ride') && (st.standing.short || st.standing.near)) {
