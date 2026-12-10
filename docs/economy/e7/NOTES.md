@@ -1,7 +1,7 @@
 # E7 notes: time trials on closed courses
 
 Branch `claude/econ-e7-trials-374bb9` (worktree `econ-e7-trials-374bb9`), from `night/city-realism-2` at `e470a470`
-(E11 merged). Status: **DONE** in `COMMIT` (local; not merged or pushed). One session (Opus 5.5).
+(E11 merged). Status: **DONE** in `9e63b1a5` (local; not merged or pushed). One session (Opus 5.5).
 
 **What a player sees** (flag `trials`, on by default; off with `?econ=0` or `?trials=0`)
 - The Jobs app has a row **Time trials**, after E-hail rides: "3 closed courses · medals 1 of 9" (while a run is under
