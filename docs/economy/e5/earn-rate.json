@@ -448,5 +448,59 @@
     ]
    }
   }
+ },
+ "home": {
+  "path": {
+   "rentPerMinute": {
+    "room": 0.45,
+    "house": 0.75,
+    "roomShareOfHatch": 0.36
+   },
+   "dayMinutes": {
+    "played": 13.42,
+    "slept": 9.33
+   },
+   "minutes": {
+    "room": 5,
+    "terrace": 287,
+    "terraceSleeping": 201,
+    "houseAfterKapcai": 4538,
+    "houseAfterVehicles": 6711
+   },
+   "plan": {
+    "roomBy": 60,
+    "terraceBy": 300,
+    "houseBy": [
+     900,
+     1200
+    ]
+   }
+  },
+  "careful": {
+   "rentPerMinute": {
+    "room": 0.45,
+    "house": 0.75,
+    "roomShareOfHatch": 0.25
+   },
+   "dayMinutes": {
+    "played": 13.42,
+    "slept": 9.33
+   },
+   "minutes": {
+    "room": 3,
+    "terrace": 285,
+    "terraceSleeping": 199,
+    "houseAfterKapcai": 2841,
+    "houseAfterVehicles": 4208
+   },
+   "plan": {
+    "roomBy": 60,
+    "terraceBy": 300,
+    "houseBy": [
+     900,
+     1200
+    ]
+   }
+  }
  }
 }

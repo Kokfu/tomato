@@ -29,7 +29,16 @@ export interface Hire extends VehicleState {
 }
 /** Where the player stood on foot. */
 export interface Walker { x: number; y: number; z: number; heading: number }
-export interface Home { x: number; z: number; tier: 'room' | 'house'; owned: boolean; /** Rent paid up to this game day. */ paidTo: number }
+/**
+ * E5b: the home (home.ts). `site`: its place in services.json (a block of flats: a room; terrace houses: a house);
+ * (x, y, z, heading): where the player stood at its door when it was taken (the game starts there after a reload);
+ * `paidTo`: rent paid up to and including this game day (an owned house: the day it was bought); `parking`: its places
+ * for the player's own vehicles (one for a room, two for a house), found when it was taken.
+ */
+export interface Home {
+  site: number; x: number; y: number; z: number; heading: number;
+  tier: 'room' | 'house'; owned: boolean; paidTo: number; parking: Pose[];
+}
 export interface Fine { kind: 'redLight' | 'oneWay'; amount: number; day: number }
 
 import { readJournal, journal, type Journal } from './adventure.ts';
@@ -63,7 +72,9 @@ export interface Save2 {
   using: string | null;
   hire: Hire | null;
   home: Home | null;
-  /** Game days played. */
+  /** E5b: game days of rent paid on time, in all (the terrace house's gate: three game weeks). */
+  rentOnTime: number;
+  /** Game days played (E5b: midnights passed in play, and nights slept through). */
   day: number;
   photos: string[];
   /** Best time of each time trial course, seconds. */
@@ -86,7 +97,7 @@ export function freshSave2(): Save2 {
     daily: {},
     v: 2, money: 0, earned: 0, spent: 0, ledger: emptyLedger(), jobs: noJobs(), rating: tuning('rating').start, clean: noJobs(), streak: 0,
     owned: [{ id: 'hatch', kind: 'hatch', paint: START_PAINT, damage: 0, fuel: 1, upgrades: noUpgrades(), at: null }], using: 'hatch', hire: null,
-    home: null, day: 0, photos: [], trials: {}, fines: [], outfit: {}, walker: null,
+    home: null, rentOnTime: 0, day: 0, photos: [], trials: {}, fines: [], outfit: {}, walker: null,
   };
 }
 
@@ -200,12 +211,19 @@ function walker(v: unknown): Walker | null {
   return p && y !== null ? { x: p.x, y, z: p.z, heading: p.heading } : null;
 }
 
-function home(v: unknown): Home | null {
+/**
+ * E5b: the home. A value from before E5b (no build wrote one: the field was reserved, without `site`, door or parking)
+ * reads as no home yet, as does any damaged one. At most the tier's number of parking places are kept.
+ */
+export function readHome(v: unknown): Home | null {
   const o = obj(v);
   if (!o) return null;
-  const x = num(o.x, -1e5, 1e5), z = num(o.z, -1e5, 1e5);
-  if (x === null || z === null || (o.tier !== 'room' && o.tier !== 'house')) return null;
-  return { x, z, tier: o.tier, owned: o.owned === true, paidTo: whole(o.paidTo, 1e7) };
+  const site = num(o.site, 0, 1e6), door = pose(o), y = num(o.y, -100, 1000);
+  if (site === null || !Number.isInteger(site) || !door || y === null || (o.tier !== 'room' && o.tier !== 'house')) return null;
+  const parking = list(o.parking, 8).map(pose).filter((p): p is Pose => !!p).slice(0, o.tier === 'room' ? tuning('home').roomParking : tuning('home').houseParking);
+  if (!parking.length) return null;
+  // (only a house can be owned)
+  return { site, x: door.x, y, z: door.z, heading: door.heading, tier: o.tier, owned: o.tier === 'house' && o.owned === true, paidTo: whole(o.paidTo, 1e7), parking };
 }
 
 function numbers(v: unknown, hi: number): Record<string, number> {
@@ -238,6 +256,9 @@ export function parseSave2(text: string | null | undefined): Save2 | null {
     const o = obj(item), amount = o && ringgit(o.amount);
     if (o && amount != null && (o.kind === 'redLight' || o.kind === 'oneWay')) fines.push({ kind: o.kind, amount, day: whole(o.day, 1e7) });
   }
+  // (E5b: rent is never paid beyond today)
+  const day = whole(r.day, 1e7), house = readHome(r.home);
+  if (house) house.paidTo = Math.min(house.paidTo, day);
   return {
     activeJob: readJob(r.activeJob), adventure: readJournal(whichCat, r.adventure),
     passport: readPassport(r.passport),
@@ -245,7 +266,7 @@ export function parseSave2(text: string | null | undefined): Save2 | null {
     daily: readDaily(r.daily),
     v: 2, money, earned, spent, ledger: parseLedger(r.ledger),
     jobs, rating: num(r.rating, min, max) ?? start, clean, streak: whole(r.streak, 1e6),
-    owned: mine, using, hire: hired, home: home(r.home), day: whole(r.day, 1e7),
+    owned: mine, using, hire: hired, home: house, rentOnTime: whole(r.rentOnTime, 1e7), day,
     photos: [...new Set(list(r.photos, 500).filter((p): p is string => typeof p === 'string' && ID.test(p)))],
     trials: numbers(r.trials, 1e5), fines, outfit: numbers(r.outfit, 0xffffff), walker: walker(r.walker),
   };

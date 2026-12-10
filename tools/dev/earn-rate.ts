@@ -15,6 +15,9 @@
 // E4b: pickup cargo (`sampleCargoOffers`): loads from services.json's hardware shops, markets and freight yards to homes,
 // shops and restaurants, from the six places at road-class speeds, a knock every fifth run costing the load its share
 // (cargo.ts `conditionAfter`); the dawn market run (`dawn`); and income with cargo as the third source of section 3.
+// E5b: the home (`homeProgression`): minutes of play until the first night's rent of a room is in hand, until three
+// game weeks of rent paid on time open terrace houses (with and without sleeping through each night), and until RM 4,500
+// is saved for buying one while the room's rent is paid (after the used kapcai only, and after the whole vehicle path).
 // E5a: the progression (`progression`): how many minutes of play buy a used kapcai, a taxi and a pickup at the rates
 // above, net of repairs and fuel, against section 3's curve (a used kapcai in the first hour, a taxi by about five).
 // No browser: the same offers come out of the same data and tuning file, so two builds can be compared exactly.
@@ -46,6 +49,7 @@ import { makeExpressOffers } from '../../src/play/express.ts';
 import { conditionAfter, makeCargoOffers } from '../../src/play/cargo.ts';
 import type { CargoGroup } from '../../src/play/sites.ts';
 import type { DriveKind } from '../../src/vehicle/VehiclePhysics.ts';
+import { houseNeeds } from '../../src/play/home.ts';
 
 /**
  * What is assumed about the player (test settings, not prices). `speed` is E0's flat speed, kept to compare with;
@@ -421,6 +425,45 @@ export function progression(r: { delivery: Rate; ride: Rate; taxi: Rate; express
   };
 }
 
+/**
+ * E5b: the home on the progression's path (`p`, from `progression`). A game day is `DAY_REAL_SECONDS` of play, or, slept
+ * through each night (from `home.bedHour` to `home.wakeHour`), only its waking hours. The room is rented as soon as its
+ * first day's rent is in hand (at the hatchback's rate); terrace houses open after `houseNeeds()` game days of rent paid
+ * on time; the house is bought once RM 4,500 is saved on top of the purchases before it, the room's rent paid all along
+ * (the cheapest home to wait in). Minutes of play from a new game.
+ */
+export function homeProgression(p: ReturnType<typeof progression>) {
+  const h = tuning('home'), v = tuning('vehicles');
+  const waking = (from: number, to: number) => { let s = 0; for (let t = from; t < to; t++) s += t >= 6 && t < 19 ? SECONDS_PER_HOUR.day : SECONDS_PER_HOUR.night; return s; };
+  const dayMin = DAY_REAL_SECONDS / 60, sleptDayMin = waking(h.wakeHour, h.bedHour) / 60;
+  const roomRent = h.roomPerDay / dayMin, houseRent = h.housePerDay / dayMin;
+  const room = h.roomPerDay / p.stages.hatch.net;
+  const days = houseNeeds();
+  // (minute by minute: earn at the stage's rate, pay the room's rent, buy each purchase in turn once it is in hand)
+  const saveFor = (buys: { price: number; next: Stage }[]) => {
+    let money = 0, t = 0, stage = p.stages.hatch, k = 0;
+    while (k < buys.length && t < 100_000) {
+      t += 1;
+      money += stage.net - (t > room ? roomRent : 0);
+      if (money >= buys[k].price) { money -= buys[k].price; stage = buys[k].next; k++; }
+    }
+    return Math.round(t);
+  };
+  const { hatch, kapcai, taxi } = p.stages;
+  return {
+    rentPerMinute: { room: round(roomRent), house: round(houseRent), roomShareOfHatch: round(roomRent / hatch.net) },
+    dayMinutes: { played: round(dayMin), slept: round(sleptDayMin) },
+    minutes: {
+      room: Math.round(room),
+      terrace: Math.round(room + days * dayMin), terraceSleeping: Math.round(room + days * sleptDayMin),
+      houseAfterKapcai: saveFor([{ price: v.usedKapcai, next: kapcai }, { price: h.house, next: kapcai }]),
+      houseAfterVehicles: saveFor([{ price: v.usedKapcai, next: kapcai }, { price: v.taxi, next: taxi }, { price: v.pickup, next: taxi }, { price: h.house, next: taxi }]),
+    },
+    // section 3's curve: a room within the first hour, a terrace house to rent by five hours, the house bought at 15-20 hours
+    plan: { roomBy: 60, terraceBy: 300, houseBy: [900, 1200] },
+  };
+}
+
 if (process.argv[1]?.replaceAll('\\', '/').endsWith('tools/dev/earn-rate.ts')) {
   const offers = sampleOffers();
   const delivery = earningRate(offers.delivery), taxi = earningRate(offers.taxi), ride = earningRate(offers.ride);
@@ -477,7 +520,9 @@ if (process.argv[1]?.replaceAll('\\', '/').endsWith('tools/dev/earn-rate.ts')) {
     path: progression({ delivery, ride, taxi, express, cargo }),
     careful: progression({ delivery: careful(offers.delivery), ride: careful(offers.ride), taxi: careful(offers.taxi), express: careful(expressOffers), cargo: careful(cargoOffers) }),
   };
-  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating, hot, express: expressBlock, cargo: cargoBlock, dealer };
+  // E5b: the home: the room, terrace houses open, the house bought (on the path, and for a careful player)
+  const home = { path: homeProgression(dealer.path), careful: homeProgression(dealer.careful) };
+  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating, hot, express: expressBlock, cargo: cargoBlock, dealer, home };
   console.log(JSON.stringify(result, null, 1));
   if (process.argv[2]) writeFileSync(process.argv[2], `${JSON.stringify(result, null, 1)}\n`);
 }
