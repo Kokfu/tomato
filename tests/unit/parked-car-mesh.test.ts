@@ -26,7 +26,7 @@ test('parked-car fallback preserves the three old meshes and the new cars stay w
       ] as const) {
         env.location = { search };
         resetFlags();
-        const ctx = { detail, quality: { name: quality }, height: { sample: () => 5 } } as BuildContext;
+        const ctx = { detail, quality: { name: quality }, height: { sample: () => 5 } } as unknown as BuildContext;
         const b = new GeoBuf();
         car(b, { x: 10, z: 12, tx: 0, tz: 1, kind: 'car', h }, 0, 0, ctx);
         assert.equal(b.idx.length / 3, triangles);
