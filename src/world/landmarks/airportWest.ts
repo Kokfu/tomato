@@ -1,27 +1,49 @@
 // West pickup and garden, based on Medelam's 2024 garden photograph. Positions of
 // individual plants and waiting cars are approximate. Use the chunk furniture mesh
 // so the foreground never extends the terminal's culling bounds or adds a draw call.
+import { SphereGeometry } from 'three';
 import { getFlags } from '../../flags.ts';
 import { CHUNK_SIZE } from '../config.ts';
 import type { BuildContext } from '../ChunkManager.ts';
 import type { GeoBuf } from '../Materials.ts';
 import type { ChunkData } from '../types.ts';
-import { airportEnabled, frontXZ, WEST_PICKUP_CARS } from '../district/airport.ts';
+import { airportEnabled, frontXZ, kerbTravellers, WEST_BEDS, WEST_PICKUP_CARS } from '../district/airport.ts';
 import { car } from '../district/IndiaStreetMesh.ts';
 import { Model, col, type V3 } from './kit.ts';
 
 const blades = [0x67803b, 0x88a84d, 0x516f32, 0xa2aa56].map(col);
-const crown = [0x466434, 0x637c39, 0x889548].map(col);
+const foliage = [0x829547, 0x98a851, 0x708f46, 0x9fa658].map(col);
+const stone = col(0xb3b2a9), kerbFace = col(0x838781), mulch = col(0x88553b);
+const paving = [0xa4a6a3, 0x9da19f, 0xa7a9a7, 0x9fa29f, 0xa5a5a1].map(col);
+const joints = col(0x797d79), steel = col(0xc2c7c8), tyre = col(0x44484a);
+// Smooth shared vertices soften the crown at grazing angles, including with GTAO.
+let ball: SphereGeometry | undefined;
+function shrub(buf: GeoBuf, x: number, y: number, z: number, radius: number, height: number, seed: number): void {
+  ball ??= new SphereGeometry(1, 12, 5);
+  const pos = ball.getAttribute('position'), start = buf.count;
+  const tint = foliage[seed % foliage.length], colour = tint.clone();
+  for (let i = 0; i < pos.count; i++) {
+    const u = pos.getX(i), v = pos.getY(i), w = pos.getZ(i);
+    const noise = Math.sin(u * 6 + seed) * Math.cos(w * 5 + v * 3);
+    const scale = 1 + 0.055 * noise;
+    const nx = u / radius, ny = Math.max(0.22, v / height + 0.38), nz = w / radius;
+    const len = Math.hypot(nx, ny, nz);
+    colour.copy(tint).multiplyScalar(0.85 + 0.16 * v + 0.08 * noise);
+    buf.vert(x + radius * u * scale, y + height * v * scale, z + radius * w * scale, nx / len, ny / len, nz / len, colour);
+  }
+  const index = ball.index!;
+  for (let i = 0; i < index.count; i += 3) buf.tri(start + index.getX(i), start + index.getX(i + 1), start + index.getX(i + 2));
+}
 const bark = col(0x766852), contact = col(0x555456);
 
 function rosette(m: Model, x: number, y: number, z: number, phase: number): void {
   for (let k = 0; k < 8; k++) {
     const angle = phase + k * 2.4, dx = Math.cos(angle), dz = Math.sin(angle);
-    const length = 0.36 + (k % 4) * 0.095, h = 0.31 + (k % 3) * 0.12;
+    const length = 0.22 + (k % 4) * 0.048, h = 0.17 + (k % 3) * 0.052;
     const p = (r: number, w: number, up: number): V3 => [x + r * dx - w * dz, y + up, z + r * dz + w * dx];
     const base = p(0, 0, 0), ridge = p(length * 0.6, 0, h), tip = p(length, 0, h * 0.69);
     for (const side of [-1, 1]) {
-      const edge = p(length * 0.52, side * 0.09, h * 0.82);
+      const edge = p(length * 0.52, side * 0.047, h * 0.82);
       m.poly([base, ridge, edge], blades[(k + side + 1) % 4]);
       m.poly([edge, ridge, tip], blades[(k + side + 1) % 4]);
     }
@@ -42,17 +64,80 @@ export function drawWestKerb(buf: GeoBuf, data: ChunkData, ctx: BuildContext): v
     m.poly(pad, contact);
     car(buf, { ...c, kind: 'car', h: c.seed }, ox, oz, ctx);
   }
-  // Clipped shrubs in the footprint of the old squared hedge, plus shorter
-  // strap-leaf plants where the garden tapers towards its west end.
-  for (let i = 0; i < 21; i++) {
-    const t = 136 + i * 1.95, [x, z] = frontXZ(t, -20.68);
-    const y = ctx.height.sample(x, z), scale = 0.88 + (i % 3) * 0.08;
-    m.lathe(x - ox, z - oz, [[0.11, y], [0.10, y + 0.57]], 5, bark);
-    m.lathe(x - ox, z - oz, [[0.29, y + 0.4], [0.86 * scale, y + 0.61],
-      [0.95 * scale, y + 0.93], [0.65, y + 1.19], [0, y + 1.26]], 8, (band) => crown[Math.min(band, 2)], i * 0.43);
+  const point = (t: number, s: number, h: number): V3 => {
+    const [x, z] = frontXZ(t, s);
+    return [x - ox, ctx.height.sample(x, z) + h, z - oz];
+  };
+  const strip = (a: number, b: number, s0: number, s1: number, h: number, colour: typeof stone) =>
+    m.poly([point(a, s0, h), point(b, s0, h), point(b, s1, h), point(a, s1, h)], colour);
+
+  // Staggered courses sit outside the road's kerb and drain. Their mortar also
+  // provides a sharp boundary against the mown terrain on both quality tiers.
+  for (let t = 135; t < 196; t += 2) strip(t, Math.min(196, t + 2), -22.98, -21.41, 0.055, joints);
+  for (let row = 0; row < 3; row++) {
+    const s = -22.98 + row * 0.47;
+    for (let t = 135 - (row % 2) * 0.385; t < 196; t += 0.77) {
+      const a = Math.max(135, t) + 0.009, b = Math.min(196, t + 0.77) - 0.009;
+      if (a < b) strip(a, b, s + 0.008, s + 0.462, 0.071, paving[(Math.round(t * 13) + row) % paving.length]);
+    }
   }
-  for (let i = 0; i < 34; i++) {
-    const t = 148 + i * 1.03, [x, z] = frontXZ(t, -21.28 - 0.46 * Math.sin(i * 1.8));
-    rosette(m, x - ox, ctx.height.sample(x, z), z - oz, i * 1.16);
+  for (let t = 135; t < 196; t += 1.28) {
+    const end = Math.min(t + 1.26, 196);
+    strip(t, end, -21.57, -21.41, 0.095, stone);
+    m.poly([point(t, -21.41, 0.095), point(end, -21.41, 0.095), point(end, -21.41, 0.01), point(t, -21.41, 0.01)], kerbFace, point(t, -21.53, 0.04));
   }
+  for (const [bed, [a, b]] of WEST_BEDS.entries()) {
+    // Bevel the ends of each raised bed. Soil and the kerb share the same
+    // footprint profile, with the kerb ring wrapping its sloping sides.
+    const rim = (inset: number) => {
+      const lo = a + inset, hi = b - inset, back = -21.14 + inset, front = -19.72 - inset, tip = 0.33;
+      return [[lo + tip, back], [hi - tip, back], [hi, back + tip], [hi, front - tip],
+        [hi - tip, front], [lo + tip, front], [lo, front - tip], [lo, back + tip]];
+    };
+    const outer = rim(0), inner = rim(0.12), centre = point((a + b) / 2, -20.43, 0.08);
+    m.poly(inner.map(([t, s]) => point(t, s, 0.14)), mulch);
+    for (let i = 0; i < outer.length; i++) {
+      const j = (i + 1) % outer.length;
+      const at = (ring: number[][], k: number, h: number) => point(ring[k][0], ring[k][1], h);
+      m.poly([at(outer, i, 0.015), at(outer, j, 0.015), at(outer, j, 0.19), at(outer, i, 0.19)], kerbFace, centre);
+      m.poly([at(outer, i, 0.19), at(outer, j, 0.19), at(inner, j, 0.19), at(inner, i, 0.19)], stone);
+      m.poly([at(inner, i, 0.14), at(inner, j, 0.14), at(inner, j, 0.19), at(inner, i, 0.19)], kerbFace);
+    }
+    for (let t = a + 1, i = 0; t < b - 0.65; t += 1.56, i++) {
+      const [x, y, z] = point(t, -20.42, 0.58);
+      const tall = bed < 3 && i === 2;
+      if (tall) m.tube([x, y - 0.42, z], [x + 0.05, y + 1.0, z], 0.09, 0.055, 6, bark);
+      shrub(buf, x, y + (tall ? 1.34 : 0.05 * Math.sin(i)), z, tall ? 0.82 : 0.66, tall ? 0.82 : 0.42, bed * 7 + i);
+      const [lx, ly, lz] = point(t + 0.5, -20.91, 0.15);
+      rosette(m, lx, ly, lz, i * 1.8 + bed);
+    }
+  }
+
+  // Life draws the S3c queue with its standing walker. Its three west poses
+  // also have a static low-detail representation in the furniture batch.
+  if (!getFlags().life) kerbTravellers().slice(0, 3).forEach((p, i) => {
+    const y = ctx.height.sample(p.x, p.z);
+    m.frame({ cx: p.x - ox, cz: p.z - oz, ux: Math.cos(p.heading), uz: -Math.sin(p.heading) });
+    const shirt = col([0x3b8297, 0xcf8556, 0xd3c8af][i]), skin = col([0xbb8867, 0xc19677, 0xb38365][i]);
+    for (const side of [-1, 1]) {
+      m.tube([side * 0.105, y + 0.84, 0], [side * 0.12, y + 0.09, side * 0.04], 0.10, 0.065, 6, tyre);
+      m.box(side * 0.12 - 0.067, side * 0.12 + 0.067, side * 0.04 - 0.08, side * 0.04 + 0.15, y + 0.02, y + 0.12, tyre);
+      m.tube([side * 0.19, y + 1.32, 0], [side * 0.24, y + 1.02, 0.04], 0.075, 0.055, 6, shirt);
+      m.tube([side * 0.24, y + 1.02, 0.04], [side * 0.23, y + 0.82, 0.10], 0.05, 0.04, 5, skin);
+    }
+    m.lathe(0, 0, [[0.16, y + 0.78], [0.19, y + 1.17], [0.21, y + 1.33], [0.095, y + 1.41]], 8, shirt);
+    m.lathe(0, 0, [[0.055, y + 1.39], [0.113, y + 1.49], [0.12, y + 1.58], [0.09, y + 1.67], [0, y + 1.69]], 8, k => k < 2 ? skin : tyre);
+  });
+  m.world();
+  // Trolley at the gap between two pickup cars. Four wheels, a low bag shelf
+  // and an open tubular back read as a trolley from the fixed portrait view.
+  const [cx, y, cz] = point(159.1, 2.96, 0);
+  m.frame({ cx, cz, ux: WEST_PICKUP_CARS[0].tx, uz: WEST_PICKUP_CARS[0].tz });
+  for (const side of [-1, 1]) {
+    for (const end of [-0.32, 0.32]) m.tube([end, y + 0.105, side * 0.23], [end, y + 0.105, side * 0.29], 0.10, 0.10, 8, tyre, true);
+    m.tube([-0.38, y + 0.23, side * 0.25], [-0.47, y + 0.98, side * 0.25], 0.03, 0.03, 6, steel);
+  }
+  m.tube([-0.47, y + 0.98, -0.25], [-0.47, y + 0.98, 0.25], 0.035, 0.035, 6, steel);
+  m.box(-0.42, 0.42, -0.27, 0.27, y + 0.19, y + 0.25, steel);
+  m.box(-0.3, 0.19, -0.21, 0.21, y + 0.25, y + 0.55, col(0xa65c38));
 }

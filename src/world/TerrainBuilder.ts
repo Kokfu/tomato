@@ -6,7 +6,7 @@ import type { BuildContext } from './ChunkManager.ts';
 import { MB_LINE, MB_NORTH } from './district/mainBazaar.ts';
 import { stationOfChunk } from './district/props.ts';
 import { roadsEnabled, roadWidthCm, ROAD_DEEP_TUNNEL } from './roadsFlag.ts';
-import { paintAirfield } from './district/airport.ts';
+import { paintAirfield, paintWestLawn } from './district/airport.ts';
 import { CR_SQUARE, crEnabled } from './district/courtRiver.ts';
 import { canopyEnabled, crownRadius, decodeCanopy } from './canopy.ts';
 import { kampungLane } from './roadside.ts';
@@ -143,6 +143,7 @@ function* groundTexture(data: ChunkData, size: number): Generator<void, THREE.Ca
     g.fill(); g.stroke();
     yield;
   }
+  paintWestLawn(g, data.cx, data.cz, QUANT * s);
   if (stationOfChunk(data)) paintDistrict(g, data, size);
   const t = new THREE.CanvasTexture(c);
   t.flipY = false;

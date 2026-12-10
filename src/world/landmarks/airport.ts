@@ -36,7 +36,7 @@ const INSIDE = [col(0xc9bca7), col(0x98a7a4), col(0xa5b5af)];
 const COUNTER = col(0x768b8b), FIGURE = col(0x536366);
 const LAMP = col(0xffe2ac), LOUVRE = col(0x829298), FIN = col(0xc4ccca);
 const SOFFIT = [col(0x705f54), col(0x796b5e), col(0x827265)];
-const JOINT = col(0x928d86), LIP = col(0xb1aeaa);
+const FASCIA_SHADOW = col(0x545b60), JOINT = col(0x928d86), LIP = col(0xb1aeaa);
 const DOOR = { inside: col(0xa39d90), frame: col(0xd9dcde), canopy: col(0xe4e5e3), canopyUnder: col(0x9fa2a3) };
 /** The leaf roofs: a pale timber-look slatted soffit (darker toward the columns), steel cross beams and struts. */
 const LEAFC = { under: col(0xe2c49a), underIn: col(0xcfb188), slat: col(0xf2dcb6), groove: col(0xb39069), beam: col(0x9ba0a3), strut: col(0xc9cdcf), collar: col(0x7c8083), top: col(0xc4c7c8), rim: col(0xd8dada), column: col(0xb0b4b5) };
@@ -470,7 +470,8 @@ function kerbAndVerge(m: Model, ox: number, oz: number, ctx: BuildContext): void
     m.lathe(x - ox, z - oz, [[0.1, y - 0.05], [0.1, y + 0.74], [0.1, y + 0.84], [0.1, y + 0.94], [0, y + 0.98]], 6, (r) => (r === 1 || r === 3 ? KERBC.bollardTop : KERBC.bollard));
   }
   for (const c of kerbCars()) car(m.buf, { x: c.x, z: c.z, tx: c.tx, tz: c.tz, kind: 'car', h: c.seed }, ox, oz, ctx);
-  if (getFlags().life) kerbTravellers().forEach((p, i) => {
+  if (getFlags().life || getFlags().airportfix) kerbTravellers().forEach((p, i) => {
+    if (!getFlags().life && i >= 3) return;
     const y = gy(p.bx, p.bz), x = p.bx - ox, z = p.bz - oz, bag = BAGS[(i * 7 + 3) % BAGS.length], big = i % 3 ? 0 : 0.1;
     m.box(x - 0.2 - big / 2, x + 0.2 + big / 2, z - 0.12, z + 0.12, y + 0.07, y + 0.66 + big, bag);
     m.box(x - 0.02, x + 0.02, z - 0.1, z + 0.1, y + 0.66 + big, y + 0.98 + big, POST);
@@ -478,7 +479,13 @@ function kerbAndVerge(m: Model, ox: number, oz: number, ctx: BuildContext): void
   for (const [a, b] of vergeRuns()) for (let t = a; t < b - 0.1; t += 6) {
     const end = Math.min(t + 6, b, getFlags().airportfix ? 135.1 : Infinity);
     if (t >= end) break;
-    prism(m, t, end, VERGE.hedge[0], VERGE.hedge[1], 0.9, KERBC.hedge, KERBC.hedgeTop, ox, oz, ctx);
+    if (getFlags().airportfix) {
+      const variation = Math.sin(t * 0.61);
+      prism(m, t, end, VERGE.hedge[0], VERGE.hedge[1], 0.77 + variation * 0.09,
+        col(0x658047), col(0x8c9d60).multiplyScalar(1 + variation * 0.06), ox, oz, ctx);
+    } else {
+      prism(m, t, end, VERGE.hedge[0], VERGE.hedge[1], 0.9, KERBC.hedge, KERBC.hedgeTop, ox, oz, ctx);
+    }
   }
   for (const [a, b] of vergeBeds()) {
     prism(m, a, b, VERGE.bed[0], VERGE.bed[1], 0.42, KERBC.bed, KERBC.soil, ox, oz, ctx);
@@ -530,6 +537,29 @@ export const buildTerminal: LandmarkBuilder = ({ data, ctx }) => {
         const t1 = Math.min(FRONT.len, t + panelStep), joint = getFlags().airportfix ? 0.055 : 0;
         const [ax, az] = frontXZ(t + joint, -3.15), [bx, bz] = frontXZ(t1, -3.15), y0 = deckY(t), y1 = deckY(t1);
         m.poly([[ax - ox, y0 - 1.7, az - oz], [bx - ox, y1 - 1.7, bz - oz], [bx - ox, y1 + 1.15, bz - oz], [ax - ox, y0 + 1.15, az - oz]], getFlags().airportfix ? HALL.fascia : (t / 6) % 2 ? HALL.panel : HALL.fascia, [(ax + bx) / 2 - ox + FRONT.nx, y0, (az + bz) / 2 - oz + FRONT.nz]);
+      }
+      if (getFlags().airportfix) {
+        const ramp = data.roads.find(r => r.id === 842851035);
+        if (ramp?.e) {
+          for (let j = 0; j < ramp.e.length - 1; j++) {
+            const ax = ramp.p[2 * j] / QUANT, az = ramp.p[2 * j + 1] / QUANT;
+            const dx = ramp.p[2 * j + 2] / QUANT - ax, dz = ramp.p[2 * j + 3] / QUANT - az;
+            if (frontT(ax + ox, az + oz) > 193) break;
+            const len = Math.hypot(dx, dz);
+            const x = ax - dz / len * 3.08, z = az + dx / len * 3.08;
+            const y = ramp.e[j] / QUANT, rise = (ramp.e[j + 1] - ramp.e[j]) / QUANT;
+            const point = (u: number, h: number): V3 => [x + dx * u, y + rise * u + h, z + dz * u];
+            const ref: V3 = [ax + dx / 2, y, az + dz / 2];
+            m.poly([point(0, -1.42), point(1, -1.42), point(1, -0.25), point(0, -0.25)], FASCIA_SHADOW, ref);
+            const n = Math.ceil(len / 2.4);
+            for (let k = 0; k < n; k++) {
+              const a = k / n + 0.035 / len, b = (k + 1) / n;
+              const face = [point(a, -1.28), point(b, -1.28), point(b, 0.02), point(a, 0.02)];
+              for (const v of face) { v[0] -= dz / len * 0.04; v[2] += dx / len * 0.04; }
+              m.poly(face, k % 3 === 1 ? HALL.panel : HALL.fascia, ref);
+            }
+          }
+        }
       }
       // the kerb (lay-by, bollards, waiting cars, suitcases) and the verge's hedge, beds and palms
       if (high) kerbAndVerge(m, ox, oz, ctx);

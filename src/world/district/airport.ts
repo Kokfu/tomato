@@ -170,12 +170,29 @@ const nearCrossing = (t: number, pad: number) => CROSSINGS.some((c) => Math.abs(
 const INNER_LANE = 998305622;
 
 export interface KerbCar { x: number; z: number; tx: number; tz: number; seed: number }
-// The west ramp continues beyond the covered viaduct. Two spaces between its piers
+// The west ramp continues beyond the covered viaduct. Pickup spaces between its piers
 // use the pavement side of the inner arrival lane, beyond the original lay-by.
-export const WEST_PICKUP_END = 177;
-export const WEST_PICKUP_CARS: KerbCar[] = [155, 171].map((t, i) => {
-  const [x, z] = frontXZ(t, -1.25);
-  return { x, z, tx: FRONT.dx, tz: FRONT.dz, seed: [26, 147][i] };
+export const WEST_PICKUP_END = 178.5;
+export const WEST_BEDS = [[135.1, 146.8], [149, 161.2], [163.3, 174.9], [177.8, 182.15]] as const;
+
+/** Restore the west lawn after the general road and building aprons have been painted.
+ * Its road-side edge falls under the pavers, which provide the sharp visible boundary. */
+export function paintWestLawn(g: CanvasRenderingContext2D, cx: number, cz: number, scale: number): void {
+  if (cx !== -2 || cz !== 30 || !airportEnabled() || !getFlags().airportfix) return;
+  g.beginPath();
+  for (const [i, [t, s]] of [[135, -32], [196, -32], [196, -18.95], [135, -18.95]].entries()) {
+    const [x, z] = frontXZ(t, s);
+    const u = (x - cx * CHUNK_SIZE) * scale, v = (z - cz * CHUNK_SIZE) * scale;
+    if (i === 0) g.moveTo(u, v); else g.lineTo(u, v);
+  }
+  g.closePath();
+  g.fillStyle = '#74944a';
+  g.fill();
+}
+export const WEST_PICKUP_CARS: KerbCar[] = [149.15, 154.2, 159.1, 170, 175.6].map((t, i) => {
+  // The first bay follows the tapered transition into the west lay-by.
+  const [x, z] = frontXZ(t, i === 0 ? -1.67 : -1.25);
+  return { x, z, tx: FRONT.dx, tz: FRONT.dz, seed: [69, 26, 14, 147, 10][i] };
 });
 let KCARS_: KerbCar[] | null = null;
 /** Cars waiting nose to tail in the lay-by (the shared parked car, static props), with a few gaps. */
@@ -205,6 +222,9 @@ export function kerbTravellers(): { x: number; z: number; heading: number; bx: n
     [139.5, 1.7, road], [140.6, 2.6, west], [128.2, 1.8, road], [126.9, 2.7, east], [117.5, 1.9, road],
     [108.8, 1.8, road], [109.9, 2.9, road], [96.5, 3.0, west],
   ];
+  // The first three poses serve both the S3c standing-walker queue and its
+  // static representation when ambient life is off.
+  if (getFlags().airportfix) spots.unshift([156.6, 1.8, road], [158.8, 2.12, east], [159.8, 2.25, west]);
   return spots.map(([t, s, heading], i) => {
     const [x, z] = frontXZ(t, s), [bx, bz] = frontXZ(t + (i % 2 ? -0.5 : 0.5), s + 0.15);
     return { x, z, heading, bx, bz };
@@ -555,7 +575,12 @@ export function airportObstacles(data: ChunkData): { ring: number[]; h: number }
     const n = Math.max(1, Math.ceil((t1 - t0) / 8));
     for (let i = 0; i < n; i++) { const [x, z] = frontXZ(t0 + ((t1 - t0) * (i + 0.5)) / n, (s0 + s1) / 2); if (chunkOf(x, z) === key) out.push({ ring: rect(x, z, FRONT.dx, FRONT.dz, (t1 - t0) / n / 2, Math.abs(s1 - s0) / 2), h }); }
   };
-  for (const [a, b] of vergeRuns()) strip(a, b, VERGE.hedge[0], VERGE.hedge[1], 0.95);
+  for (const [a, b] of vergeRuns()) {
+    strip(a, getFlags().airportfix ? Math.min(b, 135.1) : b, VERGE.hedge[0], VERGE.hedge[1], 0.95);
+  }
+  if (getFlags().airportfix) {
+    for (const [a, b] of WEST_BEDS) strip(a, b, -21.14, -19.72, 0.55);
+  }
   for (const [a, b] of vergeBeds()) strip(a, b, VERGE.bed[0], VERGE.bed[1], 0.6);
   for (let k = 0; k < LEAF.n; k++) {
     const [x, z] = frontXZ(LEAF.t0 + LEAF.step * k, LEAF.hubS);

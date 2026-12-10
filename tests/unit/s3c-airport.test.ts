@@ -165,8 +165,14 @@ test('the arrival kerb: cars in the lay-by off the lanes and the crossings, boll
     assert.ok(Math.abs(t - (FRONT.len + 14)) > 2.26 + 1, 'clear of the first west ramp pier');
     for (const [x, z] of corners(c.x, c.z, c.tx, c.tz, 2.26, 0.88)) {
       for (const road of carriageways) assert.ok(polyDist(x, z, road.p) > road.w / 2, 'west pickup car clear of traffic');
-      assert.ok(frontS(x, z) < 0.1 - 0.16, 'inside the west kerb');
+      const u = Math.max(0, Math.min(1, (frontT(x, z) - (KERB.t1 - 1.6)) / 4.6));
+      const edge = KERB.kerbS + (0.1 - KERB.kerbS) * u;
+      assert.ok(frontS(x, z) < edge - 0.16, 'inside the tapered west kerb');
     }
+  }
+  for (let i = 1; i < WEST_PICKUP_CARS.length; i++) {
+    const prev = WEST_PICKUP_CARS[i - 1], next = WEST_PICKUP_CARS[i];
+    assert.ok(Math.hypot(next.x - prev.x, next.z - prev.z) > 4.6, 'separate west pickup spaces');
   }
   const bollards = kerbBollards();
   for (const [x, z] of bollards) assert.ok(Math.abs(frontS(x, z) - KERB.kerbS) < 0.01 && KERB.kerbS < -1.1, 'bollards on the kerb line, clear of the piers');
