@@ -4,7 +4,7 @@ E6 runs as parallel sessions: **E6a** (courier rounds), **E6b** (the photo hunt)
 a separate file so the three notes do not conflict).
 
 Branch `claude/econ-e6c-tour-58f4df` (worktree `econ-e6c-tour-58f4df`), from `night/city-realism-2` at `e470a470`
-(E11b merged). Status: **DONE** in `COMMIT` (local; not merged or pushed). One session.
+(E11b merged). Status: **DONE** in `3a9e6049` (local; not merged or pushed). One session.
 
 ## What a player sees (flag `tour`, on by default; off with `?econ=0` or `?tour=0`)
 
