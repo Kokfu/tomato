@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { Kit, hex } from '../v5/kit.ts';
 import type { Buf } from '../v5/kit.ts';
-import { vehicle, vehicleWheels, wheel, kapcai, kapcaiWheel, KAPCAI_AXLES, KAPCAI_WHEEL } from '../v5/vehicles.ts';
+import { vehicle, vehicleWheels, wheel, kapcai, kapcaiWheel, pickupBed, KAPCAI_AXLES, KAPCAI_WHEEL } from '../v5/vehicles.ts';
 import type { VehicleKind } from '../v5/vehicles.ts';
 import { START_PAINT } from './VehiclePhysics.ts';
 import type { DriveKind, VehicleBody } from './VehiclePhysics.ts';
@@ -19,6 +19,23 @@ function geometry(b: Buf, from = 0, to = b.idx.length): THREE.BufferGeometry {
   g.setAttribute('color', new THREE.Float32BufferAttribute(b.col, 3));
   g.setIndex(from === 0 && to === b.idx.length ? b.idx : b.idx.slice(from, to));
   return g;
+}
+
+/**
+ * E4b: the load boxes of a pickup's bed, added last to the kit's matte ('wire') buffer, which the bed floor and the roll
+ * bar already use: four slots in two rows on the bed floor (vehicles.ts `pickupBed`), a sack, a crate, a bundle of
+ * timber and a crate, each a box of 10 triangles (no underside). Returns the buffer's index count with 0 to 4 shown.
+ */
+function cargoBoxes(kit: Kit): number[] {
+  const { x0, x1, bw, y } = pickupBed(), wire = kit.use('wire').bufs.get('wire')!, out = [wire.idx.length];
+  const len = (x1 - x0 - 0.12) / 2, wid = bw - 0.08;
+  const slots: [number, number, number, number][] = [[1, 1, 0.34, 0xc9b48a], [1, -1, 0.42, 0x9a6a3a], [0, 1, 0.26, 0xb08850], [0, -1, 0.42, 0x8a5c30]];
+  for (const [row, side, h, colour] of slots) {
+    const xa = x0 + 0.04 + row * (len + 0.04), za = side > 0 ? 0.02 : -wid;
+    kit.box(xa, xa + len, y, y + h, za, za + wid - 0.02, hex(colour), 'y-', 0.8);
+    out.push(wire.idx.length);
+  }
+  return out;
 }
 
 /** Tail-lamp glass colour of the kit (src/v5/vehicles.ts, lampRed). */
@@ -102,6 +119,12 @@ export class CarModel {
   private rider: THREE.Group | null = null;
   private markerY: number;
   private lean = 0;
+  /**
+   * E4b: the pickup's load, drawn as boxes at the end of the bed's own (matte) mesh: shown by the mesh's draw range, so
+   * a load costs no material, no draw call and no shader program of its own. `bed[n]`: the index count with n boxes.
+   */
+  private bedMesh: THREE.Mesh | null = null;
+  private bed: number[] = [];
 
   constructor(kind: DriveKind = 'hatch', colour = START_PAINT) {
     this.kind = kind;
@@ -158,7 +181,12 @@ export class CarModel {
     } else {
       const style = STYLE[kind];
       vehicle(kit, style, white, null, '', true, kind === 'taxi');
+      if (kind === 'pickup') this.bed = cargoBoxes(kit);
       for (const [name, buf] of kit.bufs) if (buf.idx.length) add(this.body, geometry(buf), name);
+      if (kind === 'pickup') {
+        this.bedMesh = this.body.children.find((m) => (m as THREE.Mesh).material === mats.wire) as THREE.Mesh;
+        this.setLoad(0);
+      }
       // One wheel geometry (tyre + alloy), four placements.
       const wk = new Kit();
       const W = vehicleWheels(style);
@@ -224,6 +252,13 @@ export class CarModel {
     const k = 1 - Math.min(1, Math.max(0, damage)) * 0.35;
     this.mats.glass.color.setScalar(k);
     this.mats.gold.color.setScalar(k);
+  }
+
+  /** E4b: draw `units` boxes of cargo in the pickup's bed (0: an empty bed; other kinds have none). */
+  setLoad(units: number): void {
+    if (!this.bedMesh) return;
+    const n = Math.max(0, Math.min(this.bed.length - 1, Math.round(units)));
+    this.bedMesh.geometry.setDrawRange(0, this.bed[n]);
   }
 
   /** The kapcai's rider is shown while it is ridden (the player's own body is hidden at the wheel). */

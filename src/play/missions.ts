@@ -9,10 +9,11 @@ import { tuning } from './economy.ts';
 import { isClean, lowNear, nearFactor, shortOnly, streakBonus } from './rating.ts';
 import type { HotKind } from './hotspots.ts';
 import type { SurgeWhy } from './rides.ts';
+import { CARGO_GROUPS } from './sites.ts';
 import type { Site } from './sites.ts';
 
-export type JobKind = 'delivery' | 'taxi' | 'ride' | 'express';
-export const JOB_KINDS: readonly JobKind[] = ['delivery', 'taxi', 'ride', 'express'];
+export type JobKind = 'delivery' | 'taxi' | 'ride' | 'express' | 'cargo';
+export const JOB_KINDS: readonly JobKind[] = ['delivery', 'taxi', 'ride', 'express', 'cargo'];
 
 export interface Offer {
   /** The Jalan China short round (see `starterOpen`). */
@@ -40,6 +41,9 @@ export interface Offer {
   hot?: HotKind;
   /** E4a, express: metres of the kapcai route on service roads and alleys. */
   lanes?: number;
+  /** E4b, cargo: the load's units (1 to `cargo.maxUnits`; its pay is in `fare`), and a dawn market run (x1.3 in `fare`). */
+  units?: number;
+  dawn?: boolean;
 }
 
 export interface Job {
@@ -52,6 +56,8 @@ export interface Job {
   firstBonus?: number;
   /** E3b: braked harshly near the drop-off (the passenger's rating, rating.ts `harshBrake`). */
   harsh?: boolean;
+  /** E4b, cargo on the drop-off leg: the load's condition, 1 when loaded, lowered by every knock (cargo.ts `conditionAfter`). */
+  condition?: number;
 }
 
 /** `streak`: E3b, the share the tip was raised by for a streak (0 when none). */
@@ -68,11 +74,15 @@ export const FROM: Record<JobKind, readonly string[]> = {
   ride: ['stay', 'shop', 'food', 'office', 'care', 'sight', 'landmark'],
   // (E4a: express runs are offered by express.ts, from these groups inside the old town)
   express: ['food'],
+  // (E4b: cargo runs are offered by cargo.ts, from services.json's hardware shops, markets and freight yards)
+  cargo: ['cargo'],
 };
 export const TO: Record<JobKind, readonly string[]> = {
   delivery: ['stay', 'office', 'school', 'care', 'shop'], taxi: ['stay', 'sight', 'care', 'shop', 'worship', 'office', 'landmark'],
   ride: ['stay', 'shop', 'food', 'office', 'school', 'care', 'worship', 'sight', 'landmark'],
   express: ['stay', 'office', 'school', 'care', 'shop'],
+  // (E4b: homes, shops and restaurants)
+  cargo: ['flats', 'terrace', 'shop', 'food'],
 };
 
 /**
@@ -134,6 +144,11 @@ export function payout(job: Job, streak = 0): Payout {
 
 function basePayout(job: Job): Omit<Payout, 'streak'> {
   const { offer } = job, par = parTime(offer.trip, offer.kind);
+  // (E4b: a cargo run pays its fare times the load's condition, no tip; the par says only whether it was on time)
+  if (offer.kind === 'cargo') {
+    const c = job.condition ?? 1, total = sen(offer.fare * Math.min(1, Math.max(0, Number.isFinite(c) ? c : 0)));
+    return { fare: total, tip: 0, total, onTime: job.time <= par };
+  }
   if (offer.via && offer.kind === 'taxi') {
     const tip = Math.max(0,4 - 2*job.crashes);
     return {fare:offer.fare,tip,total:sen(offer.fare+tip),onTime:job.time<=par};
@@ -250,7 +265,12 @@ export function arrived(px: number, pz: number, speed: number, goal: { x: number
  * `streak`: E3b, the player's run of clean jobs (`payout`).
  */
 export function arrive(job: Job, streak = 0): Payout | null {
-  if (job.stage === 'pickup') { job.stage = 'dropoff'; job.time = 0; job.crashes = 0; job.harsh = false; return null; }
+  if (job.stage === 'pickup') {
+    job.stage = 'dropoff'; job.time = 0; job.crashes = 0; job.harsh = false;
+    // (E4b: the load goes into the bed whole)
+    if (job.offer.kind === 'cargo') job.condition = 1;
+    return null;
+  }
   if (job.offer.via && !job.firstDone) {
     job.firstDone = true;
     job.firstBonus = job.offer.priority === 'hot' ? Number(job.time <= parTime(job.offer.firstLeg ?? 0) && !job.crashes) * 2 : Number(!job.crashes) * 3;
@@ -267,7 +287,7 @@ export const passengers = {
 
 function savedSite(raw: unknown): Site | null {
   const s = raw as Partial<Site> | null;
-  if (!s || !s.group || !['food','stay','care','office','school','shop','worship','sight','landmark'].includes(s.group)
+  if (!s || !s.group || !['food','stay','care','office','school','shop','worship','sight','landmark',...CARGO_GROUPS].includes(s.group)
     || typeof s.x !== 'number' || typeof s.z !== 'number' || !Number.isFinite(s.x) || !Number.isFinite(s.z)
     || Math.max(Math.abs(s.x),Math.abs(s.z)) > 100000) return null;
   return { x:s.x,z:s.z,group:s.group,name:typeof s.name === 'string' ? s.name.slice(0,120) : undefined,
@@ -286,16 +306,23 @@ export function readJob(raw: unknown): Job | null {
   // (E3a: a ride's surge is a number from 1 to the cap, and only a ride has one; its reasons are kept when known)
   const { max } = tuning('surge');
   if (offer.surge !== undefined && (offer.kind !== 'ride' || typeof offer.surge !== 'number' || !(offer.surge >= 1 && offer.surge <= max))) return null;
-  if ((offer.kind === 'ride' || offer.kind === 'express') && (via || offer.starter || offer.soup)) return null;
+  if ((offer.kind === 'ride' || offer.kind === 'express' || offer.kind === 'cargo') && (via || offer.starter || offer.soup)) return null;
+  // (E4b: a cargo run has its load's units, whole, 1 to the most a bed takes; only a cargo run has units, or a dawn rate)
+  const units = offer.kind === 'cargo' ? offer.units : undefined;
+  if (offer.kind === 'cargo' && !(Number.isInteger(units) && units! >= 1 && units! <= tuning('cargo').maxUnits)) return null;
+  if (offer.kind !== 'cargo' && (offer.units !== undefined || offer.dawn !== undefined)) return null;
   const why = Array.isArray(offer.surgeWhy) ? offer.surgeWhy.filter((w): w is SurgeWhy => ['rain', 'night', 'rush', 'hotel', 'mall', 'closing'].includes(w as string)).slice(0, 5) : undefined;
   if (via && (!within(offer.firstLeg,offer.trip) || (offer.kind === 'delivery' && !['hot','fragile'].includes(offer.priority ?? '')))) return null;
   // (E3b: a level from 1 to the top one, kept to say so on the job card; its share is already in the fare)
   const level = Number.isInteger(offer.level) && offer.level! >= 1 && offer.level! <= tuning('skill').maxLevel && !offer.starter ? offer.level : undefined;
   return { stage:job.stage!, time:job.time!, crashes:Math.floor(job.crashes!), firstDone:!!via && job.firstDone === true,
     ...(job.stage === 'dropoff' && job.harsh === true ? { harsh: true } : {}),
+    // (E4b: the load's condition on the drop-off leg: a share, whole when none was saved)
+    ...(offer.kind === 'cargo' && job.stage === 'dropoff' ? { condition: within(job.condition, 1) ? job.condition : 1 } : {}),
     firstBonus: within(job.firstBonus,3) ? job.firstBonus : 0, offer:{id:0, kind:offer.kind,from,to,via:via ?? undefined,
       passenger:offer.passenger, soup:offer.soup === true, starter:offer.starter === true, priority:offer.priority,firstLeg:offer.firstLeg,
       approach:offer.approach,trip:offer.trip,fare:offer.fare, ...(level ? { level } : {}),
       ...(offer.kind === 'express' && within(offer.lanes, offer.trip) ? { lanes: offer.lanes } : {}),
+      ...(offer.kind === 'cargo' ? { units, ...(offer.dawn === true ? { dawn: true } : {}) } : {}),
       ...(offer.kind === 'ride' ? { surge: offer.surge ?? 1, surgeWhy: why ?? [] } : {})} };
 }

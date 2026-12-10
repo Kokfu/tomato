@@ -40,6 +40,8 @@ const OSM_RULES: readonly [key: string, values: string, group: ServiceGroup][] =
   // E3c: bus stops (data-src/osm/street.json: highway=bus_stop nodes, and public_transport=platform nodes with bus=yes)
   ['highway', 'bus_stop', 'bus_stop'],
   ['public_transport', 'platform', 'bus_stop'],
+  // E4b: marketplaces again, on their own, for the dawn market run (they stay in `cargo` too)
+  ['amenity', 'marketplace', 'market'],
 ];
 
 /** The groups of an OpenStreetMap element by its tags (a tag may list several values, "car;car_repair"). */
@@ -66,6 +68,7 @@ const OVERTURE_RULES: readonly [categories: string, group: ServiceGroup][] = [
   ['hardware_store building_supply_store public_market freight_and_cargo_service', 'cargo'],
   ['post_office shipping_center freight_and_cargo_service', 'courier'],
   ['shopping_mall shopping_center department_store', 'mall'],
+  ['public_market', 'market'],
 ];
 
 /** The groups of an Overture place category (the taxonomy's primary category, else the basic one). */
@@ -111,6 +114,8 @@ export const DEDUPE_RULES: Record<ServiceGroup, DedupeRule> = {
   mall: { same: 120, cross: 150, name: 300 },
   // a stop is often mapped twice (the pole and the platform), and the two sides of a road are one place to wait
   bus_stop: { same: 40, cross: 40, name: 0 },
+  // a market hall or a row of stalls is mapped as one area, and its listings sit anywhere on it
+  market: { same: 60, cross: 80, name: 200 },
 };
 
 /** True when the two names are the same business name (as build-places.ts matches Overture against OSM). */

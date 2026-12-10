@@ -30,6 +30,7 @@
   },
   "skill": { "jobsPerLevel": 10, "perLevel": 0.04, "maxLevel": 5, "streakJobs": 3, "streakTip": 0.2 },
   "express": { "laneM": 20, "tries": 8 },
+  "cargo": { "maxUnits": 4, "engineLoss": 0.06, "brakeLoss": 0.05, "knock": 0.1, "perDamage": 1, "tries": 8, "dawnNearM": 4000, "dawnTripMin": 600, "dawnTripMax": 5000 },
   "hotspots": {
     "downpourRain": 0.5, "stopM": 1200, "stops": 3, "downpourSeconds": 90, "downpourTripMin": 500, "downpourTripMax": 2000, "retrySeconds": 5,
     "closingHour": 22, "closing": 1.25, "mallM": 3000, "malls": 2, "closingMin": 3, "closingMax": 4, "closingSeconds": 120,

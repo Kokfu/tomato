@@ -12,6 +12,9 @@
 // near each of the six places, and what taking one a burst adds to a session of rides (`hotSession`).
 // E4a: the kapcai express (`sampleExpressOffers`): runs from old-town places on the kapcai route profile, ridden at
 // `EXPRESS_PACE` (measured in the game on a back-lane run), and income with deliveries and express as one source.
+// E4b: pickup cargo (`sampleCargoOffers`): loads from services.json's hardware shops, markets and freight yards to homes,
+// shops and restaurants, from the six places at road-class speeds, a knock every fifth run costing the load its share
+// (cargo.ts `conditionAfter`); the dawn market run (`dawn`); and income with cargo as the third source of section 3.
 // No browser: the same offers come out of the same data and tuning file, so two builds can be compared exactly.
 // tests/unit/economy-sim.test.ts holds the result to the plan's curve; E1b adds the rates on hire (play-hire.test.ts).
 // Usage: node tools/dev/earn-rate.ts [out.json]
@@ -38,6 +41,8 @@ import { fareFor, paidKm } from '../../src/play/missions.ts';
 import { tuning } from '../../src/play/economy.ts';
 import { isClean, levelOffer, nextStreak, surgeCap } from '../../src/play/rating.ts';
 import { makeExpressOffers } from '../../src/play/express.ts';
+import { conditionAfter, makeCargoOffers } from '../../src/play/cargo.ts';
+import type { CargoGroup } from '../../src/play/sites.ts';
 
 /**
  * What is assumed about the player (test settings, not prices). `speed` is E0's flat speed, kept to compare with;
@@ -132,10 +137,45 @@ export function sampleExpressOffers(): TimedOffer[] {
   return out;
 }
 
+/** E4b: a game hour outside the dawn market run, and one inside it. */
+export const MIDDAY = 12, DAWN = 6;
+
+/**
+ * E4b: cargo offers from the six places, three seeds each, at a game hour (`MIDDAY`: three runs a screen; `DAWN`: a
+ * dawn market run first, where a market is near), timed at road-class speeds as the other kinds.
+ */
+export function sampleCargoOffers(hour = MIDDAY): TimedOffer[] {
+  const { landmarks, sites, services, road } = loadWorld(), out: TimedOffer[] = [];
+  const as = (group: CargoGroup): Site[] => (services.byGroup.get(group) ?? []).map((q) => ({ x: q.x, z: q.z, group, street: q.street }));
+  const places = { sources: as('cargo'), markets: as('market'), drops: [...as('flats'), ...as('terrace'), ...sites.filter((s) => s.group === 'shop' || s.group === 'food')] };
+  for (const id of FROM_PLACES) {
+    const at = landmarks.find((l) => l.id === id);
+    if (!at) throw new Error(`no landmark ${id}`);
+    for (const seed of SEEDS) {
+      for (const o of makeCargoOffers(places, at.x, at.z, { rand: rng(seed), hour, road: (ax, az, bx, bz) => road(ax, az, bx, bz)?.length ?? null })) {
+        out.push({ ...o, approachSeconds: road(at.x, at.z, o.from.x, o.from.z)!.seconds, tripSeconds: road(o.from.x, o.from.z, o.to.x, o.to.z)!.seconds, screen: `${id}:${seed}` });
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * E4b: section 3's three working sources with cargo: deliveries and express runs (35 %), fares (35 %) and pickup cargo
+ * with tours and tambang (25 %; tours and tambang are not in the game yet). A player who spends equal time on the three
+ * earns them in proportion to their rates a minute; each share is of what the three earn together (the plan's 25 % of
+ * 95 % is 26.3 %).
+ */
+export function incomeWithCargo(delivery: Rate, express: Rate, taxi: Rate, ride: Rate, cargo: Rate): { deliveriesAndExpress: number; fares: number; cargo: number } {
+  const a = (delivery.perMinute + express.perMinute) / 2, b = (taxi.perMinute + ride.perMinute) / 2, c = cargo.perMinute, all = a + b + c;
+  const pct = (v: number) => Math.round((v / all) * 1000) / 10;
+  return { deliveriesAndExpress: pct(a), fares: pct(b), cargo: pct(c) };
+}
+
 /** `rating`: the passenger rating the taxi fares and rides are offered at (E3b; default the starting rating). */
 export function sampleOffers(rating: number = tuning('rating').start): Record<JobKind, TimedOffer[]> {
   const { landmarks, sites, hotels, malls, road } = loadWorld();
-  const out: Record<JobKind, TimedOffer[]> = { delivery: [], taxi: [], ride: [], express: [] };
+  const out: Record<JobKind, TimedOffer[]> = { delivery: [], taxi: [], ride: [], express: [], cargo: [] };
   for (const id of FROM_PLACES) {
     const at = landmarks.find((l) => l.id === id);
     if (!at) throw new Error(`no landmark ${id}`);
@@ -186,7 +226,11 @@ export function earningRate(offers: Offer[], crashEvery = PLAYER.crashEvery, sim
   offers.forEach((o, i) => {
     const crash = (i + 1) % crashEvery === 0;
     // (E3b: the level's share on the fare as the phone offers it, the streak on the tip as the job pays it)
-    const job = { offer: levelOffer({ ...o }, level), stage: 'dropoff' as const, time: tripSeconds(o), crashes: crash ? 1 : 0 };
+    const job = {
+      offer: levelOffer({ ...o }, level), stage: 'dropoff' as const, time: tripSeconds(o), crashes: crash ? 1 : 0,
+      // (E4b: the knock costs a load its share of the pay)
+      ...(o.kind === 'cargo' ? { condition: crash ? conditionAfter(1, damageFrom(PLAYER.crashSpeed)) : 1 } : {}),
+    };
     const p = payout(job, streakOn ? streak : 0), pay = p.total;
     if (p.streak > 0) streaked++;
     streak = nextStreak(streak, isClean(p.onTime, job.crashes));
@@ -369,7 +413,16 @@ if (process.argv[1]?.replaceAll('\\', '/').endsWith('tools/dev/earn-rate.ts')) {
     lanes: Math.round(median(expressOffers.map((o) => o.lanes ?? 0))), screensWithOffers: new Set(expressOffers.map((o) => o.screen)).size,
     vsMedian: round(express.perMinute / ((mid[1] + mid[2]) / 2)), income: incomeWithExpress(delivery, express, taxi, ride),
   };
-  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating, hot, express: expressBlock };
+  // E4b: pickup cargo against the other kinds, the dawn market run, and the income shares with cargo
+  const cargoOffers = sampleCargoOffers(), cargo = earningRate(cargoOffers), dawnOffers = sampleCargoOffers(DAWN).filter((o) => o.dawn);
+  const five = [delivery.perMinute, taxi.perMinute, ride.perMinute, express.perMinute, cargo.perMinute].sort((p, q) => p - q);
+  const cargoBlock = {
+    rate: cargo, fuelPickup: fuelPerMinute('pickup', cargo.kmPerMinute), units: median(cargoOffers.map((o) => o.units ?? 0)),
+    screensWithOffers: new Set(cargoOffers.map((o) => o.screen)).size, vsMedian: round(cargo.perMinute / five[2]),
+    dawn: { offers: dawnOffers.length, screens: new Set(dawnOffers.map((o) => o.screen)).size, rate: dawnOffers.length ? earningRate(dawnOffers) : null },
+    income: incomeWithCargo(delivery, express, taxi, ride, cargo),
+  };
+  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating, hot, express: expressBlock, cargo: cargoBlock };
   console.log(JSON.stringify(result, null, 1));
   if (process.argv[2]) writeFileSync(process.argv[2], `${JSON.stringify(result, null, 1)}\n`);
 }

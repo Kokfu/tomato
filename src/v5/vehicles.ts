@@ -46,6 +46,17 @@ const SPECS: Record<VehicleKind, Spec> = {
   },
 };
 
+/**
+ * The pickup's open load bed, in the kit's frame (+x forward): from `x0` (tail) to `x1` (behind the cab), half width
+ * `bw`, floor height `y`. E4b draws the load on it (CarModel.ts).
+ */
+export function pickupBed(): { x0: number; x1: number; bw: number; y: number } {
+  const st = SPECS.pickup.body, cab = SPECS.pickup.cab, half = st[st.length - 1][0];
+  const i = st.findIndex((s) => s[0] >= -1.6), a = st[i - 1], b = st[i], t = (-1.6 - a[0]) / (b[0] - a[0]);
+  const hw = a[1] + (b[1] - a[1]) * t, deck = a[3] + (b[3] - a[3]) * t;
+  return { x0: -half + 0.2, x1: cab.xr0 - 0.1, bw: hw - 0.13, y: deck + CROWN + 0.004 };
+}
+
 /** Footprint half length and half width (collision outline, spacing checks). */
 export function vehicleSize(kind: VehicleKind): { half: number; hw: number } {
   const b = SPECS[kind].body;
@@ -229,7 +240,7 @@ export function vehicle(k: Kit, kind: VehicleKind, body: Col, plate?: PlateSourc
   if (kind === 'suv') { k.use('wire'); for (const s of [1, -1]) k.box(cab.xr1 + 0.15, cab.xf1 - 0.15, roof + 0.015, roof + 0.05, s * (wt - 0.08) - 0.02, s * (wt - 0.08) + 0.02, BLACK); }
   if (kind === 'pickup') {
     // the open load bed, drawn as a dark floor let into the rear deck, with a painted rail round it and a roll bar
-    const x0 = -half + 0.2, x1 = cab.xr0 - 0.1, bw = at(-1.6).hw - 0.13, y = at(-1.6).deck + CROWN + 0.004;
+    const { x0, x1, bw, y } = pickupBed();
     k.use('wire');
     face(k, [[x0, y, -bw], [x1, y, -bw], [x1, y, bw], [x0, y, bw]], [0, 1, 0], hex(0x101112));
     k.use('carpaint');

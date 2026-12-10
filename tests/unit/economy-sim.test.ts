@@ -4,7 +4,9 @@
 // the curve of section 3 once the other jobs, fuel and rent exist.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bestOfScreens, earningRate, EXPRESS_PACE, hotSession, incomeShares, incomeWithExpress, longTrip, sampleExpressOffers, sampleHotOffers, sampleOffers } from '../../tools/dev/earn-rate.ts';
+import { bestOfScreens, DAWN, earningRate, EXPRESS_PACE, hotSession, incomeShares, incomeWithCargo, incomeWithExpress, longTrip, PLAYER, sampleCargoOffers, sampleExpressOffers, sampleHotOffers, sampleOffers } from '../../tools/dev/earn-rate.ts';
+import { cargoFare, conditionAfter } from '../../src/play/cargo.ts';
+import { damageFrom } from '../../src/play/crash.ts';
 import { expressPar, inOldTown } from '../../src/play/express.ts';
 import { tuning } from '../../src/play/economy.ts';
 import { rideFare } from '../../src/play/rides.ts';
@@ -191,4 +193,45 @@ test("E4a: section 3's shares with the express: deliveries and express 35 %, far
   const s = incomeWithExpress(delivery, express, taxi, ride);
   within(s.deliveriesAndExpress, 50, 50, 'deliveries and express, %');
   within(s.fares, 50, 50, 'e-hail and taxi fares, %');
+});
+
+// ---- E4b: pickup cargo --------------------------------------------------------------------------------------------------
+
+const cargoOffers = sampleCargoOffers(), cargo = earningRate(cargoOffers);
+
+test('E4b: cargo runs are offered at all six places, from a hardware shop, market or freight yard to a home, shop or restaurant', () => {
+  assert.ok(cargoOffers.length >= 36, `${cargoOffers.length} cargo offers`);
+  assert.equal(new Set(cargoOffers.map((o) => o.screen)).size, 18, 'every place and seed has an offer');
+  for (const o of cargoOffers) {
+    assert.equal(o.from.group, 'cargo');
+    assert.ok(['flats', 'terrace', 'shop', 'food'].includes(o.to.group), o.to.group);
+    assert.equal(o.fare, cargoFare(o.trip, o.units!));
+  }
+});
+
+test('E4b: a knock every fifth run costs those loads their share; cargo pays within 0.75x to 1.5x the median of the five kinds (measured 2026-12-10: 1.88)', () => {
+  const clean = earningRate(cargoOffers, Infinity);
+  const lost = 1 - conditionAfter(1, damageFrom(PLAYER.crashSpeed));
+  assert.ok(cargo.perMinute < clean.perMinute, `${cargo.perMinute} with knocks against ${clean.perMinute}`);
+  // (a fifth of the runs lose a share of their pay: the rate falls by about a fifth of that share)
+  assert.ok(Math.abs(1 - cargo.perMinute / clean.perMinute - lost / 5) < 0.04, `${cargo.perMinute} / ${clean.perMinute}, ${lost} lost a knock`);
+  const rates = [delivery.perMinute, taxi.perMinute, ride.perMinute, express.perMinute, cargo.perMinute].sort((a, b) => a - b), median = rates[2];
+  assert.ok(cargo.perMinute >= median * 0.75 && cargo.perMinute <= median * 1.5, `${cargo.perMinute}, median ${median}`);
+});
+
+test('E4b: at dawn every screen has a dawn market run (market to restaurant), each paying x1.3 of the same run outside the window', () => {
+  const dawn = sampleCargoOffers(DAWN).filter((o) => o.dawn);
+  assert.equal(new Set(dawn.map((o) => o.screen)).size, 18, `${dawn.length} dawn runs`);
+  for (const o of dawn) {
+    assert.ok(o.from.group === 'market' && o.to.group === 'food');
+    assert.equal(o.fare, cargoFare(o.trip, o.units!, true));
+    assert.ok(o.fare > cargoFare(o.trip, o.units!));
+  }
+});
+
+test("E4b: section 3's shares with cargo: deliveries and express 35 %, fares 35 %, cargo (tours and tambang to come) 25 % (of 95 %, ±25 %)", () => {
+  const s = incomeWithCargo(delivery, express, taxi, ride, cargo);
+  within(s.cargo, 26.3, 26.3, 'pickup cargo, %');
+  within(s.deliveriesAndExpress, 36.8, 36.8, 'deliveries and express, %');
+  within(s.fares, 36.8, 36.8, 'e-hail and taxi fares, %');
 });
