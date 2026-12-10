@@ -501,6 +501,17 @@ body.touch-drive #hud:has(#gps-panel:not(.hidden)) #wallet { display: none; }
 #phone .ph-btns { display: flex; gap: 6px; margin-top: 5px; }
 #phone .ph-btns .ph-row { flex: 1; min-height: 38px; padding: 6px 8px; align-items: center; text-align: center; }
 #phone .ph-btns .ph-label { font-size: 12.5px; }
+/* E6a: a courier round's drops on the job card, one under another */
+#phone .ph-drops { display: flex; flex-direction: column; gap: 4px; margin-top: 5px; min-width: 0; }
+#phone .ph-drops .ph-row { min-height: 38px; padding: 6px 8px; min-width: 0; }
+#phone .ph-drops .ph-label, #phone .ph-drops > .ph-sub { font-size: 12.5px; overflow-wrap: anywhere; }
+/* (a round's offer card and job card are taller than others: kept whole, the screen scrolls instead of squeezing them) */
+#phone .ph-offer, #phone #ph-job:has(> .ph-drops) { flex-shrink: 0; }
+/* (eight rows on the Jobs screen: kept whole rather than squeezed over each other, a little tighter, each line one line,
+   so they still fit a 360x800 phone without scrolling) */
+#phone .ph-body:has(> #ph-courier) { gap: 3px; }
+#phone .ph-body:has(> #ph-courier) > .ph-row { flex-shrink: 0; min-height: 40px; padding: 4px 11px; }
+#phone .ph-body:has(> #ph-courier) > .ph-row .ph-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; line-clamp: 1; overflow: hidden; }
 #phone .ph-note { color: var(--muted); font-size: 12px; line-height: 1.35; padding: 4px 4px 0; }
 /* E0: the grid of apps and the Wallet */
 #phone .ph-apps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; flex: none; }

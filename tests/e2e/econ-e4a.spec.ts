@@ -110,7 +110,7 @@ test.describe('E4a kapcai express', () => {
     expect(st.express).toBeNull();
     expect(st.offers).toBe(0);
     expect(st.stats).not.toContain('express');
-    expect(st.levels).toEqual(['delivery', 'taxi', 'ride', 'cargo', 'airport', 'sentral']);
+    expect(st.levels).toEqual(['delivery', 'taxi', 'ride', 'cargo', 'airport', 'sentral', 'courier']);
     await page.keyboard.press('KeyT');
     await rideTo(page, RUN.from[0], RUN.from[1]);
     await takeRun(page);

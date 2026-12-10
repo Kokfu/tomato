@@ -153,7 +153,7 @@ test.describe('E4b pickup cargo', () => {
     expect(st.cargo).toBeNull();
     expect(st.offers).toBe(0);
     expect(st.stats).not.toContain('cargo');
-    expect(st.levels).toEqual(['delivery', 'taxi', 'ride', 'express', 'airport', 'sentral']);
+    expect(st.levels).toEqual(['delivery', 'taxi', 'ride', 'express', 'airport', 'sentral', 'courier']);
     await page.keyboard.press('KeyT');
     await page.evaluate(() => { const p = (window as any).__k3d.play; p.accept({ id: 9100, kind: 'cargo', from: { x: 334, z: 23, group: 'cargo' }, to: { x: 140, z: -20, group: 'food' }, approach: 100, trip: 600, units: 2, fare: 12.1 }); });
     expect(await k3d(page, (k) => k.play.job)).toBeNull();

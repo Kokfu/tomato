@@ -36,7 +36,7 @@ test.describe('E3b rating, levels and streaks by touch', () => {
 
     await page.locator('#btn-phone').tap();
     await page.locator('#ph-app-jobs').tap();
-    await expect(page.locator('#ph-standing')).toHaveText('Passenger rating 3.9 ★ (short offers only) · Levels: delivery 1 (+4 %), taxi 0, ride 5 (+20 %), express 0, cargo 0, airport 0, sentral 0 · Streak 2 of 3');
+    await expect(page.locator('#ph-standing')).toHaveText('Passenger rating 3.9 ★ (short offers only) · Levels: delivery 1 (+4 %), taxi 0, ride 5 (+20 %), express 0, cargo 0, airport 0, sentral 0, courier 0 · Streak 2 of 3');
     // (the three rows and the standing line fit without scrolling)
     await fits(page, ['ph-delivery', 'ph-taxi', 'ph-ride']);
     await expect(page.locator('#ph-standing')).toBeInViewport();
@@ -111,7 +111,7 @@ test.describe('E3b rating, levels and streaks by touch', () => {
     await page.locator('#ph-more').tap();
     await page.locator('#ph-profile').tap();
     await expect(page.locator('#phone')).toContainText('4.9/5 passenger rating');
-    await expect(page.locator('#ph-levels')).toHaveText('Delivery level 3 (+12 % pay), 9 clean to the next · Taxi level 0, 2 clean to the next · Ride level 4 (+16 % pay), 6 clean to the next · Express level 0, 10 clean to the next · Cargo level 0, 10 clean to the next · Airport level 0, 10 clean to the next · Sentral level 0, 10 clean to the next');
+    await expect(page.locator('#ph-levels')).toHaveText('Delivery level 3 (+12 % pay), 9 clean to the next · Taxi level 0, 2 clean to the next · Ride level 4 (+16 % pay), 6 clean to the next · Express level 0, 10 clean to the next · Cargo level 0, 10 clean to the next · Airport level 0, 10 clean to the next · Sentral level 0, 10 clean to the next · Courier level 0, 10 clean to the next');
     expect(await noSideways(page)).toEqual({ sideways: 0, cut: [] });
     expect(issues.errors).toEqual([]);
   });

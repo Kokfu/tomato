@@ -71,6 +71,7 @@ export interface Flags {
   readonly airportJobs: boolean;
   /** E11b: work at Kuching Sentral: bus passengers to taman homes on the meter (x1.2 at dawn), the airport shuttle, bus parcels. */
   readonly sentral: boolean;
+  /** E6a: courier rounds: 3-5 parcels from a post office or depot (or the bus parcel counter), dropped in any order, paid a drop and a round bonus. */
   readonly courier: boolean;
   readonly photo: boolean;
   readonly tour: boolean;

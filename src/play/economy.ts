@@ -97,6 +97,10 @@ const SPEC = {
     waitSeconds: num(10, 1200), tripMin: num(80, 20_000), tripMax: num(80, 20_000), stretch: num(1, 5), tries: count, shuttleShare: share,
     nearM: num(50, 20_000), rankM: num(5, 200), parcelM: num(50, 20_000), parcelTripMin: num(80, 20_000), parcelTripMax: num(80, 20_000),
   },
+  // E6a: courier rounds (src/play/courier.ts). Rounds start at the depots within `nearM` of the player (straight line),
+  // their drops `dropMinM`-`dropMaxM` from the depot and at least `spacingM` from each other, the whole round at most
+  // `roundMaxM` by road; `tries` sets of drops tried a round
+  courier: { nearM: num(100, 20_000), dropMinM: num(50, 20_000), dropMaxM: num(100, 20_000), spacingM: num(0, 5000), roundMaxM: num(500, 50_000), tries: count },
   fuel: {
     hatch: tank, kapcai: tank, pickup: tank, taxi: tank, saloon: tank, suv: tank,
     lowShare: num(0.01, 0.9), limpKmh: num(2, 30), forecourtM: num(5, 120), hireMin: share, hireMax: share,
@@ -169,6 +173,8 @@ export function parseEconomy(data: unknown): Economy {
   check(e.cargo.dawnTripMin < e.cargo.dawnTripMax, 'cargo.dawnTripMin must be less than dawnTripMax');
   check(e.cargo.maxUnits * Math.max(e.cargo.engineLoss, e.cargo.brakeLoss) <= 0.5, 'a full load may take at most half the engine or the brakes');
   check(fares.courier.dropsMin <= fares.courier.dropsMax, 'a courier round has at least as many drops at most as at least');
+  check(e.courier.dropMinM < e.courier.dropMaxM, 'courier.dropMinM must be less than dropMaxM');
+  check(fares.courier.dropsMax <= 12, 'a courier round has at most 12 drops (a saved round is read with up to 12)');
   check([surge.rain, surge.night, surge.rush, surge.nearHotelsAndMalls].every((f) => f <= surge.max), 'no single surge factor may pass surge.max');
   check(surge.rainShortCap <= surge.max, 'surge.rainShortCap must not pass surge.max');
   check(surge.morningRushFrom < surge.morningRushTo && surge.morningRushTo <= surge.eveningRushFrom && surge.eveningRushFrom < surge.eveningRushTo, 'the morning rush must come before the evening rush, each ending after it begins');
