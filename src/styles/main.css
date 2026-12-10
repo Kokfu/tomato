@@ -590,3 +590,48 @@ body.touch-drive #hud:has(#gps-panel:not(.hidden)) #wallet { display: none; }
 #phone .ph-fuel { font-weight: 600; color: var(--text); }
 #phone .ph-fuel-low { color: #f2c14e; }
 #phone .ph-fuel-empty { color: #e8846b; }
+/* E6b: the phone camera's viewfinder (src/ui/Viewfinder.ts), over the game and under the phone (14) and the map (15);
+   only its buttons take the pointer, so the view still turns and the player still moves */
+#viewfinder { position: fixed; inset: 0; z-index: 13; pointer-events: none; color: #fff; }
+#viewfinder .vf-frame { position: absolute; inset: 18% 16% 24%; }
+#viewfinder .vf-frame i { position: absolute; width: 26px; height: 26px; border: 0 solid rgba(255, 255, 255, 0.9); }
+#viewfinder .vf-frame i:nth-child(1) { left: 0; top: 0; border-left-width: 3px; border-top-width: 3px; }
+#viewfinder .vf-frame i:nth-child(2) { right: 0; top: 0; border-right-width: 3px; border-top-width: 3px; }
+#viewfinder .vf-frame i:nth-child(3) { left: 0; bottom: 0; border-left-width: 3px; border-bottom-width: 3px; }
+#viewfinder .vf-frame i:nth-child(4) { right: 0; bottom: 0; border-right-width: 3px; border-bottom-width: 3px; }
+#viewfinder .vf-cross { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px; border: 2px solid rgba(255, 255, 255, 0.75); border-radius: 50%; }
+#viewfinder .vf-subject { position: absolute; left: 50%; top: calc(18% + 8px); transform: translateX(-50%); max-width: calc(68vw - 16px); padding: 4px 12px; border-radius: 12px; background: rgba(6, 14, 19, 0.62); border: 1px solid rgba(255, 255, 255, 0.25); font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#viewfinder .vf-subject[data-state="ok"] { border-color: var(--accent); }
+#viewfinder .vf-subject[data-state="have"] { color: #c9d6dc; }
+#viewfinder .vf-subject[data-state="out"] { color: #f2c14e; }
+#viewfinder .vf-bar { position: absolute; right: calc(10px + var(--safe-r, 0px)); top: 50%; transform: translateY(-50%); display: flex; flex-direction: column; align-items: center; gap: 10px; }
+#viewfinder .vf-bar button { pointer-events: auto; cursor: pointer; }
+#viewfinder .vf-shutter { width: 62px; height: 62px; border-radius: 50%; border: 4px solid #fff; background: rgba(255, 255, 255, 0.35); box-shadow: 0 0 0 2px rgba(6, 14, 19, 0.5); }
+#viewfinder .vf-shutter:active { background: rgba(255, 255, 255, 0.8); }
+#viewfinder .vf-close { width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, 0.4); background: rgba(6, 14, 19, 0.62); color: #fff; font-size: 16px; }
+#viewfinder .vf-count { padding: 2px 8px; border-radius: 10px; background: rgba(6, 14, 19, 0.62); font-size: 13px; font-weight: 600; }
+#viewfinder .vf-flash { position: absolute; inset: 0; background: #fff; opacity: 0; }
+#viewfinder .vf-flash.go { animation: vf-flash 0.35s ease-out; }
+@keyframes vf-flash { from { opacity: 0.75; } to { opacity: 0; } }
+/* E6b on a touch screen: upright, the subject line left of centre above the crosshair and the shutter column under the
+   map's buttons, clear of the joystick and the driving controls; sideways, the shutter row at the top centre */
+body.touch #viewfinder .vf-bar { top: max(calc(50% - 72px), 350px); transform: none; }
+body.touch #viewfinder .vf-subject { left: 8px; top: calc(50% - 64px); transform: none; max-width: calc(100vw - 104px); white-space: normal; }
+@media (max-height: 520px) {
+  body.touch #viewfinder .vf-bar { top: 56px; left: 50%; right: auto; transform: translateX(-50%); flex-direction: row; }
+  body.touch #viewfinder .vf-subject { top: 126px; left: 50%; transform: translateX(-50%); max-width: min(420px, calc(100vw - 440px)); white-space: nowrap; }
+}
+/* E6b: the sixth app (Camera, after Home). Sideways the apps share the phone with the activities (half its width each):
+   six columns would leave an app 38 px, narrower than "Vehicles", so they make two rows of three as low as the activity
+   buttons beside them, icon and name in a line (the amounts are in the phone's head and the apps' screens); the Camera
+   app's sets */
+@media (max-height: 520px) {
+  #phone .ph-apps:has(.sixth) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  #phone .ph-apps:has(.sixth) .ph-app { flex-direction: row; min-height: 40px; padding: 3px 4px; gap: 4px; }
+  #phone .ph-apps:has(.sixth) .ph-icon { font-size: 16px; }
+  #phone .ph-apps:has(.sixth) .ph-label { font-size: 13px; }
+  #phone .ph-apps:has(.sixth) .ph-sub { display: none; }
+}
+#phone .ph-sets { display: grid; gap: 4px; }
+#phone .ph-set { display: flex; justify-content: space-between; gap: 8px; padding: 4px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); }
+#phone .ph-set.done .ph-label::before { content: '✓ '; color: var(--accent); }

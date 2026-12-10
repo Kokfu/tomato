@@ -146,6 +146,12 @@ export interface PhoneHost {
   toKerb?(): void;
   /** E11b: the GPS (or a walking route) to the taxi rank at Kuching Sentral. */
   toSentral?(): void;
+  /** E6b: the photo hunt's album and sets (null: off); the viewfinder; directions to a landmark not yet photographed. */
+  camera?(): import('../play/photoDesk.ts').CameraView | null;
+  openCamera?(): void;
+  routePhoto?(id: string): void;
+  /** A touch screen (the camera's hint names no key). */
+  touch?: boolean;
   /** E1a: "Find the nearest..." is on the Map app. */
   places: boolean;
   /** E1a: the kinds of place, with how far the nearest is ('' while the places load). */
@@ -182,7 +188,7 @@ function ownedSub(o: { selected: boolean; where?: string }): string {
 }
 
 // ('home' is the phone's own home screen; the E5b Home app is 'house')
-type Screen = 'press' | 'shops' | 'home' | JobKind | 'garage' | 'jobs' | 'map' | 'wallet' | 'find' | 'adventure' | 'passport' | 'verse' | 'nearby' | 'daily' | 'profile' | 'studies' | 'echo' | 'activities' | 'workshop' | 'dealer' | 'house';
+type Screen = 'press' | 'shops' | 'home' | JobKind | 'garage' | 'jobs' | 'map' | 'wallet' | 'find' | 'adventure' | 'passport' | 'verse' | 'nearby' | 'daily' | 'profile' | 'studies' | 'echo' | 'activities' | 'workshop' | 'dealer' | 'house' | 'camera';
 
 export class Phone {
   open = false;
@@ -754,6 +760,13 @@ export class Phone {
       a.classList.add('fifth');
       grid.append(a);
     }
+    // E6b: the Camera app (the fifth app, or the sixth after Home: three columns upright, six sideways)
+    const cam = this.host.camera?.();
+    if (cam) {
+      const c = app('ph-app-camera', '\u{1F4F7}', 'Camera', `${cam.taken} of ${cam.total} landmarks`, 'camera');
+      c.classList.add(h ? 'sixth' : 'fifth');
+      grid.append(c);
+    }
     const foot = el('div', 'ph-btns');
     foot.append(this.saveRow(''), this.pauseRow());
     const activities = this.activities();
@@ -763,6 +776,33 @@ export class Phone {
       if (st.job && hire) foot.append(this.row('Activities', '', 'ph-more', () => { this.note = ''; this.show('activities'); }));
     }
     this.body.append(grid, foot);
+    this.noteLine();
+  }
+
+  /** E6b: the Camera app: the viewfinder, the album's count, the sets and the nearest landmarks not yet photographed. */
+  private cameraScreen(): void {
+    this.title.textContent = 'Camera';
+    const v = this.host.camera?.();
+    if (!v) { this.body.append(el('p', 'ph-sub', 'The camera is off.')); return; }
+    const sum = el('p', 'ph-step', `${v.taken} of ${v.total} landmarks photographed`);
+    sum.id = 'ph-camera-sum';
+    this.body.append(sum, this.row('Open the camera', this.host.touch ? 'Aim at a landmark, then press the shutter' : 'Aim at a landmark, then the shutter or C', 'ph-shoot', () => { this.toggle(false); this.host.openCamera?.(); }, true));
+    const sets = el('div', 'ph-sets');
+    sets.id = 'ph-sets';
+    for (const s of v.sets) {
+      const line = el('div', `ph-set${s.paid ? ' done' : ''}`);
+      line.id = `ph-set-${s.id}`;
+      line.append(el('span', 'ph-label', s.title), el('span', 'ph-sub', `${s.have} of ${s.need} · ${s.paid ? `${s.bonusText} paid` : `${s.bonusText} bonus`}`));
+      sets.append(line);
+    }
+    this.body.append(sets);
+    if (v.left.length) {
+      this.body.append(el('p', 'ph-step', 'Not yet photographed'));
+      for (const l of v.left) this.body.append(this.row(l.name, `${l.far} · Directions`, `ph-snap-${l.id}`, () => { this.host.routePhoto?.(l.id); this.toggle(false); }));
+    } else this.body.append(el('p', 'ph-step', 'Every landmark is in the album.'));
+    const rule = el('p', 'ph-sub', v.rule);
+    rule.id = 'ph-camera-rule';
+    this.body.append(rule);
     this.noteLine();
   }
 
@@ -1031,6 +1071,7 @@ export class Phone {
       return;
     }
     if (screen === 'nearby') return this.nearbyScreen(st);
+    if (screen === 'camera') return this.cameraScreen();
     if (screen === 'echo') return this.echoScreen(token);
     if (screen === 'studies') {
       this.title.textContent = 'Two views of Kuching';

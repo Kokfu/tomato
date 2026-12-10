@@ -96,7 +96,7 @@
   "dealer": { "forecourtM": 30, "car": { "hatch": 1, "saloon": 0.8, "taxi": 0.5, "pickup": 0.6, "suv": 0.4 }, "moto": { "kapcai": 1 } },
   "home": { "roomPerDay": 6, "housePerDay": 10, "house": 4500, "roomParking": 1, "houseParking": 2, "doorM": 40, "graceDays": 3, "wakeHour": 7, "bedHour": 20, "bringBase": 4, "bringPerKm": 1 },
   "fines": { "redLight": 15, "oneWay": 10, "lateFactor": 2, "dueDays": 2 },
-  "photo": { "landmark": 5, "artwork": 3, "setBonus": 20 },
+  "photo": { "landmark": 5, "artwork": 3, "setBonus": 20, "smallSetBonus": 10, "nightShots": 3, "rainShots": 2, "nightFrom": 19, "nightTo": 6, "rainFrom": 0.25, "frameDeg": 18, "nearM": 6 },
   "trials": { "entry": 5, "bronze": 10, "silver": 20, "gold": 40, "repeatGold": 2 },
   "ferry": { "perPassenger": 1.5, "passengersMin": 1, "passengersMax": 6 },
   "upkeep": { "roadTax": 2, "daysPerWeek": 7 },

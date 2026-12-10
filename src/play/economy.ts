@@ -132,7 +132,10 @@ const SPEC = {
     doorM: num(5, 200), graceDays: count, wakeHour: num(4, 12), bedHour: num(12, 24), bringBase: price, bringPerKm: price,
   },
   fines: { redLight: price, oneWay: price, lateFactor: factor, dueDays: count },
-  photo: { landmark: price, artwork: price, setBonus: price },
+  // E6b: the photo hunt (src/play/photo.ts): a landmark, a set of them, a small set (`nightShots` landmarks shot at night,
+  // `nightFrom`-`nightTo`, `rainShots` in rain of `rainFrom` or more); a landmark counts within `frameDeg` (plus its own
+  // size) of the frame's centre and no nearer than `nearM` (each landmark's farthest is in photo.ts)
+  photo: { landmark: price, artwork: price, setBonus: price, smallSetBonus: price, nightShots: count, rainShots: count, nightFrom: hour, nightTo: hour, rainFrom: share, frameDeg: num(2, 60), nearM: num(0, 50) },
   trials: { entry: price, bronze: price, silver: price, gold: price, repeatGold: price },
   ferry: { perPassenger: price, passengersMin: count, passengersMax: count },
   upkeep: { roadTax: price, daysPerWeek: count },
@@ -202,6 +205,7 @@ export function parseEconomy(data: unknown): Economy {
   check(sen.tripMin < sen.tripMax && sen.parcelTripMin < sen.parcelTripMax, 'each Sentral trip range must run from short to long');
   check(bus.dawnFromHour < bus.dawnToHour, 'the dawn bus fares must end after they begin');
   check(bus.shuttle <= zones.zoneA, 'the airport shuttle from Kuching Sentral may not cost more than the airport queue\'s zone A fare');
+  check(e.photo.smallSetBonus <= e.photo.setBonus, 'a night or rain set may not pay more than a set of landmarks');
   check(Math.max(...Object.values(e.dealer.car)) === 1 && Math.max(...Object.values(e.dealer.moto)) === 1, 'every dealer must stock at least one kind (a share of 1 in dealer.car and dealer.moto)');
   return e;
 }

@@ -29,6 +29,9 @@
 // meter (x1.2 at dawn), the wait for a bus (`busWait`: none while a bus's passengers still wait at the rank) in place of
 // the approach; the rank as a loop with the empty drive back (`sentralLoop`); the airport shuttle; bus parcels from the
 // counter; the income shares with Sentral among the fares; and the progression with Sentral fares in the hatchback.
+// E6b: the photo hunt (`photoHunt`): every public landmark photographed once, driven to in nearest-first order by road
+// from the Waterfront, `PHOTO_SECONDS` a shot, the sets' bonuses as they complete; a shot as a hop to the nearest other
+// landmark; and the whole hunt (one-off) against the earnings of section 3's curve.
 // No browser: the same offers come out of the same data and tuning file, so two builds can be compared exactly.
 // tests/unit/economy-sim.test.ts holds the result to the plan's curve; E1b adds the rates on hire (play-hire.test.ts).
 // Usage: node tools/dev/earn-rate.ts [out.json]
@@ -62,6 +65,7 @@ import { houseNeeds } from '../../src/play/home.ts';
 import { flightGap, KERB, passengerOffer, transferOffers, ZONES } from '../../src/play/airport.ts';
 import type { Zone } from '../../src/play/airport.ts';
 import { busGap, parcelOffer, passengersOf, RANK, requestOffer } from '../../src/play/sentral.ts';
+import { collect, emptyAlbum, photoTargets, setViews } from '../../src/play/photo.ts';
 
 /**
  * What is assumed about the player (test settings, not prices). `speed` is E0's flat speed, kept to compare with;
@@ -632,6 +636,58 @@ export function homeProgression(p: ReturnType<typeof progression>) {
   };
 }
 
+/** E6b: a stop to photograph a landmark (s): park or stop, step out, aim and press the shutter. */
+export const PHOTO_SECONDS = 30;
+/**
+ * E6b: the photo hunt. The whole hunt: from the Waterfront, drive by road to the nearest landmark not yet photographed,
+ * `PHOTO_SECONDS` there (none when the car already stands within `reach` of its farthest shot: 0, driven to each; 0.75,
+ * shot from afar where the band allows), until all are in; paid as the game
+ * pays (photo.ts `collect`: each landmark once, each set's bonus when it completes; the night and rain sets, which
+ * depend on the hour and the weather, are left out). The hop: one shot taken by driving to the nearest other landmark.
+ */
+export function photoHunt(median: number, reach = 0) {
+  const w = loadWorld(), p = tuning('photo');
+  const targets = photoTargets(w.landmarks), known = targets.map((t) => t.id);
+  const album = emptyAlbum(), legs: { id: string; seconds: number; paid: number }[] = [];
+  const start = w.landmarks.find((l) => l.id === 'waterfront')!;
+  let at = { x: start.x, z: start.z }, left = targets.slice();
+  const unreachable: string[] = [];
+  while (left.length) {
+    let best: { t: (typeof targets)[number]; s: number } | null = null;
+    for (const t of left) {
+      // (`reach`: a landmark within that share of its farthest shot is photographed from where the car stands; one that no
+      // road reaches, the bridge and the DUN, from within three quarters of it, from the Waterfront. Sight lines are not tested here)
+      const d = Math.hypot(t.x - at.x, t.z - at.z), road = d <= t.far * reach ? null : w.road(at.x, at.z, t.x, t.z);
+      const r = d <= t.far * reach || d < 1 ? { seconds: 0 } : road ?? (d <= t.far * 0.75 ? { seconds: 0 } : null);
+      if (r && (!best || r.seconds < best.s)) best = { t, s: r.seconds };
+    }
+    if (!best) { unreachable.push(...left.map((t) => t.id)); break; }
+    const got = collect(album, best.t.id, { night: false, rain: false }, known);
+    legs.push({ id: best.t.id, seconds: Math.round(best.s + PHOTO_SECONDS), paid: got.paid });
+    at = { x: best.t.x, z: best.t.z };
+    left = left.filter((t) => t !== best!.t);
+  }
+  const total = legs.reduce((a, l) => a + l.paid, 0), seconds = legs.reduce((a, l) => a + l.seconds, 0);
+  const half = Math.ceil(legs.length / 2), rate = (ls: typeof legs) => round(ls.reduce((a, l) => a + l.paid, 0) / (ls.reduce((a, l) => a + l.seconds, 0) / 60));
+  const hops = targets.map((t) => {
+    let s = Infinity;
+    for (const u of targets) if (u !== t) { const r = w.road(t.x, t.z, u.x, u.z); if (r) s = Math.min(s, r.seconds); }
+    return Number.isFinite(s) ? p.landmark / ((s + PHOTO_SECONDS) / 60) : null;
+  }).filter((v): v is number => v !== null);
+  const sets = setViews(album, known);
+  return {
+    landmarks: targets.length, shot: legs.length, unreachable, photoSeconds: PHOTO_SECONDS,
+    prices: { landmark: p.landmark, setBonus: p.setBonus, smallSetBonus: p.smallSetBonus },
+    hunt: { paid: total, minutes: round(seconds / 60), perMinute: rate(legs), firstHalf: rate(legs.slice(0, half)), secondHalf: rate(legs.slice(half)), vsMedian: round(rate(legs) / median) },
+    setsPaid: sets.filter((s) => s.paid).map((s) => s.id), smallSetsLeft: round(sets.filter((s) => !s.paid).reduce((a, s) => a + s.bonus, 0)),
+    hop: { median: round(median_(hops)), vsMedian: round(median_(hops) / median), min: round(Math.min(...hops)), max: round(Math.max(...hops)) },
+    // one-off: the whole hunt (with the night and rain sets) against section 3's earnings at 1 hour (RM 150-200) and 15-20 hours (RM 4,000+)
+    oneOff: { all: total + sets.filter((s) => !s.paid).reduce((a, s) => a + s.bonus, 0), ofFirstHour: round((total + p.smallSetBonus * 2) / 175), of20Hours: round((total + p.smallSetBonus * 2) / 4000) },
+    order: legs,
+  };
+}
+const median_ = (v: number[]): number => { const s = [...v].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
+
 if (process.argv[1]?.replaceAll('\\', '/').endsWith('tools/dev/earn-rate.ts')) {
   const offers = sampleOffers();
   const delivery = earningRate(offers.delivery), taxi = earningRate(offers.taxi), ride = earningRate(offers.ride);
@@ -726,7 +782,9 @@ if (process.argv[1]?.replaceAll('\\', '/').endsWith('tools/dev/earn-rate.ts')) {
     income: incomeWithSentral(delivery, express, taxi, ride, cargo, roundTrip.perMinute, sLoop.perMinute),
     progression: { base: dealer.path.minutes, withSentral: withSentral.minutes, earnedBase: dealer.path.earned, earnedWithSentral: withSentral.earned, hatchNet: { base: dealer.path.stages.hatch.net, withSentral: withSentral.stages.hatch.net } },
   };
-  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating, hot, express: expressBlock, cargo: cargoBlock, dealer, home, airport, sentral };
+  // E6b: the photo hunt against the median of the five kinds (delivery, taxi, ride, express, cargo)
+  const photo = { driveToEach: photoHunt(mid5), fromTheBand: photoHunt(mid5, 0.75) };
+  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating, hot, express: expressBlock, cargo: cargoBlock, dealer, home, airport, sentral, photo };
   console.log(JSON.stringify(result, null, 1));
   if (process.argv[2]) writeFileSync(process.argv[2], `${JSON.stringify(result, null, 1)}\n`);
 }

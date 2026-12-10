@@ -631,6 +631,7 @@ async function boot(): Promise<void> {
     openMap: () => { if (!mapOpen) minimap.toggleFullMap(); },
     pause: () => menu.pause(),
     prepare: (o) => { prepareObject(o); },
+    camera,
   }) : null;
 
   // E0: a saved game stands the player where they were on foot (not with `?econ=0`; a place without map data is ignored).
