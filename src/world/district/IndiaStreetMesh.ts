@@ -350,9 +350,8 @@ const GLASS = 0x34444c, TYRE = 0x151617, HUB = 0x8e9296, HEAD = 0xf2efe0, TAIL =
 const car3 = new THREE.Vector3(), carN = new THREE.Vector3();
 
 /**
- * A parked car (Jalan Gambier, India Street, the mall car parks, Saradise): a chamfered lower body, a raked cabin with
- * tinted glass all round, four wheels with hubs, head and tail lights, a grille and number plates. About 100 triangles
- * (about 110 with the pillars) in the structure mesh's vertex colours; the footprint (about 4 x 1.7 m) is what the collision boxes of its users assume.
+ * Shared parked car for streets, mall car parks, Saradise and the airport. Both models preserve the
+ * existing structure material, body shape selection and approximately 4 x 1.7 m collision footprint.
  */
 export function car(buf: GeoBuf, p: Parked, ox: number, oz: number, ctx: BuildContext): void {
   const g = ctx.height.sample(p.x, p.z) + 0.02, x = p.x - ox, z = p.z - oz, { tx, tz } = p;
@@ -475,7 +474,7 @@ export function car(buf: GeoBuf, p: Parked, ox: number, oz: number, ctx: BuildCo
     face(arch.map(([d, y]) => P(u + d / hl, s * (hb + 0.001), y)), 0x202022);
     const coarse = ctx.detail === 'low' || ctx.quality.name === 'low';
     face(ring(0.30, coarse ? 10 : 12, 0.004), 0x303135);
-    const rim = ring(0.174, 5, 0.012);
+    const rim = ring(0.174, coarse ? 5 : 6, 0.012);
     const center = P(u, s * (hb + 0.006), 0.31);
     // Wheel face slopes inward to the darker hub. Sidewall and lip share the existing material.
     const nx = -s * tz, nz = s * tx;
@@ -486,6 +485,8 @@ export function car(buf: GeoBuf, p: Parked, ox: number, oz: number, ctx: BuildCo
       buf.vert(pt[0], pt[1], pt[2], nx, 0, nz, c);
     }
     for (let i = 0; i < rim.length; i++) {
+      // Two open sectors in the close alloy wheel reveal the tyre behind the recessed hub.
+      if (!coarse && i % 3 === 1) continue;
       const a = hub + 1 + i, b = hub + 1 + (i + 1) % rim.length;
       if (s > 0) buf.tri(hub, a, b); else buf.tri(hub, b, a);
     }
