@@ -7,7 +7,7 @@ house, and "bring it home").
 ## E5a: the dealer
 
 Branch `claude/econ-e5a-dealer-c481e4` (worktree `econ-e5a-dealer-c481e4`), from `night/city-realism-2` at `a378be7b`
-(E4 merged). Status: **DONE** (local; not merged or pushed). One session.
+(E4 merged). Status: **DONE** in `cff13240` (local; not merged or pushed). One session.
 
 Street cars (`docs/street-cars/NOTES.md`) had already made the saloon and SUV drivable, the vehicle on hire or borrowed
 buyable (`ownership.ts` `buyHired`), the owned list with walk-to and the free "call your car", and the fleet of 8. E5a
