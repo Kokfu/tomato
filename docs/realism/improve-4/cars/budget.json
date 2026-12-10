@@ -1,0 +1,434 @@
+{
+  "sourceCommit": "d4e8ffd5",
+  "bundle": "index--a7hx4WK.js",
+  "bundleSha256": "13b1a0c1b35ac421a0ec863c96797e7eeb7d18f3e67a331c9917f485153fc59a",
+  "browser": "Chromium Headless Shell 156.0.8078.4",
+  "method": "Production Vite preview, desktop 384 x 288, life=0, adapt=0, airportfix on. Each quality and carfix state uses a fresh context. Teleport to each chunk centre, first-person yaw and pitch zero. Wait for fully decorated near geometry. Count all indexed or non-indexed triangles including instances in the chunk, material batches, and actual onAfterRender callbacks over a frame. The callback count on High can include multiple render passes. Differences of unrelated streamed detail are included.",
+  "perCarTriangles": {
+    "off": 94,
+    "onLowOrFar": 120,
+    "onHighNear": 124
+  },
+  "chunks": [
+    {
+      "place": "Jalan Gambier",
+      "chunk": "-1_-1",
+      "low": {
+        "off": {
+          "triangles": 46506,
+          "batches": 18,
+          "calls": 16
+        },
+        "on": {
+          "triangles": 47390,
+          "batches": 18,
+          "calls": 16
+        },
+        "triangleChangePercent": 1.9
+      },
+      "high": {
+        "off": {
+          "triangles": 56664,
+          "batches": 23,
+          "calls": 40
+        },
+        "on": {
+          "triangles": 57684,
+          "batches": 23,
+          "calls": 40
+        },
+        "triangleChangePercent": 1.8
+      }
+    },
+    {
+      "place": "The Spring",
+      "chunk": "5_9",
+      "low": {
+        "off": {
+          "triangles": 53537,
+          "batches": 15,
+          "calls": 14
+        },
+        "on": {
+          "triangles": 58633,
+          "batches": 15,
+          "calls": 14
+        },
+        "triangleChangePercent": 9.52
+      },
+      "high": {
+        "off": {
+          "triangles": 72087,
+          "batches": 22,
+          "calls": 40
+        },
+        "on": {
+          "triangles": 77967,
+          "batches": 22,
+          "calls": 40
+        },
+        "triangleChangePercent": 8.16
+      }
+    },
+    {
+      "place": "The Spring",
+      "chunk": "5_10",
+      "low": {
+        "off": {
+          "triangles": 38920,
+          "batches": 14,
+          "calls": 13
+        },
+        "on": {
+          "triangles": 39544,
+          "batches": 14,
+          "calls": 13
+        },
+        "triangleChangePercent": 1.6
+      },
+      "high": {
+        "off": {
+          "triangles": 61138,
+          "batches": 21,
+          "calls": 40
+        },
+        "on": {
+          "triangles": 61858,
+          "batches": 21,
+          "calls": 40
+        },
+        "triangleChangePercent": 1.18
+      }
+    },
+    {
+      "place": "The Spring",
+      "chunk": "6_9",
+      "low": {
+        "off": {
+          "triangles": 25113,
+          "batches": 14,
+          "calls": 12
+        },
+        "on": {
+          "triangles": 25199,
+          "batches": 14,
+          "calls": 12
+        },
+        "triangleChangePercent": 0.34
+      },
+      "high": {
+        "off": {
+          "triangles": 46691,
+          "batches": 21,
+          "calls": 38
+        },
+        "on": {
+          "triangles": 46691,
+          "batches": 21,
+          "calls": 38
+        },
+        "triangleChangePercent": 0.0
+      }
+    },
+    {
+      "place": "Vivacity",
+      "chunk": "10_13",
+      "low": {
+        "off": {
+          "triangles": 27639,
+          "batches": 15,
+          "calls": 13
+        },
+        "on": {
+          "triangles": 27639,
+          "batches": 15,
+          "calls": 13
+        },
+        "triangleChangePercent": 0.0
+      },
+      "high": {
+        "off": {
+          "triangles": 34698,
+          "batches": 20,
+          "calls": 32
+        },
+        "on": {
+          "triangles": 34698,
+          "batches": 20,
+          "calls": 32
+        },
+        "triangleChangePercent": 0.0
+      }
+    },
+    {
+      "place": "Saradise",
+      "chunk": "5_23",
+      "low": {
+        "off": {
+          "triangles": 21430,
+          "batches": 14,
+          "calls": 11
+        },
+        "on": {
+          "triangles": 21560,
+          "batches": 14,
+          "calls": 11
+        },
+        "triangleChangePercent": 0.61
+      },
+      "high": {
+        "off": {
+          "triangles": 35562,
+          "batches": 21,
+          "calls": 36
+        },
+        "on": {
+          "triangles": 35712,
+          "batches": 21,
+          "calls": 36
+        },
+        "triangleChangePercent": 0.42
+      }
+    },
+    {
+      "place": "Saradise",
+      "chunk": "6_22",
+      "low": {
+        "off": {
+          "triangles": 41972,
+          "batches": 15,
+          "calls": 12
+        },
+        "on": {
+          "triangles": 43272,
+          "batches": 15,
+          "calls": 12
+        },
+        "triangleChangePercent": 3.1
+      },
+      "high": {
+        "off": {
+          "triangles": 64599,
+          "batches": 22,
+          "calls": 38
+        },
+        "on": {
+          "triangles": 66099,
+          "batches": 22,
+          "calls": 38
+        },
+        "triangleChangePercent": 2.32
+      }
+    },
+    {
+      "place": "Saradise",
+      "chunk": "6_23",
+      "low": {
+        "off": {
+          "triangles": 54302,
+          "batches": 15,
+          "calls": 12
+        },
+        "on": {
+          "triangles": 55472,
+          "batches": 15,
+          "calls": 12
+        },
+        "triangleChangePercent": 2.15
+      },
+      "high": {
+        "off": {
+          "triangles": 73263,
+          "batches": 22,
+          "calls": 38
+        },
+        "on": {
+          "triangles": 74613,
+          "batches": 22,
+          "calls": 38
+        },
+        "triangleChangePercent": 1.84
+      }
+    },
+    {
+      "place": "Saradise",
+      "chunk": "7_22",
+      "low": {
+        "off": {
+          "triangles": 59794,
+          "batches": 15,
+          "calls": 14
+        },
+        "on": {
+          "triangles": 63356,
+          "batches": 15,
+          "calls": 14
+        },
+        "triangleChangePercent": 5.96
+      },
+      "high": {
+        "off": {
+          "triangles": 86064,
+          "batches": 22,
+          "calls": 42
+        },
+        "on": {
+          "triangles": 90174,
+          "batches": 22,
+          "calls": 42
+        },
+        "triangleChangePercent": 4.78
+      }
+    },
+    {
+      "place": "Saradise",
+      "chunk": "7_23",
+      "low": {
+        "off": {
+          "triangles": 57577,
+          "batches": 15,
+          "calls": 12
+        },
+        "on": {
+          "triangles": 60515,
+          "batches": 15,
+          "calls": 12
+        },
+        "triangleChangePercent": 5.1
+      },
+      "high": {
+        "off": {
+          "triangles": 72848,
+          "batches": 22,
+          "calls": 38
+        },
+        "on": {
+          "triangles": 76238,
+          "batches": 22,
+          "calls": 38
+        },
+        "triangleChangePercent": 4.65
+      }
+    },
+    {
+      "place": "Airport",
+      "chunk": "-1_29",
+      "low": {
+        "off": {
+          "triangles": 32771,
+          "batches": 17,
+          "calls": 11
+        },
+        "on": {
+          "triangles": 32771,
+          "batches": 17,
+          "calls": 11
+        },
+        "triangleChangePercent": 0.0
+      },
+      "high": {
+        "off": {
+          "triangles": 69481,
+          "batches": 24,
+          "calls": 36
+        },
+        "on": {
+          "triangles": 69481,
+          "batches": 24,
+          "calls": 36
+        },
+        "triangleChangePercent": 0.0
+      }
+    },
+    {
+      "place": "Airport",
+      "chunk": "-1_30",
+      "low": {
+        "off": {
+          "triangles": 18986,
+          "batches": 16,
+          "calls": 13
+        },
+        "on": {
+          "triangles": 19792,
+          "batches": 16,
+          "calls": 13
+        },
+        "triangleChangePercent": 4.25
+      },
+      "high": {
+        "off": {
+          "triangles": 25096,
+          "batches": 20,
+          "calls": 34
+        },
+        "on": {
+          "triangles": 26026,
+          "batches": 20,
+          "calls": 34
+        },
+        "triangleChangePercent": 3.71
+      }
+    },
+    {
+      "place": "Airport",
+      "chunk": "-2_29",
+      "low": {
+        "off": {
+          "triangles": 17853,
+          "batches": 13,
+          "calls": 11
+        },
+        "on": {
+          "triangles": 18009,
+          "batches": 13,
+          "calls": 11
+        },
+        "triangleChangePercent": 0.87
+      },
+      "high": {
+        "off": {
+          "triangles": 34367,
+          "batches": 20,
+          "calls": 30
+        },
+        "on": {
+          "triangles": 34355,
+          "batches": 20,
+          "calls": 30
+        },
+        "triangleChangePercent": -0.03
+      }
+    },
+    {
+      "place": "Airport",
+      "chunk": "-2_30",
+      "low": {
+        "off": {
+          "triangles": 80758,
+          "batches": 18,
+          "calls": 11
+        },
+        "on": {
+          "triangles": 89610,
+          "batches": 18,
+          "calls": 11
+        },
+        "triangleChangePercent": 10.96
+      },
+      "high": {
+        "off": {
+          "triangles": 86450,
+          "batches": 20,
+          "calls": 28
+        },
+        "on": {
+          "triangles": 96670,
+          "batches": 20,
+          "calls": 28
+        },
+        "triangleChangePercent": 11.82
+      }
+    }
+  ]
+}
