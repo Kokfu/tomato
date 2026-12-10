@@ -4,7 +4,8 @@
 // the curve of section 3 once the other jobs, fuel and rent exist.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bestOfScreens, earningRate, hotSession, incomeShares, longTrip, sampleHotOffers, sampleOffers } from '../../tools/dev/earn-rate.ts';
+import { bestOfScreens, earningRate, EXPRESS_PACE, hotSession, incomeShares, incomeWithExpress, longTrip, sampleExpressOffers, sampleHotOffers, sampleOffers } from '../../tools/dev/earn-rate.ts';
+import { expressPar, inOldTown } from '../../src/play/express.ts';
 import { tuning } from '../../src/play/economy.ts';
 import { rideFare } from '../../src/play/rides.ts';
 import { SECONDS_PER_HOUR } from '../../src/world/dayCycle.ts';
@@ -162,4 +163,32 @@ test("E3c: bursts, not a standing surge: a session of rides gains at most RM 0.6
   const s = incomeShares(delivery, taxi, { ...ride, perMinute: session.perMinute });
   within(s.fares, 50, 50, 'e-hail and taxi fares with the hot spots, %');
   within(s.delivery, 50, 50, 'deliveries with the hot spots, %');
+});
+
+// ---- E4a: the kapcai express ------------------------------------------------------------------------------------------
+
+const expressOffers = sampleExpressOffers(), express = earningRate(expressOffers);
+
+test('E4a: express runs are offered at every old-town place, each a back-lane run inside the old town', () => {
+  assert.ok(expressOffers.length >= 36, `${expressOffers.length} express offers`);
+  assert.equal(new Set(expressOffers.map((o) => o.screen)).size, 18, 'every place and seed has an offer');
+  for (const o of expressOffers) {
+    assert.ok(inOldTown(o.from) && inOldTown(o.to) && o.from.group === 'food', 'old-town food place to an old-town customer');
+    assert.ok((o.lanes ?? 0) >= tuning('express').laneM, `lanes ${o.lanes}`);
+    // (at the measured kapcai pace every run is inside its par: the full 60 % tip)
+    assert.ok(o.trip / EXPRESS_PACE <= expressPar(o.trip));
+  }
+});
+
+test('E4a: the express pays more a minute than a delivery and stays under 1.5x the median of the four kinds (measured 2026-12-10: 2.67 against 1.79 / 2.03 / 2.00)', () => {
+  const rates = [delivery.perMinute, taxi.perMinute, ride.perMinute, express.perMinute].sort((a, b) => a - b), median = (rates[1] + rates[2]) / 2;
+  assert.ok(express.perMinute > delivery.perMinute, `${express.perMinute} against ${delivery.perMinute}`);
+  assert.ok(express.perMinute <= median * 1.5, `${express.perMinute}, median ${median}`);
+  assert.ok(express.perMinuteAfterRepairs > 0.5);
+});
+
+test("E4a: section 3's shares with the express: deliveries and express 35 %, fares 35 % (50 : 50 of these two, ±25 %)", () => {
+  const s = incomeWithExpress(delivery, express, taxi, ride);
+  within(s.deliveriesAndExpress, 50, 50, 'deliveries and express, %');
+  within(s.fares, 50, 50, 'e-hail and taxi fares, %');
 });

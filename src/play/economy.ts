@@ -57,6 +57,9 @@ const SPEC = {
   // (`closingTripMin`-`Max` road metres) for `closingSeconds` real seconds, at a closing surge of `closing` (in place of
   // the near-a-mall factor, inside surge.max). `tries`: destinations tried a request. A hot spot more than
   // `approachStretch` times its reach away by road sends nothing (a stop across the river)
+  // E4a: the kapcai express (src/play/express.ts): a run's kapcai route uses at least `laneM` metres of service road or
+  // alley; `tries`: pairs of places tried an offer
+  express: { laneM: num(0, 5000), tries: count },
   hotspots: {
     downpourRain: share, stopM: num(50, 10_000), stops: count, downpourSeconds: num(5, 1200), downpourTripMin: num(80, 20_000), downpourTripMax: num(80, 20_000), retrySeconds: num(0.25, 600),
     closingHour: hour, closing: factor, mallM: num(50, 20_000), malls: count, closingMin: count, closingMax: count, closingSeconds: num(5, 1200),

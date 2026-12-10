@@ -17,7 +17,8 @@
 //  - access=no|private, motor_vehicle / motorcar / vehicle = no|private and service=emergency_access are out;
 //  - oneway=yes|true|1, oneway=-1, junction=roundabout|circular and motorways are directed edges (flag 4:
 //    travel from node a to node b only); no deck rule (only bridge-tagged ways cross water);
-//  - turn restrictions are not available: the OSM extract holds no type=restriction relations.
+//  - turn restrictions are not available: the OSM extract holds no type=restriction relations;
+//  - E4a: service=alley ways carry flag 16 (EDGE_ALLEY), the back lanes the kapcai route profile prefers.
 //
 // Rules:
 //  - only walkable highway ways (osm.ts isWalkable) and open man_made=pier ways, inside the manifest area;
@@ -34,7 +35,7 @@ import { GRAPH_SCALE, GRAPH_VERSION } from '../../src/ui/Router.ts';
 import { loadOsm, project, roadTypeOf, isWalkable, isBridge, isTunnel, isClosedWay, roadWidth, roadWidthTrue, overriddenTags } from './osm.ts';
 import { DRIVABLE_CLASSES, SIDE_CLEARANCE } from '../../src/vehicle/RoadQuery.ts';
 import { CAR } from '../../src/vehicle/VehiclePhysics.ts';
-import { EDGE_ONEWAY, EDGE_ROUNDABOUT } from '../../src/ui/Router.ts';
+import { EDGE_ALLEY, EDGE_ONEWAY, EDGE_ROUNDABOUT } from '../../src/ui/Router.ts';
 import type { Pt } from './osm.ts';
 
 const OUT = 'public/data/kuching';
@@ -150,7 +151,7 @@ log(`area ${JSON.stringify(AREA)}, ${chunkWater.size} chunks with water, ${nBuil
 // ---------------------------------------------------------------------------------------------
 // Segments from walkable OSM ways
 // ---------------------------------------------------------------------------------------------
-interface Seg { a: number; b: number; attr: number; len: number }
+interface Seg { a: number; b: number; attr: number; len: number; alley?: boolean }
 interface Attr { t: number; f: number; n: number; way: number }
 const { elements } = loadOsm();
 const names: string[] = [];
@@ -199,6 +200,9 @@ for (const el of elements) {
     n = nameIdx.get(tags.name) ?? -1;
     if (n < 0) { n = names.length; names.push(tags.name); nameIdx.set(tags.name, n); }
   }
+  // (E4a, drive graph only: a back lane, OSM service=alley, which the kapcai route profile prefers. Kept on the
+  // segment, not in the attributes, so chains contract exactly as before and no edge or node index moves.)
+  const alley = DRIVE && tags.highway === 'service' && tags.service === 'alley';
   const f = (bridge ? 1 : 0) | (isTunnel(tags) ? 2 : 0) | (dir ? EDGE_ONEWAY : 0) | (roundabout ? EDGE_ROUNDABOUT : 0);
   // The OSM way id is kept for bridge / pier edges only (it identifies the crossing and keeps the file small).
   const way = bridge ? el.id : 0;
@@ -242,7 +246,7 @@ for (const el of elements) {
     pos.set(el.nodes[i], b);
     // Directed (one-way) segments run from a to b in the direction of travel.
     const [na, nb] = dir === -1 ? [el.nodes[i], el.nodes[i - 1]] : [el.nodes[i - 1], el.nodes[i]];
-    segs.push({ a: na, b: nb, attr: deck && !bridge ? deckAttrOf() : ai, len });
+    segs.push({ a: na, b: nb, attr: deck && !bridge ? deckAttrOf() : ai, len, ...(alley ? { alley: true } : {}) });
     if (deck) stats.bridgeSegments++;
     used = true;
   }
@@ -285,20 +289,22 @@ const isJunction = (n: number): boolean => {
   if (attrs[segs[l[0]].attr].f & EDGE_ONEWAY) return (segs[l[0]].b === n) === (segs[l[1]].b === n);
   return false;
 };
-interface Edge { a: number; b: number; attr: number; mid: number[] }
+interface Edge { a: number; b: number; attr: number; mid: number[]; /** E4a: metres of it on alleys, of its whole length. */ alley: number; len: number }
 const edges: Edge[] = [];
 const usedSeg = new Uint8Array(segs.length);
 const walk = (start: number, first: number): void => {
   const mid: number[] = [];
-  let node = start, si = first;
+  let node = start, si = first, alley = 0, len = 0;
   // A one-way chain walked against its direction is stored reversed, so that a -> b is the direction of travel.
   const rev = (attrs[segs[first].attr].f & EDGE_ONEWAY) !== 0 && segs[first].a !== start;
   for (;;) {
     usedSeg[si] = 1;
     const s = segs[si];
+    len += s.len;
+    if (s.alley) alley += s.len;
     const next = s.a === node ? s.b : s.a;
     if (next === start || isJunction(next)) {
-      edges.push(rev ? { a: next, b: start, attr: s.attr, mid: mid.reverse() } : { a: start, b: next, attr: s.attr, mid });
+      edges.push(rev ? { a: next, b: start, attr: s.attr, mid: mid.reverse(), alley, len } : { a: start, b: next, attr: s.attr, mid, alley, len });
       return;
     }
     mid.push(next);
@@ -354,7 +360,7 @@ const nodeOf = (id: number): number => {
 const edgesOut: number[] = [];
 const geomOut: number[] = [];
 const ways: Record<string, number> = {};
-let totalKm = 0, bridgeEdges = 0, vertices = 0, wetAfterQuant = 0;
+let totalKm = 0, bridgeEdges = 0, vertices = 0, wetAfterQuant = 0, alleyEdges = 0;
 edges.forEach((e, ei) => {
   const at = attrs[e.attr];
   const full: Pt[] = [e.a, ...e.mid, e.b].map((id) => snapPt(pos.get(id)!));
@@ -365,7 +371,9 @@ edges.forEach((e, ei) => {
   }
   if (!(at.f & 1) && !polyClear(pts)) wetAfterQuant++;
   const a = nodeOf(e.a), b = nodeOf(e.b);
-  edgesOut.push(a, b, at.t, at.f, at.n, pts.length - 2);
+  // (E4a: an edge mostly on an alley is flagged one)
+  edgesOut.push(a, b, at.t, at.f | (e.alley * 2 > e.len ? EDGE_ALLEY : 0), at.n, pts.length - 2);
+  if (e.alley * 2 > e.len) alleyEdges++;
   let px = d10(pts[0][0]), pz = d10(pts[0][1]);
   for (let i = 1; i < pts.length - 1; i++) {
     const x = d10(pts[i][0]), z = d10(pts[i][1]);
@@ -393,7 +401,7 @@ const json = JSON.stringify(graph);
 const FILE = DRIVE ? 'drive-graph.json' : 'graph.json';
 writeFileSync(`${OUT}/${FILE}`, json);
 log('stats', JSON.stringify({
-  ...stats, ...(DRIVE ? driveStats : {}), nodes: nodesOut.length / 2, edges: edges.length, shapeVertices: vertices, bridgeEdges, names: names.length,
+  ...stats, ...(DRIVE ? driveStats : {}), nodes: nodesOut.length / 2, edges: edges.length, shapeVertices: vertices, bridgeEdges, ...(DRIVE ? { alleyEdges } : {}), names: names.length,
   lengthKm: +totalKm.toFixed(1), edgesTouchingObstacleAfterQuantisation: wetAfterQuant, bytes: json.length,
 }));
 log(`wrote ${OUT}/${FILE} (${(json.length / 1024).toFixed(0)} KiB)`);

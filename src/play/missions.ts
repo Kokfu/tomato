@@ -11,8 +11,8 @@ import type { HotKind } from './hotspots.ts';
 import type { SurgeWhy } from './rides.ts';
 import type { Site } from './sites.ts';
 
-export type JobKind = 'delivery' | 'taxi' | 'ride';
-export const JOB_KINDS: readonly JobKind[] = ['delivery', 'taxi', 'ride'];
+export type JobKind = 'delivery' | 'taxi' | 'ride' | 'express';
+export const JOB_KINDS: readonly JobKind[] = ['delivery', 'taxi', 'ride', 'express'];
 
 export interface Offer {
   /** The Jalan China short round (see `starterOpen`). */
@@ -38,6 +38,8 @@ export interface Offer {
   level?: number;
   /** E3c: a ride request from a hot spot (a bus stop in a downpour, a mall at closing time); not saved with a job. */
   hot?: HotKind;
+  /** E4a, express: metres of the kapcai route on service roads and alleys. */
+  lanes?: number;
 }
 
 export interface Job {
@@ -64,10 +66,13 @@ export const FROM: Record<JobKind, readonly string[]> = {
   delivery: ['food'], taxi: ['stay', 'sight', 'care', 'shop', 'landmark'],
   // (E3a: a ride is hailed from wherever people are: also from restaurants and offices)
   ride: ['stay', 'shop', 'food', 'office', 'care', 'sight', 'landmark'],
+  // (E4a: express runs are offered by express.ts, from these groups inside the old town)
+  express: ['food'],
 };
 export const TO: Record<JobKind, readonly string[]> = {
   delivery: ['stay', 'office', 'school', 'care', 'shop'], taxi: ['stay', 'sight', 'care', 'shop', 'worship', 'office', 'landmark'],
   ride: ['stay', 'shop', 'food', 'office', 'school', 'care', 'worship', 'sight', 'landmark'],
+  express: ['stay', 'office', 'school', 'care', 'shop'],
 };
 
 /**
@@ -105,9 +110,12 @@ export function fareFor(kind: JobKind, tripMetres: number, taper = true): number
   return sen(base + perKm * (taper ? paidKm(tripMetres) : Math.max(0, tripMetres) / 1000));
 }
 
-/** Seconds a careful driver needs for the trip: the tip is full inside it and gone at twice it. */
-export function parTime(tripMetres: number): number {
-  const { seconds, metresPerSecond } = tuning('tips').par;
+/**
+ * Seconds a careful driver needs for the trip: the tip is full inside it and gone at twice it. E4a: an express run has
+ * its own short par (`tips.expressPar`, 15 s + 1 s per 9 m of the kapcai route).
+ */
+export function parTime(tripMetres: number, kind?: JobKind): number {
+  const { seconds, metresPerSecond } = kind === 'express' ? tuning('tips').expressPar : tuning('tips').par;
   return seconds + Math.max(0, tripMetres) / metresPerSecond;
 }
 
@@ -125,7 +133,7 @@ export function payout(job: Job, streak = 0): Payout {
 }
 
 function basePayout(job: Job): Omit<Payout, 'streak'> {
-  const { offer } = job, par = parTime(offer.trip);
+  const { offer } = job, par = parTime(offer.trip, offer.kind);
   if (offer.via && offer.kind === 'taxi') {
     const tip = Math.max(0,4 - 2*job.crashes);
     return {fare:offer.fare,tip,total:sen(offer.fare+tip),onTime:job.time<=par};
@@ -278,7 +286,7 @@ export function readJob(raw: unknown): Job | null {
   // (E3a: a ride's surge is a number from 1 to the cap, and only a ride has one; its reasons are kept when known)
   const { max } = tuning('surge');
   if (offer.surge !== undefined && (offer.kind !== 'ride' || typeof offer.surge !== 'number' || !(offer.surge >= 1 && offer.surge <= max))) return null;
-  if (offer.kind === 'ride' && (via || offer.starter || offer.soup)) return null;
+  if ((offer.kind === 'ride' || offer.kind === 'express') && (via || offer.starter || offer.soup)) return null;
   const why = Array.isArray(offer.surgeWhy) ? offer.surgeWhy.filter((w): w is SurgeWhy => ['rain', 'night', 'rush', 'hotel', 'mall', 'closing'].includes(w as string)).slice(0, 5) : undefined;
   if (via && (!within(offer.firstLeg,offer.trip) || (offer.kind === 'delivery' && !['hot','fragile'].includes(offer.priority ?? '')))) return null;
   // (E3b: a level from 1 to the top one, kept to say so on the job card; its share is already in the fare)
@@ -288,5 +296,6 @@ export function readJob(raw: unknown): Job | null {
     firstBonus: within(job.firstBonus,3) ? job.firstBonus : 0, offer:{id:0, kind:offer.kind,from,to,via:via ?? undefined,
       passenger:offer.passenger, soup:offer.soup === true, starter:offer.starter === true, priority:offer.priority,firstLeg:offer.firstLeg,
       approach:offer.approach,trip:offer.trip,fare:offer.fare, ...(level ? { level } : {}),
+      ...(offer.kind === 'express' && within(offer.lanes, offer.trip) ? { lanes: offer.lanes } : {}),
       ...(offer.kind === 'ride' ? { surge: offer.surge ?? 1, surgeWhy: why ?? [] } : {})} };
 }

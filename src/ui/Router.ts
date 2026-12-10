@@ -38,6 +38,8 @@ export const EDGE_TUNNEL = 2;
 export const EDGE_ONEWAY = 4;
 /** Edge flag (drive graph, N2-M3): roundabout / circular junction ring (circulating traffic has priority). */
 export const EDGE_ROUNDABOUT = 8;
+/** Edge flag (drive graph, E4a): a back lane (OSM service=alley), which the kapcai route profile prefers. */
+export const EDGE_ALLEY = 16;
 
 /** Real-world walking pace used for time estimates (m/s). */
 export const WALK_SPEED = 1.35;
@@ -51,6 +53,17 @@ const WALK_COST: Record<string, number> = {
 const DRIVE_COST: Record<string, number> = {
   motorway: 1, trunk: 1, primary: 1, secondary: 1.05, tertiary: 1.1, residential: 1.25, service: 1.8,
 };
+/**
+ * E4a: a route profile per vehicle kind on the drive graph. 'car' is the drive graph's own costs (DRIVE_COST); the
+ * 'kapcai' threads the back lanes: service roads and alleys cost no more than their length and the big roads a
+ * little more (traffic to filter through), all >= 1 as above. Same edges, so the same one-way and roundabout rules.
+ */
+export type DriveProfile = 'car' | 'kapcai';
+export const KAPCAI_COST: Readonly<Record<string, number>> = {
+  motorway: 1.6, trunk: 1.3, primary: 1.15, secondary: 1.1, tertiary: 1.05, residential: 1, service: 1.05,
+};
+/** E4a: the kapcai's cost factor on a back lane (EDGE_ALLEY). */
+export const KAPCAI_ALLEY_COST = 1;
 
 export interface Snap {
   edge: number;
@@ -106,6 +119,8 @@ export interface RouteOptions {
   uTurnCost?: number;
   /** Edges the destination may snap to (default: any). */
   endEdge?: (edge: number) => boolean;
+  /** E4a, drive graph: whose costs the search uses (default 'car', the graph's own). */
+  profile?: DriveProfile;
 }
 
 /**
@@ -182,6 +197,8 @@ export class RouteGraph {
   private adjStart: Int32Array;
   private adjEdge: Int32Array;
   private grid = new Map<number, number[]>();
+  /** E4a: the kapcai profile's edge costs, made on its first search. */
+  private kapcaiCost: Float64Array | null = null;
 
   constructor(file: GraphFile) {
     if (file.v !== GRAPH_VERSION) throw new Error(`Unsupported routing graph version ${file.v}`);
@@ -257,7 +274,23 @@ export class RouteGraph {
     }
   }
 
+  /**
+   * E4a: the edge costs of a route profile. The graph's own for 'car' (and for the pedestrian graph, which has no
+   * profiles); the kapcai's worked out once, on the first search that asks for it.
+   */
+  costs(profile: DriveProfile = 'car'): Float64Array {
+    if (profile === 'car' || this.profile !== 'drive') return this.ecost;
+    if (!this.kapcaiCost) {
+      const c = new Float64Array(this.edgeCount);
+      for (let e = 0; e < this.edgeCount; e++) c[e] = this.elen[e] * (this.isAlley(e) ? KAPCAI_ALLEY_COST : KAPCAI_COST[this.typeOf(e)] ?? 1.2);
+      this.kapcaiCost = c;
+    }
+    return this.kapcaiCost;
+  }
+
   isBridge(edge: number): boolean { return (this.eflags[edge] & EDGE_BRIDGE) !== 0; }
+  /** E4a: a back lane (OSM service=alley). */
+  isAlley(edge: number): boolean { return (this.eflags[edge] & EDGE_ALLEY) !== 0; }
   isOneWay(edge: number): boolean { return (this.eflags[edge] & EDGE_ONEWAY) !== 0; }
   isRoundabout(edge: number): boolean { return (this.eflags[edge] & EDGE_ROUNDABOUT) !== 0; }
   nameOf(edge: number): string | undefined { return this.ename[edge] >= 0 ? this.names[this.ename[edge]] : undefined; }
@@ -340,8 +373,8 @@ export class RouteGraph {
   /** A* between two snapped positions. Returns the node sequence and the edges between them. */
   private astar(start: Snap, end: Snap, opts: RouteOptions = {}): { nodes: number[]; edges: number[]; direct: boolean } | null {
     const N = this.nodeCount;
-    const es = start.edge, eg = end.edge;
-    const fs = this.ecost[es] / this.elen[es], fg = this.ecost[eg] / this.elen[eg];
+    const es = start.edge, eg = end.edge, cost = this.costs(opts.profile);
+    const fs = cost[es] / this.elen[es], fg = cost[eg] / this.elen[eg];
     const oneS = this.isOneWay(es), oneG = this.isOneWay(eg);
     // Setting off against the current direction of travel (towards node a when heading a -> b) costs a U-turn.
     let penA = 0, penB = 0;
@@ -380,7 +413,7 @@ export class RouteGraph {
         if (this.eflags[e] & EDGE_ONEWAY && this.ea[e] !== u) continue;
         const v =this.ea[e] === u ? this.eb[e] : this.ea[e];
         if (done[v]) continue;
-        const nd = d + this.ecost[e];
+        const nd = d + cost[e];
         if (nd < dist[v]) { dist[v] = nd; prevNode[v] = u; prevEdge[v] = e; heap.push(v, nd + h(v)); }
       }
     }
