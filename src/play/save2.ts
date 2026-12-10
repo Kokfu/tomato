@@ -49,6 +49,8 @@ import { readEncounters, type Encounters } from './encounters.ts';
 import { readDaily, type DailyBook } from './daily.ts';
 
 import { readJob, type Job } from './missions.ts';
+// (E7: time trial records)
+import { readCourses, type CourseBook } from './trials.ts';
 
 export interface Save2 {
   activeJob: Job | null;
@@ -84,6 +86,8 @@ export interface Save2 {
   /** Clothes colours (sRGB hex) by part. */
   outfit: Record<string, number>;
   walker: Walker | null;
+  /** E7: each time trial course's best time, medal paid, runs and the best run's ghost (trials.ts). A save from before E7 has none. */
+  courses: Record<string, CourseBook>;
 }
 
 const noUpgrades = () => ({ engine: 0, brakes: 0, tyres: 0 });
@@ -99,6 +103,7 @@ export function freshSave2(): Save2 {
     v: 2, money: 0, earned: 0, spent: 0, ledger: emptyLedger(), jobs: noJobs(), rating: tuning('rating').start, clean: noJobs(), streak: 0,
     owned: [{ id: 'hatch', kind: 'hatch', paint: START_PAINT, damage: 0, fuel: 1, upgrades: noUpgrades(), at: null }], using: 'hatch', hire: null,
     home: null, rentOnTime: 0, day: 0, photos: [], trials: {}, fines: [], outfit: {}, walker: null,
+    courses: {},
   };
 }
 
@@ -270,6 +275,7 @@ export function parseSave2(text: string | null | undefined): Save2 | null {
     owned: mine, using, hire: hired, home: house, rentOnTime: whole(r.rentOnTime, 1e7), day,
     photos: [...new Set(list(r.photos, 500).filter((p): p is string => typeof p === 'string' && ID.test(p)))],
     trials: numbers(r.trials, 1e5), fines, outfit: numbers(r.outfit, 0xffffff), walker: walker(r.walker),
+    courses: readCourses(r.courses),
   };
 }
 

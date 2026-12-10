@@ -320,7 +320,7 @@ group and street index only, no names, like `jobs.json`; ~20-30 kB, fetched with
 | E6b | *proposed split:* the photo hunt: the phone camera, the distance and line-of-sight test, sets | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
 | E6c | *proposed split:* the tour guide: a hotel, three public landmarks, a stop in view of each | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
 | E13 | Regulars (IDEAS_ROUND2 idea 9): regular customers and contracts | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
-| E7 | Time trials on closed courses | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E7 | Time trials on closed courses | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | DONE |  | Flag `trials`: three courses built from named roads of the drive graph (Round Padang Merdeka, two laps, 1.34 km; The Waterfront roads, 1.23 km; Padungan to the Cat Statue, 0.98 km), on the Jobs app's Time trials row and screen; stopped at a start in a vehicle, RM 5 entry, a 3 s count-down; while running the course's edges are closed to the ambient traffic by a reusable `Traffic.close(id, edges)` / `open(id)` (vehicles on it leave, none spawns or turns onto it, those at its ends hold; E12's hook); checkpoints with the beacon and GPS; medals at 8 / 10 / 12.5 m/s pay once (RM 10 / 20 / 40, a first gold every tier, a gold again RM 2); the best run's ghost is one parked-vehicle instance; save v2 `courses` (best, medal, runs, splits, ghost) with migration. e2e asserts no ambient vehicle on the course on any frame of two runs. Findings for E8: the nine medals (RM 210) are 8.3 % of 20 hours' earnings (plan 5 % with photos); a road-speed run wins silver. `docs/economy/e7/NOTES.md` |
 | E12 | The city's calendar (IDEAS_ROUND2 ideas 11-12): event surges, closures and event jobs, durian runs | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
 | E12a | *proposed split:* events: the event surge at the event's place, its closed streets out of routes and traffic (E7's exclusion), Food Fair deliveries and crowd rides home | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
 | E12b | *proposed split:* durian season runs on top of E4b's cargo (hotels refuse them) | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
@@ -823,3 +823,16 @@ lights and one-way streets only. The questions are kept below for the record.
 - 2026-12-11 E11b: fixed in passing: `Minimap.routeTo` drops a request made while another loads, so a job whose pick-up
   is reached at once (the rank) kept the GPS on the pick-up; `Play.route()` now queues its requests.
 - 2026-12-11 E11 DONE (E11a `0c8e43ba`, E11b `f047db5d`).
+- 2026-12-11 E7: courses: Round Padang Merdeka (Jalan Barrack, Jalan Pearl, Jalan Tun Abang Haji Openg, two laps),
+  The Waterfront roads (Jalan Gambier, Jalan Main Bazaar, Jalan Tunku Abdul Rahman), Padungan to the Cat Statue (the
+  primary Jalan Padungan and Jalan Abell: the secondary carriageways east of the Cat are dead-end chains in the graph).
+- 2026-12-11 E7: section 4's unlock "each course once its streets have been driven" is not built: all three open from
+  the start (it needs a record of streets driven, a save field and per-frame bookkeeping for one gate). A first medal
+  above those paid pays every tier up to it; the entry is never paid back.
+- 2026-12-11 E7: the closure is `Traffic.close(id, edges)` / `open(id)` / `isClosed(e)` / `closed` / `intrusions`
+  (counters per edge and node, null with no closure); E12 uses its own ids. Documented in `docs/economy/e7/NOTES.md`.
+- 2026-12-11 E7: medal paces 8 / 10 / 12.5 m/s (first build 7 / 9 / 11: the e2e driver's 13 m/s cruise won gold).
+  The sim (`earn-rate.ts` `trials`): road speeds win silver on every course, the roads' limits gold; the nine medals
+  (RM 210) pay 10.70 a minute won in one run a course (5.35x the median), 4.80 in three tries (2.4x), and are 8.3 % of
+  what the path earns in 20 hours (section 3: photos and medals 5 %). A gold again is -RM 3 a run. Not tuned: E8.
+- 2026-12-11 E7 DONE.

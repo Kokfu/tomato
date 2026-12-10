@@ -97,7 +97,7 @@
   "home": { "roomPerDay": 6, "housePerDay": 10, "house": 4500, "roomParking": 1, "houseParking": 2, "doorM": 40, "graceDays": 3, "wakeHour": 7, "bedHour": 20, "bringBase": 4, "bringPerKm": 1 },
   "fines": { "redLight": 15, "oneWay": 10, "lateFactor": 2, "dueDays": 2 },
   "photo": { "landmark": 5, "artwork": 3, "setBonus": 20 },
-  "trials": { "entry": 5, "bronze": 10, "silver": 20, "gold": 40, "repeatGold": 2 },
+  "trials": { "entry": 5, "bronze": 10, "silver": 20, "gold": 40, "repeatGold": 2, "bronzePace": 8, "silverPace": 10, "goldPace": 12.5, "limitFactor": 2, "checkpointM": 260, "reachM": 14, "startM": 25, "countdown": 3, "ghostHz": 4, "ghostMax": 1200 },
   "ferry": { "perPassenger": 1.5, "passengersMin": 1, "passengersMax": 6 },
   "upkeep": { "roadTax": 2, "daysPerWeek": 7 },
   "unlocks": {
