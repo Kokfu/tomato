@@ -66,7 +66,7 @@ Baseline: the production build of night 2's last commit, measured in N3-M0 with 
 - Phone HUD: nothing overlaps at 375x812 (speedometer, car prompt, wallet, phone menu, top bar).
 - Vehicle damage builds up and costs money to repair. *(done in `PLAN_ECONOMY.md` E2: workshops and the mobile mechanic, E2b)*
 - A second job type that uses the vehicle differences: for example, a kapcai food run through the old town's narrow lanes against
-  the clock, or a pickup cargo run.
+  the clock, or a pickup cargo run. *(done in `PLAN_ECONOMY.md` E4: kapcai express, E4a, and pickup cargo, E4b)*
 - **Done when:** an e2e test plays the new job on desktop and on the emulated phone.
 
 ### N3-M5: Docs and report

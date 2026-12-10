@@ -41,8 +41,19 @@ export function isPublicLandmark(l: { id: string; kind: string }): boolean {
   return PUBLIC_KINDS.includes(l.kind) || PUBLIC_MONUMENTS.includes(l.id);
 }
 
+/**
+ * E4b: the places of services.json that pickup cargo loads at and takes loads to (src/play/cargo.ts), as a job names
+ * them: never a name, as for every place.
+ */
+export const CARGO_LABEL = {
+  // (a hardware shop, a market or a freight yard: said short, to fit the phone's job card)
+  cargo: 'a supplier', market: 'a market', flats: 'a block of flats', terrace: 'terrace houses',
+} as const;
+export type CargoGroup = keyof typeof CARGO_LABEL;
+export const CARGO_GROUPS = Object.keys(CARGO_LABEL) as readonly CargoGroup[];
+
 /** One place a job can start or end at. `name` only for the game's landmarks; `street` when a mapped street is known. */
-export interface Site { x: number; z: number; group: Group | 'landmark'; name?: string; street?: string }
+export interface Site { x: number; z: number; group: Group | 'landmark' | CargoGroup; name?: string; street?: string }
 
 /** jobs.json: every usable place as [x, z, group index] triples in whole metres. */
 export interface JobsFile { v: 1; groups: readonly string[]; sites: number[] }
@@ -59,5 +70,6 @@ export function sitesOf(file: JobsFile): Site[] {
 /** "a restaurant, Jalan Padungan" / "Kuching Waterfront": how a job names a place. */
 export function describeSite(s: Site): string {
   if (s.group === 'landmark') return s.name ?? 'a landmark';
-  return s.street ? `${GROUP_LABEL[s.group]}, ${s.street}` : GROUP_LABEL[s.group];
+  const label = s.group in CARGO_LABEL ? CARGO_LABEL[s.group as CargoGroup] : GROUP_LABEL[s.group as Group];
+  return s.street ? `${label}, ${s.street}` : label;
 }

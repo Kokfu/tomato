@@ -12,6 +12,7 @@ import { CarModel, START_PAINT } from './CarModel.ts';
 import { powerAt } from '../play/crash.ts';
 import { enginePull, fuelLevel, fuelText } from '../play/fuel.ts';
 import { STOCK, upgradedSpec } from '../play/workshop.ts';
+import { loadedSpec } from '../play/cargo.ts';
 import type { Upgrades } from '../play/workshop.ts';
 import { ChaseCamera } from './ChaseCamera.ts';
 
@@ -45,6 +46,8 @@ export class Driving {
   fuel = 1;
   /** E2b: the upgrades fitted to the vehicle in use (a hired or borrowed one, and any without: none). */
   upgrades: Readonly<Upgrades> = STOCK;
+  /** E4b: units of cargo in the pickup's bed (0: none; only a pickup carries a load). */
+  load = 0;
   /** E2a: the `fuel` flag: the tank limits the engine and the speedometer shows a gauge. */
   private fuelOn = false;
   private fuelEl: HTMLElement | null = null;
@@ -151,7 +154,7 @@ export class Driving {
       this.prepare?.(next.root);
     }
     this.upgrades = upgrades;
-    this.car.setSpec(upgradedSpec(kind, upgrades));
+    this.applyLoad();
     this.paint = paint;
     this.damage = Math.min(1, Math.max(0, damage));
     this.fuel = Math.min(1, Math.max(0, Number.isFinite(fuel) ? fuel : 1));
@@ -160,6 +163,23 @@ export class Driving {
     this.model.setRidden(this.active);
     this.shownNote = '?';
     this.shownFuel = -1;
+  }
+
+  /**
+   * E4b: `units` of cargo go into the pickup's bed (0: it is empty again): the load is drawn in the bed and the engine
+   * and the brakes are scaled by it (cargo.ts `loadedSpec`, on top of the upgrades). Another kind carries none.
+   */
+  setLoad(units: number): void {
+    const n = this.kind === 'pickup' ? Math.max(0, Math.round(units)) : 0;
+    if (n === this.load) return;
+    this.load = n;
+    this.applyLoad();
+  }
+
+  private applyLoad(): void {
+    if (this.kind !== 'pickup') this.load = 0;
+    this.car.setSpec(loadedSpec(upgradedSpec(this.kind, this.upgrades), this.load));
+    this.model.setLoad(this.load);
   }
 
   /** E2a: switch the tank on (the `fuel` flag): it then limits the engine, and the speedometer shows a gauge. */

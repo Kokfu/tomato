@@ -60,6 +60,15 @@ const SPEC = {
   // E4a: the kapcai express (src/play/express.ts): a run's kapcai route uses at least `laneM` metres of service road or
   // alley; `tries`: pairs of places tried an offer
   express: { laneM: num(0, 5000), tries: count },
+  // E4b: pickup cargo (src/play/cargo.ts). A load is 1 to `maxUnits` units; each unit takes `engineLoss` of the engine's
+  // pull and `brakeLoss` of the brakes (VEHICLE_SPECS multipliers, as the upgrades). Every knock on the way costs the load
+  // `knock` of its condition plus `perDamage` times the damage the blow does the pickup (crash.ts `damageFrom`). `tries`:
+  // pairs of places tried an offer. The dawn market run: a market within `dawnNearM` (straight line) to a restaurant
+  // `dawnTripMin`-`dawnTripMax` from it
+  cargo: {
+    maxUnits: num(1, 8), engineLoss: num(0, 0.15), brakeLoss: num(0, 0.15), knock: share, perDamage: num(0, 5), tries: count,
+    dawnNearM: num(100, 20_000), dawnTripMin: num(80, 20_000), dawnTripMax: num(80, 20_000),
+  },
   hotspots: {
     downpourRain: share, stopM: num(50, 10_000), stops: count, downpourSeconds: num(5, 1200), downpourTripMin: num(80, 20_000), downpourTripMax: num(80, 20_000), retrySeconds: num(0.25, 600),
     closingHour: hour, closing: factor, mallM: num(50, 20_000), malls: count, closingMin: count, closingMax: count, closingSeconds: num(5, 1200),
@@ -118,6 +127,8 @@ export function parseEconomy(data: unknown): Economy {
   const check = (ok: boolean, what: string) => { if (!ok) throw new Error(`economy.json: ${what}`); };
   const { fares, surge, rating, trials, ferry, paint, unlocks, fuel } = e;
   check(fares.cargo.dawnFromHour < fares.cargo.dawnToHour, 'the dawn market run must end after it begins');
+  check(e.cargo.dawnTripMin < e.cargo.dawnTripMax, 'cargo.dawnTripMin must be less than dawnTripMax');
+  check(e.cargo.maxUnits * Math.max(e.cargo.engineLoss, e.cargo.brakeLoss) <= 0.5, 'a full load may take at most half the engine or the brakes');
   check(fares.courier.dropsMin <= fares.courier.dropsMax, 'a courier round has at least as many drops at most as at least');
   check([surge.rain, surge.night, surge.rush, surge.nearHotelsAndMalls].every((f) => f <= surge.max), 'no single surge factor may pass surge.max');
   check(surge.rainShortCap <= surge.max, 'surge.rainShortCap must not pass surge.max');

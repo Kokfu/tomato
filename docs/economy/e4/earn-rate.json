@@ -285,5 +285,52 @@
    "taxi": 23.9,
    "ride": 23.6
   }
+ },
+ "cargo": {
+  "rate": {
+   "offers": 48,
+   "perMinute": 1.88,
+   "best": 3.77,
+   "worst": 1.13,
+   "perMinuteAfterRepairs": 1.64,
+   "fare": 20.9,
+   "approach": 1561,
+   "trip": 3111,
+   "kmPerMinute": 0.481,
+   "repairsPerMinute": 0.24,
+   "mechanicPerMinute": 0.52,
+   "metresPerSecond": 8.3,
+   "level": 0,
+   "streakJobs": 0
+  },
+  "fuelPickup": 0.289,
+  "units": 2,
+  "screensWithOffers": 18,
+  "vsMedian": 0.94,
+  "dawn": {
+   "offers": 18,
+   "screens": 18,
+   "rate": {
+    "offers": 18,
+    "perMinute": 1.73,
+    "best": 2.25,
+    "worst": 1.06,
+    "perMinuteAfterRepairs": 1.6,
+    "fare": 37.3,
+    "approach": 4499,
+    "trip": 4827,
+    "kmPerMinute": 0.501,
+    "repairsPerMinute": 0.12,
+    "mechanicPerMinute": 0.26,
+    "metresPerSecond": 8.53,
+    "level": 0,
+    "streakJobs": 0
+   }
+  },
+  "income": {
+   "deliveriesAndExpress": 36.4,
+   "fares": 32.9,
+   "cargo": 30.7
+  }
  }
 }

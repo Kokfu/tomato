@@ -20,7 +20,8 @@ test('OpenStreetMap tags map to service groups', () => {
   assert.deepEqual(osmGroups({ shop: 'clothes' }), ['clothes']);
   assert.deepEqual(osmGroups({ building: 'apartments' }), ['flats']);
   for (const shop of ['hardware', 'doityourself']) assert.deepEqual(osmGroups({ shop }), ['cargo']);
-  assert.deepEqual(osmGroups({ amenity: 'marketplace' }), ['cargo']);
+  // (E4b: a marketplace is a cargo source and, on its own, a market of the dawn run)
+  assert.deepEqual(osmGroups({ amenity: 'marketplace' }), ['cargo', 'market']);
   assert.deepEqual(osmGroups({ amenity: 'post_office' }), ['courier']);
   assert.deepEqual(osmGroups({ amenity: 'ferry_terminal' }), ['jetty']);
   // E3c: bus stops, the pole and the platform (a platform only when it is for buses)
@@ -43,6 +44,7 @@ test('Overture categories map to service groups', () => {
   assert.deepEqual(overtureGroups('fashion_boutique'), ['clothes']);
   assert.deepEqual(overtureGroups('freight_and_cargo_service'), ['cargo', 'courier']);
   assert.deepEqual(overtureGroups('post_office'), ['courier']);
+  assert.deepEqual(overtureGroups('public_market'), ['cargo', 'market']);
   for (const c of ['car_wash', 'auto_parts_store', 'automotive_service', 'jewelry_store', 'warehouse_club_store', undefined]) assert.deepEqual(overtureGroups(c), []);
 });
 
