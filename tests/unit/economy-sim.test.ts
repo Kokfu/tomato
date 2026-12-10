@@ -4,7 +4,7 @@
 // the curve of section 3 once the other jobs, fuel and rent exist.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { airportLoop, bestOfScreens, DAWN, earningRate, sampleAirportOffers, EXPRESS_PACE, homeProgression, hotSession, incomeShares, incomeWithCargo, incomeWithExpress, longTrip, PLAYER, progression, sampleCargoOffers, sampleExpressOffers, sampleHotOffers, sampleOffers } from '../../tools/dev/earn-rate.ts';
+import { airportLoop, busWait, sampleSentralOffers, sentralLoop, bestOfScreens, DAWN, earningRate, sampleAirportOffers, EXPRESS_PACE, homeProgression, hotSession, incomeShares, incomeWithCargo, incomeWithExpress, longTrip, PLAYER, progression, sampleCargoOffers, sampleExpressOffers, sampleHotOffers, sampleOffers } from '../../tools/dev/earn-rate.ts';
 import { cargoFare, conditionAfter } from '../../src/play/cargo.ts';
 import { damageFrom } from '../../src/play/crash.ts';
 import { expressPar, inOldTown } from '../../src/play/express.ts';
@@ -306,4 +306,36 @@ test('E11a: transfers are on time at road speeds and pay under 1.5x the median; 
   assert.ok(air.transfers.every((o) => o.tripSeconds <= (o.deadline ?? 0)), 'a careful driver makes every deadline');
   assert.ok(transferRate.perMinute <= 1.5 * median5 && transferRate.perMinute >= 0.6 * median5, `${transferRate.perMinute}`);
   within(loop.perMinute, 1.15, 1.15, 'the queue loop, RM a minute (pinned: fails once E8 moves it)');
+});
+
+// ---- E11b: work at Kuching Sentral ------------------------------------------------------------------------------------
+const sen = sampleSentralOffers(), dawnSen = sampleSentralOffers(DAWN);
+const homeFares = sen.fares.filter((o) => !o.shuttle), senRate = earningRate(homeFares), senLoop = sentralLoop(sen);
+const dawnRate = earningRate(dawnSen.fares.filter((o) => !o.shuttle));
+
+test('E11b: every bus sampled gives fares from the rank to the tamans\' homes; by day a passenger is nearly always waiting, at night less often', () => {
+  assert.ok(homeFares.length >= 70, `${homeFares.length} fares`);
+  assert.ok(homeFares.every((o) => o.to.group === 'flats' || o.to.group === 'terrace'));
+  assert.ok(new Set(sen.fares.map((o) => o.screen)).size >= 38, 'buses with a fare');
+  assert.ok(sen.wait < 30, `${sen.wait} s by day`);
+  assert.ok(busWait(2) > sen.wait, 'night');
+});
+
+test('E11b: a fare from the rank pays under 1.5x the median kind a minute (no approach: the wait for a bus); the shuttle and parcels pay about the median', () => {
+  assert.ok(senRate.perMinute <= 1.5 * median5 && senRate.perMinute >= 0.75 * median5, `${senRate.perMinute} against ${median5}`);
+  within(senRate.perMinute, 2.58, 2.58, 'rank fares, RM a minute (pinned)');
+  const shuttles = sen.fares.filter((o) => o.shuttle);
+  assert.ok(shuttles.length >= 5 && shuttles.every((o) => o.fare === tuning('fares').sentral.shuttle));
+  assert.ok(earningRate(shuttles).perMinute <= 1.5 * median5);
+  assert.ok(sen.parcels.length >= 36 && sen.parcels.every((o) => o.parcel && o.kind === 'delivery'));
+  within(earningRate(sen.parcels).perMinute, 2.66, 2.66, 'bus parcels from the counter, RM a minute (pinned)');
+});
+
+test('E11b: at dawn the same buses\' fares pay x1.2; findings for E8: dawn fares from the rank 1.55x the median (over the 1.5x rule), the rank as a loop (empty back) 0.66x (measured 2026-12-11: 3.09 and 1.32 against 2.0)', () => {
+  assert.ok(dawnSen.fares.filter((o) => !o.shuttle).every((o) => o.dawn));
+  within(dawnRate.perMinute / senRate.perMinute, 1.2, 1.2, 'dawn over day');
+  assert.ok(Math.abs(dawnRate.perMinute / senRate.perMinute - 1.2) < 0.03);
+  within(dawnRate.perMinute, 3.09, 3.09, 'dawn rank fares (pinned: fails once E8 moves it)');
+  within(senLoop.perMinute, 1.32, 1.32, 'the rank loop, RM a minute (pinned: fails once E8 moves it)');
+  assert.ok(senLoop.backShare > 0.4, 'most of the loop\'s lost time is the drive back');
 });
