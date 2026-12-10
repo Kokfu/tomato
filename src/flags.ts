@@ -107,7 +107,7 @@ export function parseFlags(search: string, defaultOn = true): Flags {
     malls: resolve('malls'), // S3a: The Spring all round (car parks, entrances, height) and Vivacity Megamall
     saradise: resolve('saradise'), // S3b: Saradise's four shop-office blocks, their car parks and the mapped shops' boards
     airport: resolve('airport'), // S3c: Kuching International Airport (airfield paint and markings, terminal, tower, fence, aircraft, car park)
-    airportfix: q.get('airportfix') === '1', // West kerb candidate, pending the independent Round 4 review.
+    airportfix: resolve('airportfix'), // West terminal kerb, accepted after the second independent review.
     heights: resolve('heights'), // R1: building heights measured by Google Open Buildings 2.5D Temporal (2023) instead of the guess
     realmap: resolve('realmap'), // MAP-REALISM-03: measured land cover, district roof palettes, frontage (MAP_REALISM_PROGRESS.md)
     streetfix: resolve('streetfix'), // street fix: Main Bazaar's lot table and the places after it, from docs/research/street-photos

@@ -34,6 +34,8 @@ test('truth table: parseFlags (default on)', () => {
 });
 
 test('parseFlags with defaultOn=false (no location): everything off unless a value is given', () => {
+  assert.equal(parseFlags('').airportfix, true);
+  assert.equal(parseFlags('?airportfix=0').airportfix, false);
   const f = parseFlags('', false);
   assert.deepEqual({ v9: f.v9, ux1: f.ux1, c1: f.c1, char: f.char }, { v9: false, ux1: false, c1: false, char: false });
   assert.equal(parseFlags('?v9=1', false).v9, true);
