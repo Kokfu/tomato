@@ -7,7 +7,7 @@ stack and the tapau runner were E6a's "if there is time" extras: **skipped** (be
 ## E6a: courier rounds
 
 Branch `claude/econ-e6a-courier-bf79c0` (worktree `econ-e6a-courier-bf79c0`), from `night/city-realism-2` at
-`e470a470` (E11 merged). Status: **DONE** in `COMMIT` (local; not merged or pushed). One session.
+`e470a470` (E11 merged). Status: **DONE** in `752528f0` (local; not merged or pushed). One session.
 
 **What a player sees** (flag `courier`, on by default; off with `?econ=0` or `?courier=0`; it also needs `services`,
 as the depots and drops are services.json's)
