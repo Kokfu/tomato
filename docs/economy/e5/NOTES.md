@@ -159,7 +159,7 @@ mean of its kinds a real minute, after workshop repairs at a crash in five jobs 
 ## E5b: a home
 
 Branch `claude/econ-e5b-home-38f766` (worktree `econ-e5b-home-38f766`), from `night/city-realism-2` at `6874fbc6` (E5a
-merged). Status: **DONE** in `COMMIT` (local; not merged or pushed). One session. Closes E5.
+merged). Status: **DONE** in `de365936` (local; not merged or pushed). One session. Closes E5.
 
 **What a player sees** (flag `home`, on by default; off with `?econ=0` or `?home=0`; needs `hire` and `services`)
 - On foot within 40 m (`home.doorM`) of a mapped block of flats (services.json `flats`, 52 on today's map) or terrace
