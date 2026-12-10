@@ -13,10 +13,13 @@ import type { TransferTo, Zone } from './airport.ts';
 import { CARGO_GROUPS } from './sites.ts';
 import type { Site } from './sites.ts';
 
-export type JobKind = 'delivery' | 'taxi' | 'ride' | 'express' | 'cargo' | 'airport';
-export const JOB_KINDS: readonly JobKind[] = ['delivery', 'taxi', 'ride', 'express', 'cargo', 'airport'];
-/** The kinds paid by the kilometre (E11a: airport work is paid by its zone, or a transfer's own fare: airport.ts). */
-export type MeterKind = Exclude<JobKind, 'airport'>;
+export type JobKind = 'delivery' | 'taxi' | 'ride' | 'express' | 'cargo' | 'airport' | 'sentral';
+export const JOB_KINDS: readonly JobKind[] = ['delivery', 'taxi', 'ride', 'express', 'cargo', 'airport', 'sentral'];
+/**
+ * The kinds with a meter of their own (E11a: airport work is paid by its zone, or a transfer's own fare: airport.ts;
+ * E11b: a bus passenger from Kuching Sentral by the taxi meter, or the shuttle's fixed fare: sentral.ts).
+ */
+export type MeterKind = Exclude<JobKind, 'airport' | 'sentral'>;
 
 export interface Offer {
   /** The Jalan China short round (see `starterOpen`). */
@@ -44,7 +47,10 @@ export interface Offer {
   hot?: HotKind;
   /** E4a, express: metres of the kapcai route on service roads and alleys. */
   lanes?: number;
-  /** E4b, cargo: the load's units (1 to `cargo.maxUnits`; its pay is in `fare`), and a dawn market run (x1.3 in `fare`). */
+  /**
+   * E4b, cargo: the load's units (1 to `cargo.maxUnits`; its pay is in `fare`), and a dawn market run (x1.3 in `fare`).
+   * E11b: `dawn` also marks a bus passenger's fare at the dawn rate (x1.2 in `fare`).
+   */
   units?: number;
   dawn?: boolean;
   /**
@@ -57,6 +63,14 @@ export interface Offer {
   transfer?: TransferTo;
   deadline?: number;
   bonus?: number;
+  /**
+   * E11b, Kuching Sentral (sentral.ts): the town the passenger's bus came from (place names only, never a bus company),
+   * and the airport shuttle (the fixed shuttle fare to the Departure Hall). `parcel`: a delivery that is a bus parcel
+   * from the terminal's parcel counter.
+   */
+  bus?: string;
+  shuttle?: boolean;
+  parcel?: boolean;
 }
 
 export interface Job {
@@ -91,6 +105,8 @@ export const FROM: Record<JobKind, readonly string[]> = {
   cargo: ['cargo'],
   // (E11a: the queue's passengers come from the Arrival Hall kerb, transfers' travellers from hotels: airport.ts)
   airport: ['stay'],
+  // (E11b: bus passengers come from the taxi rank at Kuching Sentral: sentral.ts)
+  sentral: ['landmark'],
 };
 export const TO: Record<JobKind, readonly string[]> = {
   delivery: ['stay', 'office', 'school', 'care', 'shop'], taxi: ['stay', 'sight', 'care', 'shop', 'worship', 'office', 'landmark'],
@@ -100,6 +116,8 @@ export const TO: Record<JobKind, readonly string[]> = {
   cargo: ['flats', 'terrace', 'shop', 'food'],
   // (E11a: airport.ts `PASSENGER_TO`, and the transfers' three destinations)
   airport: ['stay', 'office', 'shop', 'care', 'sight', 'landmark'],
+  // (E11b: homes in the tamans, and the Departure Hall for the shuttle: sentral.ts)
+  sentral: ['flats', 'terrace', 'landmark'],
 };
 
 /**
@@ -335,7 +353,12 @@ export function readJob(raw: unknown): Job | null {
   // (E4b: a cargo run has its load's units, whole, 1 to the most a bed takes; only a cargo run has units, or a dawn rate)
   const units = offer.kind === 'cargo' ? offer.units : undefined;
   if (offer.kind === 'cargo' && !(Number.isInteger(units) && units! >= 1 && units! <= tuning('cargo').maxUnits)) return null;
-  if (offer.kind !== 'cargo' && (offer.units !== undefined || offer.dawn !== undefined)) return null;
+  if (offer.kind !== 'cargo' && (offer.units !== undefined || (offer.dawn !== undefined && offer.kind !== 'sentral'))) return null;
+  // (E11b: only a bus passenger has a bus and the shuttle, which never has the dawn rate; only a delivery is a parcel)
+  const sentral = offer.kind === 'sentral';
+  if (!sentral && (offer.bus !== undefined || offer.shuttle !== undefined)) return null;
+  if (sentral && (typeof offer.bus !== 'string' || !offer.bus || via || offer.starter || offer.soup || offer.passenger || (offer.shuttle === true && offer.dawn === true))) return null;
+  if (offer.parcel !== undefined && (offer.kind !== 'delivery' || offer.parcel !== true || via || offer.soup || offer.starter)) return null;
   // (E11a: only airport work has a zone, a flight or a transfer; a transfer has its deadline and bonus, a queue fare its flight)
   const airport = offer.kind === 'airport';
   if (!airport && (offer.zone !== undefined || offer.flight !== undefined || offer.transfer !== undefined || offer.deadline !== undefined || offer.bonus !== undefined)) return null;
@@ -359,5 +382,7 @@ export function readJob(raw: unknown): Job | null {
       ...(airport && offer.zone ? { zone: offer.zone } : {}),
       ...(airport && offer.transfer === undefined ? { flight: offer.flight!.slice(0, 40) } : {}),
       ...(airport && offer.transfer ? { transfer: offer.transfer, deadline: offer.deadline, bonus: offer.bonus } : {}),
+      ...(sentral ? { bus: offer.bus!.slice(0, 40), ...(offer.shuttle === true ? { shuttle: true } : {}), ...(offer.dawn === true ? { dawn: true } : {}) } : {}),
+      ...(offer.parcel === true ? { parcel: true } : {}),
       ...(offer.kind === 'ride' ? { surge: offer.surge ?? 1, surgeWhy: why ?? [] } : {})} };
 }

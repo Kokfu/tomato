@@ -8,6 +8,7 @@
     "courier": { "perDrop": 2.5, "perKm": 1.5, "roundBonus": 0.25, "dropsMin": 3, "dropsMax": 5 },
     "tour": { "base": 12, "perStop": 4, "stops": 3 },
     "airport": { "zoneA": 13, "zoneB": 21, "zoneC": 29, "onTimeDeparture": 5, "onTimeShow": 4 },
+    "sentral": { "shuttle": 9, "dawnFactor": 1.2, "dawnFromHour": 5, "dawnToHour": 8 },
     "taper": { "fromKm": 5, "rate": 0.6667 }
   },
   "tips": {
@@ -17,6 +18,7 @@
     "express": 0.6,
     "tour": 0.3,
     "airport": 0.15,
+    "sentral": 0.3,
     "perCrash": 0.2,
     "par": { "seconds": 25, "metresPerSecond": 7 },
     "expressPar": { "seconds": 15, "metresPerSecond": 9 }
@@ -44,6 +46,11 @@
     "queueMin": 1, "queueMax": 3, "returnSeconds": 240,
     "deadlinePace": 9, "deadlineExtra": 60, "cruiseFrom": 12, "cruiseTo": 17.5, "fountainFrom": 17.5, "fountainTo": 20.5,
     "hotelM": 1200, "showTripMin": 800, "showTripMax": 6000
+  },
+  "sentral": {
+    "busSeconds": 180, "busSpread": 0.3, "nightBuses": 2, "nightFrom": 23, "nightTo": 5, "paxMin": 2, "paxMax": 3, "board": 3,
+    "waitSeconds": 150, "tripMin": 1000, "tripMax": 7000, "stretch": 1.6, "tries": 6, "shuttleShare": 0.25,
+    "nearM": 2500, "rankM": 30, "parcelM": 3000, "parcelTripMin": 600, "parcelTripMax": 3500
   },
   "fuel": {
     "hatch": { "rangeKm": 20, "perKm": 0.4 },

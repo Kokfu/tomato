@@ -76,6 +76,8 @@ import { DealerDesk } from './dealerDesk.ts';
 import { AirportDesk } from './airportDesk.ts';
 import { DEADLINE_WORD, KERB, TRANSFER_TITLE, clockLeft, hasBoot, onDepartureDeck, passengerOffer, secondsLeft, transferOffers } from './airport.ts';
 import type { Flight } from './airport.ts';
+import { SentralDesk } from './sentralDesk.ts';
+import { HOME_GROUPS, PARCELS, RANK, parcelOffer, requestOffer } from './sentral.ts';
 import { buyAtDealer, whereLine } from './dealer.ts';
 import { HomeDesk } from './homeDesk.ts';
 import { bringFee, bringHome, freePlaces, homePlaceOf, newDay, parkingOf, sleepFrom, takeHome, tierOf } from './home.ts';
@@ -147,11 +149,11 @@ const NEAR_R = 400, NEAR_MAX = 24;
 const FIND_ROUTES = 6;
 /** E1a: after services.json fails to load, the minimap's lookup asks for it again only after this many seconds. */
 const SERVICES_RETRY = 30;
-const JOB_TITLE: Record<JobKind, string> = { delivery: 'Food delivery', taxi: 'Taxi fare', ride: 'E-hail ride', express: 'Kapcai express', cargo: 'Pickup cargo', airport: 'Airport fare' };
+const JOB_TITLE: Record<JobKind, string> = { delivery: 'Food delivery', taxi: 'Taxi fare', ride: 'E-hail ride', express: 'Kapcai express', cargo: 'Pickup cargo', airport: 'Airport fare', sentral: 'Bus passenger' };
 /** E3b: the harsh stop is measured over windows of at least this many game seconds (rating.ts `harshBrake`). */
 const BRAKE_WINDOW = 0.2;
 /** E3b: each kind's skill, as the toasts and the phone name it ("Ride level 2"). */
-const SKILL_NAME: Record<JobKind, string> = { delivery: 'Delivery', taxi: 'Taxi', ride: 'Ride', express: 'Express', cargo: 'Cargo', airport: 'Airport' };
+const SKILL_NAME: Record<JobKind, string> = { delivery: 'Delivery', taxi: 'Taxi', ride: 'Ride', express: 'Express', cargo: 'Cargo', airport: 'Airport', sentral: 'Sentral' };
 /** Parked vehicles become walls for the walking player within this distance; the driven vehicle tests boxes within `HIT`. */
 const WALLS = 6, WALL_RANGE = 14, HIT = 9;
 /** Street cars: a borrowed vehicle left standing is forgotten beyond this distance (m) from the player. */
@@ -201,6 +203,8 @@ export class Play {
   private beaconAt: { x: number; z: number } | null = null;
   /** The roadside point nearest the place the job is heading for (null: none within 160 m, or no job). */
   private goalStop: { x: number; z: number } | null = null;
+  /** The job's GPS requests, one after another: the minimap drops a request made while one is still loading (E11b). */
+  private routing: Promise<unknown> = Promise.resolve();
   private time = 0;
   private tick = 0;
   private scanned = new Map<string, number>();
@@ -306,6 +310,11 @@ export class Play {
   private readonly airportOn = getFlags().airportJobs;
   readonly airportDesk: AirportDesk | null = null;
   private airportSecond = -1;
+  // E11b: work at Kuching Sentral (bus passengers to the tamans' homes, the airport shuttle, bus parcels). Needs services
+  // (the homes)
+  private readonly sentralOn = getFlags().sentral && getFlags().services;
+  readonly sentralDesk: SentralDesk | null = null;
+  private sentralHomes: Site[] | null = null;
   /** E5a: the mapped street (or old-town district) of a place, by 10 m cell: worked out once, when the owned list shows it. */
   private readonly placeNames = new Map<string, string>();
   private shownFill = '';
@@ -426,6 +435,17 @@ export class Play {
         busy: () => !!this.job, toast: (t, sec) => host.toast(t, sec),
         passenger: (f) => this.airportPassenger(f),
         boardTick: () => this.phone.boardTick(),
+      });
+    }
+    if (this.sentralOn) {
+      this.sentralDesk = new SentralDesk({
+        driving: host.driving,
+        position: () => (host.driving.active ? host.driving.car : host.player.position),
+        time: () => this.time, hour: () => host.world.hour, rand: () => this.rand(),
+        busy: () => !!this.job, toast: (t, sec) => host.toast(t, sec),
+        homes: () => this.homesOf(),
+        boardTick: () => this.phone.boardTick(),
+        changed: () => this.phone.sentralChanged(),
       });
     }
 
@@ -611,6 +631,7 @@ export class Play {
       findKapcai: () => this.findTaxi('kapcai'),
       findPickup: () => this.findTaxi('pickup'),
       toKerb: () => this.toKerb(),
+      toSentral: () => this.toSentral(),
       places: this.servicesOn,
       placeKinds: () => this.placeKinds(),
       findNearest: (group) => this.findNearest(group as ServiceGroup),
@@ -656,8 +677,8 @@ export class Play {
   }
 
   /** Totals shown by tests and the phone. */
-  get stats(): { delivery: number; taxi: number; ride: number; express: number; cargo: number; airport: number; earned: number } {
-    return { delivery: this.book.jobs.delivery, taxi: this.book.jobs.taxi, ride: this.book.jobs.ride, express: this.book.jobs.express, cargo: this.book.jobs.cargo, airport: this.book.jobs.airport, earned: this.book.earned };
+  get stats(): { delivery: number; taxi: number; ride: number; express: number; cargo: number; airport: number; sentral: number; earned: number } {
+    return { delivery: this.book.jobs.delivery, taxi: this.book.jobs.taxi, ride: this.book.jobs.ride, express: this.book.jobs.express, cargo: this.book.jobs.cargo, airport: this.book.jobs.airport, sentral: this.book.jobs.sentral, earned: this.book.earned };
   }
 
   /** Money in, entered in both ledgers. */
@@ -1521,6 +1542,7 @@ export class Play {
     if (kind === 'express') return this.expressOffers();
     if (kind === 'cargo') return this.cargoOffers();
     if (kind === 'airport') return this.airportOffers();
+    if (kind === 'sentral') return this.sentralOffers();
     await this.load();
     // (E3a: the malls that raise the ride surge are in services.json; without it, hotels alone count)
     if (kind === 'ride' && !this.services && this.time - this.servicesFailed >= SERVICES_RETRY) await this.loadServices().catch(() => null);
@@ -1529,7 +1551,7 @@ export class Play {
     // (E3b: the passenger rating shapes the offers of the kinds it rates: short ones only below 4.0, nearer pick-ups
     // from 4.5 up, and below 4.0 a ride's surge held low)
     const rating = this.ratingOn && rated(kind) ? this.book.rating : undefined;
-    const list = makeOffers(kind as Exclude<JobKind, 'airport'>, this.sites!, p.x, p.z, {
+    const list = makeOffers(kind as Exclude<JobKind, 'airport' | 'sentral'>, this.sites!, p.x, p.z, {
       rand: this.rand, nextId: this.nextOffer, taper: this.econ, rating,
       road: (ax, az, bx, bz) => g.route(ax, az, bx, bz, { maxSnapStart: 250, maxSnap: 160, endEdge: stopping })?.length ?? null,
     });
@@ -1577,6 +1599,15 @@ export class Play {
         list.push({...short, passenger:undefined, via:short.to, to:next.to, trip, firstLeg:short.trip,
           fare:sen(fareFor('taxi',trip)+3), id:this.nextOffer+list.length});
       }
+    }
+    // E11b: within reach of Kuching Sentral, a bus parcel from its parcel counter comes first among the deliveries (after
+    // the two-order rounds were made from the others)
+    if (this.sentralOn && kind === 'delivery' && Math.hypot(p.x - PARCELS.x, p.z - PARCELS.z) <= tuning('sentral').parcelM) {
+      const homes = this.homesOf(), parcel = parcelOffer(p.x, p.z, homes ? [...this.sites!, ...homes] : this.sites!, {
+        rand: this.rand, nextId: this.nextOffer + list.length,
+        road: (ax, az, bx, bz) => g.route(ax, az, bx, bz, { maxSnapStart: 250, maxSnap: 160, endEdge: stopping })?.length ?? null,
+      });
+      if (parcel) list.unshift(parcel);
     }
     // A short starter commission follows the same physical lane as precision practice.
     const laneStop = (along:number,name:string):Site => {
@@ -1700,6 +1731,46 @@ export class Play {
     return true;
   }
 
+  /**
+   * E11b: the bus passengers waiting at the rank at Kuching Sentral, as offers: each one's trip looked up on the road
+   * once (kept with the passenger), the approach from the player now. The level of the work raises their fares.
+   */
+  private async sentralOffers(): Promise<Offer[]> {
+    const desk = this.sentralDesk;
+    if (!desk) return [];
+    await this.load();
+    const g = this.graph!, p = this.host.player.position, stopping = (e: number) => isStoppingEdge(g, e);
+    const road = (ax: number, az: number, bx: number, bz: number) => g.route(ax, az, bx, bz, { maxSnapStart: 250, maxSnap: 160, endEdge: stopping })?.length ?? null;
+    const now = this.time, waiting = desk.waiting.filter((w) => w.until > now), list: Offer[] = [];
+    const approach = waiting.length ? road(p.x, p.z, RANK.x, RANK.z) : null;
+    for (const w of waiting) {
+      if (w.trip === undefined) w.trip = road(RANK.x, RANK.z, w.to.x, w.to.z);
+      const o = requestOffer(w, approach, w.trip, this.nextOffer + list.length);
+      if (o) list.push(o);
+    }
+    if (this.ratingOn) { const level = levelOf(this.book.clean.sentral); for (const o of list) levelOffer(o, level); }
+    this.nextOffer += list.length;
+    for (const o of list) this.street(o.to);
+    this.offersShown = list;
+    return list;
+  }
+
+  /** E11b: the tamans' homes (services.json's flats and terraces) as job places; null while services.json loads. */
+  private homesOf(): Site[] | null {
+    if (this.sentralHomes) return this.sentralHomes;
+    const s = this.services;
+    if (!s) {
+      if (!this.servicesLoading && this.time - this.servicesFailed >= SERVICES_RETRY) void this.loadServices().catch(() => undefined);
+      return null;
+    }
+    return (this.sentralHomes = HOME_GROUPS.flatMap((g) => this.servicesAs(s, g as CargoGroup)));
+  }
+
+  /** E11b: the GPS (at the wheel) or a walking route to the taxi rank at Kuching Sentral. */
+  private toSentral(): void {
+    void this.host.minimap.routeTo(this.target('sentral-rank', 'the taxi rank, Kuching Sentral', RANK.x, RANK.z), this.host.driving.active ? 'drive' : 'walk');
+  }
+
   /** E11a: the GPS (at the wheel) or a walking route to the Arrival Hall kerb. */
   private toKerb(): void {
     void this.host.minimap.routeTo(this.target('airport-kerb', 'the Arrival Hall kerb', KERB.x, KERB.z), this.host.driving.active ? 'drive' : 'walk');
@@ -1739,7 +1810,7 @@ export class Play {
     const hot = o.hot ? this.bursts.find((b) => b.kind === o.hot) : undefined;
     return {
       id: o.id, from: describeSite(o.from), to: o.via ? describeSite(o.via)+' → '+describeSite(o.to) : describeSite(o.to),
-      meta: (o.transfer ? `${DEADLINE_WORD[o.transfer]} ${clockLeft(o.deadline ?? 0)} after the pick-up · on time ${formatRM(o.bonus ?? 0)} more · ${o.zone ? `zone ${o.zone} fixed fare · ` : 'on the meter · '}` : '') + (hot ? `${HOT_WORD[hot.kind]} · ${timeLeft(hot, this.time)} left · ` : '') + (o.starter ? 'Once a day · ' : '') + (o.kind === 'ride' ? (o.surge && o.surge > 1 ? `Surge ${surgeText(o.surge, o.surgeWhy ?? [])} · ` : 'No surge · ') : '') + (o.level ? `Level ${o.level}: ${bonusText(levelBonus(o.level))} pay${o.surge && o.surge > 1 ? ', not part of the surge' : ''} · ` : '') + (o.kind === 'express' ? `Back lanes ${formatDistance(o.lanes ?? 0)} · full tip inside ${Math.round(parTime(o.trip, 'express'))} s · ` : '') + (o.kind === 'cargo' ? `${o.dawn ? `Dawn market run x${tuning('fares').cargo.dawnFactor} · ` : ''}Load ${o.units ?? 1} unit${o.units === 1 ? '' : 's'} · ` : '') + (o.passenger ?passengers[o.passenger]+' · ' : o.via && o.kind === 'taxi' ? 'Shared taxi · two passenger stops · RM 4 clean-run tip · ' : o.via ? 'Two orders · '+(o.priority === 'hot' ? 'Hot lunch first for punctuality' : 'Glass jars first for safe handling')+' · ' : '') + `${formatDistance(o.approach)} away · ${formatDistance(o.trip)} trip`,
+      meta: (o.kind === 'sentral' ? `The bus from ${o.bus} · ${this.sentralLeft(o)} · ${o.shuttle ? 'airport shuttle, fixed fare · ' : `${o.dawn ? `dawn x${tuning('fares').sentral.dawnFactor} · ` : ''}on the meter · `}` : '') + (o.parcel ? 'Bus parcel · ' : '') + (o.transfer ? `${DEADLINE_WORD[o.transfer]} ${clockLeft(o.deadline ?? 0)} after the pick-up · on time ${formatRM(o.bonus ?? 0)} more · ${o.zone ? `zone ${o.zone} fixed fare · ` : 'on the meter · '}` : '') + (hot ? `${HOT_WORD[hot.kind]} · ${timeLeft(hot, this.time)} left · ` : '') + (o.starter ? 'Once a day · ' : '') + (o.kind === 'ride' ? (o.surge && o.surge > 1 ? `Surge ${surgeText(o.surge, o.surgeWhy ?? [])} · ` : 'No surge · ') : '') + (o.level ? `Level ${o.level}: ${bonusText(levelBonus(o.level))} pay${o.surge && o.surge > 1 ? ', not part of the surge' : ''} · ` : '') + (o.kind === 'express' ? `Back lanes ${formatDistance(o.lanes ?? 0)} · full tip inside ${Math.round(parTime(o.trip, 'express'))} s · ` : '') + (o.kind === 'cargo' ? `${o.dawn ? `Dawn market run x${tuning('fares').cargo.dawnFactor} · ` : ''}Load ${o.units ?? 1} unit${o.units === 1 ? '' : 's'} · ` : '') + (o.passenger ?passengers[o.passenger]+' · ' : o.via && o.kind === 'taxi' ? 'Shared taxi · two passenger stops · RM 4 clean-run tip · ' : o.via ? 'Two orders · '+(o.priority === 'hot' ? 'Hot lunch first for punctuality' : 'Glass jars first for safe handling')+' · ' : '') + `${formatDistance(o.approach)} away · ${formatDistance(o.trip)} trip`,
       fare: o.kind === 'cargo' ? `${formatRM(o.fare)} × load` : o.transfer ? `${formatRM(o.fare)} + ${formatRM(o.bonus ?? 0)} on time` : `${formatRM(o.fare)} + tip`,
       ...(o.hot ? { hot: true } : {}),
     };
@@ -1769,6 +1840,19 @@ export class Play {
       this.host.toast(this.airportOn ? (this.host.driving.active ? 'Two suitcases do not fit on a kapcai: a transfer needs a car with a boot.' : 'A transfer needs a car with a boot: get into one first.') : 'Airport work is off.', 3);
       return;
     }
+    // (E11b: a bus passenger and their bags go in a car with a boot; they may have gone from the rank)
+    if (o.kind === 'sentral') {
+      if (!this.sentralDesk || !hasBoot(this.host.driving.kind, this.host.driving.active)) {
+        this.host.toast(this.sentralDesk ? (this.host.driving.active ? 'Bags and a kapcai do not mix: bus passengers ride in a car with a boot.' : 'Bus passengers ride in a car with a boot: get into one first.') : 'Kuching Sentral work is off.', 3);
+        return;
+      }
+      if (this.job) return;
+      if (!this.sentralDesk.take(o)) {
+        this.host.toast('That passenger has gone: they found another taxi.', 3);
+        this.phone.sentralChanged();
+        return;
+      }
+    }
     if (o.starter && !starterOpen(this.book.trials, o.kind)) return;
     // (E3c: a hot spot's request is gone once its burst has run out, though the phone may still show it)
     if (o.hot && !this.bursts.some((b) => live(b, this.time) && b.requests.some((r) => r.from === o.from && r.to === o.to))) {
@@ -1784,7 +1868,7 @@ export class Play {
     this.save();
     this.route();
     const where = describeSite(o.from);
-    this.host.toast(o.transfer ? `${TRANSFER_TITLE[o.transfer]} accepted. Collect the traveller: ${where}. ${DEADLINE_WORD[o.transfer]} ${clockLeft(o.deadline ?? 0)} after the pick-up.` : o.kind === 'cargo' ? `Cargo booked: ${o.units ?? 1} unit${o.units === 1 ? '' : 's'}${o.dawn ? ' for the dawn market run' : ''}. Load it at ${where}.` : o.kind === 'express' ? `Express order accepted. Collect it: ${where}. The GPS takes the back lanes.` : o.kind === 'taxi' ? `Fare accepted. Collect the passenger: ${where}.` : o.kind === 'ride' ? `Ride accepted${o.surge && o.surge > 1 ? ` at ${surgeLabel(o.surge)}` : ''}. Collect the passenger: ${where}.` : `Order accepted. Collect it: ${where}.`, 4);
+    this.host.toast(o.kind === 'sentral' ? `${o.shuttle ? 'Airport shuttle' : 'Fare'} accepted. Collect the passenger off the bus from ${o.bus}: ${where}.` : o.parcel ? `Parcel accepted. Collect it at ${where}.` : o.transfer ? `${TRANSFER_TITLE[o.transfer]} accepted. Collect the traveller: ${where}. ${DEADLINE_WORD[o.transfer]} ${clockLeft(o.deadline ?? 0)} after the pick-up.` : o.kind === 'cargo' ? `Cargo booked: ${o.units ?? 1} unit${o.units === 1 ? '' : 's'}${o.dawn ? ' for the dawn market run' : ''}. Load it at ${where}.` : o.kind === 'express' ? `Express order accepted. Collect it: ${where}. The GPS takes the back lanes.` : o.kind === 'taxi' ? `Fare accepted. Collect the passenger: ${where}.` : o.kind === 'ride' ? `Ride accepted${o.surge && o.surge > 1 ? ` at ${surgeLabel(o.surge)}` : ''}. Collect the passenger: ${where}.` : `Order accepted. Collect it: ${where}.`, 4);
     this.showJob();
   }
 
@@ -1826,7 +1910,11 @@ export class Play {
     const snap = g ? g.snap(goal.x, goal.z, 160, undefined, (e) => isStoppingEdge(g, e))[0] : undefined;
     this.goalStop = snap ? { x: snap.x, z: snap.z } : null;
     // (E4a: an express run's GPS shows the kapcai's route, through the back lanes)
-    void this.host.minimap.routeTo(this.target(JOB_ID, `${job.stage === 'pickup' ? 'pick-up' : 'drop-off'}: ${describeSite(goal)}`, goal.x, goal.z), this.host.driving.active ? 'drive' : 'walk', job.offer.kind === 'express' ? 'kapcai' : undefined);
+    // (E11b: a pick-up that is reached at once, as at the taxi rank at Kuching Sentral, asks for the drop-off's route
+    // while the pick-up's is still loading; queued, the drop-off's comes last instead of being dropped)
+    const name = `${job.stage === 'pickup' ? 'pick-up' : 'drop-off'}: ${describeSite(goal)}`;
+    const go = () => (this.job === job ? this.host.minimap.routeTo(this.target(JOB_ID, name, goal.x, goal.z), this.host.driving.active ? 'drive' : 'walk', job.offer.kind === 'express' ? 'kapcai' : undefined) : null);
+    this.routing = this.routing.then(go, go);
   }
 
   /** A walking route to the nearest parked taxi (E4a: or kapcai). */
@@ -1875,8 +1963,12 @@ export class Play {
       this.host.toast('The traveller and their luggage ride in a car with a boot: bring one here.', 2.5);
       return;
     }
-    // (E11a: the Departure Hall is up on the deck; the arrival lanes run below it)
-    if (job.offer.transfer === 'departure' && job.stage === 'dropoff' && !onDepartureDeck(p.x, driving.active ? driving.car.y : player.position.y, p.z)) return;
+    if (job.offer.kind === 'sentral' && !hasBoot(driving.kind, driving.active)) {
+      this.host.toast('The passenger and their bags ride in a car with a boot: bring one here.', 2.5);
+      return;
+    }
+    // (E11a: the Departure Hall is up on the deck; the arrival lanes run below it; E11b: the shuttle's too)
+    if ((job.offer.transfer === 'departure' || job.offer.shuttle) && job.stage === 'dropoff' && !onDepartureDeck(p.x, driving.active ? driving.car.y : player.position.y, p.z)) return;
     if (job.offer.kind === 'express' && !(driving.active && driving.kind === 'kapcai')) {
       this.host.toast('An express order goes by kapcai: bring the kapcai here.', 2.5);
       return;
@@ -1896,7 +1988,7 @@ export class Play {
         return;
       }
       const to = describeSite(goalOf(job)), secs = job.offer.kind === 'express' ? Math.round(parTime(job.offer.trip, 'express')) : Math.round(parTime(job.offer.trip) / 5) * 5;
-      this.host.toast(job.offer.via ? (job.offer.kind === 'taxi' ? (job.firstDone ? 'First passenger alighted' : 'Both passengers aboard') : job.firstDone ? 'First order delivered' : 'Both orders collected')+' · Next stop '+to : job.offer.soup ? `Laksa collected. Deliver to ${to}. Take your time and keep the bowl steady.` : job.offer.passenger ? passengers[job.offer.passenger]+' · Drive to '+to : job.offer.kind === 'cargo' ? `Loaded: ${job.offer.units ?? 1} unit${job.offer.units === 1 ? '' : 's'} in the bed. Take it to ${to}. The pickup pulls and brakes heavier, and every knock costs the load.` : job.offer.kind === 'express' ? `Order collected, still hot. Ride the back lanes to ${to}. Full tip inside ${secs} s.` : job.offer.kind !== 'delivery' ? `Passenger aboard. Take them to ${to}. Full tip inside ${secs} s.` : `Order collected. Deliver it to ${to}. Full tip inside ${secs} s.`, 4.5);
+      this.host.toast(job.offer.via ? (job.offer.kind === 'taxi' ? (job.firstDone ? 'First passenger alighted' : 'Both passengers aboard') : job.firstDone ? 'First order delivered' : 'Both orders collected')+' · Next stop '+to : job.offer.soup ? `Laksa collected. Deliver to ${to}. Take your time and keep the bowl steady.` : job.offer.passenger ? passengers[job.offer.passenger]+' · Drive to '+to : job.offer.kind === 'cargo' ? `Loaded: ${job.offer.units ?? 1} unit${job.offer.units === 1 ? '' : 's'} in the bed. Take it to ${to}. The pickup pulls and brakes heavier, and every knock costs the load.` : job.offer.kind === 'express' ? `Order collected, still hot. Ride the back lanes to ${to}. Full tip inside ${secs} s.` : job.offer.kind === 'sentral' ? `Passenger aboard with their bags. Take them to ${to}${job.offer.shuttle ? ' for their flight' : ''}. Full tip inside ${secs} s.` : job.offer.kind !== 'delivery' ? `Passenger aboard. Take them to ${to}. Full tip inside ${secs} s.` : job.offer.parcel ? `Parcel collected from the counter. Deliver it to ${to}. Full tip inside ${secs} s.` : `Order collected. Deliver it to ${to}. Full tip inside ${secs} s.`, 4.5);
       this.syncLoad();
       this.showJob();
       return;
@@ -1923,8 +2015,9 @@ export class Play {
     if (job.offer.kind === 'airport' && job.offer.zone === 'A' && !job.offer.transfer) this.airportDesk?.zoneAPaid();
     if (job.offer.transfer) this.host.toast(`${TRANSFER_TITLE[job.offer.transfer]} paid: ${formatRM(pay.fare)}${extras ? ` (${extras})` : ''}${pay.onTime ? ` + ${formatRM(pay.tip)} on time` : ', late: no on-time bonus'}. ${standing || 'The phone has more jobs.'}`, standing ? 6 : 5);
     else if (job.offer.kind === 'airport') this.host.toast(`Airport fare paid: zone ${job.offer.zone} ${formatRM(pay.fare)}${extras ? ` (${extras})` : ''}${pay.tip > 0 ? ` + ${formatRM(pay.tip)} tip${pay.streak > 0 ? ` (streak ${bonusText(pay.streak)})` : ''}` : ', no tip'}.${job.offer.zone === 'A' ? ` Back at the Arrival Hall within ${clockLeft(tuning('airport').returnSeconds)}: the head of the queue.` : ''} ${standing || ''}`.trim(), 6);
+    else if (job.offer.kind === 'sentral') this.host.toast(`${job.offer.shuttle ? 'Airport shuttle paid' : 'Bus passenger fare paid'}: ${formatRM(pay.fare)}${job.offer.dawn ? ` (dawn x${tuning('fares').sentral.dawnFactor})` : ''}${extras ? ` (${extras})` : ''}${pay.tip > 0 ? ` + ${formatRM(pay.tip)} tip${pay.streak > 0 ? ` (streak ${bonusText(pay.streak)})` : ''}` : ', no tip'}. ${standing || 'The phone has more jobs.'}`, standing ? 6 : 5);
     else if (job.offer.kind === 'cargo') this.host.toast(`Cargo delivered: ${formatRM(pay.total)}${job.offer.dawn ? ' (dawn market run)' : ''}, the load ${conditionText(job.condition ?? 1)} whole${(job.condition ?? 1) < 1 ? ` (of ${formatRM(job.offer.fare)})` : ''}${extras && !job.offer.dawn ? ` (${extras})` : ''}. ${standing || 'The phone has more jobs.'}`, standing ? 6 : 5);
-    else this.host.toast(`${job.offer.kind === 'taxi' ? 'Fare paid' : job.offer.kind === 'ride' ? 'Ride paid' : job.offer.kind === 'express' ? 'Express delivered' : 'Delivered'}: ${job.offer.passenger ? (job.crashes ? 'Bumpy ride · ' : 'Comfortable ride · ') : ''}${formatRM(pay.fare)}${extras ? ` (${extras})` : ''}${pay.tip > 0 ? ` + ${formatRM(pay.tip)} tip${pay.streak > 0 ? ` (streak ${bonusText(pay.streak)})` : ''}` : ', no tip'}. ${standing || 'The phone has more jobs.'}`, standing ? 6 : 5);
+    else this.host.toast(`${job.offer.kind === 'taxi' ? 'Fare paid' : job.offer.kind === 'ride' ? 'Ride paid' : job.offer.kind === 'express' ? 'Express delivered' : job.offer.parcel ? 'Parcel delivered' : 'Delivered'}: ${job.offer.passenger ? (job.crashes ? 'Bumpy ride · ' : 'Comfortable ride · ') : ''}${formatRM(pay.fare)}${extras ? ` (${extras})` : ''}${pay.tip > 0 ? ` + ${formatRM(pay.tip)} tip${pay.streak > 0 ? ` (streak ${bonusText(pay.streak)})` : ''}` : ', no tip'}. ${standing || 'The phone has more jobs.'}`, standing ? 6 : 5);
     this.showJob();
     this.save();
     this.phone.refresh();
@@ -1975,7 +2068,7 @@ export class Play {
   /** E3b: the rating, the levels and the streak, as the phone shows them (null with `?rating=0`). */
   private standingView(): PhoneStatus['standing'] {
     if (!this.ratingOn) return null;
-    const b = this.book, kinds: JobKind[] = ['delivery', 'taxi', ...(this.rideOn ? ['ride' as const] : []), ...(this.expressOn ? ['express' as const] : []), ...(this.cargoOn ? ['cargo' as const] : []), ...(this.airportOn ? ['airport' as const] : [])];
+    const b = this.book, kinds: JobKind[] = ['delivery', 'taxi', ...(this.rideOn ? ['ride' as const] : []), ...(this.expressOn ? ['express' as const] : []), ...(this.cargoOn ? ['cargo' as const] : []), ...(this.airportOn ? ['airport' as const] : []), ...(this.sentralOn ? ['sentral' as const] : [])];
     const { streakJobs, streakTip } = tuning('skill');
     return {
       rating: starsText(b.rating), short: shortOnly(b.rating), near: b.rating > tuning('rating').nearFrom,
@@ -2035,10 +2128,10 @@ export class Play {
     return {
       money: formatRM(this.money),
       job: job ? {
-        title: job.offer.via ? (job.offer.kind === 'taxi' ? 'Shared taxi shuttle' : 'Two-order kitchen round') : job.offer.soup ? 'Laksa delivery' : job.offer.transfer ? TRANSFER_TITLE[job.offer.transfer] : JOB_TITLE[job.offer.kind],
+        title: job.offer.via ? (job.offer.kind === 'taxi' ? 'Shared taxi shuttle' : 'Two-order kitchen round') : job.offer.soup ? 'Laksa delivery' : job.offer.transfer ? TRANSFER_TITLE[job.offer.transfer] : this.jobTitle(job.offer),
         step: job.stage === 'pickup' ? (job.offer.kind === 'cargo' ? 'Load the pickup at' : job.offer.kind !== 'delivery' && job.offer.kind !== 'express' ? 'Collect the passenger' : 'Collect the order') : job.offer.kind === 'cargo' ? 'Carry the load to' : job.offer.kind === 'express' ? 'Ride the order to' : job.offer.kind !== 'delivery' ? 'Drive the passenger to' : 'Deliver the order to',
         place: describeSite(goalOf(job)),
-        pay: job.offer.transfer ? `${formatRM(job.offer.fare)} + ${formatRM(job.offer.bonus ?? 0)} on time${job.stage === 'dropoff' ? ` · ${this.deadlineText(job)}` : ` · ${DEADLINE_WORD[job.offer.transfer]} ${clockLeft(job.offer.deadline ?? 0)} after the pick-up`}` : job.offer.kind === 'airport' ? `Zone ${job.offer.zone} · ${formatRM(job.offer.fare)} + tip` : job.offer.soup ? formatRM(job.offer.fare)+(job.crashes ? ' · bowl spilled' : ' + spill-free tip') : job.offer.kind === 'cargo' ? `${formatRM(job.offer.fare)} × load${job.stage === 'dropoff' ? ` · load ${conditionText(job.condition ?? 1)}` : ''}${job.offer.dawn ? ' · dawn market run' : ''}` : `${formatRM(job.offer.fare)} + tip${job.offer.surge && job.offer.surge > 1 ? ` · surge ${surgeLabel(job.offer.surge)}` : ''}`,
+        pay: job.offer.transfer ? `${formatRM(job.offer.fare)} + ${formatRM(job.offer.bonus ?? 0)} on time${job.stage === 'dropoff' ? ` · ${this.deadlineText(job)}` : ` · ${DEADLINE_WORD[job.offer.transfer]} ${clockLeft(job.offer.deadline ?? 0)} after the pick-up`}` : job.offer.kind === 'airport' ? `Zone ${job.offer.zone} · ${formatRM(job.offer.fare)} + tip` : job.offer.kind === 'sentral' ? `${formatRM(job.offer.fare)} + tip · ${job.offer.shuttle ? 'shuttle, fixed fare' : `on the meter${job.offer.dawn ? `, dawn x${tuning('fares').sentral.dawnFactor}` : ''}`}` : job.offer.soup ? formatRM(job.offer.fare)+(job.crashes ? ' · bowl spilled' : ' + spill-free tip') : job.offer.kind === 'cargo' ? `${formatRM(job.offer.fare)} × load${job.stage === 'dropoff' ? ` · load ${conditionText(job.condition ?? 1)}` : ''}${job.offer.dawn ? ' · dawn market run' : ''}` : `${formatRM(job.offer.fare)} + tip${job.offer.surge && job.offer.surge > 1 ? ` · surge ${surgeLabel(job.offer.surge)}` : ''}`,
       } : null,
       vehicle: {
         name: `${KIND_NAME[d.kind]}${d.active ? '' : ' (parked)'}`, driving: d.active, damage: d.damage, repair: cost > 0 ? formatRM(cost) : null, canRepair: this.money >= cost,
@@ -2048,7 +2141,7 @@ export class Play {
         workshop: this.desk?.view() ?? null,
         dealer: this.dealer?.view() ?? null,
       },
-      stats: `${this.stats.delivery} deliveries · ${this.stats.taxi} fares${this.rideOn ? ` · ${this.stats.ride} rides` : ''}${this.expressOn ? ` · ${this.stats.express} express` : ''}${this.cargoOn ? ` · ${this.stats.cargo} cargo` : ''}${this.airportOn ? ` · ${this.stats.airport} airport` : ''} · ${formatRM(this.stats.earned)} earned`,
+      stats: `${this.stats.delivery} deliveries · ${this.stats.taxi} fares${this.rideOn ? ` · ${this.stats.ride} rides` : ''}${this.expressOn ? ` · ${this.stats.express} express` : ''}${this.cargoOn ? ` · ${this.stats.cargo} cargo` : ''}${this.airportOn ? ` · ${this.stats.airport} airport` : ''}${this.sentralOn ? ` · ${this.stats.sentral} Sentral` : ''} · ${formatRM(this.stats.earned)} earned`,
       wallet: this.walletView(),
       taxiBlock: inTaxi ? '' : this.host.life ? 'Fares are driven in a taxi: get into one first.' : 'Fares are driven in a taxi, and no vehicles stand parked with ?life=0.',
       taxiNear: inTaxi ? null : this.taxiNear(),
@@ -2058,7 +2151,19 @@ export class Play {
       ride: this.rideOn ? { block: canCarry(d.kind, d.active) ? '' : this.rideBlock(), toCar: !d.active && canCarry(d.kind, true), surge: this.surgeNow(), shortCap: surgeLabel(tuning('surge').rainShortCap), hot: this.hotOn ? this.hotNow() : '' } : null,
       home: this.homeDesk?.view() ?? null,
       airport: this.airportDesk?.view() ?? null,
+      sentral: this.sentralDesk?.view() ?? null,
     };
+  }
+
+  /** E11b: what a job of a kind is called, a bus parcel and the airport shuttle by their own names. */
+  private jobTitle(o: Offer): string {
+    return o.parcel ? 'Bus parcel' : o.shuttle ? 'Airport shuttle' : JOB_TITLE[o.kind];
+  }
+
+  /** E11b: how long a bus passenger still waits at the rank ("1:20 left", "gone"). */
+  private sentralLeft(o: Offer): string {
+    const now = this.time, w = this.sentralDesk?.waiting.find((x) => x.until > now && x.bus === o.bus && x.to.x === o.to.x && x.to.z === o.to.z);
+    return w ? `${clockLeft(w.until - now)} left` : 'gone';
   }
 
   /** E11a: a transfer's countdown on the drop-off leg ("Check-in closes in 4:10", "late by 0:12"). */
@@ -2355,7 +2460,7 @@ export class Play {
 
   private showJob(): void {
     const job = this.job;
-    const text = !job ? (this.objective?.title ?? '') : `${job.offer.transfer ? TRANSFER_TITLE[job.offer.transfer] : JOB_TITLE[job.offer.kind]}: ${job.stage === 'pickup' ? 'collect at' : 'take to'} ${describeSite(goalOf(job))}${job.offer.kind === 'cargo' && job.stage === 'dropoff' ? ` · load ${conditionText(job.condition ?? 1)}` : ''}${job.offer.transfer && job.stage === 'dropoff' ? ` · ${this.deadlineText(job)}` : ''}`;
+    const text = !job ? (this.objective?.title ?? '') : `${job.offer.transfer ? TRANSFER_TITLE[job.offer.transfer] : this.jobTitle(job.offer)}: ${job.stage === 'pickup' ? 'collect at' : 'take to'} ${describeSite(goalOf(job))}${job.offer.kind === 'cargo' && job.stage === 'dropoff' ? ` · load ${conditionText(job.condition ?? 1)}` : ''}${job.offer.transfer && job.stage === 'dropoff' ? ` · ${this.deadlineText(job)}` : ''}`;
     if (text !== this.shownJob) { this.shownJob = text; this.jobEl.textContent = text; this.wallet.classList.toggle('has-job', !!text); }
   }
 
@@ -2391,6 +2496,8 @@ export class Play {
     this.homeDesk?.update(dt);
     // E11a: the arrivals board and the taxi queue, four times a second; a transfer's countdown on the HUD each second
     this.airportDesk?.update(dt);
+    // E11b: the bus board and the passengers at the rank at Kuching Sentral, four times a second
+    this.sentralDesk?.update(dt);
     if (this.job?.offer.transfer && this.job.stage === 'dropoff' && Math.floor(this.job.time) !== this.airportSecond) { this.airportSecond = Math.floor(this.job.time); this.showJob(); }
     // E4b: the load in the pickup's bed follows the job and the vehicle (a number compared a frame)
     if (this.cargoOn) this.syncLoad();

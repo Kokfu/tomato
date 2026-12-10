@@ -29,10 +29,12 @@ const SPEC = {
     tour: { base: price, perStop: price, stops: count },
     // (E11a: the Arrival Hall queue's fixed fare by zone, and the deadline transfers' on-time bonuses)
     airport: { zoneA: price, zoneB: price, zoneC: price, onTimeDeparture: price, onTimeShow: price },
+    // (E11b: the fixed fare of the airport shuttle from Kuching Sentral, and the dawn rate of a bus passenger's meter fare)
+    sentral: { shuttle: price, dawnFactor: factor, dawnFromHour: hour, dawnToHour: hour },
     // E3a: above `fromKm` of trip the rate a km falls to `rate` of itself, for every kind (owner, 2026-11-29)
     taper: { fromKm: num(0.5, 100), rate: num(0.1, 1) },
   },
-  tips: { delivery: share, taxi: share, ride: share, express: share, tour: share, airport: share, perCrash: share, par, expressPar: par },
+  tips: { delivery: share, taxi: share, ride: share, express: share, tour: share, airport: share, sentral: share, perCrash: share, par, expressPar: par },
   // E3a: the e-hail surge (src/play/rides.ts): rain by its strength from `rainFrom`, the hours (a window may wrap past
   // midnight), near a hotel or mall within `nearM`; a ride of `shortKm` or less in the rain at most `rainShortCap`
   surge: {
@@ -82,6 +84,18 @@ const SPEC = {
     queueMin: num(0, 20), queueMax: num(0, 20), returnSeconds: num(0, 3600),
     deadlinePace: num(1, 50), deadlineExtra: num(0, 600), cruiseFrom: hour, cruiseTo: hour, fountainFrom: hour, fountainTo: hour,
     hotelM: num(50, 20_000), showTripMin: num(80, 20_000), showTripMax: num(80, 20_000),
+  },
+  // E11b: Kuching Sentral (src/play/sentral.ts). A long-distance bus every `busSeconds` real seconds (give or take
+  // `busSpread`; `nightBuses` times fewer from `nightFrom` to `nightTo`), `board` on the bus board, each with
+  // `paxMin`-`paxMax` passengers who want a taxi home and wait `waitSeconds` for one: homes `tripMin`-`tripMax` road metres
+  // from the rank (straight lines from `tripMin / stretch`; `tries` homes a passenger), or, for at most one of each bus at
+  // `shuttleShare`, the airport shuttle. A bus's arrival is told to a player in a car within `nearM`; the rank is reached
+  // within `rankM`. Bus parcels: within `parcelM` of the counter, one parcel among the delivery offers, to a home, office
+  // or shop `parcelTripMin`-`parcelTripMax` road metres away
+  sentral: {
+    busSeconds: num(10, 3600), busSpread: num(0, 0.9), nightBuses: num(1, 10), nightFrom: hour, nightTo: hour, paxMin: count, paxMax: count, board: count,
+    waitSeconds: num(10, 1200), tripMin: num(80, 20_000), tripMax: num(80, 20_000), stretch: num(1, 5), tries: count, shuttleShare: share,
+    nearM: num(50, 20_000), rankM: num(5, 200), parcelM: num(50, 20_000), parcelTripMin: num(80, 20_000), parcelTripMax: num(80, 20_000),
   },
   fuel: {
     hatch: tank, kapcai: tank, pickup: tank, taxi: tank, saloon: tank, suv: tank,
@@ -183,6 +197,11 @@ export function parseEconomy(data: unknown): Economy {
   check(air.cruiseFrom < air.cruiseTo && air.fountainFrom < air.fountainTo, 'each transfer window must end after it begins');
   check(air.cruiseTo <= 17.5 && air.fountainTo <= 20.5, 'the cruise leaves at 17:30 and the fountain show starts at 20:30: no transfer is offered after them');
   check(air.showTripMin < air.showTripMax, 'airport.showTripMin must be less than showTripMax');
+  const sen = e.sentral, bus = fares.sentral;
+  check(sen.paxMin <= sen.paxMax, 'sentral.paxMin must not pass paxMax');
+  check(sen.tripMin < sen.tripMax && sen.parcelTripMin < sen.parcelTripMax, 'each Sentral trip range must run from short to long');
+  check(bus.dawnFromHour < bus.dawnToHour, 'the dawn bus fares must end after they begin');
+  check(bus.shuttle <= zones.zoneA, 'the airport shuttle from Kuching Sentral may not cost more than the airport queue\'s zone A fare');
   check(Math.max(...Object.values(e.dealer.car)) === 1 && Math.max(...Object.values(e.dealer.moto)) === 1, 'every dealer must stock at least one kind (a share of 1 in dealer.car and dealer.moto)');
   return e;
 }

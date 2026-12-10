@@ -602,5 +602,144 @@
    "cargo": 32.2,
    "airportOfFares": 22.2
   }
+ },
+ "sentral": {
+  "wait": 4,
+  "nightWait": 61,
+  "fares": {
+   "offers": 84,
+   "perMinute": 2.58,
+   "best": 3.62,
+   "worst": 1.73,
+   "perMinuteAfterRepairs": 2.28,
+   "fare": 20.3,
+   "approach": 0,
+   "trip": 5118,
+   "kmPerMinute": 0.515,
+   "repairsPerMinute": 0.3,
+   "mechanicPerMinute": 0.64,
+   "metresPerSecond": 8.97,
+   "level": 0,
+   "streakJobs": 12
+  },
+  "dawn": {
+   "offers": 84,
+   "perMinute": 3.09,
+   "best": 4.34,
+   "worst": 2.08,
+   "perMinuteAfterRepairs": 2.8,
+   "fare": 24.4,
+   "approach": 0,
+   "trip": 5118,
+   "kmPerMinute": 0.515,
+   "repairsPerMinute": 0.3,
+   "mechanicPerMinute": 0.64,
+   "metresPerSecond": 8.97,
+   "level": 0,
+   "streakJobs": 12
+  },
+  "loop": {
+   "perMinute": 1.32,
+   "perMinuteAfterRepairs": 1.16,
+   "waitShare": 0,
+   "backShare": 0.49,
+   "kmPerMinute": 0.532
+  },
+  "dawnLoop": {
+   "perMinute": 1.58,
+   "perMinuteAfterRepairs": 1.41,
+   "waitShare": 0,
+   "backShare": 0.49,
+   "kmPerMinute": 0.532
+  },
+  "shuttle": {
+   "offers": 9,
+   "perMinute": 2.89,
+   "best": 3,
+   "worst": 2.75,
+   "perMinuteAfterRepairs": 2.47,
+   "fare": 9,
+   "approach": 0,
+   "trip": 2270,
+   "kmPerMinute": 0.558,
+   "repairsPerMinute": 0.42,
+   "mechanicPerMinute": 0.9,
+   "metresPerSecond": 10.36,
+   "level": 0,
+   "streakJobs": 2,
+   "fixedFare": 9,
+   "meterFare": 11.3,
+   "zoneA": 13
+  },
+  "parcels": {
+   "offers": 39,
+   "perMinute": 2.66,
+   "best": 3.84,
+   "worst": 1.42,
+   "perMinuteAfterRepairs": 2.12,
+   "fare": 10.3,
+   "approach": 0,
+   "trip": 2798,
+   "kmPerMinute": 0.512,
+   "repairsPerMinute": 0.54,
+   "mechanicPerMinute": 1.17,
+   "metresPerSecond": 9.3,
+   "level": 0,
+   "streakJobs": 4
+  },
+  "parcelsAfterAFare": {
+   "offers": 8,
+   "perMinute": 0.99,
+   "best": 1.2,
+   "worst": 0.76,
+   "perMinuteAfterRepairs": 0.85,
+   "fare": 11.2,
+   "approach": 4451,
+   "trip": 3168,
+   "kmPerMinute": 0.487,
+   "repairsPerMinute": 0.14,
+   "mechanicPerMinute": 0.31,
+   "metresPerSecond": 8.37,
+   "level": 0,
+   "streakJobs": 1
+  },
+  "fuelLoop": 0.213,
+  "median5": 2,
+  "median7": 1.88,
+  "faresVsMedian": 1.29,
+  "loopVsMedian": 0.66,
+  "dawnLoopVsMedian": 0.79,
+  "parcelsVsDelivery": 1.49,
+  "income": {
+   "deliveriesAndExpress": 37.8,
+   "fares": 30.4,
+   "cargo": 31.8,
+   "airportOfFares": 25.5,
+   "sentralOfFares": 18.4
+  },
+  "progression": {
+   "base": {
+    "kapcai": 144,
+    "taxi": 815,
+    "pickup": 1569
+   },
+   "withSentral": {
+    "kapcai": 157,
+    "taxi": 897,
+    "pickup": 1706
+   },
+   "earnedBase": {
+    "hour1": 114,
+    "hour5": 609
+   },
+   "earnedWithSentral": {
+    "hour1": 102,
+    "hour5": 546
+   },
+   "hatchNet": {
+    "base": 1.25,
+    "withSentral": 1.15
+   }
+  }
  }
 }

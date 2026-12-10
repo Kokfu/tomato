@@ -25,6 +25,10 @@
 // the queue's loop with the empty drive back to the kerb (`airportLoop`); deadline transfers from hotels near the six
 // places (the Departure Hall, the cruise and the show), each on time or not by its real-second deadline at road speeds;
 // and the income shares with airport work counted among the fares.
+// E11b: Kuching Sentral (`sampleSentralOffers`): each bus's passengers from the rank to the tamans' homes on the taxi
+// meter (x1.2 at dawn), the wait for a bus (`busWait`: none while a bus's passengers still wait at the rank) in place of
+// the approach; the rank as a loop with the empty drive back (`sentralLoop`); the airport shuttle; bus parcels from the
+// counter; the income shares with Sentral among the fares; and the progression with Sentral fares in the hatchback.
 // No browser: the same offers come out of the same data and tuning file, so two builds can be compared exactly.
 // tests/unit/economy-sim.test.ts holds the result to the plan's curve; E1b adds the rates on hire (play-hire.test.ts).
 // Usage: node tools/dev/earn-rate.ts [out.json]
@@ -57,6 +61,7 @@ import type { DriveKind } from '../../src/vehicle/VehiclePhysics.ts';
 import { houseNeeds } from '../../src/play/home.ts';
 import { flightGap, KERB, passengerOffer, transferOffers, ZONES } from '../../src/play/airport.ts';
 import type { Zone } from '../../src/play/airport.ts';
+import { busGap, parcelOffer, passengersOf, RANK, requestOffer } from '../../src/play/sentral.ts';
 
 /**
  * What is assumed about the player (test settings, not prices). `speed` is E0's flat speed, kept to compare with;
@@ -189,7 +194,7 @@ export function incomeWithCargo(delivery: Rate, express: Rate, taxi: Rate, ride:
 /** `rating`: the passenger rating the taxi fares and rides are offered at (E3b; default the starting rating). */
 export function sampleOffers(rating: number = tuning('rating').start): Record<JobKind, TimedOffer[]> {
   const { landmarks, sites, hotels, malls, road } = loadWorld();
-  const out: Record<JobKind, TimedOffer[]> = { delivery: [], taxi: [], ride: [], express: [], cargo: [], airport: [] };
+  const out: Record<JobKind, TimedOffer[]> = { delivery: [], taxi: [], ride: [], express: [], cargo: [], airport: [], sentral: [] };
   for (const id of FROM_PLACES) {
     const at = landmarks.find((l) => l.id === id);
     if (!at) throw new Error(`no landmark ${id}`);
@@ -467,6 +472,80 @@ export function incomeWithAirport(delivery: Rate, express: Rate, taxi: Rate, rid
   return { deliveriesAndExpress: pct(a), fares: pct(b), cargo: pct(c), airportOfFares: Math.round((airport / 3 / b) * 1000) / 10 };
 }
 
+/**
+ * E11b: the mean real seconds from reaching the taxi rank at Kuching Sentral to a bus passenger: none when the player
+ * comes while the last bus's passengers still wait (`waitSeconds` after it came in), else until the next bus. Buses
+ * every `busGap`, the player coming at a random moment; many visits on one seeded generator.
+ */
+export function busWait(hour = MIDDAY, visits = 4000): number {
+  const s = tuning('sentral'), rand = rng(13);
+  let total = 0;
+  for (let j = 0; j < visits; j++) {
+    const gap = busGap(hour, rand), at = gap * rand();
+    if (at > s.waitSeconds) total += gap - at;
+  }
+  return total / visits;
+}
+
+/** E11b: the seeds of the buses sampled (one bus of three passengers a seed). */
+const SENTRAL_SEEDS = Array.from({ length: 40 }, (_, k) => k + 1);
+
+/**
+ * E11b: Sentral work as the game offers it. `fares`: each sampled bus's passengers (three a bus, at the hour given) from
+ * the rank to their homes or the Departure Hall, the mean wait for a bus as the approach of the first of each bus (the
+ * next is taken on coming back); `back`: road seconds from each drop-off back to the rank. `parcels`: bus parcels from
+ * the counter with the player at the rank (no approach).
+ */
+export function sampleSentralOffers(hour = MIDDAY): { fares: (TimedOffer & { back: number })[]; parcels: TimedOffer[]; parcelsBack: TimedOffer[]; wait: number } {
+  const { sites, services, road } = loadWorld(), wait = busWait(hour);
+  const length = (ax: number, az: number, bx: number, bz: number) => road(ax, az, bx, bz)?.length ?? null;
+  const homes: Site[] = (['flats', 'terrace'] as const).flatMap((g) => (services.byGroup.get(g) ?? []).map((q) => ({ x: q.x, z: q.z, group: g, street: q.street })));
+  const fares: (TimedOffer & { back: number })[] = [], parcels: TimedOffer[] = [], parcelsBack: TimedOffer[] = [];
+  for (const seed of SENTRAL_SEEDS) {
+    const rand = rng(seed);
+    for (const w of passengersOf({ id: seed, from: 'Sibu', arrives: 0, pax: 3 }, homes, hour, 0, rand)) {
+      const trip = road(RANK.x, RANK.z, w.to.x, w.to.z), o = requestOffer(w, 0, trip?.length ?? null, seed);
+      if (!o || !trip) continue;
+      const back = road(w.to.x, w.to.z, RANK.x, RANK.z);
+      fares.push({ ...o, approachSeconds: wait, tripSeconds: trip.seconds, back: back?.seconds ?? trip.seconds, screen: `rank:${seed}` });
+    }
+    const p = parcelOffer(RANK.x, RANK.z, [...sites, ...homes], { rand, road: length, nextId: seed });
+    if (p) parcels.push({ ...p, approachSeconds: 0, tripSeconds: road(p.from.x, p.from.z, p.to.x, p.to.z)!.seconds, screen: `counter:${seed}` });
+    // (and offered where a passenger was dropped within reach of the counter: the drive back is the parcel's approach)
+    const last = fares[fares.length - 1];
+    if (last && last.screen === `rank:${seed}` && !last.shuttle) {
+      const q = parcelOffer(last.to.x, last.to.z, [...sites, ...homes], { rand, road: length, nextId: seed });
+      if (q) parcelsBack.push({ ...q, approachSeconds: road(last.to.x, last.to.z, q.from.x, q.from.z)!.seconds, tripSeconds: road(q.from.x, q.from.z, q.to.x, q.to.z)!.seconds, screen: `back:${seed}` });
+    }
+  }
+  return { fares, parcels, parcelsBack, wait };
+}
+
+/**
+ * E11b: the rank as a loop: wait for a bus, drive a passenger home, drive back to the rank empty, again. What a minute
+ * pays (and after repairs), the shares of the time spent waiting and driving back, and the kilometres driven a minute.
+ */
+export function sentralLoop(s: ReturnType<typeof sampleSentralOffers>, crashEvery = PLAYER.crashEvery): { perMinute: number; perMinuteAfterRepairs: number; waitShare: number; backShare: number; kmPerMinute: number } {
+  let paid = 0, time = 0, waited = 0, backs = 0, repairs = 0, metres = 0;
+  s.fares.forEach((o, i) => {
+    const crash = (i + 1) % crashEvery === 0;
+    paid += payout({ offer: o, stage: 'dropoff', time: o.tripSeconds, crashes: crash ? 1 : 0 }).total;
+    if (crash) repairs += repairCost(damageFrom(PLAYER.crashSpeed));
+    time += s.wait + o.tripSeconds + o.back + PLAYER.stopSeconds; waited += s.wait; backs += o.back; metres += o.trip * 2;
+  });
+  return { perMinute: round((paid * 60) / time), perMinuteAfterRepairs: round(((paid - repairs) * 60) / time), waitShare: round(waited / time), backShare: round(backs / time), kmPerMinute: Math.round((metres / 1000 / time) * 60 * 1000) / 1000 };
+}
+
+/**
+ * E11b: section 3's sources with airport and Sentral work counted among the fares (taxi, ride, airport and Sentral, a
+ * quarter of the fares' time each), deliveries and express the other, cargo the third.
+ */
+export function incomeWithSentral(delivery: Rate, express: Rate, taxi: Rate, ride: Rate, cargo: Rate, airport: number, sentral: number): { deliveriesAndExpress: number; fares: number; cargo: number; airportOfFares: number; sentralOfFares: number } {
+  const a = (delivery.perMinute + express.perMinute) / 2, b = (taxi.perMinute + ride.perMinute + airport + sentral) / 4, c = cargo.perMinute, all = a + b + c;
+  const pct = (v: number) => Math.round((v / all) * 1000) / 10, ofFares = (v: number) => Math.round((v / 4 / b) * 1000) / 10;
+  return { deliveriesAndExpress: pct(a), fares: pct(b), cargo: pct(c), airportOfFares: ofFares(airport), sentralOfFares: ofFares(sentral) };
+}
+
 /** E5a: a stage of play: the kinds of job taken in turn, each in the vehicle it needs, and what is left a minute. */
 export interface Stage { kinds: string[]; gross: number; net: number }
 
@@ -486,13 +565,14 @@ export function stageRate(jobs: { name: string; rate: Rate; vehicle: DriveKind }
  * express joins (open after 5 jobs, long done by then). Then the taxi with its permit (RM 1,000; its fares join) and the
  * pickup (RM 1,100; cargo joins). Minutes are real minutes of play from a new game, each purchase after the one before.
  */
-export function progression(r: { delivery: Rate; ride: Rate; taxi: Rate; express: Rate; cargo: Rate }) {
+export function progression(r: { delivery: Rate; ride: Rate; taxi: Rate; express: Rate; cargo: Rate }, extra: { name: string; rate: Rate; vehicle: DriveKind }[] = []) {
   const v = tuning('vehicles');
-  const hatch = stageRate([{ name: 'delivery', rate: r.delivery, vehicle: 'hatch' }, { name: 'ride', rate: r.ride, vehicle: 'hatch' }]);
-  const kapcai = stageRate([{ name: 'delivery', rate: r.delivery, vehicle: 'hatch' }, { name: 'ride', rate: r.ride, vehicle: 'hatch' }, { name: 'express', rate: r.express, vehicle: 'kapcai' }]);
+  // (E11b: `extra`, work done in every stage alongside, such as Sentral's fares in the hatchback)
+  const hatch = stageRate([{ name: 'delivery', rate: r.delivery, vehicle: 'hatch' }, { name: 'ride', rate: r.ride, vehicle: 'hatch' }, ...extra]);
+  const kapcai = stageRate([{ name: 'delivery', rate: r.delivery, vehicle: 'hatch' }, { name: 'ride', rate: r.ride, vehicle: 'hatch' }, { name: 'express', rate: r.express, vehicle: 'kapcai' }, ...extra]);
   const taxi = stageRate([
     { name: 'delivery', rate: r.delivery, vehicle: 'hatch' }, { name: 'ride', rate: r.ride, vehicle: 'hatch' }, { name: 'express', rate: r.express, vehicle: 'kapcai' },
-    { name: 'taxi', rate: r.taxi, vehicle: 'taxi' },
+    { name: 'taxi', rate: r.taxi, vehicle: 'taxi' }, ...extra,
   ]);
   const toKapcai = v.usedKapcai / hatch.net, toTaxi = toKapcai + v.taxi / kapcai.net, toPickup = toTaxi + v.pickup / taxi.net;
   // (each alone from a new game at the start's rate, as a first purchase would be)
@@ -626,7 +706,27 @@ if (process.argv[1]?.replaceAll('\\', '/').endsWith('tools/dev/earn-rate.ts')) {
     fuelLoop: fuelPerMinute('hatch', loop.kmPerMinute), vsMedian: round(loop.perMinute / ((all6[2] + all6[3]) / 2)), queueVsMedian: round(queueRate.perMinute / ((all6[2] + all6[3]) / 2)),
     income: incomeWithAirport(delivery, express, taxi, ride, cargo, roundTrip.perMinute), incomeLoop: incomeWithAirport(delivery, express, taxi, ride, cargo, loop.perMinute),
   };
-  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating, hot, express: expressBlock, cargo: cargoBlock, dealer, home, airport };
+  // E11b: Kuching Sentral: the bus passengers' fares (the wait for a bus in place of the approach), by day and at dawn
+  // (x1.2), the rank as a loop (back to the rank empty), the airport shuttle, bus parcels, the income shares with Sentral
+  // among the fares, and the progression with Sentral's loop done in the hatchback in every stage
+  const sen = sampleSentralOffers(), dawnSen = sampleSentralOffers(DAWN);
+  const homeFares = sen.fares.filter((o) => !o.shuttle), shuttles = sen.fares.filter((o) => o.shuttle);
+  const fareRate = earningRate(homeFares), sLoop = sentralLoop(sen), dawnRate = earningRate(dawnSen.fares.filter((o) => !o.shuttle)), dawnLoop = sentralLoop(dawnSen);
+  const seven = [delivery.perMinute, taxi.perMinute, ride.perMinute, express.perMinute, cargo.perMinute, loop.perMinute, sLoop.perMinute].sort((p, q) => p - q);
+  const mid5 = five[2];
+  const loopRate: Rate = { ...earningRate(sen.fares), perMinute: sLoop.perMinute, perMinuteAfterRepairs: sLoop.perMinuteAfterRepairs, kmPerMinute: sLoop.kmPerMinute };
+  const withSentral = progression({ delivery, ride, taxi, express, cargo }, [{ name: 'sentral', rate: loopRate, vehicle: 'hatch' }]);
+  const sentral = {
+    wait: Math.round(sen.wait), nightWait: Math.round(busWait(2)), fares: fareRate, dawn: dawnRate, loop: sLoop, dawnLoop,
+    shuttle: shuttles.length ? { ...earningRate(shuttles), fixedFare: tuning('fares').sentral.shuttle, meterFare: fareFor('taxi', shuttles[0].trip), zoneA: tuning('fares').airport.zoneA, trip: Math.round(shuttles[0].trip) } : null,
+    parcels: sen.parcels.length ? earningRate(sen.parcels) : null, parcelsAfterAFare: sen.parcelsBack.length ? earningRate(sen.parcelsBack) : null,
+    fuelLoop: fuelPerMinute('hatch', sLoop.kmPerMinute), median5: mid5, median7: round((seven[3])),
+    faresVsMedian: round(fareRate.perMinute / mid5), loopVsMedian: round(sLoop.perMinute / mid5), dawnLoopVsMedian: round(dawnLoop.perMinute / mid5),
+    parcelsVsDelivery: sen.parcels.length ? round(earningRate(sen.parcels).perMinute / delivery.perMinute) : null,
+    income: incomeWithSentral(delivery, express, taxi, ride, cargo, roundTrip.perMinute, sLoop.perMinute),
+    progression: { base: dealer.path.minutes, withSentral: withSentral.minutes, earnedBase: dealer.path.earned, earnedWithSentral: withSentral.earned, hatchNet: { base: dealer.path.stages.hatch.net, withSentral: withSentral.stages.hatch.net } },
+  };
+  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating, hot, express: expressBlock, cargo: cargoBlock, dealer, home, airport, sentral };
   console.log(JSON.stringify(result, null, 1));
   if (process.argv[2]) writeFileSync(process.argv[2], `${JSON.stringify(result, null, 1)}\n`);
 }
