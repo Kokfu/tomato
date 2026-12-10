@@ -1,6 +1,6 @@
 # E6b: the photo hunt (PLAN_ECONOMY.md E6, photo part)
 
-Opus 5.5 High, 2026-12-11, branch `claude/econ-e6b-photo-65c57b` from `e470a470` (night/city-realism-2 after E11b), run
+Opus 5.5 High, 2026-12-11, commit `72e76fde` on branch `claude/econ-e6b-photo-65c57b` (local, not merged) from `e470a470` (night/city-realism-2 after E11b), run
 in parallel with E6a (courier rounds), E6c (tour guide) and E7 (time trials), each in its own worktree. Flag `photo`
 (reserved since E0; now read). No phone in this session: EP's phone check covers it.
 
