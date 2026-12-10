@@ -7,7 +7,7 @@ airport shuttle fare, bus-parcel counters).
 ## E11a: the airport
 
 Branch `claude/econ-e11a-airport-be7f9a` (worktree `econ-e11a-airport-be7f9a`), from `night/city-realism-2` at
-`febc23fa` (E5 merged). Status: **DONE** in `COMMIT` (local; not merged or pushed). One session.
+`febc23fa` (E5 merged). Status: **DONE** in `0c8e43ba` (local; not merged or pushed). One session.
 
 **What a player sees** (flag `airportJobs`, on by default; off with `?econ=0` or `?airportJobs=0`)
 - In a car with a boot (hatchback, saloon, SUV, taxi, or the pickup with its bed), stopped (under 1 m/s) at the
