@@ -15,6 +15,8 @@
 // E4b: pickup cargo (`sampleCargoOffers`): loads from services.json's hardware shops, markets and freight yards to homes,
 // shops and restaurants, from the six places at road-class speeds, a knock every fifth run costing the load its share
 // (cargo.ts `conditionAfter`); the dawn market run (`dawn`); and income with cargo as the third source of section 3.
+// E5a: the progression (`progression`): how many minutes of play buy a used kapcai, a taxi and a pickup at the rates
+// above, net of repairs and fuel, against section 3's curve (a used kapcai in the first hour, a taxi by about five).
 // No browser: the same offers come out of the same data and tuning file, so two builds can be compared exactly.
 // tests/unit/economy-sim.test.ts holds the result to the plan's curve; E1b adds the rates on hire (play-hire.test.ts).
 // Usage: node tools/dev/earn-rate.ts [out.json]
@@ -43,6 +45,7 @@ import { isClean, levelOffer, nextStreak, surgeCap } from '../../src/play/rating
 import { makeExpressOffers } from '../../src/play/express.ts';
 import { conditionAfter, makeCargoOffers } from '../../src/play/cargo.ts';
 import type { CargoGroup } from '../../src/play/sites.ts';
+import type { DriveKind } from '../../src/vehicle/VehiclePhysics.ts';
 
 /**
  * What is assumed about the player (test settings, not prices). `speed` is E0's flat speed, kept to compare with;
@@ -372,6 +375,52 @@ export function incomeWithExpress(delivery: Rate, express: Rate, taxi: Rate, rid
   return { deliveriesAndExpress: pct(a), fares: pct(b), delivery: pct(delivery.perMinute / 2), express: pct(express.perMinute / 2), taxi: pct(taxi.perMinute / 2), ride: pct(ride.perMinute / 2) };
 }
 
+/** E5a: a stage of play: the kinds of job taken in turn, each in the vehicle it needs, and what is left a minute. */
+export interface Stage { kinds: string[]; gross: number; net: number }
+
+/**
+ * E5a: what a player keeps a real minute doing `jobs` in turn (the same time on each): the pay after the workshop
+ * repairs of a crash in five jobs (`perMinuteAfterRepairs`) less the fuel of the vehicle each is done in.
+ */
+export function stageRate(jobs: { name: string; rate: Rate; vehicle: DriveKind }[]): Stage {
+  const gross = jobs.reduce((a, j) => a + j.rate.perMinute, 0) / jobs.length;
+  const net = jobs.reduce((a, j) => a + j.rate.perMinuteAfterRepairs - fuelPerMinute(j.vehicle, j.rate.kmPerMinute), 0) / jobs.length;
+  return { kinds: jobs.map((j) => j.name), gross: round(gross), net: round(net) };
+}
+
+/**
+ * E5a: the progression of section 3 played out. In the own hatchback from the start: deliveries and e-hail rides (taxi
+ * fares need a taxi, cargo a pickup, express a kapcai). The used kapcai is bought first (RM 180); with it the kapcai
+ * express joins (open after 5 jobs, long done by then). Then the taxi with its permit (RM 1,000; its fares join) and the
+ * pickup (RM 1,100; cargo joins). Minutes are real minutes of play from a new game, each purchase after the one before.
+ */
+export function progression(r: { delivery: Rate; ride: Rate; taxi: Rate; express: Rate; cargo: Rate }) {
+  const v = tuning('vehicles');
+  const hatch = stageRate([{ name: 'delivery', rate: r.delivery, vehicle: 'hatch' }, { name: 'ride', rate: r.ride, vehicle: 'hatch' }]);
+  const kapcai = stageRate([{ name: 'delivery', rate: r.delivery, vehicle: 'hatch' }, { name: 'ride', rate: r.ride, vehicle: 'hatch' }, { name: 'express', rate: r.express, vehicle: 'kapcai' }]);
+  const taxi = stageRate([
+    { name: 'delivery', rate: r.delivery, vehicle: 'hatch' }, { name: 'ride', rate: r.ride, vehicle: 'hatch' }, { name: 'express', rate: r.express, vehicle: 'kapcai' },
+    { name: 'taxi', rate: r.taxi, vehicle: 'taxi' },
+  ]);
+  const toKapcai = v.usedKapcai / hatch.net, toTaxi = toKapcai + v.taxi / kapcai.net, toPickup = toTaxi + v.pickup / taxi.net;
+  // (each alone from a new game at the start's rate, as a first purchase would be)
+  const alone = { kapcai: v.usedKapcai / hatch.net, taxi: v.taxi / hatch.net, pickup: v.pickup / hatch.net };
+  // (what has been earned, gross, by the curve's hour and fifth hour, on this path)
+  const earnedBy = (min: number) => {
+    if (min <= toKapcai) return hatch.gross * min;
+    if (min <= toTaxi) return hatch.gross * toKapcai + kapcai.gross * (min - toKapcai);
+    return hatch.gross * toKapcai + kapcai.gross * (toTaxi - toKapcai) + taxi.gross * (min - toTaxi);
+  };
+  return {
+    stages: { hatch, kapcai, taxi },
+    minutes: { kapcai: Math.round(toKapcai), taxi: Math.round(toTaxi), pickup: Math.round(toPickup) },
+    alone: { kapcai: Math.round(alone.kapcai), taxi: Math.round(alone.taxi), pickup: Math.round(alone.pickup) },
+    earned: { hour1: Math.round(earnedBy(60)), hour5: Math.round(earnedBy(300)) },
+    // section 3's curve: RM 150-200 earned in the first hour (a used kapcai), RM 1,000-1,300 by five hours (a taxi)
+    plan: { kapcaiBy: 60, taxiBy: 300, hour1: [150, 200], hour5: [1000, 1300] },
+  };
+}
+
 if (process.argv[1]?.replaceAll('\\', '/').endsWith('tools/dev/earn-rate.ts')) {
   const offers = sampleOffers();
   const delivery = earningRate(offers.delivery), taxi = earningRate(offers.taxi), ride = earningRate(offers.ride);
@@ -422,7 +471,13 @@ if (process.argv[1]?.replaceAll('\\', '/').endsWith('tools/dev/earn-rate.ts')) {
     dawn: { offers: dawnOffers.length, screens: new Set(dawnOffers.map((o) => o.screen)).size, rate: dawnOffers.length ? earningRate(dawnOffers) : null },
     income: incomeWithCargo(delivery, express, taxi, ride, cargo),
   };
-  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating, hot, express: expressBlock, cargo: cargoBlock };
+  // E5a: the progression: minutes of play to buy a used kapcai, then a taxi, then a pickup; and a careful player's (no crash)
+  const careful = (o: Offer[]) => earningRate(o, Infinity);
+  const dealer = {
+    path: progression({ delivery, ride, taxi, express, cargo }),
+    careful: progression({ delivery: careful(offers.delivery), ride: careful(offers.ride), taxi: careful(offers.taxi), express: careful(expressOffers), cargo: careful(cargoOffers) }),
+  };
+  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating, hot, express: expressBlock, cargo: cargoBlock, dealer };
   console.log(JSON.stringify(result, null, 1));
   if (process.argv[2]) writeFileSync(process.argv[2], `${JSON.stringify(result, null, 1)}\n`);
 }

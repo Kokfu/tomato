@@ -72,6 +72,8 @@ import { borrowable, borrowedKind, borrowTip, canTip } from './borrow.ts';
 import { CALL, chooseSpot, kerbPoses, ruleSpots } from './callCar.ts';
 import { buyHired, buyPrice, fleetFull, hirePurchasePrice } from './ownership.ts';
 import { WorkshopDesk } from './workshopDesk.ts';
+import { DealerDesk } from './dealerDesk.ts';
+import { bringHome, buyAtDealer, whereLine } from './dealer.ts';
 import { STOCK } from './workshop.ts';
 import type { Part, Upgrades } from './workshop.ts';
 import { burn, canOrder, canPrice, canSeconds, fillCost, fillUp, forecourtAt, foundTank, fuelLevel, fuelText, kmLeft, pourCan, STOPPED_TO_FILL } from './fuel.ts';
@@ -104,6 +106,8 @@ const KIND_DETAIL: Record<DriveKind, string> = {
   hatch: 'Small and easy to park', kapcai: 'Narrow and quick off the mark', taxi: 'Carries fare-paying passengers', pickup: 'Heavier road handling',
   saloon: 'Roomy and smooth on the highway', suv: 'Tall, sure-footed off the tarmac',
 };
+/** E5a: what a dealer's screen says of each kind (the taxi is sold with its permit). */
+const DEALER_DETAIL: Record<DriveKind, string> = { ...KIND_DETAIL, kapcai: 'Used, narrow and quick off the mark', taxi: 'With its permit: take taxi fares in it, no hire' };
 
 /** Street cars: whether the minimap shows the parked vehicles near the player (default on). */
 const MAP_CARS_KEY = 'k3d.mapCars';
@@ -284,6 +288,12 @@ export class Play {
   // E2b: workshops (repairs, the mobile mechanic, upgrades) and paint
   private readonly workshopsOn = getFlags().workshops;
   readonly desk: WorkshopDesk | null = null;
+  // E5a: the dealer (buying on a mapped dealer's forecourt, where each owned vehicle stands). Needs hire (the owned list
+  // and its parked vehicles) and services (the mapped dealers)
+  private readonly dealerOn = getFlags().dealer && getFlags().hire && getFlags().services;
+  readonly dealer: DealerDesk | null = null;
+  /** E5a: the mapped street (or old-town district) of a place, by 10 m cell: worked out once, when the owned list shows it. */
+  private readonly placeNames = new Map<string, string>();
   private shownFill = '';
   private box: Box = { x: 0, z: 0, heading: 0, half: 1, hw: 1 };
   private other: Box = { x: 0, z: 0, heading: 0, half: 1, hw: 1 };
@@ -357,6 +367,23 @@ export class Play {
       this.desk.refund = (amount) => this.refund('repair', amount);
     }
 
+    // E5a: the dealer's forecourt and its button (B)
+    if (this.dealerOn) {
+      this.dealer = new DealerDesk({
+        driving: host.driving, touch: host.touch, book: () => this.book, money: () => this.money,
+        position: () => (host.driving.active ? host.driving.car : host.player.position),
+        toast: (t, sec) => host.toast(t, sec), playing: () => host.playing(),
+        places: () => {
+          if (!this.services && !this.servicesLoading && this.time - this.servicesFailed >= SERVICES_RETRY) void this.loadServices().catch(() => undefined);
+          return this.services;
+        },
+        busy: () => (this.shownFill !== '' && this.shownFill !== '?') || !!this.desk?.bay,
+        refreshPhone: () => { if (this.phone.open) this.phone.refresh(); },
+        openPhone: () => this.phone.openAt('dealer'),
+        name: (kind) => KIND_NAME[kind], detail: (kind) => DEALER_DETAIL[kind],
+      });
+    }
+
     // the marker over the place a job is heading for (the same kind of material as the car's marker: no new program)
     this.beacon = new THREE.Mesh(
       new THREE.ConeGeometry(0.75, 1.7, 4).rotateX(Math.PI),
@@ -412,11 +439,11 @@ export class Play {
         owned:this.book.owned.map((o,i,all) => {
           // (two of one kind are told apart by their order: "Car", "Car 2")
           const same = all.slice(0,i).filter(q => q.kind === o.kind).length;
-          return { id:o.id, name:KIND_NAME[o.kind]+(same ? ' '+(same+1) : ''), selected:o.id===this.book.using };
+          return { id:o.id, name:KIND_NAME[o.kind]+(same ? ' '+(same+1) : ''), selected:o.id===this.book.using, where:this.dealerOn ? this.whereOwned(o) : undefined };
         }),
         stock: this.hireOn ? BUYABLE.map(kind => ({ name:KIND_NAME[kind], price:buyPrice(kind), detail:KIND_DETAIL[kind] })) : [],
         kind:host.driving.kind, price:this.purchasePrice(), affordable:this.money >= (this.purchasePrice() ?? Infinity),
-        full: fleetFull(this.book),
+        full: fleetFull(this.book), dealer: this.dealerOn,
       }),
       mapCars: () => (this.hireOn ? this.mapCars : null),
       setMapCars: (on) => {
@@ -425,6 +452,7 @@ export class Play {
         this.stale = true;
       },
       callOwned: id => this.callOwned(id),
+      buyDealer: (kind, price) => this.buyDealer(kind, price),
       locateOwned: id => {
         const o = this.book.owned.find(v => v.id === id);
         if (!o) return;
@@ -801,24 +829,7 @@ export class Play {
     const using = id === this.book.using;
     const now = using ? (d.placed ? d.car : null) : this.parked.find((q) => q.owned === id) ?? null;
     if (now && Math.hypot(now.x - p.x, now.z - p.z) <= CALL.max * 0.5) return `Your ${KIND_WORD[o.kind]} is already close by.`;
-    // the places to try: every place of the parking rule round the player, and the kerbs of the nearest carriageway
-    const poses: Pose[] = [];
-    const cx0 = Math.floor(p.x / CHUNK_SIZE), cz0 = Math.floor(p.z / CHUNK_SIZE);
-    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
-      const data = world.chunks.dataAt(cx0 + dx, cz0 + dz);
-      if (data) poses.push(...ruleSpots(parkingSpots(data, PAINTS.length, true), o.kind));
-    }
-    const road = nearestDrivable((cx, cz) => world.chunks.dataAt(cx, cz), p.x, p.z, 0, CALL.kerbReach);
-    if (road && !road.bridge) poses.push(...kerbPoses(road, o.kind));
-    const kind = DRIVE_TO_KIND[o.kind], size = SIZE[kind];
-    const spot = chooseSpot(poses, p.x, p.z, (q) => {
-      // (not on the player, not on another vehicle, not on the player's vehicle in use)
-      for (const r of this.parked) if (r.owned !== id && Math.hypot(r.x - q.x, r.z - q.z) < 5.6) return false;
-      if (!using && d.placed && Math.hypot(d.car.x - q.x, d.car.z - q.z) < 5.6) return false;
-      const s = Math.sin(q.heading), co = Math.cos(q.heading), ex = p.x - q.x, ez = p.z - q.z;
-      if (Math.abs(ex * s + ez * co) < size.half + 1 && Math.abs(ex * co - ez * s) < size.hw + 1) return false;
-      return this.clear(q, o.kind);
-    });
+    const spot = this.kerbSpot(p.x, p.z, o.kind, id);
     if (!spot) return `No safe kerb near here for your ${KIND_WORD[o.kind]}: it stays where it is. Try from a street with a car park or a back lane.`;
     if (using) d.adopt(spot.x, spot.z, spot.heading);
     else {
@@ -837,6 +848,104 @@ export class Play {
     void this.host.minimap.routeTo(this.target('owned-' + id, KIND_NAME[o.kind], spot.x, spot.z), 'walk');
     const saved = this.save();
     return `Your ${KIND_WORD[o.kind]} is parked at the kerb ${far} m away (free).${saved ? '' : ' Storage unavailable: kept in this tab.'}`;
+  }
+
+  /**
+   * A safe place for a vehicle of `kind` near (x, z) (callCar.ts): of every place of the parking rule in the 3x3 chunks
+   * round it and the kerbs of the nearest carriageway, the nearest 4-70 m away that is clear ground (`clear`), not on
+   * the player, not within 5.6 m of another vehicle nor of the vehicle in use. `id`: the owned vehicle being moved (its
+   * own old place does not count against it), null for a vehicle that is not in the world yet. Null when none passes.
+   */
+  private kerbSpot(x: number, z: number, kind: DriveKind, id: string | null): Pose | null {
+    const { world, player } = this.host, p = player.position, d = this.host.driving;
+    const using = id !== null && id === this.book.using;
+    // the places to try: every place of the parking rule round the point, and the kerbs of the nearest carriageway
+    const poses: Pose[] = [];
+    const cx0 = Math.floor(x / CHUNK_SIZE), cz0 = Math.floor(z / CHUNK_SIZE);
+    for (let dz = -1; dz <= 1; dz++) for (let dx = -1; dx <= 1; dx++) {
+      const data = world.chunks.dataAt(cx0 + dx, cz0 + dz);
+      if (data) poses.push(...ruleSpots(parkingSpots(data, PAINTS.length, true), kind));
+    }
+    const road = nearestDrivable((cx, cz) => world.chunks.dataAt(cx, cz), x, z, 0, CALL.kerbReach);
+    if (road && !road.bridge) poses.push(...kerbPoses(road, kind));
+    const size = SIZE[DRIVE_TO_KIND[kind]];
+    return chooseSpot(poses, x, z, (q) => {
+      // (not on the player, not on another vehicle, not on the player's vehicle in use)
+      for (const r of this.parked) if ((id === null || r.owned !== id) && Math.hypot(r.x - q.x, r.z - q.z) < 5.6) return false;
+      if (!using && d.placed && Math.hypot(d.car.x - q.x, d.car.z - q.z) < 5.6) return false;
+      const s = Math.sin(q.heading), co = Math.cos(q.heading), ex = p.x - q.x, ez = p.z - q.z;
+      if (Math.abs(ex * s + ez * co) < size.half + 1 && Math.abs(ex * co - ez * s) < size.hw + 1) return false;
+      return this.clear(q, kind);
+    });
+  }
+
+  /**
+   * E5a: buy a vehicle of `kind` on the dealer's forecourt the player stands on, at the price the phone showed
+   * (dealer.ts `buyAtDealer`: every check before the money is taken). It is handed over at the nearest safe kerb of the
+   * forecourt (`kerbSpot`, found before paying: with none, nothing is charged), joins the owned list there, and a
+   * walking route is set to it. The vehicle in use stays the one in use. Returns what the phone says.
+   */
+  buyDealer(kind: string, shown: number): string {
+    const desk = this.dealer, d = this.host.driving;
+    if (!desk) return 'There is no dealer here.';
+    desk.step();
+    const place = desk.forecourt;
+    if (!place) return 'Stand on a dealer\'s forecourt to buy there.';
+    if (!desk.stopped()) return 'Stop on the forecourt first.';
+    const want = (DRIVE_KINDS as readonly string[]).includes(kind) ? (kind as DriveKind) : null;
+    const spot = want ? this.kerbSpot(place.x, place.z, want, null) : null;
+    const paint = want === 'taxi' ? TAXI_PAINT : PAINTS[(place.i * 7 + this.book.owned.length * 5 + 6) % PAINTS.length];
+    const r = buyAtDealer(this.book, place, { kind, price: shown }, spot, paint, (price) => this.debit('vehicles', price));
+    if (!r.ok) {
+      return r.reason === 'money' ? 'There is not enough in your wallet.' : r.reason === 'full' ? `You own ${tuning('vehicles').fleetMax} vehicles already: that is as many as you can keep.`
+        : r.reason === 'room' ? 'No free place on the forecourt just now: nothing was charged. Try again in a moment.' : r.reason === 'stock' ? 'This dealer does not sell that.' : 'The price has changed: look again before buying.';
+    }
+    const o = this.book.owned.find((v) => v.id === r.id)!, at = o.at!;
+    const q = this.make(o.kind, o.paint, 0, at.x, at.z, at.heading, null, null);
+    q.owned = o.id;
+    q.fuel = 1;
+    this.parked.push(q);
+    this.stale = true;
+    const p = this.host.player.position, far = Math.round(Math.hypot(at.x - p.x, at.z - p.z));
+    if (!d.active) void this.host.minimap.routeTo(this.target('owned-' + o.id, KIND_NAME[o.kind], at.x, at.z), 'walk');
+    const saved = this.save();
+    const then = d.active ? `Get ${d.kind === 'kapcai' ? 'off' : 'out'} and walk to it to switch.` : 'The GPS walks you to it.';
+    const permit = o.kind === 'taxi' ? ' Its permit comes with it: take taxi fares in it, with no hire.' : '';
+    return `${KIND_NAME[o.kind]} bought for ${formatRM(r.price)}. Your ${KIND_WORD[o.kind]} is parked ${far} m away, on the forecourt. ${then}${permit}${saved ? '' : ' Storage unavailable: kept in this tab.'}`;
+  }
+
+  /**
+   * E5b HOOK, "bring it home" (dealer.ts `bringHome`): fetch an owned vehicle to the player's home for a fee. E5a has no
+   * home, so this only says so; E5b gives it a fee, a parking place and a row on the phone.
+   */
+  bringHome(id: string): string {
+    const r = bringHome(this.book, id);
+    return r.reason === 'notOwned' ? 'That vehicle is not yours.' : 'You have no home to bring it to yet.';
+  }
+
+  /** E5a: where an owned vehicle stands, for the owned list: its street (or old-town district) and how far it is. */
+  private whereOwned(o: Owned): string {
+    const p = this.host.player.position, d = this.host.driving;
+    const at = o.id === this.book.using ? (d.placed ? d.car : this.vehicleNow()) : this.parked.find((q) => q.owned === o.id) ?? o.at ?? CAR_START;
+    if (o.id === this.book.using && d.active) return this.placeName(at.x, at.z) || 'You are in it';
+    return whereLine(this.placeName(at.x, at.z), Math.hypot(at.x - p.x, at.z - p.z));
+  }
+
+  /** The mapped street a point is on (the GPS's names), else its old-town district, else ''; kept by 10 m cell. */
+  private placeName(x: number, z: number): string {
+    const key = `${Math.round(x / 10)}_${Math.round(z / 10)}`, known = this.placeNames.get(key);
+    if (known !== undefined) return known;
+    const g = this.graph;
+    if (!g) {
+      // (the road graph loads on first use; the list's place lines are filled in once it has, in place)
+      void this.load().then(() => this.phone.placesTick()).catch(() => undefined);
+      return '';
+    }
+    const snap = g.snap(x, z, 80, undefined, (e) => isStoppingEdge(g, e) && !!g.nameOf(e))[0];
+    const name = (snap && g.nameOf(snap.edge)) || (inOldTown({ x, z }) ? districtOf({ x, z }) : '');
+    if (this.placeNames.size > 256) this.placeNames.clear();
+    this.placeNames.set(key, name);
+    return name;
   }
 
   /**
@@ -1216,7 +1325,9 @@ export class Play {
       if (!nav) return 'The GPS is busy: try again.';
       this.serviceGoal = place;
       // (the GPS starts a drive route only near a road: off it, it says why and points the way)
-      this.host.toast(nav.route ? `GPS: ${name}, ${formatDistance(found.length)} by road.` : `GPS: ${name}. ${nav.reason || 'No road route from here yet.'}`, 4);
+      // (E5a: at a dealer's forecourt its stock is on the phone)
+      const then = this.dealerOn && (group === 'car_dealer' || group === 'moto_dealer') ? ` On its forecourt, ${this.host.touch ? 'tap Dealer' : 'press B'} for its stock.` : '';
+      this.host.toast(nav.route ? `GPS: ${name}, ${formatDistance(found.length)} by road.${then}` : `GPS: ${name}. ${nav.reason || 'No road route from here yet.'}${then}`, 4);
       return null;
     } finally {
       this.finding = false;
@@ -1688,6 +1799,7 @@ export class Play {
         note: this.hireOn ? `${mine ? `Your own ${KIND_WORD[mine.kind]} costs nothing. ` : ''}Other parked vehicles are for hire: walk up to one. ${this.prices.kapcai} (a taxi ${formatRM(perMinute('taxi'))} a minute), only while you drive it.` : undefined,
         fuel: this.fuelOn ? this.fuelView() : null,
         workshop: this.desk?.view() ?? null,
+        dealer: this.dealer?.view() ?? null,
       },
       stats: `${this.stats.delivery} deliveries · ${this.stats.taxi} fares${this.rideOn ? ` · ${this.stats.ride} rides` : ''}${this.expressOn ? ` · ${this.stats.express} express` : ''}${this.cargoOn ? ` · ${this.stats.cargo} cargo` : ''} · ${formatRM(this.stats.earned)} earned`,
       wallet: this.walletView(),
@@ -2018,6 +2130,8 @@ export class Play {
     }
     // E2b: the workshop bay, four times a second; the mobile mechanic's countdown in real seconds
     this.desk?.update(dt);
+    // E5a: the dealer's forecourt, four times a second
+    this.dealer?.update(dt);
     // E4b: the load in the pickup's bed follows the job and the vehicle (a number compared a frame)
     if (this.cargoOn) this.syncLoad();
     // E1a: the places near the player, four times a second (a grid lookup; nothing else of the places runs a frame)

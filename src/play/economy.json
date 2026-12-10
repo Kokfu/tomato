@@ -77,6 +77,7 @@
   "paint": { "vehicle": 35, "outfitMin": 15, "outfitMax": 40 },
   "hire": { "unlock": 2, "perMinute": 0.3, "taxiPerMinute": 0.45 },
   "vehicles": { "usedKapcai": 180, "hatch": 650, "pickup": 1100, "taxi": 1000, "saloon": 900, "suv": 1800, "borrowTip": 3, "fleetMax": 8 },
+  "dealer": { "forecourtM": 30, "car": { "hatch": 1, "saloon": 0.8, "taxi": 0.5, "pickup": 0.6, "suv": 0.4 }, "moto": { "kapcai": 1 } },
   "home": { "roomPerDay": 6, "housePerDay": 10, "house": 4500, "roomParking": 1, "houseParking": 2 },
   "fines": { "redLight": 15, "oneWay": 10, "lateFactor": 2, "dueDays": 2 },
   "photo": { "landmark": 5, "artwork": 3, "setBonus": 20 },
