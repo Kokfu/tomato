@@ -132,7 +132,7 @@ Status: **DONE** at `678ef4d6` (local; not merged or pushed). One session.
 ## E4b: pickup cargo
 
 Branch `claude/econ-e4b-cargo-4a5e67` (worktree `econ-e4b-cargo-4a5e67`), from `night/city-realism-2` at `918ae702` (E4a
-merged). Status: **DONE** (local; not merged or pushed). One session. **E4 is DONE** with it.
+merged). Status: **DONE** in `afbd5586` (local; not merged or pushed). One session. **E4 is DONE** with it.
 
 **What a player sees** (flag `cargo`, on by default; off with `?econ=0` or `?cargo=0`)
 - The Jobs app has a fifth row, after express and before rides: **Pickup cargo**, "Hardware, markets, freight · a heavy,
