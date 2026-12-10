@@ -14,7 +14,8 @@ import type { SavedVehicle, SaveState, Store } from './save.ts';
 
 export const SAVE2_KEY = 'k3d.save2';
 
-export const JOB_NAMES = ['delivery', 'taxi', 'ride', 'express', 'cargo', 'courier', 'tour', 'ferry'] as const;
+// (E11a: 'airport', appended to the record: a save from before it reads 0 airport jobs)
+export const JOB_NAMES = ['delivery', 'taxi', 'ride', 'express', 'cargo', 'airport', 'courier', 'tour', 'ferry'] as const;
 export type JobName = (typeof JOB_NAMES)[number];
 
 export interface Pose { x: number; z: number; heading: number }
