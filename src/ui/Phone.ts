@@ -9,6 +9,7 @@
 // DOM and text only: what the buttons do lives in src/play/Play.ts.
 import type { JobKind } from '../play/missions.ts';
 import type { WorkshopView } from '../play/workshopDesk.ts';
+import type { DealerView } from '../play/dealerDesk.ts';
 import { STAMP_REWARD, type Stamp } from '../play/passport.ts';
 import { VERSES, verseText, type VerseBook } from '../play/streetVerse.ts';
 import { echoes } from '../play/streetEcho.ts';
@@ -37,6 +38,8 @@ export interface PhoneStatus {
     fuel?: { text: string; level: 'empty' | 'low' | 'ok'; km: string; fill: string | null; can: string; canOk: boolean; canWhy: string; coming: number | null } | null;
     /** E2b: the workshop bay, the mobile mechanic, upgrades and paint (null with `?workshops=0&paint=0`). */
     workshop?: WorkshopView | null;
+    /** E5a: the dealer's forecourt the player stands on, and its stock (null with `?dealer=0`). */
+    dealer?: DealerView | null;
   };
   /** Finished jobs, by kind, and everything earned. */
   stats: string;
@@ -83,10 +86,12 @@ export interface PhoneHost {
   studies(): {key:string; place:string; caption:string}[];
   light():string;
   observeLight(id:string,choice:number):string;
-  fleet(): { stock:{name:string; price:number; detail:string}[]; kind:string; owned:{id:string; name:string; selected:boolean}[]; price:number|null; affordable:boolean; full?:boolean };
+  fleet(): { stock:{name:string; price:number; detail:string}[]; kind:string; owned:{id:string; name:string; selected:boolean; /** E5a: where it stands ("Jalan Padungan · 340 m") */ where?:string}[]; price:number|null; affordable:boolean; full?:boolean; /** E5a: vehicles are bought at dealers */ dealer?:boolean };
   locateOwned(id:string):void;
   /** Street cars: bring an owned vehicle to a kerb near the player; returns what to say. */
   callOwned(id:string):string;
+  /** E5a: buy a vehicle of this kind at the dealer the player stands at, at the price shown; returns what to say. */
+  buyDealer?(kind:string,price:number):string;
   /** Street cars: parked vehicles shown on the minimap (null: not offered). */
   mapCars():boolean|null;
   setMapCars(on:boolean):void;
@@ -149,7 +154,13 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = ''):
   return e;
 }
 
-type Screen = 'press' | 'shops' | 'home' | JobKind | 'garage' | 'jobs' | 'map' | 'wallet' | 'find' | 'adventure' | 'passport' | 'verse' | 'nearby' | 'daily' | 'profile' | 'studies' | 'echo' | 'activities' | 'workshop';
+/** The line under an owned vehicle: whether it is in use, and (E5a) where it stands. */
+function ownedSub(o: { selected: boolean; where?: string }): string {
+  if (o.where === undefined) return o.selected ? 'Current vehicle' : 'Walk to this vehicle to switch';
+  return o.selected ? `Current vehicle · ${o.where}` : `${o.where} · walk to it to switch`;
+}
+
+type Screen = 'press' | 'shops' | 'home' | JobKind | 'garage' | 'jobs' | 'map' | 'wallet' | 'find' | 'adventure' | 'passport' | 'verse' | 'nearby' | 'daily' | 'profile' | 'studies' | 'echo' | 'activities' | 'workshop' | 'dealer';
 
 export class Phone {
   open = false;
@@ -170,6 +181,8 @@ export class Phone {
   /** E2b: the upgrade waiting for its second tap, and the colour picked on the paint card. */
   private confirmPart = '';
   private pickedPaint: number | null = null;
+  /** E5a: the dealer's vehicle waiting for its second tap. */
+  private confirmDeal = '';
   private token = 0;
   /** E1a: how many times the find screen has redrawn itself while the places load. */
   private findWaits = 0;
@@ -202,7 +215,7 @@ export class Phone {
         this.show('nearby');
       }
       else if (this.host.apps && (this.screen === 'delivery' || this.screen === 'taxi' || this.screen === 'ride' || this.screen === 'express' || this.screen === 'cargo')) this.show('jobs');
-      else this.show(this.screen === 'find' ? 'map' : this.screen === 'workshop' ? 'garage' : 'home');
+      else this.show(this.screen === 'find' ? 'map' : this.screen === 'workshop' || this.screen === 'dealer' ? 'garage' : 'home');
     });
     this.title = el('b', 'ph-title', 'Phone');
     this.money = el('span', 'ph-money');
@@ -236,12 +249,13 @@ export class Phone {
   }
 
   /** E2b: open the phone on a screen (the Workshop button). */
-  openAt(screen: 'workshop'): void {
+  openAt(screen: 'workshop' | 'dealer'): void {
     if (!this.open) this.toggle(true);
     if (!this.open) return;
     this.note = '';
     this.confirmPart = '';
     this.pickedPaint = null;
+    this.confirmDeal = '';
     this.show(screen);
   }
 
@@ -259,6 +273,18 @@ export class Phone {
       if (!status.job) { this.money.textContent = status.money; return; }
     }
     this.show(this.screen);
+  }
+
+  /**
+   * E5a: the owned vehicles' place lines changed (the street names have loaded): only those lines change in place, as
+   * for the meter, so a purchase waiting for its confirmation on the Vehicles screen is not dropped by a redraw.
+   */
+  placesTick(): void {
+    if (!this.open || this.screen !== 'garage' || !this.host.apps) return;
+    for (const o of this.host.fleet().owned) {
+      const sub = this.body.querySelector(`#ph-owned-${CSS.escape(o.id)} .ph-sub`);
+      if (sub) sub.textContent = ownedSub(o);
+    }
   }
 
   /** E3c: a burst of hot-spot requests began or ended: the rides screen, if open with no job in hand, is drawn again. */
@@ -418,6 +444,41 @@ export class Phone {
     if (w.place) out.push(this.row(`Open the ${w.title.toLowerCase()}`, w.place, 'ph-workshop', () => { this.note = ''; this.confirmPart = ''; this.pickedPaint = null; this.show('workshop'); }, true));
     out.push(...this.repairRows(w, 'garage'));
     return out;
+  }
+
+  /** E5a: on the Vehicles app, the way into the dealer's screen while on its forecourt. */
+  private dealerRow(st: PhoneStatus): HTMLElement[] {
+    const v = st.vehicle.dealer;
+    if (!v?.place) return [];
+    return [this.row(`Open the ${v.title.toLowerCase()}`, v.place, 'ph-dealer', () => { this.note = ''; this.confirmDeal = ''; this.show('dealer'); }, true)];
+  }
+
+  /** E5a: the Dealer screen, on a forecourt: its stock with prices; a tap asks, the second buys. */
+  private dealerScreen(st: PhoneStatus): void {
+    const v = st.vehicle.dealer, body = this.body;
+    this.title.textContent = v?.place ? v.title : 'Dealer';
+    if (!v?.place) {
+      body.append(el('div', 'ph-note', 'Stand on the forecourt of a car or motorcycle dealer to see what it sells. Find the nearest on the Map app.'));
+      this.noteLine();
+      return;
+    }
+    body.append(el('div', 'ph-step', v.place));
+    for (const s of v.stock) {
+      const confirm = this.confirmDeal === s.kind && s.ok;
+      const b = this.row(confirm ? `Confirm: buy the ${s.name.toLowerCase().replace('suv', 'SUV')} · ${s.price}` : `${s.name} · ${s.price}`, s.ok ? s.detail : s.why, `ph-deal-${s.kind}`, () => {
+        if (!confirm) { this.confirmDeal = s.kind; this.note = ''; this.show('dealer'); return; }
+        // (one press buys: the button is off the moment it is pressed, and a stale price is refused by the game)
+        b.disabled = true;
+        this.confirmDeal = '';
+        this.note = this.host.buyDealer?.(s.kind, s.value) ?? '';
+        this.show('dealer');
+      }, confirm);
+      b.disabled = !s.ok;
+      body.append(b);
+    }
+    const sub = v.full ? 'Your garage is full: you cannot buy another vehicle.' : v.missing;
+    if (sub) { const m = el('div', 'ph-sub', sub); m.id = 'ph-deal-missing'; body.append(m); }
+    this.noteLine();
   }
 
   /** E2b: the repair in the bay, or the mobile mechanic (and the GPS to the nearest workshop) away from one. */
@@ -1054,6 +1115,10 @@ export class Phone {
       this.workshopScreen(st);
       return;
     }
+    if (screen === 'dealer') {
+      this.dealerScreen(st);
+      return;
+    }
     if (screen === 'garage') {
       this.title.textContent = this.host.apps ? 'Vehicles' : 'Garage';
       const v = st.vehicle, hire = this.hireCard(st);
@@ -1063,13 +1128,13 @@ export class Phone {
       // E2a: the tank on the same line (no taller: upright, the Vehicles screen only just fits)
       if (v.fuel) { const g = el('span', `ph-fuel ph-fuel-${v.fuel.level}`, `${v.fuel.text} · ${v.fuel.km}`); g.id = 'ph-fuel'; state.append(' ', g); }
       body.append(el('div', 'ph-step', v.name), state);
-      body.append(...this.fuelRows(st), ...this.workshopRows(st));
+      body.append(...this.dealerRow(st), ...this.fuelRows(st), ...this.workshopRows(st));
       if (this.host.apps) {
         const fleet = this.host.fleet();
         body.append(el('h3','','Owned vehicles'));
         body.append(this.row('Vehicle finishes','View earned colours and apply one while parked.','ph-garage-finishes',() => this.show('profile')));
         for (const o of fleet.owned) {
-          const row = this.row(o.name,o.selected ? 'Current vehicle' : 'Walk to this vehicle to switch','ph-owned-'+o.id,() => {
+          const row = this.row(o.name,ownedSub(o),'ph-owned-'+o.id,() => {
             this.host.locateOwned(o.id);
             this.toggle(false);
           });
@@ -1086,7 +1151,7 @@ export class Phone {
         }
         if (fleet.stock.length) {
           const stock=el('details');
-          stock.append(el('summary','','Available vehicles'),el('p','ph-sub','Hire the vehicle and park it to buy.'));
+          stock.append(el('summary','','Available vehicles'),el('p','ph-sub',fleet.dealer ? 'Buy one at a car or motorcycle dealer (Find the nearest… on the Map app), or hire one and buy it.' : 'Hire the vehicle and park it to buy.'));
           for (const v of fleet.stock) stock.append(el('p','ph-sub',v.name+' · RM '+v.price+' · '+v.detail));
           body.append(stock);
         }

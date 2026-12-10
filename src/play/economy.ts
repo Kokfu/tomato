@@ -91,6 +91,14 @@ const SPEC = {
   paint: { vehicle: price, outfitMin: price, outfitMax: price },
   hire: { unlock: price, perMinute: price, taxiPerMinute: price },
   vehicles: { usedKapcai: big, hatch: big, pickup: big, taxi: big, saloon: big, suv: big, borrowTip: price, fleetMax: num(1, 32) },
+  // E5a: the dealer (src/play/dealer.ts). Stopped (or on foot) within `forecourtM` of a mapped car or motorcycle dealer,
+  // its stock is on the phone. Each kind is stocked by a share of the dealers of its group (1: every one), chosen by the
+  // place's index, so a dealer always has the same stock; the prices are `vehicles`'
+  dealer: {
+    forecourtM: num(5, 120),
+    car: { hatch: share, saloon: share, taxi: share, pickup: share, suv: share },
+    moto: { kapcai: share },
+  },
   home: { roomPerDay: price, housePerDay: price, house: big, roomParking: count, houseParking: count },
   fines: { redLight: price, oneWay: price, lateFactor: factor, dueDays: count },
   photo: { landmark: price, artwork: price, setBonus: price },
@@ -149,6 +157,7 @@ export function parseEconomy(data: unknown): Economy {
   check(paint.outfitMin <= paint.outfitMax, 'paint.outfitMin must not pass outfitMax');
   check(fuel.hireMin <= fuel.hireMax, 'fuel.hireMin must not pass hireMax');
   check(fuel.can.share + fuel.lowShare <= 1, 'a fuel can must fit in a tank that is low');
+  check(Math.max(...Object.values(e.dealer.car)) === 1 && Math.max(...Object.values(e.dealer.moto)) === 1, 'every dealer must stock at least one kind (a share of 1 in dealer.car and dealer.moto)');
   return e;
 }
 

@@ -71,7 +71,7 @@ export async function walletLine(page: Page, sel: string): Promise<string[]> {
 export const rm = (v: number) => `RM ${v.toFixed(2)}`;
 
 /** The HUD elements nothing new may overlap (the `overlaps()` check of m7-play-touch.spec.ts). */
-export const HUD = ['location', 'wallet', 'minimap-wrap', 'topbar', 'minimap-ctl', 'nav-hint', 'speedo', 'gps-btn', 'steer-pad', 'btn-gas', 'btn-brake', 'btn-hb', 'btn-exit', 'btn-cam', 'btn-reset', 'btn-horn', 'joystick', 'btn-run', 'btn-jump', 'car-prompt', 'attribution', 'fuel-fill', 'workshop-open'];
+export const HUD = ['location', 'wallet', 'minimap-wrap', 'topbar', 'minimap-ctl', 'nav-hint', 'speedo', 'gps-btn', 'steer-pad', 'btn-gas', 'btn-brake', 'btn-hb', 'btn-exit', 'btn-cam', 'btn-reset', 'btn-horn', 'joystick', 'btn-run', 'btn-jump', 'car-prompt', 'attribution', 'fuel-fill', 'workshop-open', 'dealer-open'];
 export const overlaps = (page: Page) => page.evaluate((ids) => {
   const vw = innerWidth, vh = innerHeight, out: string[] = [];
   const els = ids.map((id) => {

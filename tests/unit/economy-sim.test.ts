@@ -4,7 +4,7 @@
 // the curve of section 3 once the other jobs, fuel and rent exist.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bestOfScreens, DAWN, earningRate, EXPRESS_PACE, hotSession, incomeShares, incomeWithCargo, incomeWithExpress, longTrip, PLAYER, sampleCargoOffers, sampleExpressOffers, sampleHotOffers, sampleOffers } from '../../tools/dev/earn-rate.ts';
+import { bestOfScreens, DAWN, earningRate, EXPRESS_PACE, hotSession, incomeShares, incomeWithCargo, incomeWithExpress, longTrip, PLAYER, progression, sampleCargoOffers, sampleExpressOffers, sampleHotOffers, sampleOffers } from '../../tools/dev/earn-rate.ts';
 import { cargoFare, conditionAfter } from '../../src/play/cargo.ts';
 import { damageFrom } from '../../src/play/crash.ts';
 import { expressPar, inOldTown } from '../../src/play/express.ts';
@@ -234,4 +234,35 @@ test("E4b: section 3's shares with cargo: deliveries and express 35 %, fares 35 
   within(s.cargo, 26.3, 26.3, 'pickup cargo, %');
   within(s.deliveriesAndExpress, 36.8, 36.8, 'deliveries and express, %');
   within(s.fares, 36.8, 36.8, 'e-hail and taxi fares, %');
+});
+
+// ---- E5a: the dealer, and the progression of section 3 ------------------------------------------------------------------
+
+const path = progression({ delivery, ride, taxi, express, cargo });
+const careful = progression({
+  delivery: earningRate(offers.delivery, Infinity), ride: earningRate(offers.ride, Infinity), taxi: earningRate(offers.taxi, Infinity),
+  express: earningRate(sampleExpressOffers(), Infinity), cargo: earningRate(cargoOffers, Infinity),
+});
+
+test("E5a: the first hour's earnings are on section 3's curve (RM 150-200, ±25 %; measured 2026-12-10: RM 114, at its lower edge)", () => {
+  within(path.earned.hour1, 150, 200, 'RM earned in the first hour');
+});
+
+test('E5a: the purchases come in the plan order, kapcai, then the taxi, then the pickup; the kapcai raises what a minute keeps', () => {
+  assert.ok(path.minutes.kapcai < path.minutes.taxi && path.minutes.taxi < path.minutes.pickup, JSON.stringify(path.minutes));
+  assert.ok(path.stages.kapcai.net > path.stages.hatch.net, `${path.stages.kapcai.net} with the kapcai against ${path.stages.hatch.net}`);
+  assert.ok(careful.minutes.kapcai < path.minutes.kapcai, 'a careful player (no crashes) buys sooner');
+});
+
+test('E5a, a finding for E8: vehicles take 2-3x the plan minutes (measured 2026-12-10: kapcai 144 min against 60, taxi 815 against about 300; RM 609 by five hours against 1,000-1,300)', () => {
+  // (pinned at the measured values ±20 %, so a tuning edit shows here; E8 moves these to the curve of section 3)
+  const near = (got: number, want: number, what: string) => assert.ok(Math.abs(got / want - 1) <= 0.2, `${what}: ${got}, measured ${want}`);
+  near(path.minutes.kapcai, 144, 'minutes to a used kapcai');
+  near(path.minutes.taxi, 815, 'minutes to a taxi, after the kapcai');
+  near(path.minutes.pickup, 1569, 'minutes to a pickup, after the taxi');
+  near(path.earned.hour5, 609, 'RM earned by five hours');
+  near(careful.minutes.kapcai, 101, 'a careful player: minutes to a used kapcai');
+  // (the gap: the later rates of section 3, RM 3.5-4 a minute, are not reached by any kind yet; repairs at a crash in
+  // five jobs take about a quarter of the pay)
+  assert.ok(path.minutes.kapcai > path.plan.kapcaiBy * 1.25 && path.minutes.taxi > path.plan.taxiBy * 1.25, 'if this fails, the curve is met: replace this finding with the curve');
 });
