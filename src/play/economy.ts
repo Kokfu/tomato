@@ -135,6 +135,18 @@ const SPEC = {
   photo: { landmark: price, artwork: price, setBonus: price },
   trials: { entry: price, bronze: price, silver: price, gold: price, repeatGold: price },
   ferry: { perPassenger: price, passengersMin: count, passengersMax: count },
+  // E6c: the tour guide (src/play/tour.ts). Up to `offers` tours from hotels within `hotelM` of the player; a tour
+  // visits `fares.tour.stops` landmarks within `sightM` of its hotel, no two within `apartM`, on a loop of `tripMin`-
+  // `tripMax` road metres (`tries` draws a hotel). Its fare is `fares.tour.base` + `perKm` a km of the loop (tapered),
+  // `fares.tour.perStop` a stop made and `allStops` when every stop was made. A stop is made by standing within `reachM`
+  // of the tour stop, slower than `stopSpeed` m/s, for `stopSeconds`; the par allows `stopSlack` more a stop. The stops
+  // (tourStops.json, tools/dev/tour-stops.ts) are `minView`-`maxView` metres from their landmark (`maxViewFar` for the
+  // big ones seen across the river)
+  tour: {
+    offers: count, hotelM: num(50, 20_000), sightM: num(100, 20_000), apartM: num(0, 2000), tripMin: num(80, 50_000), tripMax: num(80, 50_000), tries: count,
+    perKm: price, allStops: price, stopSeconds: num(1, 60), stopSlack: num(0, 120), reachM: num(4, 60), stopSpeed: num(0.1, 3),
+    minView: num(5, 500), maxView: num(20, 1000), maxViewFar: num(20, 1000),
+  },
   upkeep: { roadTax: price, daysPerWeek: count },
   unlocks: { expressJobs: count, cargoJobs: count, courierJobs: count, tourRating: stars, tourRides: count, tourPhotos: count, houseWeeksRentPaid: count },
 } satisfies Group;
@@ -202,6 +214,9 @@ export function parseEconomy(data: unknown): Economy {
   check(sen.tripMin < sen.tripMax && sen.parcelTripMin < sen.parcelTripMax, 'each Sentral trip range must run from short to long');
   check(bus.dawnFromHour < bus.dawnToHour, 'the dawn bus fares must end after they begin');
   check(bus.shuttle <= zones.zoneA, 'the airport shuttle from Kuching Sentral may not cost more than the airport queue\'s zone A fare');
+  const tour = e.tour;
+  check(tour.tripMin < tour.tripMax, 'tour.tripMin must be less than tripMax');
+  check(tour.minView < tour.maxView && tour.maxView <= tour.maxViewFar, 'tour stops: minView < maxView <= maxViewFar');
   check(Math.max(...Object.values(e.dealer.car)) === 1 && Math.max(...Object.values(e.dealer.moto)) === 1, 'every dealer must stock at least one kind (a share of 1 in dealer.car and dealer.moto)');
   return e;
 }

@@ -6,7 +6,7 @@
     "express": { "base": 4, "perKm": 3 },
     "cargo": { "base": 6, "perKm": 3.5, "perLoadUnit": 2, "dawnFactor": 1.3, "dawnFromHour": 5, "dawnToHour": 8 },
     "courier": { "perDrop": 2.5, "perKm": 1.5, "roundBonus": 0.25, "dropsMin": 3, "dropsMax": 5 },
-    "tour": { "base": 12, "perStop": 4, "stops": 3 },
+    "tour": { "base": 6, "perStop": 4, "stops": 3 },
     "airport": { "zoneA": 13, "zoneB": 21, "zoneC": 29, "onTimeDeparture": 5, "onTimeShow": 4 },
     "sentral": { "shuttle": 9, "dawnFactor": 1.2, "dawnFromHour": 5, "dawnToHour": 8 },
     "taper": { "fromKm": 5, "rate": 0.6667 }
@@ -99,6 +99,11 @@
   "photo": { "landmark": 5, "artwork": 3, "setBonus": 20 },
   "trials": { "entry": 5, "bronze": 10, "silver": 20, "gold": 40, "repeatGold": 2 },
   "ferry": { "perPassenger": 1.5, "passengersMin": 1, "passengersMax": 6 },
+  "tour": {
+    "offers": 2, "hotelM": 1500, "sightM": 2500, "apartM": 150, "tripMin": 2000, "tripMax": 9000, "tries": 4,
+    "perKm": 1, "allStops": 4, "stopSeconds": 5, "stopSlack": 20, "reachM": 16, "stopSpeed": 0.8,
+    "minView": 20, "maxView": 220, "maxViewFar": 450
+  },
   "upkeep": { "roadTax": 2, "daysPerWeek": 7 },
   "unlocks": {
     "expressJobs": 5,

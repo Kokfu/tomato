@@ -4,6 +4,7 @@
 // the curve of section 3 once the other jobs, fuel and rent exist.
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { sampleTourOffers } from '../../tools/dev/earn-rate.ts';
 import { airportLoop, busWait, sampleSentralOffers, sentralLoop, bestOfScreens, DAWN, earningRate, sampleAirportOffers, EXPRESS_PACE, homeProgression, hotSession, incomeShares, incomeWithCargo, incomeWithExpress, longTrip, PLAYER, progression, sampleCargoOffers, sampleExpressOffers, sampleHotOffers, sampleOffers } from '../../tools/dev/earn-rate.ts';
 import { cargoFare, conditionAfter } from '../../src/play/cargo.ts';
 import { damageFrom } from '../../src/play/crash.ts';
@@ -338,4 +339,21 @@ test('E11b: at dawn the same buses\' fares pay x1.2; findings for E8: dawn fares
   within(dawnRate.perMinute, 3.09, 3.09, 'dawn rank fares (pinned: fails once E8 moves it)');
   within(senLoop.perMinute, 1.32, 1.32, 'the rank loop, RM a minute (pinned: fails once E8 moves it)');
   assert.ok(senLoop.backShare > 0.4, 'most of the loop\'s lost time is the drive back');
+});
+
+// ---- E6c: tours ------------------------------------------------------------------------------------------------------
+const tours = sampleTourOffers(), tourRate = earningRate(tours.offers), tourSkipped = earningRate(tours.offers.map((o) => ({ ...o, seen: (o.stops?.length ?? 1) - 1 })));
+
+test('E6c: tours come from hotels near each of the six places; a Tours screen costs few route searches', () => {
+  assert.ok(new Set(tours.offers.map((o) => o.screen)).size >= tours.screens * 0.9, 'screens with a tour');
+  assert.ok(tours.offers.every((o) => o.kind === 'tour' && o.from.group === 'stay' && o.stops?.length === tuning('fares').tour.stops));
+  const sorted = [...tours.searches].sort((p, q) => p - q);
+  assert.ok(sorted[Math.floor(sorted.length / 2)] <= 20 && sorted[sorted.length - 1] <= 64, `searches ${sorted.join(',')}`);
+});
+
+test('E6c: a tour with all three stops pays about the median kind a minute (1.15x, under the 1.5x rule; the tour guide is unlocked by the rating); one skipped about 0.8x (measured 2026-12-11: 2.30 and 1.62 against 2.0)', () => {
+  assert.ok(tourRate.perMinute <= 1.5 * median5 && tourRate.perMinute >= 0.75 * median5, `${tourRate.perMinute} against ${median5}`);
+  within(tourRate.perMinute, 2.3, 2.3, 'tours, RM a minute (pinned: fails once E8 moves it)');
+  within(tourSkipped.perMinute, 1.62, 1.62, 'tours with a stop skipped (pinned)');
+  assert.ok(tourSkipped.perMinute < tourRate.perMinute * 0.8, 'the bonus is worth making every stop');
 });

@@ -16,6 +16,7 @@ import type { DealerView } from '../play/dealerDesk.ts';
 import type { HomeView } from '../play/homeDesk.ts';
 import type { AirportView } from '../play/airportDesk.ts';
 import type { SentralView } from '../play/sentralDesk.ts';
+import type { TourView } from '../play/tourDesk.ts';
 import { STAMP_REWARD, type Stamp } from '../play/passport.ts';
 import { VERSES, verseText, type VerseBook } from '../play/streetVerse.ts';
 import { echoes } from '../play/streetEcho.ts';
@@ -30,7 +31,7 @@ export interface PhoneStatus {
   wallet: { income: WalletSide; spending: WalletSide };
   money: string;
   /** The job in hand: a title ("Food delivery"), what to do now, and where. */
-  job: { title: string; step: string; place: string; pay: string } | null;
+  job: { title: string; step: string; place: string; pay: string; /** E6c: a tour on its way to a stop: "Skip this stop" */ skip?: boolean } | null;
   vehicle: {
     name: string; driving: boolean; damage: number; repair: string | null; canRepair: boolean;
     /** E1b: the meter of a hired vehicle (running while it is driven); null for the player's own or without hire. */
@@ -81,6 +82,8 @@ export interface PhoneStatus {
   airport?: AirportView | null;
   /** E11b: the Kuching Sentral screen, a Jobs row (null with `?sentral=0`). */
   sentral?: SentralView | null;
+  /** E6c: the Tours screen, a Jobs row (null with `?tour=0`). */
+  tour?: TourView | null;
 }
 
 import type { AdventureView } from './AdventureView.ts';
@@ -146,6 +149,8 @@ export interface PhoneHost {
   toKerb?(): void;
   /** E11b: the GPS (or a walking route) to the taxi rank at Kuching Sentral. */
   toSentral?(): void;
+  /** E6c: skip a tour's next stop (it pays nothing, and the bonus for all is lost). */
+  skipStop?(): void;
   /** E1a: "Find the nearest..." is on the Map app. */
   places: boolean;
   /** E1a: the kinds of place, with how far the nearest is ('' while the places load). */
@@ -238,7 +243,7 @@ export class Phone {
         this.nearbyChild = null;
         this.show('nearby');
       }
-      else if (this.host.apps && (this.screen === 'delivery' || this.screen === 'taxi' || this.screen === 'ride' || this.screen === 'express' || this.screen === 'cargo' || this.screen === 'airport' || this.screen === 'sentral')) this.show('jobs');
+      else if (this.host.apps && (this.screen === 'delivery' || this.screen === 'taxi' || this.screen === 'ride' || this.screen === 'express' || this.screen === 'cargo' || this.screen === 'airport' || this.screen === 'sentral' || this.screen === 'tour')) this.show('jobs');
       else this.show(this.screen === 'find' ? 'map' : this.screen === 'workshop' || this.screen === 'dealer' ? 'garage' : 'home');
       this.confirmHome = '';
     });
@@ -293,7 +298,7 @@ export class Phone {
   refresh(): void {
     // (not the find screen: a search may be under way on it, and nothing on it shows money or the job)
     if (!this.open || this.screen === 'find') return;
-    if (this.screen === 'delivery' || this.screen === 'taxi' || this.screen === 'ride' || this.screen === 'express' || this.screen === 'cargo' || this.screen === 'airport' || this.screen === 'sentral') {
+    if (this.screen === 'delivery' || this.screen === 'taxi' || this.screen === 'ride' || this.screen === 'express' || this.screen === 'cargo' || this.screen === 'airport' || this.screen === 'sentral' || this.screen === 'tour') {
       const status = this.host.status();
       if (!status.job) { this.money.textContent = status.money; return; }
     }
@@ -436,6 +441,8 @@ export class Phone {
     card.append(el('b', '', job.title), el('div', 'ph-step', job.step), el('div', 'ph-place', job.place), el('div', 'ph-sub', job.pay));
     const btns = el('div', 'ph-btns');
     btns.append(this.row('Show the route', '', 'ph-route', () => { this.host.showRoute(); this.toggle(false); }), this.row('Give up the job', '', 'ph-cancel', () => { this.host.cancelJob(); this.note = 'Job given up.'; this.show(this.screen); }));
+    // (E6c: a tour's next stop can be skipped: no pay for it, no bonus for all)
+    if (job.skip && this.host.skipStop) btns.append(this.row('Skip this stop', 'No pay for it, and no bonus for all', 'ph-skip-stop', () => { this.host.skipStop!(); this.show(this.screen); }));
     card.append(btns);
     return card;
   }
@@ -448,6 +455,7 @@ export class Phone {
       ...(st.cargo ? [this.row('Pickup cargo', st.cargo.block || st.cargo.dawn || 'Hardware, markets, freight · a heavy, careful drive', 'ph-cargo', () => this.show('cargo'))] : []),
       ...(st.airport ? [this.row('Airport', st.airport.line, 'ph-airport', () => this.show('airport'))] : []),
       ...(st.sentral ? [this.row('Kuching Sentral', st.sentral.line, 'ph-sentral', () => this.show('sentral'))] : []),
+      ...(st.tour ? [this.row('Tours', st.tour.line, 'ph-tour', () => this.show('tour'))] : []),
       ...(st.ride ? [this.row('E-hail rides', st.ride.block || (st.ride.hot ? `Any car · ${st.ride.hot}` : st.ride.surge ? `Any car · surge ${st.ride.surge} now` : 'Any car · no surge just now'), 'ph-ride', () => this.show('ride'))] : []),
     ];
   }
@@ -1352,7 +1360,7 @@ export class Phone {
       return;
     }
     // job offers
-    this.title.textContent = screen === 'taxi' ? 'Taxi fares' : screen === 'ride' ? 'E-hail rides' : screen === 'express' ? 'Kapcai express' : screen === 'cargo' ? 'Pickup cargo' : screen === 'airport' ? 'Airport' : screen === 'sentral' ? 'Kuching Sentral' : 'Food delivery';
+    this.title.textContent = screen === 'taxi' ? 'Taxi fares' : screen === 'ride' ? 'E-hail rides' : screen === 'express' ? 'Kapcai express' : screen === 'cargo' ? 'Pickup cargo' : screen === 'airport' ? 'Airport' : screen === 'sentral' ? 'Kuching Sentral' : screen === 'tour' ? 'Tours' : 'Food delivery';
     // E11a: the airport's board and queue come first, whatever is in hand; the transfers are the offers below
     if (screen === 'airport') {
       const a = st.airport;
@@ -1382,7 +1390,15 @@ export class Phone {
       r.id = 'ph-sentral-rule';
       body.append(r);
     }
+    // E6c: how a tour works and pays comes first, whatever is in hand
+    if (screen === 'tour') {
+      if (!st.tour) { body.append(el('div', 'ph-note', 'Tours are off.')); return; }
+      const r = el('div', 'ph-note', st.tour.rule);
+      r.id = 'ph-tour-rule';
+      body.append(r);
+    }
     if (st.job) { body.append(el('div', 'ph-note', 'Finish or give up the job in hand first.')); return; }
+    if (screen === 'tour' && st.tour?.block) { const b = el('div', 'ph-note', st.tour.block); b.id = 'ph-tour-block'; body.append(b); return; }
     if (screen === 'sentral' && st.sentral?.block) { const b = el('div', 'ph-note', st.sentral.block); b.id = 'ph-sentral-block'; body.append(b); return; }
     if (screen === 'airport' && st.airport?.block) { const b = el('div', 'ph-note', st.airport.block); b.id = 'ph-airport-block'; body.append(b); return; }
     if (screen === 'taxi' && st.taxiBlock) {
@@ -1443,7 +1459,7 @@ export class Phone {
       wait.remove();
       // (E3c: the note on a burst only when one of its requests is in the list)
       if (!list.some((o) => o.hot)) body.querySelector('#ph-hot')?.remove();
-      if (!list.length) { body.append(el('div', 'ph-note', screen === 'airport' ? 'No traveller at a hotel near here needs a transfer just now.' : screen === 'sentral' ? 'No bus passenger is waiting at the rank just now: the next bus brings more.' : 'No jobs near here just now. Try again somewhere else.')); return; }
+      if (!list.length) { body.append(el('div', 'ph-note', screen === 'airport' ? 'No traveller at a hotel near here needs a transfer just now.' : screen === 'sentral' ? 'No bus passenger is waiting at the rank just now: the next bus brings more.' : screen === 'tour' ? 'No tourist at a hotel near here wants a tour just now: try nearer the old town.' : 'No jobs near here just now. Try again somewhere else.')); return; }
       let soup = false;
       if (this.host.apps && screen === 'delivery') {
         const select = this.row('Carry a bowl of laksa','Full tip at any pace if you avoid collisions after pickup.','ph-soup',() => {
