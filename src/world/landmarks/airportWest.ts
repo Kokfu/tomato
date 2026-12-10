@@ -13,14 +13,16 @@ import { Model, col, type V3 } from './kit.ts';
 
 const blades = [0x67803b, 0x88a84d, 0x516f32, 0xa2aa56].map(col);
 const foliage = [0x829547, 0x98a851, 0x708f46, 0x9fa658].map(col);
-const stone = col(0xb3b2a9), kerbFace = col(0x838781), mulch = col(0x88553b);
+const stone = col(0xb3b2a9), kerbFace = col(0x838781), mulch = col(0x704b39);
 const paving = [0xa4a6a3, 0x9da19f, 0xa7a9a7, 0x9fa29f, 0xa5a5a1].map(col);
 const joints = col(0x797d79), steel = col(0xc2c7c8), tyre = col(0x44484a);
 // Smooth shared vertices soften the crown at grazing angles, including with GTAO.
-let ball: SphereGeometry | undefined;
-function shrub(buf: GeoBuf, x: number, y: number, z: number, radius: number, height: number, seed: number): void {
+let ball: SphereGeometry | undefined, nearBall: SphereGeometry | undefined;
+function shrub(buf: GeoBuf, x: number, y: number, z: number, radius: number, height: number, seed: number, near: boolean): void {
   ball ??= new SphereGeometry(1, 12, 5);
-  const pos = ball.getAttribute('position'), start = buf.count;
+  // Spend the extra silhouette vertices only on the last bed by the footpath.
+  const shape = near ? (nearBall ??= new SphereGeometry(1, 20, 9)) : ball;
+  const pos = shape.getAttribute('position'), start = buf.count;
   const tint = foliage[seed % foliage.length], colour = tint.clone();
   for (let i = 0; i < pos.count; i++) {
     const u = pos.getX(i), v = pos.getY(i), w = pos.getZ(i);
@@ -28,11 +30,29 @@ function shrub(buf: GeoBuf, x: number, y: number, z: number, radius: number, hei
     const scale = 1 + 0.055 * noise;
     const nx = u / radius, ny = Math.max(0.22, v / height + 0.38), nz = w / radius;
     const len = Math.hypot(nx, ny, nz);
-    colour.copy(tint).multiplyScalar(0.85 + 0.16 * v + 0.08 * noise);
+    const mottling = near ? 0.12 * Math.sin(21 * u + 8 * w) * Math.cos(17 * w + v) : 0;
+    colour.copy(tint).multiplyScalar(0.85 + 0.16 * v + 0.08 * noise + mottling);
     buf.vert(x + radius * u * scale, y + height * v * scale, z + radius * w * scale, nx / len, ny / len, nz / len, colour);
   }
-  const index = ball.index!;
+  const index = shape.index!;
   for (let i = 0; i < index.count; i += 3) buf.tri(start + index.getX(i), start + index.getX(i + 1), start + index.getX(i + 2));
+  if (!near) return;
+  // Paired leaflets follow the surface of the nearest crowns. Their midribs
+  // sit just proud of the core so they stay legible at a grazing angle.
+  for (let i = 0; i < 104; i++) {
+    const v = (i + 0.5) / 104 * 1.55 - 0.55, ring = Math.sqrt(1 - v * v);
+    const angle = i * 2.39996 + seed, ca = Math.cos(angle), sa = Math.sin(angle);
+    const u = ca * ring, w = sa * ring;
+    const scale = 1.025 + 0.055 * Math.sin(u * 6 + seed) * Math.cos(w * 5 + v * 3);
+    const px = x + radius * u * scale, py = y + height * v * scale, pz = z + radius * w * scale;
+    const nx = u, ny = Math.max(0.24, v + 0.32), nz = w, norm = Math.hypot(nx, ny, nz);
+    colour.copy(tint).multiplyScalar(1.07 + 0.22 * Math.sin(i));
+    const vertex = (along: number, across: number) => buf.vert(
+      px - sa * along - ca * v * across, py + ring * across, pz + ca * along - sa * v * across,
+      nx / norm, ny / norm, nz / norm, colour);
+    const a = vertex(-0.045, -0.008), b = vertex(-0.004, 0.022), c = vertex(0.049, 0.016), d = vertex(0.008, -0.014);
+    buf.tri(a, b, c); buf.tri(a, c, d);
+  }
 }
 const bark = col(0x766852), contact = col(0x555456);
 
@@ -107,7 +127,7 @@ export function drawWestKerb(buf: GeoBuf, data: ChunkData, ctx: BuildContext): v
       const [x, y, z] = point(t, -20.42, 0.58);
       const tall = bed < 3 && i === 2;
       if (tall) m.tube([x, y - 0.42, z], [x + 0.05, y + 1.0, z], 0.09, 0.055, 6, bark);
-      shrub(buf, x, y + (tall ? 1.34 : 0.05 * Math.sin(i)), z, tall ? 0.82 : 0.66, tall ? 0.82 : 0.42, bed * 7 + i);
+      shrub(buf, x, y + (tall ? 1.34 : 0.05 * Math.sin(i)), z, tall ? 0.82 : 0.66, tall ? 0.82 : 0.42, bed * 7 + i, bed === WEST_BEDS.length - 1);
       const [lx, ly, lz] = point(t + 0.5, -20.91, 0.15);
       rosette(m, lx, ly, lz, i * 1.8 + bed);
     }
@@ -131,13 +151,14 @@ export function drawWestKerb(buf: GeoBuf, data: ChunkData, ctx: BuildContext): v
   m.world();
   // Trolley at the gap between two pickup cars. Four wheels, a low bag shelf
   // and an open tubular back read as a trolley from the fixed portrait view.
-  const [cx, y, cz] = point(159.1, 2.96, 0);
+  const [cx, y, cz] = point(158.95, 1.50, 0);
   m.frame({ cx, cz, ux: WEST_PICKUP_CARS[0].tx, uz: WEST_PICKUP_CARS[0].tz });
   for (const side of [-1, 1]) {
     for (const end of [-0.32, 0.32]) m.tube([end, y + 0.105, side * 0.23], [end, y + 0.105, side * 0.29], 0.10, 0.10, 8, tyre, true);
     m.tube([-0.38, y + 0.23, side * 0.25], [-0.47, y + 0.98, side * 0.25], 0.03, 0.03, 6, steel);
   }
   m.tube([-0.47, y + 0.98, -0.25], [-0.47, y + 0.98, 0.25], 0.035, 0.035, 6, steel);
+  m.tube([-0.44, y + 0.62, -0.25], [-0.44, y + 0.62, 0.25], 0.022, 0.022, 5, steel);
   m.box(-0.42, 0.42, -0.27, 0.27, y + 0.19, y + 0.25, steel);
   m.box(-0.3, 0.19, -0.21, 0.21, y + 0.25, y + 0.55, col(0xa65c38));
 }
