@@ -35,3 +35,35 @@ All 76 baseline JPEGs were checked for dimensions. All 84 sides of the 42 shuffl
 | `47fb8ea2` | Airport candidate, source credits, measured budget and visual evidence |
 
 The owner or an independent Claude session can score the baseline and airport sheets. Keep `airportfix` opt-in pending that verdict and owner approval. Saradise, The Spring and the generator flags are deferred under the Codex scope.
+
+## Airport, second pass
+
+The first pass won all four independent comparisons. The reviewer identified the faceted planting, flat paving and empty pickup area as the next priorities. The second pass remains opt-in with `?airportfix=1`.
+
+View 19 now looks across a grass verge, a grey paver path and kerbed mulch beds. The west lay-by holds five waiting cars. Four car centres, three travellers with luggage and a loaded trolley are within 40 m of the camera. The west ramp carries a jointed metal fascia below its railing. The people and trolley are small at the right of the phone frame, the planting rhythm is regular, and the road still occupies more of the view than in Medelam's photograph. [Phone Low comparison](airport-2/phone-low.jpg) · [All four comparisons and source notes](airport-2/NOTES.md)
+
+The twelve source frames cover desktop and portrait phone at High and Low. The eight blind sheets compare the second pass with both flag-off and the first pass. All sixteen blind sides were checked against their keyed source frames. Give the reviewer the blind folder alone and record the scores before decoding. [Independent review rubric](blind-2/README.md)
+
+| Low measurement | Accepted | First pass | Second pass |
+|---|---:|---:|---:|
+| Chunk -2_30 triangles | 73,132 | 77,262 | 80,758 |
+| Increase over accepted | — | 5.65% | 10.43% |
+| Chunk meshes | 18 | 18 | 18 |
+| Chunk draw calls, desktop / phone | 13 / 13 | 13 / 13 | 13 / 13 |
+| Desktop view triangles | 133,045 | 137,175 | 140,671 |
+| Desktop view draw calls | 60 | 60 | 60 |
+| Phone view triangles | 89,656 | 93,786 | 97,282 |
+| Phone view draw calls | 37 | 37 | 37 |
+
+The chunk remained within the roughly 12% triangle allowance. All airport-chunk meshes had normals in both presets. [Measured budgets and bundle identities](airport-2/budget.json)
+
+Typecheck and the production build passed. All 780 unit tests passed, including the S3c airport suite and the updated pickup-spacing and taper checks. All 19 targeted Edge cases passed across seven suites. The first run passed 18 cases. The Main Bazaar five-foot-way case lost its page context during a development-server reload and passed on an isolated rerun. S3c has unit coverage only. The generated GPS snapshots were restored.
+
+| Local commit | Change |
+|---|---|
+| `08363285` | Merged main-line E4a at `918ae702` into `claude/improve-4` |
+| `63ae690a` | West garden, pavers, kerb queue, fascia and placement checks |
+| `54859e00` | Near foliage and trolley placement, final scored build |
+| `3630125f` | Twelve frames, four photo comparisons, eight blind sheets, keys and budget |
+
+phone A/B owed (routes A, C, E, F, G, K)
