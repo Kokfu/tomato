@@ -4,7 +4,7 @@
 // the curve of section 3 once the other jobs, fuel and rent exist.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bestOfScreens, DAWN, earningRate, EXPRESS_PACE, hotSession, incomeShares, incomeWithCargo, incomeWithExpress, longTrip, PLAYER, progression, sampleCargoOffers, sampleExpressOffers, sampleHotOffers, sampleOffers } from '../../tools/dev/earn-rate.ts';
+import { bestOfScreens, DAWN, earningRate, EXPRESS_PACE, homeProgression, hotSession, incomeShares, incomeWithCargo, incomeWithExpress, longTrip, PLAYER, progression, sampleCargoOffers, sampleExpressOffers, sampleHotOffers, sampleOffers } from '../../tools/dev/earn-rate.ts';
 import { cargoFare, conditionAfter } from '../../src/play/cargo.ts';
 import { damageFrom } from '../../src/play/crash.ts';
 import { expressPar, inOldTown } from '../../src/play/express.ts';
@@ -265,4 +265,23 @@ test('E5a, a finding for E8: vehicles take 2-3x the plan minutes (measured 2026-
   // (the gap: the later rates of section 3, RM 3.5-4 a minute, are not reached by any kind yet; repairs at a crash in
   // five jobs take about a quarter of the pay)
   assert.ok(path.minutes.kapcai > path.plan.kapcaiBy * 1.25 && path.minutes.taxi > path.plan.taxiBy * 1.25, 'if this fails, the curve is met: replace this finding with the curve');
+});
+
+// ---- E5b: the home on the same path ----------------------------------------------------------------------------------
+
+const home = homeProgression(path);
+
+test('E5b: a room within the first hour, and terrace houses open (three game weeks of rent on time) by five hours: on the curve', () => {
+  assert.ok(home.minutes.room <= home.plan.roomBy, `room after ${home.minutes.room} min`);
+  within(home.minutes.terrace, 240, home.plan.terraceBy, "minutes until terrace houses open (four to five hours)");
+  assert.ok(home.minutes.terraceSleeping < home.minutes.terrace, 'sleeping through the nights brings the days on sooner');
+});
+
+test('E5b, a finding for E8: the room\'s rent takes about a third of what a minute keeps, and the house comes at 4-5x the plan (measured 2026-12-10: 4,538 min after the kapcai against 900-1,200)', () => {
+  // (pinned at the measured values ±20 %, so a tuning edit shows here; E8 moves these to the curve of section 3)
+  const near = (got: number, want: number, what: string) => assert.ok(Math.abs(got / want - 1) <= 0.2, `${what}: ${got}, measured ${want}`);
+  near(home.rentPerMinute.roomShareOfHatch, 0.36, "the room's rent as a share of the hatch stage's kept rate");
+  near(home.minutes.houseAfterKapcai, 4538, 'minutes to the house, after the used kapcai');
+  near(home.minutes.houseAfterVehicles, 6711, 'minutes to the house, after the kapcai, taxi and pickup');
+  assert.ok(home.minutes.houseAfterKapcai > home.plan.houseBy[1] * 1.25, 'if this fails, the curve is met: replace this finding with the curve');
 });

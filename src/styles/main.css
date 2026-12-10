@@ -507,6 +507,13 @@ body.touch-drive #hud:has(#gps-panel:not(.hidden)) #wallet { display: none; }
 #phone .ph-app { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 84px; padding: 8px 6px; text-align: center; border-radius: 16px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.06); }
 #phone .ph-app:hover { border-color: var(--accent); }
 #phone .ph-icon { font-size: 24px; line-height: 1.1; }
+/* E5b: the fifth app, Home: three columns upright (two rows, as the four had, so a job's rows still fit), a fifth column sideways */
+#phone .ph-apps:has(.fifth) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+#phone .ph-apps:has(.fifth) .ph-app { padding: 5px 4px; gap: 1px; }
+#phone .ph-apps:has(.fifth) .ph-icon { font-size: 20px; }
+#phone .ph-apps:has(.fifth) .ph-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
+#phone #ph-sleep.primary .ph-sub, #phone [id^="ph-take-"].primary .ph-sub { color: inherit; }
+@media (max-height: 520px) { #phone .ph-apps:has(.fifth) { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 /* E1a: "Find the nearest..." (a grid of the kinds of place) */
 #phone .ph-kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; flex: none; }
 #phone .ph-kind { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; min-height: 56px; padding: 5px 4px; text-align: center; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.06); touch-action: manipulation; }

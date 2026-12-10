@@ -227,6 +227,19 @@ export class Driving {
     if (!this.active) this.setParked(true);
   }
 
+  /**
+   * E5b: the player's vehicle, not being driven, taken off the street to stand at `pose` (brought home): it is placed
+   * there, as at the start, once that ground has loaded (`tryPlace`).
+   */
+  stow(pose: Pose): void {
+    if (this.active) return;
+    this.hidePrompt();
+    this.setParked(false);
+    this.placed = false;
+    this.model.root.visible = false;
+    this.start = { x: pose.x, z: pose.z, heading: pose.heading };
+  }
+
   /** N1-M7: a blow (0..1 of a whole vehicle). Returns the new damage. */
   hurt(amount: number): number {
     if (amount <= 0) return this.damage;

@@ -73,7 +73,9 @@ import { CALL, chooseSpot, kerbPoses, ruleSpots } from './callCar.ts';
 import { buyHired, buyPrice, fleetFull, hirePurchasePrice } from './ownership.ts';
 import { WorkshopDesk } from './workshopDesk.ts';
 import { DealerDesk } from './dealerDesk.ts';
-import { bringHome, buyAtDealer, whereLine } from './dealer.ts';
+import { buyAtDealer, whereLine } from './dealer.ts';
+import { HomeDesk } from './homeDesk.ts';
+import { bringFee, bringHome, freePlaces, homePlaceOf, newDay, parkingOf, sleepFrom, takeHome, tierOf } from './home.ts';
 import { STOCK } from './workshop.ts';
 import type { Part, Upgrades } from './workshop.ts';
 import { burn, canOrder, canPrice, canSeconds, fillCost, fillUp, forecourtAt, foundTank, fuelLevel, fuelText, kmLeft, pourCan, STOPPED_TO_FILL } from './fuel.ts';
@@ -292,6 +294,10 @@ export class Play {
   // and its parked vehicles) and services (the mapped dealers)
   private readonly dealerOn = getFlags().dealer && getFlags().hire && getFlags().services;
   readonly dealer: DealerDesk | null = null;
+  // E5b: a home (renting a room or a terrace house, rent by the game day, sleeping, starting at home, buying the house,
+  // "bring it home"). Needs hire (the owned vehicles standing about) and services (the mapped flats and terraces)
+  private readonly homeOn = getFlags().home && getFlags().hire && getFlags().services;
+  readonly homeDesk: HomeDesk | null = null;
   /** E5a: the mapped street (or old-town district) of a place, by 10 m cell: worked out once, when the owned list shows it. */
   private readonly placeNames = new Map<string, string>();
   private shownFill = '';
@@ -311,7 +317,9 @@ export class Play {
       this.book = old ? migrateV1(old) : freshSave2();
     }
     this.money = this.book.money;
-    this.resume = this.econ ? this.book.walker : null;
+    // (E5b: with a home, the game starts at its door)
+    const home = this.homeOn ? this.book.home : null;
+    this.resume = home ? { x: home.x, y: home.y, z: home.z, heading: home.heading } : this.econ ? this.book.walker : null;
     if (this.hireOn) {
       if (this.book.hire) this.meterTaken = meterOwed(this.book.hire.kind, this.book.hire.minutes);
       this.restore = this.book.owned.filter((o) => o.id !== this.book.using);
@@ -384,6 +392,25 @@ export class Play {
       });
     }
 
+    // E5b: the home: the door the player stands at, rent at midnight, owed rent
+    if (this.homeOn) {
+      this.homeDesk = new HomeDesk({
+        driving: host.driving, touch: host.touch, book: () => this.book, money: () => this.money,
+        position: () => (host.driving.active ? host.driving.car : host.player.position),
+        pay: (amount) => this.debit('home', amount),
+        toast: (t, sec) => host.toast(t, sec),
+        places: () => {
+          if (!this.services && !this.servicesLoading && this.time - this.servicesFailed >= SERVICES_RETRY) void this.loadServices().catch(() => undefined);
+          return this.services;
+        },
+        refreshPhone: () => { if (this.phone.open) this.phone.refresh(); },
+        hour: () => host.world.hour,
+        clockRuns: () => host.world.timeMode === 'auto',
+        busy: () => !!this.job,
+        dayPassed: () => { const t = this.passDay(); if (t) host.toast(t, 5); },
+      });
+    }
+
     // the marker over the place a job is heading for (the same kind of material as the car's marker: no new program)
     this.beacon = new THREE.Mesh(
       new THREE.ConeGeometry(0.75, 1.7, 4).rotateX(Math.PI),
@@ -439,7 +466,7 @@ export class Play {
         owned:this.book.owned.map((o,i,all) => {
           // (two of one kind are told apart by their order: "Car", "Car 2")
           const same = all.slice(0,i).filter(q => q.kind === o.kind).length;
-          return { id:o.id, name:KIND_NAME[o.kind]+(same ? ' '+(same+1) : ''), selected:o.id===this.book.using, where:this.dealerOn ? this.whereOwned(o) : undefined };
+          return { id:o.id, name:KIND_NAME[o.kind]+(same ? ' '+(same+1) : ''), selected:o.id===this.book.using, where:this.dealerOn || this.homeOn ? this.whereOwned(o) : undefined, home:this.homeRow(o) };
         }),
         stock: this.hireOn ? BUYABLE.map(kind => ({ name:KIND_NAME[kind], price:buyPrice(kind), detail:KIND_DETAIL[kind] })) : [],
         kind:host.driving.kind, price:this.purchasePrice(), affordable:this.money >= (this.purchasePrice() ?? Infinity),
@@ -453,6 +480,10 @@ export class Play {
       },
       callOwned: id => this.callOwned(id),
       buyDealer: (kind, price) => this.buyDealer(kind, price),
+      bringHome: (id, fee) => this.bringHome(id, fee),
+      takeHome: (how, price) => this.takeHome(how, price),
+      sleep: () => this.sleep(),
+      goHome: () => this.goHome(),
       locateOwned: id => {
         const o = this.book.owned.find(v => v.id === id);
         if (!o) return;
@@ -856,7 +887,7 @@ export class Play {
    * the player, not within 5.6 m of another vehicle nor of the vehicle in use. `id`: the owned vehicle being moved (its
    * own old place does not count against it), null for a vehicle that is not in the world yet. Null when none passes.
    */
-  private kerbSpot(x: number, z: number, kind: DriveKind, id: string | null): Pose | null {
+  private kerbSpot(x: number, z: number, kind: DriveKind, id: string | null, avoid: readonly Pose[] = []): Pose | null {
     const { world, player } = this.host, p = player.position, d = this.host.driving;
     const using = id !== null && id === this.book.using;
     // the places to try: every place of the parking rule round the point, and the kerbs of the nearest carriageway
@@ -872,6 +903,7 @@ export class Play {
     return chooseSpot(poses, x, z, (q) => {
       // (not on the player, not on another vehicle, not on the player's vehicle in use)
       for (const r of this.parked) if ((id === null || r.owned !== id) && Math.hypot(r.x - q.x, r.z - q.z) < 5.6) return false;
+      for (const r of avoid) if (Math.hypot(r.x - q.x, r.z - q.z) < 5.6) return false;
       if (!using && d.placed && Math.hypot(d.car.x - q.x, d.car.z - q.z) < 5.6) return false;
       const s = Math.sin(q.heading), co = Math.cos(q.heading), ex = p.x - q.x, ez = p.z - q.z;
       if (Math.abs(ex * s + ez * co) < size.half + 1 && Math.abs(ex * co - ez * s) < size.hw + 1) return false;
@@ -914,13 +946,135 @@ export class Play {
     return `${KIND_NAME[o.kind]} bought for ${formatRM(r.price)}. Your ${KIND_WORD[o.kind]} is parked ${far} m away, on the forecourt. ${then}${permit}${saved ? '' : ' Storage unavailable: kept in this tab.'}`;
   }
 
+  /** E5b: where an owned vehicle stands now (the one in use where it is; a parked one where it is drawn; else its saved place). */
+  private ownedAt(o: Owned): Pose {
+    const d = this.host.driving;
+    if (o.id === this.book.using) { const v = d.placed ? d.car : this.vehicleNow(); return { x: v.x, z: v.z, heading: v.heading }; }
+    const q = this.parked.find((r) => r.owned === o.id);
+    return q ? { x: q.x, z: q.z, heading: q.heading } : o.at ?? CAR_START;
+  }
+
+  /** E5b: the Vehicles app's "Bring it home" for one owned vehicle (null: no home, or it is there, or it is being driven). */
+  private homeRow(o: Owned): { fee: string; value: number; ok: boolean; why: string } | null {
+    const h = this.homeOn ? this.book.home : null;
+    if (!h || (o.id === this.book.using && this.host.driving.active)) return null;
+    const at = this.ownedAt(o);
+    if (homePlaceOf(this.book, { at }) >= 0) return null;
+    const value = bringFee(Math.hypot(at.x - h.x, at.z - h.z)), free = freePlaces(this.book, o.id).length > 0;
+    const ok = free && this.money + 1e-9 >= value;
+    return { fee: formatRM(value), value, ok, why: !free ? `Your home's parking ${h.parking.length > 1 ? 'places are' : 'place is'} taken.` : ok ? '' : `You have ${formatRM(this.money)}.` };
+  }
+
   /**
-   * E5b HOOK, "bring it home" (dealer.ts `bringHome`): fetch an owned vehicle to the player's home for a fee. E5a has no
-   * home, so this only says so; E5b gives it a fee, a parking place and a row on the phone.
+   * E5b, "bring it home" (E5a's hook; home.ts `bringHome`): an owned vehicle fetched to a free parking place of the home
+   * for a fee by distance (`shown`: the fee the phone showed). The vehicle in use (on foot) is taken off the street and
+   * stands at home once that ground has loaded, as a parked one does. Returns what the phone says.
    */
-  bringHome(id: string): string {
-    const r = bringHome(this.book, id);
-    return r.reason === 'notOwned' ? 'That vehicle is not yours.' : 'You have no home to bring it to yet.';
+  bringHome(id: string, shown: number | null = null): string {
+    const d = this.host.driving, o = this.book.owned.find((v) => v.id === id);
+    if (!o) return 'That vehicle is not yours.';
+    if (!this.homeOn || !this.book.home) return 'You have no home to bring it to yet.';
+    const using = id === this.book.using;
+    if (using && d.active) return `Get ${d.kind === 'kapcai' ? 'off' : 'out'} first: it is brought home without you.`;
+    const r = bringHome(this.book, id, this.ownedAt(o), shown, (fee) => this.debit('home', fee));
+    if (!r.ok) {
+      return r.reason === 'already' ? `Your ${KIND_WORD[o.kind]} is at home already.` : r.reason === 'full' ? 'Your home\'s parking is taken: move a vehicle off it first.'
+        : r.reason === 'money' ? 'There is not enough in your wallet.' : r.reason === 'changed' ? 'The fee has changed: look again.' : 'You have no home to bring it to yet.';
+    }
+    if (using) d.stow(r.at);
+    else {
+      for (let i = this.parked.length - 1; i >= 0; i--) if (this.parked[i].owned === id) this.parked.splice(i, 1);
+      const k = this.restore.findIndex((q) => q.id === id);
+      if (k >= 0) this.restore.splice(k, 1);
+      // (put back at home once its ground has loaded, as a vehicle of a saved game is)
+      this.restore.push(o);
+    }
+    this.stale = true;
+    const saved = this.save();
+    return `Your ${KIND_WORD[o.kind]} has been brought home for ${formatRM(r.fee)}: it stands in your home's parking place.${saved ? '' : ' Storage unavailable: kept in this tab.'}`;
+  }
+
+  /**
+   * E5b: up to `n` parking places for a home round the door (x, z): the safe kerbs of "call your car" (sized for the
+   * largest car, else a hatchback), each clear of the others.
+   */
+  private homeParking(x: number, z: number, n: number): Pose[] {
+    const out: Pose[] = [];
+    for (let k = 0; k < n; k++) {
+      const spot = this.kerbSpot(x, z, 'suv', null, out) ?? this.kerbSpot(x, z, 'hatch', null, out);
+      if (!spot) break;
+      out.push({ x: spot.x, z: spot.z, heading: spot.heading });
+    }
+    return out;
+  }
+
+  /**
+   * E5b: rent (or buy) the home the player stands at, at the price the phone showed (home.ts `takeHome`: every check
+   * before the money). The door is where the player stands (beside the vehicle, at the wheel); the parking places are
+   * found now, while the street is loaded. Returns what the phone says.
+   */
+  takeHome(how: 'rent' | 'buy', shown: number): string {
+    const desk = this.homeDesk;
+    if (!desk) return 'Homes are off.';
+    desk.step();
+    const place = desk.door;
+    if (!place) return 'Stand at a block of flats or terrace houses to rent there.';
+    if (!desk.stopped()) return 'Stop first.';
+    const door = this.walkerNow();
+    if (!door) return 'Stop first.';
+    const tier = tierOf(place.group);
+    const same = this.book.home?.site === place.i;
+    const parking = tier && !same ? this.homeParking(door.x, door.z, parkingOf(tier)) : [];
+    const r = takeHome(this.book, place, how, shown, door, parking, (p) => this.debit('home', p));
+    if (!r.ok) {
+      return r.reason === 'money' ? 'There is not enough in your wallet.' : r.reason === 'owner' ? 'You own a house: you need no other home.'
+        : r.reason === 'same' ? 'This is your home already.' : r.reason === 'gate' ? 'A terrace house needs three game weeks of rent paid on time first.'
+        : r.reason === 'parking' ? 'No safe parking place here just now: nothing was charged. Try again in a moment.'
+        : r.reason === 'changed' ? 'The price has changed: look again.' : 'There is no home to take here.';
+    }
+    desk.note = '';
+    desk.step();
+    this.stale = true;
+    const saved = this.save();
+    const what = r.owned ? 'The terrace house is yours: no more rent.' : `${r.tier === 'room' ? 'A room' : 'A terrace house'} rented: ${formatRM(r.price)} paid for today, then ${formatRM(r.price)} each game day at midnight.`;
+    const left = r.left ? ` Your vehicles at the old place stay where they stand.` : '';
+    return `${what} The game starts here now. Park on its ${parkingOf(r.tier) > 1 ? `${parkingOf(r.tier)} places` : 'place'}, or bring a vehicle home from the Vehicles app.${left}${saved ? '' : ' Storage unavailable: kept in this tab.'}`;
+  }
+
+  /** E5b: a game day passed (midnight in play, or a night slept through): the rent, then saved. Returns what to say ('' for nothing). */
+  private passDay(): string {
+    const r = newDay(this.book, (p) => this.debit('home', p));
+    const day = `Day ${this.book.day + 1}`;
+    const text = r.kind === 'paid' ? `${day}: rent paid, ${formatRM(r.rent)}.`
+      : r.kind === 'owed' ? `${day}: the rent (${formatRM(r.rent)}) could not be paid. ${r.days} day${r.days > 1 ? 's' : ''} owed: paid as soon as your wallet can; after ${tuning('home').graceDays} the landlord lets your home go.`
+      : r.kind === 'lost' ? `The landlord has let your ${r.tier === 'room' ? 'room' : 'house'} go after ${r.days} days of unpaid rent. Nothing more is owed, and your vehicles stay where they stand. Rent another home from the phone's Home app.`
+      : '';
+    if (r.kind === 'lost' && this.homeDesk) this.homeDesk.note = text;
+    this.save();
+    if (this.phone.open) this.phone.refresh();
+    return text;
+  }
+
+  /** E5b: sleep at home: the clock moves to the morning (home.ts `sleepFrom`; past midnight a game day passes). */
+  sleep(): string {
+    const desk = this.homeDesk, w = this.host.world;
+    if (!desk) return '';
+    desk.step();
+    const v = desk.view().sleep;
+    if (!v.ok) return v.why || 'You have no home yet.';
+    const { wake, nextDay } = sleepFrom(w.hour);
+    w.setTime(w.timeMode, wake);
+    desk.clockSet(wake);
+    const day = nextDay ? this.passDay() : '';
+    if (!nextDay) this.save();
+    return `You slept until ${String(wake).padStart(2, '0')}:00.${day ? ` ${day}` : ''}`;
+  }
+
+  /** E5b: the GPS (at the wheel) or a walking route to the home's door. */
+  goHome(): void {
+    const h = this.book.home, d = this.host.driving;
+    if (!h) return;
+    void this.host.minimap.routeTo(this.target('home', 'Home', h.x, h.z), d.active ? 'drive' : 'walk');
   }
 
   /** E5a: where an owned vehicle stands, for the owned list: its street (or old-town district) and how far it is. */
@@ -928,7 +1082,8 @@ export class Play {
     const p = this.host.player.position, d = this.host.driving;
     const at = o.id === this.book.using ? (d.placed ? d.car : this.vehicleNow()) : this.parked.find((q) => q.owned === o.id) ?? o.at ?? CAR_START;
     if (o.id === this.book.using && d.active) return this.placeName(at.x, at.z) || 'You are in it';
-    return whereLine(this.placeName(at.x, at.z), Math.hypot(at.x - p.x, at.z - p.z));
+    const line = whereLine(this.placeName(at.x, at.z), Math.hypot(at.x - p.x, at.z - p.z));
+    return this.homeOn && homePlaceOf(this.book, { at }) >= 0 ? `At home · ${line}` : line;
   }
 
   /** The mapped street a point is on (the GPS's names), else its old-town district, else ''; kept by 10 m cell. */
@@ -1809,6 +1964,7 @@ export class Play {
       express: this.expressOn ? this.expressView() : null,
       cargo: this.cargoOn ? this.cargoView() : null,
       ride: this.rideOn ? { block: canCarry(d.kind, d.active) ? '' : this.rideBlock(), toCar: !d.active && canCarry(d.kind, true), surge: this.surgeNow(), shortCap: surgeLabel(tuning('surge').rainShortCap), hot: this.hotOn ? this.hotNow() : '' } : null,
+      home: this.homeDesk?.view() ?? null,
     };
   }
 
@@ -2132,6 +2288,8 @@ export class Play {
     this.desk?.update(dt);
     // E5a: the dealer's forecourt, four times a second
     this.dealer?.update(dt);
+    // E5b: the home: midnight (the rent), the door and owed rent four times a second
+    this.homeDesk?.update(dt);
     // E4b: the load in the pickup's bed follows the job and the vehicle (a number compared a frame)
     if (this.cargoOn) this.syncLoad();
     // E1a: the places near the player, four times a second (a grid lookup; nothing else of the places runs a frame)

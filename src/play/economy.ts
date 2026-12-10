@@ -99,7 +99,15 @@ const SPEC = {
     car: { hatch: share, saloon: share, taxi: share, pickup: share, suv: share },
     moto: { kapcai: share },
   },
-  home: { roomPerDay: price, housePerDay: price, house: big, roomParking: count, houseParking: count },
+  // E5b: a home (src/play/home.ts). Rent a game day of a room and of a terrace house, the price of buying one, and the
+  // parking places of each. At a block of flats or terrace street within `doorM` of its mapped point; after
+  // `graceDays` game days of rent owed the landlord lets the place go; sleeping (from `bedHour`, through the night)
+  // wakes at `wakeHour`; bringing a vehicle
+  // home costs `bringBase` + `bringPerKm` a km (straight line)
+  home: {
+    roomPerDay: price, housePerDay: price, house: big, roomParking: count, houseParking: count,
+    doorM: num(5, 200), graceDays: count, wakeHour: num(4, 12), bedHour: num(12, 24), bringBase: price, bringPerKm: price,
+  },
   fines: { redLight: price, oneWay: price, lateFactor: factor, dueDays: count },
   photo: { landmark: price, artwork: price, setBonus: price },
   trials: { entry: price, bronze: price, silver: price, gold: price, repeatGold: price },
@@ -157,6 +165,7 @@ export function parseEconomy(data: unknown): Economy {
   check(paint.outfitMin <= paint.outfitMax, 'paint.outfitMin must not pass outfitMax');
   check(fuel.hireMin <= fuel.hireMax, 'fuel.hireMin must not pass hireMax');
   check(fuel.can.share + fuel.lowShare <= 1, 'a fuel can must fit in a tank that is low');
+  check(e.home.roomPerDay <= e.home.housePerDay && e.home.roomParking <= e.home.houseParking, 'a room may not cost more a day, nor park more, than a terrace house');
   check(Math.max(...Object.values(e.dealer.car)) === 1 && Math.max(...Object.values(e.dealer.moto)) === 1, 'every dealer must stock at least one kind (a share of 1 in dealer.car and dealer.moto)');
   return e;
 }

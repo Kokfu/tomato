@@ -6,10 +6,12 @@
 // E1a (`places`): the Map app has "Find the nearest...", a grid of the kinds of place; a tap routes the GPS to the
 // nearest of that kind by road.
 // E1b (`hire`): a vehicle on hire shows its meter on the home screen and in the Vehicles app.
+// E5b (`home`): a fifth app, Home (renting, buying, sleeping, the way home); "Bring it home" in the Vehicles app.
 // DOM and text only: what the buttons do lives in src/play/Play.ts.
 import type { JobKind } from '../play/missions.ts';
 import type { WorkshopView } from '../play/workshopDesk.ts';
 import type { DealerView } from '../play/dealerDesk.ts';
+import type { HomeView } from '../play/homeDesk.ts';
 import { STAMP_REWARD, type Stamp } from '../play/passport.ts';
 import { VERSES, verseText, type VerseBook } from '../play/streetVerse.ts';
 import { echoes } from '../play/streetEcho.ts';
@@ -69,6 +71,8 @@ export interface PhoneStatus {
     levels: { kind: JobKind; name: string; level: number; bonus: string; next: number }[];
     streak: number; streakOn: boolean; streakTip: string; streakJobs: number;
   } | null;
+  /** E5b: the Home app (null with `?home=0`). */
+  home?: HomeView | null;
 }
 
 import type { AdventureView } from './AdventureView.ts';
@@ -86,12 +90,17 @@ export interface PhoneHost {
   studies(): {key:string; place:string; caption:string}[];
   light():string;
   observeLight(id:string,choice:number):string;
-  fleet(): { stock:{name:string; price:number; detail:string}[]; kind:string; owned:{id:string; name:string; selected:boolean; /** E5a: where it stands ("Jalan Padungan · 340 m") */ where?:string}[]; price:number|null; affordable:boolean; full?:boolean; /** E5a: vehicles are bought at dealers */ dealer?:boolean };
+  fleet(): { stock:{name:string; price:number; detail:string}[]; kind:string; owned:{id:string; name:string; selected:boolean; /** E5a: where it stands ("Jalan Padungan · 340 m") */ where?:string; /** E5b: "bring it home" (null: no home, at home, or being driven) */ home?:{fee:string; value:number; ok:boolean; why:string} | null}[]; price:number|null; affordable:boolean; full?:boolean; /** E5a: vehicles are bought at dealers */ dealer?:boolean };
   locateOwned(id:string):void;
   /** Street cars: bring an owned vehicle to a kerb near the player; returns what to say. */
   callOwned(id:string):string;
   /** E5a: buy a vehicle of this kind at the dealer the player stands at, at the price shown; returns what to say. */
   buyDealer?(kind:string,price:number):string;
+  /** E5b: bring an owned vehicle home for the fee shown; rent or buy the home the player stands at; sleep; the way home. */
+  bringHome?(id:string,fee:number):string;
+  takeHome?(how:'rent'|'buy',price:number):string;
+  sleep?():string;
+  goHome?():void;
   /** Street cars: parked vehicles shown on the minimap (null: not offered). */
   mapCars():boolean|null;
   setMapCars(on:boolean):void;
@@ -160,7 +169,8 @@ function ownedSub(o: { selected: boolean; where?: string }): string {
   return o.selected ? `Current vehicle · ${o.where}` : `${o.where} · walk to it to switch`;
 }
 
-type Screen = 'press' | 'shops' | 'home' | JobKind | 'garage' | 'jobs' | 'map' | 'wallet' | 'find' | 'adventure' | 'passport' | 'verse' | 'nearby' | 'daily' | 'profile' | 'studies' | 'echo' | 'activities' | 'workshop' | 'dealer';
+// ('home' is the phone's own home screen; the E5b Home app is 'house')
+type Screen = 'press' | 'shops' | 'home' | JobKind | 'garage' | 'jobs' | 'map' | 'wallet' | 'find' | 'adventure' | 'passport' | 'verse' | 'nearby' | 'daily' | 'profile' | 'studies' | 'echo' | 'activities' | 'workshop' | 'dealer' | 'house';
 
 export class Phone {
   open = false;
@@ -183,6 +193,8 @@ export class Phone {
   private pickedPaint: number | null = null;
   /** E5a: the dealer's vehicle waiting for its second tap. */
   private confirmDeal = '';
+  /** E5b: renting or buying waiting for its second tap. */
+  private confirmHome = '';
   private token = 0;
   /** E1a: how many times the find screen has redrawn itself while the places load. */
   private findWaits = 0;
@@ -216,6 +228,7 @@ export class Phone {
       }
       else if (this.host.apps && (this.screen === 'delivery' || this.screen === 'taxi' || this.screen === 'ride' || this.screen === 'express' || this.screen === 'cargo')) this.show('jobs');
       else this.show(this.screen === 'find' ? 'map' : this.screen === 'workshop' || this.screen === 'dealer' ? 'garage' : 'home');
+      this.confirmHome = '';
     });
     this.title = el('b', 'ph-title', 'Phone');
     this.money = el('span', 'ph-money');
@@ -245,7 +258,7 @@ export class Phone {
     this.root.classList.toggle('hidden', !open);
     this.button.classList.toggle('on', open);
     this.host.onOpenChange(open);
-    if (open) { this.note = ''; this.nearbyChild = null; this.show('home'); }
+    if (open) { this.note = ''; this.nearbyChild = null; this.confirmHome = ''; this.show('home'); }
   }
 
   /** E2b: open the phone on a screen (the Workshop button). */
@@ -579,6 +592,65 @@ export class Phone {
     return st.vehicle.damage >= 0.02 ? `damage ${Math.round(st.vehicle.damage * 100)}%` : 'no damage';
   }
 
+  /** E5b: the Home app: the player's home (rent, parking, sleeping, the way there), the home they stand at, finding one. */
+  private houseScreen(st: PhoneStatus): void {
+    const h = st.home, body = this.body;
+    this.title.textContent = 'Home';
+    if (!h) { body.append(el('div', 'ph-note', 'Homes are off.')); return; }
+    const clock = el('div', 'ph-sub', h.clock);
+    clock.id = 'ph-home-clock';
+    body.append(clock);
+    if (h.note) { const n = el('div', 'ph-note', h.note); n.id = 'ph-home-lost'; body.append(n); }
+    const m = h.mine;
+    if (m) {
+      const card = el('div', 'ph-job');
+      card.id = 'ph-home-mine';
+      const rent = el('div', 'ph-sub', m.rent);
+      rent.id = 'ph-home-rent';
+      card.append(el('div', 'ph-place', m.title), el('div', 'ph-step', `${m.place} · ${m.far}`), rent, el('div', 'ph-sub', m.parking));
+      body.append(card);
+      const sleep = this.row('Sleep until 07:00', h.sleep.ok ? h.sleep.wake : h.sleep.why, 'ph-sleep', () => {
+        sleep.disabled = true;
+        this.note = this.host.sleep?.() ?? '';
+        this.show('house');
+      }, h.sleep.ok);
+      sleep.disabled = !h.sleep.ok;
+      body.append(sleep);
+      if (!m.here) body.append(this.row('Go home', 'The GPS (or a walking route) to its door', 'ph-go-home', () => { this.host.goHome?.(); this.toggle(false); }));
+    } else body.append(el('div', 'ph-note', 'No home yet. Rent a room in a block of flats, later a terrace house, and at last buy one. The game starts at home; you sleep there.'));
+    if (h.here) {
+      body.append(el('h3', '', h.here.place.charAt(0).toUpperCase() + h.here.place.slice(1)));
+      for (const o of h.here.offers) {
+        const confirm = this.confirmHome === o.how && o.ok;
+        const b = this.row(confirm ? `Confirm: ${o.label.toLowerCase()} · ${o.price}` : `${o.label} · ${o.price}`, o.ok ? o.detail : o.why, `ph-take-${o.how}`, () => {
+          if (!confirm) { this.confirmHome = o.how; this.note = ''; this.show('house'); return; }
+          b.disabled = true;
+          this.confirmHome = '';
+          this.note = this.host.takeHome?.(o.how, o.value) ?? '';
+          this.show('house');
+        }, confirm);
+        b.disabled = !o.ok;
+        body.append(b);
+      }
+    }
+    if (this.host.places && !m?.here) {
+      const find = (group: 'flats' | 'terrace', label: string, sub: string, id: string) => this.row(label, sub, id, () => {
+        this.note = 'Looking for the nearest by road…';
+        this.show('house');
+        const token = this.token;
+        void this.host.findNearest(group).then((why) => {
+          if (token !== this.token || !this.open) return;
+          if (why === null) { this.note = ''; this.toggle(false); return; }
+          this.note = why;
+          this.show('house');
+        });
+      });
+      if (!m?.owned && h.here?.group !== 'flats') body.append(find('flats', 'Find a block of flats', 'Rooms to let · the GPS takes you there', 'ph-find-flats'));
+      if (h.here?.group !== 'terrace') body.append(find('terrace', 'Find terrace houses', h.gate || 'To let and for sale · the GPS takes you there', 'ph-find-terrace'));
+    }
+    this.noteLine();
+  }
+
   /** E0: the grid of apps. */
   private appsHome(st: PhoneStatus): void {
     const app = (id: string, icon: string, label: string, sub: string, screen: Screen) => {
@@ -599,6 +671,13 @@ export class Phone {
       app('ph-app-map', '\u{1F5FA}\u{FE0F}', 'Map', this.host.places ? 'Map, GPS, places' : 'Map and GPS', 'map'),
       app('ph-app-wallet', '\u{1F45B}', 'Wallet', st.money, 'wallet'),
     );
+    // E5b: the fifth app: three columns upright, five sideways (main.css)
+    const h = st.home;
+    if (h) {
+      const a = app('ph-app-home', '\u{1F3E0}', 'Home', h.mine ? (h.mine.owed ? 'Rent owed' : h.mine.here ? `${h.mine.title} · here` : `${h.mine.title} · ${h.mine.far}`) : h.here ? 'Rent here' : 'Rent a room', 'house');
+      a.classList.add('fifth');
+      grid.append(a);
+    }
     const foot = el('div', 'ph-btns');
     foot.append(this.saveRow(''), this.pauseRow());
     const activities = this.activities();
@@ -1119,6 +1198,10 @@ export class Phone {
       this.dealerScreen(st);
       return;
     }
+    if (screen === 'house') {
+      this.houseScreen(st);
+      return;
+    }
     if (screen === 'garage') {
       this.title.textContent = this.host.apps ? 'Vehicles' : 'Garage';
       const v = st.vehicle, hire = this.hireCard(st);
@@ -1142,6 +1225,16 @@ export class Phone {
           body.append(row);
           // street cars: or have it brought here (free; on foot)
           if (!v.driving) body.append(this.row('Bring the '+o.name+' here','Free · parked at the nearest safe kerb','ph-call-'+o.id,() => { this.note = this.host.callOwned(o.id); this.show('garage'); }));
+          // E5b: or home, for a fee
+          if (o.home) {
+            const hb = this.row('Bring the '+o.name+' home · '+o.home.fee, o.home.ok ? 'Parked on your home\'s place, wherever you are' : o.home.why, 'ph-bring-'+o.id, () => {
+              hb.disabled = true;
+              this.note = this.host.bringHome?.(o.id, o.home!.value) ?? '';
+              this.show('garage');
+            });
+            hb.disabled = !o.home.ok;
+            body.append(hb);
+          }
         }
         const dots = this.host.mapCars();
         if (dots !== null) {

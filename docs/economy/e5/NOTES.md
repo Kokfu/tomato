@@ -155,3 +155,177 @@ mean of its kinds a real minute, after workshop repairs at a crash in five jobs 
   this session); E4b's B +1.6 ms, which today's desktop runs do not reproduce (Results).
 - `m6-life` "Low preset: two vehicle kinds" fails on `a378be7b` too (it expects one parked mesh; street cars added the
   saloon and SUV meshes): an old spec to re-pin, outside the economy line.
+
+## E5b: a home
+
+Branch `claude/econ-e5b-home-38f766` (worktree `econ-e5b-home-38f766`), from `night/city-realism-2` at `6874fbc6` (E5a
+merged). Status: **DONE** in `COMMIT` (local; not merged or pushed). One session. Closes E5.
+
+**What a player sees** (flag `home`, on by default; off with `?econ=0` or `?home=0`; needs `hire` and `services`)
+- On foot within 40 m (`home.doorM`) of a mapped block of flats (services.json `flats`, 52 on today's map) or terrace
+  street (`terrace`, 278): a toast ("a block of flats, Jalan Song Kheng Hai: rooms to let. The phone's Home app has the
+  rent.").
+- The phone's home screen has a fifth app, **Home**: the grid turns to three columns upright (still two rows,
+  so a job's route and cancel rows above it still fit; a wide tile under the four did not, by 46 px), five sideways, its line "Rent a room", "Rent here", "A room, rented · 1.2 km" or "Rent owed". It fits 360x800, 390x844 and
+  375x812 upright and sideways with the activities rows above it.
+- The Home app: "Day 3 · 07:00"; without a home "No home yet. Rent a room in a block of flats, later a terrace house, and
+  at last buy one. The game starts at home; you sleep there."; at a block of flats "Rent a room here · RM 6.00" ("RM 6.00 a
+  game day, the first now · 1 parking place"); at a terrace street "Rent this terrace house · RM 10.00" and "Buy this
+  terrace house · RM 4,500.00", greyed with "Needs 21 game days of rent paid on time: 5 so far." until three game weeks of
+  rent were paid on time (section 3's unlocks). Two taps each, as the dealer. "Find a block of flats" and "Find terrace
+  houses" (with the gate's count) route the GPS to the nearest by road (the second is new: terrace streets are not on the
+  Map's list, E1a's decision).
+- With a home: a card ("A room, rented", "a block of flats, Jalan Song Kheng Hai · here", "RM 6.00 a game day, taken at
+  midnight · paid up", "Parking: 1 place · empty"), **Sleep until 07:00** (at home, on foot, no job in hand, from 20:00
+  through the night: "Wake at 07:00 tomorrow (a game day passes).") and **Go home** (the GPS at the wheel, else a walking
+  route). After sleeping: "You slept until 07:00. Day 3: rent paid, RM 6.00."
+- Each midnight in play: "Day 2: rent paid, RM 6.00." (Wallet "Home"). An owned house: "Yours: no rent."
+- The Vehicles app, under each owned vehicle not at home and not being driven: **Bring the Car home · RM 5.20** ("Parked
+  on your home's place, wherever you are"; greyed when the home's places are taken or the wallet is short). Its place line
+  then reads "At home · Jalan ... · 20 m".
+- After a reload with a home, the game starts at its door; the vehicles brought home stand on its parking places.
+
+**Rules** (`src/play/home.ts`, pure; `homeDesk.ts` the glue; numbers in `economy.json` `home`)
+- A room in a block of flats: RM 6 a game day, one parking place; a terrace house RM 10, two; buying one RM 4,500 (section
+  3's table). Taking a home pays the first game day now (counted as on time). Terrace houses, rented or bought, need
+  `unlocks.houseWeeksRentPaid` x `upkeep.daysPerWeek` = 21 game days of rent paid on time, counted in all (not in a row).
+  Every check before the money (not a home place, buying a room, already the home, the gate, a changed price, no
+  parking place found, the wallet), nothing changed on a refusal. Moving gives up the old home (its vehicles stay where
+  they stand); owning a house refuses any other home. Buying the terrace house rented keeps its door and places.
+- **A game day** is the running clock passing midnight in play (23:xx to 0:xx while the clock runs on its own: a jump of
+  the clock by the settings or a test hook is not one), or a night slept through. `book.day` counts them (saved since E0,
+  never moved before E5b). The game hour is not saved: a reload starts at the usual hour, as before.
+- **Rent** falls due at each game day: taken at once if the wallet holds it and nothing is owed (a day on time). If not,
+  the day is owed; owed days are paid, late (not on time), oldest first, as soon as the wallet can (checked four times a
+  second). After `home.graceDays` (3) owed days the landlord lets the home go: no fail screen, no debt kept, the vehicles
+  stay where they stand, and the Home app says so once. An owned house costs nothing by the day.
+- **Sleeping**: at home (within `doorM` of the door), on foot, with no job in hand, from `home.bedHour` (20:00) until
+  `home.wakeHour` (07:00): the clock moves to 07:00 (`world.setTime` in its own mode: running stays running; a test's or
+  bench's frozen day stays frozen); from before midnight a game day passes and its rent is taken. Night only, so the days
+  that open terrace houses are days played (a first version let a player nap 21 times at noon for the gate).
+- **The door and the start**: where the player stood when taking the home (beside the vehicle at the wheel); a reload
+  starts there (`Play.resume`; main.ts's checks for water and buildings unchanged).
+- **Parking places**: found when the home is taken, while its street is loaded, with "call your car"'s kerb search
+  (`kerbSpot`, sized for an SUV, else a hatchback), each 5.6 m clear of the others; kept in the save. With none, nothing
+  is charged. A vehicle of the player's own is "at home" while it stands within 3 m of one: no flag of its own.
+- **Bring it home** (E5a's hook; `dealer.ts` re-exports `home.ts` `bringHome`): RM 4 + RM 1 a km straight line
+  (`home.bringBase`, `bringPerKm`: the plan names no fee), to a free place. A parked vehicle leaves the street and is put
+  back at home once that ground has loaded (the saved game's own `restore` path); the vehicle in use, on foot, is taken
+  off its place (`Driving.stow`) and placed at home as at the start. Not while driving it.
+- **Save v2**: `home` is now `{ site, x, y, z, heading, tier, owned, paidTo, parking[] }` (its services.json place, the
+  door, rent paid to which game day, its places) and `rentOnTime` is new. **Migration**: the old reserved shape (`{ x, z,
+  tier, owned, paidTo }`, written by no build) and any damaged value read as no home yet; a save without `rentOnTime`
+  reads 0; at most the tier's number of places are kept; only a house can be owned; rent is never paid beyond today. v1
+  saves migrate with no home, as before.
+- No new mesh, material or shader program: the vehicles at home are the existing parked or own vehicles.
+
+**Numbers: the home on the progression** (`node tools/dev/earn-rate.ts docs/economy/e5/earn-rate.json`, the `home`
+block; `homeProgression`, on E5a's path; the other blocks are unchanged)
+
+| | the path (a crash in five jobs) | a careful player | section 3's curve |
+|---|---|---|---|
+| room affordable (first day's rent in hand) | **5 min** | 3 | within 1 hour |
+| terrace houses open (21 game days of rent on time) | **287 min** (201 sleeping every night) | 285 (199) | a terrace to rent by 5 hours |
+| the house bought, after the used kapcai | **4,538 min (76 h)** | 2,841 | 15-20 hours |
+| the house bought, after kapcai, taxi and pickup | **6,711 min (112 h)** | 4,208 | |
+
+- A game day is 13.4 real minutes of play (9.3 sleeping through the night), so the room's RM 6 is **RM 0.45 a real
+  minute: 36 % of what the hatch stage keeps** (RM 1.25), against the plan's rent share of 10-15 % of spending (section
+  3's sinks). The terrace's RM 10 is RM 0.75 a minute.
+- **A finding for E8, not tuned here:** the room and the terrace's gate land on the curve, but the house comes at 4-5x
+  the plan's hours: the rent by the game day is dear next to today's rates (section 1 reckoned RM 25 earned a game day;
+  the sim keeps RM 16.8), and the mid-game rates are E5a's finding again. Either rent comes down (about RM 2-3 a game
+  day for a 10-15 % share) or the rates rise; the house price itself (4,500) is reachable in about 50 h of saving at
+  today's kapcai rate without rent.
+- `economy-sim.test.ts` +2: the room and the terrace's gate on the curve; the finding pinned at the measured values
+  ±20 % (it fails, on purpose, once the curve is met).
+
+**Tests**
+- Unit: `tests/unit/econ-e5b-home.test.ts` (12: the prices and the map's homes, the door rule, renting a room, every
+  refusal before the money with nothing changed, a game day's rent, owed rent paid late and the home let go after three
+  days, the terrace gate and moving and buying, sleeping's hours, "bring it home" and E5a's hook, the save read back and
+  older saves with no home yet, damaged homes, the tuning check); `economy-sim.test.ts` +2.
+- e2e: `econ-e5b.spec.ts` (desktop, 4): a room rented at the nearest block of flats by two presses (RM 6, Wallet "Home",
+  the door where the player stood, one clear parking place); too early to sleep by day; **a game day passing (the clock
+  run over midnight) takes the rent**; **sleeping from 22:00 moves the clock to 07:00** and takes the next day's rent; the
+  hatch in Jalan China brought home for its fee (RM 5.20) and placed on the home's place; walked away, **reloaded: the
+  game starts at the home's door**, the hatch on its place, money, day and home as saved. A terrace house bought with
+  21 days on time (RM 4,500), "Yours: no rent.", a game day takes nothing, a reload starts there. A room rented with an
+  empty wallet left: midnight leaves 1 day owed (toast, Home app line), money coming in pays it late. `?home=0`: no app,
+  no rows, the usual start despite a saved home, no rent at midnight. `econ-e5b-touch.spec.ts` (mobile-390, mobile-360):
+  the home screen with the Home app fits upright, sideways and at 375x812, before and with a home; the Home screen fits;
+  a room rented, sleeping and "Bring the Car home" by taps; nothing overlaps the HUD; no new shader program.
+- Older specs changed: `econ-e0.spec.ts` lists five apps (Home the fifth); `econ-e5a.spec.ts`'s `?dealer=0` test adds
+  `home=0` (the home also shows where each vehicle stands, for "At home"), and its kapcai test now waits for the walking
+  route after buying and for the place data before its reload (two races of its own, found here on the base too: Results).
+
+**Results** (2026-12-10)
+- Typecheck clean; unit **819/819** (`node --test "tests/unit/*.test.ts"`, with `econ-e5b-home` 12 and
+  `economy-sim` +2).
+- e2e `econ-e5b.spec.ts` desktop **4/4**; `econ-e5b-touch.spec.ts` mobile-390 and mobile-360 **2/2**.
+- Regressions, clean runs with no file saved while they ran (the first runs were mixed by edits: see Pitfalls):
+  - touch: every `*-touch` spec plus `touch.spec.ts`, mobile-390 and mobile-360: **58/58** (9.5 min).
+  - desktop: `econ-e0` to `econ-e5b`, `gameplay`, `driving`, `ui`, `garage-purchase`, `street-cars`, `m7-play`, `gps`:
+    **69/71** (27.7 min). The two failures:
+    - `econ-e4a` back-lane run: the GPS route wait, E4a's known job-step race. It passed 3/3 run alone.
+    - `econ-e5a` kapcai: below.
+- The first desktop run (65/67) failed `econ-e0` (it listed four apps) and `econ-e5a`'s `?dealer=0` (the place lines
+  are now the home's too): both specs updated. The first touch run found the wide Home tile pushing Save and Pause below
+  the fold with a job in hand: the grid became three columns.
+- **`econ-e5a` kapcai test** (it buys a kapcai, then reloads), run alone because E5b touches what it checks:
+  - E5b: 3 runs, then 5: 3 of 8 failed, each on a request failed by the test's own `page.reload()`: `jobs.json` cut off
+    while the place names were loading. The Vehicles screen's place line starts `Play.load()` (a stack logged in a copy
+    of the spec) and the spec's `PLACE` pattern also accepts the line before the street names arrive.
+  - Base `6874fbc6`: 2 of 5 failed (the walking route not yet set right after buying, line 45), then 2 of 8 in the
+    logged copy (one each way). The `jobs.json` fetch comes at the same moments in both builds (about 8 s before the
+    reload, 4.4 s after it).
+  - Both races were already in E5a's spec. It now waits for the route and for the place data before its reload:
+    **15/15** (the 3 tests x5) after.
+- **Bench**: desktop, production builds, medium, `drive-bench` A and B, base `6874fbc6` (a detached worktree);
+  `bench/e5b-*.txt`. Three pairs alternating base / E5b / E5b / base / E5b / base, with no vite or Playwright of ours
+  running:
+
+  | p95 ms | base 1 | E5b 1 | E5b 2 | base 2 | E5b 3 | base 3 | mean base / E5b |
+  |---|---|---|---|---|---|---|---|
+  | A stationary, cold | 28.6 | 29.7 | 30.3 | 29.5 | 29.7 | 27.7 | 28.6 / 29.9 |
+  | B Jalan China lane, cold | 30.4 | 29.3 | 28.6 | 29.4 | 28.2 | 29.0 | 29.6 / 28.7 |
+  | A, warm | 27.6 | 27.2 | 27.5 | 27.9 | 27.2 | 28.4 | 28.0 / 27.3 |
+  | B, warm | 27.9 | 28.3 | 28.1 | 29.1 | 27.8 | 27.9 | 28.3 / 28.1 |
+
+  - A cold read **+1.3 ms**, over the 1 ms line, while B cold read -0.9 and warm -0.7 / -0.2. The rest matched across
+    all six runs:
+    - draw calls 263-264 cold, 317-328 warm;
+    - triangles (1,157-1,164 k on A, 1,318-1,331 k on B);
+    - programs (87 or 88 at ready in both, the start-up variance E5a saw);
+    - no compiles after ready;
+    - `play` 0.06-0.08 ms a frame on A, 0.03-0.04 on B, the HomeDesk's 4 Hz check included.
+  - To settle A, two more pairs (E5b / base / base / E5b, `e5b-7` to `-10`) ran on a host that had turned busy (the
+    owner's other apps at about 20 % CPU): six frames over 50 ms in base's stationary scene, one run's A at 23.9 and its B
+    at 32.4. Over all ten runs: A cold +0.5, B cold +2.5 (standard deviation 2-4 ms).
+  - Then the same E5b build, home on against `?home=0`, three pairs (`e5b-flag-*`), still on the busy host: A cold +9.5
+    (one run of 66.8 ms with 19 frames over 50 ms standing still), B cold -2.7, warm -2.9 / -1.7. `play` was 0.07-0.16 ms
+    with the home on and 0.09-0.11 off.
+  - **No cost found.** Within these runs nothing of the home's shows: the same draw calls, triangles, programs and
+    `play` time; the difference lives in the browser's and GPU's share and swings both ways. A cold's +1.3 in the quiet
+    set is noted, not explained. EP's phone A/B should recheck it.
+- Bundle: JS +15.5 kB (gzip +5.0 kB), CSS +0.5 kB. No new mesh, material or shader program.
+- The phone check is EP's: no phone in this session.
+
+**Pitfalls**
+- The phone's own home screen is `screen === 'home'`: the Home app's screen is `'house'`, its ids `ph-app-home`,
+  `ph-take-rent` / `ph-take-buy`, `ph-sleep`, `ph-go-home`, `ph-bring-<id>`, `ph-home-*` for its card.
+- An automated browser freezes the clock at 09:40: a spec passes midnight with `setTime(23.97)` then `setTime('auto')`,
+  and freezes it again after (`econ-e5b-helpers.ts` `passMidnight`). The game day counts only while the clock runs.
+- The usual start (no saved walker) is about 117 m from the car in Jalan China, not at it.
+- `button.primary` is yellow with `!important` (main.css), so a primary phone row's `.ph-sub` in the muted colour is
+  hard to read; the Home rows set it to `inherit` (the dealer's and workshop's confirm rows still have it: a follow-up).
+- A fifth app as a wide tile under the four pushed Save and Pause 46-53 px below the fold upright with a job and a hire
+  card above the grid (econ-e0/e1b/e3a/e3b touch); three columns keep two rows, and the tiles in them are a little tighter
+  (20 px icon, sub line at most two lines) so a wrapped sub line does not grow the rows (it did by 2 px at 360x800).
+- Saving a source file while a Playwright run is going reloads the page under a running test (vite): only a run with no
+  edits during it counts.
+
+**Left**
+- E8: the rent and house finding above (with E5a's progression finding).
+- EP: the phone check of the Home app, renting and sleeping by touch on the real phone (no phone in this session).
+

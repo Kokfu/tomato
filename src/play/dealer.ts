@@ -83,15 +83,10 @@ export function buyAtDealer(
 }
 
 /**
- * E5b HOOK, "bring it home": an owned vehicle fetched to the player's home for a fee (PLAN_ECONOMY.md section 2, Spend).
- * E5a builds no home, so there is never one to bring it to: the answer is always `noHome` (or `notOwned`). E5b replaces
- * the body (the fee in economy.json `home`, the home's parking places, the vehicle's `at` set to the home's) and adds the
- * phone's row (`Play.bringHome` is the game's side, not shown on the phone yet).
+ * "Bring it home": an owned vehicle fetched to the player's home for a fee (PLAN_ECONOMY.md section 2, Spend). E5a left
+ * the hook here; E5b built it in home.ts (the fee by distance, the home's parking places), re-exported here.
  */
-export function bringHome(s: Pick<Save2, 'home' | 'owned'>, id: string): { ok: false; reason: 'noHome' | 'notOwned' } {
-  if (!s.owned.some((o) => o.id === id)) return { ok: false, reason: 'notOwned' };
-  return { ok: false, reason: 'noHome' };
-}
+export { bringHome } from './home.ts';
 
 /** "Jalan Padungan · 340 m" (or "· here" within 15 m), the line the owned list shows under a vehicle. */
 export function whereLine(place: string, metres: number): string {

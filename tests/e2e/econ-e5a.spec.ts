@@ -42,7 +42,8 @@ test('a used kapcai bought at a motorcycle dealer without hiring; after a reload
   // handed over on the forecourt: parked at a kerb near the dealer, drawn as the player's own, a walking route to it
   expect(Math.hypot(kapcai.at.x - moto.x, kapcai.at.z - moto.z)).toBeLessThanOrEqual(70);
   expect(await k3d(page, (k) => k.play.parked.filter((q: any) => q.owned === 'kapcai-owned').length)).toBe(1);
-  expect(await k3d(page, (k) => [k.minimap.nav?.target.id, k.minimap.nav?.mode])).toEqual(['owned-kapcai-owned', 'walk']);
+  // (the walking route is found a moment later: wait for it; E5b found the instant check failing 2 runs in 5 on the base too)
+  await page.waitForFunction(() => { const n = (window as any).__k3d.minimap.nav; return n?.target.id === 'owned-kapcai-owned' && n.mode === 'walk'; }, null, { timeout: 20_000 });
   expect(await k3d(page, (k) => k.play.clear(k.play.book.owned[1].at, 'kapcai'))).toBe(true);
   await page.locator('#phone .ph-back').click();
   // the owned list says where each stands
@@ -50,7 +51,9 @@ test('a used kapcai bought at a motorcycle dealer without hiring; after a reload
   await expect(page.locator('#ph-owned-hatch .ph-sub')).toHaveText(/^Current vehicle · .+$/);
   const where = (await page.locator('#ph-owned-kapcai-owned .ph-sub').textContent())!;
 
-  // reload: owned, where it was handed over, listed with its place; taken with no hire
+  // reload: owned, where it was handed over, listed with its place; taken with no hire (once the place names have loaded:
+  // a reload while jobs.json is on its way is a failed request, seen by E5b on the base too)
+  await page.waitForFunction(() => !!(window as any).__k3d.play.graph, null, { timeout: 30_000 });
   await page.reload(); await start(page, { navigate: false });
   // (the game starts where the player stood, at the dealer; the hatch is a kilometre off and not placed: wait for the kapcai)
   await page.waitForFunction(() => (window as any).__k3d.play.parked.some((q: any) => q.owned === 'kapcai-owned'), null, { timeout: 60_000 });
@@ -119,7 +122,7 @@ test('the taxi with its permit, at a car dealer found by "Find the nearest...": 
 });
 
 test('?dealer=0: no Dealer button or screen, the owned list and "Find the nearest..." as before', async ({ page }) => {
-  await openWith(page, { 'k3d.save2': save2With(300) }, './?hotspots=0&dealer=0');
+  await openWith(page, { 'k3d.save2': save2With(300) }, './?hotspots=0&dealer=0&home=0'); // E5b: home also shows where each vehicle stands
   await startAtCar(page);
   expect(await k3d(page, (k) => k.play.dealer)).toBeNull();
   await expect(page.locator('#dealer-open')).toHaveCount(0);
