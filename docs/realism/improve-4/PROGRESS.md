@@ -67,3 +67,60 @@ Typecheck and the production build passed. All 780 unit tests passed, including 
 | `3630125f` | Twelve frames, four photo comparisons, eight blind sheets, keys and budget |
 
 phone A/B owed (routes A, C, E, F, G, K)
+
+## Parked car (`carfix`)
+
+The reviewed west airport kerb is now on by default. `?airportfix=0` restores the S3c kerb. `?carfix=0` independently restores the previous shared city car. Both flags appear in the lab registry.
+
+The hatchback, saloon and MPV keep their original deterministic placement, proportions and collision footprint. Four body stations taper the bumpers and form a shoulder across the doors. The roof narrows above graded blue-grey glazing. Each car has side mirrors, a dark wheel-well shape, an inset alloy hub and a terrain-following contact patch with upward normals. White, silver and grey predominate in the paint selection, with black, red, navy and maroon also represented. Cars continue to share the existing vertex-coloured material and mesh.
+
+| Triangles per car | Before | After |
+|---|---:|---:|
+| Low preset or far detail, 10-sided tyre | 94 | 120 |
+| High preset, near detail, 12-sided tyre | 94 | 124 |
+
+### Chunk budgets
+
+Each row covers a fully decorated chunk on the frozen production build. The draw columns count submitted draws from that chunk over one frame at its centre. The full JSON includes material batches and the bundle SHA-256. Small run-to-run variations in streamed detail are included in the totals. [Budget and method](cars/budget.json)
+
+| Place | Chunk | Low triangles, off → on | Change | Low draws, off → on | High triangles, off → on | Change | High draws, off → on |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Jalan Gambier | `-1_-1` | 46,506 → 47,390 | +1.90% | 16 → 16 | 56,664 → 57,684 | +1.80% | 40 → 40 |
+| The Spring | `5_9` | 53,537 → 58,633 | +9.52% | 14 → 14 | 72,087 → 77,967 | +8.16% | 40 → 40 |
+| The Spring | `5_10` | 38,920 → 39,544 | +1.60% | 13 → 13 | 61,138 → 61,858 | +1.18% | 40 → 40 |
+| The Spring | `6_9` | 25,113 → 25,199 | +0.34% | 12 → 12 | 46,691 → 46,691 | +0.00% | 38 → 38 |
+| Vivacity | `10_13` | 27,639 → 27,639 | +0.00% | 13 → 13 | 34,698 → 34,698 | +0.00% | 32 → 32 |
+| Saradise | `5_23` | 21,430 → 21,560 | +0.61% | 11 → 11 | 35,562 → 35,712 | +0.42% | 36 → 36 |
+| Saradise | `6_22` | 41,972 → 43,272 | +3.10% | 12 → 12 | 64,599 → 66,099 | +2.32% | 38 → 38 |
+| Saradise | `6_23` | 54,302 → 55,472 | +2.15% | 12 → 12 | 73,263 → 74,613 | +1.84% | 38 → 38 |
+| Saradise | `7_22` | 59,794 → 63,356 | +5.96% | 14 → 14 | 86,064 → 90,174 | +4.78% | 42 → 42 |
+| Saradise | `7_23` | 57,577 → 60,515 | +5.10% | 12 → 12 | 72,848 → 76,238 | +4.65% | 38 → 38 |
+| Airport | `-1_29` | 32,771 → 32,771 | +0.00% | 11 → 11 | 69,481 → 69,481 | +0.00% | 36 → 36 |
+| Airport | `-1_30` | 18,986 → 19,792 | +4.25% | 13 → 13 | 25,096 → 26,026 | +3.71% | 34 → 34 |
+| Airport | `-2_29` | 17,853 → 18,009 | +0.87% | 11 → 11 | 34,367 → 34,355 | -0.03% | 30 → 30 |
+| Airport | `-2_30` | 80,758 → 89,610 | +10.96% | 11 → 11 | 86,450 → 96,670 | +11.82% | 28 → 28 |
+
+The largest change on both presets was in the airport terminal and car-park chunk `-2_30`. Low grew 10.96% and High grew 11.82%. Each of the 14 chunks retained its material batch count and its submitted draw count on both presets.
+
+### Evidence and verification
+
+The comparison covers tour views 05, 10, 16, 17, 18 and 19, plus the close Jalan Gambier row. It includes 56 full-size frames, 28 labelled comparisons and 28 numbered blind pairs. The dimensions and both panels of all sheets were checked against the source frames. Scoring is reserved for the independent reviewer. [Labelled sheets and camera notes](cars/NOTES.md) · [Blind review](blind-3/README.md)
+
+The fixed glass reflection, flat wheel-well faces and approximate asphalt tint under each car remain modelling limits. The earlier airport reviewer also identified glossy vegetation, clean concrete and glass, and the ground colour as outstanding issues. The new car sheets have no independent verdict yet.
+
+Typecheck and the production build passed. All 781 unit tests passed in a serial run. The first concurrent run tripped the known U1.4 character-build timing assertion, which also passed in isolation. The car mesh regression checks the original geometry and colour hashes for the hatchback, saloon and MPV, along with the revised meshes' normals, footprints and triangle counts.
+
+All 33 targeted browser cases passed in Chromium Headless Shell. The seven requested suites accounted for 19 cases, and the other 14 covered parked-vehicle collisions, lane keeping, traffic, vehicle hire, taxi fares and touch gameplay. Native Microsoft Edge exited during startup and remains unverified. The GPS screenshots were restored after testing. Independent visual scoring and the physical-phone runs remain open.
+
+Local work started at `b2f3b387` in the writable checkout at `C:\New Project Kuching\.round4-cars`. The originally named worktree was read-only for this session.
+
+| Local commit | Change |
+|---|---|
+| `fdd6fe7a` | Enable the approved airport kerb by default |
+| `95dc7a3b` | Implement the shared parked-car model and flag |
+| `d4e8ffd5` | Reduce close wheel trim and pin the original three meshes. Frozen build used for comparisons |
+| `46dea6a5` | Correct the type of the geometry test fixture |
+| `1f6520b1` | Record the measured car and chunk budgets |
+| `43e55c81` | Save labelled and blind sheets, source frames and decoding keys |
+
+phone A/B owed for `airportfix` (routes A, C, E, F, G, K) and `carfix` (A, C, E, F, G, K)

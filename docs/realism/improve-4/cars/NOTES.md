@@ -18,6 +18,8 @@ The production build at `d4e8ffd5` was served by Vite preview. Each flag, qualit
 
 Desktop frames are 1024 × 768 pixels. Phone frames are 390 × 844 CSS pixels at 2× device scale, yielding 780 × 1688 images. The close camera stands at world X −133.4 m, Z −211.4 m facing the kerbside row. The [source frames](frames/) retain their original dimensions. The blind set contains all seven camera positions for each display and preset.
 
+View 10 at The Spring produced pixel-identical off/on images on Low for both desktop and phone. The independent captures registered 5,720 additional submitted triangles at that camera on each display, with the same draw count. The original tour camera and both pairs are included.
+
 ## Interpretation
 
 The wheel wells use dark faces behind the tyres, the glass reflection comes from a fixed vertex-colour gradient, and the contact patch blends to an estimated asphalt colour. These are visible approximations to assess in the close view and the more distant tour views. The prior airport review also flagged glossy shrubs, clean concrete and glass, and the yellow-green ground. Those observations precede the car comparison.
