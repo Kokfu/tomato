@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { getFlags } from '../../flags.ts';
 import { GB_SIGN, gbEnabled } from './gambier.ts';
 import { gambierSign } from './GambierRow.ts';
 import { CHUNK_SIZE } from '../config.ts';
@@ -26,6 +27,7 @@ const CREAM = 0xd9cfb6, GREY = 0xa39e94, DARK = 0x6b675f;
 const STEEL = 0xe9e9e4, CLOTH = [0xe2574c, 0x3d7fc9, 0xf2c53d, 0x4fae6d, 0xe98ab0, 0xf4f1e8, 0x7b58b0, 0xef8f3a, 0x2f9f9c, 0x243a6b];
 /** Car paint, weighted as Kuching's car parks are: white and silver most, then grey and black, a few colours. */
 const CAR_PAINT = [0xe8e8e4, 0xb9bcc0, 0x6d7176, 0x2a2c30, 0xa3262a, 0x2c4f8a, 0xc9b99a, 0xe8e8e4, 0x8d9499, 0x3f5d48, 0xeeeeea, 0xc4c7ca, 0xe4e3de];
+const PARK_PAINT = [0xecebe6, 0xc6c8c9, 0x888c90, 0xf1f0ea, 0xb5b9bd, 0x46494c, 0xd9dad6, 0x74797d, 0x292b2e, 0xa8adb0, 0xb03b37, 0x2d4059, 0x622e38, 0xe3e2dc];
 const KAPCAI_PAINT = [0xb3262b, 0x1f3f8f, 0x202226, 0xe8e6df, 0x1d6b4a];
 
 export function isIndiaChunk(data: { cx: number; cz: number }): boolean { return m5Enabled() && `${data.cx}_${data.cz}` === INDIA_KEY; }
@@ -355,13 +357,16 @@ const car3 = new THREE.Vector3(), carN = new THREE.Vector3();
 export function car(buf: GeoBuf, p: Parked, ox: number, oz: number, ctx: BuildContext): void {
   const g = ctx.height.sample(p.x, p.z) + 0.02, x = p.x - ox, z = p.z - oz, { tx, tz } = p;
   const S = CAR_SHAPES[CAR_SHAPE_PICK[(p.h >>> 4) % CAR_SHAPE_PICK.length]];
-  const paint = CAR_PAINT[p.h % CAR_PAINT.length], hl = 1.95 + ((p.h >>> 8) % 4) * 0.07 + (S === CAR_SHAPES[2] ? 0.1 : 0), hb = 0.84;
+  const revised = getFlags().carfix;
+  const palette = revised ? PARK_PAINT : CAR_PAINT;
+  const paint = palette[p.h % palette.length], hl = 1.95 + ((p.h >>> 8) % 4) * 0.07 + (S === CAR_SHAPES[2] ? 0.1 : 0), hb = 0.84;
   /** A point of the car: u along (-1 rear .. 1 front, times the half length), b across (metres, left positive), height. */
   const P = (u: number, b: number, h: number): number[] => [x + tx * u * hl - tz * b, g + h, z + tz * u * hl + tx * b];
   const mid = [x, g + 0.8, z];
   /** A flat polygon (convex, in order), lit by its own normal turned away from the car's middle. */
-  const face = (pts: number[][], hex: number, k = 1): void => {
-    c.setHex(hex).multiplyScalar(k);
+  const brightness = revised ? 0.94 + ((p.h >>> 12) % 13) * 0.01 : 1;
+  const face = (pts: number[][], hex: number, k = 1, upperGlass = false): void => {
+    c.setHex(hex).multiplyScalar(hex === paint ? k * brightness : k);
     carN.set(0, 0, 0);
     for (let i = 0; i < pts.length; i++) {
       const a = pts[i], b = pts[(i + 1) % pts.length];
@@ -371,42 +376,88 @@ export function car(buf: GeoBuf, p: Parked, ox: number, oz: number, ctx: BuildCo
     car3.set(0, 0, 0);
     for (const q of pts) { car3.x += q[0]; car3.y += q[1]; car3.z += q[2]; }
     car3.multiplyScalar(1 / pts.length);
-    if ((car3.x - mid[0]) * carN.x + (car3.y - mid[1]) * carN.y + (car3.z - mid[2]) * carN.z < 0) carN.negate();
+    const inward = (car3.x - mid[0]) * carN.x + (car3.y - mid[1]) * carN.y + (car3.z - mid[2]) * carN.z < 0;
+    if (inward) carN.negate();
     const i0 = buf.count;
-    for (const q of pts) buf.vert(q[0], q[1], q[2], carN.x, carN.y, carN.z, c);
-    for (let i = 1; i < pts.length - 1; i++) buf.tri(i0, i0 + i, i0 + i + 1);
+    for (let i = 0; i < pts.length; i++) {
+      const q = pts[i];
+      if (upperGlass) c.setHex(i < 2 ? 0x202c33 : 0x78909b).multiplyScalar(k);
+      buf.vert(q[0], q[1], q[2], carN.x, carN.y, carN.z, c);
+    }
+    for (let i = 1; i < pts.length - 1; i++) {
+      if (revised && inward) buf.tri(i0, i0 + i + 1, i0 + i);
+      else buf.tri(i0, i0 + i, i0 + i + 1);
+    }
   };
-  // the lower body: a side profile with chamfered nose and tail, extruded across the car
-  const low: [number, number][] = [[-1, 0.32], [1, 0.32], [1, S.nose], [0.93, S.belt], [-0.95, S.belt + 0.02], [-1, S.tail]];
-  for (const s of [-1, 1]) face(low.map(([u, h]) => P(u, s * hb, h)), paint, 0.97);
-  for (let i = 0; i < low.length; i++) {
-    const [u0, h0] = low[i], [u1, h1] = low[(i + 1) % low.length];
-    if (i === 0) continue; // the underside is not seen
-    face([P(u0, -hb, h0), P(u1, -hb, h1), P(u1, hb, h1), P(u0, hb, h0)], paint, h0 > 0.7 && h1 > 0.7 ? 1.04 : 1);
+  if (revised) {
+    // Four body stations taper both bumpers. The inset deck edge rolls the shoulder into the bonnet and boot.
+    const stations = [[-1, 0.68, S.tail], [-0.88, hb, S.belt + 0.02], [0.80, hb, S.belt], [1, 0.67, S.nose]];
+    for (let i = 1; i < stations.length; i++) {
+      const [a, w, h] = stations[i - 1], [b, v, j] = stations[i];
+      for (const s of [-1, 1]) {
+        // The shoulder creases along the doors and converges to one point on each bumper corner.
+        const loA = P(a, s * w, 0.29), loB = P(b, s * v, 0.29);
+        const topA = P(a, s * (w - 0.055), h), topB = P(b, s * (v - 0.055), j);
+        const shoulderA = i === 1 ? topA : P(a, s * w, h - 0.11);
+        const shoulderB = i === 3 ? topB : P(b, s * v, j - 0.11);
+        face([loA, loB, shoulderB, shoulderA], paint, 0.91);
+        const shoulder = [shoulderA, shoulderB];
+        if (i !== 3) shoulder.push(topB);
+        if (i !== 1) shoulder.push(topA);
+        face(shoulder, paint);
+      }
+      face([P(a, w - 0.055, h), P(b, v - 0.055, j), P(b, 0.055 - v, j), P(a, 0.055 - w, h)], paint, 1.04);
+    }
+    for (const [u, w, h] of [stations[0], stations[3]]) {
+      face([P(u, -w, 0.29), P(u, w, 0.29), P(u, w - 0.055, h), P(u, 0.055 - w, h)], paint, 0.86);
+    }
+  } else {
+    // the lower body: a side profile with chamfered nose and tail, extruded across the car
+    const low: [number, number][] = [[-1, 0.32], [1, 0.32], [1, S.nose], [0.93, S.belt], [-0.95, S.belt + 0.02], [-1, S.tail]];
+    for (const s of [-1, 1]) face(low.map(([u, h]) => P(u, s * hb, h)), paint, 0.97);
+    for (let i = 0; i < low.length; i++) {
+      const [u0, h0] = low[i], [u1, h1] = low[(i + 1) % low.length];
+      if (i === 0) continue; // the underside is not seen
+      face([P(u0, -hb, h0), P(u1, -hb, h1), P(u1, hb, h1), P(u0, hb, h0)], paint, h0 > 0.7 && h1 > 0.7 ? 1.04 : 1);
+    }
   }
   // the cabin: raked windscreen and rear glass, side glass, a painted roof, slightly narrower at the top
-  const [[uf, hf], [ut, ht], [ur, hr], [ub, hbk]] = S.cab, w0 = S.hw, w1 = S.top;
-  face([P(uf, -w0, hf), P(uf, w0, hf), P(ut, w1, ht), P(ut, -w1, ht)], GLASS);
-  face([P(ub, -w0, hbk), P(ub, w0, hbk), P(ur, w1, hr), P(ur, -w1, hr)], GLASS);
+  const [[uf, hf], [ut, ht], [ur, hr], [ub, hbk]] = S.cab, w0 = S.hw, w1 = revised ? S.top - 0.04 : S.top;
+  face([P(uf, -w0, hf), P(uf, w0, hf), P(ut, w1, ht), P(ut, -w1, ht)], GLASS, 1, revised);
+  face([P(ub, -w0, hbk), P(ub, w0, hbk), P(ur, w1, hr), P(ur, -w1, hr)], GLASS, 1, revised);
   face([P(ut, -w1, ht), P(ut, w1, ht), P(ur, w1, hr), P(ur, -w1, hr)], paint, 1.04);
   for (const s of [-1, 1]) {
-    face([P(uf, s * w0, hf), P(ub, s * w0, hbk), P(ur, s * w1, hr), P(ut, s * w1, ht)], GLASS, 1.25);
-    // A and C pillars along the side glass's front and rear edges, painted
-    const o = s * 0.012, d = 0.07;
-    face([P(uf, s * w0 + o, hf), P(uf - d, s * w0 + o, hf), P(ut - d, s * w1 + o, ht), P(ut, s * w1 + o, ht)], paint, 0.92);
-    face([P(ub, s * w0 + o, hbk), P(ub + d, s * w0 + o, hbk), P(ur + d, s * w1 + o, hr), P(ur, s * w1 + o, hr)], paint, 0.92);
+    face([P(uf, s * w0, hf), P(ub, s * w0, hbk), P(ur, s * w1, hr), P(ut, s * w1, ht)], GLASS, revised ? 0.88 : 1.25, revised);
+    if (revised) {
+      const mirror = P(uf - 0.08, s * 0.88, hf + 0.085);
+      face([P(uf - 0.14, s * 0.77, hf + 0.02), mirror, P(uf - 0.04, s * 0.81, hf + 0.14)], paint);
+      face([mirror, P(uf - 0.14, s * 0.77, hf + 0.02), P(uf - 0.15, s * 0.81, hf + 0.12)], 0x42484d);
+    }
+    if (!revised) {
+      // A and C pillars along the side glass's front and rear edges, painted
+      const o = s * 0.012, d = 0.07;
+      face([P(uf, s * w0 + o, hf), P(uf - d, s * w0 + o, hf), P(ut - d, s * w1 + o, ht), P(ut, s * w1 + o, ht)], paint, 0.92);
+      face([P(ub, s * w0 + o, hbk), P(ub + d, s * w0 + o, hbk), P(ur + d, s * w1 + o, hr), P(ur, s * w1 + o, hr)], paint, 0.92);
+    }
     // the pillar between the doors, painted
     const um = (uf + ub) / 2 + 0.05, ut2 = (ut + ur) / 2 + 0.05;
-    face([P(um - 0.025, s * (w0 + 0.01), hf + 0.02), P(um + 0.025, s * (w0 + 0.01), hf + 0.02), P(ut2 + 0.025, s * (w1 + 0.01), ht - 0.02), P(ut2 - 0.025, s * (w1 + 0.01), ht - 0.02)], paint, 0.9);
+    face([P(um - 0.025, s * (w0 + 0.01), hf + 0.02), P(um + 0.025, s * (w0 + 0.01), hf + 0.02), P(ut2 + 0.025, s * (w1 + 0.01), ht - 0.02), P(ut2 - 0.025, s * (w1 + 0.01), ht - 0.02)], revised ? 0x292e32 : paint, 0.9);
   }
   // front: head lights, grille, plate; rear: tail lights and plate (a hair proud of the body)
+  const lampWidth = revised ? 0.62 : 0.76, tailWidth = revised ? 0.63 : 0.78;
   const f = 1 + 0.006, r = -1 - 0.006;
   for (const s of [-1, 1]) {
-    face([P(f, s * 0.46, S.nose - 0.12), P(f, s * 0.76, S.nose - 0.12), P(f, s * 0.76, S.nose - 0.03), P(f, s * 0.46, S.nose - 0.03)], HEAD);
-    face([P(r, s * 0.5, S.tail - 0.1), P(r, s * 0.78, S.tail - 0.1), P(r, s * 0.78, S.tail), P(r, s * 0.5, S.tail)], TAIL);
+    if (revised) {
+      // Swept clear and red lenses in the body-coloured bumper line.
+      face([P(f, s * 0.35, S.nose - 0.09), P(f, s * lampWidth, S.nose - 0.02), P(f, s * lampWidth, S.nose - 0.14)], HEAD);
+      face([P(r, s * 0.39, S.tail - 0.08), P(r, s * tailWidth, S.tail - 0.02), P(r, s * tailWidth, S.tail - 0.16)], TAIL);
+      continue;
+    }
+    face([P(f, s * 0.46, S.nose - 0.12), P(f, s * lampWidth, S.nose - 0.12), P(f, s * lampWidth, S.nose - 0.03), P(f, s * 0.46, S.nose - 0.03)], HEAD);
+    face([P(r, s * 0.5, S.tail - 0.1), P(r, s * tailWidth, S.tail - 0.1), P(r, s * tailWidth, S.tail), P(r, s * 0.5, S.tail)], TAIL);
   }
   face([P(f, -0.4, 0.42), P(f, 0.4, 0.42), P(f, 0.4, S.nose - 0.14), P(f, -0.4, S.nose - 0.14)], GRILLE);
-  face([P(f + 0.002, -0.24, 0.36), P(f + 0.002, 0.24, 0.36), P(f + 0.002, 0.24, 0.47), P(f + 0.002, -0.24, 0.47)], PLATE);
+  if (!revised) face([P(f + 0.002, -0.24, 0.36), P(f + 0.002, 0.24, 0.36), P(f + 0.002, 0.24, 0.47), P(f + 0.002, -0.24, 0.47)], PLATE);
   face([P(r - 0.002, -0.24, 0.42), P(r - 0.002, 0.24, 0.42), P(r - 0.002, 0.24, 0.53), P(r - 0.002, -0.24, 0.53)], PLATE);
   // wheels: a tyre (octagon) and a hub on each side, proud of the body so they read in the arch
   for (const u of [0.66, -0.64]) for (const s of [-1, 1]) {
@@ -414,8 +465,42 @@ export function car(buf: GeoBuf, p: Parked, ox: number, oz: number, ctx: BuildCo
       const t = (k / n) * Math.PI * 2 + Math.PI / n;
       return P(u + (Math.cos(t) * rad) / hl, s * (hb + off), 0.31 + Math.sin(t) * rad);
     });
-    face(ring(0.31, 8, 0.012), TYRE);
-    face(ring(0.13, 6, 0.022), HUB);
+    if (!revised) {
+      face(ring(0.31, 8, 0.012), TYRE);
+      face(ring(0.13, 6, 0.022), HUB);
+      continue;
+    }
+    // The dark upper wheel well sits behind the tyre. Keep its lower edge above the road.
+    const arch = [[-0.36, 0.29], [-0.19, 0.62], [0.19, 0.62], [0.36, 0.29]];
+    face(arch.map(([d, y]) => P(u + d / hl, s * (hb + 0.001), y)), 0x202022);
+    const coarse = ctx.detail === 'low' || ctx.quality.name === 'low';
+    face(ring(0.30, coarse ? 10 : 12, 0.004), 0x303135);
+    const rim = ring(0.174, 5, 0.012);
+    const center = P(u, s * (hb + 0.006), 0.31);
+    // Wheel face slopes inward to the darker hub. Sidewall and lip share the existing material.
+    const nx = -s * tz, nz = s * tx;
+    c.setHex(0x45494f);
+    const hub = buf.vert(center[0], center[1], center[2], nx, 0, nz, c);
+    for (const pt of rim) {
+      c.setHex(0xb2b5b7);
+      buf.vert(pt[0], pt[1], pt[2], nx, 0, nz, c);
+    }
+    for (let i = 0; i < rim.length; i++) {
+      const a = hub + 1 + i, b = hub + 1 + (i + 1) % rim.length;
+      if (s > 0) buf.tri(hub, a, b); else buf.tri(hub, b, a);
+    }
+  }
+  if (revised) {
+    // Follow the parking surface on slopes. The outer vertices approximate the surrounding asphalt.
+    const shadowVertex = (u: number, b: number, hex: number) => {
+      const [px, , pz] = P(u, b, 0);
+      c.setHex(hex);
+      return buf.vert(px, ctx.height.sample(px + ox, pz + oz) + 0.065, pz, 0, 1, 0, c);
+    };
+    const middle = shadowVertex(0, 0, 0x272729);
+    const corners = [[-0.93, -0.83], [0.93, -0.83], [0.93, 0.83], [-0.93, 0.83]];
+    const edge = corners.map(([u, b]) => shadowVertex(u, b, 0x595958));
+    for (let i = 0; i < edge.length; i++) buf.triUp(middle, edge[i], edge[(i + 1) % edge.length]);
   }
 }
 

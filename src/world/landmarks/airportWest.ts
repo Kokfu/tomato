@@ -75,13 +75,15 @@ export function drawWestKerb(buf: GeoBuf, data: ChunkData, ctx: BuildContext): v
   const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE;
   const m = new Model(buf);
   for (const c of WEST_PICKUP_CARS) {
-    const pad: V3[] = [];
-    for (let i = 0; i < 10; i++) {
-      const u = Math.cos(i * Math.PI / 5) * 2.05, v = Math.sin(i * Math.PI / 5) * 0.89;
-      const x = c.x + u * c.tx - v * c.tz, z = c.z + u * c.tz + v * c.tx;
-      pad.push([x - ox, ctx.height.sample(x, z) + 0.025, z - oz]);
+    if (!getFlags().carfix) {
+      const pad: V3[] = [];
+      for (let i = 0; i < 10; i++) {
+        const u = Math.cos(i * Math.PI / 5) * 2.05, v = Math.sin(i * Math.PI / 5) * 0.89;
+        const x = c.x + u * c.tx - v * c.tz, z = c.z + u * c.tz + v * c.tx;
+        pad.push([x - ox, ctx.height.sample(x, z) + 0.025, z - oz]);
+      }
+      m.poly(pad, contact);
     }
-    m.poly(pad, contact);
     car(buf, { ...c, kind: 'car', h: c.seed }, ox, oz, ctx);
   }
   const point = (t: number, s: number, h: number): V3 => {
