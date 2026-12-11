@@ -17,6 +17,8 @@ import { BUS_COMPANIES, BUS_ORIGINS, ECON, SHUTTLE_TO, busNow, fareFor, meter, t
 async function openSentral(page: Page): Promise<void> {
   await page.keyboard.press('KeyT');
   await page.locator('#ph-app-jobs').click();
+  // (the E6/E7 integration: airport, Kuching Sentral, tours and time trials are on the "More work" screen)
+  await page.locator('#ph-more-work').click();
   await page.locator('#ph-sentral').click();
   await expect(page.locator('#phone .ph-title')).toHaveText('Kuching Sentral');
 }
@@ -64,6 +66,8 @@ test.describe('E11b work at Kuching Sentral', () => {
     for (const x of w) if (!x.shuttle) expect(['flats', 'terrace']).toContain(x.group);
     await page.keyboard.press('KeyT');
     await page.locator('#ph-app-jobs').click();
+    // (the E6/E7 integration: airport, Kuching Sentral, tours and time trials are on the "More work" screen)
+    await page.locator('#ph-more-work').click();
     await expect(page.locator('#ph-sentral .ph-sub')).toHaveText(/^3 passengers waiting · \d:\d\d left$/);
     await page.locator('#ph-sentral').click();
     await expect(page.locator('#ph-buses .ph-flight.landed')).toHaveText(new RegExp(`^From ${bus.from} · in · 3 waiting for a taxi · \\d:\\d\\d left$`));
@@ -205,6 +209,8 @@ test.describe('E11b work at Kuching Sentral', () => {
     await expect(page.locator('#toast')).not.toContainText('is in at Kuching Sentral');
     await page.keyboard.press('KeyT');
     await page.locator('#ph-app-jobs').click();
+    // (the E6/E7 integration: airport, Kuching Sentral, tours and time trials are on the "More work" screen)
+    await page.locator('#ph-more-work').click();
     await expect(page.locator('#ph-sentral .ph-sub')).toHaveText(/^2 passengers waiting · \d:\d\d left · needs a car with a boot$/);
     await page.locator('#ph-sentral').click();
     await expect(page.locator('#ph-sentral-block')).toHaveText('Bags and a kapcai do not mix: bus passengers ride in a car with a boot.');
@@ -230,8 +236,11 @@ test.describe('E11b work at Kuching Sentral', () => {
     await toRank(page);
     await page.keyboard.press('KeyT');
     await page.locator('#ph-app-jobs').click();
+    // (the E6/E7 integration: airport, Kuching Sentral, tours and time trials are on the "More work" screen)
+    await page.locator('#ph-more-work').click();
     await expect(page.locator('#ph-airport')).toBeVisible();
     await expect(page.locator('#ph-sentral')).toHaveCount(0);
+    await page.locator('#phone .ph-back').click();
     await page.locator('#ph-delivery').click();
     await expect(page.locator('.ph-offer').first()).toBeVisible({ timeout: 30_000 });
     expect(await k3d(page, (k) => k.play.offersShown.some((o: any) => o.parcel))).toBe(false);

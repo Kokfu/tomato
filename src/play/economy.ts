@@ -97,6 +97,10 @@ const SPEC = {
     waitSeconds: num(10, 1200), tripMin: num(80, 20_000), tripMax: num(80, 20_000), stretch: num(1, 5), tries: count, shuttleShare: share,
     nearM: num(50, 20_000), rankM: num(5, 200), parcelM: num(50, 20_000), parcelTripMin: num(80, 20_000), parcelTripMax: num(80, 20_000),
   },
+  // E6a: courier rounds (src/play/courier.ts). Rounds start at the depots within `nearM` of the player (straight line),
+  // their drops `dropMinM`-`dropMaxM` from the depot and at least `spacingM` from each other, the whole round at most
+  // `roundMaxM` by road; `tries` sets of drops tried a round
+  courier: { nearM: num(100, 20_000), dropMinM: num(50, 20_000), dropMaxM: num(100, 20_000), spacingM: num(0, 5000), roundMaxM: num(500, 50_000), tries: count },
   fuel: {
     hatch: tank, kapcai: tank, pickup: tank, taxi: tank, saloon: tank, suv: tank,
     lowShare: num(0.01, 0.9), limpKmh: num(2, 30), forecourtM: num(5, 120), hireMin: share, hireMax: share,
@@ -132,9 +136,31 @@ const SPEC = {
     doorM: num(5, 200), graceDays: count, wakeHour: num(4, 12), bedHour: num(12, 24), bringBase: price, bringPerKm: price,
   },
   fines: { redLight: price, oneWay: price, lateFactor: factor, dueDays: count },
-  photo: { landmark: price, artwork: price, setBonus: price },
-  trials: { entry: price, bronze: price, silver: price, gold: price, repeatGold: price },
+  // E6b: the photo hunt (src/play/photo.ts): a landmark, a set of them, a small set (`nightShots` landmarks shot at night,
+  // `nightFrom`-`nightTo`, `rainShots` in rain of `rainFrom` or more); a landmark counts within `frameDeg` (plus its own
+  // size) of the frame's centre and no nearer than `nearM` (each landmark's farthest is in photo.ts)
+  photo: { landmark: price, artwork: price, setBonus: price, smallSetBonus: price, nightShots: count, rainShots: count, nightFrom: hour, nightTo: hour, rainFrom: share, frameDeg: num(2, 60), nearM: num(0, 50) },
+  // E7: time trials (src/play/trials.ts). Medal times are a course's length at `bronzePace` / `silverPace` / `goldPace` m/s;
+  // a run over `limitFactor` times the bronze time is over. Checkpoints every `checkpointM` or so, passed within `reachM`;
+  // a run starts within `startM` of the start after a `countdown`; the ghost is sampled `ghostHz` a second, at most `ghostMax`
+  trials: {
+    entry: price, bronze: price, silver: price, gold: price, repeatGold: price,
+    bronzePace: num(2, 40), silverPace: num(2, 40), goldPace: num(2, 40), limitFactor: num(1.1, 5),
+    checkpointM: num(50, 2000), reachM: num(4, 40), startM: num(5, 100), countdown: num(0, 10), ghostHz: num(1, 30), ghostMax: num(10, 5000),
+  },
   ferry: { perPassenger: price, passengersMin: count, passengersMax: count },
+  // E6c: the tour guide (src/play/tour.ts). Up to `offers` tours from hotels within `hotelM` of the player; a tour
+  // visits `fares.tour.stops` landmarks within `sightM` of its hotel, no two within `apartM`, on a loop of `tripMin`-
+  // `tripMax` road metres (`tries` draws a hotel). Its fare is `fares.tour.base` + `perKm` a km of the loop (tapered),
+  // `fares.tour.perStop` a stop made and `allStops` when every stop was made. A stop is made by standing within `reachM`
+  // of the tour stop, slower than `stopSpeed` m/s, for `stopSeconds`; the par allows `stopSlack` more a stop. The stops
+  // (tourStops.json, tools/dev/tour-stops.ts) are `minView`-`maxView` metres from their landmark (`maxViewFar` for the
+  // big ones seen across the river)
+  tour: {
+    offers: count, hotelM: num(50, 20_000), sightM: num(100, 20_000), apartM: num(0, 2000), tripMin: num(80, 50_000), tripMax: num(80, 50_000), tries: count,
+    perKm: price, allStops: price, stopSeconds: num(1, 60), stopSlack: num(0, 120), reachM: num(4, 60), stopSpeed: num(0.1, 3),
+    minView: num(5, 500), maxView: num(20, 1000), maxViewFar: num(20, 1000),
+  },
   upkeep: { roadTax: price, daysPerWeek: count },
   unlocks: { expressJobs: count, cargoJobs: count, courierJobs: count, tourRating: stars, tourRides: count, tourPhotos: count, houseWeeksRentPaid: count },
 } satisfies Group;
@@ -169,6 +195,8 @@ export function parseEconomy(data: unknown): Economy {
   check(e.cargo.dawnTripMin < e.cargo.dawnTripMax, 'cargo.dawnTripMin must be less than dawnTripMax');
   check(e.cargo.maxUnits * Math.max(e.cargo.engineLoss, e.cargo.brakeLoss) <= 0.5, 'a full load may take at most half the engine or the brakes');
   check(fares.courier.dropsMin <= fares.courier.dropsMax, 'a courier round has at least as many drops at most as at least');
+  check(e.courier.dropMinM < e.courier.dropMaxM, 'courier.dropMinM must be less than dropMaxM');
+  check(fares.courier.dropsMax <= 12, 'a courier round has at most 12 drops (a saved round is read with up to 12)');
   check([surge.rain, surge.night, surge.rush, surge.nearHotelsAndMalls].every((f) => f <= surge.max), 'no single surge factor may pass surge.max');
   check(surge.rainShortCap <= surge.max, 'surge.rainShortCap must not pass surge.max');
   check(surge.morningRushFrom < surge.morningRushTo && surge.morningRushTo <= surge.eveningRushFrom && surge.eveningRushFrom < surge.eveningRushTo, 'the morning rush must come before the evening rush, each ending after it begins');
@@ -184,6 +212,7 @@ export function parseEconomy(data: unknown): Economy {
   check(hot.closing <= surge.max, 'the closing surge must not pass surge.max');
   check(hot.downpourRain >= surge.rainFrom, 'a downpour is rain that already raises the surge (hotspots.downpourRain >= surge.rainFrom)');
   check(trials.bronze <= trials.silver && trials.silver <= trials.gold, 'medals must pay more the better they are');
+  check(trials.bronzePace < trials.silverPace && trials.silverPace < trials.goldPace, 'a better medal must need a faster pace (trials.bronzePace < silverPace < goldPace)');
   check(ferry.passengersMin <= ferry.passengersMax, 'ferry.passengersMin must not pass passengersMax');
   check(paint.outfitMin <= paint.outfitMax, 'paint.outfitMin must not pass outfitMax');
   check(fuel.hireMin <= fuel.hireMax, 'fuel.hireMin must not pass hireMax');
@@ -202,6 +231,10 @@ export function parseEconomy(data: unknown): Economy {
   check(sen.tripMin < sen.tripMax && sen.parcelTripMin < sen.parcelTripMax, 'each Sentral trip range must run from short to long');
   check(bus.dawnFromHour < bus.dawnToHour, 'the dawn bus fares must end after they begin');
   check(bus.shuttle <= zones.zoneA, 'the airport shuttle from Kuching Sentral may not cost more than the airport queue\'s zone A fare');
+  const tour = e.tour;
+  check(tour.tripMin < tour.tripMax, 'tour.tripMin must be less than tripMax');
+  check(tour.minView < tour.maxView && tour.maxView <= tour.maxViewFar, 'tour stops: minView < maxView <= maxViewFar');
+  check(e.photo.smallSetBonus <= e.photo.setBonus, 'a night or rain set may not pay more than a set of landmarks');
   check(Math.max(...Object.values(e.dealer.car)) === 1 && Math.max(...Object.values(e.dealer.moto)) === 1, 'every dealer must stock at least one kind (a share of 1 in dealer.car and dealer.moto)');
   return e;
 }

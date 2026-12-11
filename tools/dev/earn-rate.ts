@@ -29,6 +29,21 @@
 // meter (x1.2 at dawn), the wait for a bus (`busWait`: none while a bus's passengers still wait at the rank) in place of
 // the approach; the rank as a loop with the empty drive back (`sentralLoop`); the airport shuttle; bus parcels from the
 // counter; the income shares with Sentral among the fares; and the progression with Sentral fares in the hatchback.
+// E6a: courier rounds (`sampleCourierOffers`): rounds of 3-5 parcels from the post offices and depots near the six
+// places (and from the bus parcel counter at Kuching Sentral, the player at the rank), the legs driven in the GPS's
+// order at road-class speeds with `DROP_STOP` seconds at each drop after the first; the rate against the other kinds,
+// the income shares with courier rounds among deliveries and express, and the progression with them in every stage.
+// E6c: tours (`sampleTourOffers`): from hotels near the six places, three landmarks with tour stops and back to the hotel,
+// each loop's legs at road-class speeds and each stop held `tour.stopSeconds` (+ `HOLD_EXTRA` to slow down and pull in);
+// paid with every stop made and the bonus (and with one stop skipped, to see what the bonus is worth); the route searches
+// a Tours screen costs; and the income shares with tours beside cargo (section 3's "pickup cargo, tours, tambang").
+// E6b: the photo hunt (`photoHunt`): every public landmark photographed once, driven to in nearest-first order by road
+// from the Waterfront, `PHOTO_SECONDS` a shot, the sets' bonuses as they complete; a shot as a hop to the nearest other
+// landmark; and the whole hunt (one-off) against the earnings of section 3's curve.
+// E7: time trials (`trialRuns`): each course's run time at road-class speeds, at the roads' limits and at the pace the
+// e2e driver measured (`TRIAL_PACE`), the medal each wins, the drive to its start from the six places; the medals as a
+// one-off (all nine, `trialLadder`) against the other kinds' median, their share of the first 20 hours' earnings on the
+// path, and the repeat gold that costs more than it pays (a sink).
 // No browser: the same offers come out of the same data and tuning file, so two builds can be compared exactly.
 // tests/unit/economy-sim.test.ts holds the result to the plan's curve; E1b adds the rates on hire (play-hire.test.ts).
 // Usage: node tools/dev/earn-rate.ts [out.json]
@@ -58,10 +73,15 @@ import { makeExpressOffers } from '../../src/play/express.ts';
 import { conditionAfter, makeCargoOffers } from '../../src/play/cargo.ts';
 import type { CargoGroup } from '../../src/play/sites.ts';
 import type { DriveKind } from '../../src/vehicle/VehiclePhysics.ts';
+import { buildCourse, COURSES, medalOf } from '../../src/play/trials.ts';
+import type { Course, Medal } from '../../src/play/trials.ts';
 import { houseNeeds } from '../../src/play/home.ts';
 import { flightGap, KERB, passengerOffer, transferOffers, ZONES } from '../../src/play/airport.ts';
 import type { Zone } from '../../src/play/airport.ts';
-import { busGap, parcelOffer, passengersOf, RANK, requestOffer } from '../../src/play/sentral.ts';
+import { busGap, parcelOffer, passengersOf, PARCEL_COUNTERS, RANK, requestOffer } from '../../src/play/sentral.ts';
+import { COURIER_TO, makeCourierOffers, roundTime } from '../../src/play/courier.ts';
+import { sightsOf, tourOffers } from '../../src/play/tour.ts';
+import { collect, emptyAlbum, photoTargets, setViews } from '../../src/play/photo.ts';
 
 /**
  * What is assumed about the player (test settings, not prices). `speed` is E0's flat speed, kept to compare with;
@@ -156,6 +176,37 @@ export function sampleExpressOffers(): TimedOffer[] {
   return out;
 }
 
+/** E6c: seconds to slow down, pull in and move off at each tour stop, on top of the hold. */
+export const HOLD_EXTRA = 8;
+const TOUR_SEEDS = Array.from({ length: 10 }, (_, k) => k + 1);
+/** E6c: a tour as sampled: `seen` the stops made (all, unless a skip is simulated). */
+export interface TourSample extends TimedOffer { seen?: number }
+
+/**
+ * E6c: tours from the hotels near the six places, ten seeds each (a Tours screen each): the approach to the hotel and
+ * the loop's legs at road-class speeds, each stop held `tour.stopSeconds` + `HOLD_EXTRA`. `searches`: the route searches
+ * of each screen (the phone's cost of opening it).
+ */
+export function sampleTourOffers(): { offers: TourSample[]; screens: number; searches: number[] } {
+  const { landmarks, sites, road } = loadWorld(), out: TourSample[] = [], searches: number[] = [];
+  const sights = sightsOf(landmarks), hold = tuning('tour').stopSeconds + HOLD_EXTRA;
+  for (const id of FROM_PLACES) {
+    const at = landmarks.find((l) => l.id === id);
+    if (!at) throw new Error(`no landmark ${id}`);
+    for (const seed of TOUR_SEEDS) {
+      let n = 0;
+      const list = tourOffers(sites, sights, at.x, at.z, { rand: rng(seed), nextId: 1, road: (ax, az, bx, bz) => { n++; return road(ax, az, bx, bz)?.length ?? null; } });
+      searches.push(n);
+      for (const o of list) {
+        let legs = 0, x = o.from.x, z = o.from.z;
+        for (const s of [...o.stops!, o.to]) { legs += road(x, z, s.x, s.z)!.seconds; x = s.x; z = s.z; }
+        out.push({ ...o, approachSeconds: road(at.x, at.z, o.from.x, o.from.z)!.seconds, tripSeconds: legs + o.stops!.length * hold, screen: `${id}:${seed}` });
+      }
+    }
+  }
+  return { offers: out, screens: FROM_PLACES.length * TOUR_SEEDS.length, searches };
+}
+
 /** E4b: a game hour outside the dawn market run, and one inside it. */
 export const MIDDAY = 12, DAWN = 6;
 
@@ -194,7 +245,7 @@ export function incomeWithCargo(delivery: Rate, express: Rate, taxi: Rate, ride:
 /** `rating`: the passenger rating the taxi fares and rides are offered at (E3b; default the starting rating). */
 export function sampleOffers(rating: number = tuning('rating').start): Record<JobKind, TimedOffer[]> {
   const { landmarks, sites, hotels, malls, road } = loadWorld();
-  const out: Record<JobKind, TimedOffer[]> = { delivery: [], taxi: [], ride: [], express: [], cargo: [], airport: [], sentral: [] };
+  const out: Record<JobKind, TimedOffer[]> = { delivery: [], taxi: [], ride: [], express: [], cargo: [], airport: [], sentral: [], courier: [], tour: [] };
   for (const id of FROM_PLACES) {
     const at = landmarks.find((l) => l.id === id);
     if (!at) throw new Error(`no landmark ${id}`);
@@ -249,6 +300,8 @@ export function earningRate(offers: Offer[], crashEvery = PLAYER.crashEvery, sim
       offer: levelOffer({ ...o }, level), stage: 'dropoff' as const, time: tripSeconds(o), crashes: crash ? 1 : 0,
       // (E4b: the knock costs a load its share of the pay)
       ...(o.kind === 'cargo' ? { condition: crash ? conditionAfter(1, damageFrom(PLAYER.crashSpeed)) : 1 } : {}),
+      // (E6c: a tour's stops made, all of them unless the sample says how many: `TourSample.seen`)
+      ...(o.kind === 'tour' ? { at: o.stops?.length ?? 0, seen: (o as Partial<TourSample>).seen ?? o.stops?.length ?? 0 } : {}),
     };
     const p = payout(job, streakOn ? streak : 0), pay = p.total;
     if (p.streak > 0) streaked++;
@@ -546,6 +599,58 @@ export function incomeWithSentral(delivery: Rate, express: Rate, taxi: Rate, rid
   return { deliveriesAndExpress: pct(a), fares: pct(b), cargo: pct(c), airportOfFares: ofFares(airport), sentralOfFares: ofFares(sentral) };
 }
 
+/** E6a: seconds at each drop of a courier round after the first (the first is in `PLAYER.stopSeconds`, with the menus). */
+export const DROP_STOP = 10;
+
+/**
+ * E6a: courier rounds as the phone offers them, from the six places (three seeds each), or (`counter`) from the bus
+ * parcel counter at Kuching Sentral with the player at the rank. Each round's legs are timed at road-class speeds in the
+ * GPS's order (the plan's), with `DROP_STOP` seconds at each drop after the first in the trip's time (the round's clock
+ * runs through them).
+ */
+export function sampleCourierOffers(counter = false): TimedOffer[] {
+  const { landmarks, sites, services, road } = loadWorld(), out: TimedOffer[] = [];
+  const as = (group: CargoGroup): Site[] => (services.byGroup.get(group as never) ?? []).map((q) => ({ x: q.x, z: q.z, group, street: q.street }));
+  const places = { sources: counter ? PARCEL_COUNTERS : as('courier'), drops: [...as('flats'), ...as('terrace'), ...sites.filter((s) => COURIER_TO.includes(s.group))] };
+  const length = (ax: number, az: number, bx: number, bz: number) => road(ax, az, bx, bz)?.length ?? null;
+  const starts = counter ? [{ id: 'rank', x: RANK.x, z: RANK.z }] : FROM_PLACES.map((id) => { const at = landmarks.find((l) => l.id === id); if (!at) throw new Error(`no landmark ${id}`); return { id, x: at.x, z: at.z }; });
+  for (const at of starts) {
+    for (const seed of counter ? SENTRAL_SEEDS.slice(0, 12) : SEEDS) {
+      for (const o of makeCourierOffers(places, at.x, at.z, { rand: rng(seed), road: length, nextId: seed })) {
+        let legs = 0, px = o.from.x, pz = o.from.z;
+        for (const d of o.drops!) { legs += road(px, pz, d.x, d.z)!.seconds; px = d.x; pz = d.z; }
+        out.push({ ...o, approachSeconds: road(at.x, at.z, o.from.x, o.from.z)!.seconds, tripSeconds: legs + (o.drops!.length - 1) * DROP_STOP, screen: `${at.id}:${seed}` });
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * E6a: section 3's sources with courier rounds among deliveries and express (35 %; a third of that time each), fares
+ * (taxi, ride, airport and Sentral, as E11b) and cargo.
+ */
+export function incomeWithCourier(delivery: Rate, express: Rate, courier: Rate, taxi: Rate, ride: Rate, cargo: Rate, airport: number, sentral: number): { deliveriesAndExpress: number; fares: number; cargo: number; courierOfDeliveries: number } {
+  const a = (delivery.perMinute + express.perMinute + courier.perMinute) / 3, b = (taxi.perMinute + ride.perMinute + airport + sentral) / 4, c = cargo.perMinute, all = a + b + c;
+  const pct = (v: number) => Math.round((v / all) * 1000) / 10;
+  return { deliveriesAndExpress: pct(a), fares: pct(b), cargo: pct(c), courierOfDeliveries: Math.round((courier.perMinute / 3 / a) * 1000) / 10 };
+}
+
+/**
+ * The E6/E7 integration: section 3's three working sources with every repeatable kind built so far, a player spending
+ * equal time on the three groups and, within a group, on each kind: deliveries, express and courier rounds (35 %), fares
+ * (taxi, ride, the airport queue's loop and the Sentral rank's loop; 35 %), and cargo with tours (25 %; tambang is not in
+ * the game). `within`: each kind's share of everything, the same minutes on each of its group's kinds.
+ */
+export function incomeAll(r: { delivery: number; express: number; courier: number; taxi: number; ride: number; airport: number; sentral: number; cargo: number; tour: number }) {
+  const groups = { deliveriesAndExpress: ['delivery', 'express', 'courier'], fares: ['taxi', 'ride', 'airport', 'sentral'], cargoAndTours: ['cargo', 'tour'] } as const;
+  const mean = (ks: readonly (keyof typeof r)[]) => ks.reduce((a, k) => a + r[k], 0) / ks.length;
+  const g = Object.fromEntries(Object.entries(groups).map(([n, ks]) => [n, mean(ks)])) as Record<keyof typeof groups, number>;
+  const all = g.deliveriesAndExpress + g.fares + g.cargoAndTours, pct = (v: number) => Math.round((v / all) * 1000) / 10;
+  const within = Object.fromEntries(Object.values(groups).flatMap((ks) => ks.map((k) => [k, pct(r[k] / ks.length)])));
+  return { deliveriesAndExpress: pct(g.deliveriesAndExpress), fares: pct(g.fares), cargoAndTours: pct(g.cargoAndTours), target: { deliveriesAndExpress: 35, fares: 35, cargoAndTours: 25 }, within };
+}
+
 /** E5a: a stage of play: the kinds of job taken in turn, each in the vehicle it needs, and what is left a minute. */
 export interface Stage { kinds: string[]; gross: number; net: number }
 
@@ -629,6 +734,103 @@ export function homeProgression(p: ReturnType<typeof progression>) {
     },
     // section 3's curve: a room within the first hour, a terrace house to rent by five hours, the house bought at 15-20 hours
     plan: { roomBy: 60, terraceBy: 300, houseBy: [900, 1200] },
+  };
+}
+
+/** E6b: a stop to photograph a landmark (s): park or stop, step out, aim and press the shutter. */
+export const PHOTO_SECONDS = 30;
+/**
+ * E6b: the photo hunt. The whole hunt: from the Waterfront, drive by road to the nearest landmark not yet photographed,
+ * `PHOTO_SECONDS` there (none when the car already stands within `reach` of its farthest shot: 0, driven to each; 0.75,
+ * shot from afar where the band allows), until all are in; paid as the game
+ * pays (photo.ts `collect`: each landmark once, each set's bonus when it completes; the night and rain sets, which
+ * depend on the hour and the weather, are left out). The hop: one shot taken by driving to the nearest other landmark.
+ */
+export function photoHunt(median: number, reach = 0) {
+  const w = loadWorld(), p = tuning('photo');
+  const targets = photoTargets(w.landmarks), known = targets.map((t) => t.id);
+  const album = emptyAlbum(), legs: { id: string; seconds: number; paid: number }[] = [];
+  const start = w.landmarks.find((l) => l.id === 'waterfront')!;
+  let at = { x: start.x, z: start.z }, left = targets.slice();
+  const unreachable: string[] = [];
+  while (left.length) {
+    let best: { t: (typeof targets)[number]; s: number } | null = null;
+    for (const t of left) {
+      // (`reach`: a landmark within that share of its farthest shot is photographed from where the car stands; one that no
+      // road reaches, the bridge and the DUN, from within three quarters of it, from the Waterfront. Sight lines are not tested here)
+      const d = Math.hypot(t.x - at.x, t.z - at.z), road = d <= t.far * reach ? null : w.road(at.x, at.z, t.x, t.z);
+      const r = d <= t.far * reach || d < 1 ? { seconds: 0 } : road ?? (d <= t.far * 0.75 ? { seconds: 0 } : null);
+      if (r && (!best || r.seconds < best.s)) best = { t, s: r.seconds };
+    }
+    if (!best) { unreachable.push(...left.map((t) => t.id)); break; }
+    const got = collect(album, best.t.id, { night: false, rain: false }, known);
+    legs.push({ id: best.t.id, seconds: Math.round(best.s + PHOTO_SECONDS), paid: got.paid });
+    at = { x: best.t.x, z: best.t.z };
+    left = left.filter((t) => t !== best!.t);
+  }
+  const total = legs.reduce((a, l) => a + l.paid, 0), seconds = legs.reduce((a, l) => a + l.seconds, 0);
+  const half = Math.ceil(legs.length / 2), rate = (ls: typeof legs) => round(ls.reduce((a, l) => a + l.paid, 0) / (ls.reduce((a, l) => a + l.seconds, 0) / 60));
+  const hops = targets.map((t) => {
+    let s = Infinity;
+    for (const u of targets) if (u !== t) { const r = w.road(t.x, t.z, u.x, u.z); if (r) s = Math.min(s, r.seconds); }
+    return Number.isFinite(s) ? p.landmark / ((s + PHOTO_SECONDS) / 60) : null;
+  }).filter((v): v is number => v !== null);
+  const sets = setViews(album, known);
+  return {
+    landmarks: targets.length, shot: legs.length, unreachable, photoSeconds: PHOTO_SECONDS,
+    prices: { landmark: p.landmark, setBonus: p.setBonus, smallSetBonus: p.smallSetBonus },
+    hunt: { paid: total, minutes: round(seconds / 60), perMinute: rate(legs), firstHalf: rate(legs.slice(0, half)), secondHalf: rate(legs.slice(half)), vsMedian: round(rate(legs) / median) },
+    setsPaid: sets.filter((s) => s.paid).map((s) => s.id), smallSetsLeft: round(sets.filter((s) => !s.paid).reduce((a, s) => a + s.bonus, 0)),
+    hop: { median: round(median_(hops)), vsMedian: round(median_(hops) / median), min: round(Math.min(...hops)), max: round(Math.max(...hops)) },
+    // one-off: the whole hunt (with the night and rain sets) against section 3's earnings at 1 hour (RM 150-200) and 15-20 hours (RM 4,000+)
+    oneOff: { all: total + sets.filter((s) => !s.paid).reduce((a, s) => a + s.bonus, 0), ofFirstHour: round((total + p.smallSetBonus * 2) / 175), of20Hours: round((total + p.smallSetBonus * 2) / 4000) },
+    order: legs,
+  };
+}
+const median_ = (v: number[]): number => { const s = [...v].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
+/**
+ * E7: the pace (m/s, rest to rest) the e2e driver kept round Padang Merdeka in the player's hatchback, cruising at 13 m/s
+ * and slowing to 6 for corners (tests/e2e/econ-e7.spec.ts, run 1: 1,336 m in 115.6 s): a keen player's run.
+ */
+export const TRIAL_PACE = 11.6;
+
+/**
+ * E7: each course as the game builds it: its length, medal times and the drive to its start (median road seconds from
+ * the six places); a run's time at road-class speeds (`ROAD_SPEED`, the careful player of the other kinds), at the
+ * roads' limits (`ROAD_LIMIT`) and at `TRIAL_PACE`, and the medal each wins. (A run's time at road speeds is its length
+ * over the length-weighted mean speed of its edges.)
+ */
+export function trialRuns(): { id: string; length: number; times: Course['times']; approach: number; runs: Record<'road' | 'limit' | 'keen', { seconds: number; medal: Medal }> }[] {
+  const { graph, road } = loadWorld(), places = FROM_PLACES.map((id) => world!.landmarks.find((l) => l.id === id)).filter((l) => !!l);
+  return COURSES.map((def) => {
+    const c = buildCourse(graph, def);
+    if (!c) throw new Error(`no course ${def.id}`);
+    const at = (speed: (e: number) => number) => { let len = 0, time = 0; for (const e of c.edges) { len += graph.elen[e]; time += graph.elen[e] / speed(e); } return (c.length * time) / len; };
+    const run = (seconds: number) => ({ seconds: Math.round(seconds * 10) / 10, medal: medalOf(seconds, c.times) });
+    const approach = median(places.map((l) => road(l.x, l.z, c.start.x, c.start.z)?.seconds ?? Infinity));
+    return {
+      id: c.id, length: Math.round(c.length), times: c.times, approach: Math.round(approach),
+      runs: { road: run(at((e) => ROAD_SPEED[graph.typeOf(e)] ?? OTHER_SPEED)), limit: run(at((e) => ROAD_LIMIT[graph.typeOf(e)] ?? 8.3)), keen: run(c.length / TRIAL_PACE) },
+    };
+  });
+}
+
+/**
+ * E7: the medals as money. `oneGold`: every course's gold in one run each (a first gold pays every tier), the least play
+ * that wins all nine; `threeTries`: bronze, silver and gold in a run each, three entries a course. Minutes: the drive to
+ * each start, the count-down, the run (at the medal's time) and `PLAYER.stopSeconds` a run. `share`: the nine medals'
+ * prizes as a part of what the path earns in the curve's first 20 hours (section 3: photos and trial medals 5 %).
+ * `repeat`: what a gold again pays less its entry (negative: a sink).
+ */
+export function trialLadder(runs: ReturnType<typeof trialRuns>) {
+  const t = tuning('trials'), pool = runs.length * (t.bronze + t.silver + t.gold);
+  const minutes = (tries: number) => runs.reduce((a, r) => a + (r.approach + tries * (t.countdown + PLAYER.stopSeconds) + (tries === 1 ? r.times.gold : r.times.bronze + r.times.silver + r.times.gold)) / 60, 0);
+  const one = minutes(1), three = minutes(3);
+  return {
+    pool, entry: t.entry,
+    oneGold: { minutes: round(one), net: pool - runs.length * t.entry, perMinute: round((pool - runs.length * t.entry) / one) },
+    threeTries: { minutes: round(three), net: pool - 3 * runs.length * t.entry, perMinute: round((pool - 3 * runs.length * t.entry) / three) },
+    repeat: t.repeatGold - t.entry,
   };
 }
 
@@ -726,7 +928,70 @@ if (process.argv[1]?.replaceAll('\\', '/').endsWith('tools/dev/earn-rate.ts')) {
     income: incomeWithSentral(delivery, express, taxi, ride, cargo, roundTrip.perMinute, sLoop.perMinute),
     progression: { base: dealer.path.minutes, withSentral: withSentral.minutes, earnedBase: dealer.path.earned, earnedWithSentral: withSentral.earned, hatchNet: { base: dealer.path.stages.hatch.net, withSentral: withSentral.stages.hatch.net } },
   };
-  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating, hot, express: expressBlock, cargo: cargoBlock, dealer, home, airport, sentral };
+  // E6a: courier rounds: from the depots near the six places and from the bus parcel counter, by size, on time or not,
+  // against the other kinds, the income shares with them among deliveries, and the progression with them in each stage
+  const cour = sampleCourierOffers(), counter = sampleCourierOffers(true), courierRate = earningRate(cour), counterRate = counter.length ? earningRate(counter) : null;
+  const bySize = Object.fromEntries([3, 4, 5].map((n) => { const q = cour.filter((o) => o.drops!.length === n); return [n, { offers: q.length, trip: q.length ? Math.round(median(q.map((o) => o.trip))) : 0, fare: q.length ? round(median(q.map((o) => o.fare))) : 0, rate: q.length ? earningRate(q).perMinute : 0 }]; }));
+  const withCourier = progression({ delivery, ride, taxi, express, cargo }, [{ name: 'courier', rate: courierRate, vehicle: 'hatch' }]);
+  const courier = {
+    dropStop: DROP_STOP, rate: courierRate, bySize, counter: counterRate, screensWithOffers: new Set(cour.map((o) => o.screen)).size, screens: FROM_PLACES.length * SEEDS.length,
+    onTime: cour.filter((o) => o.tripSeconds <= roundTime(o)).length, deliveryLike: { perDropFare: round(median(cour.map((o) => o.fare / o.drops!.length))), deliveryFareSameKm: round(median(cour.map((o) => fareFor('delivery', o.trip / o.drops!.length)))) },
+    median5: mid5, median7: round(seven[3]), vsMedian5: round(courierRate.perMinute / mid5), vsDelivery: round(courierRate.perMinute / delivery.perMinute),
+    fuelHatch: fuelPerMinute('hatch', courierRate.kmPerMinute), fuelKapcai: fuelPerMinute('kapcai', courierRate.kmPerMinute),
+    income: incomeWithCourier(delivery, express, courierRate, taxi, ride, cargo, roundTrip.perMinute, sLoop.perMinute),
+    progression: { base: dealer.path.minutes, withCourier: withCourier.minutes, earnedBase: dealer.path.earned, earnedWithCourier: withCourier.earned, hatchNet: { base: dealer.path.stages.hatch.net, withCourier: withCourier.stages.hatch.net } },
+  };
+  // E6c: tours: every stop made (the fare, the stops, the bonus, the tip), one stop skipped, against the median of the
+  // five; the route searches of a Tours screen; the income shares with tours beside cargo; the progression with tours
+  const tours = sampleTourOffers(), tourRate = earningRate(tours.offers), skipped = earningRate(tours.offers.map((o) => ({ ...o, seen: (o.stops?.length ?? 1) - 1 })));
+  const tourLoopRate: Rate = tourRate;
+  const withTours = progression({ delivery, ride, taxi, express, cargo }, [{ name: 'tour', rate: tourLoopRate, vehicle: 'hatch' }]);
+  const third = { ...cargo, perMinute: (cargo.perMinute + tourRate.perMinute) / 2 };
+  const tour = {
+    hold: tuning('tour').stopSeconds + HOLD_EXTRA, rate: tourRate, oneSkipped: skipped.perMinute, vsMedian: round(tourRate.perMinute / mid5), oneSkippedVsMedian: round(skipped.perMinute / mid5),
+    screens: tours.screens, screensWithOffers: new Set(tours.offers.map((o) => o.screen)).size, offersPerScreen: round(tours.offers.length / tours.screens),
+    searches: { median: median(tours.searches), max: Math.max(...tours.searches) },
+    sights: Object.fromEntries([...new Set(tours.offers.flatMap((o) => o.stops!.map((s) => s.name!)))].map((n) => [n, tours.offers.filter((o) => o.stops!.some((s) => s.name === n)).length])),
+    fuel: fuelPerMinute('hatch', tourRate.kmPerMinute),
+    income: incomeWithCargo(delivery, express, taxi, ride, third), incomeTourShareOfThird: round(tourRate.perMinute / (cargo.perMinute + tourRate.perMinute)),
+    progression: { base: dealer.path.minutes, withTours: withTours.minutes, earnedBase: dealer.path.earned, earnedWithTours: withTours.earned },
+  };
+  // E6b: the photo hunt against the median of the five kinds (delivery, taxi, ride, express, cargo)
+  const photo = { driveToEach: photoHunt(mid5), fromTheBand: photoHunt(mid5, 0.75) };
+  // E7: time trials: each course's run at road speeds, the roads' limits and a keen pace, the medal each wins; the nine
+  // medals as a one-off (the least play, and three tries a course) against the median of the other kinds, and their share
+  // of what the path earns in 20 hours
+  const tRuns = trialRuns(), ladder = trialLadder(tRuns);
+  // (20 hours on the path: what the fifth hour has earned, then the taxi stage's gross)
+  const earned20 = dealer.path.earned.hour5 + dealer.path.stages.taxi.gross * (1200 - 300);
+  const trials = {
+    pace: TRIAL_PACE, courses: tRuns, ladder, median5: mid5, median7: round(seven[3]),
+    oneGoldVsMedian: round(ladder.oneGold.perMinute / mid5), threeTriesVsMedian: round(ladder.threeTries.perMinute / mid5),
+    earned20h: Math.round(earned20), shareOf20h: Math.round((ladder.pool / earned20) * 1000) / 10,
+  };
+  // The E6/E7 integration: every kind side by side (RM a real minute at the careful player's road speeds), the median of
+  // the repeatable ones, section 3's income shares with all of them, the one-offs (the photo hunt, the medals) against 20
+  // hours, and the progression with courier rounds and tours both done in the hatchback in every stage
+  const everyKind = {
+    delivery: delivery.perMinute, taxi: taxi.perMinute, ride: ride.perMinute, express: express.perMinute, cargo: cargo.perMinute,
+    airportQueue: queueRate.perMinute, airportLoop: loop.perMinute, sentralRank: fareRate.perMinute, sentralLoop: sLoop.perMinute,
+    courier: courierRate.perMinute, courierCounter: counterRate?.perMinute ?? null, tour: tourRate.perMinute, tourOneSkipped: skipped.perMinute,
+  };
+  const repeatable = [everyKind.delivery, everyKind.taxi, everyKind.ride, everyKind.express, everyKind.cargo, everyKind.airportLoop, everyKind.sentralLoop, everyKind.courier, everyKind.tour].sort((p, q) => p - q);
+  const median9 = repeatable[4];
+  const withBoth = progression({ delivery, ride, taxi, express, cargo }, [{ name: 'courier', rate: courierRate, vehicle: 'hatch' }, { name: 'tour', rate: tourLoopRate, vehicle: 'hatch' }]);
+  const hunt = photo.driveToEach;
+  const combined = {
+    perMinute: everyKind, median5: mid5, median9: round(median9),
+    vsMedian9: Object.fromEntries(Object.entries(everyKind).filter(([, v]) => v !== null).map(([k, v]) => [k, round((v as number) / median9)])),
+    income: incomeAll({ delivery: everyKind.delivery, express: everyKind.express, courier: everyKind.courier, taxi: everyKind.taxi, ride: everyKind.ride, airport: everyKind.airportLoop, sentral: everyKind.sentralLoop, cargo: everyKind.cargo, tour: everyKind.tour }),
+    oneOff: {
+      photoHunt: { paid: hunt.oneOff.all, perMinuteWhileHunting: hunt.hunt.perMinute }, medals: { pool: ladder.pool, perMinuteThreeTries: ladder.threeTries.perMinute },
+      earned20h: Math.round(earned20), shareOf20h: Math.round(((hunt.oneOff.all + ladder.pool) / earned20) * 1000) / 10, planShare: 5,
+    },
+    progression: { base: dealer.path.minutes, withCourierAndTours: withBoth.minutes, earnedBase: dealer.path.earned, earnedWithCourierAndTours: withBoth.earned },
+  };
+  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating, hot, express: expressBlock, cargo: cargoBlock, dealer, home, airport, sentral, courier, tour, photo, trials, combined };
   console.log(JSON.stringify(result, null, 1));
   if (process.argv[2]) writeFileSync(process.argv[2], `${JSON.stringify(result, null, 1)}\n`);
 }

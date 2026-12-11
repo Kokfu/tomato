@@ -40,6 +40,8 @@ test.describe('E11a work at the airport by touch', () => {
     // the Jobs app: the Airport row is a full-size tap target; nothing wider than the phone
     await page.locator('#btn-phone').tap();
     await page.locator('#ph-app-jobs').tap();
+    // (the E6/E7 integration: airport, Kuching Sentral, tours and time trials are on the "More work" screen)
+    await page.locator('#ph-more-work').tap();
     await expect(page.locator('#ph-airport .ph-sub')).toContainText(`In the queue · ${joined.queue!.ahead} ahead`);
     await page.locator('#ph-airport').scrollIntoViewIfNeeded();
     const row = (await page.locator('#ph-airport').boundingBox())!;

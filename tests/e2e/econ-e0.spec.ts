@@ -29,7 +29,7 @@ test.describe('E0 economy core', () => {
     expect(await k3d(page, (k) => [k.driving.active, k.driving.kind])).toEqual([true, 'taxi']);
     const programs = await k3d(page, (k) => k.renderer.info.programs.length);
     await page.keyboard.press('KeyT');
-    await expect(page.locator('#phone .ph-app')).toHaveText([/Jobs/, /Vehicles/, /Map/, /Wallet/, /Home/] /* E5b: Home, the fifth app */);
+    await expect(page.locator('#phone .ph-app')).toHaveText([/Jobs/, /Vehicles/, /Map/, /Wallet/, /Home/, /Camera/] /* E5b: Home, the fifth app; E6b: Camera, the sixth */);
     await page.locator('#ph-app-wallet').click();
     expect(await walletLine(page, '[data-cat="income:earlier"]')).toEqual(['Before the Wallet', 'RM 0.00', 'RM 42.20']);
     expect(await walletLine(page, '[data-side="spending"]')).toEqual(['Spent', 'RM 0.00', 'RM 29.80']);

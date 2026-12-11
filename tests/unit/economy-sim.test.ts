@@ -4,7 +4,10 @@
 // the curve of section 3 once the other jobs, fuel and rent exist.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { airportLoop, busWait, sampleSentralOffers, sentralLoop, bestOfScreens, DAWN, earningRate, sampleAirportOffers, EXPRESS_PACE, homeProgression, hotSession, incomeShares, incomeWithCargo, incomeWithExpress, longTrip, PLAYER, progression, sampleCargoOffers, sampleExpressOffers, sampleHotOffers, sampleOffers } from '../../tools/dev/earn-rate.ts';
+import { sampleTourOffers } from '../../tools/dev/earn-rate.ts';
+import { DROP_STOP, sampleCourierOffers } from '../../tools/dev/earn-rate.ts';
+import { roundTime } from '../../src/play/courier.ts';
+import { airportLoop, busWait, sampleSentralOffers, sentralLoop, bestOfScreens, DAWN, earningRate, sampleAirportOffers, EXPRESS_PACE, homeProgression, hotSession, incomeShares, incomeWithCargo, incomeWithExpress, longTrip, PLAYER, progression, sampleCargoOffers, sampleExpressOffers, sampleHotOffers, sampleOffers, TRIAL_PACE, trialLadder, trialRuns } from '../../tools/dev/earn-rate.ts';
 import { cargoFare, conditionAfter } from '../../src/play/cargo.ts';
 import { damageFrom } from '../../src/play/crash.ts';
 import { expressPar, inOldTown } from '../../src/play/express.ts';
@@ -338,4 +341,78 @@ test('E11b: at dawn the same buses\' fares pay x1.2; findings for E8: dawn fares
   within(dawnRate.perMinute, 3.09, 3.09, 'dawn rank fares (pinned: fails once E8 moves it)');
   within(senLoop.perMinute, 1.32, 1.32, 'the rank loop, RM a minute (pinned: fails once E8 moves it)');
   assert.ok(senLoop.backShare > 0.4, 'most of the loop\'s lost time is the drive back');
+});
+
+// ---- E6a: courier rounds ----------------------------------------------------------------------------------------------
+const cour = sampleCourierOffers(), courRate = earningRate(cour), counterRounds = sampleCourierOffers(true);
+
+test('E6a: courier rounds are offered at every one of the six places, 3, 4 and 5 parcels from a depot, each on time for a careful driver', () => {
+  assert.equal(new Set(cour.map((o) => o.screen)).size, 18, 'every screen has rounds');
+  for (const n of [3, 4, 5]) assert.ok(cour.filter((o) => o.drops!.length === n).length >= 12, `${n}-drop rounds`);
+  assert.ok(cour.every((o) => o.kind === 'courier' && o.from.group === 'courier'));
+  assert.ok(cour.every((o) => o.tripSeconds <= roundTime(o)), 'every round inside its time at road speeds');
+  assert.ok(DROP_STOP > 0);
+  assert.ok(counterRounds.length >= 30 && counterRounds.every((o) => o.from.name === 'the bus parcel counter, Kuching Sentral'));
+});
+
+test('E6a: a courier round pays about the median kind a minute (0.75x to 1.25x) and about a delivery (measured 2026-12-11: 1.90 against 2.0 and 1.79)', () => {
+  assert.ok(courRate.perMinute >= 0.75 * median5 && courRate.perMinute <= 1.25 * median5, `${courRate.perMinute} against ${median5}`);
+  within(courRate.perMinute, 1.9, 1.9, 'courier rounds, RM a minute (pinned: fails once E8 moves it)');
+  within(earningRate(counterRounds).perMinute, 2.37, 2.37, 'rounds from the bus parcel counter, the player at the rank (pinned)');
+  assert.ok(earningRate(counterRounds).perMinute <= 1.5 * median5);
+});
+
+// ---- E6c: tours ------------------------------------------------------------------------------------------------------
+const tours = sampleTourOffers(), tourRate = earningRate(tours.offers), tourSkipped = earningRate(tours.offers.map((o) => ({ ...o, seen: (o.stops?.length ?? 1) - 1 })));
+
+test('E6c: tours come from hotels near each of the six places; a Tours screen costs few route searches', () => {
+  assert.ok(new Set(tours.offers.map((o) => o.screen)).size >= tours.screens * 0.9, 'screens with a tour');
+  assert.ok(tours.offers.every((o) => o.kind === 'tour' && o.from.group === 'stay' && o.stops?.length === tuning('fares').tour.stops));
+  const sorted = [...tours.searches].sort((p, q) => p - q);
+  assert.ok(sorted[Math.floor(sorted.length / 2)] <= 20 && sorted[sorted.length - 1] <= 64, `searches ${sorted.join(',')}`);
+});
+
+test('E6c: a tour with all three stops pays about the median kind a minute (1.15x, under the 1.5x rule; the tour guide is unlocked by the rating); one skipped about 0.8x (measured 2026-12-11: 2.30 and 1.62 against 2.0)', () => {
+  assert.ok(tourRate.perMinute <= 1.5 * median5 && tourRate.perMinute >= 0.75 * median5, `${tourRate.perMinute} against ${median5}`);
+  within(tourRate.perMinute, 2.3, 2.3, 'tours, RM a minute (pinned: fails once E8 moves it)');
+  within(tourSkipped.perMinute, 1.62, 1.62, 'tours with a stop skipped (pinned)');
+  assert.ok(tourSkipped.perMinute < tourRate.perMinute * 0.8, 'the bonus is worth making every stop');
+});
+
+// E7: time trials. The courses as the game builds them; a run at road speeds, at the roads' limits and at the pace the
+// e2e driver kept; the nine medals as a one-off.
+const tRuns = trialRuns(), ladder = trialLadder(tRuns);
+
+test('E7: every course is a run of one to three minutes; road speeds win a medal, the roads\' limits a gold, the e2e driver\'s pace a silver; the drive to each start is under seven minutes', () => {
+  assert.deepEqual(tRuns.map((r) => r.id), ['padang', 'waterfront', 'padungan']);
+  for (const r of tRuns) {
+    assert.ok(r.times.gold >= 60 && r.times.bronze <= 180, `${r.id}: ${JSON.stringify(r.times)}`);
+    assert.ok(r.runs.road.medal >= 1, `${r.id}: a careful run at road speeds wins a medal`);
+    assert.equal(r.runs.limit.medal, 3, `${r.id}: the roads' limits all the way win gold`);
+    assert.equal(r.runs.keen.medal, 2, `${r.id}: ${TRIAL_PACE} m/s is silver, short of gold`);
+    assert.ok(r.approach < 420, `${r.id}: ${r.approach} s to the start`);
+  }
+});
+
+test('E7, findings for E8: the nine medals pay RM 210 once, 2.4-5.4x the median kind a minute while being won, about 8 % of 20 hours\' earnings (photos and trials together: 5 %); a gold again costs RM 3 (measured 2026-12-11)', () => {
+  assert.equal(ladder.pool, 210);
+  within(ladder.oneGold.perMinute, 10.7, 10.7, 'all nine medals in one run a course, RM a minute (pinned)');
+  within(ladder.threeTries.perMinute, 4.8, 4.8, 'three tries a course, RM a minute (pinned)');
+  assert.ok(ladder.threeTries.perMinute > median5, 'the medals pay more than work while they are being won');
+  assert.equal(ladder.repeat, tuning('trials').repeatGold - tuning('trials').entry);
+  assert.ok(ladder.repeat < 0, 'a repeat gold is a small sink');
+});
+
+// ---- The E6/E7 integration: every kind together ------------------------------------------------------------------
+import { incomeAll } from '../../tools/dev/earn-rate.ts';
+
+test('E6/E7 integration, findings for E8: section 3\'s shares with every repeatable kind (measured 2026-12-11: 36.3 / 27.8 / 35.8 against 35 / 35 / 25)', () => {
+  const shares = incomeAll({ delivery: 1.79, express: 2.67, courier: courRate.perMinute, taxi: 2.03, ride: 2, airport: 1.15, sentral: 1.32, cargo: 1.88, tour: tourRate.perMinute });
+  assert.ok(Math.abs(shares.deliveriesAndExpress + shares.fares + shares.cargoAndTours - 100) < 0.2);
+  within(shares.deliveriesAndExpress, 36.3, 36.3, 'deliveries, express and courier rounds (pinned: fails once E8 moves it)');
+  within(shares.fares, 27.8, 27.8, 'fares with the airport and Sentral loops (pinned)');
+  within(shares.cargoAndTours, 35.8, 35.8, 'cargo and tours (pinned)');
+  assert.ok(shares.cargoAndTours > shares.target.cargoAndTours, 'the third source is over its 25 %: E8');
+  const sum = Object.values(shares.within).reduce((a, v) => a + v, 0);
+  assert.ok(Math.abs(sum - 100) < 0.5, `the kinds' shares add up (${sum})`);
 });

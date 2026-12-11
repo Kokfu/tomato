@@ -1,0 +1,1458 @@
+{
+ "player": {
+  "speed": 8,
+  "stopSeconds": 25,
+  "crashEvery": 5,
+  "crashSpeed": 6
+ },
+ "roadSpeed": {
+  "motorway": 13.319999999999999,
+  "trunk": 13.319999999999999,
+  "primary": 10.02,
+  "secondary": 8.34,
+  "tertiary": 8.34,
+  "unclassified": 6.659999999999999,
+  "residential": 4.98,
+  "living_street": 3.36,
+  "service": 3.36
+ },
+ "from": [
+  "waterfront",
+  "india-street",
+  "cat-statue",
+  "kuching-mosque",
+  "old-courthouse",
+  "fort-margherita"
+ ],
+ "delivery": {
+  "offers": 45,
+  "perMinute": 1.79,
+  "best": 3.18,
+  "worst": 1.31,
+  "perMinuteAfterRepairs": 1.31,
+  "fare": 7.3,
+  "approach": 958,
+  "trip": 1663,
+  "kmPerMinute": 0.469,
+  "repairsPerMinute": 0.48,
+  "mechanicPerMinute": 1.04,
+  "metresPerSecond": 8.37,
+  "level": 0,
+  "streakJobs": 9
+ },
+ "taxi": {
+  "offers": 46,
+  "perMinute": 2.03,
+  "best": 3.22,
+  "worst": 1.23,
+  "perMinuteAfterRepairs": 1.57,
+  "fare": 9.4,
+  "approach": 870,
+  "trip": 1694,
+  "kmPerMinute": 0.46,
+  "repairsPerMinute": 0.47,
+  "mechanicPerMinute": 1,
+  "metresPerSecond": 8.2,
+  "level": 0,
+  "streakJobs": 7
+ },
+ "ride": {
+  "offers": 46,
+  "perMinute": 2,
+  "best": 4.92,
+  "worst": 1.38,
+  "perMinuteAfterRepairs": 1.57,
+  "fare": 11.6,
+  "approach": 1233,
+  "trip": 1889,
+  "kmPerMinute": 0.464,
+  "repairsPerMinute": 0.44,
+  "mechanicPerMinute": 0.94,
+  "metresPerSecond": 8.23,
+  "level": 0,
+  "streakJobs": 7,
+  "surge": 1.31
+ },
+ "hired": {
+  "minutes": 60,
+  "kapcaiDelivery": 1.46,
+  "taxi": 1.55
+ },
+ "fuel": {
+  "hatchDelivery": 0.188,
+  "kapcaiDelivery": 0.094,
+  "taxi": 0.207
+ },
+ "shares": {
+  "fuelHatchDelivery": 10.5,
+  "fuelTaxi": 10.2,
+  "repairsDelivery": 26.8,
+  "repairsTaxi": 23.2,
+  "mechanicDelivery": 58.1,
+  "workshopRepairHatch": 15.3
+ },
+ "income": {
+  "delivery": 47,
+  "fares": 53,
+  "ride": 26.3,
+  "taxi": 26.7
+ },
+ "longTrip": {
+  "km": 9.39,
+  "metresPerSecond": 11.08,
+  "taxi": {
+   "tapered": 2.3,
+   "untapered": 2.66
+  },
+  "ride": {
+   "tapered": 1.78,
+   "untapered": 2.06
+  }
+ },
+ "paidKmAt10": 8.3335,
+ "rating": {
+  "start": {
+   "taxi": 2.03,
+   "ride": 2,
+   "taxiBest": 2.22,
+   "rideBest": 2.24,
+   "taxiApproach": 870,
+   "rideApproach": 1233,
+   "rideTrip": 1889,
+   "rideSurge": 1.31,
+   "offers": 92
+  },
+  "low3_9": {
+   "taxi": 1.95,
+   "ride": 1.84,
+   "taxiBest": 1.95,
+   "rideBest": 1.84,
+   "taxiApproach": 876,
+   "rideApproach": 910,
+   "rideTrip": 840,
+   "rideSurge": 1.18,
+   "offers": 31
+  },
+  "top5_0": {
+   "taxi": 2.18,
+   "ride": 2.15,
+   "taxiBest": 2.7,
+   "rideBest": 2.44,
+   "taxiApproach": 826,
+   "rideApproach": 832,
+   "rideTrip": 1689,
+   "rideSurge": 1.31,
+   "offers": 91
+  },
+  "noStreak": {
+   "delivery": 1.78,
+   "taxi": 2.02,
+   "ride": 2
+  },
+  "levels": {
+   "0": {
+    "delivery": 1.79,
+    "taxi": 2.03,
+    "ride": 2
+   },
+   "1": {
+    "delivery": 1.87,
+    "taxi": 2.11,
+    "ride": 2.08
+   },
+   "2": {
+    "delivery": 1.94,
+    "taxi": 2.2,
+    "ride": 2.16
+   },
+   "3": {
+    "delivery": 2.01,
+    "taxi": 2.28,
+    "ride": 2.24
+   },
+   "4": {
+    "delivery": 2.08,
+    "taxi": 2.36,
+    "ride": 2.32
+   },
+   "5": {
+    "delivery": 2.15,
+    "taxi": 2.44,
+    "ride": 2.4
+   }
+  },
+  "best": {
+   "delivery": 2.15,
+   "taxi": 2.61,
+   "ride": 2.58,
+   "income": {
+    "delivery": 45.3,
+    "fares": 54.7,
+    "ride": 27.2,
+    "taxi": 27.5
+   }
+  }
+ },
+ "hot": {
+  "downpour": {
+   "offers": 44,
+   "perMinute": 2.7,
+   "best": 4.34,
+   "worst": 1.92,
+   "perMinuteAfterRepairs": 2.04,
+   "fare": 9.5,
+   "approach": 453,
+   "trip": 1190,
+   "kmPerMinute": 0.46,
+   "repairsPerMinute": 0.66,
+   "mechanicPerMinute": 1.43,
+   "metresPerSecond": 8.51,
+   "level": 0,
+   "streakJobs": 9,
+   "surge": 1.4,
+   "samples": 18,
+   "withBurst": 15
+  },
+  "closing": {
+   "offers": 60,
+   "perMinute": 2.56,
+   "best": 3.48,
+   "worst": 1.51,
+   "perMinuteAfterRepairs": 2.06,
+   "fare": 13,
+   "approach": 959,
+   "trip": 1897,
+   "kmPerMinute": 0.455,
+   "repairsPerMinute": 0.5,
+   "mechanicPerMinute": 1.08,
+   "metresPerSecond": 8.14,
+   "level": 0,
+   "streakJobs": 9,
+   "surge": 1.48,
+   "samples": 18,
+   "withBurst": 15
+  },
+  "session": {
+   "perMinute": 2.45,
+   "added": 0.45,
+   "burstsADay": {
+    "downpour": 1.09,
+    "closing": 0.83
+   }
+  },
+  "income": {
+   "delivery": 44.4,
+   "fares": 55.6,
+   "ride": 30.4,
+   "taxi": 25.2
+  }
+ },
+ "express": {
+  "pace": 9,
+  "places": [
+   "waterfront",
+   "india-street",
+   "old-courthouse",
+   "main-bazaar",
+   "carpenter-street",
+   "cat-statue"
+  ],
+  "rate": {
+   "offers": 43,
+   "perMinute": 2.67,
+   "best": 4.6,
+   "worst": 1.69,
+   "perMinuteAfterRepairs": 2.06,
+   "fare": 7.2,
+   "approach": 1091,
+   "trip": 1055,
+   "kmPerMinute": 0.492,
+   "repairsPerMinute": 0.61,
+   "mechanicPerMinute": 1.31,
+   "metresPerSecond": 9,
+   "level": 0,
+   "streakJobs": 8
+  },
+  "fuelKapcai": 0.098,
+  "lanes": 140,
+  "screensWithOffers": 18,
+  "vsMedian": 1.33,
+  "income": {
+   "deliveriesAndExpress": 52.5,
+   "fares": 47.5,
+   "delivery": 21.1,
+   "express": 31.4,
+   "taxi": 23.9,
+   "ride": 23.6
+  }
+ },
+ "cargo": {
+  "rate": {
+   "offers": 48,
+   "perMinute": 1.88,
+   "best": 3.77,
+   "worst": 1.13,
+   "perMinuteAfterRepairs": 1.64,
+   "fare": 20.9,
+   "approach": 1561,
+   "trip": 3111,
+   "kmPerMinute": 0.481,
+   "repairsPerMinute": 0.24,
+   "mechanicPerMinute": 0.52,
+   "metresPerSecond": 8.3,
+   "level": 0,
+   "streakJobs": 0
+  },
+  "fuelPickup": 0.289,
+  "units": 2,
+  "screensWithOffers": 18,
+  "vsMedian": 0.94,
+  "dawn": {
+   "offers": 18,
+   "screens": 18,
+   "rate": {
+    "offers": 18,
+    "perMinute": 1.73,
+    "best": 2.25,
+    "worst": 1.06,
+    "perMinuteAfterRepairs": 1.6,
+    "fare": 37.3,
+    "approach": 4499,
+    "trip": 4827,
+    "kmPerMinute": 0.501,
+    "repairsPerMinute": 0.12,
+    "mechanicPerMinute": 0.26,
+    "metresPerSecond": 8.53,
+    "level": 0,
+    "streakJobs": 0
+   }
+  },
+  "income": {
+   "deliveriesAndExpress": 36.4,
+   "fares": 32.9,
+   "cargo": 30.7
+  }
+ },
+ "dealer": {
+  "path": {
+   "stages": {
+    "hatch": {
+     "kinds": [
+      "delivery",
+      "ride"
+     ],
+     "gross": 1.9,
+     "net": 1.25
+    },
+    "kapcai": {
+     "kinds": [
+      "delivery",
+      "ride",
+      "express"
+     ],
+     "gross": 2.15,
+     "net": 1.49
+    },
+    "taxi": {
+     "kinds": [
+      "delivery",
+      "ride",
+      "express",
+      "taxi"
+     ],
+     "gross": 2.12,
+     "net": 1.46
+    }
+   },
+   "minutes": {
+    "kapcai": 144,
+    "taxi": 815,
+    "pickup": 1569
+   },
+   "alone": {
+    "kapcai": 144,
+    "taxi": 800,
+    "pickup": 880
+   },
+   "earned": {
+    "hour1": 114,
+    "hour5": 609
+   },
+   "plan": {
+    "kapcaiBy": 60,
+    "taxiBy": 300,
+    "hour1": [
+     150,
+     200
+    ],
+    "hour5": [
+     1000,
+     1300
+    ]
+   }
+  },
+  "careful": {
+   "stages": {
+    "hatch": {
+     "kinds": [
+      "delivery",
+      "ride"
+     ],
+     "gross": 1.97,
+     "net": 1.78
+    },
+    "kapcai": {
+     "kinds": [
+      "delivery",
+      "ride",
+      "express"
+     ],
+     "gross": 2.27,
+     "net": 2.11
+    },
+    "taxi": {
+     "kinds": [
+      "delivery",
+      "ride",
+      "express",
+      "taxi"
+     ],
+     "gross": 2.23,
+     "net": 2.06
+    }
+   },
+   "minutes": {
+    "kapcai": 101,
+    "taxi": 575,
+    "pickup": 1109
+   },
+   "alone": {
+    "kapcai": 101,
+    "taxi": 562,
+    "pickup": 618
+   },
+   "earned": {
+    "hour1": 118,
+    "hour5": 651
+   },
+   "plan": {
+    "kapcaiBy": 60,
+    "taxiBy": 300,
+    "hour1": [
+     150,
+     200
+    ],
+    "hour5": [
+     1000,
+     1300
+    ]
+   }
+  }
+ },
+ "home": {
+  "path": {
+   "rentPerMinute": {
+    "room": 0.45,
+    "house": 0.75,
+    "roomShareOfHatch": 0.36
+   },
+   "dayMinutes": {
+    "played": 13.42,
+    "slept": 9.33
+   },
+   "minutes": {
+    "room": 5,
+    "terrace": 287,
+    "terraceSleeping": 201,
+    "houseAfterKapcai": 4538,
+    "houseAfterVehicles": 6711
+   },
+   "plan": {
+    "roomBy": 60,
+    "terraceBy": 300,
+    "houseBy": [
+     900,
+     1200
+    ]
+   }
+  },
+  "careful": {
+   "rentPerMinute": {
+    "room": 0.45,
+    "house": 0.75,
+    "roomShareOfHatch": 0.25
+   },
+   "dayMinutes": {
+    "played": 13.42,
+    "slept": 9.33
+   },
+   "minutes": {
+    "room": 3,
+    "terrace": 285,
+    "terraceSleeping": 199,
+    "houseAfterKapcai": 2841,
+    "houseAfterVehicles": 4208
+   },
+   "plan": {
+    "roomBy": 60,
+    "terraceBy": 300,
+    "houseBy": [
+     900,
+     1200
+    ]
+   }
+  }
+ },
+ "airport": {
+  "wait": 127,
+  "headWait": 75,
+  "night": {
+   "wait": 253,
+   "headWait": 150
+  },
+  "queue": {
+   "offers": 40,
+   "perMinute": 1.98,
+   "best": 2.72,
+   "worst": 1.19,
+   "perMinuteAfterRepairs": 1.74,
+   "fare": 21,
+   "approach": 0,
+   "trip": 6137,
+   "kmPerMinute": 0.47,
+   "repairsPerMinute": 0.24,
+   "mechanicPerMinute": 0.52,
+   "metresPerSecond": 8.09,
+   "level": 0,
+   "streakJobs": 7
+  },
+  "byZone": {
+   "A": {
+    "offers": 10,
+    "trip": 3221,
+    "rate": 1.8
+   },
+   "B": {
+    "offers": 15,
+    "trip": 5465,
+    "rate": 1.98
+   },
+   "C": {
+    "offers": 15,
+    "trip": 8761,
+    "rate": 2.05
+   }
+  },
+  "loop": {
+   "perMinute": 1.15,
+   "perMinuteAfterRepairs": 1.01,
+   "waitShare": 0.09,
+   "backShare": 0.43,
+   "kmPerMinute": 0.546
+  },
+  "transfers": {
+   "offers": 54,
+   "perMinute": 1.63,
+   "best": 2.93,
+   "worst": 0.62,
+   "perMinuteAfterRepairs": 1.41,
+   "fare": 11.2,
+   "approach": 1296,
+   "trip": 2251,
+   "kmPerMinute": 0.545,
+   "repairsPerMinute": 0.22,
+   "mechanicPerMinute": 0.48,
+   "metresPerSecond": 9.39,
+   "level": 0,
+   "streakJobs": 0
+  },
+  "byTransfer": {
+   "departure": {
+    "offers": 18,
+    "trip": 9138,
+    "onTime": 18,
+    "rate": 1.68
+   },
+   "cruise": {
+    "offers": 18,
+    "trip": 2038,
+    "onTime": 18,
+    "rate": 1.58
+   },
+   "fountain": {
+    "offers": 18,
+    "trip": 1967,
+    "onTime": 18,
+    "rate": 1.57
+   }
+  },
+  "roundTrip": 1.83,
+  "fuelLoop": 0.218,
+  "vsMedian": 0.59,
+  "queueVsMedian": 1.02,
+  "income": {
+   "deliveriesAndExpress": 36.8,
+   "fares": 32.2,
+   "cargo": 31,
+   "airportOfFares": 31.2
+  },
+  "incomeLoop": {
+   "deliveriesAndExpress": 38.2,
+   "fares": 29.6,
+   "cargo": 32.2,
+   "airportOfFares": 22.2
+  }
+ },
+ "sentral": {
+  "wait": 4,
+  "nightWait": 61,
+  "fares": {
+   "offers": 84,
+   "perMinute": 2.58,
+   "best": 3.62,
+   "worst": 1.73,
+   "perMinuteAfterRepairs": 2.28,
+   "fare": 20.3,
+   "approach": 0,
+   "trip": 5118,
+   "kmPerMinute": 0.515,
+   "repairsPerMinute": 0.3,
+   "mechanicPerMinute": 0.64,
+   "metresPerSecond": 8.97,
+   "level": 0,
+   "streakJobs": 12
+  },
+  "dawn": {
+   "offers": 84,
+   "perMinute": 3.09,
+   "best": 4.34,
+   "worst": 2.08,
+   "perMinuteAfterRepairs": 2.8,
+   "fare": 24.4,
+   "approach": 0,
+   "trip": 5118,
+   "kmPerMinute": 0.515,
+   "repairsPerMinute": 0.3,
+   "mechanicPerMinute": 0.64,
+   "metresPerSecond": 8.97,
+   "level": 0,
+   "streakJobs": 12
+  },
+  "loop": {
+   "perMinute": 1.32,
+   "perMinuteAfterRepairs": 1.16,
+   "waitShare": 0,
+   "backShare": 0.49,
+   "kmPerMinute": 0.532
+  },
+  "dawnLoop": {
+   "perMinute": 1.58,
+   "perMinuteAfterRepairs": 1.41,
+   "waitShare": 0,
+   "backShare": 0.49,
+   "kmPerMinute": 0.532
+  },
+  "shuttle": {
+   "offers": 9,
+   "perMinute": 2.89,
+   "best": 3,
+   "worst": 2.75,
+   "perMinuteAfterRepairs": 2.47,
+   "fare": 9,
+   "approach": 0,
+   "trip": 2270,
+   "kmPerMinute": 0.558,
+   "repairsPerMinute": 0.42,
+   "mechanicPerMinute": 0.9,
+   "metresPerSecond": 10.36,
+   "level": 0,
+   "streakJobs": 2,
+   "fixedFare": 9,
+   "meterFare": 11.3,
+   "zoneA": 13
+  },
+  "parcels": {
+   "offers": 39,
+   "perMinute": 2.66,
+   "best": 3.84,
+   "worst": 1.42,
+   "perMinuteAfterRepairs": 2.12,
+   "fare": 10.3,
+   "approach": 0,
+   "trip": 2798,
+   "kmPerMinute": 0.512,
+   "repairsPerMinute": 0.54,
+   "mechanicPerMinute": 1.17,
+   "metresPerSecond": 9.3,
+   "level": 0,
+   "streakJobs": 4
+  },
+  "parcelsAfterAFare": {
+   "offers": 8,
+   "perMinute": 0.99,
+   "best": 1.2,
+   "worst": 0.76,
+   "perMinuteAfterRepairs": 0.85,
+   "fare": 11.2,
+   "approach": 4451,
+   "trip": 3168,
+   "kmPerMinute": 0.487,
+   "repairsPerMinute": 0.14,
+   "mechanicPerMinute": 0.31,
+   "metresPerSecond": 8.37,
+   "level": 0,
+   "streakJobs": 1
+  },
+  "fuelLoop": 0.213,
+  "median5": 2,
+  "median7": 1.88,
+  "faresVsMedian": 1.29,
+  "loopVsMedian": 0.66,
+  "dawnLoopVsMedian": 0.79,
+  "parcelsVsDelivery": 1.49,
+  "income": {
+   "deliveriesAndExpress": 37.8,
+   "fares": 30.4,
+   "cargo": 31.8,
+   "airportOfFares": 25.5,
+   "sentralOfFares": 18.4
+  },
+  "progression": {
+   "base": {
+    "kapcai": 144,
+    "taxi": 815,
+    "pickup": 1569
+   },
+   "withSentral": {
+    "kapcai": 157,
+    "taxi": 897,
+    "pickup": 1706
+   },
+   "earnedBase": {
+    "hour1": 114,
+    "hour5": 609
+   },
+   "earnedWithSentral": {
+    "hour1": 102,
+    "hour5": 546
+   },
+   "hatchNet": {
+    "base": 1.25,
+    "withSentral": 1.15
+   }
+  }
+ },
+ "courier": {
+  "dropStop": 10,
+  "rate": {
+   "offers": 54,
+   "perMinute": 1.9,
+   "best": 3.04,
+   "worst": 1,
+   "perMinuteAfterRepairs": 1.73,
+   "fare": 26.4,
+   "approach": 1749,
+   "trip": 4934,
+   "kmPerMinute": 0.455,
+   "repairsPerMinute": 0.16,
+   "mechanicPerMinute": 0.35,
+   "metresPerSecond": 7.77,
+   "level": 0,
+   "streakJobs": 0
+  },
+  "bySize": {
+   "3": {
+    "offers": 18,
+    "trip": 4934,
+    "fare": 23.3,
+    "rate": 1.99
+   },
+   "4": {
+    "offers": 18,
+    "trip": 4775,
+    "fare": 26.4,
+    "rate": 1.79
+   },
+   "5": {
+    "offers": 18,
+    "trip": 5184,
+    "fare": 30.8,
+    "rate": 1.93
+   }
+  },
+  "counter": {
+   "offers": 33,
+   "perMinute": 2.37,
+   "best": 2.97,
+   "worst": 1.76,
+   "perMinuteAfterRepairs": 2.18,
+   "fare": 28.6,
+   "approach": 0,
+   "trip": 5950,
+   "kmPerMinute": 0.402,
+   "repairsPerMinute": 0.19,
+   "mechanicPerMinute": 0.41,
+   "metresPerSecond": 6.89,
+   "level": 0,
+   "streakJobs": 0
+  },
+  "screensWithOffers": 18,
+  "screens": 18,
+  "onTime": 54,
+  "deliveryLike": {
+   "perDropFare": 6.6,
+   "deliveryFareSameKm": 6.1
+  },
+  "median5": 2,
+  "median7": 1.88,
+  "vsMedian5": 0.95,
+  "vsDelivery": 1.06,
+  "fuelHatch": 0.182,
+  "fuelKapcai": 0.091,
+  "income": {
+   "deliveriesAndExpress": 36.6,
+   "fares": 31,
+   "cargo": 32.4,
+   "courierOfDeliveries": 29.9
+  },
+  "progression": {
+   "base": {
+    "kapcai": 144,
+    "taxi": 815,
+    "pickup": 1569
+   },
+   "withCourier": {
+    "kapcai": 133,
+    "taxi": 800,
+    "pickup": 1543
+   },
+   "earnedBase": {
+    "hour1": 114,
+    "hour5": 609
+   },
+   "earnedWithCourier": {
+    "hour1": 114,
+    "hour5": 602
+   },
+   "hatchNet": {
+    "base": 1.25,
+    "withCourier": 1.35
+   }
+  }
+ },
+ "tour": {
+  "hold": 13,
+  "rate": {
+   "offers": 120,
+   "perMinute": 2.3,
+   "best": 4.71,
+   "worst": 1.09,
+   "perMinuteAfterRepairs": 2.1,
+   "fare": 11,
+   "approach": 872,
+   "trip": 4967,
+   "kmPerMinute": 0.492,
+   "repairsPerMinute": 0.2,
+   "mechanicPerMinute": 0.43,
+   "metresPerSecond": 8.43,
+   "level": 0,
+   "streakJobs": 24
+  },
+  "oneSkipped": 1.62,
+  "vsMedian": 1.15,
+  "oneSkippedVsMedian": 0.81,
+  "screens": 60,
+  "screensWithOffers": 60,
+  "offersPerScreen": 2,
+  "searches": {
+   "median": 10,
+   "max": 30
+  },
+  "sights": {
+   "Hiang Thian Siang Ti Temple": 25,
+   "Old Courthouse": 23,
+   "Kuching City Mosque": 32,
+   "Kuching Waterfront": 25,
+   "Cat Statue (Padungan)": 21,
+   "Sarawak Museum": 11,
+   "Tua Pek Kong Temple": 11,
+   "Padang Merdeka": 23,
+   "Sarawak State Legislative Assembly (DUN)": 21,
+   "Masjid India (Floating Mosque)": 11,
+   "Fort Margherita": 8,
+   "The Astana": 30,
+   "Darul Hana Bridge": 15,
+   "Textile Museum": 15,
+   "St. Joseph's Cathedral": 21,
+   "St. Thomas' Cathedral": 11,
+   "Chinese History Museum": 15,
+   "Square Tower": 10,
+   "Borneo Cultures Museum": 10,
+   "Reservoir Park": 14,
+   "Satok Bridge": 8
+  },
+  "fuel": 0.197,
+  "income": {
+   "deliveriesAndExpress": 35.2,
+   "fares": 31.8,
+   "cargo": 33
+  },
+  "incomeTourShareOfThird": 0.55,
+  "progression": {
+   "base": {
+    "kapcai": 144,
+    "taxi": 815,
+    "pickup": 1569
+   },
+   "withTours": {
+    "kapcai": 122,
+    "taxi": 751,
+    "pickup": 1461
+   },
+   "earnedBase": {
+    "hour1": 114,
+    "hour5": 609
+   },
+   "earnedWithTours": {
+    "hour1": 122,
+    "hour5": 637
+   }
+  }
+ },
+ "photo": {
+  "driveToEach": {
+   "landmarks": 27,
+   "shot": 27,
+   "unreachable": [],
+   "photoSeconds": 30,
+   "prices": {
+    "landmark": 5,
+    "setBonus": 20,
+    "smallSetBonus": 10
+   },
+   "hunt": {
+    "paid": 215,
+    "minutes": 79.23,
+    "perMinute": 2.71,
+    "firstHalf": 1.97,
+    "secondHalf": 3.72,
+    "vsMedian": 1.36
+   },
+   "setsPaid": [
+    "oldtown",
+    "worship",
+    "river",
+    "museums"
+   ],
+   "smallSetsLeft": 20,
+   "hop": {
+    "median": 2.73,
+    "vsMedian": 1.36,
+    "min": 0.77,
+    "max": 7.03
+   },
+   "oneOff": {
+    "all": 235,
+    "ofFirstHour": 1.34,
+    "of20Hours": 0.06
+   },
+   "order": [
+    {
+     "id": "waterfront",
+     "seconds": 30,
+     "paid": 5
+    },
+    {
+     "id": "darul-hana",
+     "seconds": 30,
+     "paid": 5
+    },
+    {
+     "id": "dun",
+     "seconds": 30,
+     "paid": 5
+    },
+    {
+     "id": "astana",
+     "seconds": 246,
+     "paid": 5
+    },
+    {
+     "id": "orchid-garden",
+     "seconds": 140,
+     "paid": 5
+    },
+    {
+     "id": "fort-margherita",
+     "seconds": 467,
+     "paid": 25
+    },
+    {
+     "id": "satok-bridge",
+     "seconds": 974,
+     "paid": 5
+    },
+    {
+     "id": "kuching-mosque",
+     "seconds": 391,
+     "paid": 5
+    },
+    {
+     "id": "jalan-gambier",
+     "seconds": 105,
+     "paid": 5
+    },
+    {
+     "id": "square-tower",
+     "seconds": 52,
+     "paid": 5
+    },
+    {
+     "id": "old-courthouse",
+     "seconds": 59,
+     "paid": 5
+    },
+    {
+     "id": "textile-museum",
+     "seconds": 58,
+     "paid": 5
+    },
+    {
+     "id": "padang-merdeka",
+     "seconds": 80,
+     "paid": 5
+    },
+    {
+     "id": "sarawak-museum",
+     "seconds": 77,
+     "paid": 5
+    },
+    {
+     "id": "borneo-cultures-museum",
+     "seconds": 152,
+     "paid": 5
+    },
+    {
+     "id": "india-street",
+     "seconds": 194,
+     "paid": 5
+    },
+    {
+     "id": "floating-mosque",
+     "seconds": 109,
+     "paid": 5
+    },
+    {
+     "id": "main-bazaar",
+     "seconds": 101,
+     "paid": 5
+    },
+    {
+     "id": "chinese-history-museum",
+     "seconds": 55,
+     "paid": 25
+    },
+    {
+     "id": "cat-statue",
+     "seconds": 115,
+     "paid": 5
+    },
+    {
+     "id": "tua-pek-kong",
+     "seconds": 115,
+     "paid": 5
+    },
+    {
+     "id": "st-thomas",
+     "seconds": 107,
+     "paid": 5
+    },
+    {
+     "id": "carpenter-street",
+     "seconds": 182,
+     "paid": 25
+    },
+    {
+     "id": "hiang-thian-siang-ti-temple",
+     "seconds": 119,
+     "paid": 5
+    },
+    {
+     "id": "st-joseph",
+     "seconds": 222,
+     "paid": 25
+    },
+    {
+     "id": "reservoir-park",
+     "seconds": 196,
+     "paid": 5
+    },
+    {
+     "id": "jalan-padungan",
+     "seconds": 348,
+     "paid": 5
+    }
+   ]
+  },
+  "fromTheBand": {
+   "landmarks": 27,
+   "shot": 27,
+   "unreachable": [],
+   "photoSeconds": 30,
+   "prices": {
+    "landmark": 5,
+    "setBonus": 20,
+    "smallSetBonus": 10
+   },
+   "hunt": {
+    "paid": 215,
+    "minutes": 57.28,
+    "perMinute": 3.75,
+    "firstHalf": 2.57,
+    "secondHalf": 5.62,
+    "vsMedian": 1.88
+   },
+   "setsPaid": [
+    "oldtown",
+    "worship",
+    "river",
+    "museums"
+   ],
+   "smallSetsLeft": 20,
+   "hop": {
+    "median": 2.73,
+    "vsMedian": 1.36,
+    "min": 0.77,
+    "max": 7.03
+   },
+   "oneOff": {
+    "all": 235,
+    "ofFirstHour": 1.34,
+    "of20Hours": 0.06
+   },
+   "order": [
+    {
+     "id": "waterfront",
+     "seconds": 30,
+     "paid": 5
+    },
+    {
+     "id": "darul-hana",
+     "seconds": 30,
+     "paid": 5
+    },
+    {
+     "id": "dun",
+     "seconds": 30,
+     "paid": 5
+    },
+    {
+     "id": "fort-margherita",
+     "seconds": 30,
+     "paid": 5
+    },
+    {
+     "id": "orchid-garden",
+     "seconds": 362,
+     "paid": 5
+    },
+    {
+     "id": "astana",
+     "seconds": 30,
+     "paid": 25
+    },
+    {
+     "id": "satok-bridge",
+     "seconds": 848,
+     "paid": 5
+    },
+    {
+     "id": "kuching-mosque",
+     "seconds": 391,
+     "paid": 5
+    },
+    {
+     "id": "jalan-gambier",
+     "seconds": 105,
+     "paid": 5
+    },
+    {
+     "id": "square-tower",
+     "seconds": 30,
+     "paid": 5
+    },
+    {
+     "id": "old-courthouse",
+     "seconds": 30,
+     "paid": 5
+    },
+    {
+     "id": "floating-mosque",
+     "seconds": 30,
+     "paid": 5
+    },
+    {
+     "id": "main-bazaar",
+     "seconds": 101,
+     "paid": 5
+    },
+    {
+     "id": "chinese-history-museum",
+     "seconds": 55,
+     "paid": 5
+    },
+    {
+     "id": "tua-pek-kong",
+     "seconds": 30,
+     "paid": 5
+    },
+    {
+     "id": "st-thomas",
+     "seconds": 107,
+     "paid": 5
+    },
+    {
+     "id": "padang-merdeka",
+     "seconds": 30,
+     "paid": 5
+    },
+    {
+     "id": "borneo-cultures-museum",
+     "seconds": 30,
+     "paid": 5
+    },
+    {
+     "id": "sarawak-museum",
+     "seconds": 30,
+     "paid": 5
+    },
+    {
+     "id": "st-joseph",
+     "seconds": 158,
+     "paid": 5
+    },
+    {
+     "id": "reservoir-park",
+     "seconds": 196,
+     "paid": 5
+    },
+    {
+     "id": "india-street",
+     "seconds": 220,
+     "paid": 5
+    },
+    {
+     "id": "textile-museum",
+     "seconds": 141,
+     "paid": 25
+    },
+    {
+     "id": "hiang-thian-siang-ti-temple",
+     "seconds": 30,
+     "paid": 25
+    },
+    {
+     "id": "carpenter-street",
+     "seconds": 30,
+     "paid": 25
+    },
+    {
+     "id": "cat-statue",
+     "seconds": 171,
+     "paid": 5
+    },
+    {
+     "id": "jalan-padungan",
+     "seconds": 162,
+     "paid": 5
+    }
+   ]
+  }
+ },
+ "trials": {
+  "pace": 11.6,
+  "courses": [
+   {
+    "id": "padang",
+    "length": 1336,
+    "times": {
+     "gold": 107,
+     "silver": 134,
+     "bronze": 167
+    },
+    "approach": 172,
+    "runs": {
+     "road": {
+      "seconds": 133.3,
+      "medal": 2
+     },
+     "limit": {
+      "seconds": 80,
+      "medal": 3
+     },
+     "keen": {
+      "seconds": 115.2,
+      "medal": 2
+     }
+    }
+   },
+   {
+    "id": "waterfront",
+    "length": 1232,
+    "times": {
+     "gold": 99,
+     "silver": 124,
+     "bronze": 154
+    },
+    "approach": 151,
+    "runs": {
+     "road": {
+      "seconds": 123,
+      "medal": 2
+     },
+     "limit": {
+      "seconds": 73.8,
+      "medal": 3
+     },
+     "keen": {
+      "seconds": 106.2,
+      "medal": 2
+     }
+    }
+   },
+   {
+    "id": "padungan",
+    "length": 981,
+    "times": {
+     "gold": 79,
+     "silver": 99,
+     "bronze": 123
+    },
+    "approach": 401,
+    "runs": {
+     "road": {
+      "seconds": 97.9,
+      "medal": 2
+     },
+     "limit": {
+      "seconds": 58.7,
+      "medal": 3
+     },
+     "keen": {
+      "seconds": 84.5,
+      "medal": 2
+     }
+    }
+   }
+  ],
+  "ladder": {
+   "pool": 210,
+   "entry": 5,
+   "oneGold": {
+    "minutes": 18.22,
+    "net": 195,
+    "perMinute": 10.7
+   },
+   "threeTries": {
+    "minutes": 34.37,
+    "net": 165,
+    "perMinute": 4.8
+   },
+   "repeat": -3
+  },
+  "median5": 2,
+  "median7": 1.88,
+  "oneGoldVsMedian": 5.35,
+  "threeTriesVsMedian": 2.4,
+  "earned20h": 2517,
+  "shareOf20h": 8.3
+ },
+ "combined": {
+  "perMinute": {
+   "delivery": 1.79,
+   "taxi": 2.03,
+   "ride": 2,
+   "express": 2.67,
+   "cargo": 1.88,
+   "airportQueue": 1.98,
+   "airportLoop": 1.15,
+   "sentralRank": 2.58,
+   "sentralLoop": 1.32,
+   "courier": 1.9,
+   "courierCounter": 2.37,
+   "tour": 2.3,
+   "tourOneSkipped": 1.62
+  },
+  "median5": 2,
+  "median9": 1.9,
+  "vsMedian9": {
+   "delivery": 0.94,
+   "taxi": 1.07,
+   "ride": 1.05,
+   "express": 1.41,
+   "cargo": 0.99,
+   "airportQueue": 1.04,
+   "airportLoop": 0.61,
+   "sentralRank": 1.36,
+   "sentralLoop": 0.69,
+   "courier": 1,
+   "courierCounter": 1.25,
+   "tour": 1.21,
+   "tourOneSkipped": 0.85
+  },
+  "income": {
+   "deliveriesAndExpress": 36.3,
+   "fares": 27.8,
+   "cargoAndTours": 35.8,
+   "target": {
+    "deliveriesAndExpress": 35,
+    "fares": 35,
+    "cargoAndTours": 25
+   },
+   "within": {
+    "delivery": 10.2,
+    "express": 15.3,
+    "courier": 10.9,
+    "taxi": 8.7,
+    "ride": 8.6,
+    "airport": 4.9,
+    "sentral": 5.7,
+    "cargo": 16.1,
+    "tour": 19.7
+   }
+  },
+  "oneOff": {
+   "photoHunt": {
+    "paid": 235,
+    "perMinuteWhileHunting": 2.71
+   },
+   "medals": {
+    "pool": 210,
+    "perMinuteThreeTries": 4.8
+   },
+   "earned20h": 2517,
+   "shareOf20h": 17.7,
+   "planShare": 5
+  },
+  "progression": {
+   "base": {
+    "kapcai": 144,
+    "taxi": 815,
+    "pickup": 1569
+   },
+   "withCourierAndTours": {
+    "kapcai": 121,
+    "taxi": 754,
+    "pickup": 1463
+   },
+   "earnedBase": {
+    "hour1": 114,
+    "hour5": 609
+   },
+   "earnedWithCourierAndTours": {
+    "hour1": 120,
+    "hour5": 623
+   }
+  }
+ }
+}

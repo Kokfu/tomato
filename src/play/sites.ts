@@ -48,6 +48,8 @@ export function isPublicLandmark(l: { id: string; kind: string }): boolean {
 export const CARGO_LABEL = {
   // (a hardware shop, a market or a freight yard: said short, to fit the phone's job card)
   cargo: 'a supplier', market: 'a market', flats: 'a block of flats', terrace: 'terrace houses',
+  // (E6a: services.json's post offices and parcel depots, where courier rounds start: never a company's name)
+  courier: 'a post office or depot',
 } as const;
 export type CargoGroup = keyof typeof CARGO_LABEL;
 export const CARGO_GROUPS = Object.keys(CARGO_LABEL) as readonly CargoGroup[];

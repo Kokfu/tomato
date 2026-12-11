@@ -315,12 +315,12 @@ group and street index only, no names, like `jobs.json`; ~20-30 kB, fetched with
 | E11 | Airport and Kuching Sentral (IDEAS_ROUND2 ideas 1-3) | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | DONE | E11a `0c8e43ba`, E11b `f047db5d` | Done as two sessions, E11a (the airport) and E11b (Kuching Sentral): see their rows and `docs/economy/e11/NOTES.md` |
 | E11a | *proposed split:* the airport: the Arrival Hall queue with fixed zone fares and the arrivals board; deadline transfers in real seconds (the Departure Hall, the sunset cruise, the fountain show) | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | DONE | `0c8e43ba` | Flag `airportJobs` (S3c owns `airport`): in a car with a boot (all but the kapcai, refused with one line) stopped at the Arrival Hall kerb, a counted taxi queue (1-3 cars ahead); flights land every 150 s of play (half as often at night) with 2-4 passengers who take the cars ahead first, then the player's, at the fixed fare of the drop-off's zone by road (A to 4 km RM 13, B to 7 km RM 21, C to 10.5 km RM 29) plus the airport tip; after zone A the head of the queue waits 4:00. The Jobs app's sixth row and the Airport screen: queue, arrivals board by place of origin only (never an airline), zone fares, and deadline transfers from a hotel within 1.2 km to the Departure Hall (zones B-C, zone fare), the 17:30 sunset cruise or the 20:30 fountain show (meter), counted in real seconds from the pick-up (road m / 9 + 60 s): on time +RM 5 / +RM 4, late no bonus and -0.1 star, no fail screen; drop-offs at mapped places' road points. No save field (`airport` in save v2's job counts, old saves read 0). Sim: queue fares 1.98 RM/min (1.02x the median), the loop driven back empty 1.15 (0.59x), transfers 1.63 (0.83x), zone C out + Departure Hall back 1.83; finding for E8. Unit 835/835, e2e econ-e11a 4/4 + touch 2/2; regressions touch 56/60, desktop 72/75, all failures pinned lists gaining `airport` (updated; reruns 13/13 + 6/6); bench: no cost found (`docs/economy/e11/NOTES.md`) |
 | E11b | *proposed split:* Kuching Sentral: bus-arrival bursts to taman homes on the meter, x1.2 at dawn, the airport shuttle fare, bus-parcel counters as a courier source | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | DONE | `f047db5d` | Flag `sentral`: buses come in at the mapped Kuching Sentral (OSM node 4394277355; the taxi rank on the airport road in front of it, 2.4 km north of the Arrival Hall) every 180 s of play (half as often 23:00-05:00), by town only ("the bus from Sibu"), never a bus company; each brings 2-3 passengers who wait 2:30 at the rank for a taxi home to the flats and terrace streets 1-7 km away, on the taxi meter plus a 30 % tip, in any car with a boot (kapcai refused); a bus in from 05:00 to 08:00 pays x1.2. A quarter of the buses bring one airport shuttle passenger: RM 9 fixed to the Departure Hall deck (meter RM 11.30, zone A RM 13). Within 3 km the delivery list opens with a bus parcel from the parcel counter at the delivery fare (`PARCEL_COUNTERS`, E6's hook). New job kind `sentral` (level, ledger "Kuching Sentral", save v2 job count; no save field). The Jobs app's Kuching Sentral row and screen with the bus board. Fixed a GPS race: a pick-up reached at once lost its drop-off route (`Play.route` queues requests). Sim: rank fares 2.58 RM/min (1.29x the median), dawn 3.09 (1.55x, over the 1.5x rule), the loop driven back empty 1.32 (0.66x), shuttle 2.89, parcels at the counter 2.66, after a fare 0.99; progression slower with Sentral (taxi 815 -> 897 min); findings for E8. Unit 851/851, e2e econ-e11b 4/4 + touch 2/2; regressions touch 60/62 (the e3b-touch levels pin, updated; rerun 6/6), desktop 79/79; bench: no cost found (`docs/economy/e11/NOTES.md`) |
-| E6 | Courier rounds, photo hunt and tour guide (+ food-court stack and tapau runner if there is time) | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
-| E6a | *proposed split:* courier rounds: the several-stop job, legs routed one at a time, the round bonus (+ the food-court stack and the tapau runner if there is time) | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
-| E6b | *proposed split:* the photo hunt: the phone camera, the distance and line-of-sight test, sets | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
-| E6c | *proposed split:* the tour guide: a hotel, three public landmarks, a stop in view of each | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E6 | Courier rounds, photo hunt and tour guide (+ food-court stack and tapau runner if there is time) | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | DONE | E6a `752528f0`, E6b `72e76fde`, E6c `3a9e6049`; together with E7 on `claude/econ-e6-e7-integration-8f3d19` | Done in three parts (rows E6a-E6c), run side by side with E7 from `e470a470` and merged together on the integration branch (`docs/economy/integration-e6-e7/NOTES.md`). The food-court stack and the tapau runner were left out (no time in any part). |
+| E6a | *proposed split:* courier rounds: the several-stop job, legs routed one at a time, the round bonus (+ the food-court stack and the tapau runner if there is time) | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | DONE | `752528f0` | Flag `courier`: after 15 jobs done, the Jobs app's Courier rounds row offers up to three rounds from the nearest post offices or parcel depots within 3 km (services.json's 26 `courier` places, plus the Sentral bus parcel counter with `sentral` on), 3, 4 and 5 parcels for homes, offices, shops, hotels, clinics and schools 200-1,200 m away; any vehicle or on foot. Handed over in any order, one GPS leg at a time to the nearest drop left or the one picked on the phone's job card. RM 3.50 a drop + RM 2.60 a km (the plan's 2.50 + 1.50 paid 0.56x the median), paid at each drop; a 25 % round bonus with the last drop inside the round's time. Given up part-way: the drops made stay paid, no bonus, not counted. Job kind `courier` (already in save v2 and the ledger); a round in hand saves its drops; no new save field. The food-court stack and the tapau runner are skipped (no food-court data). Fixed in passing: the Jobs screen squeezed its rows over each other (now whole, one line each, still no scroll). Sim: rounds 1.90 RM/min (0.95x the median, 1.06x a delivery), from the Sentral counter 2.37 (1.19x); findings for E8. Unit 864/864, e2e econ-e6a 3/3 + touch 2/2; regressions touch 54/54, desktop 76/82 under a busy host (the 3 that failed again also fail on base `e470a470`); bench: no cost found (`docs/economy/e6/NOTES.md`) |
+| E6b | *proposed split:* the photo hunt: the phone camera, the distance and line-of-sight test, sets | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | DONE | `72e76fde` | Flag `photo`: the phone's sixth app, Camera (the album, the sets, the five nearest landmarks not yet photographed with Directions), and a viewfinder over the game (subject and distance four times a second, no ray; shutter button or C; close). A shot collects one of the 27 public landmarks within its distance band (by size, to 600 m: Fort Margherita, the Astana and the DUN from the Waterfront count), within 18 degrees of the frame plus its size, and in line of sight (three rays against buildings only, `CollisionWorld.sightLine`, new, on the shutter only). RM 5 the first time, nothing after; sets RM 20 once (old town, worship, across the river, museums), RM 10 for 3 night or 2 rain shots. Save v2 field `album` (not the reserved `photos`, which Gameplay-04 fills); older saves read empty. Reusable `inView(target, eye, dir, ray?, frameDeg?)` in photo.ts for E6c and the wedding shoot. Sideways the six apps make two compact rows of three (six in a row overflowed six earlier touch specs). Sim: the hunt 2.71 RM/min driven to each (1.36x the median) to 3.75 shot from the band (1.88x, over the 1.5x rule), one-off RM 235 (6 % of 20 hours); findings for E8; artworks and the cat-statue set wait for artwork places. Unit 862/862, e2e econ-e6b 3/3 + touch 2/2; regressions touch 68/68, desktop 80/82 (econ-e11a toast and m7-play bump fail on base too); bench: no cost found (`docs/economy/e6/NOTES-e6b.md`) |
+| E6c | *proposed split:* the tour guide: a hotel, three public landmarks, a stop in view of each | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | DONE | `3a9e6049` | Flag `tour`: the Jobs app's Tours row (locked until 10 passenger rides and 4.5 ★) offers up to two tours from the mapped hotels (`stay`, by category and street only) within 1.5 km: three of 22 public landmarks (civic, worship, museums, parks, bridges, monuments; no streets or businesses) within 2.5 km, 150 m apart, the shortest loop of 2-9 km, back to the same hotel, any car (kapcai refused). At each, the GPS ends at a precomputed tour stop in view of it (`tools/dev/tour-stops.ts` -> `src/play/tourStops.json`: stopping roads 20-220 m away, 450 m for the far sights shown from the town's bank, a clear line past the chunk building footprints, reachable both ways); stand still (< 0.8 m/s, within 16 m) 5 s for the photographs, or skip the stop from the job card. Paid RM 6 + RM 1 a km + RM 4 a stop + RM 4 for all three + a 30 % tip: 2.30 RM a minute (1.15x the median), 1.62 with one skipped. A tour survives a reload through the saved job (stops, the next stop, stops made; no new save field). Notes `docs/economy/e6/NOTES-e6c.md`. |
 | E13 | Regulars (IDEAS_ROUND2 idea 9): regular customers and contracts | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
-| E7 | Time trials on closed courses | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E7 | Time trials on closed courses | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | DONE | `9e63b1a5` | Flag `trials`: three courses built from named roads of the drive graph (Round Padang Merdeka, two laps, 1.34 km; The Waterfront roads, 1.23 km; Padungan to the Cat Statue, 0.98 km), on the Jobs app's Time trials row and screen; stopped at a start in a vehicle, RM 5 entry, a 3 s count-down; while running the course's edges are closed to the ambient traffic by a reusable `Traffic.close(id, edges)` / `open(id)` (vehicles on it leave, none spawns or turns onto it, those at its ends hold; E12's hook); checkpoints with the beacon and GPS; medals at 8 / 10 / 12.5 m/s pay once (RM 10 / 20 / 40, a first gold every tier, a gold again RM 2); the best run's ghost is one parked-vehicle instance; save v2 `courses` (best, medal, runs, splits, ghost) with migration. e2e asserts no ambient vehicle on the course on any frame of two runs. Findings for E8: the nine medals (RM 210) are 8.3 % of 20 hours' earnings (plan 5 % with photos); a road-speed run wins silver. `docs/economy/e7/NOTES.md` |
 | E12 | The city's calendar (IDEAS_ROUND2 ideas 11-12): event surges, closures and event jobs, durian runs | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
 | E12a | *proposed split:* events: the event surge at the event's place, its closed streets out of routes and traffic (E7's exclusion), Food Fair deliveries and crowd rides home | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
 | E12b | *proposed split:* durian season runs on top of E4b's cargo (hotels refuse them) | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
@@ -823,3 +823,96 @@ lights and one-way streets only. The questions are kept below for the record.
 - 2026-12-11 E11b: fixed in passing: `Minimap.routeTo` drops a request made while another loads, so a job whose pick-up
   is reached at once (the rank) kept the GPS on the pick-up; `Play.route()` now queues its requests.
 - 2026-12-11 E11 DONE (E11a `0c8e43ba`, E11b `f047db5d`).
+- 2026-12-11 E6a: the flag is `courier` (`?courier=0`, already in ECON_SYSTEMS so `?econ=0` turns it off; it also needs
+  `services`, as the depots and drops are services.json's). Job kind `courier` (already in save v2's `JOB_NAMES` and the
+  ledger's `INCOME`, "Courier rounds"): its own level, stat count and Wallet line; not rated (no passenger); unlocked at
+  15 jobs done, any vehicle or on foot.
+- 2026-12-11 E6a: a round is 3, 4 or 5 parcels (one offer of each from the three nearest sources within 3 km): the 26
+  services.json `courier` places plus E11b's Sentral parcel counter (with `sentral` on). Drops are homes (flats,
+  terrace), offices, shops, hotels, clinics and schools 200-1,200 m from the depot, 200 m apart; the round is planned
+  depot -> nearest -> nearest left by road, at most 7 km. Any order: the GPS leads to the nearest drop left (or the one
+  picked on the phone's job card), one leg at a time, and an arrival at any drop left hands its parcel over.
+- 2026-12-11 E6a: prices RM 3.50 a drop + RM 2.60 a km (the plan's table said 2.50 + 1.50): at the plan's prices the sim
+  paid 1.13 a minute, 0.56x the median of five; 3.50 / 2.60 pays 1.90 (0.95x, 1.06x a delivery). Paid in equal shares
+  at each drop. The round bonus, 25 % of the fare, is paid with the last drop inside the round's time (25 s a drop +
+  the round at 7 m/s), falls to nothing at twice it and loses 20 % a collision, over the whole round; the streak does
+  not raise it.
+- 2026-12-11 E6a: a round given up part-way keeps the drops made (paid as made), gets no bonus, does not count as a job
+  done or towards the level, and ends the streak (as any job given up with the order aboard). No fine.
+- 2026-12-11 E6a: no new save field: a round in hand saves its drops (on the offer), `done` and `next`, read strictly
+  (`readJob`); older saves load as before.
+- 2026-12-11 E6a: the food-court stack and the tapau runner are skipped: jobs.json and services.json have no food courts
+  or hawker centres told apart (one `food` group); they need a data step first.
+- 2026-12-11 E6a: the sim (`earn-rate.ts` `courier`): rounds 1.90 a minute (3 / 4 / 5 parcels 1.99 / 1.79 / 1.93, all
+  on time), from the Sentral counter 2.37 (1.19x, no approach). Income shares 36.6 / 31.0 / 32.4 (courier 29.9 % of the
+  deliveries group); progression a little faster (kapcai 144 -> 133 min, taxi 815 -> 800, pickup 1,569 -> 1,543). Not
+  tuned further: E8.
+- 2026-12-11 E6a: fixed in passing: the phone's Jobs screen flex-shrank its rows below their content to avoid scrolling
+  (already a 4 px overlap at seven rows; 16 px at eight). With the courier row on, the rows keep their size, sit a little
+  tighter and clamp each subtitle to one line; still no scroll at 360x800. No room for a ninth row: E6b, E6c and E7
+  need a decision (scroll, or group the rows) before adding one.
+- 2026-12-11 E6a DONE (`752528f0`).
+- 2026-12-11 E6c: the tour stop (decided): stand within 16 m of the tour stop, slower than 0.8 m/s, for 5 s of play in a
+  row; moving or leaving starts it again; the par allows 20 s more a stop. A stop can be skipped from the job card (no
+  pay for it, no bonus for all three), so a stop that cannot be reached never holds the tour.
+- 2026-12-11 E6c: "in view of each" without a camera: `tools/dev/tour-stops.ts` chooses up to 3 stops a sight offline
+  (stopping roads, not bridge decks or trunk roads, 20-220 m from the landmark, 450 m for the Astana, Fort Margherita,
+  the DUN and the two bridges, scored to the town's bank), with a flat line of sight past the chunk building footprints
+  (no heights, trees or hero-place kits: errs towards "not in view"), into `src/play/tourStops.json`; the unit test checks
+  each again and that it is reachable both ways. E6b's `inView` could later replace the offline check at the stop.
+- 2026-12-11 E6c: the tour returns to the hotel it started from (no separate drop-off); hotels are named by category and
+  street only; sights are the public landmarks of kinds civic/worship/museum/park/bridge/landmark (22), never a street or
+  a business.
+- 2026-12-11 E6c: a tour in progress survives a reload in the saved job (save v2 `activeJob`): the offer's stops, `at`
+  (the next stop) and `seen` (stops made), read strictly; the 5 s hold is not kept. No new save field (`tour` was already
+  in `JOB_NAMES` and the ledger).
+- 2026-12-11 E6c: the unlock counts 10 passenger rides (taxi, ride, airport, Sentral, tour) and 4.5 ★ (while rating is
+  on); "5 landmarks photographed" waits for E6b's photo count (`unlocks.tourPhotos`, add it to `tourLock` at E6b's merge).
+- 2026-12-11 E6c: priced against the median: the plan's RM 12 base paid 3.0 a minute (1.5x); now RM 6 + RM 1 a km +
+  RM 4 a stop + RM 4 for all three + a 30 % tip: 2.30 (1.15x, kept for the rating gate), one stop skipped 1.62 (0.81x).
+  With tours the third source group is 33.0 % (target 25 %) and progression is faster (kapcai 144 -> 122 min, taxi
+  815 -> 751, pickup 1,569 -> 1,461). Not tuned: E8.
+- 2026-12-11 E6c: a Tours screen costs 10 route searches (median, 30 at most; ~0.85 ms each on the desktop), once a
+  screen; no mesh, material or shader program (the job beacon is recoloured yellow at a tour stop).
+- 2026-12-11 E6c DONE (`3a9e6049`).
+- 2026-12-11 E6b: the album is a save v2 field of its own (`album`: shots, night, rain, sets paid), not the reserved
+  `photos`, which Gameplay-04's light studies and studio prints already fill with their own keys; older saves read an
+  empty album.
+- 2026-12-11 E6b: the photo targets are the 27 public landmarks (`isPublicLandmark`), each with a hand-rounded size and
+  a distance band (`SIZE` in photo.ts), so the classic shots count (Fort Margherita, the Astana and the DUN from the
+  Waterfront); the line of sight is three rays against buildings only (`CollisionWorld.sightLine`, new: every chunk the
+  shot crosses), cast only on the shutter.
+- 2026-12-11 E6b: prices kept at the plan's (RM 5 a landmark, RM 20 a set of landmarks); the night and rain sets are
+  small sets (3 and 2 shots, RM 10, `photo.smallSetBonus`). The plan's artworks (RM 3) and cat-statue set wait for the
+  artworks to become places in the game data. Findings for E8: the hunt pays 1.36-1.88x the median while it lasts
+  (one-off, RM 235 in all, 6 % of 20 hours).
+- 2026-12-11 E6b: the reusable check is `inView(target, eye, dir, ray?, frameDeg?)` in `src/play/photo.ts` (E6c's stops,
+  the wedding shoot); `album.shots.length` is "landmarks photographed" for the tour's gate.
+- 2026-12-11 E6b DONE (`72e76fde`, branch `claude/econ-e6b-photo-65c57b`, local, not merged).
+- 2026-12-11 E7: courses: Round Padang Merdeka (Jalan Barrack, Jalan Pearl, Jalan Tun Abang Haji Openg, two laps),
+  The Waterfront roads (Jalan Gambier, Jalan Main Bazaar, Jalan Tunku Abdul Rahman), Padungan to the Cat Statue (the
+  primary Jalan Padungan and Jalan Abell: the secondary carriageways east of the Cat are dead-end chains in the graph).
+- 2026-12-11 E7: section 4's unlock "each course once its streets have been driven" is not built: all three open from
+  the start (it needs a record of streets driven, a save field and per-frame bookkeeping for one gate). A first medal
+  above those paid pays every tier up to it; the entry is never paid back.
+- 2026-12-11 E7: the closure is `Traffic.close(id, edges)` / `open(id)` / `isClosed(e)` / `closed` / `intrusions`
+  (counters per edge and node, null with no closure); E12 uses its own ids. Documented in `docs/economy/e7/NOTES.md`.
+- 2026-12-11 E7: medal paces 8 / 10 / 12.5 m/s (first build 7 / 9 / 11: the e2e driver's 13 m/s cruise won gold).
+  The sim (`earn-rate.ts` `trials`): road speeds win silver on every course, the roads' limits gold; the nine medals
+  (RM 210) pay 10.70 a minute won in one run a course (5.35x the median), 4.80 in three tries (2.4x), and are 8.3 % of
+  what the path earns in 20 hours (section 3: photos and medals 5 %). A gold again is -RM 3 a run. Not tuned: E8.
+- 2026-12-11 E7 DONE (`9e63b1a5`).
+- 2026-12-11 E6/E7 integration (`claude/econ-e6-e7-integration-8f3d19`, from `e470a470`): E6c, E6a, E6b and E7 merged in that order
+  (conflicts 0 / 45 / 10 / 23 hunks); job kinds kept in save2's `JOB_NAMES` order (… sentral, courier, tour).
+- 2026-12-11 integration: with all four flags on the Jobs app had ten rows; the 360x800 body holds eight. Smallest fix:
+  Airport, Kuching Sentral, Tours and Time trials go under one **More work** row (id `ph-more-work`, its sub-line lists
+  them) when two or more of them are on; with one on, that row stays inline after Ride. Row ids are unchanged; Back from
+  one of them returns to More work, then Jobs. Jobs has seven rows and fits upright on mobile-360/390 and desktop.
+- 2026-12-11 integration: E6c's tour unlock gets its photo gate now that E6b is in: with `photo` on, a tour needs
+  `unlocks.tourPhotos` (5) landmarks in the album as well as 10 rides and 4.5 ★; with `photo` off the gate is left out.
+- 2026-12-11 integration, the combined sim (`earn-rate.ts` `combined`), findings for E8: median of the nine repeatable
+  kinds RM 1.90/min; express 1.41x, Sentral rank 1.36x and tour 1.21x it, the airport and Sentral loops 0.61x and 0.69x.
+  Income shares 36.3 / 27.8 / 35.8 % (deliveries+express+courier / fares / cargo+tours) against section 3's 35 / 35 / 25:
+  tours push the third group 10.8 points over and fares are 7.2 under. The one-offs (photo sets RM 235, medals RM 210)
+  are 17.7 % of 20 hours' earnings against the plan's 5 %. Courier and tours bring the kapcai 23 min sooner, the taxi
+  61 and the pickup 106. Not tuned: E8.

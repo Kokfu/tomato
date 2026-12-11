@@ -81,8 +81,8 @@ export interface Vehicle {
   /** The speed limit it last worked out, and the seconds since (it looks at the road ten times a second). */
   cap: number;
   since: number;
-  /** Why it is not at its free speed (for tests and the debug hook). */
-  why: '' | 'follow' | 'signal' | 'yield' | 'turn';
+  /** Why it is not at its free speed (for tests and the debug hook). E7: 'hold', waiting at the end of a closed street. */
+  why: '' | 'follow' | 'signal' | 'yield' | 'turn' | 'hold';
   /** Seconds standing behind a vehicle that is itself blocked; seconds left of ignoring vehicles after such a deadlock. */
   stuck: number;
   ghost: number;
@@ -181,6 +181,15 @@ export class Traffic {
   private fx = new Float64Array(SAMPLE.length + 1);
   private fz = new Float64Array(SAMPLE.length + 1);
   private fd = new Float64Array(SAMPLE.length + 1);
+  /**
+   * E7 closures (`close` / `open`): per edge, how many closures keep traffic off it; per node, how many closures touch
+   * it (a closed street's junctions are closed too: no vehicle crosses the course). Null until the first closure.
+   */
+  private shutE: Uint16Array | null = null;
+  private shutN: Uint16Array | null = null;
+  private readonly closures = new Map<string, readonly number[]>();
+  /** E7: vehicle updates that found a vehicle on a closed edge (it stays 0: tests read it). */
+  intrusions = 0;
 
   constructor(g: RouteGraph, host: TrafficHost, seed = 20261126) {
     this.g = g; this.host = host; this.rand = rng(seed); this.rules = host.roadRules !== false;
@@ -332,12 +341,15 @@ export class Traffic {
     const tx = P.tx, tz = P.tz;
     let total = 0;
     const opts: [number, boolean, number][] = [];
+    const shutE = this.shutE, shutN = this.shutN;
     for (const e of g.edgesAt(n)) {
       if (e === l.e || !this.enterable(e, n)) continue;
+      // (E7: never onto a closed street; a street that ends at a closed junction only where nothing else leads on)
+      if (shutE && shutE[e]) continue;
       const fwd = g.ea[e] === n;
       this.along(e, fwd, 0, P);
       const straight = (1 + tx * P.tx + tz * P.tz) / 2;
-      const w = (SPEED[g.typeOf(e)] - 4) * (0.2 + 0.8 * straight * straight);
+      const w = (SPEED[g.typeOf(e)] - 4) * (0.2 + 0.8 * straight * straight) * (shutN && shutN[fwd ? g.eb[e] : g.ea[e]] ? 0.02 : 1);
       opts.push([e, fwd, w]); total += w;
     }
     if (!opts.length) return null;
@@ -433,6 +445,17 @@ export class Traffic {
     const c = v.cur, d = c.len - v.s, n = this.endNode(c);
     v.why = '';
     if (d > 70) return limit;
+    // E7: a closed junction ahead, or the way on closed: wait well short of it (the front clear of the closed street)
+    if (this.shutN) {
+      if (v.next && this.shutE![v.next.e]) v.next = this.choose(c, v.kind) ?? v.next;
+      if (this.shutN[n] || (v.next && this.shutE![v.next.e])) {
+        const room = d - Math.min(9, c.len * 0.45);
+        if (room >= -0.6) {
+          v.why = 'hold';
+          return Math.min(limit, room <= 0.3 ? 0 : Math.sqrt(2 * B_EASY * (room - 0.3)));
+        }
+      }
+    }
     let cap = limit;
     // the corner itself
     if (v.next) {
@@ -641,6 +664,7 @@ export class Traffic {
         if (this.poolCum[mid] < target) lo = mid + 1; else hi = mid;
       }
       const e = this.pool[lo], len = g.elen[e];
+      if (this.shutE && this.shutE[e]) continue; // (E7: nothing appears on a closed street)
       const fwd = !this.good[e * 2 + 1] || (this.good[e * 2] === 1 && this.rand() < 0.5), s = 8 + this.rand() * (len - 16);
       let kind = 0, r = this.rand() * total;
       for (; kind < o.kinds.length - 1; kind++) if ((r -= o.kinds[kind]) <= 0) break;
@@ -723,12 +747,14 @@ export class Traffic {
       v.waited = v.v < 0.3 && v.why === 'yield' ? v.waited + dt : v.v > 2 ? 0 : v.waited;
       v.s += v.v * dt;
       if (v.s >= v.cur.len) {
-        if (!v.next) { v.dead = true; continue; }
+        // (E7: the last resort: one that reached a closed street after all leaves the traffic, it never drives onto it)
+        if (!v.next || (this.shutE && this.shutE[v.next.e])) { v.dead = true; continue; }
         v.s -= v.cur.len;
         v.prev = v.cur; v.cur = v.next; v.next = this.choose(v.cur, v.kind);
       }
       if (v.holds >= 0 && v.prev && this.endNode(v.prev) === v.holds && v.s > 6) this.release(v);
       this.place(v, dt, false);
+      if (this.shutE && this.shutE[v.cur.e]) this.intrusions++;
       // (whether it is still wanted is looked at every eighth frame, each vehicle in its turn)
       if (((this.frame + v.id) & 7) === 0 && (Math.hypot(v.x - fx, v.z - fz) > o.far || !this.host.loaded(v.x, v.z))) v.dead = true;
     }
@@ -783,6 +809,45 @@ export class Traffic {
     this.vehicles.splice(i, 1);
     return true;
   }
+
+  // ---- closures (E7 time trials; E12 event streets) ----------------------------------------------------------------
+
+  /**
+   * E7: keep the traffic off these edges (drive-graph edge indices) until `open(id)`. Their junctions close with them:
+   * a vehicle bound for one waits at the end of its street, short of the junction, and goes on once it opens (or turns
+   * off earlier, if its street leads elsewhere). Vehicles already on a closed edge leave the traffic at once. Closures
+   * add up (two may share an edge); closing an id again replaces its edges. Returns how many vehicles were removed.
+   */
+  close(id: string, edges: readonly number[]): number {
+    if (this.closures.has(id)) this.open(id);
+    const g = this.g;
+    const se = (this.shutE ??= new Uint16Array(g.edgeCount)), sn = (this.shutN ??= new Uint16Array(g.nodeCount));
+    const list = [...new Set(edges.filter((e) => e >= 0 && e < g.edgeCount))];
+    this.closures.set(id, list);
+    for (const e of list) { se[e]++; sn[g.ea[e]]++; sn[g.eb[e]]++; }
+    let removed = 0;
+    for (let i = this.vehicles.length - 1; i >= 0; i--) {
+      const v = this.vehicles[i];
+      if (se[v.cur.e]) { this.release(v); v.dead = true; this.vehicles.splice(i, 1); removed++; }
+      else if (v.next && se[v.next.e]) v.next = this.choose(v.cur, v.kind) ?? v.next;
+    }
+    return removed;
+  }
+
+  /** E7: lift a closure (unknown ids are ignored). With none left, the traffic runs exactly as without closures. */
+  open(id: string): void {
+    const list = this.closures.get(id);
+    if (!list || !this.shutE || !this.shutN) return;
+    this.closures.delete(id);
+    const g = this.g;
+    for (const e of list) { this.shutE[e]--; this.shutN[g.ea[e]]--; this.shutN[g.eb[e]]--; }
+    if (!this.closures.size) { this.shutE = null; this.shutN = null; }
+  }
+
+  /** E7: is this edge closed to the traffic now? */
+  isClosed(e: number): boolean { return !!this.shutE && this.shutE[e] > 0; }
+  /** E7: the ids of the closures in force. */
+  get closed(): string[] { return [...this.closures.keys()]; }
 
   /** A new budget: remove the kinds that are no longer drawn and whatever is over the number wanted. */
   trim(kinds: readonly number[], max: number): void {
