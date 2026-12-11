@@ -54,8 +54,11 @@ export const CARGO_LABEL = {
 export type CargoGroup = keyof typeof CARGO_LABEL;
 export const CARGO_GROUPS = Object.keys(CARGO_LABEL) as readonly CargoGroup[];
 
+/** E12b: OSM greengrocers and Overture farmers' markets (src/play/fruitSellers.json), where durian loads come from. */
+export const FRUIT_LABEL = 'a fruit seller';
+
 /** One place a job can start or end at. `name` only for the game's landmarks; `street` when a mapped street is known. */
-export interface Site { x: number; z: number; group: Group | 'landmark' | CargoGroup; name?: string; street?: string }
+export interface Site { x: number; z: number; group: Group | 'landmark' | CargoGroup | 'fruit'; name?: string; street?: string }
 
 /** jobs.json: every usable place as [x, z, group index] triples in whole metres. */
 export interface JobsFile { v: 1; groups: readonly string[]; sites: number[] }
@@ -72,6 +75,6 @@ export function sitesOf(file: JobsFile): Site[] {
 /** "a restaurant, Jalan Padungan" / "Kuching Waterfront": how a job names a place. */
 export function describeSite(s: Site): string {
   if (s.group === 'landmark') return s.name ?? 'a landmark';
-  const label = s.group in CARGO_LABEL ? CARGO_LABEL[s.group as CargoGroup] : GROUP_LABEL[s.group as Group];
+  const label = s.group === 'fruit' ? FRUIT_LABEL : s.group in CARGO_LABEL ? CARGO_LABEL[s.group as CargoGroup] : GROUP_LABEL[s.group as Group];
   return s.street ? `${label}, ${s.street}` : label;
 }

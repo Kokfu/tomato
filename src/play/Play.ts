@@ -87,6 +87,9 @@ import { ridesDone, stopToast, tourStep, tourView } from './tourDesk.ts';
 import type { TourView } from './tourDesk.ts';
 // (E7: time trials on closed courses)
 import { TrialsDesk } from './trialsDesk.ts';
+import { EventsDesk } from './eventsDesk.ts';
+import { countsForRegulars, durianOffer, durianSeason, fruitSellers } from './durian.ts';
+import { pageCalendar } from '../world/icons/calendar.ts';
 import { RegularsDesk } from './regularsDesk.ts';
 import { bringFee, bringHome, freePlaces, homePlaceOf, newDay, parkingOf, sleepFrom, takeHome, tierOf } from './home.ts';
 import { STOCK } from './workshop.ts';
@@ -347,6 +350,10 @@ export class Play {
   // E7: time trials on closed courses (the traffic keeps off a running course; the ghost of the best run)
   private readonly trialsOn = getFlags().trials;
   readonly trialsDesk: TrialsDesk | null = null;
+  // E12a: the city's calendar (event surges, closed streets, Food Fair deliveries, crowd rides home); E12b: durian runs
+  readonly eventsDesk: EventsDesk | null = null;
+  private readonly durianOn = getFlags().durian;
+  private durianSellers: Site[] | null = null;
   // E13: regulars: a place delivered to three times offers a contract (regulars.ts, regularsDesk.ts)
   private readonly regularsOn = getFlags().regulars && this.homeOn; // (E5b's game-day counter: no Home, no regulars)
   readonly regularsDesk: RegularsDesk | null = null;
@@ -522,6 +529,15 @@ export class Play {
         changed: () => { this.showJob(); if (this.phone.open) this.phone.refresh(); },
       });
     }
+    if (getFlags().events) {
+      this.eventsDesk = new EventsDesk({
+        hour: () => host.world.hour,
+        graphs: () => [this.graph, host.life?.traffic?.g],
+        traffic: () => host.life?.traffic,
+        changed: () => { if (this.job) this.route(); },
+        toast: (t, sec) => host.toast(t, sec),
+      });
+    }
     if (this.regularsOn) {
       this.regularsDesk = new RegularsDesk({
         book: () => this.book,
@@ -531,7 +547,8 @@ export class Play {
         road: (ax, az, bx, bz) => { const g = this.graph; return g ? g.route(ax, az, bx, bz, { maxSnapStart: 250, maxSnap: 160, endEdge: (e) => isStoppingEdge(g, e) })?.length ?? null : null; },
         position: () => (host.driving.active ? host.driving.car : host.player.position),
         busy: () => (this.job ? 'Finish or give up the job in hand first.' : this.trialsDesk?.run ? 'Finish or stop the time trial first.' : ''),
-        take: (o) => { this.accept(o); return this.job?.offer === o; },
+        // (E12: a contract order to or from a running city event gets its surge, events.ts eventOrder)
+        take: (o) => { const q = this.eventsDesk?.contractOrder(o) ?? o; this.accept(q); return this.job?.offer === q; },
         rand: () => this.rand(), taper: this.econ,
         refreshPhone: () => { if (this.phone.open) this.phone.refresh(); },
         save: () => { this.save(); },
@@ -1666,7 +1683,14 @@ export class Play {
       const now = { rain: this.host.world.weather.rain, hour: this.host.world.hour };
       this.hotels ??= this.sites!.filter((s) => s.group === 'stay');
       const malls = this.services?.byGroup.get('mall') ?? [];
-      for (const o of list) surgeOffer(o, now, this.hotels, malls, rating === undefined ? undefined : surgeCap(rating));
+      // (E12a: a ride to or from a running city event's place takes the event surge too, and in the hour after a parade,
+      // the regatta or the countdown its crowd's rides home come first)
+      const ev = this.eventsDesk;
+      if (ev) list.unshift(...ev.crowdOffers(this.homesOf() ?? [], p.x, p.z, {
+        rand: this.rand, nextId: this.nextOffer + list.length, taper: this.econ,
+        road: (ax, az, bx, bz) => g.route(ax, az, bx, bz, { maxSnapStart: 250, maxSnap: 160, endEdge: stopping })?.length ?? null,
+      }));
+      for (const o of list) surgeOffer(o, now, this.hotels, malls, rating === undefined ? undefined : surgeCap(rating), false, !!o.event || !!ev?.rideEvent(o));
       // E3c: the requests waiting at hot spots come first, priced now as every ride is (the rating's gate, the surge of
       // this moment; the level below)
       this.bursts = this.bursts.filter((b) => live(b, this.time));
@@ -1714,6 +1738,14 @@ export class Play {
         road: (ax, az, bx, bz) => g.route(ax, az, bx, bz, { maxSnapStart: 250, maxSnap: 160, endEdge: stopping })?.length ?? null,
       });
       if (parcel) list.unshift(parcel);
+    }
+    // E12a: while the Food Fair runs, deliveries out of its stalls come first (homes, offices, hotels, clinics, schools)
+    if (this.eventsDesk && kind === 'delivery') {
+      const homes = this.homesOf() ?? [], to = [...homes, ...this.sites!.filter((x) => x.group !== 'food' && x.group !== 'worship' && x.group !== 'sight')];
+      list.unshift(...this.eventsDesk.fairOffers(to, p.x, p.z, {
+        rand: this.rand, nextId: this.nextOffer + list.length, taper: this.econ,
+        road: (ax, az, bx, bz) => g.route(ax, az, bx, bz, { maxSnapStart: 250, maxSnap: 160, endEdge: stopping })?.length ?? null,
+      }));
     }
     // A short starter commission follows the same physical lane as precision practice.
     const laneStop = (along:number,name:string):Site => {
@@ -1782,6 +1814,15 @@ export class Play {
       rand: this.rand, nextId: this.nextOffer, taper: this.econ, hour: this.host.world.hour,
       road: (ax, az, bx, bz) => g.route(ax, az, bx, bz, { maxSnapStart: 250, maxSnap: 160, endEdge: stopping })?.length ?? null,
     });
+    // E12b: in durian season one more offer: a durian load from a fruit seller or a market to a home or restaurant
+    if (this.durianOn && durianSeason(pageCalendar().date)) {
+      this.durianSellers ??= [...fruitSellers(), ...this.cargoPlaces.markets];
+      const d = durianOffer(this.durianSellers, this.cargoPlaces.drops, p.x, p.z, {
+        rand: this.rand, nextId: this.nextOffer + list.length, taper: this.econ,
+        road: (ax, az, bx, bz) => g.route(ax, az, bx, bz, { maxSnapStart: 250, maxSnap: 160, endEdge: stopping })?.length ?? null,
+      });
+      if (d) list.push(d);
+    }
     if (this.ratingOn) { const level = levelOf(this.book.clean.cargo); for (const o of list) levelOffer(o, level); }
     this.nextOffer += list.length;
     for (const o of list) { this.street(o.from); this.street(o.to); }
@@ -2042,7 +2083,7 @@ export class Play {
     const hot = o.hot ? this.bursts.find((b) => b.kind === o.hot) : undefined;
     return {
       id: o.id, from: describeSite(o.from), to: o.kind === 'tour' ? `${o.stops!.map((x) => x.name).join(', ')}, and back` : o.via ? describeSite(o.via)+' → '+describeSite(o.to) : describeSite(o.to),
-      meta: (o.kind === 'tour' ? `${o.stops!.length} stops in view · ${formatRM(tuning('fares').tour.perStop)} a stop, ${formatRM(tuning('tour').allStops)} for all · ` : '') + (o.kind === 'sentral' ? `The bus from ${o.bus} · ${this.sentralLeft(o)} · ${o.shuttle ? 'airport shuttle, fixed fare · ' : `${o.dawn ? `dawn x${tuning('fares').sentral.dawnFactor} · ` : ''}on the meter · `}` : '') + (o.parcel ? 'Bus parcel · ' : '') + (o.transfer ? `${DEADLINE_WORD[o.transfer]} ${clockLeft(o.deadline ?? 0)} after the pick-up · on time ${formatRM(o.bonus ?? 0)} more · ${o.zone ? `zone ${o.zone} fixed fare · ` : 'on the meter · '}` : '') + (hot ? `${HOT_WORD[hot.kind]} · ${timeLeft(hot, this.time)} left · ` : '') + (o.starter ? 'Once a day · ' : '') + (o.kind === 'ride' ? (o.surge && o.surge > 1 ? `Surge ${surgeText(o.surge, o.surgeWhy ?? [])} · ` : 'No surge · ') : '') + (o.level ? `Level ${o.level}: ${bonusText(levelBonus(o.level))} pay${o.surge && o.surge > 1 ? ', not part of the surge' : ''} · ` : '') + (o.kind === 'express' ? `Back lanes ${formatDistance(o.lanes ?? 0)} · full tip inside ${Math.round(parTime(o.trip, 'express'))} s · ` : '') + (o.kind === 'cargo' ? `${o.dawn ? `Dawn market run x${tuning('fares').cargo.dawnFactor} · ` : ''}Load ${o.units ?? 1} unit${o.units === 1 ? '' : 's'} · ` : '') + (o.passenger ?passengers[o.passenger]+' · ' : o.via && o.kind === 'taxi' ? 'Shared taxi · two passenger stops · RM 4 clean-run tip · ' : o.via ? 'Two orders · '+(o.priority === 'hot' ? 'Hot lunch first for punctuality' : 'Glass jars first for safe handling')+' · ' : '') + `${formatDistance(o.approach)} away · ${formatDistance(o.trip)} trip`,
+      meta: (o.kind === 'tour' ? `${o.stops!.length} stops in view · ${formatRM(tuning('fares').tour.perStop)} a stop, ${formatRM(tuning('tour').allStops)} for all · ` : '') + (o.kind === 'sentral' ? `The bus from ${o.bus} · ${this.sentralLeft(o)} · ${o.shuttle ? 'airport shuttle, fixed fare · ' : `${o.dawn ? `dawn x${tuning('fares').sentral.dawnFactor} · ` : ''}on the meter · `}` : '') + (o.parcel ? 'Bus parcel · ' : '') + (o.transfer ? `${DEADLINE_WORD[o.transfer]} ${clockLeft(o.deadline ?? 0)} after the pick-up · on time ${formatRM(o.bonus ?? 0)} more · ${o.zone ? `zone ${o.zone} fixed fare · ` : 'on the meter · '}` : '') + (hot ? `${HOT_WORD[hot.kind]} · ${timeLeft(hot, this.time)} left · ` : '') + (o.starter ? 'Once a day · ' : '') + (o.kind === 'ride' ? (o.surge && o.surge > 1 ? `Surge ${surgeText(o.surge, o.surgeWhy ?? [])} · ` : 'No surge · ') : '') + (o.level ? `Level ${o.level}: ${bonusText(levelBonus(o.level))} pay${o.surge && o.surge > 1 ? ', not part of the surge' : ''} · ` : '') + (o.kind === 'express' ? `Back lanes ${formatDistance(o.lanes ?? 0)} · full tip inside ${Math.round(parTime(o.trip, 'express'))} s · ` : '') + (o.event && o.kind === 'delivery' ? `Food Fair x${tuning('events').factor} · ` : '') + (o.event && o.kind === 'ride' ? 'Crowd going home · ' : '') + (o.kind === 'cargo' ? `${o.durian ? 'Durian season · bruises: every knock costs pay · ' : ''}${o.dawn ? `Dawn market run x${tuning('fares').cargo.dawnFactor} · ` : ''}Load ${o.units ?? 1} unit${o.units === 1 ? '' : 's'} · ` : '') + (o.passenger ?passengers[o.passenger]+' · ' : o.via && o.kind === 'taxi' ? 'Shared taxi · two passenger stops · RM 4 clean-run tip · ' : o.via ? 'Two orders · '+(o.priority === 'hot' ? 'Hot lunch first for punctuality' : 'Glass jars first for safe handling')+' · ' : '') + `${formatDistance(o.approach)} away · ${formatDistance(o.trip)} trip`,
       fare: o.kind === 'tour' ? `up to ${formatRM(tourMost(o))} + tip` : o.kind === 'cargo' ? `${formatRM(o.fare)} × load` : o.transfer ? `${formatRM(o.fare)} + ${formatRM(o.bonus ?? 0)} on time` : `${formatRM(o.fare)} + tip`,
       ...(o.hot ? { hot: true } : {}),
     };
@@ -2111,7 +2152,7 @@ export class Play {
     this.save();
     this.route();
     const where = describeSite(o.from);
-    this.host.toast(o.kind === 'courier' ? `Courier round accepted: ${o.drops?.length ?? 0} parcels. Collect them at ${where}.` : o.kind === 'tour' ? `Tour accepted. Collect the tourist at ${where}: then ${o.stops!.map((x) => x.name).join(', ')}, and back.` : o.kind === 'sentral' ? `${o.shuttle ? 'Airport shuttle' : 'Fare'} accepted. Collect the passenger off the bus from ${o.bus}: ${where}.` : o.parcel ? `Parcel accepted. Collect it at ${where}.` : o.transfer ? `${TRANSFER_TITLE[o.transfer]} accepted. Collect the traveller: ${where}. ${DEADLINE_WORD[o.transfer]} ${clockLeft(o.deadline ?? 0)} after the pick-up.` : o.kind === 'cargo' ? `Cargo booked: ${o.units ?? 1} unit${o.units === 1 ? '' : 's'}${o.dawn ? ' for the dawn market run' : ''}. Load it at ${where}.` : o.kind === 'express' ? `Express order accepted. Collect it: ${where}. The GPS takes the back lanes.` : o.kind === 'taxi' ? `Fare accepted. Collect the passenger: ${where}.` : o.kind === 'ride' ? `Ride accepted${o.surge && o.surge > 1 ? ` at ${surgeLabel(o.surge)}` : ''}. Collect the passenger: ${where}.` : `Order accepted. Collect it: ${where}.`, 4);
+    this.host.toast(o.kind === 'courier' ? `Courier round accepted: ${o.drops?.length ?? 0} parcels. Collect them at ${where}.` : o.kind === 'tour' ? `Tour accepted. Collect the tourist at ${where}: then ${o.stops!.map((x) => x.name).join(', ')}, and back.` : o.kind === 'sentral' ? `${o.shuttle ? 'Airport shuttle' : 'Fare'} accepted. Collect the passenger off the bus from ${o.bus}: ${where}.` : o.parcel ? `Parcel accepted. Collect it at ${where}.` : o.transfer ? `${TRANSFER_TITLE[o.transfer]} accepted. Collect the traveller: ${where}. ${DEADLINE_WORD[o.transfer]} ${clockLeft(o.deadline ?? 0)} after the pick-up.` : o.kind === 'cargo' ? `Cargo booked: ${o.units ?? 1} unit${o.units === 1 ? '' : 's'}${o.durian ? ' of durians' : ''}${o.dawn ? ' for the dawn market run' : ''}. Load it at ${where}.` : o.kind === 'express' ? `Express order accepted. Collect it: ${where}. The GPS takes the back lanes.` : o.kind === 'taxi' ? `Fare accepted. Collect the passenger: ${where}.` : o.kind === 'ride' ? `Ride accepted${o.surge && o.surge > 1 ? ` at ${surgeLabel(o.surge)}` : ''}. Collect the passenger: ${where}.` : `Order accepted. Collect it: ${where}.`, 4);
     this.showJob();
   }
 
@@ -2266,7 +2307,8 @@ export class Play {
     this.credit(job.offer.kind, pay.total);
     this.book.jobs[job.offer.kind]++;
     // (E13: a delivery counted at its place, which may offer a contract; a contract's order counts its day)
-    this.regularsDesk?.paid(job);
+    // (E12b: not a durian load: the season's fruit is no regular's order, durian.ts countsForRegulars)
+    if (countsForRegulars(job.offer)) this.regularsDesk?.paid(job);
     // (claimed when paid, so a round given up can be taken again the same day)
     if (job.offer.starter) claimStarter(this.book.trials, job.offer.kind);
     if (job.offer.passenger) {
@@ -2854,6 +2896,8 @@ export class Play {
     this.sentralDesk?.update(dt);
     // E6b: the viewfinder's hint, four times a second while it is open (no ray: the line of sight waits for the shutter)
     this.photoDesk?.update(dt);
+    // E12a: the calendar's events once a second (their closures for the traffic and the GPS)
+    this.eventsDesk?.update(dt);
     // E7: the time trial under way (its clock, the checkpoints, the ghost), and its line on the HUD ten times a second
     const trials = this.trialsDesk;
     if (trials) {
