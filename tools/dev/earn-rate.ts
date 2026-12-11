@@ -29,6 +29,10 @@
 // meter (x1.2 at dawn), the wait for a bus (`busWait`: none while a bus's passengers still wait at the rank) in place of
 // the approach; the rank as a loop with the empty drive back (`sentralLoop`); the airport shuttle; bus parcels from the
 // counter; the income shares with Sentral among the fares; and the progression with Sentral fares in the hatchback.
+// E6a: courier rounds (`sampleCourierOffers`): rounds of 3-5 parcels from the post offices and depots near the six
+// places (and from the bus parcel counter at Kuching Sentral, the player at the rank), the legs driven in the GPS's
+// order at road-class speeds with `DROP_STOP` seconds at each drop after the first; the rate against the other kinds,
+// the income shares with courier rounds among deliveries and express, and the progression with them in every stage.
 // E6c: tours (`sampleTourOffers`): from hotels near the six places, three landmarks with tour stops and back to the hotel,
 // each loop's legs at road-class speeds and each stop held `tour.stopSeconds` (+ `HOLD_EXTRA` to slow down and pull in);
 // paid with every stop made and the bonus (and with one stop skipped, to see what the bonus is worth); the route searches
@@ -65,7 +69,8 @@ import type { DriveKind } from '../../src/vehicle/VehiclePhysics.ts';
 import { houseNeeds } from '../../src/play/home.ts';
 import { flightGap, KERB, passengerOffer, transferOffers, ZONES } from '../../src/play/airport.ts';
 import type { Zone } from '../../src/play/airport.ts';
-import { busGap, parcelOffer, passengersOf, RANK, requestOffer } from '../../src/play/sentral.ts';
+import { busGap, parcelOffer, passengersOf, PARCEL_COUNTERS, RANK, requestOffer } from '../../src/play/sentral.ts';
+import { COURIER_TO, makeCourierOffers, roundTime } from '../../src/play/courier.ts';
 import { sightsOf, tourOffers } from '../../src/play/tour.ts';
 
 /**
@@ -230,7 +235,7 @@ export function incomeWithCargo(delivery: Rate, express: Rate, taxi: Rate, ride:
 /** `rating`: the passenger rating the taxi fares and rides are offered at (E3b; default the starting rating). */
 export function sampleOffers(rating: number = tuning('rating').start): Record<JobKind, TimedOffer[]> {
   const { landmarks, sites, hotels, malls, road } = loadWorld();
-  const out: Record<JobKind, TimedOffer[]> = { delivery: [], taxi: [], ride: [], express: [], cargo: [], airport: [], sentral: [], tour: [] };
+  const out: Record<JobKind, TimedOffer[]> = { delivery: [], taxi: [], ride: [], express: [], cargo: [], airport: [], sentral: [], courier: [], tour: [] };
   for (const id of FROM_PLACES) {
     const at = landmarks.find((l) => l.id === id);
     if (!at) throw new Error(`no landmark ${id}`);
@@ -584,6 +589,43 @@ export function incomeWithSentral(delivery: Rate, express: Rate, taxi: Rate, rid
   return { deliveriesAndExpress: pct(a), fares: pct(b), cargo: pct(c), airportOfFares: ofFares(airport), sentralOfFares: ofFares(sentral) };
 }
 
+/** E6a: seconds at each drop of a courier round after the first (the first is in `PLAYER.stopSeconds`, with the menus). */
+export const DROP_STOP = 10;
+
+/**
+ * E6a: courier rounds as the phone offers them, from the six places (three seeds each), or (`counter`) from the bus
+ * parcel counter at Kuching Sentral with the player at the rank. Each round's legs are timed at road-class speeds in the
+ * GPS's order (the plan's), with `DROP_STOP` seconds at each drop after the first in the trip's time (the round's clock
+ * runs through them).
+ */
+export function sampleCourierOffers(counter = false): TimedOffer[] {
+  const { landmarks, sites, services, road } = loadWorld(), out: TimedOffer[] = [];
+  const as = (group: CargoGroup): Site[] => (services.byGroup.get(group as never) ?? []).map((q) => ({ x: q.x, z: q.z, group, street: q.street }));
+  const places = { sources: counter ? PARCEL_COUNTERS : as('courier'), drops: [...as('flats'), ...as('terrace'), ...sites.filter((s) => COURIER_TO.includes(s.group))] };
+  const length = (ax: number, az: number, bx: number, bz: number) => road(ax, az, bx, bz)?.length ?? null;
+  const starts = counter ? [{ id: 'rank', x: RANK.x, z: RANK.z }] : FROM_PLACES.map((id) => { const at = landmarks.find((l) => l.id === id); if (!at) throw new Error(`no landmark ${id}`); return { id, x: at.x, z: at.z }; });
+  for (const at of starts) {
+    for (const seed of counter ? SENTRAL_SEEDS.slice(0, 12) : SEEDS) {
+      for (const o of makeCourierOffers(places, at.x, at.z, { rand: rng(seed), road: length, nextId: seed })) {
+        let legs = 0, px = o.from.x, pz = o.from.z;
+        for (const d of o.drops!) { legs += road(px, pz, d.x, d.z)!.seconds; px = d.x; pz = d.z; }
+        out.push({ ...o, approachSeconds: road(at.x, at.z, o.from.x, o.from.z)!.seconds, tripSeconds: legs + (o.drops!.length - 1) * DROP_STOP, screen: `${at.id}:${seed}` });
+      }
+    }
+  }
+  return out;
+}
+
+/**
+ * E6a: section 3's sources with courier rounds among deliveries and express (35 %; a third of that time each), fares
+ * (taxi, ride, airport and Sentral, as E11b) and cargo.
+ */
+export function incomeWithCourier(delivery: Rate, express: Rate, courier: Rate, taxi: Rate, ride: Rate, cargo: Rate, airport: number, sentral: number): { deliveriesAndExpress: number; fares: number; cargo: number; courierOfDeliveries: number } {
+  const a = (delivery.perMinute + express.perMinute + courier.perMinute) / 3, b = (taxi.perMinute + ride.perMinute + airport + sentral) / 4, c = cargo.perMinute, all = a + b + c;
+  const pct = (v: number) => Math.round((v / all) * 1000) / 10;
+  return { deliveriesAndExpress: pct(a), fares: pct(b), cargo: pct(c), courierOfDeliveries: Math.round((courier.perMinute / 3 / a) * 1000) / 10 };
+}
+
 /** E5a: a stage of play: the kinds of job taken in turn, each in the vehicle it needs, and what is left a minute. */
 export interface Stage { kinds: string[]; gross: number; net: number }
 
@@ -764,6 +806,19 @@ if (process.argv[1]?.replaceAll('\\', '/').endsWith('tools/dev/earn-rate.ts')) {
     income: incomeWithSentral(delivery, express, taxi, ride, cargo, roundTrip.perMinute, sLoop.perMinute),
     progression: { base: dealer.path.minutes, withSentral: withSentral.minutes, earnedBase: dealer.path.earned, earnedWithSentral: withSentral.earned, hatchNet: { base: dealer.path.stages.hatch.net, withSentral: withSentral.stages.hatch.net } },
   };
+  // E6a: courier rounds: from the depots near the six places and from the bus parcel counter, by size, on time or not,
+  // against the other kinds, the income shares with them among deliveries, and the progression with them in each stage
+  const cour = sampleCourierOffers(), counter = sampleCourierOffers(true), courierRate = earningRate(cour), counterRate = counter.length ? earningRate(counter) : null;
+  const bySize = Object.fromEntries([3, 4, 5].map((n) => { const q = cour.filter((o) => o.drops!.length === n); return [n, { offers: q.length, trip: q.length ? Math.round(median(q.map((o) => o.trip))) : 0, fare: q.length ? round(median(q.map((o) => o.fare))) : 0, rate: q.length ? earningRate(q).perMinute : 0 }]; }));
+  const withCourier = progression({ delivery, ride, taxi, express, cargo }, [{ name: 'courier', rate: courierRate, vehicle: 'hatch' }]);
+  const courier = {
+    dropStop: DROP_STOP, rate: courierRate, bySize, counter: counterRate, screensWithOffers: new Set(cour.map((o) => o.screen)).size, screens: FROM_PLACES.length * SEEDS.length,
+    onTime: cour.filter((o) => o.tripSeconds <= roundTime(o)).length, deliveryLike: { perDropFare: round(median(cour.map((o) => o.fare / o.drops!.length))), deliveryFareSameKm: round(median(cour.map((o) => fareFor('delivery', o.trip / o.drops!.length)))) },
+    median5: mid5, median7: round(seven[3]), vsMedian5: round(courierRate.perMinute / mid5), vsDelivery: round(courierRate.perMinute / delivery.perMinute),
+    fuelHatch: fuelPerMinute('hatch', courierRate.kmPerMinute), fuelKapcai: fuelPerMinute('kapcai', courierRate.kmPerMinute),
+    income: incomeWithCourier(delivery, express, courierRate, taxi, ride, cargo, roundTrip.perMinute, sLoop.perMinute),
+    progression: { base: dealer.path.minutes, withCourier: withCourier.minutes, earnedBase: dealer.path.earned, earnedWithCourier: withCourier.earned, hatchNet: { base: dealer.path.stages.hatch.net, withCourier: withCourier.stages.hatch.net } },
+  };
   // E6c: tours: every stop made (the fare, the stops, the bonus, the tip), one stop skipped, against the median of the
   // five; the route searches of a Tours screen; the income shares with tours beside cargo; the progression with tours
   const tours = sampleTourOffers(), tourRate = earningRate(tours.offers), skipped = earningRate(tours.offers.map((o) => ({ ...o, seen: (o.stops?.length ?? 1) - 1 })));
@@ -779,7 +834,7 @@ if (process.argv[1]?.replaceAll('\\', '/').endsWith('tools/dev/earn-rate.ts')) {
     income: incomeWithCargo(delivery, express, taxi, ride, third), incomeTourShareOfThird: round(tourRate.perMinute / (cargo.perMinute + tourRate.perMinute)),
     progression: { base: dealer.path.minutes, withTours: withTours.minutes, earnedBase: dealer.path.earned, earnedWithTours: withTours.earned },
   };
-  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating, hot, express: expressBlock, cargo: cargoBlock, dealer, home, airport, sentral, tour };
+  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating, hot, express: expressBlock, cargo: cargoBlock, dealer, home, airport, sentral, courier, tour };
   console.log(JSON.stringify(result, null, 1));
   if (process.argv[2]) writeFileSync(process.argv[2], `${JSON.stringify(result, null, 1)}\n`);
 }

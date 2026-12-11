@@ -11,16 +11,18 @@ import type { HotKind } from './hotspots.ts';
 import type { SurgeWhy } from './rides.ts';
 import type { TransferTo, Zone } from './airport.ts';
 import { CARGO_GROUPS } from './sites.ts';
+// (E6a: a courier round's pay; courier.ts uses this module's money rules too, both only when called)
+import { roundPayout } from './courier.ts';
 import type { Site } from './sites.ts';
 
-export type JobKind = 'delivery' | 'taxi' | 'ride' | 'express' | 'cargo' | 'airport' | 'sentral' | 'tour';
-export const JOB_KINDS: readonly JobKind[] = ['delivery', 'taxi', 'ride', 'express', 'cargo', 'airport', 'sentral', 'tour'];
+export type JobKind = 'delivery' | 'taxi' | 'ride' | 'express' | 'cargo' | 'airport' | 'sentral' | 'courier' | 'tour';
+export const JOB_KINDS: readonly JobKind[] = ['delivery', 'taxi', 'ride', 'express', 'cargo', 'airport', 'sentral', 'courier', 'tour'];
 /**
  * The kinds with a meter of their own (E11a: airport work is paid by its zone, or a transfer's own fare: airport.ts;
- * E11b: a bus passenger from Kuching Sentral by the taxi meter, or the shuttle's fixed fare: sentral.ts; E6c: a tour by
- * its loop, its stops and their bonus: tour.ts).
+ * E11b: a bus passenger from Kuching Sentral by the taxi meter, or the shuttle's fixed fare: sentral.ts; E6a: a courier
+ * round by its drops and its planned length: courier.ts; E6c: a tour by its loop, its stops and their bonus: tour.ts).
  */
-export type MeterKind = Exclude<JobKind, 'airport' | 'sentral' | 'tour'>;
+export type MeterKind = Exclude<JobKind, 'airport' | 'sentral' | 'courier' | 'tour'>;
 
 export interface Offer {
   /** The Jalan China short round (see `starterOpen`). */
@@ -73,6 +75,11 @@ export interface Offer {
   shuttle?: boolean;
   parcel?: boolean;
   /**
+   * E6a, a courier round (courier.ts): its drops, in the order the GPS plans them (any order may be driven); `to` is
+   * the last of them, `trip` the planned road length from the depot through all of them.
+   */
+  drops?: Site[];
+  /**
    * E6c, a tour (tour.ts): its stops in order, each the road point in view of a landmark (named by the landmark);
    * `from` and `to` are the hotel. `trip` is the whole loop, `fare` its fare before the stops, the bonus and the tip.
    */
@@ -91,6 +98,9 @@ export interface Job {
   harsh?: boolean;
   /** E4b, cargo on the drop-off leg: the load's condition, 1 when loaded, lowered by every knock (cargo.ts `conditionAfter`). */
   condition?: number;
+  /** E6a, a courier round: which of `offer.drops` have been handed over, and the one the GPS leads to now. */
+  done?: boolean[];
+  next?: number;
   /**
    * E6c, a tour on the drop-off leg: the index of the next stop (stops passed, made or skipped), the stops made, and
    * the seconds held at the next one so far (not saved: a reload starts the hold again).
@@ -120,6 +130,8 @@ export const FROM: Record<JobKind, readonly string[]> = {
   airport: ['stay'],
   // (E11b: bus passengers come from the taxi rank at Kuching Sentral: sentral.ts)
   sentral: ['landmark'],
+  // (E6a: courier rounds start at services.json's post offices and depots, or the bus parcel counter: courier.ts)
+  courier: ['courier', 'landmark'],
   // (E6c: tourists from hotels: tour.ts)
   tour: ['stay'],
 };
@@ -133,6 +145,8 @@ export const TO: Record<JobKind, readonly string[]> = {
   airport: ['stay', 'office', 'shop', 'care', 'sight', 'landmark'],
   // (E11b: homes in the tamans, and the Departure Hall for the shuttle: sentral.ts)
   sentral: ['flats', 'terrace', 'landmark'],
+  // (E6a: courier.ts `COURIER_TO`)
+  courier: ['flats', 'terrace', 'office', 'shop', 'stay', 'care', 'school'],
   // (E6c: back to the hotel, by way of the landmarks)
   tour: ['stay'],
 };
@@ -188,6 +202,8 @@ export function parTime(tripMetres: number, kind?: JobKind): number {
  * tip raised by `skill.streakTip` (0, the default: no streak counted).
  */
 export function payout(job: Job, streak = 0): Payout {
+  // (E6a: a courier round pays its fare and the round bonus, which is no tip a streak raises)
+  if (job.offer.kind === 'courier') return roundPayout(job);
   const p = basePayout(job);
   // (E11a: a transfer's on-time bonus is a fixed sum, not a tip a streak raises)
   if (job.offer.transfer) return { ...p, streak: 0 };
@@ -237,6 +253,7 @@ function basePayout(job: Job): Omit<Payout, 'streak'> {
     const tip = job.crashes === 0 ? sen(offer.fare * tuning('tips').delivery) : 0;
     return { fare: offer.fare, tip, total: sen(offer.fare + tip), onTime: job.time <= par };
   }
+  if (offer.kind === 'courier') return roundPayout(job);
   const late = Math.max(0, Math.min(1, (job.time - par) / par));
   const tips = tuning('tips');
   const care = Math.max(0, 1 - tips.perCrash * job.crashes);
@@ -316,6 +333,8 @@ export function startJob(offer: Offer): Job {
 
 /** The place the job is heading for now. */
 export function goalOf(job: Job): Site {
+  // (E6a: a courier round's drop-off leg goes to the drop the GPS is on)
+  if (job.offer.drops && job.stage === 'dropoff') return job.offer.drops[job.next ?? 0] ?? job.offer.to;
   // (E6c: a tour's next stop, until every one is made or skipped)
   if (job.stage === 'dropoff' && job.offer.stops && (job.at ?? 0) < job.offer.stops.length) return job.offer.stops[job.at ?? 0];
   return job.stage === 'pickup' ? job.offer.from : job.offer.via && !job.firstDone ? job.offer.via : job.offer.to;
@@ -379,7 +398,19 @@ export function readJob(raw: unknown): Job | null {
   // (E3a: a ride's surge is a number from 1 to the cap, and only a ride has one; its reasons are kept when known)
   const { max } = tuning('surge');
   if (offer.surge !== undefined && (offer.kind !== 'ride' || typeof offer.surge !== 'number' || !(offer.surge >= 1 && offer.surge <= max))) return null;
-  if ((offer.kind === 'ride' || offer.kind === 'express' || offer.kind === 'cargo') && (via || offer.starter || offer.soup)) return null;
+  if ((offer.kind === 'ride' || offer.kind === 'express' || offer.kind === 'cargo' || offer.kind === 'courier') && (via || offer.starter || offer.soup || offer.passenger)) return null;
+  // (E6a: only a courier round has drops, each a place, 1 to 12 of them; which are done, and the one the GPS is on: a
+  // round with every parcel handed over was paid, so it is not a job in hand)
+  const courier = offer.kind === 'courier';
+  if (!courier && (offer.drops !== undefined || job.done !== undefined || job.next !== undefined)) return null;
+  const drops = courier && Array.isArray(offer.drops) ? offer.drops.map(savedSite) : null;
+  let done: boolean[] = [], next = 0;
+  if (courier) {
+    if (!drops || drops.length < 1 || drops.length > 12 || drops.some((d) => !d)) return null;
+    done = job.stage === 'dropoff' && Array.isArray(job.done) && job.done.length === drops.length ? job.done.map((d) => d === true) : drops.map(() => false);
+    if (done.every(Boolean)) return null;
+    next = Number.isInteger(job.next) && job.next! >= 0 && job.next! < drops.length && !done[job.next!] ? job.next! : done.indexOf(false);
+  }
   // (E4b: a cargo run has its load's units, whole, 1 to the most a bed takes; only a cargo run has units, or a dawn rate)
   const units = offer.kind === 'cargo' ? offer.units : undefined;
   if (offer.kind === 'cargo' && !(Number.isInteger(units) && units! >= 1 && units! <= tuning('cargo').maxUnits)) return null;
@@ -411,6 +442,7 @@ export function readJob(raw: unknown): Job | null {
     ...(job.stage === 'dropoff' && job.harsh === true ? { harsh: true } : {}),
     // (E4b: the load's condition on the drop-off leg: a share, whole when none was saved)
     ...(offer.kind === 'cargo' && job.stage === 'dropoff' ? { condition: within(job.condition, 1) ? job.condition : 1 } : {}),
+    ...(courier ? { done, next } : {}),
     ...(at !== undefined ? { at, seen, dwell: 0 } : {}),
     firstBonus: within(job.firstBonus,3) ? job.firstBonus : 0, offer:{id:0, kind:offer.kind,from,to,via:via ?? undefined,
       passenger:offer.passenger, soup:offer.soup === true, starter:offer.starter === true, priority:offer.priority,firstLeg:offer.firstLeg,
@@ -422,6 +454,7 @@ export function readJob(raw: unknown): Job | null {
       ...(airport && offer.transfer ? { transfer: offer.transfer, deadline: offer.deadline, bonus: offer.bonus } : {}),
       ...(sentral ? { bus: offer.bus!.slice(0, 40), ...(offer.shuttle === true ? { shuttle: true } : {}), ...(offer.dawn === true ? { dawn: true } : {}) } : {}),
       ...(offer.parcel === true ? { parcel: true } : {}),
+      ...(courier ? { drops: drops as Site[] } : {}),
       ...(stops ? { stops: stops as Site[] } : {}),
       ...(offer.kind === 'ride' ? { surge: offer.surge ?? 1, surgeWhy: why ?? [] } : {})} };
 }

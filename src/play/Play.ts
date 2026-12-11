@@ -98,6 +98,9 @@ import { canCarry, surgeFor, surgeLabel, surgeOffer, surgeText } from './rides.t
 import { districtOf, expressBlock, inOldTown, makeExpressOffers } from './express.ts';
 import { cargoBlock, conditionAfter, conditionText, isDawn, makeCargoOffers } from './cargo.ts';
 import type { CargoPlaces } from './cargo.ts';
+import { COURIER_TO, abandoned, courierBlock, dropPay, dropsDone, dropsLeft, handOver, makeCourierOffers, maxBonus, paidSoFar, roundTime, startRound } from './courier.ts';
+import type { CourierPlaces } from './courier.ts';
+import { PARCEL_COUNTERS } from './sentral.ts';
 import type { CargoGroup } from './sites.ts';
 import { HOT_WORD, burst, burstRequests, hotClock, hotOffers, hotStep, live, spotSite, spotsNear, takeRequest, timeLeft, tried } from './hotspots.ts';
 import type { Burst, HotKind } from './hotspots.ts';
@@ -153,11 +156,11 @@ const NEAR_R = 400, NEAR_MAX = 24;
 const FIND_ROUTES = 6;
 /** E1a: after services.json fails to load, the minimap's lookup asks for it again only after this many seconds. */
 const SERVICES_RETRY = 30;
-const JOB_TITLE: Record<JobKind, string> = { delivery: 'Food delivery', taxi: 'Taxi fare', ride: 'E-hail ride', express: 'Kapcai express', cargo: 'Pickup cargo', airport: 'Airport fare', sentral: 'Bus passenger', tour: 'Tour' };
+const JOB_TITLE: Record<JobKind, string> = { delivery: 'Food delivery', taxi: 'Taxi fare', ride: 'E-hail ride', express: 'Kapcai express', cargo: 'Pickup cargo', airport: 'Airport fare', sentral: 'Bus passenger', courier: 'Courier round', tour: 'Tour' };
 /** E3b: the harsh stop is measured over windows of at least this many game seconds (rating.ts `harshBrake`). */
 const BRAKE_WINDOW = 0.2;
 /** E3b: each kind's skill, as the toasts and the phone name it ("Ride level 2"). */
-const SKILL_NAME: Record<JobKind, string> = { delivery: 'Delivery', taxi: 'Taxi', ride: 'Ride', express: 'Express', cargo: 'Cargo', airport: 'Airport', sentral: 'Sentral', tour: 'Tour' };
+const SKILL_NAME: Record<JobKind, string> = { delivery: 'Delivery', taxi: 'Taxi', ride: 'Ride', express: 'Express', cargo: 'Cargo', airport: 'Airport', sentral: 'Sentral', courier: 'Courier', tour: 'Tour' };
 /** Parked vehicles become walls for the walking player within this distance; the driven vehicle tests boxes within `HIT`. */
 const WALLS = 6, WALL_RANGE = 14, HIT = 9;
 /** Street cars: a borrowed vehicle left standing is forgotten beyond this distance (m) from the player. */
@@ -264,6 +267,12 @@ export class Play {
   private hotels: Site[] | null = null;
   /** E4b: where cargo runs start and end (made on the first cargo offers, once the places have loaded). */
   private cargoPlaces: CargoPlaces | null = null;
+  // E6a: courier rounds (several drops in any order, each leg routed on its own). Needs services (the depots and homes)
+  private readonly courierOn = getFlags().courier && getFlags().services;
+  private courierPlaces: CourierPlaces | null = null;
+  /** E6a: the roadside stop of each drop of the round in hand (any drop left is reached there), and the job they are of. */
+  private dropStops: ({ x: number; z: number } | null)[] = [];
+  private dropStopsOf: Job | null = null;
   /** E3c: e-hail hot spots (bus stops in a downpour, malls at closing time; `?hotspots=0`: off). Rides must be on. */
   private readonly hotOn = getFlags().hotspots && getFlags().ride;
   private readonly hotClock = hotClock();
@@ -641,6 +650,7 @@ export class Play {
       findPickup: () => this.findTaxi('pickup'),
       toKerb: () => this.toKerb(),
       toSentral: () => this.toSentral(),
+      courierNext: (i) => this.courierNext(i),
       skipStop: () => this.skipTourStop(),
       places: this.servicesOn,
       placeKinds: () => this.placeKinds(),
@@ -687,8 +697,8 @@ export class Play {
   }
 
   /** Totals shown by tests and the phone. */
-  get stats(): { delivery: number; taxi: number; ride: number; express: number; cargo: number; airport: number; sentral: number; tour: number; earned: number } {
-    return { delivery: this.book.jobs.delivery, taxi: this.book.jobs.taxi, ride: this.book.jobs.ride, express: this.book.jobs.express, cargo: this.book.jobs.cargo, airport: this.book.jobs.airport, sentral: this.book.jobs.sentral, tour: this.book.jobs.tour, earned: this.book.earned };
+  get stats(): { delivery: number; taxi: number; ride: number; express: number; cargo: number; airport: number; sentral: number; courier: number; tour: number; earned: number } {
+    return { delivery: this.book.jobs.delivery, taxi: this.book.jobs.taxi, ride: this.book.jobs.ride, express: this.book.jobs.express, cargo: this.book.jobs.cargo, airport: this.book.jobs.airport, sentral: this.book.jobs.sentral, courier: this.book.jobs.courier, tour: this.book.jobs.tour, earned: this.book.earned };
   }
 
   /** Money in, entered in both ledgers. */
@@ -1553,6 +1563,7 @@ export class Play {
     if (kind === 'cargo') return this.cargoOffers();
     if (kind === 'airport') return this.airportOffers();
     if (kind === 'sentral') return this.sentralOffers();
+    if (kind === 'courier') return this.courierOffers();
     if (kind === 'tour') return this.tourOffers();
     await this.load();
     // (E3a: the malls that raise the ride surge are in services.json; without it, hotels alone count)
@@ -1562,7 +1573,7 @@ export class Play {
     // (E3b: the passenger rating shapes the offers of the kinds it rates: short ones only below 4.0, nearer pick-ups
     // from 4.5 up, and below 4.0 a ride's surge held low)
     const rating = this.ratingOn && rated(kind) ? this.book.rating : undefined;
-    const list = makeOffers(kind as Exclude<JobKind, 'airport' | 'sentral' | 'tour'>, this.sites!, p.x, p.z, {
+    const list = makeOffers(kind as Exclude<JobKind, 'airport' | 'sentral' | 'courier' | 'tour'>, this.sites!, p.x, p.z, {
       rand: this.rand, nextId: this.nextOffer, taper: this.econ, rating,
       road: (ax, az, bx, bz) => g.route(ax, az, bx, bz, { maxSnapStart: 250, maxSnap: 160, endEdge: stopping })?.length ?? null,
     });
@@ -1692,6 +1703,53 @@ export class Play {
     for (const o of list) { this.street(o.from); this.street(o.to); }
     this.offersShown = list;
     return list;
+  }
+
+  /**
+   * E6a: up to three courier rounds (3, 4 and 5 parcels) from the post offices and depots nearest the player (and the
+   * bus parcel counter at Kuching Sentral, with Sentral work on); none until they unlock. Each round's legs are searched
+   * once, in the GPS's order, to price it; the level of courier work raises the fare (and so the bonus).
+   */
+  private async courierOffers(): Promise<Offer[]> {
+    if (!this.courierOn || this.courierView().block) return [];
+    await this.load();
+    const s = this.services ?? (this.time - this.servicesFailed >= SERVICES_RETRY ? await this.loadServices().catch(() => null) : null);
+    if (!s) return [];
+    const g = this.graph!, p = this.host.player.position, stopping = (e: number) => isStoppingEdge(g, e);
+    this.courierPlaces ??= {
+      sources: [...this.servicesAs(s, 'courier'), ...(this.sentralOn ? PARCEL_COUNTERS : [])],
+      drops: [...this.servicesAs(s, 'flats'), ...this.servicesAs(s, 'terrace'), ...this.sites!.filter((x) => COURIER_TO.includes(x.group))],
+    };
+    const list = makeCourierOffers(this.courierPlaces, p.x, p.z, {
+      rand: this.rand, nextId: this.nextOffer, taper: this.econ,
+      road: (ax, az, bx, bz) => g.route(ax, az, bx, bz, { maxSnapStart: 250, maxSnap: 160, endEdge: stopping })?.length ?? null,
+    });
+    if (this.ratingOn) { const level = levelOf(this.book.clean.courier); for (const o of list) levelOffer(o, level); }
+    this.nextOffer += list.length;
+    for (const o of list) { this.street(o.from); for (const d of o.drops ?? []) this.street(d); }
+    this.offersShown = list;
+    return list;
+  }
+
+  /** E6a: why courier rounds cannot be taken now ('' when they can), the Jobs row's line, and the rule. */
+  private courierView(): NonNullable<PhoneStatus['courier']> {
+    const done = Object.values(this.book.jobs).reduce((s, n) => s + n, 0), block = courierBlock(done), c = tuning('fares').courier;
+    return {
+      block, line: block || `${c.dropsMin}-${c.dropsMax} parcels, any order · any vehicle`,
+      rule: `Collect ${c.dropsMin}-${c.dropsMax} parcels at a post office or depot${this.sentralOn ? ' (or the bus parcel counter at Kuching Sentral)' : ''} and hand them over in any order: the GPS leads to the nearest drop left, or pick the next one on the job card. ${formatRM(c.perDrop)} a drop + ${formatRM(c.perKm)} a km of the round, paid at each drop; every parcel handed over inside the round's time pays a ${Math.round(c.roundBonus * 100)} % round bonus. Give up part-way and the drops made stay paid.`,
+    };
+  }
+
+  /** E6a: the GPS to another drop of the round in hand (one not yet made), picked on the phone's job card. */
+  private courierNext(i: number): void {
+    const job = this.job;
+    if (!job || job.offer.kind !== 'courier' || job.stage !== 'dropoff' || job.done?.[i] !== false || job.next === i) return;
+    job.next = i;
+    this.save();
+    this.route();
+    this.showJob();
+    this.host.toast(`Next drop: ${describeSite(goalOf(job))}. The GPS leads there.`, 3);
+    this.phone.refresh();
   }
 
   /** E4b: the places of a services.json group as job places (their mapped street already known). */
@@ -1888,6 +1946,15 @@ export class Play {
   }
 
   private view(o: Offer): OfferView {
+    // (E6a: a courier round: its drops listed, the pay a drop and the bonus with its time)
+    if (o.kind === 'courier') {
+      const n = o.drops?.length ?? 0;
+      return {
+        id: o.id, from: describeSite(o.from), to: `${n} drops: ${(o.drops ?? []).map(describeSite).join(' · ')}`,
+        meta: `${n} parcels, any order · ${formatRM(dropPay(o, 0))} a drop · round bonus ${formatRM(maxBonus(o))} inside ${clockLeft(roundTime(o))} · ${o.level ? `Level ${o.level}: ${bonusText(levelBonus(o.level))} pay · ` : ''}${formatDistance(o.approach)} away · ${formatDistance(o.trip)} round`,
+        fare: `${formatRM(o.fare)} + bonus`,
+      };
+    }
     const hot = o.hot ? this.bursts.find((b) => b.kind === o.hot) : undefined;
     return {
       id: o.id, from: describeSite(o.from), to: o.kind === 'tour' ? `${o.stops!.map((x) => x.name).join(', ')}, and back` : o.via ? describeSite(o.via)+' → '+describeSite(o.to) : describeSite(o.to),
@@ -1934,6 +2001,11 @@ export class Play {
         return;
       }
     }
+    // (E6a: courier rounds once unlocked; any vehicle, or on foot)
+    if (o.kind === 'courier' && (!this.courierOn || this.courierView().block)) {
+      this.host.toast(this.courierOn ? this.courierView().block : 'Courier rounds are off.', 3);
+      return;
+    }
     // (E6c: a tourist rides in a car, once tours are open)
     if (o.kind === 'tour' && (!this.tourOn || this.tourViewNow().block)) {
       this.host.toast(this.tourOn ? this.tourViewNow().block : 'Tours are off.', 3);
@@ -1948,13 +2020,13 @@ export class Play {
     }
     if (this.stopRun) this.endStop('Practice ended when you took the job.');
     if (this.job) return;
-    this.job = startJob(o);
+    this.job = startRound(startJob(o));
     // (E3c: a hot spot's request, once taken, is no longer waiting there)
     if (o.hot) takeRequest(this.bursts, o);
     this.save();
     this.route();
     const where = describeSite(o.from);
-    this.host.toast(o.kind === 'tour' ? `Tour accepted. Collect the tourist at ${where}: then ${o.stops!.map((x) => x.name).join(', ')}, and back.` : o.kind === 'sentral' ? `${o.shuttle ? 'Airport shuttle' : 'Fare'} accepted. Collect the passenger off the bus from ${o.bus}: ${where}.` : o.parcel ? `Parcel accepted. Collect it at ${where}.` : o.transfer ? `${TRANSFER_TITLE[o.transfer]} accepted. Collect the traveller: ${where}. ${DEADLINE_WORD[o.transfer]} ${clockLeft(o.deadline ?? 0)} after the pick-up.` : o.kind === 'cargo' ? `Cargo booked: ${o.units ?? 1} unit${o.units === 1 ? '' : 's'}${o.dawn ? ' for the dawn market run' : ''}. Load it at ${where}.` : o.kind === 'express' ? `Express order accepted. Collect it: ${where}. The GPS takes the back lanes.` : o.kind === 'taxi' ? `Fare accepted. Collect the passenger: ${where}.` : o.kind === 'ride' ? `Ride accepted${o.surge && o.surge > 1 ? ` at ${surgeLabel(o.surge)}` : ''}. Collect the passenger: ${where}.` : `Order accepted. Collect it: ${where}.`, 4);
+    this.host.toast(o.kind === 'courier' ? `Courier round accepted: ${o.drops?.length ?? 0} parcels. Collect them at ${where}.` : o.kind === 'tour' ? `Tour accepted. Collect the tourist at ${where}: then ${o.stops!.map((x) => x.name).join(', ')}, and back.` : o.kind === 'sentral' ? `${o.shuttle ? 'Airport shuttle' : 'Fare'} accepted. Collect the passenger off the bus from ${o.bus}: ${where}.` : o.parcel ? `Parcel accepted. Collect it at ${where}.` : o.transfer ? `${TRANSFER_TITLE[o.transfer]} accepted. Collect the traveller: ${where}. ${DEADLINE_WORD[o.transfer]} ${clockLeft(o.deadline ?? 0)} after the pick-up.` : o.kind === 'cargo' ? `Cargo booked: ${o.units ?? 1} unit${o.units === 1 ? '' : 's'}${o.dawn ? ' for the dawn market run' : ''}. Load it at ${where}.` : o.kind === 'express' ? `Express order accepted. Collect it: ${where}. The GPS takes the back lanes.` : o.kind === 'taxi' ? `Fare accepted. Collect the passenger: ${where}.` : o.kind === 'ride' ? `Ride accepted${o.surge && o.surge > 1 ? ` at ${surgeLabel(o.surge)}` : ''}. Collect the passenger: ${where}.` : `Order accepted. Collect it: ${where}.`, 4);
     this.showJob();
   }
 
@@ -1962,6 +2034,11 @@ export class Play {
     const job = this.job;
     if (!job) return;
     this.job = null;
+    // (E6a: a round given up part-way: the drops made stay paid, no bonus, the other parcels go back to the depot)
+    if (job.offer.kind === 'courier') {
+      const a = abandoned(job);
+      this.host.toast(a.done ? `Round given up after ${a.done} of ${a.of} drops: the ${formatRM(a.paid)} paid for them is yours, with no round bonus. The other parcels go back to the depot.` : 'Round given up: the parcels go back to the depot.', 4.5);
+    }
     // E3b: giving up with the passenger or order aboard ends the streak, and a passenger rates it as a late ride (with
     // its collisions and a harsh stop), so it is no way out of a bad rating
     if (this.ratingOn && job.stage === 'dropoff') {
@@ -2037,6 +2114,8 @@ export class Play {
     // (E6c: a tour's stop is made by standing still in view of its landmark, not by arriving)
     if (nextStop(job)) { this.stepTourStop(job); return; }
     const speed = driving.active ? driving.car.speed : player.speed;
+    // (E6a: on a courier round, any drop left is reached, whichever the GPS is on)
+    if (job.offer.kind === 'courier' && job.stage === 'dropoff') { this.stepRound(job, p, speed, nav?.stop ?? null); return; }
     const reach = job.offer.passenger === 'inez' || (job.offer.passenger === 'rafi' && job.stage === 'pickup') ? 6 : 14;
     if (!arrived(p.x, p.z, speed, goal, nav?.stop ?? null, reach) && !arrived(p.x, p.z, speed, goal, this.goalStop, reach)) return;
     if (job.offer.kind === 'taxi' && !(driving.active && driving.kind === 'taxi')) {
@@ -2079,6 +2158,12 @@ export class Play {
         this.showJob();
         return;
       }
+      if (job.offer.kind === 'courier') {
+        const n = job.offer.drops?.length ?? 0;
+        this.host.toast(`${n} parcels collected. Hand them over in any order: the GPS leads to the nearest, ${describeSite(goalOf(job))}. Round bonus inside ${clockLeft(roundTime(job.offer))}.`, 5);
+        this.showJob();
+        return;
+      }
       if (job.offer.kind === 'tour') {
         this.tourClock = this.time;
         this.host.toast(`Tourist aboard with their camera. First stop: ${describeSite(goalOf(job))}. Stop where the GPS ends and stand still ${tuning('tour').stopSeconds} s for the photographs.`, 5);
@@ -2117,6 +2202,51 @@ export class Play {
     else if (job.offer.kind === 'sentral') this.host.toast(`${job.offer.shuttle ? 'Airport shuttle paid' : 'Bus passenger fare paid'}: ${formatRM(pay.fare)}${job.offer.dawn ? ` (dawn x${tuning('fares').sentral.dawnFactor})` : ''}${extras ? ` (${extras})` : ''}${pay.tip > 0 ? ` + ${formatRM(pay.tip)} tip${pay.streak > 0 ? ` (streak ${bonusText(pay.streak)})` : ''}` : ', no tip'}. ${standing || 'The phone has more jobs.'}`, standing ? 6 : 5);
     else if (job.offer.kind === 'cargo') this.host.toast(`Cargo delivered: ${formatRM(pay.total)}${job.offer.dawn ? ' (dawn market run)' : ''}, the load ${conditionText(job.condition ?? 1)} whole${(job.condition ?? 1) < 1 ? ` (of ${formatRM(job.offer.fare)})` : ''}${extras && !job.offer.dawn ? ` (${extras})` : ''}. ${standing || 'The phone has more jobs.'}`, standing ? 6 : 5);
     else this.host.toast(`${job.offer.kind === 'taxi' ? 'Fare paid' : job.offer.kind === 'ride' ? 'Ride paid' : job.offer.kind === 'express' ? 'Express delivered' : job.offer.parcel ? 'Parcel delivered' : 'Delivered'}: ${job.offer.passenger ? (job.crashes ? 'Bumpy ride · ' : 'Comfortable ride · ') : ''}${formatRM(pay.fare)}${extras ? ` (${extras})` : ''}${pay.tip > 0 ? ` + ${formatRM(pay.tip)} tip${pay.streak > 0 ? ` (streak ${bonusText(pay.streak)})` : ''}` : ', no tip'}. ${standing || 'The phone has more jobs.'}`, standing ? 6 : 5);
+    this.showJob();
+    this.save();
+    this.phone.refresh();
+  }
+
+  /**
+   * E6a: a courier round's drop-off leg, four times a second: a parcel is handed over at any drop left (at its roadside
+   * stop, or where the GPS route to it ends), and paid; the GPS then leads to the nearest drop left, a leg at a time.
+   * The last drop pays the round bonus and ends the round.
+   */
+  private stepRound(job: Job, p: { x: number; z: number }, speed: number, navStop: { x: number; z: number } | null): void {
+    const g = this.graph!;
+    if (this.dropStopsOf !== job) {
+      this.dropStopsOf = job;
+      this.dropStops = (job.offer.drops ?? []).map((d) => { const s = g.snap(d.x, d.z, 160, undefined, (e) => isStoppingEdge(g, e))[0]; return s ? { x: s.x, z: s.z } : null; });
+    }
+    const at = dropsLeft(job).find((i) => {
+      const d = job.offer.drops![i];
+      return arrived(p.x, p.z, speed, d, this.dropStops[i], 14) || (i === job.next && arrived(p.x, p.z, speed, d, navStop, 14));
+    });
+    if (at === undefined) return;
+    const n = job.offer.drops!.length, r = handOver(job, at);
+    if (!r) return;
+    this.credit('courier', r.pay);
+    this.sfx.cash();
+    if (!r.last) {
+      this.save();
+      this.route();
+      const left = n - dropsDone(job);
+      this.host.toast(`Parcel ${dropsDone(job)} of ${n} handed over: ${formatRM(r.pay)}. ${left} left: the GPS leads to the nearest, ${describeSite(goalOf(job))}.`, 4.5);
+      this.showJob();
+      this.phone.refresh();
+      return;
+    }
+    // (the last parcel: the round bonus, the round counted as a courier job done, and the level and streak as any job)
+    const pay = r.last;
+    this.job = null;
+    if (pay.tip > 0) this.credit('courier', pay.tip);
+    this.book.jobs.courier++;
+    const standing = this.ratingOn ? this.score(job, pay) : '';
+    this.paid.push({ kind: 'courier', total: pay.total, tip: pay.tip });
+    if (this.host.minimap.nav?.target.id === JOB_ID) this.host.minimap.clearRoute();
+    this.beacon.visible = false; this.beaconAt = null; this.goalStop = null;
+    const late = !pay.onTime, extras = job.offer.level ? ` (level ${bonusText(levelBonus(job.offer.level))})` : '';
+    this.host.toast(`Round done: ${n} parcels, ${formatRM(pay.fare)}${extras}${pay.tip > 0 ? ` + ${formatRM(pay.tip)} round bonus${late || job.crashes ? ` (${[late ? 'late' : '', job.crashes ? `${job.crashes} bump${job.crashes === 1 ? '' : 's'}` : ''].filter(Boolean).join(', ')})` : ''}` : ', no round bonus'}. ${standing || 'The phone has more jobs.'}`, standing ? 6 : 5);
     this.showJob();
     this.save();
     this.phone.refresh();
@@ -2167,7 +2297,7 @@ export class Play {
   /** E3b: the rating, the levels and the streak, as the phone shows them (null with `?rating=0`). */
   private standingView(): PhoneStatus['standing'] {
     if (!this.ratingOn) return null;
-    const b = this.book, kinds: JobKind[] = ['delivery', 'taxi', ...(this.rideOn ? ['ride' as const] : []), ...(this.expressOn ? ['express' as const] : []), ...(this.cargoOn ? ['cargo' as const] : []), ...(this.airportOn ? ['airport' as const] : []), ...(this.sentralOn ? ['sentral' as const] : []), ...(this.tourOn ? ['tour' as const] : [])];
+    const b = this.book, kinds: JobKind[] = ['delivery', 'taxi', ...(this.rideOn ? ['ride' as const] : []), ...(this.expressOn ? ['express' as const] : []), ...(this.cargoOn ? ['cargo' as const] : []), ...(this.airportOn ? ['airport' as const] : []), ...(this.sentralOn ? ['sentral' as const] : []), ...(this.courierOn ? ['courier' as const] : []), ...(this.tourOn ? ['tour' as const] : [])];
     const { streakJobs, streakTip } = tuning('skill');
     return {
       rating: starsText(b.rating), short: shortOnly(b.rating), near: b.rating > tuning('rating').nearFrom,
@@ -2226,7 +2356,7 @@ export class Play {
     const h = this.hireOn ? this.book.hire : null, mine = this.book.owned[0];
     return {
       money: formatRM(this.money),
-      job: job ? {
+      job: job && job.offer.kind === 'courier' ? this.roundCard(job) : job ? {
         title: job.offer.via ? (job.offer.kind === 'taxi' ? 'Shared taxi shuttle' : 'Two-order kitchen round') : job.offer.soup ? 'Laksa delivery' : job.offer.transfer ? TRANSFER_TITLE[job.offer.transfer] : this.jobTitle(job.offer),
         step: job.offer.kind === 'tour' && job.stage === 'dropoff' ? tourStep(job) : job.stage === 'pickup' ? (job.offer.kind === 'cargo' ? 'Load the pickup at' : job.offer.kind !== 'delivery' && job.offer.kind !== 'express' ? 'Collect the passenger' : 'Collect the order') : job.offer.kind === 'cargo' ? 'Carry the load to' : job.offer.kind === 'express' ? 'Ride the order to' : job.offer.kind !== 'delivery' ? 'Drive the passenger to' : 'Deliver the order to',
         place: describeSite(goalOf(job)),
@@ -2241,7 +2371,7 @@ export class Play {
         workshop: this.desk?.view() ?? null,
         dealer: this.dealer?.view() ?? null,
       },
-      stats: `${this.stats.delivery} deliveries · ${this.stats.taxi} fares${this.rideOn ? ` · ${this.stats.ride} rides` : ''}${this.expressOn ? ` · ${this.stats.express} express` : ''}${this.cargoOn ? ` · ${this.stats.cargo} cargo` : ''}${this.airportOn ? ` · ${this.stats.airport} airport` : ''}${this.sentralOn ? ` · ${this.stats.sentral} Sentral` : ''}${this.tourOn ? ` · ${this.stats.tour} tours` : ''} · ${formatRM(this.stats.earned)} earned`,
+      stats: `${this.stats.delivery} deliveries · ${this.stats.taxi} fares${this.rideOn ? ` · ${this.stats.ride} rides` : ''}${this.expressOn ? ` · ${this.stats.express} express` : ''}${this.cargoOn ? ` · ${this.stats.cargo} cargo` : ''}${this.airportOn ? ` · ${this.stats.airport} airport` : ''}${this.sentralOn ? ` · ${this.stats.sentral} Sentral` : ''}${this.courierOn ? ` · ${this.stats.courier} courier` : ''}${this.tourOn ? ` · ${this.stats.tour} tours` : ''} · ${formatRM(this.stats.earned)} earned`,
       wallet: this.walletView(),
       taxiBlock: inTaxi ? '' : this.host.life ? 'Fares are driven in a taxi: get into one first.' : 'Fares are driven in a taxi, and no vehicles stand parked with ?life=0.',
       taxiNear: inTaxi ? null : this.taxiNear(),
@@ -2253,6 +2383,20 @@ export class Play {
       airport: this.airportDesk?.view() ?? null,
       sentral: this.sentralDesk?.view() ?? null,
       tour: this.tourOn ? this.tourViewNow() : null,
+      courier: this.courierOn ? this.courierView() : null,
+    };
+  }
+
+  /** E6a: the job card of a courier round: the drop the GPS leads to, the pay so far, and every drop (pick the next). */
+  private roundCard(job: Job): NonNullable<PhoneStatus['job']> {
+    const n = job.offer.drops?.length ?? 0, k = dropsDone(job), t = roundTime(job.offer);
+    const clock = job.stage === 'pickup' ? `inside ${clockLeft(t)} of the pick-up` : job.time <= t ? `${clockLeft(t - job.time)} left` : `late by ${clockLeft(job.time - t)}`;
+    return {
+      title: 'Courier round',
+      step: job.stage === 'pickup' ? `Collect ${n} parcels at` : `Hand over parcel ${k + 1} of ${n} at`,
+      place: describeSite(goalOf(job)),
+      pay: `${formatRM(dropPay(job.offer, 0))} a drop · ${formatRM(paidSoFar(job))} paid of ${formatRM(job.offer.fare)} · round bonus ${formatRM(maxBonus(job.offer))} (${clock})`,
+      ...(job.stage === 'dropoff' ? { drops: (job.offer.drops ?? []).map((d, i) => ({ place: describeSite(d), done: !!job.done?.[i], next: i === job.next })) } : {}),
     };
   }
 
@@ -2561,7 +2705,7 @@ export class Play {
 
   private showJob(): void {
     const job = this.job;
-    const text = !job ? (this.objective?.title ?? '') : `${job.offer.transfer ? TRANSFER_TITLE[job.offer.transfer] : this.jobTitle(job.offer)}: ${job.stage === 'pickup' ? 'collect at' : 'take to'} ${describeSite(goalOf(job))}${job.offer.kind === 'cargo' && job.stage === 'dropoff' ? ` · load ${conditionText(job.condition ?? 1)}` : ''}${job.offer.transfer && job.stage === 'dropoff' ? ` · ${this.deadlineText(job)}` : ''}${nextStop(job) ? ` · stop ${(job.at ?? 0) + 1} of ${job.offer.stops!.length}` : ''}`;
+    const text = !job ? (this.objective?.title ?? '') : `${job.offer.transfer ? TRANSFER_TITLE[job.offer.transfer] : this.jobTitle(job.offer)}: ${job.stage === 'pickup' ? 'collect at' : 'take to'} ${describeSite(goalOf(job))}${job.offer.kind === 'cargo' && job.stage === 'dropoff' ? ` · load ${conditionText(job.condition ?? 1)}` : ''}${job.offer.transfer && job.stage === 'dropoff' ? ` · ${this.deadlineText(job)}` : ''}${job.offer.kind === 'courier' && job.stage === 'dropoff' ? ` · ${dropsDone(job)} of ${job.offer.drops?.length ?? 0} handed over` : ''}${nextStop(job) ? ` · stop ${(job.at ?? 0) + 1} of ${job.offer.stops!.length}` : ''}`;
     if (text !== this.shownJob) { this.shownJob = text; this.jobEl.textContent = text; this.wallet.classList.toggle('has-job', !!text); }
   }
 

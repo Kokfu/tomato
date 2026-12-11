@@ -17,7 +17,7 @@ const file = () => JSON.parse(readFileSync('src/play/economy.json', 'utf8'));
 
 test('economy.json passes its own check and holds every section of the plan', () => {
   const e = parseEconomy(file());
-  assert.deepEqual(Object.keys(e), ['fares', 'tips', 'surge', 'rating', 'skill', 'express', 'cargo', 'hotspots', 'airport', 'sentral', 'fuel', 'repair', 'upgrades', 'paint', 'hire', 'vehicles', 'dealer', 'home', 'fines', 'photo', 'trials', 'ferry', 'tour', 'upkeep', 'unlocks']);
+  assert.deepEqual(Object.keys(e), ['fares', 'tips', 'surge', 'rating', 'skill', 'express', 'cargo', 'hotspots', 'airport', 'sentral', 'courier', 'fuel', 'repair', 'upgrades', 'paint', 'hire', 'vehicles', 'dealer', 'home', 'fines', 'photo', 'trials', 'ferry', 'tour', 'upkeep', 'unlocks']);
   assert.ok(Object.isFrozen(e) && Object.isFrozen(e.fares.taxi) && Object.isFrozen(e.upgrades.engine));
   assert.equal(tuning('vehicles').usedKapcai, 180);
 });

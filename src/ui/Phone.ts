@@ -9,6 +9,7 @@
 // E5b (`home`): a fifth app, Home (renting, buying, sleeping, the way home); "Bring it home" in the Vehicles app.
 // E11a (`airportJobs`): a Jobs row, Airport: the taxi queue at the Arrival Hall, the arrivals board, deadline transfers.
 // E11b (`sentral`): a Jobs row, Kuching Sentral: the bus board and the bus passengers waiting at the taxi rank.
+// E6a (`courier`): a Jobs row, Courier rounds; a round in hand lists its drops on the job card, each one pickable next.
 // DOM and text only: what the buttons do lives in src/play/Play.ts.
 import type { JobKind } from '../play/missions.ts';
 import type { WorkshopView } from '../play/workshopDesk.ts';
@@ -31,7 +32,7 @@ export interface PhoneStatus {
   wallet: { income: WalletSide; spending: WalletSide };
   money: string;
   /** The job in hand: a title ("Food delivery"), what to do now, and where. */
-  job: { title: string; step: string; place: string; pay: string; /** E6c: a tour on its way to a stop: "Skip this stop" */ skip?: boolean } | null;
+  job: { title: string; step: string; place: string; pay: string; /** E6c: a tour on its way to a stop: "Skip this stop" */ skip?: boolean; /** E6a: a courier round's drops: made, and the one the GPS leads to. */ drops?: { place: string; done: boolean; next: boolean }[] } | null;
   vehicle: {
     name: string; driving: boolean; damage: number; repair: string | null; canRepair: boolean;
     /** E1b: the meter of a hired vehicle (running while it is driven); null for the player's own or without hire. */
@@ -82,6 +83,8 @@ export interface PhoneStatus {
   airport?: AirportView | null;
   /** E11b: the Kuching Sentral screen, a Jobs row (null with `?sentral=0`). */
   sentral?: SentralView | null;
+  /** E6a: courier rounds, a Jobs row: why they cannot be taken yet ('' when they can), the row's line, the rule. */
+  courier?: { block: string; line: string; rule: string } | null;
   /** E6c: the Tours screen, a Jobs row (null with `?tour=0`). */
   tour?: TourView | null;
 }
@@ -149,6 +152,8 @@ export interface PhoneHost {
   toKerb?(): void;
   /** E11b: the GPS (or a walking route) to the taxi rank at Kuching Sentral. */
   toSentral?(): void;
+  /** E6a: the GPS to this drop of the courier round in hand next. */
+  courierNext?(i: number): void;
   /** E6c: skip a tour's next stop (it pays nothing, and the bonus for all is lost). */
   skipStop?(): void;
   /** E1a: "Find the nearest..." is on the Map app. */
@@ -243,7 +248,7 @@ export class Phone {
         this.nearbyChild = null;
         this.show('nearby');
       }
-      else if (this.host.apps && (this.screen === 'delivery' || this.screen === 'taxi' || this.screen === 'ride' || this.screen === 'express' || this.screen === 'cargo' || this.screen === 'airport' || this.screen === 'sentral' || this.screen === 'tour')) this.show('jobs');
+      else if (this.host.apps && (this.screen === 'delivery' || this.screen === 'taxi' || this.screen === 'ride' || this.screen === 'express' || this.screen === 'cargo' || this.screen === 'airport' || this.screen === 'sentral' || this.screen === 'courier' || this.screen === 'tour')) this.show('jobs');
       else this.show(this.screen === 'find' ? 'map' : this.screen === 'workshop' || this.screen === 'dealer' ? 'garage' : 'home');
       this.confirmHome = '';
     });
@@ -298,7 +303,7 @@ export class Phone {
   refresh(): void {
     // (not the find screen: a search may be under way on it, and nothing on it shows money or the job)
     if (!this.open || this.screen === 'find') return;
-    if (this.screen === 'delivery' || this.screen === 'taxi' || this.screen === 'ride' || this.screen === 'express' || this.screen === 'cargo' || this.screen === 'airport' || this.screen === 'sentral' || this.screen === 'tour') {
+    if (this.screen === 'delivery' || this.screen === 'taxi' || this.screen === 'ride' || this.screen === 'express' || this.screen === 'cargo' || this.screen === 'airport' || this.screen === 'sentral' || this.screen === 'courier' || this.screen === 'tour') {
       const status = this.host.status();
       if (!status.job) { this.money.textContent = status.money; return; }
     }
@@ -439,6 +444,18 @@ export class Phone {
     const card = el('div', 'ph-job');
     card.id = 'ph-job';
     card.append(el('b', '', job.title), el('div', 'ph-step', job.step), el('div', 'ph-place', job.place), el('div', 'ph-sub', job.pay));
+    // (E6a: a courier round's drops: those made ticked, the one the GPS leads to marked, any other tapped to go there next)
+    if (job.drops) {
+      const list = el('div', 'ph-drops');
+      list.id = 'ph-drops';
+      job.drops.forEach((d, i) => {
+        if (d.done) { const r = el('div', 'ph-sub', `✓ ${d.place}`); r.id = `ph-drop-${i}`; list.append(r); return; }
+        const b = this.row(d.place, d.next ? 'Next: the GPS leads here' : 'Go here next', `ph-drop-${i}`, () => { this.host.courierNext?.(i); this.show(this.screen); });
+        if (d.next) b.disabled = true;
+        list.append(b);
+      });
+      card.append(list);
+    }
     const btns = el('div', 'ph-btns');
     btns.append(this.row('Show the route', '', 'ph-route', () => { this.host.showRoute(); this.toggle(false); }), this.row('Give up the job', '', 'ph-cancel', () => { this.host.cancelJob(); this.note = 'Job given up.'; this.show(this.screen); }));
     // (E6c: a tour's next stop can be skipped: no pay for it, no bonus for all)
@@ -455,6 +472,7 @@ export class Phone {
       ...(st.cargo ? [this.row('Pickup cargo', st.cargo.block || st.cargo.dawn || 'Hardware, markets, freight · a heavy, careful drive', 'ph-cargo', () => this.show('cargo'))] : []),
       ...(st.airport ? [this.row('Airport', st.airport.line, 'ph-airport', () => this.show('airport'))] : []),
       ...(st.sentral ? [this.row('Kuching Sentral', st.sentral.line, 'ph-sentral', () => this.show('sentral'))] : []),
+      ...(st.courier ? [this.row('Courier rounds', st.courier.line, 'ph-courier', () => this.show('courier'))] : []),
       ...(st.tour ? [this.row('Tours', st.tour.line, 'ph-tour', () => this.show('tour'))] : []),
       ...(st.ride ? [this.row('E-hail rides', st.ride.block || (st.ride.hot ? `Any car · ${st.ride.hot}` : st.ride.surge ? `Any car · surge ${st.ride.surge} now` : 'Any car · no surge just now'), 'ph-ride', () => this.show('ride'))] : []),
     ];
@@ -1360,7 +1378,7 @@ export class Phone {
       return;
     }
     // job offers
-    this.title.textContent = screen === 'taxi' ? 'Taxi fares' : screen === 'ride' ? 'E-hail rides' : screen === 'express' ? 'Kapcai express' : screen === 'cargo' ? 'Pickup cargo' : screen === 'airport' ? 'Airport' : screen === 'sentral' ? 'Kuching Sentral' : screen === 'tour' ? 'Tours' : 'Food delivery';
+    this.title.textContent = screen === 'taxi' ? 'Taxi fares' : screen === 'ride' ? 'E-hail rides' : screen === 'express' ? 'Kapcai express' : screen === 'cargo' ? 'Pickup cargo' : screen === 'airport' ? 'Airport' : screen === 'sentral' ? 'Kuching Sentral' : screen === 'courier' ? 'Courier rounds' : screen === 'tour' ? 'Tours' : 'Food delivery';
     // E11a: the airport's board and queue come first, whatever is in hand; the transfers are the offers below
     if (screen === 'airport') {
       const a = st.airport;
@@ -1399,6 +1417,9 @@ export class Phone {
     }
     if (st.job) { body.append(el('div', 'ph-note', 'Finish or give up the job in hand first.')); return; }
     if (screen === 'tour' && st.tour?.block) { const b = el('div', 'ph-note', st.tour.block); b.id = 'ph-tour-block'; body.append(b); return; }
+    // E6a: courier rounds open after their jobs; the rule comes before the rounds on offer
+    if (screen === 'courier' && (!st.courier || st.courier.block)) { const b = el('div', 'ph-note', st.courier?.block || 'Courier rounds are off.'); b.id = 'ph-courier-block'; body.append(b); return; }
+    if (screen === 'courier') { const n = el('div', 'ph-note', st.courier!.rule); n.id = 'ph-courier-rule'; body.append(n); }
     if (screen === 'sentral' && st.sentral?.block) { const b = el('div', 'ph-note', st.sentral.block); b.id = 'ph-sentral-block'; body.append(b); return; }
     if (screen === 'airport' && st.airport?.block) { const b = el('div', 'ph-note', st.airport.block); b.id = 'ph-airport-block'; body.append(b); return; }
     if (screen === 'taxi' && st.taxiBlock) {
@@ -1459,7 +1480,7 @@ export class Phone {
       wait.remove();
       // (E3c: the note on a burst only when one of its requests is in the list)
       if (!list.some((o) => o.hot)) body.querySelector('#ph-hot')?.remove();
-      if (!list.length) { body.append(el('div', 'ph-note', screen === 'airport' ? 'No traveller at a hotel near here needs a transfer just now.' : screen === 'sentral' ? 'No bus passenger is waiting at the rank just now: the next bus brings more.' : screen === 'tour' ? 'No tourist at a hotel near here wants a tour just now: try nearer the old town.' : 'No jobs near here just now. Try again somewhere else.')); return; }
+      if (!list.length) { body.append(el('div', 'ph-note', screen === 'airport' ? 'No traveller at a hotel near here needs a transfer just now.' : screen === 'sentral' ? 'No bus passenger is waiting at the rank just now: the next bus brings more.' : screen === 'courier' ? 'No post office or depot near here has a round just now: try nearer town.' : screen === 'tour' ? 'No tourist at a hotel near here wants a tour just now: try nearer the old town.' : 'No jobs near here just now. Try again somewhere else.')); return; }
       let soup = false;
       if (this.host.apps && screen === 'delivery') {
         const select = this.row('Carry a bowl of laksa','Full tip at any pace if you avoid collisions after pickup.','ph-soup',() => {

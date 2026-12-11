@@ -5,6 +5,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { sampleTourOffers } from '../../tools/dev/earn-rate.ts';
+import { DROP_STOP, sampleCourierOffers } from '../../tools/dev/earn-rate.ts';
+import { roundTime } from '../../src/play/courier.ts';
 import { airportLoop, busWait, sampleSentralOffers, sentralLoop, bestOfScreens, DAWN, earningRate, sampleAirportOffers, EXPRESS_PACE, homeProgression, hotSession, incomeShares, incomeWithCargo, incomeWithExpress, longTrip, PLAYER, progression, sampleCargoOffers, sampleExpressOffers, sampleHotOffers, sampleOffers } from '../../tools/dev/earn-rate.ts';
 import { cargoFare, conditionAfter } from '../../src/play/cargo.ts';
 import { damageFrom } from '../../src/play/crash.ts';
@@ -339,6 +341,25 @@ test('E11b: at dawn the same buses\' fares pay x1.2; findings for E8: dawn fares
   within(dawnRate.perMinute, 3.09, 3.09, 'dawn rank fares (pinned: fails once E8 moves it)');
   within(senLoop.perMinute, 1.32, 1.32, 'the rank loop, RM a minute (pinned: fails once E8 moves it)');
   assert.ok(senLoop.backShare > 0.4, 'most of the loop\'s lost time is the drive back');
+});
+
+// ---- E6a: courier rounds ----------------------------------------------------------------------------------------------
+const cour = sampleCourierOffers(), courRate = earningRate(cour), counterRounds = sampleCourierOffers(true);
+
+test('E6a: courier rounds are offered at every one of the six places, 3, 4 and 5 parcels from a depot, each on time for a careful driver', () => {
+  assert.equal(new Set(cour.map((o) => o.screen)).size, 18, 'every screen has rounds');
+  for (const n of [3, 4, 5]) assert.ok(cour.filter((o) => o.drops!.length === n).length >= 12, `${n}-drop rounds`);
+  assert.ok(cour.every((o) => o.kind === 'courier' && o.from.group === 'courier'));
+  assert.ok(cour.every((o) => o.tripSeconds <= roundTime(o)), 'every round inside its time at road speeds');
+  assert.ok(DROP_STOP > 0);
+  assert.ok(counterRounds.length >= 30 && counterRounds.every((o) => o.from.name === 'the bus parcel counter, Kuching Sentral'));
+});
+
+test('E6a: a courier round pays about the median kind a minute (0.75x to 1.25x) and about a delivery (measured 2026-12-11: 1.90 against 2.0 and 1.79)', () => {
+  assert.ok(courRate.perMinute >= 0.75 * median5 && courRate.perMinute <= 1.25 * median5, `${courRate.perMinute} against ${median5}`);
+  within(courRate.perMinute, 1.9, 1.9, 'courier rounds, RM a minute (pinned: fails once E8 moves it)');
+  within(earningRate(counterRounds).perMinute, 2.37, 2.37, 'rounds from the bus parcel counter, the player at the rank (pinned)');
+  assert.ok(earningRate(counterRounds).perMinute <= 1.5 * median5);
 });
 
 // ---- E6c: tours ------------------------------------------------------------------------------------------------------

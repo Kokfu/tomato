@@ -19,7 +19,8 @@ import { sen } from './missions.ts';
 import type { JobKind, Offer } from './missions.ts';
 
 /** Is a job of this kind rated by its passenger? Taxi fares and e-hail rides are; a delivery is not, nor (E4b) a load. */
-export const rated = (kind: JobKind): boolean => kind !== 'delivery' && kind !== 'cargo';
+// (E6a: nor a courier round: parcels, no passenger)
+export const rated = (kind: JobKind): boolean => kind !== 'delivery' && kind !== 'cargo' && kind !== 'courier';
 
 export interface JobResult {
   onTime: boolean;
