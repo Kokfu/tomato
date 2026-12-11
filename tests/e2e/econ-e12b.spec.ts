@@ -10,7 +10,8 @@ import { getIn } from './econ-e2a-helpers.ts';
 import { finishStage } from './econ-e3a-helpers.ts';
 import { afterKnock, cargoFare, loadState, save2Rider, tenSen } from './econ-e4b-helpers.ts';
 
-const cargoOffers = (page: import('@playwright/test').Page) => k3d(page, async (k) => (await k.play.offers('cargo')).map((o: any) => ({ id: o.id, trip: o.trip, fare: o.fare, units: o.units, durian: !!o.durian, from: o.from.group, to: o.to.group, level: o.level ?? 0 })));
+interface CargoOffer { id: number; trip: number; fare: number; units: number; durian: boolean; from: string; to: string; level: number }
+const cargoOffers = (page: import('@playwright/test').Page) => k3d(page, async (k) => (await k.play.offers('cargo')).map((o: any) => ({ id: o.id, trip: o.trip, fare: o.fare, units: o.units, durian: !!o.durian, from: o.from.group, to: o.to.group, level: o.level ?? 0 }))) as unknown as Promise<CargoOffer[]>;
 
 test.describe('E12b durian season runs', () => {
   test('in season: a durian load last on the cargo list, never to a hotel; carried, knocked and paid its fare times the load left', async ({ page }) => {
