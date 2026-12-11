@@ -60,8 +60,13 @@ test.describe('E12a the city\'s calendar', () => {
     await page.locator('#ph-delivery').click();
     await expect(page.locator('.ph-offer').first()).toContainText(`Food Fair x${EVENTS.factor}`, { timeout: 30_000 });
     await expect(page.locator('.ph-offer').first()).toContainText('Kuching Festival Food Fair');
+    const firstId = await k3d(page, (k) => k.play.offersShown[0].id as number);
     await page.locator('.ph-offer').first().click();
-    await expect(page.locator('#wallet-job')).toContainText('Kuching Festival Food Fair');
+    // (parked at the fair, the pick-up can happen within a frame of taking the job, and the wallet then names the drop:
+    // check the job in hand, then a wallet line of that job)
+    expect(await k3d(page, (k) => { const o = k.play.job?.offer; return o ? { id: o.id, event: o.event, from: o.from.name } : null; }))
+      .toEqual({ id: firstId, event: 'food-fair', from: 'a stall, Kuching Festival Food Fair' });
+    await expect(page.locator('#wallet-job')).toContainText(/Kuching Festival Food Fair|take to/);
     expect(issues.errors).toEqual([]);
   });
 

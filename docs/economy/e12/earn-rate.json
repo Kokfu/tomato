@@ -1550,5 +1550,51 @@
    "crowd": 1.29,
    "durian": 0.76
   }
+ },
+ "regulars": {
+  "offers": 45,
+  "of": 45,
+  "approach": 2170,
+  "trip": 1622,
+  "fare": 7.9,
+  "deliveryTrip": 1663,
+  "deliveryFare": 7.3,
+  "perMinute": {
+   "delivery": 1.79,
+   "plain": 1.19,
+   "contract": 1.31,
+   "withRetainer": 1.53
+  },
+  "vsDelivery": {
+   "plain": 0.66,
+   "contract": 0.73,
+   "withRetainer": 0.85
+  },
+  "median9": 1.9,
+  "vsMedian9": {
+   "plain": 0.63,
+   "contract": 0.69,
+   "withRetainer": 0.81
+  },
+  "orderMinutes": 9.23,
+  "orderPay": 12.1,
+  "retainerShare": 2,
+  "contractPays": 70.48,
+  "gameDay": {
+   "minutes": 13.42,
+   "atMedian9": 25.49,
+   "extraWithTwoContracts": -6.9,
+   "extraShare": -27.1
+  },
+  "near": {
+   "approach": 958,
+   "contract": 1.86,
+   "withRetainer": 2.17,
+   "vsMedian9": {
+    "contract": 0.98,
+    "withRetainer": 1.14
+   },
+   "vsDelivery": 1.04
+  }
  }
 }

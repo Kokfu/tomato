@@ -3,8 +3,9 @@
 Branch `claude/econ-e12-calendar-f5393a` (worktree `econ-e12-calendar-f5393a`), from `night/city-realism-2` at
 `23bb8a2a` (E6/E7 integration merged). Status: **DONE**, in two commits as the plan proposed: **E12a** `960de403`
 (events), **E12b** `1bb5ee5d` (durian runs) with `d80ff9a9` (the durian spec's types), and the close-out commit
-(earn-rate block, these notes, the bench, the plan rows). Local; not merged or pushed. One session (Opus 5.5). E13
-(regulars) ran in parallel in another worktree; section 6 lists the files both touch.
+(earn-rate block, these notes, the bench, the plan rows) `6ce1af37`; then E13 merged in, `184811dc`, and its
+record (section 7). Local; not merged into night/city-realism-2 or pushed. One session (Opus 5.5). E13
+(regulars) ran in parallel in another worktree; section 6 lists the files both touch, section 7 the merge.
 
 ## 1. What a player sees
 
@@ -125,9 +126,56 @@ streets back into routes).
   are unchanged. `econ-e4b.spec.ts` opens with `?hotspots=0&durian=0`: the automated date is in durian season, and
   its pinned cargo draws assume the E4b offer list without the durian load.
 
-REGRESSION_AND_BENCH
+## 5. Close-out: regression, earn-rate, bench
 
-## 6. For the merge with E13
+**Regression** (before the merge, at `d80ff9a9`): typecheck clean; unit 930/930; the E12 specs 9/9 (desktop 5,
+mobile-390/360 4). The econ regression, desktop and touch (`econ- gameplay driving ui garage-purchase street-cars
+m7-play gps m6-life signals touch layout`, one worker, 12:35-14:36 while E13's suite ran on the same host): 320 passed,
+7 failed, 2 skipped. Each failure was rerun here and, where it failed again, on a base `23bb8a2a` checkout:
+
+| Spec | Here, rerun | Base `23bb8a2a` | Verdict |
+|---|---|---|---|
+| `econ-e4a:13` (tip 2 vs 3.4, par missed) | passed | - | the known job-step race (E4a notes) |
+| `econ-e5a:19` (a toast race) | passed | - | flaky |
+| `econ-e6c:37` (tip 6.3 vs 7.8) | passed | - | races a bump toast on base too (E13's notes) |
+| `touch-drive:71` [mobile-360] | passed | - | load |
+| `character-p5:67` (worst swap frame <= 50 ms) | failed 3 of 4 (1700 / 183 / 50 ms spikes) | failed 2 of 3 (184 / 50 ms) | a frame budget on a busy host; not E12 |
+| `econ-e11a:29` (the toast reads "Loading the next area...") | failed | failed | base failure |
+| `m6-life:119` | failed | failed | base failure (known) |
+
+**Earn-rate** (`node tools/dev/earn-rate.ts`, the `calendar` block in `earn-rate.json`; findings for E8, nothing
+retuned), against the RM 1.90 a minute median of the nine kinds:
+
+| Kind | RM a minute | vs median | Notes |
+|---|---|---|---|
+| Food Fair deliveries | 2.09 | 1.10x | 40 offers, fare RM 18.80, 4.6 km trips |
+| Rides to or from the fair, event surge | 1.93 | 1.02x | 15 of 30 rides touch the fair; mean surge x1.51 |
+| The same rides without the event | 1.76 | 0.93x | mean surge x1.39 |
+| Crowd rides home (after the parade) | 2.45 | 1.29x | 20 offers, short approach (363 m) |
+| Durian loads | 1.45 | 0.76x | 60 of 60 screens offered one, none to a hotel; the 3.9 km median drive to the load is the cost |
+
+**Bench** (desktop drive-bench, medium, scenarios A stationary and B the Jalan China lane, each a cold and a warm
+run; p95 ms; builds `C:/Kuching3D-night-builds/integration-e6-e7` (`23bb8a2a`'s src and public) and `e12-head`
+(`d80ff9a9`); files in `bench/` and `bench/flags/`):
+
+| Arm | Runs | A p95 mean | B p95 mean |
+|---|---|---|---|
+| base `23bb8a2a` | 1, 4, 5 | 29.3 | 28.8 |
+| head | 2, 3, 6 | 30.7 | 31.3 |
+| head `?events=0&durian=0` | flags 1, 4, 5, 8, 9, 12 | 27.7 | 28.8 |
+| head, flags on | flags 2, 3, 6, 7, 10, 11 | 28.8 | 29.3 |
+| head at 20:00 | n1, n4 | 30.0 | 28.7 |
+| head, New Year's Eve 20:00 (`?date=2026-12-31`, four streets closed) | n2, n3 | 28.1 | 28.7 |
+
+The base/head means differed by more than the 1 ms noise (+1.4 / +2.5), so six off/on pairs were added. Their means
+differ by +1.2 / +0.5 ms, with single runs swinging up to 10 ms either way (the slowest run was a flags-off one,
+12-off, 38.5 ms). In every run, the slices E12 can cost are the same: `play` is 0.03-0.15 ms a frame and `life`
+0.2-0.5 ms, on and off, base and head. The slow runs are slow in `render` (2.3-9 ms, run to run) and `other`, which
+E12 does not touch: on the automated date no event runs and nothing new is drawn. The event night (closures on, the
+traffic kept off four streets) costs nothing against the plain night. **Verdict: no measurable cost.** The host was
+shared with E13's runs and other apps throughout. Phone not measured (EP).
+
+## 6. The files E12 and E13 both touch
 
 Files both milestones touch (E12's changes are additive): `src/play/Play.ts` (the desk's construction after the trials
 desk, one line in `update`, the ride, delivery and cargo offer blocks, the offer card and booking toast text),
@@ -136,3 +184,51 @@ list), `src/play/economy.json` and `economy.ts` (the `events` and `durian` secti
 `tests/unit/economy.test.ts` (the section list), `src/flags.ts` (`events`, `durian` after `trials` in ECON_SYSTEMS),
 `tools/dev/earn-rate.ts` (the `calendar` block at the end), `docs/FLAGS.md` (two rows after `trials`). Not touched:
 `Phone.ts`, `save2.ts`.
+
+## 7. The merge with E13 (regulars)
+
+`184811dc` merges `night/city-realism-2` at `a6ca5926` (E13 merged) into this branch. Conflicts arose in the six
+files above: `docs/FLAGS.md`, `src/flags.ts`, `Play.ts`, `missions.ts`, `economy.test.ts` and `earn-rate.ts`.
+`economy.json` and `economy.ts` merged cleanly. Every conflict kept both sides:
+
+- the flag order is `... trials, events, durian, fines, ferry, clothes, regulars`;
+- `Offer` has `event`, `durian` and `regular`;
+- `readJob` keeps all three;
+- the economy section list ends `... unlocks, regulars`;
+- earn-rate's result has `calendar` and `regulars`.
+
+E13 adds no job kind (a contract's order is a delivery with `regular: id`), and its Regulars row sits under More work,
+so the Jobs screen is unchanged: still 7 rows or fewer at 360x800.
+
+Two rules where the two milestones meet, decided here (`tests/unit/econ-e12-e13.test.ts`, 4 tests):
+
+- **A contract order and a city event.** A regular's order to or from a running event's place (within
+  `events.placeM`) gets the event's x1.25 on its contract fare, held to `surge.max` (x2) times the plain delivery fare:
+  x1.1 x 1.25 = x1.375, well inside the cap.
+  - `events.ts` `eventOrder`, through `EventsDesk.contractOrder`, applied in the RegularsDesk host's `take`, so the
+    surge is set when the order is taken, like a ride's.
+  - Not surged: an order away from the event, an order on a day without one (the automated date), an ordinary delivery
+    (Food Fair deliveries are priced at the fair itself), and an order that already has an event.
+  - The surged order keeps `event` and `regular` through a save.
+- **Durian loads and regulars.** A durian load never counts toward a contract. It is the season's one-off fruit run
+  from a fruit seller, while a contract's orders are food deliveries. Three durian drops at one place make no offer and
+  are not even counted; three ordinary cargo drops there do make one.
+  - `durian.ts` `countsForRegulars` gates `regularsDesk.paid` in Play.
+  - A courier round's drops cannot be durian loads, so `dropped` needs no gate.
+
+After the merge:
+
+- The typecheck is clean, and unit tests pass 948/948.
+- The 17 E12, E13 and E6/E7 integration specs (desktop, mobile-390/360) gave 16 passed and 1 failed:
+  - The failure was `econ-e12a-touch` on mobile-390, which said the wallet named a shop rather than the fair.
+  - It is a race in that spec, not the merge: it failed 1 of 8 on the pre-merge `6ce1af37` too. The car stands at the
+    fair, so the pick-up can happen within a frame of taking the job, and the wallet then names the drop.
+  - Both E12a specs now check the job in hand (its id, `event`, the stall). After that, a wallet line of that job.
+  - With that fix, the E12a specs passed 20 of 20 (`--repeat-each=4`, desktop and both phones).
+- E13's touch spec and the E12a touch spec keep Jobs at 7 rows or fewer at 360x800.
+- `earn-rate.ts` runs merged. Its `calendar` block is unchanged, and `regulars` is E13's: 0.81x the median with the
+  retainer. `earn-rate.json` is now the merged run.
+
+No full regression or bench again: the merge touches no per-frame path. The events desk's once-a-second refresh and
+the regulars desk's toast queue both run as before, and the two new rules run only when an order is taken or paid.
+
