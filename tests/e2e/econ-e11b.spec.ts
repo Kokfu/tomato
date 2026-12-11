@@ -240,6 +240,7 @@ test.describe('E11b work at Kuching Sentral', () => {
     await page.locator('#ph-more-work').click();
     await expect(page.locator('#ph-airport')).toBeVisible();
     await expect(page.locator('#ph-sentral')).toHaveCount(0);
+    await page.locator('#phone .ph-back').click();
     await page.locator('#ph-delivery').click();
     await expect(page.locator('.ph-offer').first()).toBeVisible({ timeout: 30_000 });
     expect(await k3d(page, (k) => k.play.offersShown.some((o: any) => o.parcel))).toBe(false);
