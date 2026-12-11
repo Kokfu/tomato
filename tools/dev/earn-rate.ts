@@ -636,6 +636,21 @@ export function incomeWithCourier(delivery: Rate, express: Rate, courier: Rate, 
   return { deliveriesAndExpress: pct(a), fares: pct(b), cargo: pct(c), courierOfDeliveries: Math.round((courier.perMinute / 3 / a) * 1000) / 10 };
 }
 
+/**
+ * The E6/E7 integration: section 3's three working sources with every repeatable kind built so far, a player spending
+ * equal time on the three groups and, within a group, on each kind: deliveries, express and courier rounds (35 %), fares
+ * (taxi, ride, the airport queue's loop and the Sentral rank's loop; 35 %), and cargo with tours (25 %; tambang is not in
+ * the game). `within`: each kind's share of everything, the same minutes on each of its group's kinds.
+ */
+export function incomeAll(r: { delivery: number; express: number; courier: number; taxi: number; ride: number; airport: number; sentral: number; cargo: number; tour: number }) {
+  const groups = { deliveriesAndExpress: ['delivery', 'express', 'courier'], fares: ['taxi', 'ride', 'airport', 'sentral'], cargoAndTours: ['cargo', 'tour'] } as const;
+  const mean = (ks: readonly (keyof typeof r)[]) => ks.reduce((a, k) => a + r[k], 0) / ks.length;
+  const g = Object.fromEntries(Object.entries(groups).map(([n, ks]) => [n, mean(ks)])) as Record<keyof typeof groups, number>;
+  const all = g.deliveriesAndExpress + g.fares + g.cargoAndTours, pct = (v: number) => Math.round((v / all) * 1000) / 10;
+  const within = Object.fromEntries(Object.values(groups).flatMap((ks) => ks.map((k) => [k, pct(r[k] / ks.length)])));
+  return { deliveriesAndExpress: pct(g.deliveriesAndExpress), fares: pct(g.fares), cargoAndTours: pct(g.cargoAndTours), target: { deliveriesAndExpress: 35, fares: 35, cargoAndTours: 25 }, within };
+}
+
 /** E5a: a stage of play: the kinds of job taken in turn, each in the vehicle it needs, and what is left a minute. */
 export interface Stage { kinds: string[]; gross: number; net: number }
 
@@ -954,7 +969,29 @@ if (process.argv[1]?.replaceAll('\\', '/').endsWith('tools/dev/earn-rate.ts')) {
     oneGoldVsMedian: round(ladder.oneGold.perMinute / mid5), threeTriesVsMedian: round(ladder.threeTries.perMinute / mid5),
     earned20h: Math.round(earned20), shareOf20h: Math.round((ladder.pool / earned20) * 1000) / 10,
   };
-  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating, hot, express: expressBlock, cargo: cargoBlock, dealer, home, airport, sentral, courier, tour, photo, trials };
+  // The E6/E7 integration: every kind side by side (RM a real minute at the careful player's road speeds), the median of
+  // the repeatable ones, section 3's income shares with all of them, the one-offs (the photo hunt, the medals) against 20
+  // hours, and the progression with courier rounds and tours both done in the hatchback in every stage
+  const everyKind = {
+    delivery: delivery.perMinute, taxi: taxi.perMinute, ride: ride.perMinute, express: express.perMinute, cargo: cargo.perMinute,
+    airportQueue: queueRate.perMinute, airportLoop: loop.perMinute, sentralRank: fareRate.perMinute, sentralLoop: sLoop.perMinute,
+    courier: courierRate.perMinute, courierCounter: counterRate?.perMinute ?? null, tour: tourRate.perMinute, tourOneSkipped: skipped.perMinute,
+  };
+  const repeatable = [everyKind.delivery, everyKind.taxi, everyKind.ride, everyKind.express, everyKind.cargo, everyKind.airportLoop, everyKind.sentralLoop, everyKind.courier, everyKind.tour].sort((p, q) => p - q);
+  const median9 = repeatable[4];
+  const withBoth = progression({ delivery, ride, taxi, express, cargo }, [{ name: 'courier', rate: courierRate, vehicle: 'hatch' }, { name: 'tour', rate: tourLoopRate, vehicle: 'hatch' }]);
+  const hunt = photo.driveToEach;
+  const combined = {
+    perMinute: everyKind, median5: mid5, median9: round(median9),
+    vsMedian9: Object.fromEntries(Object.entries(everyKind).filter(([, v]) => v !== null).map(([k, v]) => [k, round((v as number) / median9)])),
+    income: incomeAll({ delivery: everyKind.delivery, express: everyKind.express, courier: everyKind.courier, taxi: everyKind.taxi, ride: everyKind.ride, airport: everyKind.airportLoop, sentral: everyKind.sentralLoop, cargo: everyKind.cargo, tour: everyKind.tour }),
+    oneOff: {
+      photoHunt: { paid: hunt.oneOff.all, perMinuteWhileHunting: hunt.hunt.perMinute }, medals: { pool: ladder.pool, perMinuteThreeTries: ladder.threeTries.perMinute },
+      earned20h: Math.round(earned20), shareOf20h: Math.round(((hunt.oneOff.all + ladder.pool) / earned20) * 1000) / 10, planShare: 5,
+    },
+    progression: { base: dealer.path.minutes, withCourierAndTours: withBoth.minutes, earnedBase: dealer.path.earned, earnedWithCourierAndTours: withBoth.earned },
+  };
+  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating, hot, express: expressBlock, cargo: cargoBlock, dealer, home, airport, sentral, courier, tour, photo, trials, combined };
   console.log(JSON.stringify(result, null, 1));
   if (process.argv[2]) writeFileSync(process.argv[2], `${JSON.stringify(result, null, 1)}\n`);
 }

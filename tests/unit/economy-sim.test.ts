@@ -402,3 +402,17 @@ test('E7, findings for E8: the nine medals pay RM 210 once, 2.4-5.4x the median 
   assert.equal(ladder.repeat, tuning('trials').repeatGold - tuning('trials').entry);
   assert.ok(ladder.repeat < 0, 'a repeat gold is a small sink');
 });
+
+// ---- The E6/E7 integration: every kind together ------------------------------------------------------------------
+import { incomeAll } from '../../tools/dev/earn-rate.ts';
+
+test('E6/E7 integration, findings for E8: section 3\'s shares with every repeatable kind (measured 2026-12-11: 36.3 / 27.8 / 35.8 against 35 / 35 / 25)', () => {
+  const shares = incomeAll({ delivery: 1.79, express: 2.67, courier: courRate.perMinute, taxi: 2.03, ride: 2, airport: 1.15, sentral: 1.32, cargo: 1.88, tour: tourRate.perMinute });
+  assert.ok(Math.abs(shares.deliveriesAndExpress + shares.fares + shares.cargoAndTours - 100) < 0.2);
+  within(shares.deliveriesAndExpress, 36.3, 36.3, 'deliveries, express and courier rounds (pinned: fails once E8 moves it)');
+  within(shares.fares, 27.8, 27.8, 'fares with the airport and Sentral loops (pinned)');
+  within(shares.cargoAndTours, 35.8, 35.8, 'cargo and tours (pinned)');
+  assert.ok(shares.cargoAndTours > shares.target.cargoAndTours, 'the third source is over its 25 %: E8');
+  const sum = Object.values(shares.within).reduce((a, v) => a + v, 0);
+  assert.ok(Math.abs(sum - 100) < 0.5, `the kinds' shares add up (${sum})`);
+});
