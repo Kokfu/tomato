@@ -84,6 +84,8 @@ export interface Offer {
    * `from` and `to` are the hotel. `trip` is the whole loop, `fare` its fare before the stops, the bonus and the tip.
    */
   stops?: Site[];
+  /** E12a (events.ts): the calendar event a job is to, from or for (Food Fair deliveries, crowd rides home, event rides). */
+  event?: string;
 }
 
 export interface Job {
@@ -434,7 +436,7 @@ export function readJob(raw: unknown): Job | null {
   if (tour && (!stops || !stops.length || stops.length > tuning('fares').tour.stops || stops.some((x) => !x || x.group !== 'landmark' || !x.name) || via || offer.starter || offer.soup || offer.passenger)) return null;
   const at = tour && job.stage === 'dropoff' ? job.at : undefined, seen = tour && job.stage === 'dropoff' ? job.seen : undefined;
   if (tour && job.stage === 'dropoff' && !(Number.isInteger(at) && at! >= 0 && at! <= stops!.length && Number.isInteger(seen) && seen! >= 0 && seen! <= at!)) return null;
-  const why = Array.isArray(offer.surgeWhy) ? offer.surgeWhy.filter((w): w is SurgeWhy => ['rain', 'night', 'rush', 'hotel', 'mall', 'closing'].includes(w as string)).slice(0, 5) : undefined;
+  const why = Array.isArray(offer.surgeWhy) ? offer.surgeWhy.filter((w): w is SurgeWhy => ['rain', 'night', 'rush', 'hotel', 'mall', 'closing', 'event'].includes(w as string)).slice(0, 5) : undefined;
   if (via && (!within(offer.firstLeg,offer.trip) || (offer.kind === 'delivery' && !['hot','fragile'].includes(offer.priority ?? '')))) return null;
   // (E3b: a level from 1 to the top one, kept to say so on the job card; its share is already in the fare)
   const level = Number.isInteger(offer.level) && offer.level! >= 1 && offer.level! <= tuning('skill').maxLevel && !offer.starter ? offer.level : undefined;
@@ -454,6 +456,8 @@ export function readJob(raw: unknown): Job | null {
       ...(airport && offer.transfer ? { transfer: offer.transfer, deadline: offer.deadline, bonus: offer.bonus } : {}),
       ...(sentral ? { bus: offer.bus!.slice(0, 40), ...(offer.shuttle === true ? { shuttle: true } : {}), ...(offer.dawn === true ? { dawn: true } : {}) } : {}),
       ...(offer.parcel === true ? { parcel: true } : {}),
+      // (E12a: the calendar event of a job, an id as calendar.ts writes them)
+      ...(typeof offer.event === 'string' && /^[a-z-]{1,40}$/.test(offer.event) && ['delivery', 'ride'].includes(offer.kind) ? { event: offer.event } : {}),
       ...(courier ? { drops: drops as Site[] } : {}),
       ...(stops ? { stops: stops as Site[] } : {}),
       ...(offer.kind === 'ride' ? { surge: offer.surge ?? 1, surgeWhy: why ?? [] } : {})} };

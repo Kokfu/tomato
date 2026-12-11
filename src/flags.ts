@@ -76,6 +76,8 @@ export interface Flags {
   readonly photo: boolean;
   readonly tour: boolean;
   readonly trials: boolean;
+  /** E12a: the city's calendar: event surges at an event's place, its closed streets out of routes and traffic, Food Fair deliveries, crowd rides home. */
+  readonly events: boolean;
   readonly fines: boolean;
   readonly ferry: boolean;
   readonly clothes: boolean;
@@ -83,7 +85,7 @@ export interface Flags {
 }
 
 /** The economy systems that `?econ=0` turns off together. */
-export const ECON_SYSTEMS = ['services', 'hire', 'fuel', 'workshops', 'paint', 'ride', 'rating', 'hotspots', 'express', 'cargo', 'dealer', 'home', 'airportJobs', 'sentral', 'courier', 'photo', 'tour', 'trials', 'fines', 'ferry', 'clothes'] as const;
+export const ECON_SYSTEMS = ['services', 'hire', 'fuel', 'workshops', 'paint', 'ride', 'rating', 'hotspots', 'express', 'cargo', 'dealer', 'home', 'airportJobs', 'sentral', 'courier', 'photo', 'tour', 'trials', 'events', 'fines', 'ferry', 'clothes'] as const;
 
 /** Flags that ?lab=1 switches on. Add a name here only when the owner approves it for the preview. */
 export const LAB_FLAGS = ['v9', 'ux1', 'c1', 'char', 'm5', 'life', 'm7', 'roads', 'signals', 'inferredSignals', 'icons', 'places', 'nightlight', 'malls', 'saradise', 'airport', 'heights', 'canopy', 'realmap', 'streetfix', 'shoprows', 'bwkerb', 'signs', 'verges', 'medians', 'aprons', 'kampung', 'trees', 'leaves', 'econ', ...ECON_SYSTEMS] as const;

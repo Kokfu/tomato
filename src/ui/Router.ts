@@ -342,10 +342,43 @@ export class RouteGraph {
    * Shortest walking route between two world positions, or null when they are not connected by
    * mapped walkable ways (or are too far from any).
    */
+  // ---- E12a: streets closed by city events -----------------------------------------------------------------------
+
+  /** Per edge, how many closures keep routes off it (null with none: routes are searched exactly as before). */
+  private shut: Uint16Array | null = null;
+  private readonly shutIds = new Map<string, number[]>();
+
+  /**
+   * E12a: no route uses these edges (and none ends on one) until `unblock(id)`. A route may still start on one (the
+   * player standing on a closed street drives off it). Closures add up; blocking an id again replaces its edges.
+   */
+  block(id: string, edges: readonly number[]): void {
+    if (this.shutIds.has(id)) this.unblock(id);
+    const list = [...new Set(edges.filter((e) => e >= 0 && e < this.edgeCount))], shut = (this.shut ??= new Uint16Array(this.edgeCount));
+    this.shutIds.set(id, list);
+    for (const e of list) shut[e]++;
+  }
+
+  /** E12a: lift a closure (unknown ids are ignored). */
+  unblock(id: string): void {
+    const list = this.shutIds.get(id);
+    if (!list || !this.shut) return;
+    this.shutIds.delete(id);
+    for (const e of list) this.shut[e]--;
+    if (!this.shutIds.size) this.shut = null;
+  }
+
+  /** E12a: is this edge closed to routes now? */
+  isBlocked(e: number): boolean { return !!this.shut && this.shut[e] > 0; }
+  /** E12a: the ids of the closures in force. */
+  get blockedIds(): string[] { return [...this.shutIds.keys()]; }
+
   route(sx: number, sz: number, dx: number, dz: number, opts: RouteOptions = {}): Route | null {
     const maxSnap = opts.maxSnap ?? 220;
     const starts = this.snap(sx, sz, opts.maxSnapStart ?? maxSnap, opts.blocked);
-    const ends = this.snap(dx, dz, maxSnap, opts.blocked, opts.endEdge);
+    // (E12a: a route never ends on a street closed by a city event)
+    const shut = this.shut, endEdge = shut ? (e: number) => !shut[e] && (!opts.endEdge || opts.endEdge(e)) : opts.endEdge;
+    const ends = this.snap(dx, dz, maxSnap, opts.blocked, endEdge);
     // Candidate pairs on the same (undirected) component, nearest first. On a directed (one-way) graph a
     // shared component does not guarantee a path, so the next pairs are tried when A* finds none.
     const pairs: [Snap, Snap, number][] = [];
@@ -399,7 +432,7 @@ export class RouteGraph {
     };
     if (!oneS) seed(this.ea[es], start.offset * fs + penA);
     seed(this.eb[es], (this.elen[es] - start.offset) * fs + penB);
-    const ga = this.ea[eg], gb = this.eb[eg];
+    const ga = this.ea[eg], gb = this.eb[eg], shut = this.shut;
     while (heap.size) {
       const [u, f] = heap.pop();
       if (f >= bestGoal) break;
@@ -411,6 +444,7 @@ export class RouteGraph {
       for (let k = this.adjStart[u]; k < this.adjStart[u + 1]; k++) {
         const e = this.adjEdge[k];
         if (this.eflags[e] & EDGE_ONEWAY && this.ea[e] !== u) continue;
+        if (shut && shut[e]) continue; // (E12a: closed by a city event)
         const v =this.ea[e] === u ? this.eb[e] : this.ea[e];
         if (done[v]) continue;
         const nd = d + cost[e];
