@@ -6,6 +6,7 @@ import type { Page, Browser } from '@playwright/test';
 import { readFileSync, readdirSync, statSync, writeFileSync, existsSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import os from 'node:os';
+import { browserChannel } from './browserChannel.ts';
 
 const url = process.argv.find((a) => a.startsWith('--url='))?.split('=')[1] ?? 'http://localhost:3000/';
 const DATA = 'public/data/kuching';
@@ -132,7 +133,7 @@ async function session(browser: Browser, name: string, ctxOpts: any, cpuThrottle
 
 const BASE_ARGS = ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-precise-memory-info'];
 async function runAll(vsync: boolean) {
-  const browser = await chromium.launch({ channel: 'msedge', args: vsync ? BASE_ARGS : [...BASE_ARGS, '--disable-gpu-vsync', '--disable-frame-rate-limit'] });
+  const browser = await chromium.launch({ channel: browserChannel(), args: vsync ? BASE_ARGS : [...BASE_ARGS, '--disable-gpu-vsync', '--disable-frame-rate-limit'] });
   const p = await browser.newPage();
   const renderer = await p.evaluate(() => {
     const gl = document.createElement('canvas').getContext('webgl2');

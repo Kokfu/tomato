@@ -1,4 +1,5 @@
 import { defineConfig } from '@playwright/test';
+import { browserChannel } from './tools/dev/browserChannel.ts';
 
 // Untracked, CHAR-P2a only: runs tests/e2e/character*.spec.ts against my own Vite on CHAR_PORT (never 5174).
 // No webServer here: the Vite process is started and stopped by PID by the caller, inside the browser slot.
@@ -11,6 +12,6 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   reporter: [['list'], ['json', { outputFile: 'test-results/char-e2e-results.json' }]],
-  use: { baseURL: `http://localhost:${PORT}/`, channel: 'msedge', launchOptions: { args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] }, trace: 'off', video: 'off' },
+  use: { baseURL: `http://localhost:${PORT}/`, channel: browserChannel(), launchOptions: { args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] }, trace: 'off', video: 'off' },
   projects: [{ name: 'desktop-1920', use: { viewport: { width: 1920, height: 1080 } } }],
 });
