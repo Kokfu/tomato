@@ -10,7 +10,7 @@ import { frames, watch } from './helpers.ts';
 import { k3d, openWith, overlaps, standByCar, startAtCar } from './econ-helpers.ts';
 import { carTo } from './econ-e2b-helpers.ts';
 import { finishStage } from './econ-e3a-helpers.ts';
-import { WATERFRONT, makeStop, save2Tourist } from './econ-e6c-helpers.ts';
+import { WATERFRONT, makeStop, noTraffic, save2Tourist } from './econ-e6c-helpers.ts';
 
 /** Nothing on the phone's screen is wider than it, or cut off sideways; the phone is inside the window. */
 const noSideways = (page: Page) => page.evaluate(() => {
@@ -26,6 +26,7 @@ test.describe('E6c the tour guide by touch', () => {
     const issues = watch(page);
     await openWith(page, { 'k3d.save2': save2Tourist() }, './?hotspots=0');
     await startAtCar(page);
+    await noTraffic(page);
     expect(await k3d(page, () => document.body.classList.contains('touch'))).toBe(true);
     expect(await standByCar(page)).toBe(true);
     await frames(page, 10);

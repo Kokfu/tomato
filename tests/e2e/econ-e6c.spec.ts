@@ -13,7 +13,7 @@ import { getIn } from './econ-e2a-helpers.ts';
 import { carTo } from './econ-e2b-helpers.ts';
 import { finishStage } from './econ-e3a-helpers.ts';
 import { save2Rider } from './econ-e4a-helpers.ts';
-import { ECON, PHOTOGRAPHED, WATERFRONT, makeStop, save2Tourist, tenSen, tourMost, toursShown } from './econ-e6c-helpers.ts';
+import { ECON, PHOTOGRAPHED, WATERFRONT, makeStop, noTraffic, save2Tourist, tenSen, tourMost, toursShown } from './econ-e6c-helpers.ts';
 
 async function openTours(page: Page): Promise<void> {
   await page.keyboard.press('KeyT');
@@ -24,10 +24,11 @@ async function openTours(page: Page): Promise<void> {
   await expect(page.locator('#phone .ph-title')).toHaveText('Tours');
 }
 
-/** At the wheel of the own hatchback on the Waterfront, at midday. */
+/** At the wheel of the own hatchback on the Waterfront, at midday, with no moving traffic (`noTraffic`). */
 async function atWaterfront(page: Page, save: string, url = './?hotspots=0'): Promise<void> {
   await openWith(page, { 'k3d.save2': save }, url);
   await startAtCar(page);
+  await noTraffic(page);
   await getIn(page);
   await k3d(page, (k) => { k.setTime(12); k.play.seed(4); });
   await carTo(page, ...WATERFRONT);
@@ -121,6 +122,7 @@ test.describe('E6c the tour guide', () => {
     // a reload: the tour comes back at its second stop, one made, the GPS on it
     await page.reload();
     await startAtCar(page);
+    await noTraffic(page);
     const back = await k3d(page, (k) => ({ kind: k.play.job?.offer.kind, stage: k.play.job?.stage, at: k.play.job?.at, seen: k.play.job?.seen, stops: k.play.job?.offer.stops.map((s: any) => s.name) }));
     expect(back).toEqual({ kind: 'tour', stage: 'dropoff', at: 1, seen: 1, stops: tour.stops.map((s) => s.name) });
     if (!(await k3d(page, (k) => k.driving.active))) await getIn(page);
