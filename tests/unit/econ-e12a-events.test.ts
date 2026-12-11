@@ -215,9 +215,14 @@ test('crowd rides home: from the crowd to homes, priced later with the ride surg
   assert.deepEqual(none.fairOffers(homes, 1100, 250, { road, rand: rng(2), nextId: 1 }), []);
 });
 
-test('a saved event job keeps its event; nonsense is dropped', () => {
+test('a saved event job keeps its event; a durian load keeps durian; nonsense is dropped', () => {
   const offer = { id: 3, kind: 'delivery', from: { x: 10, z: 20, group: 'landmark', name: 'a stall, Kuching Festival Food Fair' }, to: { x: 500, z: 20, group: 'office' }, approach: 200, trip: 900, fare: 6.8, event: 'food-fair' };
   const job = readJob({ offer, stage: 'dropoff', time: 12, crashes: 0 }) as Job;
   assert.equal(job.offer.event, 'food-fair');
   assert.equal((readJob({ offer: { ...offer, event: 'Robert"); drop' }, stage: 'pickup', time: 0, crashes: 0 }) as Job).offer.event, undefined);
+  const cargo = { id: 4, kind: 'cargo', from: { x: 10, z: 20, group: 'fruit', street: 'Jalan Padungan' }, to: { x: 900, z: 20, group: 'food' }, approach: 200, trip: 900, units: 3, fare: 15.2, durian: true };
+  const d = readJob({ offer: cargo, stage: 'dropoff', time: 12, crashes: 1, condition: 0.76 }) as Job;
+  assert.ok(d, 'a fruit seller is a place a saved job may start at');
+  assert.equal(d.offer.durian, true);
+  assert.equal(d.condition, 0.76);
 });

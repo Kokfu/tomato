@@ -86,6 +86,8 @@ export interface Offer {
   stops?: Site[];
   /** E12a (events.ts): the calendar event a job is to, from or for (Food Fair deliveries, crowd rides home, event rides). */
   event?: string;
+  /** E12b (durian.ts): a cargo run that is a durian load (from a fruit seller or a market, never to a hotel). */
+  durian?: boolean;
 }
 
 export interface Job {
@@ -381,7 +383,7 @@ export const passengers = {
 
 function savedSite(raw: unknown): Site | null {
   const s = raw as Partial<Site> | null;
-  if (!s || !s.group || !['food','stay','care','office','school','shop','worship','sight','landmark',...CARGO_GROUPS].includes(s.group)
+  if (!s || !s.group || !['food','stay','care','office','school','shop','worship','sight','landmark','fruit',...CARGO_GROUPS].includes(s.group)
     || typeof s.x !== 'number' || typeof s.z !== 'number' || !Number.isFinite(s.x) || !Number.isFinite(s.z)
     || Math.max(Math.abs(s.x),Math.abs(s.z)) > 100000) return null;
   return { x:s.x,z:s.z,group:s.group,name:typeof s.name === 'string' ? s.name.slice(0,120) : undefined,
@@ -456,8 +458,9 @@ export function readJob(raw: unknown): Job | null {
       ...(airport && offer.transfer ? { transfer: offer.transfer, deadline: offer.deadline, bonus: offer.bonus } : {}),
       ...(sentral ? { bus: offer.bus!.slice(0, 40), ...(offer.shuttle === true ? { shuttle: true } : {}), ...(offer.dawn === true ? { dawn: true } : {}) } : {}),
       ...(offer.parcel === true ? { parcel: true } : {}),
-      // (E12a: the calendar event of a job, an id as calendar.ts writes them)
+      // (E12: the calendar event of a job, an id as calendar.ts writes them; a durian load is a cargo run)
       ...(typeof offer.event === 'string' && /^[a-z-]{1,40}$/.test(offer.event) && ['delivery', 'ride'].includes(offer.kind) ? { event: offer.event } : {}),
+      ...(offer.kind === 'cargo' && offer.durian === true ? { durian: true } : {}),
       ...(courier ? { drops: drops as Site[] } : {}),
       ...(stops ? { stops: stops as Site[] } : {}),
       ...(offer.kind === 'ride' ? { surge: offer.surge ?? 1, surgeWhy: why ?? [] } : {})} };

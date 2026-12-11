@@ -153,6 +153,9 @@ const SPEC = {
   // `reachM` of the event, up to `fairOffers` Food Fair deliveries while it runs and `crowdOffers` crowd rides home in
   // the `crowdHours` after it ends, to places `tripMin`-`tripMax` metres from it (straight line; `tries` draws an offer)
   events: { factor, placeM: num(50, 2000), reachM: num(200, 20000), crowdHours: num(0.25, 6), fairOffers: num(0, 5), crowdOffers: num(0, 5), tripMin: num(100, 10000), tripMax: num(200, 20000), tries: count },
+  // E12b: durian season (src/play/durian.ts). One more cargo offer: a durian load of `units` from a fruit seller or a
+  // market within `nearM` of the player, to a home or a restaurant `tripMin`-`tripMax` metres from it; pay as cargo
+  durian: { units: num(1, 4), nearM: num(200, 20000), tripMin: num(100, 10000), tripMax: num(200, 20000) },
   ferry: { perPassenger: price, passengersMin: count, passengersMax: count },
   // E6c: the tour guide (src/play/tour.ts). Up to `offers` tours from hotels within `hotelM` of the player; a tour
   // visits `fares.tour.stops` landmarks within `sightM` of its hotel, no two within `apartM`, on a loop of `tripMin`-

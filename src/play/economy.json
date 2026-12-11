@@ -100,6 +100,7 @@
   "photo": { "landmark": 5, "artwork": 3, "setBonus": 20, "smallSetBonus": 10, "nightShots": 3, "rainShots": 2, "nightFrom": 19, "nightTo": 6, "rainFrom": 0.25, "frameDeg": 18, "nearM": 6 },
   "trials": { "entry": 5, "bronze": 10, "silver": 20, "gold": 40, "repeatGold": 2, "bronzePace": 8, "silverPace": 10, "goldPace": 12.5, "limitFactor": 2, "checkpointM": 260, "reachM": 14, "startM": 25, "countdown": 3, "ghostHz": 4, "ghostMax": 1200 },
   "events": { "factor": 1.25, "placeM": 400, "reachM": 3500, "crowdHours": 1, "fairOffers": 2, "crowdOffers": 2, "tripMin": 600, "tripMax": 4000, "tries": 4 },
+  "durian": { "units": 3, "nearM": 3000, "tripMin": 600, "tripMax": 4000 },
   "ferry": { "perPassenger": 1.5, "passengersMin": 1, "passengersMax": 6 },
   "tour": {
     "offers": 2, "hotelM": 1500, "sightM": 2500, "apartM": 150, "tripMin": 2000, "tripMax": 9000, "tries": 4,

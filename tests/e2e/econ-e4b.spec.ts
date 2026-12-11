@@ -2,6 +2,8 @@
 // the way lowers the pay by the condition lost. The load goes into the bed at the pick-up (drawn there, the pickup pulls
 // and brakes worse) and comes out at the drop-off; the drop-off leg is driven for real by the route driver. The unlock
 // and the pickup-only rule; the dawn market run; `?cargo=0` is today's game.
+// (E12b: `durian=0` keeps these to E4b's own offers: the automated browser's date is in durian season, whose extra
+// offer econ-e12b covers)
 import { test, expect } from '@playwright/test';
 import { frames, watch } from './helpers.ts';
 import { k3d, openWith, rm, startAtCar, walletLine } from './econ-helpers.ts';
@@ -17,7 +19,7 @@ test.describe('E4b pickup cargo', () => {
   test('a cargo run by pickup: loaded at the source (drawn in the bed, heavier), a knock on the way lowers the pay by the condition lost', async ({ page }) => {
     test.setTimeout(300_000);
     const issues = watch(page);
-    await openWith(page, { 'k3d.save2': save2Rider('pickup', 6) }, './?hotspots=0');
+    await openWith(page, { 'k3d.save2': save2Rider('pickup', 6) }, './?hotspots=0&durian=0');
     await startAtCar(page);
     await getIn(page);
     expect(await k3d(page, (k) => k.driving.kind)).toBe('pickup');
@@ -100,7 +102,7 @@ test.describe('E4b pickup cargo', () => {
   test('the unlock and the pickup: 5 jobs, then only in a pickup; the dawn market run from a market at x1.3', async ({ page }) => {
     test.setTimeout(240_000);
     const issues = watch(page);
-    await openWith(page, { 'k3d.save2': save2Rider('hatch', 4) }, './?hotspots=0');
+    await openWith(page, { 'k3d.save2': save2Rider('hatch', 4) }, './?hotspots=0&durian=0');
     await startAtCar(page);
     await getIn(page);
     await page.keyboard.press('KeyT');
