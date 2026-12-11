@@ -70,6 +70,10 @@ const ADAPT = process.argv.includes('--adapt');
 /** --settle=60 (P3, with --adapt): before each scenario, wait (at most this many seconds) at its start until the
  *  controller has made no change for 15 s. */
 const SETTLE = +opt('settle', '0');
+/** --unlimited (boss): launch with vsync and the frame-rate limit off, as perf.ts does. Over Remote Desktop the browser's
+ *  frames are capped near 32 ms whatever the GPU does, so frame times only measure the cap; uncapped they measure the
+ *  work again (compare uncapped with uncapped only). */
+const UNLIMITED = process.argv.includes('--unlimited');
 
 /** Battery level and temperatures of the phone from `dumpsys` (no settings are read or changed). */
 function thermal(): Record<string, number | string> | null {
@@ -526,7 +530,7 @@ if (DEV) {
   await new Promise<void>((r, rej) => { httpServer!.once('error', rej); httpServer!.listen(PORT, () => r()); });
 }
 const results: any[] = [];
-const browser = CDP ? await chromium.connectOverCDP(CDP) : await chromium.launch({ channel: browserChannel(), args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-precise-memory-info'] });
+const browser = CDP ? await chromium.connectOverCDP(CDP) : await chromium.launch({ channel: browserChannel(), args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-precise-memory-info', ...(UNLIMITED ? ['--disable-gpu-vsync', '--disable-frame-rate-limit'] : [])] });
 let benchPage: Page | null = null;
 try {
   const ctx = CDP ? browser.contexts()[0] : await browser.newContext(MOBILE ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 } : { viewport: { width: 1920, height: 1080 } });
