@@ -44,6 +44,9 @@
 // e2e driver measured (`TRIAL_PACE`), the medal each wins, the drive to its start from the six places; the medals as a
 // one-off (all nine, `trialLadder`) against the other kinds' median, their share of the first 20 hours' earnings on the
 // path, and the repeat gold that costs more than it pays (a sink).
+// E12: the city's calendar (`calendarRates`): Food Fair deliveries from the fair (the player at the fair and at the Cat
+// Statue), rides offered at the fair with the event surge over the fair's hours, the crowd's rides home after the
+// Christmas parade, and durian loads from the six places (a knock every fifth costing its share), each against the median.
 // No browser: the same offers come out of the same data and tuning file, so two builds can be compared exactly.
 // tests/unit/economy-sim.test.ts holds the result to the plan's curve; E1b adds the rates on hire (play-hire.test.ts).
 // Usage: node tools/dev/earn-rate.ts [out.json]
@@ -82,6 +85,8 @@ import { busGap, parcelOffer, passengersOf, PARCEL_COUNTERS, RANK, requestOffer 
 import { COURIER_TO, makeCourierOffers, roundTime } from '../../src/play/courier.ts';
 import { sightsOf, tourOffers } from '../../src/play/tour.ts';
 import { collect, emptyAlbum, photoTargets, setViews } from '../../src/play/photo.ts';
+import { EVENT_PLACES, eventOffers, siteOf, toOrFrom } from '../../src/play/events.ts';
+import { durianOffer, fruitSellers } from '../../src/play/durian.ts';
 
 /**
  * What is assumed about the player (test settings, not prices). `speed` is E0's flat speed, kept to compare with;
@@ -991,7 +996,67 @@ if (process.argv[1]?.replaceAll('\\', '/').endsWith('tools/dev/earn-rate.ts')) {
     },
     progression: { base: dealer.path.minutes, withCourierAndTours: withBoth.minutes, earnedBase: dealer.path.earned, earnedWithCourierAndTours: withBoth.earned },
   };
-  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating, hot, express: expressBlock, cargo: cargoBlock, dealer, home, airport, sentral, courier, tour, photo, trials, combined };
+  const calendar = calendarRates(round(median9));
+  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating, hot, express: expressBlock, cargo: cargoBlock, dealer, home, airport, sentral, courier, tour, photo, trials, combined, calendar };
   console.log(JSON.stringify(result, null, 1));
   if (process.argv[2]) writeFileSync(process.argv[2], `${JSON.stringify(result, null, 1)}\n`);
+}
+
+/**
+ * E12: the city's calendar's work at the careful player's road speeds, against `median` (the nine repeatable kinds'):
+ * Food Fair deliveries (two a screen, from the fair, the player at the fair or at the Cat Statue, ten seeds each); rides
+ * offered at the fair (makeOffers from the fair) with the event surge on those to or from it, the surge averaged over the
+ * fair's hours (17:00-23:00, dry), against the same rides without the event; the crowd's rides home after the Christmas
+ * parade (21:30-22:30: night x1.2 and the event's x1.25); durian loads from the six places (ten seeds each).
+ */
+export function calendarRates(median: number) {
+  const { landmarks, sites, services, road } = loadWorld();
+  const len = (ax: number, az: number, bx: number, bz: number) => road(ax, az, bx, bz)?.length ?? null;
+  const timed = (o: Offer, ax: number, az: number, screen: string): TimedOffer => ({ ...o, approachSeconds: road(ax, az, o.from.x, o.from.z)!.seconds, tripSeconds: road(o.from.x, o.from.z, o.to.x, o.to.z)!.seconds, screen });
+  const homes = [...(services.byGroup.get('flats') ?? []), ...(services.byGroup.get('terrace') ?? [])].map((q) => ({ x: q.x, z: q.z, group: 'flats' as const }));
+  const fair = EVENT_PLACES.find((e) => e.id === 'food-fair')!, parade = EVENT_PLACES.find((e) => e.id === 'christmas-parade')!;
+  const [fx, fz] = siteOf(fair).points[0], cat = landmarks.find((l) => l.id === 'cat-statue')!;
+  const to = [...homes, ...sites.filter((x) => x.group !== 'food' && x.group !== 'worship' && x.group !== 'sight' && x.group !== 'landmark')];
+  const seeds = Array.from({ length: 10 }, (_, k) => k + 1);
+  // Food Fair deliveries
+  const fairOffers: TimedOffer[] = [];
+  for (const [name, x, z] of [['fair', fx, fz], ['cat-statue', cat.x, cat.z]] as const) for (const seed of seeds) {
+    for (const o of eventOffers('delivery', fair, to, x, z, tuning('events').fairOffers, { road: len, rand: rng(seed), nextId: 1 })) fairOffers.push(timed(o, x, z, `${name}:${seed}`));
+  }
+  // rides at the fair, with and without the event surge (the surge's mean over the fair's hours)
+  const hours = Array.from({ length: 24 }, (_, k) => 17 + k / 4);
+  const meanSurge = (trip: number, near: 'hotel' | 'mall' | null, event: boolean) => hours.reduce((a, h) => a + surgeFor({ rain: 0, hour: h, trip, near, event }).factor, 0) / hours.length;
+  const withEvent: TimedOffer[] = [], without: TimedOffer[] = [];
+  let atFair = 0;
+  for (const seed of seeds) for (const o of makeOffers('ride', sites, fx, fz, { road: len, rand: rng(seed) })) {
+    const near = nearPlace(o.from.x, o.from.z, loadWorld().hotels, loadWorld().malls), ev = !!toOrFrom(o, [fair]);
+    if (ev) atFair++;
+    const t = timed(o, fx, fz, `fair:${seed}`);
+    withEvent.push({ ...t, surge: meanSurge(o.trip, near, ev), fare: rideFare(o.trip, meanSurge(o.trip, near, ev)) });
+    without.push({ ...t, surge: meanSurge(o.trip, near, false), fare: rideFare(o.trip, meanSurge(o.trip, near, false)) });
+  }
+  // the crowd's rides home after the parade (from its place, 21:30-22:30)
+  const [px, pz] = siteOf(parade).points[0], crowd: TimedOffer[] = [];
+  for (const seed of seeds) for (const o of eventOffers('ride', parade, homes, px, pz, tuning('events').crowdOffers, { road: len, rand: rng(seed), nextId: 1 })) {
+    const f = surgeFor({ rain: 0, hour: 22, trip: o.trip, event: true }).factor;
+    crowd.push({ ...timed(o, px, pz, `parade:${seed}`), surge: f, fare: rideFare(o.trip, f) });
+  }
+  // durian loads from the six places
+  const sellers = [...fruitSellers(), ...(services.byGroup.get('market') ?? []).map((q) => ({ x: q.x, z: q.z, group: 'market' as const }))];
+  const drops = [...homes, ...sites.filter((x) => x.group === 'food' || x.group === 'stay' || x.group === 'shop')], durian: TimedOffer[] = [];
+  let durianScreens = 0;
+  for (const id of FROM_PLACES) {
+    const at = landmarks.find((l) => l.id === id)!;
+    for (const seed of seeds) {
+      durianScreens++;
+      const o = durianOffer(sellers, drops, at.x, at.z, { road: len, rand: rng(seed), nextId: 1 });
+      if (o) durian.push(timed(o, at.x, at.z, `${id}:${seed}`));
+    }
+  }
+  const r = { fair: earningRate(fairOffers), rides: earningRate(withEvent), ridesNoEvent: earningRate(without), crowd: earningRate(crowd), durian: earningRate(durian) };
+  return {
+    median, ...r, ridesToOrFromFair: `${atFair} of ${withEvent.length}`, durianScreens: `${durian.length} of ${durianScreens}`,
+    durianToHotel: durian.filter((o) => o.to.group === 'stay').length,
+    vsMedian: Object.fromEntries(Object.entries(r).map(([k, v]) => [k, round(v.perMinute / median)])),
+  };
 }
