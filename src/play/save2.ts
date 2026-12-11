@@ -49,6 +49,7 @@ import { readEncounters, type Encounters } from './encounters.ts';
 import { readDaily, type DailyBook } from './daily.ts';
 
 import { readJob, type Job } from './missions.ts';
+import { emptyAlbum, readAlbum, type Album } from './photo.ts';
 
 export interface Save2 {
   activeJob: Job | null;
@@ -78,6 +79,12 @@ export interface Save2 {
   /** Game days played (E5b: midnights passed in play, and nights slept through). */
   day: number;
   photos: string[];
+  /**
+   * E6b: the photo hunt's album (photo.ts): landmarks photographed, those shot at night and in the rain, and the sets
+   * paid. Not `photos`, which Gameplay-04's light studies and studio prints already fill with their own keys. A save from
+   * before E6b has none: it reads as an empty album.
+   */
+  album: Album;
   /** Best time of each time trial course, seconds. */
   trials: Record<string, number>;
   fines: Fine[];
@@ -98,7 +105,7 @@ export function freshSave2(): Save2 {
     daily: {},
     v: 2, money: 0, earned: 0, spent: 0, ledger: emptyLedger(), jobs: noJobs(), rating: tuning('rating').start, clean: noJobs(), streak: 0,
     owned: [{ id: 'hatch', kind: 'hatch', paint: START_PAINT, damage: 0, fuel: 1, upgrades: noUpgrades(), at: null }], using: 'hatch', hire: null,
-    home: null, rentOnTime: 0, day: 0, photos: [], trials: {}, fines: [], outfit: {}, walker: null,
+    home: null, rentOnTime: 0, day: 0, photos: [], album: emptyAlbum(), trials: {}, fines: [], outfit: {}, walker: null,
   };
 }
 
@@ -269,6 +276,7 @@ export function parseSave2(text: string | null | undefined): Save2 | null {
     jobs, rating: num(r.rating, min, max) ?? start, clean, streak: whole(r.streak, 1e6),
     owned: mine, using, hire: hired, home: house, rentOnTime: whole(r.rentOnTime, 1e7), day,
     photos: [...new Set(list(r.photos, 500).filter((p): p is string => typeof p === 'string' && ID.test(p)))],
+    album: readAlbum(r.album),
     trials: numbers(r.trials, 1e5), fines, outfit: numbers(r.outfit, 0xffffff), walker: walker(r.walker),
   };
 }

@@ -466,4 +466,39 @@ export class CollisionWorld {
     });
     return best;
   }
+
+  /**
+   * E6b: the photo hunt's line of sight (src/play/photo.ts `SightRay`), cast once per landmark tested when the phone's
+   * shutter is pressed, never per frame. As `rayWalls`, but against buildings only, over every loaded chunk the segment
+   * crosses (a shot may be some hundreds of metres long): movable obstacles, props, five-foot-way dressing and small
+   * outlines (lamp posts, trunks, bins: both sides under 3 m) are seen past. Unloaded chunks count as clear.
+   */
+  sightLine(ox: number, oy: number, oz: number, dx: number, dy: number, dz: number): number {
+    let best = 1;
+    const x0 = Math.min(ox, ox + dx), x1 = Math.max(ox, ox + dx), z0 = Math.min(oz, oz + dz), z1 = Math.max(oz, oz + dz);
+    const test = (w: Wall) => {
+      if (w.prop || w.dressOf !== undefined || (w.maxX - w.minX < 3 && w.maxZ - w.minZ < 3)) return;
+      if (w.maxX < x0 || w.minX > x1 || w.maxZ < z0 || w.minZ > z1) return;
+      for (const ring of w.rings) {
+        const n = ring.length;
+        for (let i = 0, j = n - 2; i < n; j = i, i += 2) {
+          const ax = ring[j], az = ring[j + 1];
+          const ex = ring[i] - ax, ez = ring[i + 1] - az;
+          const den = dx * ez - dz * ex;
+          if (Math.abs(den) < 1e-9) continue;
+          const t = ((ax - ox) * ez - (az - oz) * ex) / den;
+          if (t <= 0 || t >= best) continue;
+          const u = ((ax - ox) * dz - (az - oz) * dx) / den;
+          if (u < 0 || u > 1) continue;
+          if (oy + dy * t > w.top) continue; // the line passes above the building
+          best = t;
+        }
+      }
+    };
+    // (a building is kept by one chunk but may reach into the next: the chunks within 64 m of the segment's box)
+    for (let cz = Math.floor((z0 - 64) / CHUNK_SIZE); cz <= Math.floor((z1 + 64) / CHUNK_SIZE); cz++)
+      for (let cx = Math.floor((x0 - 64) / CHUNK_SIZE); cx <= Math.floor((x1 + 64) / CHUNK_SIZE); cx++) this.chunks.get(chunkKey(cx, cz))?.walls.forEach(test);
+    this.extraWalls.forEach(test);
+    return best;
+  }
 }

@@ -229,6 +229,12 @@ test('the phone: the unlock (passenger rides and the rating; the photographs are
   assert.match(tourLock(3, u.tourRating), /10 passenger rides \(3 so far\)/);
   assert.match(tourLock(12, 4.2), /a rating of 4\.5 ★ \(4\.2 now\)/);
   assert.equal(tourLock(12, null), '', 'with the rating off, the rides alone');
+  // (the integration of E6b: the album's landmarks photographed, counted while the photo hunt is on)
+  assert.equal(tourLock(u.tourRides, u.tourRating, u.tourPhotos), '');
+  assert.equal(tourLock(u.tourRides, u.tourRating, 2), 'Tours open after 5 landmarks photographed (2 so far).');
+  assert.equal(tourLock(3, null, 0), 'Tours open after 10 passenger rides (3 so far) and 5 landmarks photographed (0 so far).');
+  assert.match(tourView(10, 4.6, true, false, 4).block, /5 landmarks photographed \(4 so far\)/);
+  assert.equal(tourView(10, 4.6, true, false, 5).block, '');
   assert.equal(ridesDone({ delivery: 9, taxi: 2, ride: 3, airport: 1, sentral: 1, tour: 1, express: 4, cargo: 2 }), 8);
   const open = tourView(10, 4.6, true, false), kapcai = tourView(10, 4.6, false, true), foot = tourView(10, 4.6, false, false), locked = tourView(2, 4.5, true, false);
   assert.equal(open.block, '');

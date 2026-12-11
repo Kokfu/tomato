@@ -20,13 +20,17 @@ export function poseAt(x: number, z: number): [number, number, number] {
 /** Jalan Main Bazaar on the Waterfront: hotels all round, the old town's landmarks within reach. */
 export const WATERFRONT = poseAt(169, -112);
 
+/** Landmarks a tour guide has photographed (E6b's album), for the unlock. */
+export const PHOTOGRAPHED = ['square-tower', 'old-courthouse', 'plaza-merdeka', 'textile-museum', 'st-thomas', 'st-joseph'];
+
 /**
  * A version 2 save of a player the tour guide is open to: `rides` taxi fares done (the unlock's passenger rides), clean,
- * a rating of `rating`, in their own `kind`.
+ * a rating of `rating`, in their own `kind`, with `tourPhotos` landmarks in the photo hunt's album (E6b's part of the unlock).
  */
 export function save2Tourist(rides = ECON.unlocks.tourRides, rating = ECON.unlocks.tourRating, kind = 'hatch'): string {
   const s = JSON.parse(save2Rider(kind, 0, 30));
   s.jobs = { taxi: rides }; s.clean = { taxi: rides }; s.rating = rating; s.ledger = { in: { taxi: 30 }, out: {} };
+  s.album = { shots: PHOTOGRAPHED.slice(0, ECON.unlocks.tourPhotos), night: [], rain: [], sets: [] };
   return JSON.stringify(s);
 }
 

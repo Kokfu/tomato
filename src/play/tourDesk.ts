@@ -22,18 +22,21 @@ export const ridesDone = (jobs: Partial<Record<JobKind, number>>): number => RID
 
 /**
  * The unlock (section 3: "4.5 stars after 10 rides, and 5 landmarks photographed"): `tourRides` passenger jobs done
- * and, while the rating is on, a rating of `tourRating` or more. The photographs are E6b's (the photo hunt, built
- * alongside): not counted here until it is merged. '' when open, else what is still needed.
+ * and, while the rating is on, a rating of `tourRating` or more; while the photo hunt (E6b, flag `photo`) is on,
+ * `tourPhotos` landmarks photographed (the album's shots; `photos` null: not counted). '' when open, else what is still
+ * needed.
  */
-export function tourLock(rides: number, rating: number | null): string {
+export function tourLock(rides: number, rating: number | null, photos: number | null = null): string {
   const u = tuning('unlocks'), need: string[] = [];
   if (rides < u.tourRides) need.push(`${u.tourRides} passenger rides (${rides} so far)`);
   if (rating !== null && rating < u.tourRating) need.push(`a rating of ${u.tourRating.toFixed(1)} ★ (${rating.toFixed(1)} now)`);
+  // (integration of E6b and E6c: section 3's "and 5 landmarks photographed")
+  if (photos !== null && photos < u.tourPhotos) need.push(`${u.tourPhotos} landmarks photographed (${photos} so far)`);
   return need.length ? `Tours open after ${need.join(' and ')}.` : '';
 }
 
-export function tourView(rides: number, rating: number | null, inCar: boolean, onKapcai: boolean): TourView {
-  const lock = tourLock(rides, rating), t = tuning('tour');
+export function tourView(rides: number, rating: number | null, inCar: boolean, onKapcai: boolean, photos: number | null = null): TourView {
+  const lock = tourLock(rides, rating, photos), t = tuning('tour');
   const block = lock || (inCar ? '' : onKapcai ? 'A tourist and their camera bag need a car: a kapcai has no room.' : 'Tourists ride in a car: get into one first (your own, one on hire or one borrowed).');
   return {
     line: lock ? `Locked · ${lock.replace(/^Tours open after /, 'after ').replace(/\.$/, '')}` : block ? 'Three landmarks and back · needs a car' : 'Three landmarks and back · any car',

@@ -78,6 +78,7 @@ import { DEADLINE_WORD, KERB, TRANSFER_TITLE, clockLeft, hasBoot, onDepartureDec
 import type { Flight } from './airport.ts';
 import { SentralDesk } from './sentralDesk.ts';
 import { HOME_GROUPS, PARCELS, RANK, parcelOffer, requestOffer } from './sentral.ts';
+import { PhotoDesk } from './photoDesk.ts';
 import { buyAtDealer, whereLine } from './dealer.ts';
 import { HomeDesk } from './homeDesk.ts';
 import { holdStop, nextStop, sightsOf, skipStop, tourMost, tourOffers } from './tour.ts';
@@ -147,6 +148,8 @@ export interface PlayHost {
   openMap(): void;
   pause(): void;
   prepare(o: THREE.Object3D): void;
+  /** E6b: the game's camera (the phone camera frames what it sees). */
+  camera?: THREE.Camera;
 }
 
 const JOB_ID = 'job-goal', TAXI_ID = 'job-taxi', SERVICE_ID = 'service-goal';
@@ -333,6 +336,9 @@ export class Play {
   private tourSights: Sight[] | null = null;
   /** Play time of the last step of a tour's stop (the hold is counted in real seconds between steps). */
   private tourClock = 0;
+  // E6b: the photo hunt (the Camera app, its viewfinder, the photo check, the album). Needs the game's camera
+  private readonly photoOn = getFlags().photo;
+  readonly photoDesk: PhotoDesk | null = null;
   /** E5a: the mapped street (or old-town district) of a place, by 10 m cell: worked out once, when the owned list shows it. */
   private readonly placeNames = new Map<string, string>();
   private shownFill = '';
@@ -464,6 +470,25 @@ export class Play {
         homes: () => this.homesOf(),
         boardTick: () => this.phone.boardTick(),
         changed: () => this.phone.sentralChanged(),
+      });
+    }
+    const cam = host.camera;
+    if (this.photoOn && cam) {
+      const eye = new THREE.Vector3(), dir = new THREE.Vector3();
+      this.photoDesk = new PhotoDesk({
+        landmarks: () => host.world.landmarks.landmarks,
+        ground: (x, z) => host.world.height.sample(x, z),
+        ray: (ox, oy, oz, dx, dy, dz) => host.world.collision.sightLine(ox, oy, oz, dx, dy, dz),
+        view: () => { cam.getWorldPosition(eye); cam.getWorldDirection(dir); return { eye, dir }; },
+        position: () => (host.driving.active ? host.driving.car : host.player.position),
+        hour: () => host.world.hour, rain: () => host.world.weather.rain,
+        album: () => this.book.album,
+        credit: (amount) => this.credit('photo', amount),
+        save: () => this.save(),
+        canUse: () => host.canOpenPhone() && !this.phone.open,
+        route: (t) => void host.minimap.routeTo(this.target(`photo-${t.id}`, t.name, t.x, t.z), host.driving.active ? 'drive' : 'walk'),
+        touch: host.touch,
+        toast: (t, sec) => host.toast(t, sec),
       });
     }
 
@@ -652,6 +677,10 @@ export class Play {
       toSentral: () => this.toSentral(),
       courierNext: (i) => this.courierNext(i),
       skipStop: () => this.skipTourStop(),
+      camera: () => this.photoDesk?.view() ?? null,
+      openCamera: () => this.photoDesk?.open(),
+      routePhoto: (id) => this.photoDesk?.routeTo(id),
+      touch: host.touch,
       places: this.servicesOn,
       placeKinds: () => this.placeKinds(),
       findNearest: (group) => this.findNearest(group as ServiceGroup),
@@ -1844,10 +1873,10 @@ export class Play {
     return list;
   }
 
-  /** E6c: the Tours row and screen: the unlock (passenger rides and the rating), a car, and the rule. */
+  /** E6c: the Tours row and screen: the unlock (passenger rides, the rating, and with E6b the landmarks photographed), a car, and the rule. */
   private tourViewNow(): TourView {
     const d = this.host.driving;
-    return tourView(ridesDone(this.book.jobs), this.ratingOn ? this.book.rating : null, canCarry(d.kind, d.active), d.active && d.kind === 'kapcai');
+    return tourView(ridesDone(this.book.jobs), this.ratingOn ? this.book.rating : null, canCarry(d.kind, d.active), d.active && d.kind === 'kapcai', this.photoOn ? this.book.album.shots.length : null);
   }
 
   /** E6c, four times a second on a tour's way: the hold at its next stop, in view of the landmark. */
@@ -2743,6 +2772,8 @@ export class Play {
     this.airportDesk?.update(dt);
     // E11b: the bus board and the passengers at the rank at Kuching Sentral, four times a second
     this.sentralDesk?.update(dt);
+    // E6b: the viewfinder's hint, four times a second while it is open (no ray: the line of sight waits for the shutter)
+    this.photoDesk?.update(dt);
     if (this.job?.offer.transfer && this.job.stage === 'dropoff' && Math.floor(this.job.time) !== this.airportSecond) { this.airportSecond = Math.floor(this.job.time); this.showJob(); }
     // E4b: the load in the pickup's bed follows the job and the vehicle (a number compared a frame)
     if (this.cargoOn) this.syncLoad();

@@ -13,7 +13,7 @@ import { getIn } from './econ-e2a-helpers.ts';
 import { carTo } from './econ-e2b-helpers.ts';
 import { finishStage } from './econ-e3a-helpers.ts';
 import { save2Rider } from './econ-e4a-helpers.ts';
-import { ECON, WATERFRONT, makeStop, save2Tourist, tenSen, tourMost, toursShown } from './econ-e6c-helpers.ts';
+import { ECON, PHOTOGRAPHED, WATERFRONT, makeStop, save2Tourist, tenSen, tourMost, toursShown } from './econ-e6c-helpers.ts';
 
 async function openTours(page: Page): Promise<void> {
   await page.keyboard.press('KeyT');
@@ -144,13 +144,17 @@ test.describe('E6c the tour guide', () => {
     await atWaterfront(page, save2Rider('hatch', 10));
     await page.keyboard.press('KeyT');
     await page.locator('#ph-app-jobs').click();
-    await expect(page.locator('#ph-tour .ph-sub')).toHaveText(`Locked · after ${ECON.unlocks.tourRides} passenger rides (0 so far)`);
+    await expect(page.locator('#ph-tour .ph-sub')).toHaveText(`Locked · after ${ECON.unlocks.tourRides} passenger rides (0 so far) and ${ECON.unlocks.tourPhotos} landmarks photographed (0 so far)`);
     await page.locator('#ph-tour').click();
-    await expect(page.locator('#ph-tour-block')).toHaveText(`Tours open after ${ECON.unlocks.tourRides} passenger rides (0 so far).`);
+    await expect(page.locator('#ph-tour-block')).toHaveText(`Tours open after ${ECON.unlocks.tourRides} passenger rides (0 so far) and ${ECON.unlocks.tourPhotos} landmarks photographed (0 so far).`);
     await expect(page.locator('.ph-offer')).toHaveCount(0);
     await page.keyboard.press('KeyT');
-    // (a low rating locks it too)
-    await page.evaluate(() => { const k = (window as any).__k3d; k.play.book.jobs.taxi = 12; k.play.book.rating = 4.2; });
+    // (a low rating locks it too; and too few landmarks photographed, E6b's album)
+    await page.evaluate(() => { const k = (window as any).__k3d; k.play.book.jobs.taxi = 12; k.play.book.rating = 4.2; k.play.book.album.shots = ['square-tower', 'old-courthouse']; });
+    await openTours(page);
+    await expect(page.locator('#ph-tour-block')).toHaveText(`Tours open after a rating of 4.5 ★ (4.2 now) and ${ECON.unlocks.tourPhotos} landmarks photographed (2 so far).`);
+    await page.keyboard.press('KeyT');
+    await page.evaluate((ids) => { (window as any).__k3d.play.book.album.shots = ids; }, PHOTOGRAPHED.slice(0, ECON.unlocks.tourPhotos));
     await openTours(page);
     await expect(page.locator('#ph-tour-block')).toHaveText('Tours open after a rating of 4.5 ★ (4.2 now).');
     await page.keyboard.press('KeyT');
