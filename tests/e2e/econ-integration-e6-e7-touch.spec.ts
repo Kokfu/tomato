@@ -21,7 +21,8 @@ const OK = { inside: true, sideways: 0, cut: [] };
 const squeezed = (page: Page) => page.evaluate(() => [...document.querySelectorAll<HTMLElement>('#phone .ph-body > .ph-row')].filter((r) => r.scrollHeight > r.clientHeight + 1).map((r) => r.id));
 
 const JOBS = ['ph-delivery', 'ph-taxi', 'ph-express', 'ph-cargo', 'ph-courier', 'ph-ride', 'ph-more-work'];
-const WORK = ['ph-airport', 'ph-sentral', 'ph-tour', 'ph-trials'];
+// (E13: the regulars joined the group)
+const WORK = ['ph-airport', 'ph-sentral', 'ph-tour', 'ph-trials', 'ph-regulars'];
 const shot = async (page: Page, name: string) => { if (process.env.K3D_SHOTS) await page.locator('#phone').screenshot({ path: `${process.env.K3D_SHOTS}/${test.info().project.name}-${name}.png`, scale: 'css' }); };
 
 test.describe('the E6/E7 integration by touch', () => {
@@ -48,7 +49,7 @@ test.describe('the E6/E7 integration by touch', () => {
     await page.locator('#ph-app-jobs').tap();
     await expect(page.locator('#phone .ph-body > .ph-row')).toHaveCount(JOBS.length);
     expect(await page.locator('#phone .ph-body > .ph-row').evaluateAll((rs) => rs.map((r) => r.id))).toEqual(JOBS);
-    await expect(page.locator('#ph-more-work .ph-sub')).toHaveText('Airport · Kuching Sentral · Tours · Time trials');
+    await expect(page.locator('#ph-more-work .ph-sub')).toHaveText('Airport · Kuching Sentral · Tours · Time trials · Regulars');
     await fits(page, JOBS);
     await expect(page.locator('#ph-standing')).toBeInViewport();
     expect(await squeezed(page)).toEqual([]);
