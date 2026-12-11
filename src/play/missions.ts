@@ -88,6 +88,8 @@ export interface Offer {
   event?: string;
   /** E12b (durian.ts): a cargo run that is a durian load (from a fruit seller or a market, never to a hotel). */
   durian?: boolean;
+  /** E13, a regular's contract job (regulars.ts): a delivery, the contract's id; its fare is the contract's (x1.1). */
+  regular?: number;
 }
 
 export interface Job {
@@ -423,6 +425,8 @@ export function readJob(raw: unknown): Job | null {
   const sentral = offer.kind === 'sentral';
   if (!sentral && (offer.bus !== undefined || offer.shuttle !== undefined)) return null;
   if (sentral && (typeof offer.bus !== 'string' || !offer.bus || via || offer.starter || offer.soup || offer.passenger || (offer.shuttle === true && offer.dawn === true))) return null;
+  // (E13: only a delivery is a contract's job, never a laksa run, a double order, a starter or a parcel)
+  if (offer.regular !== undefined && (offer.kind !== 'delivery' || !Number.isInteger(offer.regular) || offer.regular < 1 || offer.regular > 1e7 || via || offer.soup || offer.starter || offer.parcel)) return null;
   if (offer.parcel !== undefined && (offer.kind !== 'delivery' || offer.parcel !== true || via || offer.soup || offer.starter)) return null;
   // (E11a: only airport work has a zone, a flight or a transfer; a transfer has its deadline and bonus, a queue fare its flight)
   const airport = offer.kind === 'airport';
@@ -461,6 +465,7 @@ export function readJob(raw: unknown): Job | null {
       // (E12: the calendar event of a job, an id as calendar.ts writes them; a durian load is a cargo run)
       ...(typeof offer.event === 'string' && /^[a-z-]{1,40}$/.test(offer.event) && ['delivery', 'ride'].includes(offer.kind) ? { event: offer.event } : {}),
       ...(offer.kind === 'cargo' && offer.durian === true ? { durian: true } : {}),
+      ...(offer.regular !== undefined ? { regular: offer.regular } : {}),
       ...(courier ? { drops: drops as Site[] } : {}),
       ...(stops ? { stops: stops as Site[] } : {}),
       ...(offer.kind === 'ride' ? { surge: offer.surge ?? 1, surgeWhy: why ?? [] } : {})} };

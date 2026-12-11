@@ -22,6 +22,13 @@ const SEASON = EVENTS.find((e) => e.id === 'durian-season')!;
 /** Is this date (YYYY-MM-DD) in durian season? */
 export const durianSeason = (ymd: string): boolean => eventOnDate(SEASON, ymd);
 
+/**
+ * E12b x E13: does a paid job count toward a regulars contract (regulars.ts `delivered`)? Not a durian load: the
+ * season's fruit is a one-off run from a fruit seller, not a place's regular order (the contract's orders are food
+ * deliveries), so durian drops never make a place offer a contract. Every other job: as E13 counts it.
+ */
+export const countsForRegulars = (o: { durian?: boolean }): boolean => o.durian !== true;
+
 /** The fruit sellers of fruitSellers.json as job places (group `fruit`, with their mapped street). */
 export function fruitSellers(file: { sites: number[]; streets: string[] } = fruit): Site[] {
   const out: Site[] = [];

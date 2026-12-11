@@ -6,7 +6,7 @@
 // a ride, the Food Fair's deliveries and the crowd's rides home.
 import type { RouteGraph } from '../ui/Router.ts';
 import { pageCalendar } from '../world/icons/calendar.ts';
-import { closingEvents, closureEdges, crowdEvents, eventOffers, runningEvents, toOrFrom } from './events.ts';
+import { closingEvents, closureEdges, crowdEvents, eventOffers, eventOrder, runningEvents, toOrFrom } from './events.ts';
 import type { EventOfferOptions, EventPlace } from './events.ts';
 import type { Offer } from './missions.ts';
 import { tuning } from './economy.ts';
@@ -113,6 +113,11 @@ export class EventsDesk {
   /** The event a ride is to or from, while one runs. */
   rideEvent(o: Offer): EventPlace | null {
     return toOrFrom(o, this.running);
+  }
+
+  /** E13: a regular's contract order, with the event surge when it is to or from a running event (events.ts eventOrder). */
+  contractOrder(o: Offer): Offer {
+    return eventOrder(o, this.running);
   }
 
   /** The Food Fair's deliveries (while it runs, within reach). */

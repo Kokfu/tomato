@@ -47,6 +47,11 @@
 // E12: the city's calendar (`calendarRates`): Food Fair deliveries from the fair (the player at the fair and at the Cat
 // Statue), rides offered at the fair with the event surge over the fair's hours, the crowd's rides home after the
 // Christmas parade, and durian loads from the six places (a knock every fifth costing its share), each against the median.
+// E13: regulars (`sampleRegularOffers`): a contract's order for each sampled food delivery's customer: from the
+// restaurant the contract picks near it (`pickSource`, one seed per offer), the approach from where that delivery was
+// offered, timed at road-class speeds; paid at the normal delivery fare (x1.0), at the contract's x1.1, and with the
+// retainer spread over its days (RM 10 / 5 an order); against the delivery rate and the median of the nine kinds, and
+// what two contracts add to a game day.
 // No browser: the same offers come out of the same data and tuning file, so two builds can be compared exactly.
 // tests/unit/economy-sim.test.ts holds the result to the plan's curve; E1b adds the rates on hire (play-hire.test.ts).
 // Usage: node tools/dev/earn-rate.ts [out.json]
@@ -83,6 +88,7 @@ import { flightGap, KERB, passengerOffer, transferOffers, ZONES } from '../../sr
 import type { Zone } from '../../src/play/airport.ts';
 import { busGap, parcelOffer, passengersOf, PARCEL_COUNTERS, RANK, requestOffer } from '../../src/play/sentral.ts';
 import { COURIER_TO, makeCourierOffers, roundTime } from '../../src/play/courier.ts';
+import { contractFare, pickSource } from '../../src/play/regulars.ts';
 import { sightsOf, tourOffers } from '../../src/play/tour.ts';
 import { collect, emptyAlbum, photoTargets, setViews } from '../../src/play/photo.ts';
 import { EVENT_PLACES, eventOffers, siteOf, toOrFrom } from '../../src/play/events.ts';
@@ -632,6 +638,26 @@ export function sampleCourierOffers(counter = false): TimedOffer[] {
 }
 
 /**
+ * E13: a contract's order for each food delivery offered from the six places: to the same customer, from the restaurant
+ * a contract there would pick (`pickSource`, seeded per offer), the approach from where the delivery was offered.
+ * `fare` is the contract's (x1.1); `plain` keeps the normal delivery fare of the same trip, to see the x1.1 alone.
+ */
+export function sampleRegularOffers(deliveries: TimedOffer[]): { contract: TimedOffer[]; plain: TimedOffer[] } {
+  const { landmarks, sites, road } = loadWorld(), contract: TimedOffer[] = [], plain: TimedOffer[] = [];
+  const length = (ax: number, az: number, bx: number, bz: number) => road(ax, az, bx, bz)?.length ?? null;
+  deliveries.forEach((d, i) => {
+    const at = landmarks.find((l) => l.id === d.screen.split(':')[0])!;
+    const src = pickSource(d.to, sites, length, rng(i + 1));
+    const approach = src && road(at.x, at.z, src.from.x, src.from.z), trip = src && road(src.from.x, src.from.z, d.to.x, d.to.z);
+    if (!src || !approach || !trip) return;
+    const o: TimedOffer = { ...d, from: src.from, trip: src.trip, approach: approach.length, approachSeconds: approach.seconds, tripSeconds: trip.seconds, fare: contractFare(src.trip), regular: 1 };
+    contract.push(o);
+    plain.push({ ...o, fare: fareFor('delivery', src.trip) });
+  });
+  return { contract, plain };
+}
+
+/**
  * E6a: section 3's sources with courier rounds among deliveries and express (35 %; a third of that time each), fares
  * (taxi, ride, airport and Sentral, as E11b) and cargo.
  */
@@ -997,7 +1023,34 @@ if (process.argv[1]?.replaceAll('\\', '/').endsWith('tools/dev/earn-rate.ts')) {
     progression: { base: dealer.path.minutes, withCourierAndTours: withBoth.minutes, earnedBase: dealer.path.earned, earnedWithCourierAndTours: withBoth.earned },
   };
   const calendar = calendarRates(round(median9));
-  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating, hot, express: expressBlock, cargo: cargoBlock, dealer, home, airport, sentral, courier, tour, photo, trials, combined, calendar };
+  // E13: regulars: a contract's orders at x1.0, x1.1 and with the retainer spread over its days, against a delivery and
+  // the median of the nine; what two contracts (two orders a game day) add to a game day's earnings at the median rate
+  const reg = sampleRegularOffers(offers.delivery), R = tuning('regulars');
+  const regPlain = earningRate(reg.plain), regContract = earningRate(reg.contract);
+  const regMinutes = reg.contract.reduce((s, o) => s + seconds(o), 0) / 60, retainerShare = R.retainer / R.days;
+  const withRetainer = round(regContract.perMinute + (retainerShare * reg.contract.length) / regMinutes);
+  const orderMinutes = regMinutes / reg.contract.length, orderPay = (regContract.perMinute * regMinutes) / reg.contract.length;
+  const dayMinutes = DAY_REAL_SECONDS / 60, dayAtMedian = median9 * dayMinutes;
+  // (two orders a game day in place of the same minutes of median work: what they pay more, retainer included)
+  const extraADay = R.maxOpen * (orderPay + retainerShare - median9 * orderMinutes);
+  const regulars = {
+    offers: reg.contract.length, of: offers.delivery.length, approach: regContract.approach, trip: regContract.trip, fare: regContract.fare,
+    deliveryTrip: delivery.trip, deliveryFare: delivery.fare,
+    perMinute: { delivery: delivery.perMinute, plain: regPlain.perMinute, contract: regContract.perMinute, withRetainer },
+    vsDelivery: { plain: round(regPlain.perMinute / delivery.perMinute), contract: round(regContract.perMinute / delivery.perMinute), withRetainer: round(withRetainer / delivery.perMinute) },
+    median9: round(median9), vsMedian9: { plain: round(regPlain.perMinute / median9), contract: round(regContract.perMinute / median9), withRetainer: round(withRetainer / median9) },
+    orderMinutes: round(orderMinutes), orderPay: round(orderPay), retainerShare,
+    contractPays: round(R.days * (orderPay + retainerShare)),
+    gameDay: { minutes: round(dayMinutes), atMedian9: round(dayAtMedian), extraWithTwoContracts: round(extraADay), extraShare: Math.round((extraADay / dayAtMedian) * 1000) / 10 },
+    // (the same orders with the approach of the delivery they were drawn from: a player who takes the order when near)
+    near: (() => {
+      const near = reg.contract.map((o, i) => { const d = offers.delivery.find((q) => q.to === o.to && q.screen === o.screen)!; return { ...o, approach: d.approach, approachSeconds: d.approachSeconds, _i: i }; });
+      const r = earningRate(near), m = near.reduce((s, o) => s + seconds(o), 0) / 60;
+      const plus = round(r.perMinute + (retainerShare * near.length) / m);
+      return { approach: r.approach, contract: r.perMinute, withRetainer: plus, vsMedian9: { contract: round(r.perMinute / median9), withRetainer: round(plus / median9) }, vsDelivery: round(r.perMinute / delivery.perMinute) };
+    })(),
+  };
+  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating, hot, express: expressBlock, cargo: cargoBlock, dealer, home, airport, sentral, courier, tour, photo, trials, combined, calendar, regulars };
   console.log(JSON.stringify(result, null, 1));
   if (process.argv[2]) writeFileSync(process.argv[2], `${JSON.stringify(result, null, 1)}\n`);
 }

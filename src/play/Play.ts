@@ -88,8 +88,9 @@ import type { TourView } from './tourDesk.ts';
 // (E7: time trials on closed courses)
 import { TrialsDesk } from './trialsDesk.ts';
 import { EventsDesk } from './eventsDesk.ts';
-import { durianOffer, durianSeason, fruitSellers } from './durian.ts';
+import { countsForRegulars, durianOffer, durianSeason, fruitSellers } from './durian.ts';
 import { pageCalendar } from '../world/icons/calendar.ts';
+import { RegularsDesk } from './regularsDesk.ts';
 import { bringFee, bringHome, freePlaces, homePlaceOf, newDay, parkingOf, sleepFrom, takeHome, tierOf } from './home.ts';
 import { STOCK } from './workshop.ts';
 import type { Part, Upgrades } from './workshop.ts';
@@ -353,6 +354,9 @@ export class Play {
   readonly eventsDesk: EventsDesk | null = null;
   private readonly durianOn = getFlags().durian;
   private durianSellers: Site[] | null = null;
+  // E13: regulars: a place delivered to three times offers a contract (regulars.ts, regularsDesk.ts)
+  private readonly regularsOn = getFlags().regulars && this.homeOn; // (E5b's game-day counter: no Home, no regulars)
+  readonly regularsDesk: RegularsDesk | null = null;
   /** E7: the list LifeRender draws as parked: `draw`, with the trial's ghost first while it is shown. */
   private lifeDraw: ParkedDraw[] = [];
   private trialAcc = 0;
@@ -532,6 +536,22 @@ export class Play {
         traffic: () => host.life?.traffic,
         changed: () => { if (this.job) this.route(); },
         toast: (t, sec) => host.toast(t, sec),
+      });
+    }
+    if (this.regularsOn) {
+      this.regularsDesk = new RegularsDesk({
+        book: () => this.book,
+        toast: (t, sec) => host.toast(t, sec),
+        credit: (amount) => this.credit('delivery', amount),
+        sites: () => this.sites,
+        road: (ax, az, bx, bz) => { const g = this.graph; return g ? g.route(ax, az, bx, bz, { maxSnapStart: 250, maxSnap: 160, endEdge: (e) => isStoppingEdge(g, e) })?.length ?? null : null; },
+        position: () => (host.driving.active ? host.driving.car : host.player.position),
+        busy: () => (this.job ? 'Finish or give up the job in hand first.' : this.trialsDesk?.run ? 'Finish or stop the time trial first.' : ''),
+        // (E12: a contract order to or from a running city event gets its surge, events.ts eventOrder)
+        take: (o) => { const q = this.eventsDesk?.contractOrder(o) ?? o; this.accept(q); return this.job?.offer === q; },
+        rand: () => this.rand(), taper: this.econ,
+        refreshPhone: () => { if (this.phone.open) this.phone.refresh(); },
+        save: () => { this.save(); },
       });
     }
 
@@ -727,6 +747,9 @@ export class Play {
       trialStart: (id) => this.trialsDesk?.start(id) ?? '',
       trialStop: () => this.trialsDesk?.stop() ?? '',
       toTrial: (id) => this.trialsDesk?.toStart(id),
+      regularsAccept: () => this.regularsDesk?.accept() ?? '',
+      regularsDecline: () => this.regularsDesk?.decline() ?? '',
+      regularsTake: (id) => this.regularsDesk?.take(id) ?? '',
       places: this.servicesOn,
       placeKinds: () => this.placeKinds(),
       findNearest: (group) => this.findNearest(group as ServiceGroup),
@@ -1180,10 +1203,13 @@ export class Play {
   private passDay(): string {
     const r = newDay(this.book, (p) => this.debit('home', p));
     const day = `Day ${this.book.day + 1}`;
-    const text = r.kind === 'paid' ? `${day}: rent paid, ${formatRM(r.rent)}.`
+    // (E13: the regulars' contracts: a missed day ends one, today's orders are on the phone)
+    const regulars = this.regularsDesk?.dayStarted() ?? '';
+    const rent = r.kind === 'paid' ? `${day}: rent paid, ${formatRM(r.rent)}.`
       : r.kind === 'owed' ? `${day}: the rent (${formatRM(r.rent)}) could not be paid. ${r.days} day${r.days > 1 ? 's' : ''} owed: paid as soon as your wallet can; after ${tuning('home').graceDays} the landlord lets your home go.`
       : r.kind === 'lost' ? `The landlord has let your ${r.tier === 'room' ? 'room' : 'house'} go after ${r.days} days of unpaid rent. Nothing more is owed, and your vehicles stay where they stand. Rent another home from the phone's Home app.`
       : '';
+    const text = [rent || (regulars ? `${day}.` : ''), regulars].filter(Boolean).join(' ');
     if (r.kind === 'lost' && this.homeDesk) this.homeDesk.note = text;
     this.save();
     if (this.phone.open) this.phone.refresh();
@@ -2280,6 +2306,9 @@ export class Play {
     this.syncLoad();
     this.credit(job.offer.kind, pay.total);
     this.book.jobs[job.offer.kind]++;
+    // (E13: a delivery counted at its place, which may offer a contract; a contract's order counts its day)
+    // (E12b: not a durian load: the season's fruit is no regular's order, durian.ts countsForRegulars)
+    if (countsForRegulars(job.offer)) this.regularsDesk?.paid(job);
     // (claimed when paid, so a round given up can be taken again the same day)
     if (job.offer.starter) claimStarter(this.book.trials, job.offer.kind);
     if (job.offer.passenger) {
@@ -2326,6 +2355,7 @@ export class Play {
     const n = job.offer.drops!.length, r = handOver(job, at);
     if (!r) return;
     this.credit('courier', r.pay);
+    this.regularsDesk?.dropped(job.offer.drops![at], job);
     this.sfx.cash();
     if (!r.last) {
       this.save();
@@ -2485,6 +2515,7 @@ export class Play {
       tour: this.tourOn ? this.tourViewNow() : null,
       courier: this.courierOn ? this.courierView() : null,
       trials: this.trialsDesk?.view() ?? null,
+      regulars: this.regularsDesk?.view() ?? null,
     };
   }
 
@@ -2503,7 +2534,7 @@ export class Play {
 
   /** E11b: what a job of a kind is called, a bus parcel and the airport shuttle by their own names. */
   private jobTitle(o: Offer): string {
-    return o.parcel ? 'Bus parcel' : o.shuttle ? 'Airport shuttle' : JOB_TITLE[o.kind];
+    return o.regular !== undefined ? 'A regular\'s order' : o.parcel ? 'Bus parcel' : o.shuttle ? 'Airport shuttle' : JOB_TITLE[o.kind];
   }
 
   /** E11b: how long a bus passenger still waits at the rank ("1:20 left", "gone"). */
@@ -2857,6 +2888,8 @@ export class Play {
     this.dealer?.update(dt);
     // E5b: the home: midnight (the rent), the door and owed rent four times a second
     this.homeDesk?.update(dt);
+    // E13: the regulars (midnight with ?home=0, a toast held back)
+    this.regularsDesk?.update(dt);
     // E11a: the arrivals board and the taxi queue, four times a second; a transfer's countdown on the HUD each second
     this.airportDesk?.update(dt);
     // E11b: the bus board and the passengers at the rank at Kuching Sentral, four times a second

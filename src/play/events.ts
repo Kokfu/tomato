@@ -258,5 +258,18 @@ export function eventOffers(kind: 'delivery' | 'ride', def: EventPlace, to: read
   return out;
 }
 
+/**
+ * E12 x E13: a regular's contract order (`regular`, regulars.ts) to or from a running event's place gets the event's
+ * factor on the contract's fare, held to `surge.max` times the plain delivery fare (the contract fare without its
+ * `regulars.fareFactor`): x1.1 x 1.25 = x1.375 today, inside the x2 cap. Anything else, or no event there: unchanged.
+ */
+export function eventOrder(o: Offer, list: readonly EventPlace[]): Offer {
+  if (o.regular === undefined || o.event || o.kind !== 'delivery') return o;
+  const ev = toOrFrom(o, list);
+  if (!ev) return o;
+  const plain = o.fare / tuning('regulars').fareFactor;
+  return { ...o, fare: sen(Math.min(o.fare * eventFactor(), plain * tuning('surge').max)), event: ev.id };
+}
+
 /** The event place of an id (the offer's `event`). */
 export const eventById = (id: string | undefined): EventPlace | undefined => (id ? BY_ID.get(id) : undefined);

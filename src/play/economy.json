@@ -116,5 +116,6 @@
     "tourRides": 10,
     "tourPhotos": 5,
     "houseWeeksRentPaid": 3
-  }
+  },
+  "regulars": { "deliveries": 3, "days": 5, "fareFactor": 1.1, "retainer": 10, "maxOpen": 2, "fromMinM": 300, "fromMaxM": 1500, "tries": 8 }
 }
