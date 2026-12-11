@@ -318,7 +318,7 @@ group and street index only, no names, like `jobs.json`; ~20-30 kB, fetched with
 | E6 | Courier rounds, photo hunt and tour guide (+ food-court stack and tapau runner if there is time) | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
 | E6a | *proposed split:* courier rounds: the several-stop job, legs routed one at a time, the round bonus (+ the food-court stack and the tapau runner if there is time) | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
 | E6b | *proposed split:* the photo hunt: the phone camera, the distance and line-of-sight test, sets | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
-| E6c | *proposed split:* the tour guide: a hotel, three public landmarks, a stop in view of each | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
+| E6c | *proposed split:* the tour guide: a hotel, three public landmarks, a stop in view of each | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | DONE | `3a9e6049` | Flag `tour`: the Jobs app's Tours row (locked until 10 passenger rides and 4.5 ★) offers up to two tours from the mapped hotels (`stay`, by category and street only) within 1.5 km: three of 22 public landmarks (civic, worship, museums, parks, bridges, monuments; no streets or businesses) within 2.5 km, 150 m apart, the shortest loop of 2-9 km, back to the same hotel, any car (kapcai refused). At each, the GPS ends at a precomputed tour stop in view of it (`tools/dev/tour-stops.ts` -> `src/play/tourStops.json`: stopping roads 20-220 m away, 450 m for the far sights shown from the town's bank, a clear line past the chunk building footprints, reachable both ways); stand still (< 0.8 m/s, within 16 m) 5 s for the photographs, or skip the stop from the job card. Paid RM 6 + RM 1 a km + RM 4 a stop + RM 4 for all three + a 30 % tip: 2.30 RM a minute (1.15x the median), 1.62 with one skipped. A tour survives a reload through the saved job (stops, the next stop, stops made; no new save field). Notes `docs/economy/e6/NOTES-e6c.md`. |
 | E13 | Regulars (IDEAS_ROUND2 idea 9): regular customers and contracts | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
 | E7 | Time trials on closed courses | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
 | E12 | The city's calendar (IDEAS_ROUND2 ideas 11-12): event surges, closures and event jobs, durian runs | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
@@ -823,3 +823,26 @@ lights and one-way streets only. The questions are kept below for the record.
 - 2026-12-11 E11b: fixed in passing: `Minimap.routeTo` drops a request made while another loads, so a job whose pick-up
   is reached at once (the rank) kept the GPS on the pick-up; `Play.route()` now queues its requests.
 - 2026-12-11 E11 DONE (E11a `0c8e43ba`, E11b `f047db5d`).
+- 2026-12-11 E6c: the tour stop (decided): stand within 16 m of the tour stop, slower than 0.8 m/s, for 5 s of play in a
+  row; moving or leaving starts it again; the par allows 20 s more a stop. A stop can be skipped from the job card (no
+  pay for it, no bonus for all three), so a stop that cannot be reached never holds the tour.
+- 2026-12-11 E6c: "in view of each" without a camera: `tools/dev/tour-stops.ts` chooses up to 3 stops a sight offline
+  (stopping roads, not bridge decks or trunk roads, 20-220 m from the landmark, 450 m for the Astana, Fort Margherita,
+  the DUN and the two bridges, scored to the town's bank), with a flat line of sight past the chunk building footprints
+  (no heights, trees or hero-place kits: errs towards "not in view"), into `src/play/tourStops.json`; the unit test checks
+  each again and that it is reachable both ways. E6b's `inView` could later replace the offline check at the stop.
+- 2026-12-11 E6c: the tour returns to the hotel it started from (no separate drop-off); hotels are named by category and
+  street only; sights are the public landmarks of kinds civic/worship/museum/park/bridge/landmark (22), never a street or
+  a business.
+- 2026-12-11 E6c: a tour in progress survives a reload in the saved job (save v2 `activeJob`): the offer's stops, `at`
+  (the next stop) and `seen` (stops made), read strictly; the 5 s hold is not kept. No new save field (`tour` was already
+  in `JOB_NAMES` and the ledger).
+- 2026-12-11 E6c: the unlock counts 10 passenger rides (taxi, ride, airport, Sentral, tour) and 4.5 ★ (while rating is
+  on); "5 landmarks photographed" waits for E6b's photo count (`unlocks.tourPhotos`, add it to `tourLock` at E6b's merge).
+- 2026-12-11 E6c: priced against the median: the plan's RM 12 base paid 3.0 a minute (1.5x); now RM 6 + RM 1 a km +
+  RM 4 a stop + RM 4 for all three + a 30 % tip: 2.30 (1.15x, kept for the rating gate), one stop skipped 1.62 (0.81x).
+  With tours the third source group is 33.0 % (target 25 %) and progression is faster (kapcai 144 -> 122 min, taxi
+  815 -> 751, pickup 1,569 -> 1,461). Not tuned: E8.
+- 2026-12-11 E6c: a Tours screen costs 10 route searches (median, 30 at most; ~0.85 ms each on the desktop), once a
+  screen; no mesh, material or shader program (the job beacon is recoloured yellow at a tour stop).
+- 2026-12-11 E6c DONE (`3a9e6049`).

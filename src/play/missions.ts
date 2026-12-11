@@ -13,13 +13,14 @@ import type { TransferTo, Zone } from './airport.ts';
 import { CARGO_GROUPS } from './sites.ts';
 import type { Site } from './sites.ts';
 
-export type JobKind = 'delivery' | 'taxi' | 'ride' | 'express' | 'cargo' | 'airport' | 'sentral';
-export const JOB_KINDS: readonly JobKind[] = ['delivery', 'taxi', 'ride', 'express', 'cargo', 'airport', 'sentral'];
+export type JobKind = 'delivery' | 'taxi' | 'ride' | 'express' | 'cargo' | 'airport' | 'sentral' | 'tour';
+export const JOB_KINDS: readonly JobKind[] = ['delivery', 'taxi', 'ride', 'express', 'cargo', 'airport', 'sentral', 'tour'];
 /**
  * The kinds with a meter of their own (E11a: airport work is paid by its zone, or a transfer's own fare: airport.ts;
- * E11b: a bus passenger from Kuching Sentral by the taxi meter, or the shuttle's fixed fare: sentral.ts).
+ * E11b: a bus passenger from Kuching Sentral by the taxi meter, or the shuttle's fixed fare: sentral.ts; E6c: a tour by
+ * its loop, its stops and their bonus: tour.ts).
  */
-export type MeterKind = Exclude<JobKind, 'airport' | 'sentral'>;
+export type MeterKind = Exclude<JobKind, 'airport' | 'sentral' | 'tour'>;
 
 export interface Offer {
   /** The Jalan China short round (see `starterOpen`). */
@@ -71,6 +72,11 @@ export interface Offer {
   bus?: string;
   shuttle?: boolean;
   parcel?: boolean;
+  /**
+   * E6c, a tour (tour.ts): its stops in order, each the road point in view of a landmark (named by the landmark);
+   * `from` and `to` are the hotel. `trip` is the whole loop, `fare` its fare before the stops, the bonus and the tip.
+   */
+  stops?: Site[];
 }
 
 export interface Job {
@@ -85,6 +91,13 @@ export interface Job {
   harsh?: boolean;
   /** E4b, cargo on the drop-off leg: the load's condition, 1 when loaded, lowered by every knock (cargo.ts `conditionAfter`). */
   condition?: number;
+  /**
+   * E6c, a tour on the drop-off leg: the index of the next stop (stops passed, made or skipped), the stops made, and
+   * the seconds held at the next one so far (not saved: a reload starts the hold again).
+   */
+  at?: number;
+  seen?: number;
+  dwell?: number;
 }
 
 /** `streak`: E3b, the share the tip was raised by for a streak (0 when none). */
@@ -107,6 +120,8 @@ export const FROM: Record<JobKind, readonly string[]> = {
   airport: ['stay'],
   // (E11b: bus passengers come from the taxi rank at Kuching Sentral: sentral.ts)
   sentral: ['landmark'],
+  // (E6c: tourists from hotels: tour.ts)
+  tour: ['stay'],
 };
 export const TO: Record<JobKind, readonly string[]> = {
   delivery: ['stay', 'office', 'school', 'care', 'shop'], taxi: ['stay', 'sight', 'care', 'shop', 'worship', 'office', 'landmark'],
@@ -118,6 +133,8 @@ export const TO: Record<JobKind, readonly string[]> = {
   airport: ['stay', 'office', 'shop', 'care', 'sight', 'landmark'],
   // (E11b: homes in the tamans, and the Departure Hall for the shuttle: sentral.ts)
   sentral: ['flats', 'terrace', 'landmark'],
+  // (E6c: back to the hotel, by way of the landmarks)
+  tour: ['stay'],
 };
 
 /**
@@ -182,6 +199,15 @@ export function payout(job: Job, streak = 0): Payout {
 
 function basePayout(job: Job): Omit<Payout, 'streak'> {
   const { offer } = job, par = parTime(offer.trip, offer.kind);
+  // (E6c: a tour pays its fare, every stop made and, when all were made, the bonus; the tip is the fare's, on the
+  // tour's par: the loop and its stops)
+  if (offer.kind === 'tour') {
+    const n = offer.stops?.length ?? 0, seen = Math.max(0, Math.min(n, job.seen ?? 0)), f = tuning('fares').tour, t = tuning('tour');
+    const fare = sen(offer.fare + f.perStop * seen + (n > 0 && seen === n ? t.allStops : 0));
+    const tourPar = par + n * (t.stopSeconds + t.stopSlack), late = Math.max(0, Math.min(1, (job.time - tourPar) / tourPar));
+    const tip = sen(fare * tuning('tips').tour * (1 - late) * Math.max(0, 1 - tuning('tips').perCrash * job.crashes));
+    return { fare, tip, total: sen(fare + tip), onTime: job.time <= tourPar };
+  }
   // (E11a: a deadline transfer pays its fare, and its on-time bonus when reached inside the deadline; no tip)
   if (offer.transfer) {
     const onTime = job.time <= (offer.deadline ?? Infinity), bonus = onTime ? Math.max(0, offer.bonus ?? 0) : 0;
@@ -290,6 +316,8 @@ export function startJob(offer: Offer): Job {
 
 /** The place the job is heading for now. */
 export function goalOf(job: Job): Site {
+  // (E6c: a tour's next stop, until every one is made or skipped)
+  if (job.stage === 'dropoff' && job.offer.stops && (job.at ?? 0) < job.offer.stops.length) return job.offer.stops[job.at ?? 0];
   return job.stage === 'pickup' ? job.offer.from : job.offer.via && !job.firstDone ? job.offer.via : job.offer.to;
 }
 
@@ -312,6 +340,8 @@ export function arrive(job: Job, streak = 0): Payout | null {
     job.stage = 'dropoff'; job.time = 0; job.crashes = 0; job.harsh = false;
     // (E4b: the load goes into the bed whole)
     if (job.offer.kind === 'cargo') job.condition = 1;
+    // (E6c: the tour starts at its first stop)
+    if (job.offer.kind === 'tour') { job.at = 0; job.seen = 0; job.dwell = 0; }
     return null;
   }
   if (job.offer.via && !job.firstDone) {
@@ -366,6 +396,13 @@ export function readJob(raw: unknown): Job | null {
   if (offer.zone !== undefined && !['A', 'B', 'C'].includes(offer.zone)) return null;
   if (offer.transfer !== undefined && (!['departure', 'cruise', 'fountain'].includes(offer.transfer) || !within(offer.deadline, 1e5) || !within(offer.bonus, 100))) return null;
   if (airport && offer.transfer === undefined && (!offer.zone || typeof offer.flight !== 'string')) return null;
+  // (E6c: only a tour has stops, one to the tour's number, each a named landmark; on the drop-off leg its next stop and
+  // the stops made, each at most the stops passed)
+  const tour = offer.kind === 'tour', stops = tour && Array.isArray(offer.stops) ? offer.stops.map(savedSite) : null;
+  if (!tour && offer.stops !== undefined) return null;
+  if (tour && (!stops || !stops.length || stops.length > tuning('fares').tour.stops || stops.some((x) => !x || x.group !== 'landmark' || !x.name) || via || offer.starter || offer.soup || offer.passenger)) return null;
+  const at = tour && job.stage === 'dropoff' ? job.at : undefined, seen = tour && job.stage === 'dropoff' ? job.seen : undefined;
+  if (tour && job.stage === 'dropoff' && !(Number.isInteger(at) && at! >= 0 && at! <= stops!.length && Number.isInteger(seen) && seen! >= 0 && seen! <= at!)) return null;
   const why = Array.isArray(offer.surgeWhy) ? offer.surgeWhy.filter((w): w is SurgeWhy => ['rain', 'night', 'rush', 'hotel', 'mall', 'closing'].includes(w as string)).slice(0, 5) : undefined;
   if (via && (!within(offer.firstLeg,offer.trip) || (offer.kind === 'delivery' && !['hot','fragile'].includes(offer.priority ?? '')))) return null;
   // (E3b: a level from 1 to the top one, kept to say so on the job card; its share is already in the fare)
@@ -374,6 +411,7 @@ export function readJob(raw: unknown): Job | null {
     ...(job.stage === 'dropoff' && job.harsh === true ? { harsh: true } : {}),
     // (E4b: the load's condition on the drop-off leg: a share, whole when none was saved)
     ...(offer.kind === 'cargo' && job.stage === 'dropoff' ? { condition: within(job.condition, 1) ? job.condition : 1 } : {}),
+    ...(at !== undefined ? { at, seen, dwell: 0 } : {}),
     firstBonus: within(job.firstBonus,3) ? job.firstBonus : 0, offer:{id:0, kind:offer.kind,from,to,via:via ?? undefined,
       passenger:offer.passenger, soup:offer.soup === true, starter:offer.starter === true, priority:offer.priority,firstLeg:offer.firstLeg,
       approach:offer.approach,trip:offer.trip,fare:offer.fare, ...(level ? { level } : {}),
@@ -384,5 +422,6 @@ export function readJob(raw: unknown): Job | null {
       ...(airport && offer.transfer ? { transfer: offer.transfer, deadline: offer.deadline, bonus: offer.bonus } : {}),
       ...(sentral ? { bus: offer.bus!.slice(0, 40), ...(offer.shuttle === true ? { shuttle: true } : {}), ...(offer.dawn === true ? { dawn: true } : {}) } : {}),
       ...(offer.parcel === true ? { parcel: true } : {}),
+      ...(stops ? { stops: stops as Site[] } : {}),
       ...(offer.kind === 'ride' ? { surge: offer.surge ?? 1, surgeWhy: why ?? [] } : {})} };
 }

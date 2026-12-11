@@ -1,0 +1,52 @@
+// PLAN_ECONOMY.md E6c: helpers shared by the tour guide specs (desktop and touch).
+import { readFileSync } from 'node:fs';
+import type { Page } from '@playwright/test';
+import { k3d } from './econ-helpers.ts';
+import { carTo } from './econ-e2b-helpers.ts';
+import { save2Rider } from './econ-e4a-helpers.ts';
+import { ECON, tenSen } from './econ-e3a-helpers.ts';
+import { RouteGraph, isStoppingEdge } from '../../src/ui/Router.ts';
+import type { GraphFile } from '../../src/ui/Router.ts';
+
+export { ECON, tenSen };
+
+const graph = new RouteGraph(JSON.parse(readFileSync('public/data/kuching/drive-graph.json', 'utf8')) as GraphFile);
+/** A road point near (x, z), facing along its mapped edge: a pose to stand the car at. */
+export function poseAt(x: number, z: number): [number, number, number] {
+  const s = graph.snap(x, z, 60, undefined, (e) => isStoppingEdge(graph, e))[0];
+  const a = graph.ea[s.edge], b = graph.eb[s.edge];
+  return [s.x, s.z, Math.atan2(graph.nx[b] - graph.nx[a], graph.nz[b] - graph.nz[a])];
+}
+/** Jalan Main Bazaar on the Waterfront: hotels all round, the old town's landmarks within reach. */
+export const WATERFRONT = poseAt(169, -112);
+
+/**
+ * A version 2 save of a player the tour guide is open to: `rides` taxi fares done (the unlock's passenger rides), clean,
+ * a rating of `rating`, in their own `kind`.
+ */
+export function save2Tourist(rides = ECON.unlocks.tourRides, rating = ECON.unlocks.tourRating, kind = 'hatch'): string {
+  const s = JSON.parse(save2Rider(kind, 0, 30));
+  s.jobs = { taxi: rides }; s.clean = { taxi: rides }; s.rating = rating; s.ledger = { in: { taxi: 30 }, out: {} };
+  return JSON.stringify(s);
+}
+
+/** The offers on the Tours screen, as Play made them. */
+export interface TourShown { id: number; kind: string; fare: number; trip: number; from: string; stops: { name: string; x: number; z: number }[] }
+export const toursShown = (page: Page): Promise<TourShown[]> => k3d(page, (k) => k.play.offersShown.map((o: any) => ({ id: o.id, kind: o.kind, fare: o.fare, trip: o.trip, from: o.from.group, stops: (o.stops ?? []).map((s: any) => ({ name: s.name, x: s.x, z: s.z })) })));
+
+/** The most a tour pays before its tip (the test's own copy of the rule): its fare, every stop and the bonus. */
+export const tourMost = (fare: number, stops: number) => tenSen(fare + stops * ECON.fares.tour.perStop + ECON.tour.allStops);
+
+/**
+ * On a tour's way to a stop: stand the car at the end of the GPS route (the tour stop) and hold it there until the stop
+ * is made (`tour.stopSeconds` of play). Returns the stop's landmark.
+ */
+export async function makeStop(page: Page): Promise<string> {
+  const at = await k3d(page, (k) => k.play.job.at);
+  await page.waitForFunction(() => { const k = (window as any).__k3d, n = k.minimap.nav; return n && n.target.id === 'job-goal' && n.mode === 'drive' && !!n.route && n.target.name.startsWith('tour stop'); }, null, { timeout: 20_000 });
+  const end = await k3d(page, (k) => { const r = k.minimap.nav.route.points, n = r.length; return [r[n - 2], r[n - 1], Math.atan2(r[n - 2] - r[n - 4], r[n - 1] - r[n - 3])] as [number, number, number]; });
+  const name = await k3d(page, (k) => k.play.job.offer.stops[k.play.job.at].name as string);
+  await carTo(page, ...end);
+  await page.waitForFunction((at) => { const j = (window as any).__k3d.play.job; return !j || (j.at ?? 0) > at; }, at, { timeout: 30_000 });
+  return name;
+}

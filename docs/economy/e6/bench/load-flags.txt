@@ -1,0 +1,6 @@
+flag run 1 off exit 0 cpu 100 -> 84
+flag run 2 on exit 0 cpu 82 -> 50
+flag run 3 on exit 0 cpu 45 -> 93
+flag run 4 off exit 0 cpu 98 -> 48
+flag run 5 on exit 0 cpu 59 -> 94
+flag run 6 off exit 0 cpu 68 -> 76

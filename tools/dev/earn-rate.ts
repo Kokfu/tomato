@@ -29,6 +29,10 @@
 // meter (x1.2 at dawn), the wait for a bus (`busWait`: none while a bus's passengers still wait at the rank) in place of
 // the approach; the rank as a loop with the empty drive back (`sentralLoop`); the airport shuttle; bus parcels from the
 // counter; the income shares with Sentral among the fares; and the progression with Sentral fares in the hatchback.
+// E6c: tours (`sampleTourOffers`): from hotels near the six places, three landmarks with tour stops and back to the hotel,
+// each loop's legs at road-class speeds and each stop held `tour.stopSeconds` (+ `HOLD_EXTRA` to slow down and pull in);
+// paid with every stop made and the bonus (and with one stop skipped, to see what the bonus is worth); the route searches
+// a Tours screen costs; and the income shares with tours beside cargo (section 3's "pickup cargo, tours, tambang").
 // No browser: the same offers come out of the same data and tuning file, so two builds can be compared exactly.
 // tests/unit/economy-sim.test.ts holds the result to the plan's curve; E1b adds the rates on hire (play-hire.test.ts).
 // Usage: node tools/dev/earn-rate.ts [out.json]
@@ -62,6 +66,7 @@ import { houseNeeds } from '../../src/play/home.ts';
 import { flightGap, KERB, passengerOffer, transferOffers, ZONES } from '../../src/play/airport.ts';
 import type { Zone } from '../../src/play/airport.ts';
 import { busGap, parcelOffer, passengersOf, RANK, requestOffer } from '../../src/play/sentral.ts';
+import { sightsOf, tourOffers } from '../../src/play/tour.ts';
 
 /**
  * What is assumed about the player (test settings, not prices). `speed` is E0's flat speed, kept to compare with;
@@ -156,6 +161,37 @@ export function sampleExpressOffers(): TimedOffer[] {
   return out;
 }
 
+/** E6c: seconds to slow down, pull in and move off at each tour stop, on top of the hold. */
+export const HOLD_EXTRA = 8;
+const TOUR_SEEDS = Array.from({ length: 10 }, (_, k) => k + 1);
+/** E6c: a tour as sampled: `seen` the stops made (all, unless a skip is simulated). */
+export interface TourSample extends TimedOffer { seen?: number }
+
+/**
+ * E6c: tours from the hotels near the six places, ten seeds each (a Tours screen each): the approach to the hotel and
+ * the loop's legs at road-class speeds, each stop held `tour.stopSeconds` + `HOLD_EXTRA`. `searches`: the route searches
+ * of each screen (the phone's cost of opening it).
+ */
+export function sampleTourOffers(): { offers: TourSample[]; screens: number; searches: number[] } {
+  const { landmarks, sites, road } = loadWorld(), out: TourSample[] = [], searches: number[] = [];
+  const sights = sightsOf(landmarks), hold = tuning('tour').stopSeconds + HOLD_EXTRA;
+  for (const id of FROM_PLACES) {
+    const at = landmarks.find((l) => l.id === id);
+    if (!at) throw new Error(`no landmark ${id}`);
+    for (const seed of TOUR_SEEDS) {
+      let n = 0;
+      const list = tourOffers(sites, sights, at.x, at.z, { rand: rng(seed), nextId: 1, road: (ax, az, bx, bz) => { n++; return road(ax, az, bx, bz)?.length ?? null; } });
+      searches.push(n);
+      for (const o of list) {
+        let legs = 0, x = o.from.x, z = o.from.z;
+        for (const s of [...o.stops!, o.to]) { legs += road(x, z, s.x, s.z)!.seconds; x = s.x; z = s.z; }
+        out.push({ ...o, approachSeconds: road(at.x, at.z, o.from.x, o.from.z)!.seconds, tripSeconds: legs + o.stops!.length * hold, screen: `${id}:${seed}` });
+      }
+    }
+  }
+  return { offers: out, screens: FROM_PLACES.length * TOUR_SEEDS.length, searches };
+}
+
 /** E4b: a game hour outside the dawn market run, and one inside it. */
 export const MIDDAY = 12, DAWN = 6;
 
@@ -194,7 +230,7 @@ export function incomeWithCargo(delivery: Rate, express: Rate, taxi: Rate, ride:
 /** `rating`: the passenger rating the taxi fares and rides are offered at (E3b; default the starting rating). */
 export function sampleOffers(rating: number = tuning('rating').start): Record<JobKind, TimedOffer[]> {
   const { landmarks, sites, hotels, malls, road } = loadWorld();
-  const out: Record<JobKind, TimedOffer[]> = { delivery: [], taxi: [], ride: [], express: [], cargo: [], airport: [], sentral: [] };
+  const out: Record<JobKind, TimedOffer[]> = { delivery: [], taxi: [], ride: [], express: [], cargo: [], airport: [], sentral: [], tour: [] };
   for (const id of FROM_PLACES) {
     const at = landmarks.find((l) => l.id === id);
     if (!at) throw new Error(`no landmark ${id}`);
@@ -249,6 +285,8 @@ export function earningRate(offers: Offer[], crashEvery = PLAYER.crashEvery, sim
       offer: levelOffer({ ...o }, level), stage: 'dropoff' as const, time: tripSeconds(o), crashes: crash ? 1 : 0,
       // (E4b: the knock costs a load its share of the pay)
       ...(o.kind === 'cargo' ? { condition: crash ? conditionAfter(1, damageFrom(PLAYER.crashSpeed)) : 1 } : {}),
+      // (E6c: a tour's stops made, all of them unless the sample says how many: `TourSample.seen`)
+      ...(o.kind === 'tour' ? { at: o.stops?.length ?? 0, seen: (o as Partial<TourSample>).seen ?? o.stops?.length ?? 0 } : {}),
     };
     const p = payout(job, streakOn ? streak : 0), pay = p.total;
     if (p.streak > 0) streaked++;
@@ -726,7 +764,22 @@ if (process.argv[1]?.replaceAll('\\', '/').endsWith('tools/dev/earn-rate.ts')) {
     income: incomeWithSentral(delivery, express, taxi, ride, cargo, roundTrip.perMinute, sLoop.perMinute),
     progression: { base: dealer.path.minutes, withSentral: withSentral.minutes, earnedBase: dealer.path.earned, earnedWithSentral: withSentral.earned, hatchNet: { base: dealer.path.stages.hatch.net, withSentral: withSentral.stages.hatch.net } },
   };
-  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating, hot, express: expressBlock, cargo: cargoBlock, dealer, home, airport, sentral };
+  // E6c: tours: every stop made (the fare, the stops, the bonus, the tip), one stop skipped, against the median of the
+  // five; the route searches of a Tours screen; the income shares with tours beside cargo; the progression with tours
+  const tours = sampleTourOffers(), tourRate = earningRate(tours.offers), skipped = earningRate(tours.offers.map((o) => ({ ...o, seen: (o.stops?.length ?? 1) - 1 })));
+  const tourLoopRate: Rate = tourRate;
+  const withTours = progression({ delivery, ride, taxi, express, cargo }, [{ name: 'tour', rate: tourLoopRate, vehicle: 'hatch' }]);
+  const third = { ...cargo, perMinute: (cargo.perMinute + tourRate.perMinute) / 2 };
+  const tour = {
+    hold: tuning('tour').stopSeconds + HOLD_EXTRA, rate: tourRate, oneSkipped: skipped.perMinute, vsMedian: round(tourRate.perMinute / mid5), oneSkippedVsMedian: round(skipped.perMinute / mid5),
+    screens: tours.screens, screensWithOffers: new Set(tours.offers.map((o) => o.screen)).size, offersPerScreen: round(tours.offers.length / tours.screens),
+    searches: { median: median(tours.searches), max: Math.max(...tours.searches) },
+    sights: Object.fromEntries([...new Set(tours.offers.flatMap((o) => o.stops!.map((s) => s.name!)))].map((n) => [n, tours.offers.filter((o) => o.stops!.some((s) => s.name === n)).length])),
+    fuel: fuelPerMinute('hatch', tourRate.kmPerMinute),
+    income: incomeWithCargo(delivery, express, taxi, ride, third), incomeTourShareOfThird: round(tourRate.perMinute / (cargo.perMinute + tourRate.perMinute)),
+    progression: { base: dealer.path.minutes, withTours: withTours.minutes, earnedBase: dealer.path.earned, earnedWithTours: withTours.earned },
+  };
+  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating, hot, express: expressBlock, cargo: cargoBlock, dealer, home, airport, sentral, tour };
   console.log(JSON.stringify(result, null, 1));
   if (process.argv[2]) writeFileSync(process.argv[2], `${JSON.stringify(result, null, 1)}\n`);
 }
