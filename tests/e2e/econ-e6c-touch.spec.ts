@@ -41,6 +41,8 @@ test.describe('E6c the tour guide by touch', () => {
     // the Jobs app: the Tours row is a full-size tap target; nothing wider than the phone
     await page.locator('#btn-phone').tap();
     await page.locator('#ph-app-jobs').tap();
+    // (the E6/E7 integration: airport, Kuching Sentral, tours and time trials are on the "More work" screen)
+    await page.locator('#ph-more-work').tap();
     await expect(page.locator('#ph-tour .ph-sub')).toHaveText('Three landmarks and back · any car');
     await page.locator('#ph-tour').scrollIntoViewIfNeeded();
     const row = (await page.locator('#ph-tour').boundingBox())!;

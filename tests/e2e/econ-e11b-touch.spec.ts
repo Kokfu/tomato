@@ -43,6 +43,8 @@ test.describe('E11b work at Kuching Sentral by touch', () => {
     // the Jobs app: the Kuching Sentral row is a full-size tap target; nothing wider than the phone
     await page.locator('#btn-phone').tap();
     await page.locator('#ph-app-jobs').tap();
+    // (the E6/E7 integration: airport, Kuching Sentral, tours and time trials are on the "More work" screen)
+    await page.locator('#ph-more-work').tap();
     await expect(page.locator('#ph-sentral .ph-sub')).toHaveText(/^3 passengers waiting · \d:\d\d left$/);
     await page.locator('#ph-sentral').scrollIntoViewIfNeeded();
     const row = (await page.locator('#ph-sentral').boundingBox())!;

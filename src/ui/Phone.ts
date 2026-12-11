@@ -206,7 +206,10 @@ function ownedSub(o: { selected: boolean; where?: string }): string {
 }
 
 // ('home' is the phone's own home screen; the E5b Home app is 'house')
-type Screen = 'press' | 'shops' | 'home' | JobKind | 'garage' | 'jobs' | 'map' | 'wallet' | 'find' | 'adventure' | 'passport' | 'verse' | 'nearby' | 'daily' | 'profile' | 'studies' | 'echo' | 'activities' | 'workshop' | 'dealer' | 'house' | 'camera' | 'trials';
+/** The E6/E7 integration: the Jobs rows that sit on the "More work" screen when two or more are on (`Phone.grouped`). */
+const WORK = ['airport', 'sentral', 'tour', 'trials'] as const;
+
+type Screen = 'press' | 'shops' | 'home' | JobKind | 'garage' | 'jobs' | 'map' | 'wallet' | 'find' | 'adventure' | 'passport' | 'verse' | 'nearby' | 'daily' | 'profile' | 'studies' | 'echo' | 'activities' | 'workshop' | 'dealer' | 'house' | 'camera' | 'trials' | 'work';
 
 export class Phone {
   open = false;
@@ -262,7 +265,9 @@ export class Phone {
         this.nearbyChild = null;
         this.show('nearby');
       }
-      else if (this.host.apps && this.screen === 'trials') this.show('jobs');
+      // (the E6/E7 integration: a screen of the "More work" group goes back to it; that screen goes back to Jobs)
+      else if (this.host.apps && (WORK as readonly string[]).includes(this.screen) && this.grouped()) this.show('work');
+      else if (this.host.apps && (this.screen === 'trials' || this.screen === 'work')) this.show('jobs');
       else if (this.host.apps && (this.screen === 'delivery' || this.screen === 'taxi' || this.screen === 'ride' || this.screen === 'express' || this.screen === 'cargo' || this.screen === 'airport' || this.screen === 'sentral' || this.screen === 'courier' || this.screen === 'tour')) this.show('jobs');
       else this.show(this.screen === 'find' ? 'map' : this.screen === 'workshop' || this.screen === 'dealer' ? 'garage' : 'home');
       this.confirmHome = '';
@@ -342,9 +347,9 @@ export class Phone {
    * drop the transfers listed below them), and the Jobs app's Airport row.
    */
   boardTick(): void {
-    if (!this.open || (this.screen !== 'airport' && this.screen !== 'jobs' && this.screen !== 'sentral')) return;
+    if (!this.open || (this.screen !== 'airport' && this.screen !== 'jobs' && this.screen !== 'work' && this.screen !== 'sentral')) return;
     const st = this.host.status(), a = st.airport, b = st.sentral;
-    if (this.screen === 'jobs') {
+    if (this.screen === 'jobs' || this.screen === 'work') {
       // (E11b: and the Kuching Sentral row)
       const sub = this.body.querySelector('#ph-airport .ph-sub'), bus = this.body.querySelector('#ph-sentral .ph-sub');
       if (sub && a) sub.textContent = a.line;
@@ -480,16 +485,38 @@ export class Phone {
   }
 
   private jobRows(st: PhoneStatus): HTMLButtonElement[] {
+    // (the E6/E7 integration: ten rows do not fit a 360x800 phone without scrolling, so the work tied to one place or one
+    // activity, the airport, Kuching Sentral, tours and time trials, sits on a "More work" screen when two or more are on)
+    const more = this.workRows(st), names = more.map((b) => b.querySelector('.ph-label')?.textContent ?? '');
+    return [
+      ...this.mainRows(st),
+      ...(more.length >= 2 ? [this.row('More work', names.join(' · '), 'ph-more-work', () => this.show('work'))] : more),
+    ];
+  }
+
+  /** Whether the airport, Kuching Sentral, tours and time trials sit on the "More work" screen (two or more of them on). */
+  private grouped(st: PhoneStatus = this.host.status()): boolean {
+    return WORK.filter((k) => !!st[k]).length >= 2;
+  }
+
+  /** The Jobs screen's own rows: the work found anywhere in town. */
+  private mainRows(st: PhoneStatus): HTMLButtonElement[] {
     return [
       this.row('Food delivery', 'Collect an order, take it to the customer. Any vehicle.', 'ph-delivery', () => this.show('delivery'), true),
       this.row('Taxi fares', st.taxiBlock || 'Collect a passenger, drive them there.', 'ph-taxi', () => this.show('taxi')),
       ...(st.express ? [this.row('Kapcai express', st.express.block || (st.express.district ? `Old town back lanes · you are in ${st.express.district}` : 'Old town back lanes · ride to the old town'), 'ph-express', () => this.show('express'))] : []),
       ...(st.cargo ? [this.row('Pickup cargo', st.cargo.block || st.cargo.dawn || 'Hardware, markets, freight · a heavy, careful drive', 'ph-cargo', () => this.show('cargo'))] : []),
+      ...(st.courier ? [this.row('Courier rounds', st.courier.line, 'ph-courier', () => this.show('courier'))] : []),
+      ...(st.ride ? [this.row('E-hail rides', st.ride.block || (st.ride.hot ? `Any car · ${st.ride.hot}` : st.ride.surge ? `Any car · surge ${st.ride.surge} now` : 'Any car · no surge just now'), 'ph-ride', () => this.show('ride'))] : []),
+    ];
+  }
+
+  /** The "More work" group (E11a, E11b, E6c, E7): each row keeps its own id whether grouped or not. */
+  private workRows(st: PhoneStatus): HTMLButtonElement[] {
+    return [
       ...(st.airport ? [this.row('Airport', st.airport.line, 'ph-airport', () => this.show('airport'))] : []),
       ...(st.sentral ? [this.row('Kuching Sentral', st.sentral.line, 'ph-sentral', () => this.show('sentral'))] : []),
-      ...(st.courier ? [this.row('Courier rounds', st.courier.line, 'ph-courier', () => this.show('courier'))] : []),
       ...(st.tour ? [this.row('Tours', st.tour.line, 'ph-tour', () => this.show('tour'))] : []),
-      ...(st.ride ? [this.row('E-hail rides', st.ride.block || (st.ride.hot ? `Any car · ${st.ride.hot}` : st.ride.surge ? `Any car · surge ${st.ride.surge} now` : 'Any car · no surge just now'), 'ph-ride', () => this.show('ride'))] : []),
       ...(st.trials ? [this.row('Time trials', st.trials.line, 'ph-trials', () => { this.note = ''; this.show('trials'); })] : []),
     ];
   }
@@ -1350,6 +1377,13 @@ export class Phone {
           }
         }));
       }
+      return;
+    }
+    if (screen === 'work') {
+      this.title.textContent = 'More work';
+      if (st.job) body.append(this.jobCard(st.job));
+      else body.append(...this.workRows(st));
+      this.noteLine();
       return;
     }
     if (screen === 'jobs') {

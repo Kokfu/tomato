@@ -44,6 +44,8 @@ test.describe('E7 time trials by touch', () => {
     // the Jobs app: the Time trials row is a full-size tap target; nothing wider than the phone
     await page.locator('#btn-phone').tap();
     await page.locator('#ph-app-jobs').tap();
+    // (the E6/E7 integration: airport, Kuching Sentral, tours and time trials are on the "More work" screen)
+    await page.locator('#ph-more-work').tap();
     await expect(page.locator('#ph-trials .ph-sub')).toHaveText('3 closed courses · medals 1 of 9');
     await page.locator('#ph-trials').scrollIntoViewIfNeeded();
     const row = (await page.locator('#ph-trials').boundingBox())!;
@@ -86,6 +88,8 @@ test.describe('E7 time trials by touch', () => {
     // the running trial on the phone: its card, nothing cut off; Stop by a tap ends it, the course open again
     await page.locator('#btn-phone').tap();
     await page.locator('#ph-app-jobs').tap();
+    // (the E6/E7 integration: airport, Kuching Sentral, tours and time trials are on the "More work" screen)
+    await page.locator('#ph-more-work').tap();
     await page.locator('#ph-trials').tap();
     await expect(page.locator('#ph-trial-run')).toBeVisible();
     await expect(page.locator('#ph-trial-start-padang')).toHaveCount(0);

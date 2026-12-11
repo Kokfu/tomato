@@ -17,6 +17,8 @@ import type { Page } from '@playwright/test';
 async function openTrials(page: Page): Promise<void> {
   await page.keyboard.press('KeyT');
   await page.locator('#ph-app-jobs').click();
+  // (the E6/E7 integration: airport, Kuching Sentral, tours and time trials are on the "More work" screen)
+  await page.locator('#ph-more-work').click();
   await page.locator('#ph-trials').click();
   await expect(page.locator('#phone .ph-title')).toHaveText('Time trials');
 }
@@ -54,6 +56,8 @@ test.describe('E7 time trials', () => {
     // the phone: the Jobs app's Time trials row, the screen with the three courses, the GPS to the start
     await page.keyboard.press('KeyT');
     await page.locator('#ph-app-jobs').click();
+    // (the E6/E7 integration: airport, Kuching Sentral, tours and time trials are on the "More work" screen)
+    await page.locator('#ph-more-work').click();
     await expect(page.locator('#ph-trials .ph-sub')).toHaveText('3 closed courses · medals 0 of 9');
     await page.locator('#ph-trials').click();
     await expect(page.locator('#ph-trials-rule')).toContainText(`Entry ${rm(TRIALS.entry)} a run, paid at the start. The course is closed to traffic while you run it.`);
@@ -143,6 +147,8 @@ test.describe('E7 time trials', () => {
     await page.keyboard.press('KeyT');
     await page.locator('#ph-app-jobs').click();
     await expect(page.locator('#ph-delivery')).toBeVisible();
+    // (the E6/E7 integration: airport, Kuching Sentral, tours and time trials are on the "More work" screen)
+    await page.locator('#ph-more-work').click();
     await expect(page.locator('#ph-trials')).toHaveCount(0);
     expect(await k3d(page, (k) => k.life.traffic.closed)).toEqual([]);
     expect(issues.errors).toEqual([]);

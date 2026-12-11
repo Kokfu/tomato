@@ -18,6 +18,8 @@ import { ECON, PHOTOGRAPHED, WATERFRONT, makeStop, save2Tourist, tenSen, tourMos
 async function openTours(page: Page): Promise<void> {
   await page.keyboard.press('KeyT');
   await page.locator('#ph-app-jobs').click();
+  // (the E6/E7 integration: airport, Kuching Sentral, tours and time trials are on the "More work" screen)
+  await page.locator('#ph-more-work').click();
   await page.locator('#ph-tour').click();
   await expect(page.locator('#phone .ph-title')).toHaveText('Tours');
 }
@@ -40,6 +42,8 @@ test.describe('E6c the tour guide', () => {
     // the phone: the Jobs app's Tours row and screen: the rule, then tours from hotels near by
     await page.keyboard.press('KeyT');
     await page.locator('#ph-app-jobs').click();
+    // (the E6/E7 integration: airport, Kuching Sentral, tours and time trials are on the "More work" screen)
+    await page.locator('#ph-more-work').click();
     await expect(page.locator('#ph-tour .ph-sub')).toHaveText('Three landmarks and back · any car');
     await page.locator('#ph-tour').click();
     await expect(page.locator('#phone .ph-title')).toHaveText('Tours');
@@ -144,6 +148,8 @@ test.describe('E6c the tour guide', () => {
     await atWaterfront(page, save2Rider('hatch', 10));
     await page.keyboard.press('KeyT');
     await page.locator('#ph-app-jobs').click();
+    // (the E6/E7 integration: airport, Kuching Sentral, tours and time trials are on the "More work" screen)
+    await page.locator('#ph-more-work').click();
     await expect(page.locator('#ph-tour .ph-sub')).toHaveText(`Locked · after ${ECON.unlocks.tourRides} passenger rides (0 so far) and ${ECON.unlocks.tourPhotos} landmarks photographed (0 so far)`);
     await page.locator('#ph-tour').click();
     await expect(page.locator('#ph-tour-block')).toHaveText(`Tours open after ${ECON.unlocks.tourRides} passenger rides (0 so far) and ${ECON.unlocks.tourPhotos} landmarks photographed (0 so far).`);
@@ -174,6 +180,8 @@ test.describe('E6c the tour guide', () => {
     await atWaterfront(page, save2Tourist(), './?hotspots=0&tour=0');
     await page.keyboard.press('KeyT');
     await page.locator('#ph-app-jobs').click();
+    // (the E6/E7 integration: airport, Kuching Sentral, tours and time trials are on the "More work" screen)
+    await page.locator('#ph-more-work').click();
     await expect(page.locator('#ph-sentral')).toBeVisible();
     await expect(page.locator('#ph-tour')).toHaveCount(0);
     await page.keyboard.press('KeyT');

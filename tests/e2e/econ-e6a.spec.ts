@@ -168,6 +168,8 @@ test.describe('E6a courier rounds', () => {
     expect(st.levels).toContain('sentral');
     await page.keyboard.press('KeyT');
     await page.locator('#ph-app-jobs').click();
+    // (the E6/E7 integration: airport, Kuching Sentral, tours and time trials are on the "More work" screen)
+    await page.locator('#ph-more-work').click();
     await expect(page.locator('#ph-sentral')).toBeVisible();
     await expect(page.locator('#ph-courier')).toHaveCount(0);
   });

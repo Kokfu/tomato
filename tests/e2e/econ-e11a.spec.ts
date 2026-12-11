@@ -19,6 +19,8 @@ import { AIRLINES, ECON, LAYBY, ORIGINS, airport, landNext, tenSen, toKerb, zone
 async function openAirport(page: Page): Promise<void> {
   await page.keyboard.press('KeyT');
   await page.locator('#ph-app-jobs').click();
+  // (the E6/E7 integration: airport, Kuching Sentral, tours and time trials are on the "More work" screen)
+  await page.locator('#ph-more-work').click();
   await page.locator('#ph-airport').click();
   await expect(page.locator('#phone .ph-title')).toHaveText('Airport');
 }
@@ -40,6 +42,8 @@ test.describe('E11a work at the airport', () => {
     // the phone: the Jobs app's Airport row, and the Airport screen with the queue, the board and the zone fares
     await page.keyboard.press('KeyT');
     await page.locator('#ph-app-jobs').click();
+    // (the E6/E7 integration: airport, Kuching Sentral, tours and time trials are on the "More work" screen)
+    await page.locator('#ph-more-work').click();
     await expect(page.locator('#ph-airport .ph-sub')).toHaveText(new RegExp(`^In the queue · ${joined.queue!.ahead} ahead · next flight in \\d+:\\d\\d$`));
     await page.locator('#ph-airport').click();
     await expect(page.locator('#ph-queue')).toHaveText(`In the taxi queue at the Arrival Hall: ${joined.queue!.ahead} car${joined.queue!.ahead === 1 ? '' : 's'} ahead. The cars move up as flights land.`);
@@ -109,6 +113,8 @@ test.describe('E11a work at the airport', () => {
     expect((await airport(page)).queue).toBeNull();
     await page.keyboard.press('KeyT');
     await page.locator('#ph-app-jobs').click();
+    // (the E6/E7 integration: airport, Kuching Sentral, tours and time trials are on the "More work" screen)
+    await page.locator('#ph-more-work').click();
     await expect(page.locator('#ph-airport .ph-sub')).toHaveText(/^Needs a car with a boot · next flight in \d+:\d\d$/);
     await page.locator('#ph-airport').click();
     await expect(page.locator('#ph-airport-block')).toHaveText('Two suitcases do not fit on a kapcai: the queue is for cars with a boot.');
@@ -197,6 +203,8 @@ test.describe('E11a work at the airport', () => {
     await page.keyboard.press('KeyT');
     await page.locator('#ph-app-jobs').click();
     await expect(page.locator('#ph-ride')).toBeVisible();
+    // (the E6/E7 integration: airport, Kuching Sentral, tours and time trials are on the "More work" screen)
+    await page.locator('#ph-more-work').click();
     await expect(page.locator('#ph-airport')).toHaveCount(0);
     await page.keyboard.press('KeyT');
     await carTo(page, ...LAYBY);
