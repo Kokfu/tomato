@@ -40,7 +40,8 @@ export interface Home {
   site: number; x: number; y: number; z: number; heading: number;
   tier: 'room' | 'house'; owned: boolean; paidTo: number; parking: Pose[];
 }
-export interface Fine { kind: 'redLight' | 'oneWay'; amount: number; day: number }
+/** E8a: a summons (fines.ts): its kind, the fine when issued (before any doubling), the game day it was issued, and the street. */
+export interface Fine { kind: 'redLight' | 'oneWay'; amount: number; day: number; street: string }
 
 import { readJournal, journal, type Journal } from './adventure.ts';
 import { whichCat } from './whichCat.ts';
@@ -270,7 +271,7 @@ export function parseSave2(text: string | null | undefined): Save2 | null {
   const fines: Fine[] = [];
   for (const item of list(r.fines, 100)) {
     const o = obj(item), amount = o && ringgit(o.amount);
-    if (o && amount != null && (o.kind === 'redLight' || o.kind === 'oneWay')) fines.push({ kind: o.kind, amount, day: whole(o.day, 1e7) });
+    if (o && amount != null && (o.kind === 'redLight' || o.kind === 'oneWay')) fines.push({ kind: o.kind, amount, day: whole(o.day, 1e7), street: typeof o.street === 'string' ? o.street.slice(0, 60) : '' });
   }
   // (E5b: rent is never paid beyond today)
   const day = whole(r.day, 1e7), house = readHome(r.home);

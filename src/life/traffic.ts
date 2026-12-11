@@ -396,6 +396,17 @@ export class Traffic {
   /** Seconds the signal last asked about (signalState) has been red; 0 while it is green or amber. */
   redFor = 0;
 
+  /**
+   * E8a (fines): the light for traffic arriving at node `n` along edge `e`: its aspect, seconds it has been red, and its
+   * junction (every node of one junction's box shares it); null where `n` has no signal (or its data has not loaded).
+   */
+  signalAt(n: number, e: number): { state: 'green' | 'amber' | 'red'; redFor: number; jct: number } | null {
+    const spec = this.specOf(n);
+    if (!spec) return null;
+    const state = this.signalState(n, e);
+    return { state, redFor: this.redFor, jct: spec.jctId };
+  }
+
   /** Arc-length distance (m) along the clockwise roundabout ring from circulating vehicle `w` to `targetNode`, or Infinity. */
   private ringDistToNode(w: Vehicle, targetNode: number): number {
     const g = this.g;

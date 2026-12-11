@@ -146,7 +146,7 @@ test('nothing in a stored version 2 value is trusted: unknown fields are dropped
   // (E1b: with no hire and no readable vehicle in use, the player is at the wheel of their first own one)
   assert.equal(s.using, 'a');
   assert.deepEqual([s.photos, s.trials, s.outfit], [['cat-statue'], { padang: 61.5 }, { shirt: 255 }]);
-  assert.deepEqual(s.fines, [{ kind: 'redLight', amount: 15, day: 2 }]);
+  assert.deepEqual(s.fines, [{ kind: 'redLight', amount: 15, day: 2, street: '' }]);
 });
 
 test('taking another vehicle keeps the owned one where it was left; the one in use is saved and read back', () => {

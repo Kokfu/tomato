@@ -135,7 +135,10 @@ const SPEC = {
     roomPerDay: price, housePerDay: price, house: big, roomParking: count, houseParking: count,
     doorM: num(5, 200), graceDays: count, wakeHour: num(4, 12), bedHour: num(12, 24), bringBase: price, bringPerKm: price,
   },
-  fines: { redLight: price, oneWay: price, lateFactor: factor, dueDays: count },
+  // E8a: fines (src/play/fines.ts). A red light's and a one-way street's fine, doubled (`lateFactor`, once) when not paid
+  // within `dueDays` game days. A light counts once it has been red `redGrace` s, at `minSpeed` m/s or more; a run
+  // against a one-way street after `oneWayMetres`; never more than one summons in `cooldown` s
+  fines: { redLight: price, oneWay: price, lateFactor: factor, dueDays: count, redGrace: num(0, 10), minSpeed: num(0.5, 20), oneWayMetres: num(5, 500), cooldown: num(0, 600) },
   // E6b: the photo hunt (src/play/photo.ts): a landmark, a set of them, a small set (`nightShots` landmarks shot at night,
   // `nightFrom`-`nightTo`, `rainShots` in rain of `rainFrom` or more); a landmark counts within `frameDeg` (plus its own
   // size) of the frame's centre and no nearer than `nearM` (each landmark's farthest is in photo.ts)

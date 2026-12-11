@@ -91,6 +91,7 @@ import { EventsDesk } from './eventsDesk.ts';
 import { countsForRegulars, durianOffer, durianSeason, fruitSellers } from './durian.ts';
 import { pageCalendar } from '../world/icons/calendar.ts';
 import { RegularsDesk } from './regularsDesk.ts';
+import { FinesDesk } from './finesDesk.ts';
 import { bringFee, bringHome, freePlaces, homePlaceOf, newDay, parkingOf, sleepFrom, takeHome, tierOf } from './home.ts';
 import { STOCK } from './workshop.ts';
 import type { Part, Upgrades } from './workshop.ts';
@@ -357,6 +358,9 @@ export class Play {
   // E13: regulars: a place delivered to three times offers a contract (regulars.ts, regularsDesk.ts)
   private readonly regularsOn = getFlags().regulars && this.homeOn; // (E5b's game-day counter: no Home, no regulars)
   readonly regularsDesk: RegularsDesk | null = null;
+  // E8a: fines: a red light or a one-way street run sends a summons, paid on the phone (fines.ts, finesDesk.ts)
+  private readonly finesOn = getFlags().fines && this.homeOn; // (E5b's game-day counter: no Home, no fines)
+  readonly finesDesk: FinesDesk | null = null;
   /** E7: the list LifeRender draws as parked: `draw`, with the trial's ghost first while it is shown. */
   private lifeDraw: ParkedDraw[] = [];
   private trialAcc = 0;
@@ -441,6 +445,7 @@ export class Play {
     if (this.dealerOn) {
       this.dealer = new DealerDesk({
         driving: host.driving, touch: host.touch, book: () => this.book, money: () => this.money,
+        summons: () => this.finesDesk?.owed() ?? 0,
         position: () => (host.driving.active ? host.driving.car : host.player.position),
         toast: (t, sec) => host.toast(t, sec), playing: () => host.playing(),
         places: () => {
@@ -554,6 +559,18 @@ export class Play {
         save: () => { this.save(); },
       });
     }
+    if (this.finesOn) {
+      this.finesDesk = new FinesDesk({
+        book: () => this.book,
+        roads: () => { const t = host.life?.traffic; return t ? { roads: t.g, light: (n, e) => t.signalAt(n, e) } : null; },
+        vehicle: () => { const d = host.driving; return d.active && d.placed ? { x: d.car.x, z: d.car.z, heading: d.car.heading, vf: d.car.vf } : null; },
+        suspended: () => !!this.trialsDesk?.run,
+        toast: (t, sec) => host.toast(t, sec),
+        debit: (amount) => this.debit('fines', amount),
+        refreshPhone: () => { if (this.phone.open) this.phone.refresh(); },
+        save: () => { this.save(); },
+      });
+    }
 
     // the marker over the place a job is heading for (the same kind of material as the car's marker: no new program)
     this.beacon = new THREE.Mesh(
@@ -624,6 +641,7 @@ export class Play {
       },
       callOwned: id => this.callOwned(id),
       buyDealer: (kind, price) => this.buyDealer(kind, price),
+      payFines: (index, shown) => this.finesDesk?.pay(index, shown) ?? '',
       bringHome: (id, fee) => this.bringHome(id, fee),
       takeHome: (how, price) => this.takeHome(how, price),
       sleep: () => this.sleep(),
@@ -1085,9 +1103,10 @@ export class Play {
     const want = (DRIVE_KINDS as readonly string[]).includes(kind) ? (kind as DriveKind) : null;
     const spot = want ? this.kerbSpot(place.x, place.z, want, null) : null;
     const paint = want === 'taxi' ? TAXI_PAINT : PAINTS[(place.i * 7 + this.book.owned.length * 5 + 6) % PAINTS.length];
-    const r = buyAtDealer(this.book, place, { kind, price: shown }, spot, paint, (price) => this.debit('vehicles', price));
+    const r = buyAtDealer(this.book, place, { kind, price: shown }, spot, paint, (price) => this.debit('vehicles', price), this.finesDesk?.owed() ?? 0);
     if (!r.ok) {
-      return r.reason === 'money' ? 'There is not enough in your wallet.' : r.reason === 'full' ? `You own ${tuning('vehicles').fleetMax} vehicles already: that is as many as you can keep.`
+      return r.reason === 'summons' ? `Pay your summons first (${formatRM(this.finesDesk?.owed() ?? 0)}): no dealer sells you a vehicle while one is unpaid.`
+        : r.reason === 'money' ? 'There is not enough in your wallet.' : r.reason === 'full' ? `You own ${tuning('vehicles').fleetMax} vehicles already: that is as many as you can keep.`
         : r.reason === 'room' ? 'No free place on the forecourt just now: nothing was charged. Try again in a moment.' : r.reason === 'stock' ? 'This dealer does not sell that.' : 'The price has changed: look again before buying.';
     }
     const o = this.book.owned.find((v) => v.id === r.id)!, at = o.at!;
@@ -1204,7 +1223,7 @@ export class Play {
     const r = newDay(this.book, (p) => this.debit('home', p));
     const day = `Day ${this.book.day + 1}`;
     // (E13: the regulars' contracts: a missed day ends one, today's orders are on the phone)
-    const regulars = this.regularsDesk?.dayStarted() ?? '';
+    const regulars = [this.regularsDesk?.dayStarted() ?? '', this.finesDesk?.dayStarted() ?? ''].filter(Boolean).join(' ');
     const rent = r.kind === 'paid' ? `${day}: rent paid, ${formatRM(r.rent)}.`
       : r.kind === 'owed' ? `${day}: the rent (${formatRM(r.rent)}) could not be paid. ${r.days} day${r.days > 1 ? 's' : ''} owed: paid as soon as your wallet can; after ${tuning('home').graceDays} the landlord lets your home go.`
       : r.kind === 'lost' ? `The landlord has let your ${r.tier === 'room' ? 'room' : 'house'} go after ${r.days} days of unpaid rent. Nothing more is owed, and your vehicles stay where they stand. Rent another home from the phone's Home app.`
@@ -2516,6 +2535,7 @@ export class Play {
       courier: this.courierOn ? this.courierView() : null,
       trials: this.trialsDesk?.view() ?? null,
       regulars: this.regularsDesk?.view() ?? null,
+      fines: this.finesDesk?.view() ?? null,
     };
   }
 
@@ -2890,6 +2910,8 @@ export class Play {
     this.homeDesk?.update(dt);
     // E13: the regulars (midnight with ?home=0, a toast held back)
     this.regularsDesk?.update(dt);
+    // E8a: red lights and one-way streets, four times a second while a vehicle is driven
+    this.finesDesk?.update(dt);
     // E11a: the arrivals board and the taxi queue, four times a second; a transfer's countdown on the HUD each second
     this.airportDesk?.update(dt);
     // E11b: the bus board and the passengers at the rank at Kuching Sentral, four times a second

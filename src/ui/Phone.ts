@@ -21,6 +21,7 @@ import type { SentralView } from '../play/sentralDesk.ts';
 import type { TourView } from '../play/tourDesk.ts';
 import type { TrialsView } from '../play/trialsDesk.ts';
 import type { RegularsView } from '../play/regularsDesk.ts';
+import type { FinesView } from '../play/finesDesk.ts';
 import { STAMP_REWARD, type Stamp } from '../play/passport.ts';
 import { VERSES, verseText, type VerseBook } from '../play/streetVerse.ts';
 import { echoes } from '../play/streetEcho.ts';
@@ -94,6 +95,8 @@ export interface PhoneStatus {
   trials?: TrialsView | null;
   /** E13: the Regulars screen, in the More work group (null with `?regulars=0`). */
   regulars?: RegularsView | null;
+  /** E8a: unpaid summonses, on the Wallet app (null with `?fines=0`). */
+  fines?: FinesView | null;
 }
 
 import type { AdventureView } from './AdventureView.ts';
@@ -117,6 +120,8 @@ export interface PhoneHost {
   callOwned(id:string):string;
   /** E5a: buy a vehicle of this kind at the dealer the player stands at, at the price shown; returns what to say. */
   buyDealer?(kind:string,price:number):string;
+  /** E8a: pay summons `index` (-1: all) at the amount shown; returns what to say. */
+  payFines?(index: number, shown: number): string;
   /** E5b: bring an owned vehicle home for the fee shown; rent or buy the home the player stands at; sleep; the way home. */
   bringHome?(id:string,fee:number):string;
   takeHome?(how:'rent'|'buy',price:number):string;
@@ -629,6 +634,8 @@ export class Phone {
       return;
     }
     body.append(el('div', 'ph-step', v.place));
+    // (E8a: unpaid summonses stop every sale: paid here, the stock can be bought)
+    body.append(...this.summonsRows(st, 'dealer'));
     for (const s of v.stock) {
       const confirm = this.confirmDeal === s.kind && s.ok;
       const b = this.row(confirm ? `Confirm: buy the ${s.name.toLowerCase().replace('suv', 'SUV')} · ${s.price}` : `${s.name} · ${s.price}`, s.ok ? s.detail : s.why, `ph-deal-${s.kind}`, () => {
@@ -822,7 +829,7 @@ export class Phone {
       app('ph-app-jobs', '\u{1F4BC}', 'Jobs', st.job ? 'One in hand' : st.ride ? 'Delivery, rides, taxi' : 'Delivery, taxi', 'jobs'),
       app('ph-garage', '\u{1F697}', 'Vehicles', this.vehicleSub(st), 'garage'),
       app('ph-app-map', '\u{1F5FA}\u{FE0F}', 'Map', this.host.places ? 'Map, GPS, places' : 'Map and GPS', 'map'),
-      app('ph-app-wallet', '\u{1F45B}', 'Wallet', st.money, 'wallet'),
+      app('ph-app-wallet', '\u{1F45B}', 'Wallet', st.fines?.line ? `${st.money} · ${st.fines.line.split(' · ')[0]}` : st.money, 'wallet'),
     );
     // E5b: the fifth app: three columns upright, five sideways (main.css)
     const h = st.home;
@@ -896,6 +903,9 @@ export class Phone {
 
   /** E0: money earned and spent by category, this session and in all. */
   private walletScreen(st: PhoneStatus): void {
+    this.body.append(...this.summonsRows(st, 'wallet'));
+    // (E8a: what paying a summons said)
+    this.noteLine();
     const table = el('table', 'ph-ledger');
     table.id = 'ph-wallet';
     const line = (cls: string, cells: string[], tag: 'td' | 'th' = 'td') => {
@@ -911,6 +921,37 @@ export class Phone {
       if (!side.rows.length) { const td = el('td', 'ph-sub', none); td.colSpan = 3; const tr = el('tr'); tr.append(td); table.append(tr); }
     }
     this.body.append(table);
+  }
+
+  /**
+   * E8a: the unpaid summonses, each with its Pay button (and Pay all for more than one), on the Wallet screen and on a
+   * dealer's (which sells nothing until they are paid). One tap pays: the amount is the one shown, refused if it has changed.
+   */
+  private summonsRows(st: PhoneStatus, back: Screen): HTMLElement[] {
+    const v = st.fines;
+    if (!v?.all) return [];
+    const out: HTMLElement[] = [];
+    const pay = (b: HTMLButtonElement, index: number, value: number) => {
+      // (one press pays: the button is off the moment it is pressed)
+      b.disabled = true;
+      this.note = this.host.payFines?.(index, value) ?? '';
+      this.show(back);
+    };
+    const head = el('div', 'ph-step', back === 'wallet' ? 'Summonses' : `Unpaid summonses · ${v.all.owed}`);
+    head.id = 'ph-summons-head';
+    out.push(head);
+    if (back === 'wallet') {
+      for (const f of v.list) {
+        const b = this.row(`Pay: ${f.title.toLowerCase()} · ${f.owed}`, `${f.street} · ${f.when}`, `ph-summons-${f.index}`, () => pay(b, f.index, f.value), f.late);
+        out.push(b);
+      }
+    }
+    if (v.list.length > 1 || back !== 'wallet') {
+      const b = this.row(`Pay ${v.list.length > 1 ? 'all' : 'it'} · ${v.all.owed}`, back === 'wallet' ? 'Every summons at once' : 'No dealer sells you a vehicle while a summons is unpaid', 'ph-summons-all', () => pay(b, -1, v.all!.value), true);
+      out.push(b);
+    }
+    if (back === 'wallet') { const r = el('div', 'ph-sub', v.rule); r.id = 'ph-summons-rule'; out.push(r); }
+    return out;
   }
 
   /** E1a: the kinds of place; a tap looks for the nearest by road and routes the GPS there. */

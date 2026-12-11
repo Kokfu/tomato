@@ -448,6 +448,14 @@ plan's 4, and each is at or above the old-city view it was compared with. The ol
   before they go. Bus stops are not on the minimap. The three cinemas of the idea (a later, bigger burst) are not in
   any data file and are left out. A mall's closing time is the same 22:00 for every mall (invented; no opening hours
   are mapped). With a rating below 4.0 a burst has one short request, shown beside the one ordinary short offer.
+- **Fines** (E8a, flag `fines`): the fines (RM 15 a red light, RM 10 against a one-way street, doubled once when not
+  paid within 2 game days) are invented, as is the rule that an unpaid summons stops a dealer's sale; no real
+  authority's process, form or fine is claimed. A summons is sent by the game, never by a police officer or camera seen in
+  the world. **A turn on red is a red light run everywhere**: no junction's "left turn with care" sign is mapped. The
+  lights are the traffic's (N2-M3), so the 14 inferred signal junctions fine like mapped ones, and with `?life=0` (no
+  traffic, no lights) nothing is fined; one-way streets are OpenStreetMap's `oneway` tags on the drive graph (service
+  roads and back lanes are left out). The game checks the vehicle against the road it drives along four times a
+  second; a red light passed at a crawl (under 2 m/s), or in the light's first red second, is not fined. Needs the Home app's game-day counter (off with `?home=0`).
 - **A night-2 save is carried over once** (money, job counts, the vehicle); money already spent shows in the Wallet as
   "Before the Wallet". The old value is never written again, except that `?econ=0` plays night 2's game on it: the two
   saves then move apart.
