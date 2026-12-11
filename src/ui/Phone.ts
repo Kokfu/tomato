@@ -10,6 +10,7 @@
 // E11a (`airportJobs`): a Jobs row, Airport: the taxi queue at the Arrival Hall, the arrivals board, deadline transfers.
 // E11b (`sentral`): a Jobs row, Kuching Sentral: the bus board and the bus passengers waiting at the taxi rank.
 // E6a (`courier`): a Jobs row, Courier rounds; a round in hand lists its drops on the job card, each one pickable next.
+// E7 (`trials`): a Jobs row, Time trials: the three closed courses, their medal times and bests, start and stop.
 // DOM and text only: what the buttons do lives in src/play/Play.ts.
 import type { JobKind } from '../play/missions.ts';
 import type { WorkshopView } from '../play/workshopDesk.ts';
@@ -18,6 +19,7 @@ import type { HomeView } from '../play/homeDesk.ts';
 import type { AirportView } from '../play/airportDesk.ts';
 import type { SentralView } from '../play/sentralDesk.ts';
 import type { TourView } from '../play/tourDesk.ts';
+import type { TrialsView } from '../play/trialsDesk.ts';
 import { STAMP_REWARD, type Stamp } from '../play/passport.ts';
 import { VERSES, verseText, type VerseBook } from '../play/streetVerse.ts';
 import { echoes } from '../play/streetEcho.ts';
@@ -87,6 +89,8 @@ export interface PhoneStatus {
   courier?: { block: string; line: string; rule: string } | null;
   /** E6c: the Tours screen, a Jobs row (null with `?tour=0`). */
   tour?: TourView | null;
+  /** E7: the Time trials screen, a Jobs row (null with `?trials=0`). */
+  trials?: TrialsView | null;
 }
 
 import type { AdventureView } from './AdventureView.ts';
@@ -162,6 +166,10 @@ export interface PhoneHost {
   routePhoto?(id: string): void;
   /** A touch screen (the camera's hint names no key). */
   touch?: boolean;
+  /** E7: start or stop a time trial (each returns what to say), and the GPS to a course's start. */
+  trialStart?(id: string): string;
+  trialStop?(): string;
+  toTrial?(id: string): void;
   /** E1a: "Find the nearest..." is on the Map app. */
   places: boolean;
   /** E1a: the kinds of place, with how far the nearest is ('' while the places load). */
@@ -198,7 +206,7 @@ function ownedSub(o: { selected: boolean; where?: string }): string {
 }
 
 // ('home' is the phone's own home screen; the E5b Home app is 'house')
-type Screen = 'press' | 'shops' | 'home' | JobKind | 'garage' | 'jobs' | 'map' | 'wallet' | 'find' | 'adventure' | 'passport' | 'verse' | 'nearby' | 'daily' | 'profile' | 'studies' | 'echo' | 'activities' | 'workshop' | 'dealer' | 'house' | 'camera';
+type Screen = 'press' | 'shops' | 'home' | JobKind | 'garage' | 'jobs' | 'map' | 'wallet' | 'find' | 'adventure' | 'passport' | 'verse' | 'nearby' | 'daily' | 'profile' | 'studies' | 'echo' | 'activities' | 'workshop' | 'dealer' | 'house' | 'camera' | 'trials';
 
 export class Phone {
   open = false;
@@ -254,6 +262,7 @@ export class Phone {
         this.nearbyChild = null;
         this.show('nearby');
       }
+      else if (this.host.apps && this.screen === 'trials') this.show('jobs');
       else if (this.host.apps && (this.screen === 'delivery' || this.screen === 'taxi' || this.screen === 'ride' || this.screen === 'express' || this.screen === 'cargo' || this.screen === 'airport' || this.screen === 'sentral' || this.screen === 'courier' || this.screen === 'tour')) this.show('jobs');
       else this.show(this.screen === 'find' ? 'map' : this.screen === 'workshop' || this.screen === 'dealer' ? 'garage' : 'home');
       this.confirmHome = '';
@@ -481,6 +490,7 @@ export class Phone {
       ...(st.courier ? [this.row('Courier rounds', st.courier.line, 'ph-courier', () => this.show('courier'))] : []),
       ...(st.tour ? [this.row('Tours', st.tour.line, 'ph-tour', () => this.show('tour'))] : []),
       ...(st.ride ? [this.row('E-hail rides', st.ride.block || (st.ride.hot ? `Any car · ${st.ride.hot}` : st.ride.surge ? `Any car · surge ${st.ride.surge} now` : 'Any car · no surge just now'), 'ph-ride', () => this.show('ride'))] : []),
+      ...(st.trials ? [this.row('Time trials', st.trials.line, 'ph-trials', () => { this.note = ''; this.show('trials'); })] : []),
     ];
   }
 
@@ -1069,6 +1079,40 @@ export class Phone {
     }
   }
 
+  /** E7: the Time trials screen: the run under way, the rule, and each course with its medal times, best and start. */
+  private trialsScreen(st: PhoneStatus): void {
+    const body = this.body, v = st.trials;
+    this.title.textContent = 'Time trials';
+    if (!v) { body.append(el('div', 'ph-note', 'Time trials are off.')); return; }
+    if (v.running) {
+      const card = el('div', 'ph-job');
+      card.id = 'ph-trial-run';
+      card.append(el('b', '', v.running.name), el('div', 'ph-place', v.running.time), el('div', 'ph-sub', v.running.checkpoint));
+      card.append(this.row('Stop the trial', 'The entry is not paid back', 'ph-trial-stop', () => { this.note = this.host.trialStop?.() ?? ''; this.show('trials'); }));
+      body.append(card);
+    }
+    this.noteLine();
+    if (v.loading) { body.append(el('div', 'ph-note', 'The courses load with the road map: one moment.')); setTimeout(() => { if (this.open && this.screen === 'trials') this.show('trials'); }, 800); return; }
+    const rule = el('div', 'ph-note', v.rule);
+    rule.id = 'ph-trials-rule';
+    body.append(rule);
+    for (const c of v.courses) {
+      const card = el('div', 'ph-job ph-course');
+      card.id = `ph-course-${c.id}`;
+      card.append(el('b', '', c.name), el('div', 'ph-sub', c.blurb), el('div', 'ph-sub ph-size', c.size), el('div', 'ph-sub ph-times', c.times), el('div', 'ph-place ph-best', c.best), el('div', 'ph-sub ph-prize', c.prize));
+      if (!v.running) {
+        if (c.canStart) card.append(this.row(`Start · ${v.entry} entry`, 'The course closes to traffic for your run', `ph-trial-start-${c.id}`, () => {
+          const said = this.host.trialStart?.(c.id) ?? '';
+          if (this.host.status().trials?.running) { this.toggle(false); return; }
+          this.note = said; this.show('trials');
+        }, true));
+        else if (c.at !== 'here') card.append(this.row('Go to the start', `${c.at} away`, `ph-trial-go-${c.id}`, () => { this.host.toTrial?.(c.id); this.toggle(false); }));
+        else { const w = el('div', 'ph-sub ph-why', c.why); w.id = `ph-trial-why-${c.id}`; card.append(w); }
+      }
+      body.append(card);
+    }
+  }
+
   private show(screen: Screen): void {
     this.screen = screen;
     const st = this.host.status(), body = this.body;
@@ -1317,6 +1361,7 @@ export class Phone {
       this.noteLine();
       return;
     }
+    if (screen === 'trials') return this.trialsScreen(st);
     if (screen === 'map') {
       this.title.textContent = 'Map';
       body.append(this.mapRow('Open the map'), this.gpsRow(st));

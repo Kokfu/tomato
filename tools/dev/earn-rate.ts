@@ -40,6 +40,10 @@
 // E6b: the photo hunt (`photoHunt`): every public landmark photographed once, driven to in nearest-first order by road
 // from the Waterfront, `PHOTO_SECONDS` a shot, the sets' bonuses as they complete; a shot as a hop to the nearest other
 // landmark; and the whole hunt (one-off) against the earnings of section 3's curve.
+// E7: time trials (`trialRuns`): each course's run time at road-class speeds, at the roads' limits and at the pace the
+// e2e driver measured (`TRIAL_PACE`), the medal each wins, the drive to its start from the six places; the medals as a
+// one-off (all nine, `trialLadder`) against the other kinds' median, their share of the first 20 hours' earnings on the
+// path, and the repeat gold that costs more than it pays (a sink).
 // No browser: the same offers come out of the same data and tuning file, so two builds can be compared exactly.
 // tests/unit/economy-sim.test.ts holds the result to the plan's curve; E1b adds the rates on hire (play-hire.test.ts).
 // Usage: node tools/dev/earn-rate.ts [out.json]
@@ -69,6 +73,8 @@ import { makeExpressOffers } from '../../src/play/express.ts';
 import { conditionAfter, makeCargoOffers } from '../../src/play/cargo.ts';
 import type { CargoGroup } from '../../src/play/sites.ts';
 import type { DriveKind } from '../../src/vehicle/VehiclePhysics.ts';
+import { buildCourse, COURSES, medalOf } from '../../src/play/trials.ts';
+import type { Course, Medal } from '../../src/play/trials.ts';
 import { houseNeeds } from '../../src/play/home.ts';
 import { flightGap, KERB, passengerOffer, transferOffers, ZONES } from '../../src/play/airport.ts';
 import type { Zone } from '../../src/play/airport.ts';
@@ -767,6 +773,51 @@ export function photoHunt(median: number, reach = 0) {
   };
 }
 const median_ = (v: number[]): number => { const s = [...v].sort((a, b) => a - b); return s[Math.floor(s.length / 2)]; };
+/**
+ * E7: the pace (m/s, rest to rest) the e2e driver kept round Padang Merdeka in the player's hatchback, cruising at 13 m/s
+ * and slowing to 6 for corners (tests/e2e/econ-e7.spec.ts, run 1: 1,336 m in 115.6 s): a keen player's run.
+ */
+export const TRIAL_PACE = 11.6;
+
+/**
+ * E7: each course as the game builds it: its length, medal times and the drive to its start (median road seconds from
+ * the six places); a run's time at road-class speeds (`ROAD_SPEED`, the careful player of the other kinds), at the
+ * roads' limits (`ROAD_LIMIT`) and at `TRIAL_PACE`, and the medal each wins. (A run's time at road speeds is its length
+ * over the length-weighted mean speed of its edges.)
+ */
+export function trialRuns(): { id: string; length: number; times: Course['times']; approach: number; runs: Record<'road' | 'limit' | 'keen', { seconds: number; medal: Medal }> }[] {
+  const { graph, road } = loadWorld(), places = FROM_PLACES.map((id) => world!.landmarks.find((l) => l.id === id)).filter((l) => !!l);
+  return COURSES.map((def) => {
+    const c = buildCourse(graph, def);
+    if (!c) throw new Error(`no course ${def.id}`);
+    const at = (speed: (e: number) => number) => { let len = 0, time = 0; for (const e of c.edges) { len += graph.elen[e]; time += graph.elen[e] / speed(e); } return (c.length * time) / len; };
+    const run = (seconds: number) => ({ seconds: Math.round(seconds * 10) / 10, medal: medalOf(seconds, c.times) });
+    const approach = median(places.map((l) => road(l.x, l.z, c.start.x, c.start.z)?.seconds ?? Infinity));
+    return {
+      id: c.id, length: Math.round(c.length), times: c.times, approach: Math.round(approach),
+      runs: { road: run(at((e) => ROAD_SPEED[graph.typeOf(e)] ?? OTHER_SPEED)), limit: run(at((e) => ROAD_LIMIT[graph.typeOf(e)] ?? 8.3)), keen: run(c.length / TRIAL_PACE) },
+    };
+  });
+}
+
+/**
+ * E7: the medals as money. `oneGold`: every course's gold in one run each (a first gold pays every tier), the least play
+ * that wins all nine; `threeTries`: bronze, silver and gold in a run each, three entries a course. Minutes: the drive to
+ * each start, the count-down, the run (at the medal's time) and `PLAYER.stopSeconds` a run. `share`: the nine medals'
+ * prizes as a part of what the path earns in the curve's first 20 hours (section 3: photos and trial medals 5 %).
+ * `repeat`: what a gold again pays less its entry (negative: a sink).
+ */
+export function trialLadder(runs: ReturnType<typeof trialRuns>) {
+  const t = tuning('trials'), pool = runs.length * (t.bronze + t.silver + t.gold);
+  const minutes = (tries: number) => runs.reduce((a, r) => a + (r.approach + tries * (t.countdown + PLAYER.stopSeconds) + (tries === 1 ? r.times.gold : r.times.bronze + r.times.silver + r.times.gold)) / 60, 0);
+  const one = minutes(1), three = minutes(3);
+  return {
+    pool, entry: t.entry,
+    oneGold: { minutes: round(one), net: pool - runs.length * t.entry, perMinute: round((pool - runs.length * t.entry) / one) },
+    threeTries: { minutes: round(three), net: pool - 3 * runs.length * t.entry, perMinute: round((pool - 3 * runs.length * t.entry) / three) },
+    repeat: t.repeatGold - t.entry,
+  };
+}
 
 if (process.argv[1]?.replaceAll('\\', '/').endsWith('tools/dev/earn-rate.ts')) {
   const offers = sampleOffers();
@@ -892,7 +943,18 @@ if (process.argv[1]?.replaceAll('\\', '/').endsWith('tools/dev/earn-rate.ts')) {
   };
   // E6b: the photo hunt against the median of the five kinds (delivery, taxi, ride, express, cargo)
   const photo = { driveToEach: photoHunt(mid5), fromTheBand: photoHunt(mid5, 0.75) };
-  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating, hot, express: expressBlock, cargo: cargoBlock, dealer, home, airport, sentral, courier, tour, photo };
+  // E7: time trials: each course's run at road speeds, the roads' limits and a keen pace, the medal each wins; the nine
+  // medals as a one-off (the least play, and three tries a course) against the median of the other kinds, and their share
+  // of what the path earns in 20 hours
+  const tRuns = trialRuns(), ladder = trialLadder(tRuns);
+  // (20 hours on the path: what the fifth hour has earned, then the taxi stage's gross)
+  const earned20 = dealer.path.earned.hour5 + dealer.path.stages.taxi.gross * (1200 - 300);
+  const trials = {
+    pace: TRIAL_PACE, courses: tRuns, ladder, median5: mid5, median7: round(seven[3]),
+    oneGoldVsMedian: round(ladder.oneGold.perMinute / mid5), threeTriesVsMedian: round(ladder.threeTries.perMinute / mid5),
+    earned20h: Math.round(earned20), shareOf20h: Math.round((ladder.pool / earned20) * 1000) / 10,
+  };
+  const result = { player: PLAYER, roadSpeed: ROAD_SPEED, from: FROM_PLACES, delivery, taxi, ride, hired, fuel, shares, income: incomeShares(delivery, taxi, ride), longTrip: longTrip(offers.taxi), paidKmAt10: paidKm(10_000), rating, hot, express: expressBlock, cargo: cargoBlock, dealer, home, airport, sentral, courier, tour, photo, trials };
   console.log(JSON.stringify(result, null, 1));
   if (process.argv[2]) writeFileSync(process.argv[2], `${JSON.stringify(result, null, 1)}\n`);
 }

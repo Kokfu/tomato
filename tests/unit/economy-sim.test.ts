@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { sampleTourOffers } from '../../tools/dev/earn-rate.ts';
 import { DROP_STOP, sampleCourierOffers } from '../../tools/dev/earn-rate.ts';
 import { roundTime } from '../../src/play/courier.ts';
-import { airportLoop, busWait, sampleSentralOffers, sentralLoop, bestOfScreens, DAWN, earningRate, sampleAirportOffers, EXPRESS_PACE, homeProgression, hotSession, incomeShares, incomeWithCargo, incomeWithExpress, longTrip, PLAYER, progression, sampleCargoOffers, sampleExpressOffers, sampleHotOffers, sampleOffers } from '../../tools/dev/earn-rate.ts';
+import { airportLoop, busWait, sampleSentralOffers, sentralLoop, bestOfScreens, DAWN, earningRate, sampleAirportOffers, EXPRESS_PACE, homeProgression, hotSession, incomeShares, incomeWithCargo, incomeWithExpress, longTrip, PLAYER, progression, sampleCargoOffers, sampleExpressOffers, sampleHotOffers, sampleOffers, TRIAL_PACE, trialLadder, trialRuns } from '../../tools/dev/earn-rate.ts';
 import { cargoFare, conditionAfter } from '../../src/play/cargo.ts';
 import { damageFrom } from '../../src/play/crash.ts';
 import { expressPar, inOldTown } from '../../src/play/express.ts';
@@ -377,4 +377,28 @@ test('E6c: a tour with all three stops pays about the median kind a minute (1.15
   within(tourRate.perMinute, 2.3, 2.3, 'tours, RM a minute (pinned: fails once E8 moves it)');
   within(tourSkipped.perMinute, 1.62, 1.62, 'tours with a stop skipped (pinned)');
   assert.ok(tourSkipped.perMinute < tourRate.perMinute * 0.8, 'the bonus is worth making every stop');
+});
+
+// E7: time trials. The courses as the game builds them; a run at road speeds, at the roads' limits and at the pace the
+// e2e driver kept; the nine medals as a one-off.
+const tRuns = trialRuns(), ladder = trialLadder(tRuns);
+
+test('E7: every course is a run of one to three minutes; road speeds win a medal, the roads\' limits a gold, the e2e driver\'s pace a silver; the drive to each start is under seven minutes', () => {
+  assert.deepEqual(tRuns.map((r) => r.id), ['padang', 'waterfront', 'padungan']);
+  for (const r of tRuns) {
+    assert.ok(r.times.gold >= 60 && r.times.bronze <= 180, `${r.id}: ${JSON.stringify(r.times)}`);
+    assert.ok(r.runs.road.medal >= 1, `${r.id}: a careful run at road speeds wins a medal`);
+    assert.equal(r.runs.limit.medal, 3, `${r.id}: the roads' limits all the way win gold`);
+    assert.equal(r.runs.keen.medal, 2, `${r.id}: ${TRIAL_PACE} m/s is silver, short of gold`);
+    assert.ok(r.approach < 420, `${r.id}: ${r.approach} s to the start`);
+  }
+});
+
+test('E7, findings for E8: the nine medals pay RM 210 once, 2.4-5.4x the median kind a minute while being won, about 8 % of 20 hours\' earnings (photos and trials together: 5 %); a gold again costs RM 3 (measured 2026-12-11)', () => {
+  assert.equal(ladder.pool, 210);
+  within(ladder.oneGold.perMinute, 10.7, 10.7, 'all nine medals in one run a course, RM a minute (pinned)');
+  within(ladder.threeTries.perMinute, 4.8, 4.8, 'three tries a course, RM a minute (pinned)');
+  assert.ok(ladder.threeTries.perMinute > median5, 'the medals pay more than work while they are being won');
+  assert.equal(ladder.repeat, tuning('trials').repeatGold - tuning('trials').entry);
+  assert.ok(ladder.repeat < 0, 'a repeat gold is a small sink');
 });

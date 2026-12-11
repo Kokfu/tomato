@@ -85,6 +85,8 @@ import { holdStop, nextStop, sightsOf, skipStop, tourMost, tourOffers } from './
 import type { Sight } from './tour.ts';
 import { ridesDone, stopToast, tourStep, tourView } from './tourDesk.ts';
 import type { TourView } from './tourDesk.ts';
+// (E7: time trials on closed courses)
+import { TrialsDesk } from './trialsDesk.ts';
 import { bringFee, bringHome, freePlaces, homePlaceOf, newDay, parkingOf, sleepFrom, takeHome, tierOf } from './home.ts';
 import { STOCK } from './workshop.ts';
 import type { Part, Upgrades } from './workshop.ts';
@@ -153,6 +155,8 @@ export interface PlayHost {
 }
 
 const JOB_ID = 'job-goal', TAXI_ID = 'job-taxi', SERVICE_ID = 'service-goal';
+/** E7: the GPS target of a time trial's start or next checkpoint. */
+const TRIAL_ID = 'trial-goal';
 /** E1a: minimap icons are shown for places within this distance (m), at most NEAR_MAX of them, nearest first. */
 const NEAR_R = 400, NEAR_MAX = 24;
 /** E1a: "Find the nearest..." routes to at most this many of the nearest in a straight line, one a frame. */
@@ -339,6 +343,12 @@ export class Play {
   // E6b: the photo hunt (the Camera app, its viewfinder, the photo check, the album). Needs the game's camera
   private readonly photoOn = getFlags().photo;
   readonly photoDesk: PhotoDesk | null = null;
+  // E7: time trials on closed courses (the traffic keeps off a running course; the ghost of the best run)
+  private readonly trialsOn = getFlags().trials;
+  readonly trialsDesk: TrialsDesk | null = null;
+  /** E7: the list LifeRender draws as parked: `draw`, with the trial's ghost first while it is shown. */
+  private lifeDraw: ParkedDraw[] = [];
+  private trialAcc = 0;
   /** E5a: the mapped street (or old-town district) of a place, by 10 m cell: worked out once, when the owned list shows it. */
   private readonly placeNames = new Map<string, string>();
   private shownFill = '';
@@ -489,6 +499,23 @@ export class Play {
         route: (t) => void host.minimap.routeTo(this.target(`photo-${t.id}`, t.name, t.x, t.z), host.driving.active ? 'drive' : 'walk'),
         touch: host.touch,
         toast: (t, sec) => host.toast(t, sec),
+      });
+    }
+
+    if (this.trialsOn) {
+      this.trialsDesk = new TrialsDesk({
+        driving: host.driving,
+        position: () => (host.driving.active ? host.driving.car : host.player.position),
+        graph: () => this.graph ?? host.life?.traffic?.g ?? null,
+        load: () => { void this.load().catch(() => undefined); },
+        book: () => this.book, money: () => this.money,
+        pay: (amount) => this.debit('trials', amount), win: (amount) => this.credit('trials', amount),
+        save: () => this.save(), toast: (t, sec) => host.toast(t, sec),
+        busy: () => !!this.job || !!this.stopRun,
+        closeRoads: (edges) => { const t = host.life?.traffic; if (!t) return; if (edges) t.close('trial', edges); else t.open('trial'); },
+        mark: (at) => this.trialMark(at),
+        route: (at) => this.trialRoute(at),
+        changed: () => { this.showJob(); if (this.phone.open) this.phone.refresh(); },
       });
     }
 
@@ -681,6 +708,9 @@ export class Play {
       openCamera: () => this.photoDesk?.open(),
       routePhoto: (id) => this.photoDesk?.routeTo(id),
       touch: host.touch,
+      trialStart: (id) => this.trialsDesk?.start(id) ?? '',
+      trialStop: () => this.trialsDesk?.stop() ?? '',
+      toTrial: (id) => this.trialsDesk?.toStart(id),
       places: this.servicesOn,
       placeKinds: () => this.placeKinds(),
       findNearest: (group) => this.findNearest(group as ServiceGroup),
@@ -1994,6 +2024,7 @@ export class Play {
   }
 
   accept(o: Offer): void {
+    if (this.trialsDesk?.run) { this.host.toast('Finish or stop the time trial first.', 3); return; }
     if (o.kind === 'taxi' && !(this.host.driving.active && this.host.driving.kind === 'taxi')) {
       this.host.toast('Get back into the taxi to take this fare.', 3);
       return;
@@ -2413,6 +2444,7 @@ export class Play {
       sentral: this.sentralDesk?.view() ?? null,
       tour: this.tourOn ? this.tourViewNow() : null,
       courier: this.courierOn ? this.courierView() : null,
+      trials: this.trialsDesk?.view() ?? null,
     };
   }
 
@@ -2732,9 +2764,26 @@ export class Play {
     }
   }
 
+  /** E7: the beacon over a trial's next checkpoint (gold), or none. */
+  private trialMark(at: { x: number; z: number } | null): void {
+    if (!at) { if (!this.job && !this.stopRun) { this.beacon.visible = false; this.beaconAt = null; } return; }
+    this.beaconAt = { x: at.x, z: at.z };
+    (this.beacon.material as THREE.MeshBasicMaterial).color.setHex(0xffc23d);
+    this.beacon.visible = true;
+  }
+
+  /** E7: the GPS to a trial's start or next checkpoint (null: drop a trial's route). */
+  private trialRoute(at: { x: number; z: number; name: string } | null): void {
+    const { minimap, driving } = this.host;
+    if (!at) { if (minimap.nav?.target.id === TRIAL_ID) minimap.clearRoute(); return; }
+    const go = () => minimap.routeTo(this.target(TRIAL_ID, at.name, at.x, at.z), driving.active ? 'drive' : 'walk');
+    this.routing = this.routing.then(go, go);
+  }
+
   private showJob(): void {
     const job = this.job;
-    const text = !job ? (this.objective?.title ?? '') : `${job.offer.transfer ? TRANSFER_TITLE[job.offer.transfer] : this.jobTitle(job.offer)}: ${job.stage === 'pickup' ? 'collect at' : 'take to'} ${describeSite(goalOf(job))}${job.offer.kind === 'cargo' && job.stage === 'dropoff' ? ` · load ${conditionText(job.condition ?? 1)}` : ''}${job.offer.transfer && job.stage === 'dropoff' ? ` · ${this.deadlineText(job)}` : ''}${job.offer.kind === 'courier' && job.stage === 'dropoff' ? ` · ${dropsDone(job)} of ${job.offer.drops?.length ?? 0} handed over` : ''}${nextStop(job) ? ` · stop ${(job.at ?? 0) + 1} of ${job.offer.stops!.length}` : ''}`;
+    const trial = this.trialsDesk?.hud();
+    const text = trial ? trial : !job ? (this.objective?.title ?? '') : `${job.offer.transfer ? TRANSFER_TITLE[job.offer.transfer] : this.jobTitle(job.offer)}: ${job.stage === 'pickup' ? 'collect at' : 'take to'} ${describeSite(goalOf(job))}${job.offer.kind === 'cargo' && job.stage === 'dropoff' ? ` · load ${conditionText(job.condition ?? 1)}` : ''}${job.offer.transfer && job.stage === 'dropoff' ? ` · ${this.deadlineText(job)}` : ''}${job.offer.kind === 'courier' && job.stage === 'dropoff' ? ` · ${dropsDone(job)} of ${job.offer.drops?.length ?? 0} handed over` : ''}${nextStop(job) ? ` · stop ${(job.at ?? 0) + 1} of ${job.offer.stops!.length}` : ''}`;
     if (text !== this.shownJob) { this.shownJob = text; this.jobEl.textContent = text; this.wallet.classList.toggle('has-job', !!text); }
   }
 
@@ -2774,6 +2823,13 @@ export class Play {
     this.sentralDesk?.update(dt);
     // E6b: the viewfinder's hint, four times a second while it is open (no ray: the line of sight waits for the shutter)
     this.photoDesk?.update(dt);
+    // E7: the time trial under way (its clock, the checkpoints, the ghost), and its line on the HUD ten times a second
+    const trials = this.trialsDesk;
+    if (trials) {
+      trials.update(dt);
+      if (trials.ghostChanged) { trials.ghostChanged = false; this.stale = true; }
+      if (trials.run && (this.trialAcc += dt) >= 0.1) { this.trialAcc = 0; this.showJob(); }
+    }
     if (this.job?.offer.transfer && this.job.stage === 'dropoff' && Math.floor(this.job.time) !== this.airportSecond) { this.airportSecond = Math.floor(this.job.time); this.showJob(); }
     // E4b: the load in the pickup's bed follows the job and the vehicle (a number compared a frame)
     if (this.cargoOn) this.syncLoad();
@@ -2832,7 +2888,11 @@ export class Play {
           for (const q of this.parked) if (Math.abs(q.x - p.x) < 170 && Math.abs(q.z - p.z) < 170) draw.push(q);
           if (draw.length > budget) { draw.sort((a, b) => Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)); draw.length = budget; }
         }
-        life.parked = draw;
+        // (E7: the ghost of the best run is drawn first, as one more parked vehicle; it is not in `draw`, so it is no
+        // one's to take, hire or bump into)
+        const ghost = this.trialsDesk?.ghost;
+        if (ghost) { this.lifeDraw.length = 0; this.lifeDraw.push(ghost, ...draw); }
+        life.parked = ghost ? this.lifeDraw : draw;
         // street cars: the minimap draws the same list (no scan of its own)
         this.host.minimap.vehicles = this.hireOn && this.mapCars ? draw : null;
         // vehicles the player left standing are in the traffic's way like the player's own
@@ -2901,7 +2961,7 @@ export class Play {
     if (this.job) this.watchBrake();
     if (this.job && this.tick % 15 === 0) this.stepJob();
     if (this.hotOn && this.tick % 15 === 7) this.stepHot();
-    if (this.job || this.stopRun) {
+    if (this.job || this.stopRun || this.trialsDesk?.run) {
       if (this.beacon.visible && this.beaconAt) {
         const b = this.beaconAt, c = world.collision;
         const y = c.isLoaded(b.x, b.z) ? c.groundAt(b.x, b.z, 1e6).h : world.height.sample(b.x, b.z);

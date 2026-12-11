@@ -140,7 +140,14 @@ const SPEC = {
   // `nightFrom`-`nightTo`, `rainShots` in rain of `rainFrom` or more); a landmark counts within `frameDeg` (plus its own
   // size) of the frame's centre and no nearer than `nearM` (each landmark's farthest is in photo.ts)
   photo: { landmark: price, artwork: price, setBonus: price, smallSetBonus: price, nightShots: count, rainShots: count, nightFrom: hour, nightTo: hour, rainFrom: share, frameDeg: num(2, 60), nearM: num(0, 50) },
-  trials: { entry: price, bronze: price, silver: price, gold: price, repeatGold: price },
+  // E7: time trials (src/play/trials.ts). Medal times are a course's length at `bronzePace` / `silverPace` / `goldPace` m/s;
+  // a run over `limitFactor` times the bronze time is over. Checkpoints every `checkpointM` or so, passed within `reachM`;
+  // a run starts within `startM` of the start after a `countdown`; the ghost is sampled `ghostHz` a second, at most `ghostMax`
+  trials: {
+    entry: price, bronze: price, silver: price, gold: price, repeatGold: price,
+    bronzePace: num(2, 40), silverPace: num(2, 40), goldPace: num(2, 40), limitFactor: num(1.1, 5),
+    checkpointM: num(50, 2000), reachM: num(4, 40), startM: num(5, 100), countdown: num(0, 10), ghostHz: num(1, 30), ghostMax: num(10, 5000),
+  },
   ferry: { perPassenger: price, passengersMin: count, passengersMax: count },
   // E6c: the tour guide (src/play/tour.ts). Up to `offers` tours from hotels within `hotelM` of the player; a tour
   // visits `fares.tour.stops` landmarks within `sightM` of its hotel, no two within `apartM`, on a loop of `tripMin`-
@@ -205,6 +212,7 @@ export function parseEconomy(data: unknown): Economy {
   check(hot.closing <= surge.max, 'the closing surge must not pass surge.max');
   check(hot.downpourRain >= surge.rainFrom, 'a downpour is rain that already raises the surge (hotspots.downpourRain >= surge.rainFrom)');
   check(trials.bronze <= trials.silver && trials.silver <= trials.gold, 'medals must pay more the better they are');
+  check(trials.bronzePace < trials.silverPace && trials.silverPace < trials.goldPace, 'a better medal must need a faster pace (trials.bronzePace < silverPace < goldPace)');
   check(ferry.passengersMin <= ferry.passengersMax, 'ferry.passengersMin must not pass passengersMax');
   check(paint.outfitMin <= paint.outfitMax, 'paint.outfitMin must not pass outfitMax');
   check(fuel.hireMin <= fuel.hireMax, 'fuel.hireMin must not pass hireMax');
