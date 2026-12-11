@@ -20,6 +20,7 @@ import type { AirportView } from '../play/airportDesk.ts';
 import type { SentralView } from '../play/sentralDesk.ts';
 import type { TourView } from '../play/tourDesk.ts';
 import type { TrialsView } from '../play/trialsDesk.ts';
+import type { RegularsView } from '../play/regularsDesk.ts';
 import { STAMP_REWARD, type Stamp } from '../play/passport.ts';
 import { VERSES, verseText, type VerseBook } from '../play/streetVerse.ts';
 import { echoes } from '../play/streetEcho.ts';
@@ -91,6 +92,8 @@ export interface PhoneStatus {
   tour?: TourView | null;
   /** E7: the Time trials screen, a Jobs row (null with `?trials=0`). */
   trials?: TrialsView | null;
+  /** E13: the Regulars screen, in the More work group (null with `?regulars=0`). */
+  regulars?: RegularsView | null;
 }
 
 import type { AdventureView } from './AdventureView.ts';
@@ -169,6 +172,10 @@ export interface PhoneHost {
   /** E7: start or stop a time trial (each returns what to say), and the GPS to a course's start. */
   trialStart?(id: string): string;
   trialStop?(): string;
+  /** E13: yes or no to a regular's contract offer, and take today's order of a contract (each returns what to say). */
+  regularsAccept?(): string;
+  regularsDecline?(): string;
+  regularsTake?(id: number): string;
   toTrial?(id: string): void;
   /** E1a: "Find the nearest..." is on the Map app. */
   places: boolean;
@@ -207,9 +214,9 @@ function ownedSub(o: { selected: boolean; where?: string }): string {
 
 // ('home' is the phone's own home screen; the E5b Home app is 'house')
 /** The E6/E7 integration: the Jobs rows that sit on the "More work" screen when two or more are on (`Phone.grouped`). */
-const WORK = ['airport', 'sentral', 'tour', 'trials'] as const;
+const WORK = ['airport', 'sentral', 'tour', 'trials', 'regulars'] as const;
 
-type Screen = 'press' | 'shops' | 'home' | JobKind | 'garage' | 'jobs' | 'map' | 'wallet' | 'find' | 'adventure' | 'passport' | 'verse' | 'nearby' | 'daily' | 'profile' | 'studies' | 'echo' | 'activities' | 'workshop' | 'dealer' | 'house' | 'camera' | 'trials' | 'work';
+type Screen = 'press' | 'shops' | 'home' | JobKind | 'garage' | 'jobs' | 'map' | 'wallet' | 'find' | 'adventure' | 'passport' | 'verse' | 'nearby' | 'daily' | 'profile' | 'studies' | 'echo' | 'activities' | 'workshop' | 'dealer' | 'house' | 'camera' | 'trials' | 'work' | 'regulars';
 
 export class Phone {
   open = false;
@@ -267,7 +274,7 @@ export class Phone {
       }
       // (the E6/E7 integration: a screen of the "More work" group goes back to it; that screen goes back to Jobs)
       else if (this.host.apps && (WORK as readonly string[]).includes(this.screen) && this.grouped()) this.show('work');
-      else if (this.host.apps && (this.screen === 'trials' || this.screen === 'work')) this.show('jobs');
+      else if (this.host.apps && (this.screen === 'trials' || this.screen === 'work' || this.screen === 'regulars')) this.show('jobs');
       else if (this.host.apps && (this.screen === 'delivery' || this.screen === 'taxi' || this.screen === 'ride' || this.screen === 'express' || this.screen === 'cargo' || this.screen === 'airport' || this.screen === 'sentral' || this.screen === 'courier' || this.screen === 'tour')) this.show('jobs');
       else this.show(this.screen === 'find' ? 'map' : this.screen === 'workshop' || this.screen === 'dealer' ? 'garage' : 'home');
       this.confirmHome = '';
@@ -518,6 +525,7 @@ export class Phone {
       ...(st.sentral ? [this.row('Kuching Sentral', st.sentral.line, 'ph-sentral', () => this.show('sentral'))] : []),
       ...(st.tour ? [this.row('Tours', st.tour.line, 'ph-tour', () => this.show('tour'))] : []),
       ...(st.trials ? [this.row('Time trials', st.trials.line, 'ph-trials', () => { this.note = ''; this.show('trials'); })] : []),
+      ...(st.regulars ? [this.row('Regulars', st.regulars.line, 'ph-regulars', () => { this.note = ''; this.show('regulars'); })] : []),
     ];
   }
 
@@ -1106,6 +1114,41 @@ export class Phone {
     }
   }
 
+  /** E13: the Regulars screen: a contract on offer (yes or no), each contract running with today's order, and the rule. */
+  private regularsScreen(st: PhoneStatus): void {
+    const body = this.body, v = st.regulars;
+    this.title.textContent = 'Regulars';
+    if (!v) { body.append(el('div', 'ph-note', 'Regulars are off.')); return; }
+    this.noteLine();
+    if (v.offer) {
+      const card = el('div', 'ph-job');
+      card.id = 'ph-reg-offer';
+      card.append(el('b', '', `Offer: ${v.offer.place}`), el('div', 'ph-sub', v.offer.from), el('div', 'ph-place', v.offer.pay), el('div', 'ph-sub', v.offer.until));
+      const btns = el('div', 'ph-btns');
+      btns.append(this.row('Agree', 'The first order comes tomorrow', 'ph-reg-accept', () => { this.note = this.host.regularsAccept?.() ?? ''; this.show('regulars'); }, true),
+        this.row('No, thanks', '', 'ph-reg-decline', () => { this.note = this.host.regularsDecline?.() ?? ''; this.show('regulars'); }));
+      card.append(btns);
+      body.append(card);
+    }
+    for (const c of v.contracts) {
+      const card = el('div', 'ph-job');
+      card.id = `ph-reg-${c.id}`;
+      card.append(el('b', '', c.place), el('div', 'ph-sub', c.from), el('div', 'ph-place', `${c.progress} · ${c.pay}`));
+      if (c.today === 'due') {
+        if (st.job || v.busy) { const w = el('div', 'ph-sub', `Today's order is waiting. ${v.busy}`); w.id = `ph-reg-wait-${c.id}`; card.append(w); }
+        else card.append(this.row("Take today's order", 'Before the next game day starts', `ph-reg-take-${c.id}`, () => {
+          const said = this.host.regularsTake?.(c.id) ?? '';
+          if (!said) { this.toggle(false); return; }
+          this.note = said; this.show('regulars');
+        }, true));
+      } else { const w = el('div', 'ph-sub', c.today === 'soon' ? 'The first order comes when the next game day starts.' : "Today's order is done: the next comes tomorrow."); w.id = `ph-reg-when-${c.id}`; card.append(w); }
+      body.append(card);
+    }
+    const rule = el('div', 'ph-note', v.rule);
+    rule.id = 'ph-reg-rule';
+    body.append(rule);
+  }
+
   /** E7: the Time trials screen: the run under way, the rule, and each course with its medal times, best and start. */
   private trialsScreen(st: PhoneStatus): void {
     const body = this.body, v = st.trials;
@@ -1396,6 +1439,7 @@ export class Phone {
       return;
     }
     if (screen === 'trials') return this.trialsScreen(st);
+    if (screen === 'regulars') return this.regularsScreen(st);
     if (screen === 'map') {
       this.title.textContent = 'Map';
       body.append(this.mapRow('Open the map'), this.gpsRow(st));

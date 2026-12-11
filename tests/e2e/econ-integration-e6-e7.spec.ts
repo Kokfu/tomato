@@ -27,8 +27,9 @@ test.describe('the E6/E7 integration on the desktop', () => {
     await fits(page, got);
     await page.locator('#ph-more-work').click();
     await expect(page.locator('#phone .ph-title')).toHaveText('More work');
-    expect(await rows(page)).toEqual(['ph-airport', 'ph-sentral', 'ph-tour', 'ph-trials']);
-    await fits(page, ['ph-airport', 'ph-sentral', 'ph-tour', 'ph-trials']);
+    // (E13: and the regulars)
+    expect(await rows(page)).toEqual(['ph-airport', 'ph-sentral', 'ph-tour', 'ph-trials', 'ph-regulars']);
+    await fits(page, ['ph-airport', 'ph-sentral', 'ph-tour', 'ph-trials', 'ph-regulars']);
     await page.locator('#ph-trials').click();
     await expect(page.locator('#phone .ph-title')).toHaveText('Time trials');
     await page.locator('#phone .ph-back').click();
@@ -39,13 +40,13 @@ test.describe('the E6/E7 integration on the desktop', () => {
   test('one of the four on: it stays a Jobs row, no More work; all four off: none of them', async ({ page }) => {
     test.setTimeout(180_000);
     const issues = watch(page);
-    const one = await jobs(page, './?hotspots=0&airportJobs=0&sentral=0&trials=0');
+    const one = await jobs(page, './?hotspots=0&airportJobs=0&sentral=0&trials=0&regulars=0');
     expect(one).toEqual(['ph-delivery', 'ph-taxi', 'ph-express', 'ph-cargo', 'ph-courier', 'ph-ride', 'ph-tour']);
     await page.locator('#ph-tour').click();
     await expect(page.locator('#phone .ph-title')).toHaveText('Tours');
     await page.locator('#phone .ph-back').click();
     await expect(page.locator('#phone .ph-title')).toHaveText('Jobs');
-    const none = await jobs(page, './?hotspots=0&airportJobs=0&sentral=0&tour=0&trials=0');
+    const none = await jobs(page, './?hotspots=0&airportJobs=0&sentral=0&tour=0&trials=0&regulars=0');
     expect(none).toEqual(['ph-delivery', 'ph-taxi', 'ph-express', 'ph-cargo', 'ph-courier', 'ph-ride']);
     expect(issues.errors).toEqual([]);
   });

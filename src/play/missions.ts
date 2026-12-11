@@ -84,6 +84,8 @@ export interface Offer {
    * `from` and `to` are the hotel. `trip` is the whole loop, `fare` its fare before the stops, the bonus and the tip.
    */
   stops?: Site[];
+  /** E13, a regular's contract job (regulars.ts): a delivery, the contract's id; its fare is the contract's (x1.1). */
+  regular?: number;
 }
 
 export interface Job {
@@ -419,6 +421,8 @@ export function readJob(raw: unknown): Job | null {
   const sentral = offer.kind === 'sentral';
   if (!sentral && (offer.bus !== undefined || offer.shuttle !== undefined)) return null;
   if (sentral && (typeof offer.bus !== 'string' || !offer.bus || via || offer.starter || offer.soup || offer.passenger || (offer.shuttle === true && offer.dawn === true))) return null;
+  // (E13: only a delivery is a contract's job, never a laksa run, a double order, a starter or a parcel)
+  if (offer.regular !== undefined && (offer.kind !== 'delivery' || !Number.isInteger(offer.regular) || offer.regular < 1 || offer.regular > 1e7 || via || offer.soup || offer.starter || offer.parcel)) return null;
   if (offer.parcel !== undefined && (offer.kind !== 'delivery' || offer.parcel !== true || via || offer.soup || offer.starter)) return null;
   // (E11a: only airport work has a zone, a flight or a transfer; a transfer has its deadline and bonus, a queue fare its flight)
   const airport = offer.kind === 'airport';
@@ -454,6 +458,7 @@ export function readJob(raw: unknown): Job | null {
       ...(airport && offer.transfer ? { transfer: offer.transfer, deadline: offer.deadline, bonus: offer.bonus } : {}),
       ...(sentral ? { bus: offer.bus!.slice(0, 40), ...(offer.shuttle === true ? { shuttle: true } : {}), ...(offer.dawn === true ? { dawn: true } : {}) } : {}),
       ...(offer.parcel === true ? { parcel: true } : {}),
+      ...(offer.regular !== undefined ? { regular: offer.regular } : {}),
       ...(courier ? { drops: drops as Site[] } : {}),
       ...(stops ? { stops: stops as Site[] } : {}),
       ...(offer.kind === 'ride' ? { surge: offer.surge ?? 1, surgeWhy: why ?? [] } : {})} };

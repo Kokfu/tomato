@@ -163,6 +163,10 @@ const SPEC = {
   },
   upkeep: { roadTax: price, daysPerWeek: count },
   unlocks: { expressJobs: count, cargoJobs: count, courierJobs: count, tourRating: stars, tourRides: count, tourPhotos: count, houseWeeksRentPaid: count },
+  // E13: regulars (src/play/regulars.ts). The `deliveries`-th delivery to one mapped place offers a contract: a delivery
+  // each game day for `days` game days at the normal fare x `fareFactor`, from a restaurant `fromMinM`-`fromMaxM` from
+  // the place (`tries` draws), and a `retainer` when every day is done; at most `maxOpen` contracts at once
+  regulars: { deliveries: num(2, 20), days: num(2, 30), fareFactor: factor, retainer: price, maxOpen: num(1, 5), fromMinM: num(50, 20_000), fromMaxM: num(100, 20_000), tries: count },
 } satisfies Group;
 
 export type Economy = Values<typeof SPEC>;
@@ -235,6 +239,8 @@ export function parseEconomy(data: unknown): Economy {
   check(tour.tripMin < tour.tripMax, 'tour.tripMin must be less than tripMax');
   check(tour.minView < tour.maxView && tour.maxView <= tour.maxViewFar, 'tour stops: minView < maxView <= maxViewFar');
   check(e.photo.smallSetBonus <= e.photo.setBonus, 'a night or rain set may not pay more than a set of landmarks');
+  check(e.regulars.fromMinM < e.regulars.fromMaxM, 'regulars.fromMinM must be less than fromMaxM');
+  check(Number.isInteger(e.regulars.deliveries) && Number.isInteger(e.regulars.days) && Number.isInteger(e.regulars.maxOpen), 'regulars.deliveries, days and maxOpen are whole numbers');
   check(Math.max(...Object.values(e.dealer.car)) === 1 && Math.max(...Object.values(e.dealer.moto)) === 1, 'every dealer must stock at least one kind (a share of 1 in dealer.car and dealer.moto)');
   return e;
 }
