@@ -15,12 +15,13 @@ import { SIGNAL_TIMING, junctionSignalAt, signalPhaseGroup } from '../world/sign
 
 /**
  * Vehicle kinds: three cars of the parked-car kit and the kapcai (underbone motorbike) with its rider; N1-M7 adds the
- * taxi (the saloon with a roof sign) and the pickup.
+ * taxi (the saloon with a roof sign) and the pickup. E14 adds the lorry: never in the traffic (no budget gives it a share),
+ * only an owned one standing parked (LifeRender builds its mesh the first time one is drawn).
  */
-export const KIND = { hatch: 0, saloon: 1, suv: 2, kapcai: 3, taxi: 4, pickup: 5 } as const;
-export const KINDS = 6;
+export const KIND = { hatch: 0, saloon: 1, suv: 2, kapcai: 3, taxi: 4, pickup: 5, lorry: 6 } as const;
+export const KINDS = 7;
 /** Half length and half width by kind, metres. */
-export const SIZE: readonly { half: number; hw: number }[] = [{ half: 1.95, hw: 0.87 }, { half: 2.2, hw: 0.86 }, { half: 2.15, hw: 0.91 }, { half: 0.95, hw: 0.36 }, { half: 2.2, hw: 0.86 }, { half: 2.65, hw: 0.93 }];
+export const SIZE: readonly { half: number; hw: number }[] = [{ half: 1.95, hw: 0.87 }, { half: 2.2, hw: 0.86 }, { half: 2.15, hw: 0.91 }, { half: 0.95, hw: 0.36 }, { half: 2.2, hw: 0.86 }, { half: 2.65, hw: 0.93 }, { half: 3.3, hw: 1.02 }];
 
 export interface SignalSpec {
   /** Shared physical junction ID so all nodes and 3D signal poles of one junction cycle on one clock. */

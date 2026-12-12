@@ -25,12 +25,14 @@ test('stock: a motorcycle dealer sells the used kapcai; every car dealer the hat
     assert.ok(!s.includes('kapcai'));
     // (the same stock every time it is asked: fixed by the place)
     assert.deepEqual(stockAt({ i: p.i, group: p.group }), s);
-    assert.deepEqual([...s, ...notStockedAt(p)].sort(), ['hatch', 'pickup', 'saloon', 'suv', 'taxi']);
+    assert.deepEqual([...s, ...notStockedAt(p)].sort(), ['hatch', 'lorry', 'pickup', 'saloon', 'suv', 'taxi']);
+    // (cheapest first, the lorry among them by its price)
+    for (let k = 1; k < s.length; k++) assert.ok(buyPrice(s[k - 1]) <= buyPrice(s[k]), s.join());
     for (const k of s) count[k] = (count[k] ?? 0) + 1;
   }
   // (each kind at about its share of economy.json `dealer.car`, and every kind sold somewhere)
   const share: Record<string, number> = tuning('dealer').car;
-  for (const k of ['hatch', 'saloon', 'taxi', 'pickup', 'suv']) {
+  for (const k of ['hatch', 'saloon', 'taxi', 'pickup', 'suv', 'lorry']) {
     assert.ok(Math.abs(count[k] / cars.length - share[k]) < 0.12, `${k}: ${count[k]} of ${cars.length}, share ${share[k]}`);
   }
   assert.deepEqual(stockAt({ i: 3, group: 'car_workshop' }), []);

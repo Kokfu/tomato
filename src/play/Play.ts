@@ -94,7 +94,7 @@ import { pageCalendar } from '../world/icons/calendar.ts';
 import { RegularsDesk } from './regularsDesk.ts';
 import { FinesDesk } from './finesDesk.ts';
 import { canRentOut, payRentals, rentOut, rentPerDay, RENT_OUT_WHY, takeBack } from './rental.ts';
-import { bringFee, bringHome, freePlaces, homePlaceOf, newDay, parkingOf, sleepFrom, takeHome, tierOf } from './home.ts';
+import { bringFee, bringHome, fitsHome, freePlaces, homePlaceOf, newDay, parkingOf, sleepFrom, takeHome, tierOf } from './home.ts';
 import { STOCK } from './workshop.ts';
 import type { Part, Upgrades } from './workshop.ts';
 import { burn, canOrder, canPrice, canSeconds, fillCost, fillUp, forecourtAt, foundTank, fuelLevel, fuelText, kmLeft, pourCan, STOPPED_TO_FILL } from './fuel.ts';
@@ -128,7 +128,7 @@ export interface Parked extends ParkedDraw {
 const BUYABLE: readonly DriveKind[] = ['kapcai', 'hatch', 'saloon', 'taxi', 'pickup', 'suv'];
 const KIND_DETAIL: Record<DriveKind, string> = {
   hatch: 'Small and easy to park', kapcai: 'Narrow and quick off the mark', taxi: 'Carries fare-paying passengers', pickup: 'Heavier road handling',
-  saloon: 'Roomy and smooth on the highway', suv: 'Tall, sure-footed off the tarmac',
+  saloon: 'Roomy and smooth on the highway', suv: 'Tall, sure-footed off the tarmac', lorry: 'Long and slow: carries freight from the yards',
 };
 /** E5a: what a dealer's screen says of each kind (the taxi is sold with its permit). */
 const DEALER_DETAIL: Record<DriveKind, string> = { ...KIND_DETAIL, kapcai: 'Used, narrow and quick off the mark', taxi: 'With its permit: take taxi fares in it, no hire' };
@@ -1164,10 +1164,12 @@ export class Play {
     if (road && !road.bridge) poses.push(...kerbPoses(road, kind));
     const size = SIZE[DRIVE_TO_KIND[kind]];
     return chooseSpot(poses, x, z, (q) => {
-      // (not on the player, not on another vehicle, not on the player's vehicle in use)
-      for (const r of this.parked) if ((id === null || r.owned !== id) && Math.hypot(r.x - q.x, r.z - q.z) < 5.6) return false;
-      for (const r of avoid) if (Math.hypot(r.x - q.x, r.z - q.z) < 5.6) return false;
-      if (!using && d.placed && Math.hypot(d.car.x - q.x, d.car.z - q.z) < 5.6) return false;
+      // (not on the player, not on another vehicle, not on the player's vehicle in use; E14: two long bodies, such as a
+      // lorry and a pickup, need more than the cars' 5.6 m between their middles)
+      const gap = (half: number) => Math.max(5.6, size.half + half + 0.3);
+      for (const r of this.parked) if ((id === null || r.owned !== id) && Math.hypot(r.x - q.x, r.z - q.z) < gap(SIZE[r.kind].half)) return false;
+      for (const r of avoid) if (Math.hypot(r.x - q.x, r.z - q.z) < gap(size.half)) return false;
+      if (!using && d.placed && Math.hypot(d.car.x - q.x, d.car.z - q.z) < gap(d.car.spec.halfLen)) return false;
       const s = Math.sin(q.heading), co = Math.cos(q.heading), ex = p.x - q.x, ez = p.z - q.z;
       if (Math.abs(ex * s + ez * co) < size.half + 1 && Math.abs(ex * co - ez * s) < size.hw + 1) return false;
       return this.clear(q, kind);
@@ -1225,6 +1227,7 @@ export class Play {
     const at = this.ownedAt(o);
     if (homePlaceOf(this.book, { at }) >= 0) return null;
     const value = bringFee(Math.hypot(at.x - h.x, at.z - h.z)), free = freePlaces(this.book, o.id).length > 0;
+    if (!fitsHome(o.kind)) return { fee: formatRM(value), value, ok: false, why: `A ${KIND_WORD[o.kind]} is too long for your home's parking place: it stays where you leave it.` };
     const ok = free && this.money + 1e-9 >= value;
     return { fee: formatRM(value), value, ok, why: !free ? `Your home's parking ${h.parking.length > 1 ? 'places are' : 'place is'} taken.` : ok ? '' : `You have ${formatRM(this.money)}.` };
   }
@@ -1243,7 +1246,7 @@ export class Play {
     if (using && d.active) return `Get ${d.kind === 'kapcai' ? 'off' : 'out'} first: it is brought home without you.`;
     const r = bringHome(this.book, id, this.ownedAt(o), shown, (fee) => this.debit('home', fee));
     if (!r.ok) {
-      return r.reason === 'already' ? `Your ${KIND_WORD[o.kind]} is at home already.` : r.reason === 'full' ? 'Your home\'s parking is taken: move a vehicle off it first.'
+      return r.reason === 'tooLong' ? `A ${KIND_WORD[o.kind]} is too long for your home's parking place.` : r.reason === 'already' ? `Your ${KIND_WORD[o.kind]} is at home already.` : r.reason === 'full' ? 'Your home\'s parking is taken: move a vehicle off it first.'
         : r.reason === 'money' ? 'There is not enough in your wallet.' : r.reason === 'changed' ? 'The fee has changed: look again.' : 'You have no home to bring it to yet.';
     }
     if (using) d.stow(r.at);

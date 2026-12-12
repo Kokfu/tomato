@@ -171,7 +171,10 @@ export function bringFee(metres: number): number {
 
 export type BringResult =
   | { ok: true; fee: number; at: Pose }
-  | { ok: false; reason: 'noHome' | 'notOwned' | 'already' | 'full' | 'changed' | 'money' };
+  | { ok: false; reason: 'noHome' | 'notOwned' | 'tooLong' | 'already' | 'full' | 'changed' | 'money' };
+
+/** E14: a lorry is too long for a home's parking place (a flats' car-park bay or a terrace house's porch). */
+export const fitsHome = (kind: string): boolean => kind !== 'lorry';
 
 /**
  * "Bring it home" (E5a's hook): an owned vehicle fetched to a free parking place of the home for a fee by distance.
@@ -185,6 +188,7 @@ export function bringHome(
   if (!o) return { ok: false, reason: 'notOwned' };
   const h = s.home;
   if (!h) return { ok: false, reason: 'noHome' };
+  if (!fitsHome(o.kind)) return { ok: false, reason: 'tooLong' };
   if (homePlaceOf(s, o) >= 0 && (!from || Math.hypot(from.x - o.at!.x, from.z - o.at!.z) <= ON_PLACE)) return { ok: false, reason: 'already' };
   const free = freePlaces(s, id);
   if (!free.length) return { ok: false, reason: 'full' };

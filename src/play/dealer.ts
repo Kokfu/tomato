@@ -16,8 +16,11 @@ import type { Owned, Pose, Save2 } from './save2.ts';
 export type DealerGroup = 'car_dealer' | 'moto_dealer';
 export const DEALER_GROUPS: readonly DealerGroup[] = ['car_dealer', 'moto_dealer'];
 
-/** The order a dealer's stock is shown in: the cheapest first. */
-const CAR_ORDER: readonly DriveKind[] = ['hatch', 'saloon', 'taxi', 'pickup', 'suv'];
+/**
+ * The kinds a car dealer may stock. Each kind's place in this list picks its dealers (`pick`), so a new kind goes last (E14:
+ * the lorry): every older kind keeps the dealers it had. Shown cheapest first (`stockAt`).
+ */
+const CAR_ORDER: readonly DriveKind[] = ['hatch', 'saloon', 'taxi', 'pickup', 'suv', 'lorry'];
 
 /** A number in [0, 1) fixed by the place and the kind (a small integer hash: the same stock every time, every build). */
 function pick(place: number, kind: number): number {
@@ -27,13 +30,13 @@ function pick(place: number, kind: number): number {
   return ((h ^ (h >>> 15)) >>> 0) / 4294967296;
 }
 
-/** What a dealer sells, cheapest first: a motorcycle dealer the used kapcai, a car dealer a share of the five car kinds. */
+/** What a dealer sells, cheapest first: a motorcycle dealer the used kapcai, a car dealer a share of the car kinds and the lorry. */
 export function stockAt(place: { i: number; group: string }): DriveKind[] {
   const d = tuning('dealer');
   if (place.group === 'moto_dealer') return d.moto.kapcai > 0 ? ['kapcai'] : [];
   if (place.group !== 'car_dealer') return [];
   const shares: Record<string, number> = d.car;
-  return CAR_ORDER.filter((kind, k) => pick(place.i, k) < shares[kind]);
+  return CAR_ORDER.filter((kind, k) => pick(place.i, k) < shares[kind]).sort((a, b) => buyPrice(a) - buyPrice(b));
 }
 
 /** The kinds of its group a dealer does not stock (the phone says other dealers have them). */

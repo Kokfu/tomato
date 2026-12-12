@@ -98,10 +98,10 @@ test('a pick-up within 150 m of a hotel or a mall; a mall wins', () => {
   assert.equal(nearPlace(0, 0, [], []), null);
 });
 
-test('any car carries a passenger; not a kapcai, not on foot', () => {
-  assert.deepEqual([...RIDE_KINDS].sort(), DRIVE_KINDS.filter((k) => k !== 'kapcai').sort());
+test('any car carries a passenger; not a kapcai, not a lorry (E14: it hauls freight), not on foot', () => {
+  assert.deepEqual([...RIDE_KINDS].sort(), DRIVE_KINDS.filter((k) => k !== 'kapcai' && k !== 'lorry').sort());
   for (const k of DRIVE_KINDS) {
-    assert.equal(canCarry(k, true), k !== 'kapcai', k);
+    assert.equal(canCarry(k, true), k !== 'kapcai' && k !== 'lorry', k);
     assert.equal(canCarry(k, false), false, k);
   }
 });

@@ -56,10 +56,10 @@ export function bayAt<P extends { x: number; z: number; group: string }>(places:
 
 // ---- repairs --------------------------------------------------------------------------------------------------------
 
-/** The plan's repair factor by kind: a kapcai half, a pickup (and the SUV) dearer, the rest as the hatch. */
+/** The plan's repair factor by kind: a kapcai half, a pickup (and the SUV) dearer, the lorry (E14) dearer still, the rest as the hatch. */
 export function repairFactor(kind: DriveKind): number {
   const r = tuning('repair');
-  return kind === 'kapcai' ? r.kapcaiFactor : kind === 'pickup' ? r.pickupFactor : kind === 'suv' ? r.suvFactor : 1;
+  return kind === 'kapcai' ? r.kapcaiFactor : kind === 'pickup' ? r.pickupFactor : kind === 'suv' ? r.suvFactor : kind === 'lorry' ? r.lorryFactor : 1;
 }
 
 /** A repair at a workshop: (RM 8 + 52 x damage) x the kind's factor, to 10 sen; 0 below the least damage worth repairing. */
@@ -90,10 +90,10 @@ export function mechanicOrder(kind: DriveKind, damage: number, money: number, pe
 
 // ---- upgrades -------------------------------------------------------------------------------------------------------
 
-/** Ringgit for this tier (1-3) of a part on a vehicle of this kind (a kapcai's at the kapcai factor). */
+/** Ringgit for this tier (1-3) of a part on a vehicle of this kind (a kapcai's at the kapcai factor, a lorry's at its own). */
 export function upgradePrice(kind: DriveKind, part: Part, tier: number): number {
   const u = tuning('upgrades'), t = Math.min(TOP_TIER, Math.max(1, Math.round(tier)));
-  return tenSen(u[part][t - 1] * (kind === 'kapcai' ? u.kapcaiFactor : 1));
+  return tenSen(u[part][t - 1] * (kind === 'kapcai' ? u.kapcaiFactor : kind === 'lorry' ? u.lorryFactor : 1));
 }
 
 const tierOf = (u: Readonly<Upgrades>, part: Part) => Math.min(TOP_TIER, Math.max(0, Math.floor(u[part] || 0)));

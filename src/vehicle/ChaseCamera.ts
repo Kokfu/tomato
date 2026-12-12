@@ -86,6 +86,9 @@ export class ChaseCamera {
   private clearance = 0;
   private fov = CHASE.fov;
   private world: CameraWorld;
+  /** E14: the boom's length times `boom`, the pivot `lift` metres higher (a large vehicle: the lorry); 1 and 0 otherwise. */
+  private boom = 1;
+  private lift = 0;
 
   constructor(camera: THREE.PerspectiveCamera, world: CameraWorld) {
     this.camera = camera;
@@ -96,6 +99,12 @@ export class ChaseCamera {
   snap(car?: ChaseTarget): void {
     this.initialised = false;
     if (car) { this.yaw = car.heading + Math.PI; this.pitch = CHASE.defaultPitch; this.idleLook = 10; this.reversing = 0; this.lookBack = false; }
+  }
+
+  /** E14: fit the boom to a large vehicle (`{ boom, lift }`), or back to the cars' (null). The chosen length is kept. */
+  fit(view: { boom: number; lift: number } | null): void {
+    this.boom = view?.boom ?? 1;
+    this.lift = view?.lift ?? 0;
   }
 
   /** V at the wheel: the next preset boom length (near, standard, far, then near again). */
@@ -150,10 +159,10 @@ export class ChaseCamera {
 
     // The pivot rides a short spring behind the car, so speed changes are felt without the car leaving the frame.
     // Its lag is the same at every frame rate (follow); bumps under the wheels are smoothed out vertically.
-    const wx = car.x + car.vx * 0.06, wy = car.y + CHASE.pivot, wz = car.z + car.vz * 0.06;
+    const wx = car.x + car.vx * 0.06, wy = car.y + CHASE.pivot + this.lift, wz = car.z + car.vz * 0.06, boom = this.distance * this.boom;
     if (!this.initialised || Math.hypot(wx - this.pivot.x, wz - this.pivot.z) > 15 || Math.hypot(wx - this.target.x, wz - this.target.z) > 15) {
       this.pivot.set(wx, wy, wz);
-      this.current = this.zoomed = this.distance;
+      this.current = this.zoomed = boom;
       this.clearance = 0;
       this.initialised = true;
     } else {
@@ -166,7 +175,7 @@ export class ChaseCamera {
 
     // Camera collision: sweep the boom against walls (centre and both sides, as wide as the near plane), then keep
     // it above the ground. Walls cut the boom at once (never a frame inside a wall); it eases back out once clear.
-    this.zoomed += (this.distance - this.zoomed) * damp(6, dt);
+    this.zoomed += (boom - this.zoomed) * damp(6, dt);
     let allowed = this.zoomed;
     const reach = this.zoomed + CHASE.wallMargin;
     for (const s of [0, -CHASE.wallMargin, CHASE.wallMargin]) {

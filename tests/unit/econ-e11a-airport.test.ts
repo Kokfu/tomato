@@ -36,8 +36,9 @@ const nameAt = (x: number, z: number, r = 30) => { const s = graph.snap(x, z, r,
 /** Airlines that fly to Kuching, and a few more: none may appear in the game's text. */
 const AIRLINES = /air\s?asia|malaysia airlines|maswings|batik|firefly|scoot|singapore airlines|royal brunei|malindo|jetstar|cebu|airline|airways/i;
 
-test('a car with a boot takes the luggage (hatchback, saloon, SUV, taxi, the pickup\'s bed); a kapcai does not, nor anyone on foot', () => {
-  assert.deepEqual([...BOOT_KINDS].sort(), DRIVE_KINDS.filter((k) => k !== 'kapcai').sort());
+test('a car with a boot takes the luggage (hatchback, saloon, SUV, taxi, the pickup\'s bed); a kapcai does not, nor a lorry (E14), nor anyone on foot', () => {
+  assert.deepEqual([...BOOT_KINDS].sort(), DRIVE_KINDS.filter((k) => k !== 'kapcai' && k !== 'lorry').sort());
+  assert.equal(hasBoot('lorry', true), false);
   for (const k of BOOT_KINDS) { assert.equal(hasBoot(k, true), true, k); assert.equal(hasBoot(k, false), false, k); }
   assert.equal(hasBoot('kapcai', true), false);
 });

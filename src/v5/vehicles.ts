@@ -7,7 +7,9 @@
 import { Kit, hex, shade, rnd } from './kit.ts';
 import type { Col, V3 } from './kit.ts';
 
-export type VehicleKind = 'hatch' | 'saloon' | 'suv' | 'pickup';
+export type VehicleKind = 'hatch' | 'saloon' | 'suv' | 'pickup' | 'lorry';
+/** The body styles built from a loft of stations (`SPECS`); the E14 lorry has its own builder (`lorry`). */
+type LoftKind = Exclude<VehicleKind, 'lorry'>;
 
 interface Spec {
   /** Body stations from tail to nose: [x, half width, underside y, deck (bonnet / belt / boot) y]. */
@@ -18,7 +20,7 @@ interface Spec {
   axles: [number, number]; rw: number;
 }
 
-const SPECS: Record<VehicleKind, Spec> = {
+const SPECS: Record<LoftKind, Spec> = {
   hatch: {
     body: [[-1.95, 0.66, 0.34, 0.93], [-1.88, 0.79, 0.28, 0.97], [-1.7, 0.845, 0.24, 0.99], [-1.2, 0.86, 0.21, 1.0], [-0.2, 0.865, 0.2, 0.99], [0.7, 0.86, 0.2, 0.96],
       [1.1, 0.855, 0.21, 0.9], [1.5, 0.84, 0.23, 0.82], [1.76, 0.8, 0.26, 0.74], [1.9, 0.73, 0.28, 0.69], [1.95, 0.6, 0.29, 0.66]],
@@ -59,6 +61,7 @@ export function pickupBed(): { x0: number; x1: number; bw: number; y: number } {
 
 /** Footprint half length and half width (collision outline, spacing checks). */
 export function vehicleSize(kind: VehicleKind): { half: number; hw: number } {
+  if (kind === 'lorry') return { half: LORRY.half, hw: LORRY.hw };
   const b = SPECS[kind].body;
   return { half: b[b.length - 1][0], hw: Math.max(...b.map((s) => s[1])) };
 }
@@ -104,6 +107,7 @@ function halfRing(hw: number, bot: number, deck: number): [number, number][] {
 
 /** Wheel positions and radius of a body style (the drivable car builds its wheels as separate, turning meshes). */
 export function vehicleWheels(kind: VehicleKind): { axles: [number, number]; rw: number; hw: [number, number] } {
+  if (kind === 'lorry') return { axles: LORRY.axles, rw: LORRY.rw, hw: [LORRY.wheelHw, LORRY.wheelHw] };
   const S = SPECS[kind], hwAt = (x: number) => { const st = S.body; let i = 1; while (i < st.length - 1 && st[i][0] < x) i++; const a = st[i - 1], b = st[i]; return a[1] + (b[1] - a[1]) * Math.min(1, Math.max(0, (x - a[0]) / (b[0] - a[0]))); };
   return { axles: S.axles, rw: S.rw, hw: [hwAt(S.axles[0]), hwAt(S.axles[1])] };
 }
@@ -128,6 +132,7 @@ export function wheel(k: Kit, rw: number): void {
  * `taxi` (N1-M7) adds a roof sign: with a saloon in one plain paint that is the whole of the generic taxi.
  */
 export function vehicle(k: Kit, kind: VehicleKind, body: Col, plate?: PlateSource | null, plateText = '', bare = false, taxi = false): void {
+  if (kind === 'lorry') { lorry(k, body, plate, plateText, bare); return; }
   const S = SPECS[kind], st = S.body, n = st.length, half = st[n - 1][0], cab = S.cab;
   const at = (x: number): { hw: number; bot: number; deck: number } => {
     let i = 1;
@@ -260,6 +265,94 @@ export function vehicle(k: Kit, kind: VehicleKind, body: Col, plate?: PlateSourc
   if (bare) return;
   k.use('contact');
   const bx = half + 0.3, bz = vehicleSize(kind).hw + 0.25;
+  face(k, [[-bx, 0.016, -bz], [bx, 0.016, -bz], [bx, 0.016, bz], [-bx, 0.016, bz]], [0, 1, 0], [0, 0, 0], [[0, 0], [1, 0], [1, 1], [0, 1]]);
+}
+
+/**
+ * E14: the light lorry's sizes (kit frame, +x forward): the footprint (`half`, `hw`), the wheels (`axles`, `rw`, and
+ * `wheelHw`, the outer face of a tyre from the middle), the cab-over cab (from `cabX` to the nose, `cabFloor` to
+ * `cabTop`), and the dropside deck the freight stands on (`deck`: tail `x0` to headboard `x1`, half width `bw`, floor `y`).
+ */
+export const LORRY = {
+  half: 3.3, hw: 1.02, axles: [-1.4, 2.05] as [number, number], rw: 0.4, wheelHw: 0.97,
+  cabX: 1.78, cabHw: 1.0, cabTop: 2.5, cabFloor: 0.82,
+  deck: { x0: -3.2, x1: 1.56, bw: 0.92, y: 1.1 },
+} as const;
+
+/** E14: the lorry's load floor (CarModel draws the freight on it). */
+export function lorryDeck(): { x0: number; x1: number; bw: number; y: number } {
+  return { ...LORRY.deck };
+}
+
+/**
+ * E14: a light cab-over lorry with a dropside deck: generic (no make, no badge, no company name), about 1,500
+ * triangles with its wheels. The cab and the dropsides take the body paint; the deck, chassis and fittings are matte.
+ */
+function lorry(k: Kit, body: Col, plate: PlateSource | null | undefined, plateText: string, bare: boolean): void {
+  const L = LORRY, hw = L.cabHw, x0 = L.cabX, xf = L.half, top = L.cabTop, fl = L.cabFloor, d = L.deck;
+  const lampRed = hex(0x9a100c), lampClear = hex(0xdfe3e6), DECK = hex(0x5a554d), STEEL = hex(0x6f7377);
+  // --- the cab: its side profile (x, y) counter-clockwise, extruded across, the windscreen as a glass pane
+  const prof: [number, number][] = [[x0, fl], [xf, fl], [xf, 1.52], [xf - 0.16, top - 0.1], [xf - 0.34, top], [x0, top]];
+  k.use('carpaint');
+  for (const s of [1, -1]) face(k, prof.map(([x, y]) => [x, y, s * hw] as V3), [0, 0, s], body);
+  for (let i = 1; i < prof.length; i++) {
+    const [ax, ay] = prof[i], [bx, by] = prof[(i + 1) % prof.length];
+    const q: V3[] = [[ax, ay, -hw], [ax, ay, hw], [bx, by, hw], [bx, by, -hw]], n = normalOf(q, [by - ay, ax - bx, 0]);
+    k.use('carpaint');
+    face(k, q, n, i === 5 ? shade(body, 0.9) : body);
+    if (i === 2) { k.use('wire'); pane(k, q, 0.03, 0.97, 0.04, 0.96, n, 0.004, BLACK); k.use('glass'); pane(k, q, 0.05, 0.95, 0.07, 0.93, n, 0.008, GLASS); }
+  }
+  for (const s of [1, -1]) {
+    // door glass in a black surround, the step, the mirror on its arm
+    const z0 = s * (hw + 0.004), z1 = s * (hw + 0.008);
+    k.use('wire');
+    face(k, [[2.12, 1.58, z0], [3.06, 1.58, z0], [3.06, 2.4, z0], [2.12, 2.4, z0]], [0, 0, s], BLACK);
+    k.use('glass');
+    face(k, [[2.16, 1.62, z1], [3.02, 1.62, z1], [3.02, 2.36, z1], [2.16, 2.36, z1]], [0, 0, s], GLASS);
+    k.use('wire');
+    const zs = (a: number, b: number): [number, number] => (s > 0 ? [a, b] : [-b, -a]);
+    k.box(2.35, 2.95, 0.46, 0.53, ...zs(0.86, 0.99), BLACK);
+    k.box(3.04, 3.1, 1.9, 1.95, ...zs(hw, 1.2), BLACK);
+    k.box(2.98, 3.08, 1.62, 2.08, ...zs(1.17, 1.25), BLACK);
+  }
+  // --- the nose: grille, headlamps, bumper and its plate
+  const nose = (y0: number, y1: number, z: number, col: Col, off: number) =>
+    face(k, [[xf + off, y0, z], [xf + off, y0, -z], [xf + off, y1, -z], [xf + off, y1, z]], [1, 0, 0], col);
+  k.use('wire');
+  nose(1.0, 1.4, 0.52, BLACK, 0.005);
+  k.box(xf - 0.06, xf + 0.08, 0.55, fl + 0.02, -hw, hw, BLACK);
+  k.use('glass');
+  for (const s of [1, -1]) face(k, [[xf + 0.006, 0.98, s * 0.64], [xf + 0.006, 0.98, s * 0.92], [xf + 0.006, 1.17, s * 0.92], [xf + 0.006, 1.17, s * 0.64]], [1, 0, 0], lampClear);
+  const uv = plate && plateText ? plate.rect(plateText, '#f4f4f0', '#0b0b0c', 4) : undefined;
+  const plateAt = (x: number, y0: number, sgn: number) => {
+    k.use(uv ? 'sign' : 'wire');
+    const zz = sgn * 0.26;
+    face(k, [[x, y0, zz], [x, y0, -zz], [x, y0 + 0.12, -zz], [x, y0 + 0.12, zz]], [sgn, 0, 0], uv ? hex(0xffffff) : BLACK, uv ? [[uv[0], uv[1]], [uv[2], uv[1]], [uv[2], uv[3]], [uv[0], uv[3]]] : undefined);
+  };
+  plateAt(xf + 0.085, 0.62, 1);
+  // --- the chassis, the deck, the dropsides and the headboard
+  k.use('wire');
+  for (const s of [1, -1]) k.box(-3.12, x0, 0.5, 0.78, Math.min(s * 0.32, s * 0.5), Math.max(s * 0.32, s * 0.5), BLACK);
+  k.box(-xf, d.x1 + 0.1, 0.86, d.y, -L.hw, L.hw, DECK);
+  k.box(-0.95, x0 - 0.05, 0.55, 0.62, 0.98, 1.0, BLACK);
+  k.box(-0.95, x0 - 0.05, 0.55, 0.62, -1.0, -0.98, BLACK);
+  k.box(0.25, 1.15, 0.44, 0.8, -0.92, -0.56, STEEL); // the fuel tank
+  for (const s of [1, -1]) k.box(L.axles[0] - 0.56, L.axles[0] - 0.52, 0.22, 0.84, Math.min(s * 0.7, s * 1.0), Math.max(s * 0.7, s * 1.0), BLACK); // mud flaps
+  k.box(d.x1 + 0.02, d.x1 + 0.12, d.y, 2.32, -hw, hw, STEEL);
+  k.use('carpaint');
+  const side = shade(body, 0.94), rail = 1.56;
+  for (const s of [1, -1]) k.box(-xf, d.x1 + 0.02, d.y, rail, Math.min(s * 0.97, s * L.hw), Math.max(s * 0.97, s * L.hw), side);
+  k.box(-xf, -xf + 0.05, d.y, rail, -0.97, 0.97, side);
+  // --- the tail: a black bar with the lamps and the plate
+  k.use('wire');
+  k.box(-xf - 0.02, -xf + 0.1, 0.58, 0.86, -L.hw, L.hw, BLACK);
+  k.use('glass');
+  for (const s of [1, -1]) face(k, [[-xf - 0.026, 0.64, s * 0.92], [-xf - 0.026, 0.64, s * 0.6], [-xf - 0.026, 0.8, s * 0.6], [-xf - 0.026, 0.8, s * 0.92]], [-1, 0, 0], lampRed);
+  plateAt(-xf - 0.026, 0.64, -1);
+  if (bare) return;
+  for (const xw of L.axles) for (const s of [1, -1]) k.at({ x: xw, y: L.rw, z: s * (L.wheelHw + 0.01), rx: (s * Math.PI) / 2 }, () => wheel(k, L.rw));
+  k.use('contact');
+  const bx = xf + 0.3, bz = L.hw + 0.25;
   face(k, [[-bx, 0.016, -bz], [bx, 0.016, -bz], [bx, 0.016, bz], [-bx, 0.016, bz]], [0, 1, 0], [0, 0, 0], [[0, 0], [1, 0], [1, 1], [0, 1]]);
 }
 

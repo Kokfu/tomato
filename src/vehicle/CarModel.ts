@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { Kit, hex } from '../v5/kit.ts';
 import type { Buf } from '../v5/kit.ts';
-import { vehicle, vehicleWheels, wheel, kapcai, kapcaiWheel, pickupBed, KAPCAI_AXLES, KAPCAI_WHEEL } from '../v5/vehicles.ts';
+import { vehicle, vehicleWheels, wheel, kapcai, kapcaiWheel, pickupBed, lorryDeck, KAPCAI_AXLES, KAPCAI_WHEEL } from '../v5/vehicles.ts';
 import type { VehicleKind } from '../v5/vehicles.ts';
 import { START_PAINT } from './VehiclePhysics.ts';
 import type { DriveKind, VehicleBody } from './VehiclePhysics.ts';
@@ -33,6 +33,22 @@ function cargoBoxes(kit: Kit): number[] {
   for (const [row, side, h, colour] of slots) {
     const xa = x0 + 0.04 + row * (len + 0.04), za = side > 0 ? 0.02 : -wid;
     kit.box(xa, xa + len, y, y + h, za, za + wid - 0.02, hex(colour), 'y-', 0.8);
+    out.push(wire.idx.length);
+  }
+  return out;
+}
+
+/**
+ * E14: the freight on the lorry's deck, drawn the same way (the matte buffer's draw range): up to six pallets in three
+ * rows of two (sacks, crates, a strapped stack), 10 triangles each. Returns the buffer's index count with 0 to 6 shown.
+ */
+function freightBoxes(kit: Kit): number[] {
+  const { x0, x1, bw, y } = lorryDeck(), wire = kit.use('wire').bufs.get('wire')!, out = [wire.idx.length];
+  const len = (x1 - x0 - 0.2) / 3, wid = bw - 0.06;
+  const slots: [number, number, number, number][] = [[2, 1, 0.62, 0xb8a27a], [2, -1, 0.7, 0x8a6a44], [1, 1, 0.55, 0x9aa1a6], [1, -1, 0.66, 0xc9b48a], [0, 1, 0.6, 0x7d5a36], [0, -1, 0.5, 0xa88d62]];
+  for (const [row, side, h, colour] of slots) {
+    const xa = x0 + 0.05 + row * (len + 0.05), za = side > 0 ? 0.03 : -wid;
+    kit.box(xa, xa + len, y, y + h, za, za + wid - 0.03, hex(colour), 'y-', 0.8);
     out.push(wire.idx.length);
   }
   return out;
@@ -94,7 +110,7 @@ function shadowTexture(): THREE.Texture {
 }
 
 /** Body style of the kit for each kind the player can drive (the kapcai has its own builder). */
-const STYLE: Record<Exclude<DriveKind, 'kapcai'>, VehicleKind> = { hatch: 'hatch', taxi: 'saloon', pickup: 'pickup', saloon: 'saloon', suv: 'suv' };
+const STYLE: Record<Exclude<DriveKind, 'kapcai'>, VehicleKind> = { hatch: 'hatch', taxi: 'saloon', pickup: 'pickup', saloon: 'saloon', suv: 'suv', lorry: 'lorry' };
 export { START_PAINT };
 
 export class CarModel {
@@ -182,8 +198,9 @@ export class CarModel {
       const style = STYLE[kind];
       vehicle(kit, style, white, null, '', true, kind === 'taxi');
       if (kind === 'pickup') this.bed = cargoBoxes(kit);
+      else if (kind === 'lorry') this.bed = freightBoxes(kit);
       for (const [name, buf] of kit.bufs) if (buf.idx.length) add(this.body, geometry(buf), name);
-      if (kind === 'pickup') {
+      if (kind === 'pickup' || kind === 'lorry') {
         this.bedMesh = this.body.children.find((m) => (m as THREE.Mesh).material === mats.wire) as THREE.Mesh;
         this.setLoad(0);
       }
@@ -208,8 +225,8 @@ export class CarModel {
           this.wheels.push({ steer, spin, side, front: i === 1 });
         }
       });
-      blob = kind === 'pickup' ? [2.7, 6.1] : kind === 'taxi' || kind === 'saloon' ? [2.5, 5.2] : kind === 'suv' ? [2.6, 5.1] : [2.5, 4.7];
-      this.markerY = kind === 'pickup' ? 2.65 : kind === 'suv' ? 2.55 : 2.35;
+      blob = kind === 'lorry' ? [2.9, 7.4] : kind === 'pickup' ? [2.7, 6.1] : kind === 'taxi' || kind === 'saloon' ? [2.5, 5.2] : kind === 'suv' ? [2.6, 5.1] : [2.5, 4.7];
+      this.markerY = kind === 'lorry' ? 3.3 : kind === 'pickup' ? 2.65 : kind === 'suv' ? 2.55 : 2.35;
     }
 
     // Brake and reversing lamps: unlit materials over the tail-lamp glass, toggled by visibility. Hidden meshes are not
@@ -254,7 +271,7 @@ export class CarModel {
     this.mats.gold.color.setScalar(k);
   }
 
-  /** E4b: draw `units` boxes of cargo in the pickup's bed (0: an empty bed; other kinds have none). */
+  /** E4b: draw `units` boxes of cargo in the pickup's bed (0: an empty bed); E14: pallets on the lorry's deck. Others carry none. */
   setLoad(units: number): void {
     if (!this.bedMesh) return;
     const n = Math.max(0, Math.min(this.bed.length - 1, Math.round(units)));
