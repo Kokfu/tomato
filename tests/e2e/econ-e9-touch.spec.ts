@@ -21,7 +21,7 @@ const liftOne = (page: Page, lift: Pt, keep: Pt[]) => page.evaluate(({ lift, kee
   const t = mk(lift);
   t.target.dispatchEvent(new TouchEvent('touchend', { changedTouches: [t], touches: keep.map(mk), bubbles: true, cancelable: true }));
 }, { lift, keep });
-const boat = (page: Page) => k3d(page, (k) => { const b = k.play.ferry.boat; return { x: b.x, z: b.z, heading: b.heading, vf: b.vf, speed: b.speed, afloat: b.canLie(b.x, b.z, b.heading), water: k.world.collision.inWater(b.x, b.z), paid: k.play.ferry.done.length, moveX: k.input.moveX, moveY: k.input.moveY }; });
+const boat = (page: Page) => k3d(page, (k) => { const b = k.play.ferry.boat; return { blocked: b.blocked, x: b.x, z: b.z, heading: b.heading, vf: b.vf, speed: b.speed, afloat: b.canLie(b.x, b.z, b.heading), water: k.world.collision.inWater(b.x, b.z), paid: k.play.ferry.done.length, moveX: k.input.moveX, moveY: k.input.moveY }; });
 
 test.describe('E9 tambang on touch', () => {
   test('tapped aboard, steered across by the touch pedals and paid, EXIT ashore; nothing overlaps', async ({ page }) => {
@@ -62,7 +62,7 @@ test.describe('E9 tambang on touch', () => {
     await send(cdp, 'touchStart', [G]);
     await send(cdp, 'touchStart', [G, steer]);
     const pts = routeBetween(from, to);
-    let i = 0, aground = 0, offWater = 0, steps = 0, sawForward = false, sawTurn = false;
+    let i = 0, aground = 0, offWater = 0, steps = 0, sawForward = false, sawTurn = false, stuck = 0, backing = 0, backs = 0;
     const t0 = Date.now();
     for (;;) {
       const s = await boat(page);
@@ -75,7 +75,22 @@ test.describe('E9 tambang on touch', () => {
       while (i < pts.length - 1 && Math.hypot(pts[i][0] - s.x, pts[i][1] - s.z) < 7) i++;
       const left = Math.hypot(to.dock[0] - s.x, to.dock[1] - s.z);
       const want = Math.atan2(pts[i][0] - s.x, pts[i][1] - s.z) - s.heading, err = Math.atan2(Math.sin(want), Math.cos(want));
-      const target = left < 25 ? Math.max(0.6, left / 10) : 9;
+      // (as sail() does: slow for a sharp turn; pressed against a deck or the bank, let go of the gas and back off)
+      const target = left < 25 ? Math.max(0.6, left / 10) : Math.abs(err) > 0.8 ? 1.5 : 9;
+      stuck = s.blocked && s.speed < 0.3 ? stuck + 1 : 0;
+      if (stuck > 20 && backing === 0) {
+        stuck = 0; backing = 30; backs++;
+        // (every finger up through CDP, then the steering finger and the brake down again: CDP keeps its own touch list)
+        braking = false; await send(cdp, 'touchEnd', []);
+        steer = steerAt(err > 0 ? 1 : -1);
+        await send(cdp, 'touchStart', [steer]);
+        await send(cdp, 'touchStart', [steer, B]);
+      }
+      if (backing > 0) {
+        if (--backing === 0) { await send(cdp, 'touchEnd', []); await send(cdp, 'touchStart', [G]); await send(cdp, 'touchStart', [G, steer]); }
+        await frames(page, 3);
+        continue;
+      }
       const next = steerAt(-err * 2.5), brake = s.vf > target + 0.4;
       if (Math.abs(next.x - steer.x) > 2) { steer = next; await send(cdp, 'touchMove', braking ? [G, steer, B] : [G, steer]); }
       if (brake && !braking) { braking = true; await send(cdp, 'touchStart', [G, steer, B]); }
@@ -84,7 +99,7 @@ test.describe('E9 tambang on touch', () => {
     }
     await send(cdp, 'touchEnd', []);
     await k3d(page, (k) => k.setStepsPerFrame(1));
-    console.log(`  by touch: ${from.name} -> ${to.name} in ${((Date.now() - t0) / 1000).toFixed(0)} s wall clock, ${steps} decisions`);
+    console.log(`  by touch: ${from.name} -> ${to.name} in ${((Date.now() - t0) / 1000).toFixed(0)} s wall clock, ${steps} decisions, ${backs} back-offs`);
     expect(sawForward && sawTurn, 'the pedals and the pad reached the boat through Input').toBe(true);
     expect(await k3d(page, (k) => k.play.ferry.done.length), 'paid at the far jetty').toBe(1);
     expect(aground).toBe(0);
