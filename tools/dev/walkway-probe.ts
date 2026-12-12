@@ -3,7 +3,7 @@
 // Usage: node tools/dev/walkway-probe.ts [url]
 import { chromium } from '@playwright/test';
 const base = process.argv[2] ?? 'http://localhost:3000/';
-const b = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const b = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const p = await (await b.newContext({ viewport: { width: 800, height: 600 } })).newPage();
 const errs = [];
 p.on('pageerror', (e) => errs.push('PAGEERROR ' + e.message));

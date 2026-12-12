@@ -1,7 +1,7 @@
 // V8.4: mobile layout check of the GPS UI (390x844 touch) against a running server. Usage: node tools/dev/gps-mobile-check.ts <base url> <out dir>
 import { chromium } from '@playwright/test';
 const BASE = process.argv[2], OUT = process.argv[3];
-const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 });
 const page = await ctx.newPage();
 const errors: string[] = [];

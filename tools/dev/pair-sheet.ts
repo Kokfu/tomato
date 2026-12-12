@@ -9,7 +9,7 @@ const cell = +opt('cell', '420'), cols = +opt('cols', '2'), only = opt('only', '
 const files = readdirSync(before).filter((f) => f.endsWith('.jpg') && existsSync(`${after}/${f}`) && !skip.split(',').includes(f.replace('.jpg', '')) && (!only || only.split(',').includes(f.replace('.jpg', '')))).sort();
 const img = (f: string) => `<img style="width:${cell}px;display:block" src="data:image/jpeg;base64,${readFileSync(f).toString('base64')}">`;
 const html = `<body style="margin:0;background:#111;font:14px sans-serif;color:#fff"><div style="display:grid;grid-template-columns:repeat(${cols},${2 * cell + 4}px);gap:14px">${files.map((f) => `<figure style="margin:0"><figcaption style="padding:2px 4px">${f.replace('.jpg', '')} &nbsp; before | after</figcaption><div style="display:flex;gap:4px">${img(`${before}/${f}`)}${img(`${after}/${f}`)}</div></figure>`).join('')}</div></body>`;
-const browser = await chromium.launch({ channel: 'msedge' });
+const browser = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge' });
 const page = await browser.newPage({ viewport: { width: cols * (2 * cell + 4) + (cols - 1) * 14, height: 400 } });
 await page.setContent(html);
 await page.waitForTimeout(500);

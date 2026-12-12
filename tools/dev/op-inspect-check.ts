@@ -4,7 +4,7 @@
 import { chromium } from '@playwright/test';
 const out = process.argv[2];
 const base = process.argv[3] ?? 'http://localhost:3000/';
-const b = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const b = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const ctx = await b.newContext({ viewport: { width: 1600, height: 900 } });
 const p = await ctx.newPage();
 const errs: string[] = [];

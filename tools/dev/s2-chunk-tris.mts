@@ -10,7 +10,7 @@ const opt = (k: string, d: string) => rest.find((a) => a.startsWith(`--${k}=`))?
 const quality = opt('quality', 'medium'), step = +opt('step', '3');
 const range = (s: string) => s.split('..').map(Number);
 const [z0, z1] = range(opt('z', '-11..34')), [x0, x1] = range(opt('x', '-12..14'));
-const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
 await ctx.addInitScript(() => { try { if (!localStorage.getItem('k3d.character')) localStorage.setItem('k3d.character', 'man'); } catch { /* ignore */ } });
 const page = await ctx.newPage();

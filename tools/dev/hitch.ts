@@ -2,7 +2,7 @@
 import { chromium } from '@playwright/test';
 const url = process.argv[2] ?? 'http://localhost:3000/';
 const q = process.argv[3] ?? 'medium';
-const browser = await chromium.launch({ channel: 'msedge', args: process.argv[4] === 'vsync' ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-gpu-vsync', '--disable-frame-rate-limit'] });
+const browser = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge', args: process.argv[4] === 'vsync' ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] : ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--disable-gpu-vsync', '--disable-frame-rate-limit'] });
 const page = await (await browser.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
 await page.goto(url);
 await page.waitForFunction(() => (window as any).__k3d?.ready);

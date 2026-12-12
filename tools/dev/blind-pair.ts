@@ -20,7 +20,7 @@ const html = `<body style="margin:0;background:#000"><div style="display:flex;ga
 ${boxes.map((q) => `<div class="m" style="${q}"></div>`).join('')}
 <div style="position:absolute;left:6px;top:6px;color:#fff;font:bold 22px sans-serif">${i ? 'B' : 'A'}</div></div>`).join('')}</div>
 <style>.m{position:absolute;background:#000}</style></body>`;
-const browser = await chromium.launch({ channel: 'msedge' });
+const browser = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge' });
 const page = await browser.newPage({ viewport: { width: 2 * W + 8, height: 400 } });
 await page.setContent(html);
 await page.waitForTimeout(400);

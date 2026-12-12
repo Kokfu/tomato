@@ -17,7 +17,7 @@ const PLACES: [string, number, number, string[]][] = [
   ['india-street', -134.1, -110.1, []],
   ['main-bazaar', 285.5, -8.9, []],
 ];
-const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const out: Record<string, unknown> = {};
 for (const q of ['worker=0', '']) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });

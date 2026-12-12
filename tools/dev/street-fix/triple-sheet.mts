@@ -17,7 +17,7 @@ const img = (f: string, label: string) => existsSync(f)
 const strip = (name: string) => `<figure id="f-${name}" style="margin:0;display:inline-block"><figcaption style="padding:3px 6px">${name}</figcaption><div style="display:flex;gap:3px">${img(`${before}/${name}.jpg`, 'before')}${img(`${after}/${name}.jpg`, 'after')}${map[name] ? img(map[name]!, 'photo') : ''}</div></figure>`;
 const names = Object.keys(map).filter((n) => existsSync(`${after}/${n}.jpg`));
 const html = `<body style="margin:0;background:#111;font:13px sans-serif;color:#fff"><div style="display:flex;flex-direction:column;gap:10px;width:${cell * 3 + 6}px">${names.map(strip).join('')}</div></body>`;
-const browser = await chromium.launch({ channel: 'msedge' });
+const browser = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge' });
 const page = await browser.newPage({ viewport: { width: cell * 3 + 6, height: 400 } });
 await page.setContent(html);
 await page.waitForTimeout(600);

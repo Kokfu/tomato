@@ -45,7 +45,7 @@ for (let dx = -1; dx <= 1; dx++) for (let dz = -1; dz <= 1; dz++) {
 svg += areas + roads + blds + labels;
 for (const m of marks) { const [mx, mz, label] = m.replace(/^mark:/, '').split(','); svg += `<circle cx="${X(+mx)}" cy="${Z(+mz)}" r="5" fill="#d0142c"/><text x="${(+X(+mx) + 7).toFixed(1)}" y="${Z(+mz)}" fill="#d0142c" font-weight="bold">${label ?? ''}</text>`; }
 svg += '</svg>';
-const browser = await chromium.launch({ channel: 'msedge' }), page = await browser.newPage({ viewport: { width: S, height: S } });
+const browser = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge' }), page = await browser.newPage({ viewport: { width: S, height: S } });
 await page.setContent(`<body style="margin:0">${svg}</body>`);
 await page.screenshot({ path: out });
 await browser.close();

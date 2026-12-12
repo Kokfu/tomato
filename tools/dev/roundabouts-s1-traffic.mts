@@ -13,7 +13,7 @@ const only = opt('only', '').split(',').filter(Boolean).map(Number);
 const port = +opt('port', '4193'), seconds = +opt('seconds', '45'), STUCK_S = 25;
 const { preview } = await import('vite');
 const server = await preview({ build: { outDir: opt('dist', 'dist') }, preview: { port, strictPort: true } });
-const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const page = await (await browser.newContext({ viewport: { width: 960, height: 720 } })).newPage();
 const errors: string[] = [];
 page.on('pageerror', (e) => errors.push(e.message));

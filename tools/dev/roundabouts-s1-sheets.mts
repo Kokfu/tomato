@@ -14,7 +14,7 @@ const per = +opt('per', '6'), start = +opt('start', '1'), title = opt('title', '
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 const img = (f: string, tag: string) => `<div style="position:relative">${existsSync(f) ? `<img style="width:${cw}px;height:${ch}px;display:block" src="data:image/jpeg;base64,${readFileSync(f).toString('base64')}">` : `<div style="width:${cw}px;height:${ch}px">no shot</div>`}<span style="position:absolute;left:6px;top:4px;background:${tag === 'BEFORE' ? '#7a1f1f' : '#1f5e2a'};padding:1px 6px;font-size:14px">${tag}</span></div>`;
 const pages = Math.ceil(cells.length / per);
-const browser = await chromium.launch({ channel: 'msedge' });
+const browser = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge' });
 const page = await browser.newPage({ viewport: { width: cw * 4 + 6 + 8, height: 400 } });
 for (let p = 0; p < pages; p++) {
   const rows = cells.slice(p * per, (p + 1) * per).map((c) => {

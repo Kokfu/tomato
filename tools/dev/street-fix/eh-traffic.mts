@@ -7,7 +7,7 @@ import { EH_BAY, EH_LINE, EH_WIDTH } from '../../../src/world/district/eweHai.ts
 
 const opt = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
 const url = opt('url', 'http://localhost:5183/'), secs = +opt('secs', '90'), shot = opt('shot', '');
-const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const page = await (await browser.newContext({ viewport: { width: 1024, height: 768 } })).newPage();
 const host = new URL(url).host;
 await page.addInitScript(([host]) => { if (location.host !== host) return; try { localStorage.setItem('k3d.character', 'man'); } catch { /* ignore */ } }, [host] as const);

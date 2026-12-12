@@ -1,7 +1,7 @@
 // Dev utility: identify what is rendered at a screen position (raycast) from the spawn view.
 import { chromium } from '@playwright/test';
 const [nx, ny] = process.argv.slice(2).map(Number);
-const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const page = await (await browser.newContext({ viewport: { width: 1920, height: 1080 } })).newPage();
 await page.goto('http://localhost:3000/');
 await page.waitForFunction(() => (window as any).__k3d?.ready);

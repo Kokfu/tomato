@@ -24,7 +24,7 @@ for (const [i, dist] of dists.entries()) {
   });
   const port = PORT + i;
   await new Promise<void>((r) => server.listen(port, () => r()));
-  const browser = CDP ? await chromium.connectOverCDP(CDP) : await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+  const browser = CDP ? await chromium.connectOverCDP(CDP) : await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
   const ctx = CDP ? browser.contexts()[0] : await browser.newContext({ viewport: { width: 1280, height: 720 } });
   const page = await ctx.newPage();
   await page.addInitScript(([q, host]) => { if (location.host !== host) return; localStorage.setItem('k3d.quality', q); localStorage.setItem('k3d.character', 'man'); }, [QUALITY, `localhost:${port}`]);

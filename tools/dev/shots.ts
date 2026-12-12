@@ -41,7 +41,7 @@ mkdirSync(outDir, { recursive: true });
 // P0: --cdp=http://localhost:9222 shoots on an already-running Chrome (the real phone over adb: `adb reverse` for the
 // preview port, `adb forward tcp:9222 localabstract:chrome_devtools_remote`), in a new tab that is closed at the end.
 const cdp = opt('cdp', '');
-const browser = cdp ? await chromium.connectOverCDP(cdp) : await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = cdp ? await chromium.connectOverCDP(cdp) : await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const ctx = cdp ? browser.contexts()[0] : await browser.newContext({ viewport: { width: w, height: h }, hasTouch: mobile, isMobile: mobile, deviceScaleFactor: mobile ? 2 : 1 });
 const page = await ctx.newPage();
 const host = new URL(url).host;

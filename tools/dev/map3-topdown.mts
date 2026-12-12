@@ -14,7 +14,7 @@ const [x0, z0, cols, rows, L, px] = ['x0', 'z0', 'cols', 'rows', 'tile', 'px'].m
 const quality = opt('quality', 'high');
 const hostMap = opt('host-map', '');
 mkdirSync(dirname(out), { recursive: true });
-const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', ...(hostMap ? [`--host-resolver-rules=MAP ${hostMap} 104.21.43.4`] : [])] });
+const browser = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', ...(hostMap ? [`--host-resolver-rules=MAP ${hostMap} 104.21.43.4`] : [])] });
 const page = await (await browser.newContext({ viewport: { width: px, height: px } })).newPage();
 await page.addInitScript(() => { try { localStorage.setItem('k3d.character', 'man'); } catch { /* */ } });
 await page.goto(url);

@@ -9,7 +9,7 @@ const [outDir, ...rest] = process.argv.slice(2);
 const url = rest.find((a) => a.startsWith('--url='))?.slice(6) ?? 'http://localhost:5175/';
 mkdirSync(outDir, { recursive: true });
 const v1 = JSON.stringify({ v: 1, money: 12.4, earned: 42.2, delivery: 2, taxi: 3, vehicle: { kind: 'taxi', x: CAR_START.x, z: CAR_START.z, heading: CAR_START.heading, damage: 0.28, paint: 0xcc2222 } });
-const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 for (const [name, options] of [
   ['phone', { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 }],
   ['desktop', { viewport: { width: 1366, height: 768 } }],

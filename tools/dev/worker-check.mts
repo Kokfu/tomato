@@ -4,7 +4,7 @@
 import { chromium } from '@playwright/test';
 
 const url = process.argv[2] ?? 'http://localhost:3000/';
-const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 1280, height: 720 } });
 page.on('console', (m) => { if (m.type() !== 'log' && m.type() !== 'debug') console.log(`[${m.type()}]`, m.text().slice(0, 300)); });
 await page.addInitScript(() => { localStorage.setItem('k3d.character', 'man'); });

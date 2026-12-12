@@ -170,7 +170,7 @@ async function run(browser: Browser, session: string, ctxOpts: any, quality: str
 }
 
 const browser = await chromium.launch({
-  channel: 'msedge',
+  channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge',
   args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-precise-memory-info', '--enable-webgl-draft-extensions', ...(vsync ? [] : ['--disable-gpu-vsync', '--disable-frame-rate-limit'])],
 });
 const probe = await browser.newPage();

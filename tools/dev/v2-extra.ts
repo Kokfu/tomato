@@ -6,7 +6,7 @@ import { mkdirSync } from 'node:fs';
 const [outDir, ...rest] = process.argv.slice(2);
 const url = rest.find((a) => a.startsWith('--url='))?.split('=')[1] ?? 'http://localhost:3000/';
 mkdirSync(outDir, { recursive: true });
-const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const errors: string[] = [];
 
 async function open(query: string) {

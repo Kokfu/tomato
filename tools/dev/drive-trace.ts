@@ -3,7 +3,7 @@ import { chromium } from '@playwright/test';
 import { driveRoute } from '../../tests/e2e/driving-helpers.ts';
 const url = process.argv.find((a) => a.startsWith('--url='))?.slice(6) ?? 'http://localhost:3000/';
 const pts = JSON.parse(process.argv[2]) as [number, number][];
-const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 900, height: 600 } });
 await page.goto(url);
 await page.waitForFunction(() => (window as any).__k3d?.ready, null, { timeout: 90000 });

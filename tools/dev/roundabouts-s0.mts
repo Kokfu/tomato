@@ -188,7 +188,7 @@ if (mode === 'shoot') {
   const { preview } = await import('vite');
   const server = await preview({ build: { outDir: opt('dist', 'dist') }, preview: { port, strictPort: true } });
   const url = `http://localhost:${port}/?time=day&rain=off&date=2026-11-28&life=0`;
-  const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+  const browser = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
   const W = 960, H = 720;
   const page = await (await browser.newContext({ viewport: { width: W, height: H } })).newPage();
   const errors: string[] = [];
@@ -268,7 +268,7 @@ if (mode === 'sheet') {
   const img = (f: string) => (existsSync(f) ? `<img style="width:${cw}px;height:${ch}px;display:block" src="data:image/jpeg;base64,${readFileSync(f).toString('base64')}">` : `<div style="width:${cw}px;height:${ch}px">no shot</div>`);
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
   const pages = Math.ceil(list.length / per);
-  const browser = await chromium.launch({ channel: 'msedge' });
+  const browser = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge' });
   const page = await browser.newPage({ viewport: { width: cw * 4 + 2 * 3 + 14, height: 400 } });
   for (let p = 0; p < pages; p++) {
     const cells = list.slice(p * per, (p + 1) * per).map((r) => {

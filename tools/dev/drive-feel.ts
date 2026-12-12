@@ -44,7 +44,7 @@ function state(page: Page) {
 }
 
 const log: Record<string, unknown>[] = [];
-const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 try {
   const ctx = await browser.newContext({ viewport: { width: W, height: H }, ...(VIDEO ? { recordVideo: { dir: outDir, size: { width: W, height: H } } } : {}) });
   await ctx.addInitScript((q) => { try { localStorage.setItem('k3d.quality', q); } catch { /* ignore */ } }, QUALITY);

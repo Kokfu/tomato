@@ -5,7 +5,7 @@ import { chromium } from '@playwright/test';
 const args = process.argv.slice(2);
 const url = args.find((a) => a.startsWith('--url='))?.slice(6) ?? 'http://localhost:3000/';
 const [x, z, radius = 8] = args.filter((a) => !a.startsWith('--')).map(Number);
-const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const page = await browser.newPage({ viewport: { width: 900, height: 600 } });
 await page.goto(url);
 await page.waitForFunction(() => (window as any).__k3d?.ready, null, { timeout: 90000 });

@@ -18,7 +18,7 @@ const mobile = rest.includes('--mobile');
 const views: { name: string; x: number; z: number; eye: number; yaw: number; pitch: number; fov: number; peds?: [number, number, boolean, boolean][] }[] = JSON.parse(readFileSync(opt('views', '') || new URL('./street-views.json', import.meta.url), 'utf8'));
 mkdirSync(outDir, { recursive: true });
 
-const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const ctx = await browser.newContext({ viewport: { width: w, height: h }, hasTouch: mobile, isMobile: mobile, deviceScaleFactor: mobile ? 2 : 1 });
 await ctx.addInitScript(() => { try { if (!localStorage.getItem('k3d.character')) localStorage.setItem('k3d.character', 'man'); } catch { /* ignore */ } }); // N1-M1: skip the first-launch character picker
 const page = await ctx.newPage();

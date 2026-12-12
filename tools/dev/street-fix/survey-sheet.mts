@@ -13,7 +13,7 @@ const img = (f: string | null) => f && existsSync(f)
   ? `<img style="width:${cell}px;height:${h}px;object-fit:cover;display:block" src="data:image/jpeg;base64,${readFileSync(f).toString('base64')}">`
   : `<div style="width:${cell}px;height:${h}px;background:#222"></div>`;
 const names = Object.keys(map).filter((n) => existsSync(`${shots}/${n}.jpg`));
-const browser = await chromium.launch({ channel: 'msedge' });
+const browser = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge' });
 const page = await browser.newPage({ viewport: { width: cell * 4 + 6, height: 400 } });
 for (let s = 0; s * per < names.length; s++) {
   const part = names.slice(s * per, (s + 1) * per);

@@ -6,7 +6,7 @@ import { chromium } from '@playwright/test';
 const [url, viewJson, ptsJson, ...rest] = process.argv.slice(2);
 const opt = (k: string, d: string) => rest.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
 const [w, h] = opt('size', '1366x768').split('x').map(Number);
-const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const page = await (await browser.newContext({ viewport: { width: w, height: h } })).newPage();
 await page.addInitScript(() => { try { localStorage.setItem('k3d.character', 'man'); } catch { /* */ } });
 await page.goto(url);

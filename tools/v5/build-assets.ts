@@ -31,7 +31,7 @@ for (const [name, build] of models) for (const lod of [0, 1] as const) {
 
 try {
   const { chromium } = await import('@playwright/test');
-  const browser = await chromium.launch({ channel: 'msedge' });
+  const browser = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge' });
   const page = await browser.newPage();
   await page.goto(url);
   const data: Record<string, string> = await page.evaluate(async () => {

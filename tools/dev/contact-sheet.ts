@@ -10,7 +10,7 @@ const files = readdirSync(dir).filter((f) => f.endsWith('.jpg')).sort();
 const first = readFileSync(`${dir}/${files[0]}`);
 const html = `<body style="margin:0;background:#111;font:14px sans-serif;color:#fff"><div style="display:grid;grid-template-columns:repeat(${cols},${cell}px);gap:4px">${files.map((f) => `<figure style="margin:0;position:relative"><img style="width:${cell}px;display:block" src="data:image/jpeg;base64,${readFileSync(`${dir}/${f}`).toString('base64')}"><figcaption style="position:absolute;left:0;${edge}:0;background:#000b;padding:2px 6px">${f.replace('.jpg', '')}</figcaption></figure>`).join('')}</div></body>`;
 void first;
-const browser = await chromium.launch({ channel: 'msedge' });
+const browser = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge' });
 const page = await browser.newPage({ viewport: { width: cell * cols + 4 * (cols - 1), height: 400 } });
 await page.setContent(html);
 await page.waitForTimeout(500);

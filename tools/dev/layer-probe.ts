@@ -192,7 +192,7 @@ function hideLayer([L, on]: [string, boolean]): number {
   return list.length;
 }
 
-const browser = CDP ? await chromium.connectOverCDP(CDP) : await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = CDP ? await chromium.connectOverCDP(CDP) : await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const ctx = CDP ? browser.contexts()[0] : await browser.newContext(MOBILE ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 } : { viewport: { width: 1920, height: 1080 } });
 const page: Page = await ctx.newPage();
 const out: any = { dist: DIST, quality: QUALITY, query: QUERY, mobile: MOBILE, cdp: !!CDP, cpu: CPU, res: RES, when: new Date().toISOString(), views: [] };

@@ -29,7 +29,7 @@ export const BLOCK_LOOP: [number, number][] = [
   [205.6, -49.9], // back into Jalan China, stopping where the loop began
 ];
 
-const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
 const ctx = await browser.newContext({ viewport: { width: w, height: h }, ...(video ? { recordVideo: { dir: outDir, size: { width: w, height: h } } } : {}) });
 const page = await ctx.newPage();
 const errors: string[] = [];
