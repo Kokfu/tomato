@@ -14,8 +14,9 @@ to Kuching International Airport.
 - **Walk** the real street network as one of six characters, starting on the Kuching Waterfront.
 - **Drive:** take the car by Jalan China, or any parked car, kapcai motorbike, taxi or pickup placed round the city.
 - **Work:** open the phone (T) for food deliveries and taxi fares between mapped places, follow the GPS, get paid,
-  repair your vehicle. The phone opens on four apps (Jobs, Vehicles, Map, Wallet); the Wallet lists money in and out
-  by kind. Progress, and where you last stood, is saved in this browser.
+  repair your vehicle. The phone opens on up to six apps (Jobs, Vehicles, Map, Wallet, Home, Camera); the Wallet lists
+  money in and out by kind. How to earn and spend is in [Earning and spending money](#earning-and-spending-money).
+  Progress, and where you last stood, is saved in this browser.
 - **See the city live:** a passing day with lit streets at night, occasional tropical rain, traffic keeping left,
   stopping at traffic lights that change colour on the same clock, giving way on roundabouts, and walkers.
 - **Drive real Kuching roads (night 2):** kerbed roundabout islands, splitter islands and give-way lines, grass medians
@@ -84,6 +85,62 @@ note; **L** lists the flags and sends them to the project in one go. See [docs/f
 On touch devices: left joystick to move, drag anywhere else to look, pinch to zoom, **RUN** toggles running, **JUMP**
 jumps; on-screen buttons drive, sound the horn and open the phone. Key bindings live in `KEY_BINDINGS` in
 `src/player/Input.ts`.
+
+## Earning and spending money
+
+Money is game ringgit (RM). Every price, fare and tip is invented, in one file (`src/play/economy.json`); see
+[LIMITATIONS.md](LIMITATIONS.md) for what is real and what is not. Progress is saved in this browser (`k3d.save2`).
+The phone (**T**) is the hub. Its home is a grid of apps: **Jobs**, **Vehicles**, **Map**, **Wallet**, then **Home** and
+**Camera** (each with its own switch). The Wallet lists money in and out by kind, this session and in all.
+Many jobs lock until a number of jobs are done; the phone shows what each lock needs.
+
+### Earning
+
+| Source | How it works | Pay |
+|---|---|---|
+| Deliveries | Jobs app: food from a mapped restaurant to a home, shop or office, by any vehicle or on foot; a tip for arriving inside the par time | RM 3.60 + 3.10 a km |
+| Taxi fares | Jobs app, in a taxi (hired or owned) | RM 4.40 + 3.50 a km |
+| E-hail rides | Jobs app, in any car (not the kapcai); the offer shows its surge (rain, night, rush hour, near hotels and malls), fixed when shown | RM 3.50 + 2.80 a km, times x1.0 to x2.0 |
+| Kapcai express | After 5 jobs: short hot-food runs from the old town's food places, by kapcai only, for a tip inside a tight par | RM 4 + 3.00 a km, tip up to 60 % |
+| Pickup cargo | After 5 jobs: loads (1 to 4 units) from hardware shops, markets and freight yards, by pickup; knocks cost the load's condition; a dawn market run 05:00-08:00 pays x1.3 | RM 6 + 3.50 a km + RM 2 a unit |
+| Courier rounds | After 15 jobs: 3 to 5 parcels from a post office or parcel depot, dropped in any order; a round bonus if the last drop is in time | RM 4.20 a drop + 3.10 a km, bonus 25 % |
+| Airport | A car with a boot at the Arrival Hall kerb: a taxi queue at fixed zone fares; transfers from hotels to the Departure Hall, the sunset cruise and the fountain show, with a deadline | zone fares RM 15 / 24 / 33 |
+| Kuching Sentral | Buses arrive at the bus station: passengers to taman homes on the taxi meter, an airport shuttle, parcels from the bus parcel counter | meter, 30 % tip, x1.1 at dawn |
+| Tours | After 10 passenger rides at 4.5 stars: a hotel, three public landmarks, a stop in view of each | RM 6 + 1 a km + 4 a stop + 4, tip up to 30 % |
+| Regulars | A place delivered to three times offers a contract: one order each game day for five game days | delivery fare x1.1, RM 10 once at the end |
+| City calendar | Real-date events: a ride to or from a running event gets a further surge, its streets close to traffic and to your GPS, the Food Fair and crowd rides home add jobs | x1.25 on top of the surge |
+| Durian season | 1 Nov to 31 Dec: a durian load from a fruit seller or market to a home or restaurant, never a hotel; it bruises like all cargo | cargo fare |
+| Tambang ferry | On foot beside a moored tambang at one of nine mapped jetties: E (or tap the prompt) takes the helm; carry 1 to 6 passengers to a jetty across the river | RM 1.50 a passenger |
+| Time trials | Jobs app: three closed courses on named roads, entry RM 5; the course is closed to traffic while you run it | first bronze / silver / gold RM 5 / 10 / 20, a repeat gold RM 2 |
+| Photo hunt | Camera app and its viewfinder (**C** is the shutter): photograph the 27 public landmarks, each from the right distance, in view and in line of sight | RM 5 the first time; sets RM 20 once |
+| Renting out a vehicle | At a mapped car rental office, the Vehicles app rents out an owned vehicle that is not the one in use (two at most) | RM 1 to 3.50 a game day, 3 % wear a day |
+
+Skill and rating: every taxi fare and ride moves the passenger rating (4.5 to start). Below 4.0 stars the offers are
+short; every 10 clean jobs of a kind raise that kind's pay by 4 % (up to 20 %); three clean jobs in a row raise the
+tips. After the 5-km mark every kind pays two thirds a km. E-hail hot spots (bus stops in a downpour, malls at 22:00)
+send short bursts of ride requests.
+
+### Spending
+
+| Sink | How it works | Price |
+|---|---|---|
+| Hire | The vehicles parked round the city are for hire; the Jalan China hatchback is the player's own and free | RM 2 to unlock, RM 0.30 a minute driven (taxi RM 0.45) |
+| Fuel | Every vehicle has a tank and a gauge; at empty it crawls at 8 km/h. Fill up (**U** or the button) within 30 m of a mapped petrol station, or order a can by phone | a hatch tank (20 km) about RM 8; a can RM 8 plus a wait |
+| Repairs | Stopped near a mapped workshop, the Workshop button (**O**) opens its screen; elsewhere the phone calls a mobile mechanic | RM 5 + 26 x damage (kapcai x0.5, pickup and SUV x1.2); mechanic x1.5 + RM 10 |
+| Upgrades and paint | In the Workshop, for owned vehicles: engine, brakes and tyres in three tiers; eight solid colours | engine 60 / 150 / 350, brakes 40 / 100 / 220, tyres 50 / 120 / 260; paint RM 35 |
+| Dealer | Within 30 m of a mapped car or motorcycle dealer, the Dealer button (**B**) opens its stock; up to 8 vehicles owned | kapcai RM 80, hatchback 250, saloon 350, taxi 400, pickup 450, SUV 700 |
+| Home | Within 40 m of a block of flats or a terrace street, the Home app rents a room or a terrace house, or buys one; rent falls due each game day (a night slept or midnight passing), and the home gives parking, a place to sleep and where the game restarts | room RM 3, terrace house RM 5 a game day (after 21 days of rent on time), buy RM 1,400 |
+| Fines | A summons for running a red light (turns on red too) or driving against a one-way street, paid in the Wallet; it doubles once if not paid within 2 game days, and an unpaid one stops the dealer | RM 15 and RM 10 |
+
+### Switches
+
+`?econ=0` turns the whole economy off (night 2's phone and save, and night 2's fares). Each system also has its own
+switch, named for it: `hire`, `fuel`, `workshops`, `paint`, `ride`, `rating`, `hotspots`, `express`, `cargo`, `dealer`,
+`home`, `airportJobs`, `sentral`, `courier`, `photo`, `tour`, `trials`, `events`, `durian`, `regulars`, `fines`,
+`rental`, `ferry` and `services` (the places to spend on, the minimap icons and "Find the nearest..."), for example
+`?ferry=0`. Fines, rental and regulars need the Home flags. All are listed in [docs/FLAGS.md](docs/FLAGS.md).
+
+How the economy was built and measured: [docs/economy/REPORT.md](docs/economy/REPORT.md).
 
 ## Address-bar switches
 
@@ -182,6 +239,8 @@ Earlier documents:
 - [Performance measurements](docs/PERFORMANCE.md)
 - [Test results](docs/TEST_RESULTS.md)
 - [Limitations](docs/LIMITATIONS.md)
+- [Economy limitations](LIMITATIONS.md): invented prices, inferred places, simplifications
+- [Economy report](docs/economy/REPORT.md): what each economy milestone added, the measured earnings and the cost
 - [Feature flags](docs/FLAGS.md)
 - [Roadmap](docs/DEVELOPMENT_ROADMAP.md)
 
