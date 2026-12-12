@@ -68,7 +68,10 @@ median table and each arm's page size (`orientation.log` of run 23 has no sizes:
 `python` is not on this PC's PATH, so scripted edits of CRLF files went through a small node helper; a `vite preview`
 started as a background task is cut off after 30 minutes by the task limit but its node process can live on (check
 `netstat -ano` for 4190 to 4193 and stop your own by PID); shuffle blind sets until each folder has both sides (two
-seeds gave five of five on one side).
+seeds gave five of five on one side). **Phone runs drift upward in arm order** (run 23: E 22.4, 24.8, 25.2, 25.8), so keep the order on, off, off, on. The
+last two arms of run 23 also overlapped desktop builds, sheets and e2e (the PC serves the phone its chunk files); the
+drift began before that work, so nothing shows the desktop load mattered and nothing rules it out. As a precaution
+runs 24 and 25 were left alone (no desktop work while they ran).
 
 ## Left, in order
 

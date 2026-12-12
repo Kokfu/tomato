@@ -660,11 +660,16 @@ match the JSON). p95 in ms, on against off (means of two runs each), and the dif
 **No measurable change.** On the two routes that see the airport the flag reads 0.5 and 0.2 ms better, which is noise:
 G's arms are 21.6 and 22.9 on against 22.8 and 22.7 off. Triangles at most: 349 against 347 thousand on G and 121
 against 110 thousand at the kerb (K), with 64 and 51 draw calls in both arms. A's +0.6 is the stationary view within
-its arm-to-arm spread (34.5 to 36.8); E's own drift shows again (22.4 and 25.8 in the two on arms). One caveat: the
+its arm-to-arm spread (34.5 to 36.8). The driven routes drifted upward in the order the arms ran (E 22.4, 24.8, 25.2,
+25.8; F 20.9, 22.0, 22.0, 22.9; G 21.6, 22.8, 22.7, 22.9): that is drift over the run, not the flag, and the order on,
+off, off, on balances it. Frames over 50 ms: 19.5 on against 27.0 off on G, 22.0 against 27.0 on E. One caveat: the
 last two arms (off-2 from 04:25, on-2 from 04:51) ran while this PC, which serves the phone its chunk files, was
-building, shooting sheets and running e2e for `sarafix`; one arm of each side was affected alike. The raw JSON of the
-four arms (10 MB each) was moved to `D:/Projects/tomato-tmp/sf4-phone-23-json/`; the `.txt` files and `AB-RESULTS.md`
-are in the folder. The table tool is `tools/dev/street-fix/phone-ab-table.mjs`.
+building, shooting sheets and running e2e for `sarafix`. The drift began with the second arm, before that work
+started, so nothing shows that the desktop load mattered, and nothing rules it out; one arm of each side overlapped
+it. `AB-RESULTS.md` is the first session's Sonnet agent's (arms in run order, frames over 50 ms, triangles); the
+second session computed the same table from the JSON with `tools/dev/street-fix/phone-ab-table.mjs` and every row
+agrees. The raw JSON of the four arms (10 MB each) was moved by the second session to
+`D:/Projects/tomato-tmp/sf4-phone-23-json/` (the script does not remove it).
 
 ## R4-2. The Spring's main entrance, tour view 10 (`springfix`, a48d9cca)
 
