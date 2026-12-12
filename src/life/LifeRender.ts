@@ -98,7 +98,8 @@ export function vehicleGeometry(kind: number): THREE.BufferGeometry {
   return g;
 }
 
-function vehicleMaterial(): THREE.MeshLambertMaterial {
+/** The traffic's vehicle material (E9: the tambang uses it too, so its instances share the traffic's shader program). */
+export function vehicleMaterial(): THREE.MeshLambertMaterial {
   const m = new THREE.MeshLambertMaterial({ vertexColors: true });
   m.onBeforeCompile = (s) => {
     s.uniforms.uNight = ENV.uNight;

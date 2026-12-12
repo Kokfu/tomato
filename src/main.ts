@@ -233,7 +233,7 @@ async function boot(): Promise<void> {
     ? new CharacterRegistry({}, { ...(cacheMB > 0 ? { budgetBytes: cacheMB * 1024 * 1024 } : {}), stallMs: stallQ >= 200 ? stallQ : LOAD_STALL_MS })
     : new CharacterRegistry();
   /** The single rule for showing the player's body (src/player/character/visibility.ts). */
-  const syncBody = () => { player.visual.root.visible = bodyVisible({ firstPerson: tpc.firstPerson, driving: driving.active, flying: fly.active }); };
+  const syncBody = () => { player.visual.root.visible = bodyVisible({ firstPerson: tpc.firstPerson, driving: driving.active || !!play?.ferry?.active, flying: fly.active }); };
   /** CHAR-P5 (only with ?char): stage timings of the swaps, `__k3d.character.timings`. */
   const charTimings = charStart.flag ? new CharacterTimings() : null;
   // CHAR-P5 (profiling, G1c): with the check on, a program's first draw calls getProgramInfoLog/getShaderInfoLog, which wait for the GPU process
@@ -405,6 +405,8 @@ async function boot(): Promise<void> {
   };
   /** Teleports and resets act on the walking character: the car is left where it stands. */
   const leaveCar = () => {
+    // (E9: at a tambang's helm the player is put ashore at the nearest jetty first)
+    if (play?.ferry?.active) { play.ferry.leave(true); syncBody(); minimap.setDriving(false); tpc.snap(); }
     if (!driving.active) return;
     driving.exit(player, true);
     syncBody();
@@ -426,6 +428,23 @@ async function boot(): Promise<void> {
       syncBody();
       minimap.setDriving(true);
     }
+  };
+
+  /**
+   * E9: E (or the prompt) at a tambang: step ashore at the helm, take the helm on foot beside a moored one (a vehicle
+   * in reach comes first). False when the tambang has nothing to do with it.
+   */
+  const boardOrLeave = (): boolean => {
+    const f = play?.ferry;
+    if (!f) return false;
+    if (f.active) {
+      if (f.leave()) { syncBody(); tpc.yaw = f.camera.yaw; tpc.snap(); minimap.setDriving(false); }
+      return true;
+    }
+    if (!f.canBoard || driving.active || driving.canEnter(player) || play?.canTake()) return false;
+    if (tpc.firstPerson) tpc.firstPerson = false;
+    if (f.board()) { syncBody(); minimap.setDriving(true); }
+    return true;
   };
 
   const resetLocation = () => {
@@ -557,6 +576,7 @@ async function boot(): Promise<void> {
   const driveCar = () => {
     if (!spawnReady || carTrip || driving.active) return;
     if (fly.active) fly.toggle(); // back to the walking character first
+    leaveCar(); // (E9: off the tambang)
     carTrip = { t: 0 };
     syncDriveButton();
     stepCarTrip(0);
@@ -596,6 +616,7 @@ async function boot(): Promise<void> {
   const toggleView = () => {
     // The driving camera is third-person only: at the wheel V steps the chase distance (near, standard, far).
     if (driving.active) { driving.camera.cycleDistance(); return; }
+    if (play?.ferry?.active) { play.ferry.camera.cycleDistance(); return; }
     tpc.firstPerson = !tpc.firstPerson;
     syncBody();
   };
@@ -609,7 +630,7 @@ async function boot(): Promise<void> {
       syncInput();
     },
     onResetLocation: resetLocation,
-    isDriving: () => driving.active,
+    isDriving: () => driving.active || !!play?.ferry?.active,
   });
   // V8.4 GPS: destination list for the driver (G / the GPS button while driving).
   const gps = new GpsPanel({
@@ -673,6 +694,7 @@ async function boot(): Promise<void> {
         syncBody();
         tpc.snap();
         driving.camera.snap();
+        if (play?.ferry?.active) play.ferry.camera.snap(play.ferry.boat);
         // The comparison panel belongs to the inspection mode only.
         if (refPanel.open) refPanel.toggle(false);
       }
@@ -717,6 +739,7 @@ async function boot(): Promise<void> {
     if (!started || paused || mapOpen) return;
     // E gets in and out of the car; everywhere else (and in OP mode) it inspects the nearest place as before.
     if (phoneOpen) return;
+    if (!placeOpen && !fly.active && spawnReady && boardOrLeave()) return;
     if (!placeOpen && !fly.active && spawnReady && (driving.active || driving.canEnter(player) || play?.canTake())) toggleCar();
     else if (!driving.active) {
       if (!placePanel.nearShop) guide?.hint('noCar');
@@ -729,7 +752,7 @@ async function boot(): Promise<void> {
   for (const id of ['car-prompt', 'speedo-exit']) {
     document.getElementById(id)!.addEventListener('click', (e) => {
       (e.currentTarget as HTMLElement).blur();
-      if (started && !paused && !mapOpen && !placeOpen && !phoneOpen && !fly.active) toggleCar();
+      if (started && !paused && !mapOpen && !placeOpen && !phoneOpen && !fly.active && !boardOrLeave()) toggleCar();
     });
   }
 
@@ -802,7 +825,8 @@ async function boot(): Promise<void> {
     // the day and the weather stand still behind the start screen and the pause menu
     world.clockRunning = started && !paused;
     rainSound.update(dt, started && !paused ? world.weather.rain : 0);
-    world.update(dt, focus, flying ? fly.velocity : trip ? noVelocity : driving.active ? driving.velocity : player.velocity, camera);
+    const ferry = play?.ferry?.active ? play.ferry : null; // E9: at a tambang's helm
+    world.update(dt, focus, flying ? fly.velocity : trip ? noVelocity : driving.active ? driving.velocity : ferry ? ferry.velocity : player.velocity, camera);
     v5?.update(dt, rawDt, focus.x, focus.z);
     if (carTrip) stepCarTrip(dt);
 
@@ -823,20 +847,30 @@ async function boot(): Promise<void> {
     // CHAR-P5 N9 (only with ?char): player.update (the only visual.update) is skipped in the car and in OP fly mode, so a jump entered
     // mid-air left the air pose in the hidden body until ~30 frames after leaving. Settle it once on entry.
     play?.update(dt * stepsPerFrame, started && !paused && spawnReady && !flying, input.enabled);
-    const away = flying || driving.active;
+    const away = flying || driving.active || !!ferry;
     if (charStart.flag && away && !wasAway) player.visual.update(0, { speed: 0, grounded: true, vy: 0 });
     wasAway = away;
     if (flying) {
       if (!paused) {
         fly.update(dt, input);
         driving.coast(dt);
+        ferry?.coast(dt);
       }
+      ferry?.sync();
     } else if (driving.active) {
       if (!paused) for (let i = 0; i < stepsPerFrame; i++) { driving.drive(dt, input); play?.afterDrive(); }
       driving.drivingPrompt(input.enabled);
       driving.camera.update(dt, driving.car, input);
       // The walking camera keeps the same bearing, so the heading-up minimap and getting out are seamless.
       tpc.yaw = driving.camera.yaw;
+    } else if (ferry) {
+      // E9: the tambang, steered with the car's keys and touch pedals; the car stays where it was left
+      if (!paused) for (let i = 0; i < stepsPerFrame; i++) ferry.drive(dt, input);
+      ferry.sync();
+      ferry.helmHud(input.enabled);
+      driving.standing(dt, player);
+      ferry.camera.update(dt, ferry.boat, input);
+      tpc.yaw = ferry.camera.yaw;
     } else {
       if (spawnReady && !paused) for (let i = 0; i < stepsPerFrame; i++) player.update(dt, input, tpc.yaw);
       tpc.update(dt, player, input);
@@ -846,14 +880,18 @@ async function boot(): Promise<void> {
       player.position.copy(driving.position);
       player.velocity.copy(driving.velocity);
       player.heading = driving.car.heading;
+    } else if (ferry) {
+      player.position.copy(ferry.position);
+      player.velocity.copy(ferry.velocity);
+      player.heading = ferry.boat.heading;
     }
     input.endFrame();
     // V8.5: touch control set follows the controllable; held touch controls are released while menus are open.
-    mobile?.update(driving.active && !flying ? 'drive' : 'walk', input.enabled, driving.canExit);
+    mobile?.update((driving.active || ferry) && !flying ? 'drive' : 'walk', input.enabled, ferry ? ferry.canLeave : driving.canExit);
 
     // Contextual controls line. E belongs to the car when both the car and a shop are in reach.
-    const context: ControlsContext = flying ? 'fly' : driving.active ? (driving.canExit ? 'drive-stopped' : 'drive')
-      : driving.near ? 'walk-car' : placePanel.nearShop && !placeOpen ? 'walk-shop' : 'walk';
+    const context: ControlsContext = flying ? 'fly' : driving.active ? (driving.canExit ? 'drive-stopped' : 'drive') : ferry ? (ferry.canLeave ? 'boat-ashore' : 'boat')
+      : driving.near ? (play?.ferry?.canBoard && !driving.nearKind && !driving.canEnter(player) ? 'walk-boat' : 'walk-car') : placePanel.nearShop && !placeOpen ? 'walk-shop' : 'walk';
     controls.set(context);
 
     headlights.visible = driving.active;
@@ -868,7 +906,7 @@ async function boot(): Promise<void> {
       // (after the camera, the car and the traffic have moved this frame)
       world.nightLights.update(dt, camera, world.dark);
     }
-    blob.visible = quality.shadowMap === 0 && !tpc.firstPerson && !driving.active;
+    blob.visible = quality.shadowMap === 0 && !tpc.firstPerson && !driving.active && !ferry;
     if (blob.visible) blob.position.set(player.position.x, world.collision.groundAt(player.position.x, player.position.z, player.position.y).h + 0.08, player.position.z);
 
     minimap.update(dt);
@@ -883,7 +921,7 @@ async function boot(): Promise<void> {
       menu.setChunkLoading(world.chunks.progress() < 0.999);
       placePanel.update();
       driving.refreshHud();
-      if (driving.active) { /* the car reports its own obstacles */ }
+      if (driving.active || ferry) { /* the car and the tambang report their own obstacles */ }
       else if (player.blocked === 'water') menu.toast('The river blocks the way – use a bridge');
       else if (player.blocked === 'edge') menu.toast('Edge of the mapped area');
       else if (player.blocked === 'loading') menu.toast('Loading the next area…');
