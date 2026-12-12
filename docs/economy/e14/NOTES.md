@@ -1,0 +1,105 @@
+# E14 notes: lorry freight
+
+Branch `lane-e14/lorry` (worktree `.claude/worktrees/e14-lorry`), cut from `39d24f92` (the local integration tip of
+`night/city-realism-2`). A lane on boss, one session (Opus 5.5). Status: see the end of this file.
+
+The finding it answers (E8b, `docs/economy/e8/NOTES.md`): no kind paid the later rate of section 3's curve, so five hours
+of play earned RM 671 against the plan's RM 1,000-1,300, while the first hour (RM 126 against 150-200) must not rise much.
+
+## The owner's two decisions (2026-12-13: "Follow your recommendations")
+
+- **The cargo sites.** Pending (Kuching Port's Pending terminal), Senari and the Demak Laut industrial area all lie east
+  of the data box (`DATA_BBOX` ends at 110.38 E; Senari is near 110.43 E), so none can be built or driven to. A haul from
+  them is handed over where their real road comes into the map: "the road in from Pending, Jalan Pending" and "the road in
+  from Senari and Demak Laut, Jalan Bako". The places on the map that are cargo places come beside them: OSM industrial
+  land, Overture freight yards (the forwarders along Jalan Pending, the airport's cargo sheds) and factories.
+- **The pricing.** The brief asked for a price "after the car/pickup tier". That cannot reach RM 1,000 by five hours: at
+  the kapcai stage's RM 1.83 a minute kept, a lorry at RM 450 or more is not in hand before about 295 minutes, leaving no
+  time to earn with it. So a used lorry at **RM 220**, bought next after the used kapcai (in hand at 169 min), and freight
+  is allowed above the plan's 1.5x-the-median rule (planned about 2x, RM 4.3 a minute).
+
+## What a player sees (flag `freight`, on by default; off with `?econ=0` or `?freight=0`)
+
+- At about a third of the car dealers (`dealer.car.lorry` 0.35: 48 of 141), a **Lorry**, "Long and slow: carries freight
+  from the yards", RM 220, listed first (the cheapest). It is a generic light cab-over lorry with a dropside deck: a flat
+  cab with a big windscreen, a grille and lamps, mirrors, chassis rails, side guards, a fuel tank, mud flaps, a steel
+  headboard and painted dropsides; the V5 kit and its materials, no new program.
+- Driving it: about two thirds of the hatchback's pull (0-50 km/h in about 6 s), about 78 km/h flat out, longer to stop, a
+  slower and shorter lock, less grip in a bend; the chase camera sits back and up for its length. Fuel: a 30 km tank at
+  RM 0.80 a km. Repairs x1.6, upgrades x1.5. It rents out at RM 5 a game day.
+- It is too long for a home's parking place: the Vehicles app's home line says so, and "Bring it home" refuses it before
+  any fee. The street never parks or hires a lorry (none stand at the kerb; a bought one is drawn by the life renderer's
+  instanced meshes, built only once one is owned).
+- Once a lorry is owned, the Jobs app's **More work** group gains **Lorry freight** ("Port roads, yards and factories · pay
+  by the load"; the Jobs screen keeps its 7 rows on a 360x800 phone). Its screen: "Long hauls by the pallet...". Out of the
+  lorry: "Freight is hauled in your lorry: drive it." (and without one, "buy one at a car dealer").
+- Three hauls a screen: a short one (2-3 pallets), a middling one (3-5) and a long heavy one (4-6) that comes in from a port
+  road when one is in reach. Each card reads, for example, "4 pallets · every knock costs the load · 3.8 km away · 5.6 km
+  trip" and "RM 91.60 × load". Places by category and street only ("a factory, Jalan Pending", "a builders' merchant, Jalan Tun Razak"); a port
+  road by the place it comes in from.
+- At the yard: "Loaded: 4 pallets on the deck. Haul them to ...". The pallets stand on the deck (boxes at the end of the
+  matte buffer, shown by its draw range: no new mesh, material or draw call); each takes 4 % of the pull and 3.5 % of the
+  brakes. Every knock costs the load 10 % plus the blow's damage (cargo's rule), shown on the HUD line and the job card.
+- At the drop-off, for example: "Freight delivered: RM 82.40, the load 90 % whole (of RM 91.60)." Wallet **Lorry freight**; levels and
+  the streak as every kind (no tip: the par only says on time).
+
+## How it works
+
+- `tools/generate-world/build-freight.ts` -> `src/play/freightSites.json` (54 places, 2 kB): the port roads (the named
+  road's end nearest the box's edge, walked in along it to the first point that the game's own route search both reaches
+  from the city and leaves for it: 300 m in on Jalan Bako, 330 m on Jalan Pending, where the dual carriageways join), OSM
+  industrial land, building sites, builders' merchants and markets, Overture freight yards, factories, warehouses and
+  wholesalers (confidence 0.7: these categories are few, and each is moved onto a road), every place moved onto the
+  nearest road of the main network a lorry can stop on (no alley, service road or living street), one per group within
+  150 m. Three places that are not both reached from and left for the city by road are left out (one-way ends).
+- `src/play/freight.ts`: the places, the bands, the fare (`fares.freight`: RM 17 + 11 a km, tapered above 5 km as every
+  kind, + RM 6 a pallet), the offers (`freight.tries` pairs each; the drive to the yard at most 1.6x the band's reach by
+  road, + 400 m), the gate (`freightBlock`), the loaded handling (`lorryLoadedSpec`).
+- `missions.ts`: job kind `freight` (`isLoad`: cargo and freight pay their fare times the load's condition), the lorry's
+  own par (`tips.freightPar`: 40 s + 1 s per 6 m), strict reading of a saved run (whole pallets 1-6, no dawn rate, its
+  condition on the drop-off leg).
+- Save v2: `freight` appended to the job counts (an older save reads 0); the lorry is an owned vehicle like any other
+  (v1 saves never hold one). Ledger: `freight`, "Lorry freight".
+
+## The balance (tools/dev/earn-rate.ts)
+
+The simulated player is E5a's: offers from the six town places, three seeds each, at road-class speeds (the lorry at
+`LORRY_PACE` 90 % of them: an assumption, from its 0-50 time against the hatch's), a crash in five jobs, repairs at the
+lorry's factor, fuel per vehicle. The path (`progression` with `freight`): the used kapcai first, then the lorry, then
+freight alone; the taxi and the pickup are bought out of the hauls.
+
+| | before E14 (`earn-rate-before.json`) | after |
+|---|---|---|
+| freight a minute (gross / after repairs) | - | RM 4.70 / 4.56 (2.20x the 2.14 median of five) |
+| fuel a minute in the lorry | - | RM 0.37 (8 %) |
+| median haul | - | RM 91.60 for 5.6 km with a 3.8 km drive to the yard, 18 min (9-33) |
+| hauls sampled | - | 50 on all 18 screens, 18 from the port roads (15 Pending, 3 Senari and Demak Laut) |
+| minutes to the kapcai / lorry / taxi / pickup | 49 / - / 268 / 516 | 49 / 169 / 265 / 372 |
+| earned in the first hour | RM 126 | RM 126 (unchanged: nothing is bought before 49 min) |
+| earned by five hours | RM 671 | **RM 989** |
+
+The unit tests pin these (`tests/unit/econ-e14-freight.test.ts`, ±10 %); E5a's path without the lorry is still pinned at
+RM 671 in `economy-sim.test.ts`.
+
+**These were measured through the unit tests** (the same functions `earn-rate.ts` runs), because the bench lock was
+held by another session all through this turn and `earn-rate.ts` is to be run under it. The full `earn-rate.ts` run
+(`earn-rate-after.json`) is still owed.
+
+## Findings for the owner
+
+- **Freight is 2.2x the median**, above the 1.5x rule by your choice: once a lorry is owned, nothing else pays half as
+  well (pickup cargo RM 1.88 a minute, the kapcai stage RM 2.27). A player who keeps the kapcai's mix earns less; the curve's later rate
+  assumes the player hauls. Each RM 0.10 a minute of freight moves five hours by about RM 13 (measured: RM 4.70, 4.78 and 4.87 a minute gave RM 989, 999 and 1,011); say a rate and I will tune to it.
+- **The house comes earlier on the lorry's path**: after the kapcai, the lorry, the taxi and the pickup, the house
+  (RM 1,400) is bought at about 762 minutes, under the curve's 15-20 hours (900-1,200). After the kapcai alone it stays at
+  929 minutes. Raising the house's price would fix it without touching the first five hours; not done (it is E8b's
+  calibrated number).
+- **A lorry at RM 220 is cheaper than the hatchback (RM 250).** It reads as an old used lorry; the dealer lists it first.
+
+## Status
+
+- Done: the lorry kind (`aff5aca0`); freight places, job kind, offers, pay, phone, HUD, toasts, flag, save, ledger; the
+  sim's lorry stage and the balance in `economy.json`; unit tests (1004/1004); typecheck clean.
+- Owed (the bench lock was held: no e2e, preview, bench or phone allowed): `econ-e14-freight.spec.ts` (desktop-1920) and
+  `econ-e14-touch.spec.ts` (mobile-390); the pinned job-kind lists in the e3b/e4a/e4b/e11b specs; the `earn-rate.ts` run
+  under the lock; the build to `D:/Projects/tomato-builds/e14` and the A/B against the base in two alternating pairs.

@@ -12,7 +12,19 @@ import { bringHome, fitsHome } from '../../src/play/home.ts';
 import { repairFactor, upgradePrice } from '../../src/play/workshop.ts';
 import { rentPerDay } from '../../src/play/rental.ts';
 import { burn } from '../../src/play/fuel.ts';
-import { lorryLoadedSpec } from '../../src/play/freight.ts';
+import { FREIGHT_BANDS, FREIGHT_FROM, FREIGHT_TO, freightBlock, freightFare, freightPlaces, lorryLoadedSpec, makeFreightOffers } from '../../src/play/freight.ts';
+import type { FreightFile } from '../../src/play/freight.ts';
+import { FREIGHT_GROUPS, FREIGHT_LABEL, describeSite } from '../../src/play/sites.ts';
+import { JOB_KINDS, arrive, isLoad, parTime, readJob } from '../../src/play/missions.ts';
+import type { Job } from '../../src/play/missions.ts';
+import { conditionAfter } from '../../src/play/cargo.ts';
+import { levelOffer } from '../../src/play/rating.ts';
+import { INCOME, INCOME_LABEL } from '../../src/play/ledger.ts';
+import { JOB_NAMES } from '../../src/play/save2.ts';
+import { ECON_SYSTEMS, parseFlags } from '../../src/flags.ts';
+import { RouteGraph, isStoppingEdge } from '../../src/ui/Router.ts';
+import { fuelPerMinute } from '../../src/play/fuel.ts';
+import { earningRate, progression, sampleCargoOffers, sampleExpressOffers, sampleFreightOffers, sampleOffers } from '../../tools/dev/earn-rate.ts';
 import { RIDE_KINDS } from '../../src/play/rides.ts';
 import { BOOT_KINDS } from '../../src/play/airport.ts';
 import { DRIVE_TO_KIND, KIND_TO_DRIVE } from '../../src/play/parked.ts';
@@ -103,12 +115,13 @@ test('not a passenger vehicle, not on the street: no rides, no airport luggage; 
   assert.equal(Object.values(KIND).filter((k) => k === KIND.lorry).length, 1);
 });
 
-test('sold at a share of the car dealers, after the car and pickup tier in price; bought like any other kind', () => {
+test('sold at a share of the car dealers, priced as the second purchase (owner, 2026-12-13: after the used kapcai, before the taxi); bought like any other kind', () => {
   const services = parseServices(JSON.parse(readFileSync('public/data/kuching/services.json', 'utf8')));
   const cars = services.byGroup.get('car_dealer') ?? [];
   const selling = cars.filter((p) => stockAt(p).includes('lorry'));
   assert.ok(selling.length >= 10 && selling.length < cars.length, `${selling.length} of ${cars.length}`);
-  for (const k of ['hatch', 'saloon', 'taxi', 'pickup'] as const) assert.ok(buyPrice('lorry') > buyPrice(k), k);
+  const v = tuning('vehicles');
+  assert.ok(buyPrice('lorry') === v.lorry && v.lorry > v.usedKapcai && v.lorry < v.taxi && v.lorry < v.pickup, `RM ${v.lorry}`);
   const s = freshSave2();
   const r = buyAtDealer(s, selling[0], { kind: 'lorry', price: buyPrice('lorry') }, { x: 10, z: 20, heading: 1 }, 0x2f5a4a, () => true);
   assert.deepEqual(r, { ok: true, id: 'lorry-owned', price: buyPrice('lorry') });
@@ -135,4 +148,143 @@ test('too long for a home\'s parking place: "bring it home" refuses it before an
   let paid = 0;
   assert.deepEqual(bringHome(s, 'lorry-owned', null, null, (fee) => { paid += fee; return true; }), { ok: false, reason: 'tooLong' });
   assert.equal(paid, 0);
+});
+
+// ---- the places, the offers, the pay -----------------------------------------------------------------------------------
+
+const file = JSON.parse(readFileSync('src/play/freightSites.json', 'utf8')) as FreightFile;
+const places = freightPlaces(file);
+const graph = new RouteGraph(JSON.parse(readFileSync('public/data/kuching/drive-graph.json', 'utf8')));
+
+test('freightSites.json: the two port roads, yards and factories to load at; warehouses, building sites, merchants and markets to unload at', () => {
+  assert.deepEqual(file.groups, FREIGHT_GROUPS);
+  const by = (g: string) => [...places.yards, ...places.drops].filter((s) => s.group === g);
+  assert.deepEqual(by('port').map((s) => s.street).sort(), ['Jalan Bako', 'Jalan Pending']);
+  assert.deepEqual(by('port').map((s) => describeSite(s)).sort(), ['the road in from Pending, Jalan Pending', 'the road in from Senari and Demak Laut, Jalan Bako']);
+  for (const g of FREIGHT_FROM) assert.ok(by(g).length >= 2, `${g}: ${by(g).length}`);
+  for (const g of FREIGHT_TO) assert.ok(by(g).length >= 2, `${g}: ${by(g).length}`);
+  assert.ok(places.yards.length >= 20 && places.drops.length >= 20, `${places.yards.length} yards, ${places.drops.length} drops`);
+  // (each on a road of the main network, within a metre of it after rounding to whole metres; never a name but a port's)
+  for (const s of [...places.yards, ...places.drops]) {
+    assert.ok(graph.snap(s.x, s.z, 2).length, `${describeSite(s)} at ${s.x}, ${s.z}`);
+    if (s.group !== 'port') assert.equal(s.name, undefined);
+    assert.ok(describeSite(s).startsWith(FREIGHT_LABEL[s.group as keyof typeof FREIGHT_LABEL]), describeSite(s));
+  }
+});
+
+const road = (ax: number, az: number, bx: number, bz: number) => graph.route(ax, az, bx, bz, { maxSnapStart: 250, maxSnap: 160, endEdge: (e) => isStoppingEdge(graph, e) })?.length ?? null;
+test('each port road\'s hand-over point is both reached from the city and left for it (not a one-way carriageway\'s)', () => {
+  for (const p of places.yards.filter((s) => s.group === 'port')) {
+    assert.ok(road(-152, -217, p.x, p.z) !== null && road(p.x, p.z, -152, -217) !== null, describeSite(p));
+  }
+});
+
+const rng = (seed: number) => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+test('freight offers: up to three hauls, yard to drop-off, the longer the more pallets; each priced by road distance and load', () => {
+  let n = 0;
+  for (const [x, z] of [[0, 0], [2500, 800], [-500, 2000]]) for (const seed of [1, 2, 3]) {
+    const list = makeFreightOffers(places, x, z, { road, rand: rng(seed) });
+    assert.ok(list.length <= FREIGHT_BANDS.length);
+    n += list.length;
+    const used = new Set<string>();
+    list.forEach((o, i) => {
+      assert.equal(o.kind, 'freight');
+      assert.ok(FREIGHT_FROM.includes(o.from.group as never) && FREIGHT_TO.includes(o.to.group as never));
+      assert.ok(o.units! >= 1 && o.units! <= tuning('freight').maxPallets);
+      assert.equal(o.fare, freightFare(o.trip, o.units!));
+      assert.ok(o.approach <= FREIGHT_BANDS[2].near[1] * 1.6 + 400);
+      for (const s of [o.from, o.to]) { const k = `${s.x},${s.z}`; assert.ok(!used.has(k)); used.add(k); }
+      if (i > 0) assert.ok(o.units! >= list[i - 1].units! - 1);
+    });
+  }
+  assert.ok(n >= 18, `${n} offers on 9 screens`);
+});
+
+test('the fare: base + a km (tapered above 5 km as every kind) + a pallet; paid times the load\'s condition, no tip; a lorry\'s own par', () => {
+  const f = tuning('fares').freight;
+  assert.equal(freightFare(3000, 4), Math.round((f.base + f.perKm * 3 + f.perPallet * 4) * 10) / 10);
+  assert.ok(freightFare(8000, 4) < freightFare(8000, 4, false), 'tapered');
+  const offer = { id: 1, kind: 'freight' as const, from: places.yards[0], to: places.drops[0], approach: 1000, trip: 4000, units: 4, fare: freightFare(4000, 4) };
+  const job: Job = { offer, stage: 'pickup', time: 0, crashes: 0 };
+  assert.equal(arrive(job), null);
+  assert.equal(job.condition, 1);
+  job.condition = conditionAfter(1, 0.2);
+  job.time = parTime(4000, 'freight') - 1;
+  const p = arrive(job)!;
+  assert.equal(p.tip, 0);
+  assert.equal(p.total, Math.round(offer.fare * job.condition * 10) / 10);
+  assert.ok(p.onTime);
+  const fp = tuning('tips').freightPar;
+  assert.equal(parTime(4000, 'freight'), fp.seconds + 4000 / fp.metresPerSecond);
+  assert.ok(parTime(4000, 'freight') > parTime(4000), 'a lorry is given longer than a car');
+});
+
+test('a saved freight run reads back strictly: whole pallets 1 to the deck\'s most, no dawn rate, its condition on the drop-off leg', () => {
+  const offer = { id: 3, kind: 'freight' as const, from: places.yards[0], to: places.drops[1], approach: 500, trip: 3000, units: 3, fare: 60 };
+  const job = { offer, stage: 'dropoff' as const, time: 12, crashes: 1, condition: 0.8 };
+  const back = readJob(JSON.parse(JSON.stringify(job)))!;
+  assert.equal(back.offer.kind, 'freight');
+  assert.equal(back.offer.units, 3);
+  assert.equal(back.condition, 0.8);
+  assert.equal(back.offer.from.name, places.yards[0].name);
+  for (const bad of [{ units: 0 }, { units: tuning('freight').maxPallets + 1 }, { units: 2.5 }, { units: undefined }, { dawn: true }]) {
+    assert.equal(readJob(JSON.parse(JSON.stringify({ ...job, offer: { ...offer, ...bad } }))), null, JSON.stringify(bad));
+  }
+});
+
+test('freight is hauled in an owned lorry, at its wheel; the kind is counted, rated and saved as every job', () => {
+  assert.match(freightBlock(false, false), /buy one/);
+  assert.match(freightBlock(true, false), /drive it/);
+  assert.equal(freightBlock(true, true), '');
+  assert.ok(JOB_KINDS.includes('freight') && JOB_NAMES.includes('freight') && INCOME.includes('freight'));
+  assert.equal(INCOME_LABEL.freight, 'Lorry freight');
+  assert.ok(isLoad('freight') && isLoad('cargo') && !isLoad('delivery'));
+  const s = freshSave2();
+  s.jobs.freight = 4; s.clean.freight = 3;
+  const back = parseSave2(JSON.stringify(s))!;
+  assert.equal(back.jobs.freight, 4);
+  assert.equal(back.clean.freight, 3);
+  // (a save from before E14 reads none)
+  const old = JSON.parse(JSON.stringify(s));
+  delete old.jobs.freight; delete old.clean.freight;
+  assert.equal(parseSave2(JSON.stringify(old))!.jobs.freight, 0);
+  // (a skill level raises the fare as for every kind)
+  const o = { id: 1, kind: 'freight' as const, from: places.yards[0], to: places.drops[0], approach: 0, trip: 3000, units: 2, fare: 50 };
+  assert.ok(levelOffer({ ...o }, 2).fare > 50);
+});
+
+test('the flag: `freight` is one of the economy systems (`?freight=0` and `?econ=0` turn it off)', () => {
+  assert.ok((ECON_SYSTEMS as readonly string[]).includes('freight'));
+  assert.equal(parseFlags('').freight, true);
+  assert.equal(parseFlags('?freight=0').freight, false);
+  assert.equal(parseFlags('?econ=0').freight, false);
+});
+
+// ---- the balance (tools/dev/earn-rate.ts) ------------------------------------------------------------------------------
+
+const offers = sampleOffers();
+const delivery = earningRate(offers.delivery), taxi = earningRate(offers.taxi), ride = earningRate(offers.ride);
+const express = earningRate(sampleExpressOffers()), cargo = earningRate(sampleCargoOffers());
+const freightOffers = sampleFreightOffers(), freight = earningRate(freightOffers);
+const path = progression({ delivery, ride, taxi, express, cargo, freight });
+const median5 = [delivery.perMinute, taxi.perMinute, ride.perMinute, express.perMinute, cargo.perMinute].sort((a, b) => a - b)[2];
+
+test('the balance: freight pays about twice the median kind a minute (owner, 2026-12-13: above the 1.5x rule); fuel and repairs take a tenth', () => {
+  assert.ok(new Set(freightOffers.map((o) => o.screen)).size >= 15, 'most of the 18 screens have hauls');
+  // (the long heavy haul comes in from the port roads: measured 18 of 50 hauls)
+  assert.ok(freightOffers.filter((o) => o.from.group === 'port').length >= 10, 'hauls from the port roads');
+  const vs = freight.perMinute / median5;
+  assert.ok(vs >= 1.9 && vs <= 2.4, `freight ${freight.perMinute} a minute, ${vs.toFixed(2)}x the median ${median5}`);
+  const fuel = fuelPerMinute('lorry', freight.kmPerMinute), repairs = freight.perMinute - freight.perMinuteAfterRepairs;
+  assert.ok((fuel + repairs) / freight.perMinute < 0.15, `fuel ${fuel}, repairs ${repairs.toFixed(2)} a minute`);
+});
+
+test("the balance: with the lorry bought after the kapcai, five hours earn near RM 1,000 and the first hour no more than RM 150 (measured 2026-12-13: RM 989 and 126; before E14, 671 and 126)", () => {
+  assert.ok(path.minutes.kapcai < path.minutes.lorry! && path.minutes.lorry! < path.minutes.taxi && path.minutes.taxi < path.minutes.pickup, JSON.stringify(path.minutes));
+  assert.ok(path.earned.hour1 <= 150, `RM ${path.earned.hour1} in the first hour`);
+  assert.ok(Math.abs(path.earned.hour5 / 1000 - 1) <= 0.05, `RM ${path.earned.hour5} by five hours`);
+  // (pinned at the measured values ±10 %, so a tuning edit shows here)
+  assert.ok(Math.abs(path.earned.hour5 / 989 - 1) <= 0.1 && Math.abs(path.earned.hour1 / 126 - 1) <= 0.1);
+  assert.ok(path.later === path.stages.lorry, 'the hauls are the later rate');
 });

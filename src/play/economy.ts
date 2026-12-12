@@ -26,6 +26,8 @@ const SPEC = {
   fares: {
     delivery: fare, taxi: fare, ride: fare, express: fare,
     cargo: { ...fare, perLoadUnit: price, dawnFactor: factor, dawnFromHour: hour, dawnToHour: hour },
+    // (E14: lorry freight, by road distance and the pallets carried)
+    freight: { ...fare, perPallet: price },
     courier: { perDrop: price, perKm: price, roundBonus: share, dropsMin: count, dropsMax: count },
     tour: { base: price, perStop: price, stops: count },
     // (E11a: the Arrival Hall queue's fixed fare by zone, and the deadline transfers' on-time bonuses)
@@ -35,7 +37,7 @@ const SPEC = {
     // E3a: above `fromKm` of trip the rate a km falls to `rate` of itself, for every kind (owner, 2026-11-29)
     taper: { fromKm: num(0.5, 100), rate: num(0.1, 1) },
   },
-  tips: { delivery: share, taxi: share, ride: share, express: share, tour: share, airport: share, sentral: share, perCrash: share, par, expressPar: par },
+  tips: { delivery: share, taxi: share, ride: share, express: share, tour: share, airport: share, sentral: share, perCrash: share, par, expressPar: par, freightPar: par },
   // E3a: the e-hail surge (src/play/rides.ts): rain by its strength from `rainFrom`, the hours (a window may wrap past
   // midnight), near a hotel or mall within `nearM`; a ride of `shortKm` or less in the rain at most `rainShortCap`
   surge: {
@@ -75,8 +77,9 @@ const SPEC = {
     dawnNearM: num(100, 20_000), dawnTripMin: num(80, 20_000), dawnTripMax: num(80, 20_000),
   },
   // E14: lorry freight (src/play/freight.ts). A load is 1 to `maxPallets` pallets; each takes `engineLoss` of the lorry's
-  // pull and `brakeLoss` of its brakes (as cargo's units on a pickup)
-  freight: { maxPallets: num(1, 8), engineLoss: num(0, 0.15), brakeLoss: num(0, 0.15) },
+  // pull and `brakeLoss` of its brakes (as cargo's units on a pickup); a knock costs it as it costs cargo (`cargo.knock`,
+  // `perDamage`). `tries`: pairs of places tried an offer
+  freight: { maxPallets: num(1, 8), engineLoss: num(0, 0.15), brakeLoss: num(0, 0.15), tries: count },
   hotspots: {
     downpourRain: share, stopM: num(50, 10_000), stops: count, downpourSeconds: num(5, 1200), downpourTripMin: num(80, 20_000), downpourTripMax: num(80, 20_000), retrySeconds: num(0.25, 600),
     closingHour: hour, closing: factor, mallM: num(50, 20_000), malls: count, closingMin: count, closingMax: count, closingSeconds: num(5, 1200),

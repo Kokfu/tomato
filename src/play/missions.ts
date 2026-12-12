@@ -10,13 +10,16 @@ import { isClean, lowNear, nearFactor, shortOnly, streakBonus } from './rating.t
 import type { HotKind } from './hotspots.ts';
 import type { SurgeWhy } from './rides.ts';
 import type { TransferTo, Zone } from './airport.ts';
-import { CARGO_GROUPS } from './sites.ts';
+import { CARGO_GROUPS, FREIGHT_GROUPS } from './sites.ts';
 // (E6a: a courier round's pay; courier.ts uses this module's money rules too, both only when called)
 import { roundPayout } from './courier.ts';
 import type { Site } from './sites.ts';
 
-export type JobKind = 'delivery' | 'taxi' | 'ride' | 'express' | 'cargo' | 'airport' | 'sentral' | 'courier' | 'tour';
-export const JOB_KINDS: readonly JobKind[] = ['delivery', 'taxi', 'ride', 'express', 'cargo', 'airport', 'sentral', 'courier', 'tour'];
+export type JobKind = 'delivery' | 'taxi' | 'ride' | 'express' | 'cargo' | 'airport' | 'sentral' | 'courier' | 'tour' | 'freight';
+export const JOB_KINDS: readonly JobKind[] = ['delivery', 'taxi', 'ride', 'express', 'cargo', 'airport', 'sentral', 'courier', 'tour', 'freight'];
+
+/** E14: the kinds that carry a load whose condition is the pay: pickup cargo (units in the bed) and lorry freight (pallets). */
+export const isLoad = (kind: JobKind): boolean => kind === 'cargo' || kind === 'freight';
 /**
  * The kinds with a meter of their own (E11a: airport work is paid by its zone, or a transfer's own fare: airport.ts;
  * E11b: a bus passenger from Kuching Sentral by the taxi meter, or the shuttle's fixed fare: sentral.ts; E6a: a courier
@@ -52,7 +55,8 @@ export interface Offer {
   lanes?: number;
   /**
    * E4b, cargo: the load's units (1 to `cargo.maxUnits`; its pay is in `fare`), and a dawn market run (x1.3 in `fare`).
-   * E11b: `dawn` also marks a bus passenger's fare at the dawn rate (x1.2 in `fare`).
+   * E11b: `dawn` also marks a bus passenger's fare at the dawn rate (x1.2 in `fare`). E14, freight: the pallets on the
+   * lorry's deck (1 to `freight.maxPallets`), never a dawn rate.
    */
   units?: number;
   dawn?: boolean;
@@ -102,7 +106,10 @@ export interface Job {
   firstBonus?: number;
   /** E3b: braked harshly near the drop-off (the passenger's rating, rating.ts `harshBrake`). */
   harsh?: boolean;
-  /** E4b, cargo on the drop-off leg: the load's condition, 1 when loaded, lowered by every knock (cargo.ts `conditionAfter`). */
+  /**
+   * E4b, cargo (E14: and freight) on the drop-off leg: the load's condition, 1 when loaded, lowered by every knock
+   * (cargo.ts `conditionAfter`).
+   */
   condition?: number;
   /** E6a, a courier round: which of `offer.drops` have been handed over, and the one the GPS leads to now. */
   done?: boolean[];
@@ -140,6 +147,8 @@ export const FROM: Record<JobKind, readonly string[]> = {
   courier: ['courier', 'landmark'],
   // (E6c: tourists from hotels: tour.ts)
   tour: ['stay'],
+  // (E14: freight runs are offered by freight.ts, from src/play/freightSites.json's port roads, yards and factories)
+  freight: ['port', 'estate', 'yard', 'factory'],
 };
 export const TO: Record<JobKind, readonly string[]> = {
   delivery: ['stay', 'office', 'school', 'care', 'shop'], taxi: ['stay', 'sight', 'care', 'shop', 'worship', 'office', 'landmark'],
@@ -155,6 +164,8 @@ export const TO: Record<JobKind, readonly string[]> = {
   courier: ['flats', 'terrace', 'office', 'shop', 'stay', 'care', 'school'],
   // (E6c: back to the hotel, by way of the landmarks)
   tour: ['stay'],
+  // (E14: warehouses, building sites, builders' merchants, markets)
+  freight: ['warehouse', 'site', 'merchant', 'market'],
 };
 
 /**
@@ -197,7 +208,8 @@ export function fareFor(kind: MeterKind, tripMetres: number, taper = true): numb
  * its own short par (`tips.expressPar`, 15 s + 1 s per 9 m of the kapcai route).
  */
 export function parTime(tripMetres: number, kind?: JobKind): number {
-  const { seconds, metresPerSecond } = kind === 'express' ? tuning('tips').expressPar : tuning('tips').par;
+  // (E14: a lorry's own longer par, `tips.freightPar`)
+  const { seconds, metresPerSecond } = kind === 'express' ? tuning('tips').expressPar : kind === 'freight' ? tuning('tips').freightPar : tuning('tips').par;
   return seconds + Math.max(0, tripMetres) / metresPerSecond;
 }
 
@@ -235,8 +247,9 @@ function basePayout(job: Job): Omit<Payout, 'streak'> {
     const onTime = job.time <= (offer.deadline ?? Infinity), bonus = onTime ? Math.max(0, offer.bonus ?? 0) : 0;
     return { fare: offer.fare, tip: bonus, total: sen(offer.fare + bonus), onTime };
   }
-  // (E4b: a cargo run pays its fare times the load's condition, no tip; the par says only whether it was on time)
-  if (offer.kind === 'cargo') {
+  // (E4b: a cargo run pays its fare times the load's condition, no tip; the par says only whether it was on time; E14:
+  // freight likewise)
+  if (isLoad(offer.kind)) {
     const c = job.condition ?? 1, total = sen(offer.fare * Math.min(1, Math.max(0, Number.isFinite(c) ? c : 0)));
     return { fare: total, tip: 0, total, onTime: job.time <= par };
   }
@@ -263,7 +276,7 @@ function basePayout(job: Job): Omit<Payout, 'streak'> {
   const late = Math.max(0, Math.min(1, (job.time - par) / par));
   const tips = tuning('tips');
   const care = Math.max(0, 1 - tips.perCrash * job.crashes);
-  const tip = sen(offer.fare * tips[offer.kind] * (1 - late) * care);
+  const tip = sen(offer.fare * tips[offer.kind as 'delivery' | 'taxi' | 'ride' | 'express' | 'airport' | 'sentral'] * (1 - late) * care);
   return { fare: offer.fare, tip, total: sen(offer.fare + tip), onTime: job.time <= par };
 }
 
@@ -364,7 +377,7 @@ export function arrive(job: Job, streak = 0): Payout | null {
   if (job.stage === 'pickup') {
     job.stage = 'dropoff'; job.time = 0; job.crashes = 0; job.harsh = false;
     // (E4b: the load goes into the bed whole)
-    if (job.offer.kind === 'cargo') job.condition = 1;
+    if (isLoad(job.offer.kind)) job.condition = 1;
     // (E6c: the tour starts at its first stop)
     if (job.offer.kind === 'tour') { job.at = 0; job.seen = 0; job.dwell = 0; }
     return null;
@@ -385,7 +398,7 @@ export const passengers = {
 
 function savedSite(raw: unknown): Site | null {
   const s = raw as Partial<Site> | null;
-  if (!s || !s.group || !['food','stay','care','office','school','shop','worship','sight','landmark','fruit',...CARGO_GROUPS].includes(s.group)
+  if (!s || !s.group || !['food','stay','care','office','school','shop','worship','sight','landmark','fruit',...CARGO_GROUPS,...FREIGHT_GROUPS].includes(s.group)
     || typeof s.x !== 'number' || typeof s.z !== 'number' || !Number.isFinite(s.x) || !Number.isFinite(s.z)
     || Math.max(Math.abs(s.x),Math.abs(s.z)) > 100000) return null;
   return { x:s.x,z:s.z,group:s.group,name:typeof s.name === 'string' ? s.name.slice(0,120) : undefined,
@@ -404,7 +417,7 @@ export function readJob(raw: unknown): Job | null {
   // (E3a: a ride's surge is a number from 1 to the cap, and only a ride has one; its reasons are kept when known)
   const { max } = tuning('surge');
   if (offer.surge !== undefined && (offer.kind !== 'ride' || typeof offer.surge !== 'number' || !(offer.surge >= 1 && offer.surge <= max))) return null;
-  if ((offer.kind === 'ride' || offer.kind === 'express' || offer.kind === 'cargo' || offer.kind === 'courier') && (via || offer.starter || offer.soup || offer.passenger)) return null;
+  if ((offer.kind === 'ride' || offer.kind === 'express' || isLoad(offer.kind) || offer.kind === 'courier') && (via || offer.starter || offer.soup || offer.passenger)) return null;
   // (E6a: only a courier round has drops, each a place, 1 to 12 of them; which are done, and the one the GPS is on: a
   // round with every parcel handed over was paid, so it is not a job in hand)
   const courier = offer.kind === 'courier';
@@ -418,9 +431,11 @@ export function readJob(raw: unknown): Job | null {
     next = Number.isInteger(job.next) && job.next! >= 0 && job.next! < drops.length && !done[job.next!] ? job.next! : done.indexOf(false);
   }
   // (E4b: a cargo run has its load's units, whole, 1 to the most a bed takes; only a cargo run has units, or a dawn rate)
-  const units = offer.kind === 'cargo' ? offer.units : undefined;
-  if (offer.kind === 'cargo' && !(Number.isInteger(units) && units! >= 1 && units! <= tuning('cargo').maxUnits)) return null;
-  if (offer.kind !== 'cargo' && (offer.units !== undefined || (offer.dawn !== undefined && offer.kind !== 'sentral'))) return null;
+  // (E14: a freight run has its pallets, whole, 1 to the most a deck takes, and no dawn rate)
+  const units = isLoad(offer.kind) ? offer.units : undefined, most = offer.kind === 'freight' ? tuning('freight').maxPallets : tuning('cargo').maxUnits;
+  if (isLoad(offer.kind) && !(Number.isInteger(units) && units! >= 1 && units! <= most)) return null;
+  if (!isLoad(offer.kind) && offer.units !== undefined) return null;
+  if (offer.dawn !== undefined && offer.kind !== 'cargo' && offer.kind !== 'sentral') return null;
   // (E11b: only a bus passenger has a bus and the shuttle, which never has the dawn rate; only a delivery is a parcel)
   const sentral = offer.kind === 'sentral';
   if (!sentral && (offer.bus !== undefined || offer.shuttle !== undefined)) return null;
@@ -449,14 +464,14 @@ export function readJob(raw: unknown): Job | null {
   return { stage:job.stage!, time:job.time!, crashes:Math.floor(job.crashes!), firstDone:!!via && job.firstDone === true,
     ...(job.stage === 'dropoff' && job.harsh === true ? { harsh: true } : {}),
     // (E4b: the load's condition on the drop-off leg: a share, whole when none was saved)
-    ...(offer.kind === 'cargo' && job.stage === 'dropoff' ? { condition: within(job.condition, 1) ? job.condition : 1 } : {}),
+    ...(isLoad(offer.kind) && job.stage === 'dropoff' ? { condition: within(job.condition, 1) ? job.condition : 1 } : {}),
     ...(courier ? { done, next } : {}),
     ...(at !== undefined ? { at, seen, dwell: 0 } : {}),
     firstBonus: within(job.firstBonus,3) ? job.firstBonus : 0, offer:{id:0, kind:offer.kind,from,to,via:via ?? undefined,
       passenger:offer.passenger, soup:offer.soup === true, starter:offer.starter === true, priority:offer.priority,firstLeg:offer.firstLeg,
       approach:offer.approach,trip:offer.trip,fare:offer.fare, ...(level ? { level } : {}),
       ...(offer.kind === 'express' && within(offer.lanes, offer.trip) ? { lanes: offer.lanes } : {}),
-      ...(offer.kind === 'cargo' ? { units, ...(offer.dawn === true ? { dawn: true } : {}) } : {}),
+      ...(offer.kind === 'cargo' ? { units, ...(offer.dawn === true ? { dawn: true } : {}) } : offer.kind === 'freight' ? { units } : {}),
       ...(airport && offer.zone ? { zone: offer.zone } : {}),
       ...(airport && offer.transfer === undefined ? { flight: offer.flight!.slice(0, 40) } : {}),
       ...(airport && offer.transfer ? { transfer: offer.transfer, deadline: offer.deadline, bonus: offer.bonus } : {}),

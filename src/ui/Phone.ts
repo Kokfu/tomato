@@ -70,6 +70,8 @@ export interface PhoneStatus {
    * ('' outside its window), and how far the nearest parked pickup is (null: none, or no need).
    */
   cargo?: { block: string; dawn: string; pickupNear: number | null } | null;
+  /** E14: lorry freight (null with `?freight=0`, and until the player owns a lorry): why it cannot be hauled now ('' when it can). */
+  freight?: { block: string } | null;
   ride?: { block: string; /** on foot, and the player's vehicle is a car ("Walk to my vehicle") */ toCar: boolean; surge: string; /** a short ride in the rain at most this ("x1.4") */ shortCap: string; /** E3c: a burst of requests at hot spots now ("Mall closing time: 4 requests, 1:52 left"; '' for none) */ hot?: string } | null;
   /**
    * E3b (null with `?rating=0`): the passenger rating ("4.5"; `short`: below `shortBelow`, short offers only and the
@@ -222,7 +224,7 @@ function ownedSub(o: { selected: boolean; where?: string }): string {
 
 // ('home' is the phone's own home screen; the E5b Home app is 'house')
 /** The E6/E7 integration: the Jobs rows that sit on the "More work" screen when two or more are on (`Phone.grouped`). */
-const WORK = ['airport', 'sentral', 'tour', 'trials', 'regulars'] as const;
+const WORK = ['airport', 'sentral', 'tour', 'trials', 'regulars', 'freight'] as const;
 
 type Screen = 'press' | 'shops' | 'home' | JobKind | 'garage' | 'jobs' | 'map' | 'wallet' | 'find' | 'adventure' | 'passport' | 'verse' | 'nearby' | 'daily' | 'profile' | 'studies' | 'echo' | 'activities' | 'workshop' | 'dealer' | 'house' | 'camera' | 'trials' | 'work' | 'regulars';
 
@@ -283,7 +285,7 @@ export class Phone {
       // (the E6/E7 integration: a screen of the "More work" group goes back to it; that screen goes back to Jobs)
       else if (this.host.apps && (WORK as readonly string[]).includes(this.screen) && this.grouped()) this.show('work');
       else if (this.host.apps && (this.screen === 'trials' || this.screen === 'work' || this.screen === 'regulars')) this.show('jobs');
-      else if (this.host.apps && (this.screen === 'delivery' || this.screen === 'taxi' || this.screen === 'ride' || this.screen === 'express' || this.screen === 'cargo' || this.screen === 'airport' || this.screen === 'sentral' || this.screen === 'courier' || this.screen === 'tour')) this.show('jobs');
+      else if (this.host.apps && (this.screen === 'delivery' || this.screen === 'taxi' || this.screen === 'ride' || this.screen === 'express' || this.screen === 'cargo' || this.screen === 'airport' || this.screen === 'sentral' || this.screen === 'courier' || this.screen === 'tour' || this.screen === 'freight')) this.show('jobs');
       else this.show(this.screen === 'find' ? 'map' : this.screen === 'workshop' || this.screen === 'dealer' ? 'garage' : 'home');
       this.confirmHome = '';
     });
@@ -338,7 +340,7 @@ export class Phone {
   refresh(): void {
     // (not the find screen: a search may be under way on it, and nothing on it shows money or the job)
     if (!this.open || this.screen === 'find') return;
-    if (this.screen === 'delivery' || this.screen === 'taxi' || this.screen === 'ride' || this.screen === 'express' || this.screen === 'cargo' || this.screen === 'airport' || this.screen === 'sentral' || this.screen === 'courier' || this.screen === 'tour') {
+    if (this.screen === 'delivery' || this.screen === 'taxi' || this.screen === 'ride' || this.screen === 'express' || this.screen === 'cargo' || this.screen === 'airport' || this.screen === 'sentral' || this.screen === 'courier' || this.screen === 'tour' || this.screen === 'freight') {
       const status = this.host.status();
       if (!status.job) { this.money.textContent = status.money; return; }
     }
@@ -534,6 +536,8 @@ export class Phone {
       ...(st.tour ? [this.row('Tours', st.tour.line, 'ph-tour', () => this.show('tour'))] : []),
       ...(st.trials ? [this.row('Time trials', st.trials.line, 'ph-trials', () => { this.note = ''; this.show('trials'); })] : []),
       ...(st.regulars ? [this.row('Regulars', st.regulars.line, 'ph-regulars', () => { this.note = ''; this.show('regulars'); })] : []),
+      // (E14: only once a lorry is owned; tied to one vehicle, so in the group: the Jobs screen keeps its 7 rows)
+      ...(st.freight ? [this.row('Lorry freight', st.freight.block || 'Port roads, yards and factories · pay by the load', 'ph-freight', () => this.show('freight'))] : []),
     ];
   }
 
@@ -1602,7 +1606,7 @@ export class Phone {
       return;
     }
     // job offers
-    this.title.textContent = screen === 'taxi' ? 'Taxi fares' : screen === 'ride' ? 'E-hail rides' : screen === 'express' ? 'Kapcai express' : screen === 'cargo' ? 'Pickup cargo' : screen === 'airport' ? 'Airport' : screen === 'sentral' ? 'Kuching Sentral' : screen === 'courier' ? 'Courier rounds' : screen === 'tour' ? 'Tours' : 'Food delivery';
+    this.title.textContent = screen === 'taxi' ? 'Taxi fares' : screen === 'ride' ? 'E-hail rides' : screen === 'express' ? 'Kapcai express' : screen === 'cargo' ? 'Pickup cargo' : screen === 'freight' ? 'Lorry freight' : screen === 'airport' ? 'Airport' : screen === 'sentral' ? 'Kuching Sentral' : screen === 'courier' ? 'Courier rounds' : screen === 'tour' ? 'Tours' : 'Food delivery';
     // E11a: the airport's board and queue come first, whatever is in hand; the transfers are the offers below
     if (screen === 'airport') {
       const a = st.airport;
@@ -1671,6 +1675,13 @@ export class Phone {
     if (screen === 'cargo') {
       const n = el('div', 'ph-note', `${st.cargo!.dawn ? `${st.cargo!.dawn}, from the markets to restaurants. ` : ''}Pay by the load: the more units, the more pay, and every knock on the way costs the load a share of it.`);
       n.id = 'ph-cargo-note';
+      body.append(n);
+    }
+    // E14: freight is hauled in the player's own lorry
+    if (screen === 'freight' && (!st.freight || st.freight.block)) { const b = el('div', 'ph-note', st.freight?.block || 'Lorry freight is off.'); b.id = 'ph-freight-block'; body.append(b); return; }
+    if (screen === 'freight') {
+      const n = el('div', 'ph-note', 'Long hauls by the pallet: from the port roads, freight yards and factories to warehouses, building sites and markets. Every knock on the way costs the load a share of its pay.');
+      n.id = 'ph-freight-note';
       body.append(n);
     }
     if (screen === 'express') {

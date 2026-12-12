@@ -21,7 +21,8 @@ test('stock: a motorcycle dealer sells the used kapcai; every car dealer the hat
   const count: Record<string, number> = {};
   for (const p of cars) {
     const s = stockAt(p);
-    assert.equal(s[0], 'hatch', 'every car dealer has the hatchback, cheapest first');
+    // (E14: the lorry, at RM 220, comes before it where it is sold)
+    assert.ok(s.includes('hatch'), 'every car dealer has the hatchback');
     assert.ok(!s.includes('kapcai'));
     // (the same stock every time it is asked: fixed by the place)
     assert.deepEqual(stockAt({ i: p.i, group: p.group }), s);

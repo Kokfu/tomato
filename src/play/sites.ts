@@ -54,11 +54,24 @@ export const CARGO_LABEL = {
 export type CargoGroup = keyof typeof CARGO_LABEL;
 export const CARGO_GROUPS = Object.keys(CARGO_LABEL) as readonly CargoGroup[];
 
+/**
+ * E14: the places of src/play/freightSites.json (tools/generate-world/build-freight.ts) that lorry freight loads at and
+ * takes loads to (src/play/freight.ts): the roads in from the ports beyond the map, industrial land, freight yards and
+ * factories; warehouses, building sites, builders' merchants and markets. Never a name: a port road is said by the place
+ * it comes in from (`Site.name`, a port or an industrial area, not a business).
+ */
+export const FREIGHT_LABEL = {
+  port: 'the road in from', estate: 'industrial land', yard: 'a freight yard', factory: 'a factory',
+  warehouse: 'a warehouse', site: 'a building site', merchant: "a builders' merchant", market: 'a market',
+} as const;
+export type FreightGroup = keyof typeof FREIGHT_LABEL;
+export const FREIGHT_GROUPS = Object.keys(FREIGHT_LABEL) as readonly FreightGroup[];
+
 /** E12b: OSM greengrocers and Overture farmers' markets (src/play/fruitSellers.json), where durian loads come from. */
 export const FRUIT_LABEL = 'a fruit seller';
 
 /** One place a job can start or end at. `name` only for the game's landmarks; `street` when a mapped street is known. */
-export interface Site { x: number; z: number; group: Group | 'landmark' | CargoGroup | 'fruit'; name?: string; street?: string }
+export interface Site { x: number; z: number; group: Group | 'landmark' | CargoGroup | FreightGroup | 'fruit'; name?: string; street?: string }
 
 /** jobs.json: every usable place as [x, z, group index] triples in whole metres. */
 export interface JobsFile { v: 1; groups: readonly string[]; sites: number[] }
@@ -75,6 +88,8 @@ export function sitesOf(file: JobsFile): Site[] {
 /** "a restaurant, Jalan Padungan" / "Kuching Waterfront": how a job names a place. */
 export function describeSite(s: Site): string {
   if (s.group === 'landmark') return s.name ?? 'a landmark';
-  const label = s.group === 'fruit' ? FRUIT_LABEL : s.group in CARGO_LABEL ? CARGO_LABEL[s.group as CargoGroup] : GROUP_LABEL[s.group as Group];
+  // (E14: "the road in from Pending, Jalan Pending")
+  if (s.group === 'port') return `the road in from ${s.name ?? 'the port'}${s.street ? `, ${s.street}` : ''}`;
+  const label = s.group === 'fruit' ? FRUIT_LABEL : s.group in CARGO_LABEL ? CARGO_LABEL[s.group as CargoGroup] : s.group in FREIGHT_LABEL ? FREIGHT_LABEL[s.group as FreightGroup] : GROUP_LABEL[s.group as Group];
   return s.street ? `${label}, ${s.street}` : label;
 }

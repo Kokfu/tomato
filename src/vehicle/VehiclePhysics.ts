@@ -535,9 +535,10 @@ export const VEHICLE_SPECS: Record<DriveKind, VehicleSpec> = {
   saloon: { ...CAR, halfLen: 2.2, halfWid: 0.86, wheelBase: 2.57, wheelRadius: 0.3, height: 1.45, engine: 5.0, maxSpeed: 31 },
   suv: { ...CAR, halfLen: 2.15, halfWid: 0.91, wheelBase: 2.62, track: 1.56, wheelRadius: 0.35, height: 1.7, maxSpeed: 29, engine: 4.7, brake: 10, maxSteer: 0.58, steerRate: 2.25, lateralGrip: 8.0, offRoad: 1.0, offRoadV: 0.22 },
   pickup: { ...CAR, halfLen: 2.65, halfWid: 0.93, wheelBase: 3.1, track: 1.56, wheelRadius: 0.37, height: 1.8, maxSpeed: 28, engine: 4.4, brake: 9.5, maxSteer: 0.56, steerRate: 2.1, lateralGrip: 7.8, offRoad: 0.7, offRoadV: 0.16 },
-  // E14: a light cab-over lorry with a dropside deck (generic, about three tonnes): long, wide and slow to answer: half
-  // the hatchback's pull, about 80 km/h flat out, longer to stop, a slower and shorter lock and less grip in a bend, and
-  // it carries its speed (more drag and rolling resistance, more engine braking)
+  // E14: a light cab-over lorry with a dropside deck (generic, about three tonnes): long, wide and slow to answer: about
+  // two thirds of the hatchback's pull (0-50 km/h in about 6 s), about 78 km/h flat out, longer to stop, a slower and
+  // shorter lock and less grip in a bend, more rolling resistance and engine braking off the throttle; it climbs a 12 %
+  // grass bank on an empty tank (econ-e2a-fuel.test.ts)
   lorry: {
     ...CAR, halfLen: 3.3, halfWid: 1.02, wheelBase: 3.45, track: 1.66, wheelRadius: 0.4, height: 2.55, maxSpeed: 26.5, maxReverse: 4.5, engine: 3.4,
     brake: 7.6, handbrake: 4.5, rolling: 0.45, drag: 0.0015, engineBrake: 0.85, maxSteer: 0.52, steerRate: 1.7, steerReturn: 3.4, lateralGrip: 6.4,
