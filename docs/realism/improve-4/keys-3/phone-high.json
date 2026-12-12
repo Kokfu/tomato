@@ -1,0 +1,100 @@
+[
+  {
+    "sheet": "01.jpg",
+    "camera": "05-jalan-gambier",
+    "A": {
+      "carfix": 1,
+      "source": "cars/frames/phone-high/on/05-jalan-gambier.jpg",
+      "sha256": "527362818e5493ef7de1486609971e4c48efd906ef37ccf3606abe65ca95afdb"
+    },
+    "B": {
+      "carfix": 0,
+      "source": "cars/frames/phone-high/off/05-jalan-gambier.jpg",
+      "sha256": "a00ebb1728762e96eea9e5a5afbd7e59a22ac8d453795ba1dc2b904b1950a135"
+    }
+  },
+  {
+    "sheet": "02.jpg",
+    "camera": "18-saradise-a2-front",
+    "A": {
+      "carfix": 0,
+      "source": "cars/frames/phone-high/off/18-saradise-a2-front.jpg",
+      "sha256": "507d552c5e4b7bb44d876c109f3e3b344862c9cb88573163766bf052499cce85"
+    },
+    "B": {
+      "carfix": 1,
+      "source": "cars/frames/phone-high/on/18-saradise-a2-front.jpg",
+      "sha256": "85a6e22942a36a4ecb127079631eeab2988c3c0fa6fedc56c4d9bc0e271eb9f2"
+    }
+  },
+  {
+    "sheet": "03.jpg",
+    "camera": "16-the-spring-west",
+    "A": {
+      "carfix": 1,
+      "source": "cars/frames/phone-high/on/16-the-spring-west.jpg",
+      "sha256": "ecb4eb651d36816edaebafb25da2b906a2c10b24648385e98b9468ba5589502e"
+    },
+    "B": {
+      "carfix": 0,
+      "source": "cars/frames/phone-high/off/16-the-spring-west.jpg",
+      "sha256": "ae520f0ad21c295225033c41c9cb969c1d95a065e3bb167823ca47e063923e7b"
+    }
+  },
+  {
+    "sheet": "04.jpg",
+    "camera": "17-saradise-d1-plaza",
+    "A": {
+      "carfix": 0,
+      "source": "cars/frames/phone-high/off/17-saradise-d1-plaza.jpg",
+      "sha256": "873c94495ace361ecb11471ed1f1f6d10aed7c5a2c07fc466efed98f248abecb"
+    },
+    "B": {
+      "carfix": 1,
+      "source": "cars/frames/phone-high/on/17-saradise-d1-plaza.jpg",
+      "sha256": "a19db41b170c7d0fa236e0ff9133fb58940a68688e5339385f277e0f31e4e18b"
+    }
+  },
+  {
+    "sheet": "05.jpg",
+    "camera": "19-airport-kerb",
+    "A": {
+      "carfix": 0,
+      "source": "cars/frames/phone-high/off/19-airport-kerb.jpg",
+      "sha256": "b031d12d6886ad55addcfacff1d6b5f8ac70d225f23d81ba4bc2dee5ad434da5"
+    },
+    "B": {
+      "carfix": 1,
+      "source": "cars/frames/phone-high/on/19-airport-kerb.jpg",
+      "sha256": "b5cb4ed5b72df64a7f8c854609f62469e010cdf1387dc69089a91c0f1d50ef25"
+    }
+  },
+  {
+    "sheet": "06.jpg",
+    "camera": "10-the-spring",
+    "A": {
+      "carfix": 1,
+      "source": "cars/frames/phone-high/on/10-the-spring.jpg",
+      "sha256": "b4933b3d2ef8f2c9b975c32bcb1a86012b876b3791609c0a858c09d6a0a60581"
+    },
+    "B": {
+      "carfix": 0,
+      "source": "cars/frames/phone-high/off/10-the-spring.jpg",
+      "sha256": "092cbd7bb3bcbc6126e378561856c2d0de175fbd2f377e7b04013758d0ba0917"
+    }
+  },
+  {
+    "sheet": "07.jpg",
+    "camera": "gambier-close",
+    "A": {
+      "carfix": 0,
+      "source": "cars/frames/phone-high/off/gambier-close.jpg",
+      "sha256": "8751aad0c527ca8de4680155f0d5f73ea193c466e4a61371800f73f723791bc5"
+    },
+    "B": {
+      "carfix": 1,
+      "source": "cars/frames/phone-high/on/gambier-close.jpg",
+      "sha256": "3343860cb7e8344babfc7c24df8d566f16bcec150b269df9f5345cd940e007df"
+    }
+  }
+]

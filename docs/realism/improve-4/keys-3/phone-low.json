@@ -1,0 +1,100 @@
+[
+  {
+    "sheet": "01.jpg",
+    "camera": "16-the-spring-west",
+    "A": {
+      "carfix": 1,
+      "source": "cars/frames/phone-low/on/16-the-spring-west.jpg",
+      "sha256": "6be46ad26be8554ed3d63891d741c8a311e855992bf018691422fdf4c787e529"
+    },
+    "B": {
+      "carfix": 0,
+      "source": "cars/frames/phone-low/off/16-the-spring-west.jpg",
+      "sha256": "75a3732740a2250e3cd76693f0e708a0a33f286c78672aca23723cbd0a226667"
+    }
+  },
+  {
+    "sheet": "02.jpg",
+    "camera": "05-jalan-gambier",
+    "A": {
+      "carfix": 0,
+      "source": "cars/frames/phone-low/off/05-jalan-gambier.jpg",
+      "sha256": "7645c121309fff2b585883579ccfd00ec5d83fda1799b0719d4cd269da31254c"
+    },
+    "B": {
+      "carfix": 1,
+      "source": "cars/frames/phone-low/on/05-jalan-gambier.jpg",
+      "sha256": "c4a5e7405dde4628d11ac5224e035d351a361509c43fb0b0b51fc6740af0ffdf"
+    }
+  },
+  {
+    "sheet": "03.jpg",
+    "camera": "17-saradise-d1-plaza",
+    "A": {
+      "carfix": 1,
+      "source": "cars/frames/phone-low/on/17-saradise-d1-plaza.jpg",
+      "sha256": "3d9a96ae5c61d774afbb6acd0e32dc22284616a3b642227621906f137e291c36"
+    },
+    "B": {
+      "carfix": 0,
+      "source": "cars/frames/phone-low/off/17-saradise-d1-plaza.jpg",
+      "sha256": "f3f851bc0c8af62c554a81de181790be018a63471d07a74d3ccf3ea903abe9f8"
+    }
+  },
+  {
+    "sheet": "04.jpg",
+    "camera": "10-the-spring",
+    "A": {
+      "carfix": 1,
+      "source": "cars/frames/phone-low/on/10-the-spring.jpg",
+      "sha256": "ff215c0a903b79bc3850ddcee100e7cb62493885444f5b3579baef744c7bff69"
+    },
+    "B": {
+      "carfix": 0,
+      "source": "cars/frames/phone-low/off/10-the-spring.jpg",
+      "sha256": "ff215c0a903b79bc3850ddcee100e7cb62493885444f5b3579baef744c7bff69"
+    }
+  },
+  {
+    "sheet": "05.jpg",
+    "camera": "18-saradise-a2-front",
+    "A": {
+      "carfix": 0,
+      "source": "cars/frames/phone-low/off/18-saradise-a2-front.jpg",
+      "sha256": "4658f0bb19875f11efd6aed9c76648cebc96c0368a05de78c48014134377ddc8"
+    },
+    "B": {
+      "carfix": 1,
+      "source": "cars/frames/phone-low/on/18-saradise-a2-front.jpg",
+      "sha256": "530d772c98b0644b7e613738d944718d9231dc1eb8a3582a9f9e61b3f6efec63"
+    }
+  },
+  {
+    "sheet": "06.jpg",
+    "camera": "gambier-close",
+    "A": {
+      "carfix": 0,
+      "source": "cars/frames/phone-low/off/gambier-close.jpg",
+      "sha256": "eecefcf5fd27a98c8ba0ef811b547744d5afddc00dd51e95bb64d21cf6af3a0f"
+    },
+    "B": {
+      "carfix": 1,
+      "source": "cars/frames/phone-low/on/gambier-close.jpg",
+      "sha256": "afd3d31168b12e77c3139e90075741f1b6c39cb7b2baa05c46fc53e2716d5510"
+    }
+  },
+  {
+    "sheet": "07.jpg",
+    "camera": "19-airport-kerb",
+    "A": {
+      "carfix": 1,
+      "source": "cars/frames/phone-low/on/19-airport-kerb.jpg",
+      "sha256": "942bd67f4d3f7824352f38f285dab3fbb0bd7534897268088d27b9876223beae"
+    },
+    "B": {
+      "carfix": 0,
+      "source": "cars/frames/phone-low/off/19-airport-kerb.jpg",
+      "sha256": "9687f75b15cf66c42927f0aafc405e2696e7cabe95bd890f1cfdfdcfc910118f"
+    }
+  }
+]

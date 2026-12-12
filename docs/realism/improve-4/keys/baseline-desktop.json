@@ -1,0 +1,97 @@
+{
+ "10": {
+  "view": "08-kuching-mosque",
+  "A": "off",
+  "photo": null
+ },
+ "11": {
+  "view": "19-airport-kerb",
+  "A": "on",
+  "photo": null
+ },
+ "12": {
+  "view": "13-river-to-dun",
+  "A": "on",
+  "photo": null
+ },
+ "13": {
+  "view": "10-the-spring",
+  "A": "off",
+  "photo": null
+ },
+ "14": {
+  "view": "07-padungan-cat-statue",
+  "A": "off",
+  "photo": null
+ },
+ "15": {
+  "view": "04-india-street",
+  "A": "off",
+  "photo": null
+ },
+ "16": {
+  "view": "11-residential-overture",
+  "A": "on",
+  "photo": null
+ },
+ "17": {
+  "view": "14-jalan-china-control",
+  "A": "on",
+  "photo": null
+ },
+ "18": {
+  "view": "02-main-bazaar",
+  "A": "off",
+  "photo": null
+ },
+ "19": {
+  "view": "09-satok",
+  "A": "on",
+  "photo": null
+ },
+ "01": {
+  "view": "12-trunk-road-openg",
+  "A": "on",
+  "photo": null
+ },
+ "02": {
+  "view": "16-the-spring-west",
+  "A": "off",
+  "photo": null
+ },
+ "03": {
+  "view": "03-carpenter-street",
+  "A": "off",
+  "photo": null
+ },
+ "04": {
+  "view": "17-saradise-d1-plaza",
+  "A": "on",
+  "photo": null
+ },
+ "05": {
+  "view": "18-saradise-a2-front",
+  "A": "on",
+  "photo": null
+ },
+ "06": {
+  "view": "05-jalan-gambier",
+  "A": "on",
+  "photo": null
+ },
+ "07": {
+  "view": "01-waterfront",
+  "A": "on",
+  "photo": null
+ },
+ "08": {
+  "view": "06-plaza-merdeka",
+  "A": "on",
+  "photo": null
+ },
+ "09": {
+  "view": "15-vivacity",
+  "A": "on",
+  "photo": null
+ }
+}

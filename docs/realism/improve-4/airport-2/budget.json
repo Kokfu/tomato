@@ -1,0 +1,144 @@
+{
+  "camera": "19-airport-kerb",
+  "settings": {
+    "quality": "low",
+    "life": 0,
+    "adapt": 0,
+    "desktopCss": [
+      1024,
+      768
+    ],
+    "phoneCss": [
+      390,
+      844
+    ],
+    "phoneDpr": 2
+  },
+  "chunk": "-2_30",
+  "method": "Full-detail chunk geometry includes all child meshes. Submitted chunk draws count mesh onAfterRender callbacks across one animation frame on Low. View counts are renderer.info.render after warm-up.",
+  "arms": {
+    "accepted": {
+      "commit": "54859e00",
+      "airportfix": 0,
+      "bundle": "/assets/index-bMBHbvZI.js",
+      "desktop": {
+        "view": {
+          "calls": 60,
+          "tris": 133045,
+          "pos": [
+            -440,
+            19.4,
+            7858
+          ]
+        },
+        "chunk": {
+          "submittedDraws": 13,
+          "tris": 73132,
+          "meshes": 18,
+          "drawBatches": 18,
+          "missingNormals": []
+        }
+      },
+      "phone": {
+        "view": {
+          "calls": 37,
+          "tris": 89656,
+          "pos": [
+            -440,
+            19.4,
+            7858
+          ]
+        },
+        "chunk": {
+          "submittedDraws": 13,
+          "tris": 73132,
+          "meshes": 18,
+          "drawBatches": 18,
+          "missingNormals": []
+        }
+      }
+    },
+    "first": {
+      "commit": "056f8e16",
+      "airportfix": 1,
+      "bundle": "/assets/index-CImESyZb.js",
+      "desktop": {
+        "view": {
+          "calls": 60,
+          "tris": 137175,
+          "pos": [
+            -440,
+            19.4,
+            7858
+          ]
+        },
+        "chunk": {
+          "submittedDraws": 13,
+          "tris": 77262,
+          "meshes": 18,
+          "drawBatches": 18,
+          "missingNormals": []
+        }
+      },
+      "phone": {
+        "view": {
+          "calls": 37,
+          "tris": 93786,
+          "pos": [
+            -440,
+            19.4,
+            7858
+          ]
+        },
+        "chunk": {
+          "submittedDraws": 13,
+          "tris": 77262,
+          "meshes": 18,
+          "drawBatches": 18,
+          "missingNormals": []
+        }
+      }
+    },
+    "second": {
+      "commit": "54859e00",
+      "airportfix": 1,
+      "bundle": "/assets/index-bMBHbvZI.js",
+      "desktop": {
+        "view": {
+          "calls": 60,
+          "tris": 140671,
+          "pos": [
+            -440,
+            19.4,
+            7858
+          ]
+        },
+        "chunk": {
+          "submittedDraws": 13,
+          "tris": 80758,
+          "meshes": 18,
+          "drawBatches": 18,
+          "missingNormals": []
+        }
+      },
+      "phone": {
+        "view": {
+          "calls": 37,
+          "tris": 97282,
+          "pos": [
+            -440,
+            19.4,
+            7858
+          ]
+        },
+        "chunk": {
+          "submittedDraws": 13,
+          "tris": 80758,
+          "meshes": 18,
+          "drawBatches": 18,
+          "missingNormals": []
+        }
+      }
+    }
+  }
+}

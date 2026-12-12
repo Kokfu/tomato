@@ -1,3 +1,4 @@
+import { drawWestKerb } from './landmarks/airportWest.ts';
 import { pdMedianLamp } from './district/padunganStreet.ts';
 import { padangLamp } from './district/padang.ts';
 import { peHash, peLamp, peShelter } from './district/padunganEast.ts';
@@ -165,6 +166,7 @@ export function buildFurniture(data: ChunkData, ctx: BuildContext): THREE.Object
   const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE;
   const low = ctx.quality.name === 'low';
   const solid = new GeoBuf(), glow = new GlowBuf(), paint = new GeoBuf(), plates = new GeoBuf(true), pools = new GeoBuf();
+  drawWestKerb(solid, data, ctx);
   const ground = (x: number, z: number) => ctx.height.sample(ox + x, oz + z);
   for (let i = 0; i < furn.length; i += 5) {
     const x = furn[i + 1] / QUANT, z = furn[i + 2] / QUANT, a = (furn[i + 3] * Math.PI) / 180, extra = furn[i + 4];

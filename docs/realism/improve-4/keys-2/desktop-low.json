@@ -1,0 +1,28 @@
+[
+  {
+    "sheet": "01.jpg",
+    "A": {
+      "arm": "accepted",
+      "source": "airport-2/frames/accepted/desktop-low.jpg",
+      "sha256": "4ea13158b7823dc5c766400085091bf7acfd58edf27a53cb1a16c0ba4d5b7495"
+    },
+    "B": {
+      "arm": "second",
+      "source": "airport-2/frames/second/desktop-low.jpg",
+      "sha256": "e3e9963653f6073cc47b7529511a59964cf93f5b2d538058f07943cdd1292c0e"
+    }
+  },
+  {
+    "sheet": "02.jpg",
+    "A": {
+      "arm": "second",
+      "source": "airport-2/frames/second/desktop-low.jpg",
+      "sha256": "e3e9963653f6073cc47b7529511a59964cf93f5b2d538058f07943cdd1292c0e"
+    },
+    "B": {
+      "arm": "first",
+      "source": "airport-2/frames/first/desktop-low.jpg",
+      "sha256": "83ac35a05e0db5e6a4ec1d9380f529340db4dd746f9e86b5cdb2109551fe6acd"
+    }
+  }
+]

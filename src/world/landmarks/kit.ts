@@ -176,7 +176,9 @@ export function insetRing(r: number[], d: number): number[] {
  * the unit vector (ux, uz), "b" perpendicular, y absolute. Points are V3 = [a, y, b].
  */
 export class Model {
-  readonly buf = new GeoBuf();
+  readonly buf: GeoBuf;
+
+  constructor(buf = new GeoBuf()) { this.buf = buf; }
   ox = 0;
   oz = 0;
   ux = 1;
