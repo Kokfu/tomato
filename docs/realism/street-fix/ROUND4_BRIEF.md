@@ -27,7 +27,7 @@ append to PROGRESS.md after every item.**
 - Phone: adb serial `K7ENW19708002130`, adb in `D:\DevTools\platform-tools`. Phone A/Bs go to a **Sonnet subagent, one
   at a time**: `SCEN=A,C,E,F PORT=4191 OFFQ='<flag>=0' bash tools/dev/street-fix/phone-ab2.sh <dist> docs/realism/street-fix/perf-phone-<n>`
   (it pins the bench tab, waits for portrait, logs each arm's css size in `orientation.log`; four arms of about 15 to
-  20 minutes). Next free number: **24**. Leave the owner's Chrome tabs on the phone alone. If `adb devices` shows no
+  20 to 25 minutes). Next free number: **26** (24 is the Spring's, 25 Saradise's; see "Done" for which have run). Leave the owner's Chrome tabs on the phone alone. If `adb devices` shows no
   phone, write "phone A/B owed" and go on. Do not edit `tools/dev/drive-bench.ts` or `phone-bench.sh` during a run.
 - Do not save source files while an e2e run is going (the dev server reloads; even a notes file broke one run). Pass
   Playwright **spec file paths**. Known failures on the base: `m6-life:119`, `econ-e6c:37`, `econ-e11a:29`,
@@ -58,13 +58,21 @@ Useful: `tools/dev/shots.ts` (`@views.json`, `--url`, `--size`, `--mobile`, `--q
    as `perf-phone-24` once `perf-phone-23/AB-RESULTS.md` exists** (build `D:/Projects/tomato-builds/sf4-spring`,
    `OFFQ='springfix=0'`).
 
+2b. Saradise on the phone, tour views 17 and 18, `sarafix` (4cb2064c, second session): road paint on the loop roads and
+    the blocks' ground floor; blind 16 : 0 : 4, budgets met (at most +5.2 % triangles in a chunk). **Phone A/B owed
+    (A, C, E, F) as `perf-phone-25`** (build `D:/Projects/tomato-builds/sf4-sara`, `OFFQ='sarafix=0'`), after the
+    Spring's. Its weak spots (posters read as colour blocks, the arrow in view 17, blank boards) are in
+    `saradise/NOTES.md`. View 16 belongs to item 4.
+
+Second session's tools and pitfalls: `tools/dev/street-fix/phone-ab-table.mjs <dir>` prints a phone folder's p95 and
+median table and each arm's page size (`orientation.log` of run 23 has no sizes: its grep does not match the JSON);
+`python` is not on this PC's PATH, so scripted edits of CRLF files went through a small node helper; a `vite preview`
+started as a background task is cut off after 30 minutes by the task limit but its node process can live on (check
+`netstat -ano` for 4190 to 4193 and stop your own by PID); shuffle blind sets until each folder has both sides (two
+seeds gave five of five on one side).
+
 ## Left, in order
 
-2b. **Tour views 17 and 18 on the phone (Saradise), flag `sarafix`.** Diagnosis and plan are in PROGRESS.md ("Tour
-    views 16 to 18 on the phone"): road paint on the loop roads (arrows, speed hump, zebra crossing, edge line) in
-    `landmarks/saradiseParking.ts` from a pure rule in `district/saradise.ts` (`SARADISE_ROADS`, `BAY_ROADS`), then the
-    ground floor at 390 px. Cameras: 17 at x 2003, z 5940.5 looking west, 18 at x 2028, z 5796.5 looking west
-    (`tools/dev/street-fix/phone-1618-views.json`). All APPROXIMATE. View 16 belongs to item 4.
 3. **Parked cars, second try (`carfix` v2):** the old colour variety, a rounded nose, darker glass, near-camera detail;
    wheels stay in the arches; one shared mesh and atlas; watch airport chunk `-2_30` (80,758 triangles now, 89,610 with
    today's `?carfix=1`); a blind verdict on fresh shuffled sheets. Read `ASTRA_ROUND4_CARS_PROMPT.md` and

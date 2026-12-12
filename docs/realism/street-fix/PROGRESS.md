@@ -673,7 +673,7 @@ Notes, honesty table, budget and sheets: `spring/NOTES.md`, `spring/budget.json`
 - **What still reads wrong:** the mall's wall either side of the portal is one flat dark plane; the lower third of the
   phone frame is the lane's plain concrete (a mapped road); the figures in the hall are flat cut-outs.
 
-### Tour views 16 to 18 on the phone: what fills the frame (not fixed yet)
+### Tour views 16 to 18 on the phone: what fills the frame (17 and 18 fixed in R4-2b below; 16 is item 4's)
 
 Phone frames shot first, Low and High (`tools/dev/street-fix/phone-1618-views.json`):
 
@@ -689,6 +689,40 @@ Phone frames shot first, Low and High (`tools/dev/street-fix/phone-1618-views.js
   the footpath. That is priority 4's ground work (4a `verges` edges, 4c the smear), not a Spring fix: do it there and
   re-shoot view 16 as one of its cameras.
 
+## R4-2b. Saradise on the phone, tour views 17 and 18 (`sarafix`, 4cb2064c; second session)
+
+Notes, honesty, budget and sheets: `saradise/NOTES.md`, `saradise/budget.json`, `saradise/{dh,dl,ph,pl}/`,
+`saradise/blind/`, `saradise/keys/`. Flag `sarafix`, on by default, needs `saradise`; `?sarafix=0` is S3b's Saradise.
+
+- **What was fixed:** paint on the thirteen one-way loop roads (a white edge line either side, 45 straight arrows, and
+  at 27 crossing sites a yellow-barred hump followed by a zebra; the hump is paint, a car does not feel it), laid out by
+  a pure rule along each mapped way and drawn in each chunk's road-marking mesh; the four blocks' ground floor (a
+  signboard on nearly every lot in one of eight paints with no lettering, the five-foot way in shade, lit shop windows
+  with a strip light, a darker door pane and posters on the glass). The cameras did not move. Everything is
+  APPROXIMATE (no licensed photograph of Saradise exists); no name or logo was added.
+- **Blind verdict** (a Sonnet judge told nothing, 20 shuffled sheets, desktop and phone, High and Low): **new 16, old 0,
+  tie 4**; the four ties are the control view 16, which the flag does not touch. Views 17 and 18: 2.5 to 3 -> 3.5 in
+  every mode. This was the second judging: a first judge preferred an earlier build 16 : 0 : 4 too but called the arrow
+  in view 17 oversized and diagonal; the arrow was cut from 6 m to 4.5 m, the build frozen again and every sheet re-shot
+  and re-shuffled for a second judge.
+- **Budget** (Chrome): the five chunks +0.5 to +5.2 % triangles on Low (6_23 the most: 54,302 -> 57,115) and +0.3 to
+  +3.8 % on High; meshes flat (15 / 14 on Low, 22 / 21 on High); views 17 and 18 on phone Low 62 and 72 draw calls in
+  both arms.
+- **Verification** (Chrome): typecheck; unit tests 1001 of 1001 (7 new in `streetfix-saradise.test.ts`); e2e `district`,
+  `landmarks`, `shader-prep`, `opmode` (16 passed), `touch-lowprep` on mobile-390 (1 passed), `gps` (1 passed, first
+  try); production build `sf4-sara`.
+- **Found on the way:** the plan put the paint in the car park's own mesh; paint outside the road-marking mesh is hidden
+  by the road's polygon offset at a low angle (round 3's finding), so it is drawn in `RoadBuilder`'s per-road pass. The
+  unit test caught the rule's own clearance check stopping a metre short (a zebra in a back lane's mouth); fixed.
+- **Phone A/B (routes A, C, E, F): owed**, queued behind the Spring's run (`perf-phone-25`, build `sf4-sara`,
+  `OFFQ='sarafix=0'`).
+- **What still reads wrong** (the judge's words first): the posters on the glass are "placeholder colour blocks rather
+  than real signage or goods"; the arrow in view 17 is still "large" and "a graphic pasted on" (it lies on a 35 m piece
+  of road that runs 10 degrees off the camera's axis, which reads as about 45 degrees on screen from 8 m); the new edge
+  line beside the covered drain reads as a double line; the boards are blank (the block model cannot tell which lots
+  have a mapped name, so lettering could not be kept clear of them); the lower 40 % of both phone frames is still
+  asphalt between the camera's feet and the arrow.
+
 ## Round 4: state and flags awaiting the owner's approval
 
 | Flag | Default | State |
@@ -696,7 +730,8 @@ Phone frames shot first, Low and High (`tools/dev/street-fix/phone-1618-views.js
 | `airportfix` | on | merged from Astra's pass; chunk `-2_30` +10.4 %; phone A/B running (`perf-phone-23/`) |
 | `carfix` | **off** | not preferred blind (7 : 8 : 13); `?carfix=1`; a second try is priority 3 |
 | `springfix` | on | blind 8 : 0 : 8, budgets met; phone A/B owed |
+| `sarafix` | on | blind 16 : 0 : 4, budgets met (at most +5.2 % in a chunk); phone A/B owed |
 
 Commits (local, not pushed, not merged): ba3feb38 merge, cf233ffe `carfix` off, 271a183d tools read `K3D_CHANNEL`,
-a48d9cca `springfix`. Next in order: the phone A/B of `springfix`; `sarafix` (views 17, 18); priority 3 (`carfix` v2);
+a48d9cca `springfix`, 4cb2064c `sarafix`. Next in order: the phone A/Bs of `springfix` and `sarafix`; priority 3 (`carfix` v2);
 priority 4 (verges, aprons, ground); 5 signs; 6 trees; 7 and 8 the places.
