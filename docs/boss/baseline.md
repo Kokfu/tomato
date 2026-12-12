@@ -40,6 +40,22 @@ Command: `K3D_CHANNEL=chrome node tools/dev/drive-bench.ts --dist=D:/Projects/to
 
 Render ms/frame varies up to about 1.5 ms between invocations (B warm 2.82 / 4.34): treat smaller differences as noise.
 
+### Desktop at the phone run's settings (console, 2026-12-12 about 20:50-21:06)
+
+Low quality, scenarios A, C, E, one cold page per invocation (`--runs=1`), full render resolution (`--res=1`), adaptation
+off, day pinned: the phone table's settings, at 1920x1080. Two invocations; `query session` showed `>console ... Active`
+before and after. Command: `K3D_CHANNEL=chrome node tools/dev/drive-bench.ts --dist=D:/Projects/tomato-builds/baseline
+--port=4180 --quality=low --scenarios=A,C,E --runs=1 --res=1`. Raw: `D:/Projects/tomato-builds/bench-out/console-low-{1,2}.*`.
+
+| Scenario | median ms (1 / 2) | p95 ms (1 / 2) | worst ms (1 / 2) | >50 ms | render ms/frame (1 / 2) | avg draw calls | max tris (k) | peak heap MB (1 / 2) |
+|---|---|---|---|---|---|---|---|---|
+| A stationary, cold | 17.3 / 17.1 | 18.0 / 18.0 | 22.1 / 23.5 | 0 / 0 | 1.71 / 1.75 | 160 | 594 | 201 / 198 |
+| C block loop, cold | 17.2 / 17.4 | 18.1 / 18.1 | 21.0 / 21.0 | 0 / 0 | 1.60 / 1.60 | 148 | 670-672 | 146 / 147 |
+| E central loop, cold | 17.3 / 17.4 | 18.0 / 18.1 | 27.4 / 30.6 | 0 / 0 | 1.43 / 1.36 | 132-133 | 688-690 | 155 / 159 |
+
+Vsync-held as at Medium. Low draws about 40 % fewer calls and half the triangles of Medium; no hitch over 31 ms in
+either invocation. The two invocations agree within 0.1 ms render and 3 ms worst: a candidate needs more than that.
+
 ## History: the earlier runs over Remote Desktop (superseded by the console baseline above)
 
 Boss was in an active **RDP session** (`query session`: `rdp-tcp#0 Active`, console disconnected; desktop 1024x768 at
