@@ -23,6 +23,11 @@ Boss was in an active **RDP session** (`query session`: `rdp-tcp#0 Active`, cons
   RDP: disconnect the RDP client, or switch the session to the console (`tscon <id> /dest:console` as administrator,
   which ends the RDP connection), then run lane 1a's bench again. Until then, compare candidates with this build on the
   same host in the same state (alternating pairs), and only on the valid columns.
+- **Re-check at about 16:30, after the owner reported boss on its own screen:** `query session` showed the session
+  (ID 2) *Disconnected*, not on the console (console row: no user), display still 1024x768. A probe (A, cold) gave the same
+  cap: median 31.8, p95 32.2 ms. The full re-run was not made. For a valid run, `query session` must show the user's
+  session on the `console` row with state Active (run `D:\DevTools\to-console.cmd` as administrator from inside the
+  Remote Desktop session, before disconnecting).
 
 ## Desktop: `tools/dev/drive-bench.ts`, medium quality, 1920x1080, scenarios A-E, `--runs=2` (cold + warm1), two invocations
 
