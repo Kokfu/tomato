@@ -216,22 +216,23 @@ years** (open question 1). No real price is claimed; LIMITATIONS will say they a
 
 | Item | Price |
 |---|---|
-| Delivery / taxi fare | as today: RM 3 + 2.60 a km / RM 4 + 3.20 a km |
+| Delivery / taxi fare | as today: RM 3 + 2.60 a km / RM 4 + 3.20 a km (**E8b: RM 3.60 + 3.10 / 4.40 + 3.50**; `?econ=0` keeps night 2's, from `night2`) |
 | E-hail ride | RM 3.50 + 2.80 a km, x1.0 to x2.0 surge (rain up to x1.6, night x1.2, rush x1.3, near hotels and malls x1.15) |
 | Kapcai express | RM 4 + 3.00 a km, tip up to 60 % inside a par of 15 s + 1 s per 9 m |
 | Pickup cargo | RM 6 + 3.50 a km + RM 2 per load unit, times the load's condition; dawn market run x1.3 |
-| Courier round | RM 2.50 a drop + 1.50 a km, round bonus 25 % on time |
+| Courier round | RM 2.50 a drop + 1.50 a km, round bonus 25 % on time (built at RM 3.50 + 2.60 in E6a; **E8b: RM 4.20 + 3.10**) |
 | Tour (3 stops) | RM 12 + 4 a stop, tip up to 30 % |
 | Tambang crossing | RM 1.50 a passenger, 1 to 6 passengers |
 | Photo | RM 5 a landmark, RM 3 an artwork, set bonus RM 20 |
-| Time trial | entry RM 5; first bronze / silver / gold RM 10 / 20 / 40; a repeat gold RM 2 |
+| Time trial | entry RM 5; first bronze / silver / gold RM 10 / 20 / 40 (**E8b: RM 5 / 10 / 20**); a repeat gold RM 2 |
 | Fuel | per km of range: a hatch tank (20 km at RM 0.40) about RM 8, a kapcai (14 km at RM 0.20) about RM 3, a pickup (16 km at RM 0.60) about RM 10 |
-| Repair | RM 8 + 52 x damage at a workshop (kapcai x0.5, pickup x1.2); mobile mechanic x1.5 + RM 10 |
+| Repair | RM 8 + 52 x damage at a workshop (kapcai x0.5, pickup x1.2); mobile mechanic x1.5 + RM 10 (**E8b: RM 5 + 26**; `?econ=0` keeps night 2's) |
 | Upgrades (engine / brakes / tyres, tiers 1-3) | RM 60-150-350 / 40-100-220 / 50-120-260 (kapcai x0.5) |
 | Paint | RM 35 a solid colour |
 | Hire | RM 2 to unlock + RM 0.30 a minute driven (taxi RM 0.45); the meter stops when the vehicle is left |
-| Vehicles | used kapcai RM 180; pickup RM 1,100; taxi with permit RM 1,000; saloon RM 900; SUV RM 1,800 |
-| Home | a room RM 6 a game day (one parking place); a terrace house RM 10 a game day (two); buy a terrace house RM 4,500 |
+| Vehicles | used kapcai RM 180; pickup RM 1,100; taxi with permit RM 1,000; saloon RM 900; SUV RM 1,800 (**E8b: RM 80; 450; 400; 350; 700**, a hatch RM 250) |
+| Home | a room RM 6 a game day (one parking place); a terrace house RM 10 a game day (two); buy a terrace house RM 4,500 (**E8b: RM 3; 5; 1,400**) |
+| Renting out a vehicle (E8b) | a game day: kapcai RM 1, car, saloon or taxi RM 2.50, pickup or SUV RM 3.50; 3 % wear a day; two at once |
 | Fines | red light RM 15, against a one-way RM 10; doubled after two game days |
 | Clothes | RM 15 to 40 an outfit colour |
 | Road tax | RM 2 per owned vehicle per game week (7 game days, about 94 minutes of play) |
@@ -324,9 +325,9 @@ group and street index only, no names, like `jobs.json`; ~20-30 kB, fetched with
 | E12 | The city's calendar (IDEAS_ROUND2 ideas 11-12): event surges, closures and event jobs, durian runs | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | DONE | `960de403`, `1bb5ee5d`, close-out `6ce1af37`, E13 merged in `184811dc` | In two commits (E12a, E12b) on `claude/econ-e12-calendar-f5393a`, from `23bb8a2a`, then `night/city-realism-2` at `a6ca5926` (E13) merged in; local, not merged into night/city-realism-2. Bench: no measurable cost. A contract order to or from an event gets its surge; durian loads never count toward a contract. Findings for E8: Food Fair deliveries 1.10x the RM 1.90 median, rides at the fair 1.02x with the event (0.93x without), crowd rides home 1.29x, durian loads 0.76x (sellers are few: 3.9 km to the load). `docs/economy/e12/NOTES.md` |
 | E12a | Events: the event surge at the event's place, its closed streets out of routes and traffic (E7's exclusion), Food Fair deliveries and crowd rides home | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | DONE | `960de403` | Flag `events`: the icons' calendar (`calendar.ts` EVENTS) on the real date (`?date=` for tests; the automated date has none) at the game hour. A ride to or from a running event's place (400 m) is surged x1.25 more inside the x2 and rating caps ("city event"); its closed streets (drive-graph names inside the event's footprint, at the closure's hours: the countdown's four old-town streets 16:00-02:00, the Christmas parade's loop 19:00-21:00, and others) are out of every route search (new `RouteGraph.block`) and of the traffic (`Traffic.close('event:<id>')`); within 3.5 km of the Food Fair two deliveries from its stalls at x1.25 come first; in the hour after the parade, the regattas and the countdown two crowd rides home. The Food Fair publishes no closure, so the closure specs drive New Year's Eve. No new job kind, row or save field. `docs/economy/e12/NOTES.md` |
 | E12b | Durian season runs on top of E4b's cargo (hotels refuse them) | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | DONE | `1bb5ee5d` | Flag `durian`: 1 Nov-31 Dec the cargo list ends with a 3-unit durian load from a fruit seller (8 OSM greengrocers and Overture farmers' markets, `src/play/fruitSellers.json`, by category only) or a mapped market to a home or restaurant, never a hotel; priced and bruised as all cargo (a 6 m/s knock: 76 % of the fare). The automated date is in the season: `econ-e4b.spec` runs with `?durian=0`. `docs/economy/e12/NOTES.md` |
-| E8 | Fines, and the balance pass (+ rental income, balance with everything) | Sonnet Medium | TODO |  |  |
+| E8 | Fines, and the balance pass (+ rental income, balance with everything) | Sonnet Medium | DONE (E8a, E8b) |  |  |
 | E8a | *proposed split:* fines: red-light and one-way summons, paying, doubling when late, blocking a purchase | Opus 5.5 (owner's session) | DONE | branch `claude/econ-e8a-fines` | Flag `fines` (needs the Home flags): four times a second at the wheel the vehicle is snapped to the drive graph; passing a signal junction's first node while its approach has been red >= 1 s and still is, at >= 2 m/s, sends a red light summons (RM 15; a turn on red too); 20 m nose first against a one-way public street a one-way summons (RM 10); one in 20 s at most, none in a time trial or with `?life=0` (`Traffic.signalAt`, new). Toast, Wallet line and screen (Pay, Pay all), doubled once after 2 game days, the dealer refuses (and offers to pay) while one is unpaid. Save v2 `fines` gains `street`. Unit 961/963 (15 new; 2 need data-src), e2e econ-e8a 3/3 + touch 2/2, regressions 25/25 (Chrome: no Edge on this PC); bench on boss (Chrome, 3 alternating build pairs): no measurable change. `docs/economy/e8/NOTES.md` |
-| E8b | *proposed split:* renting out an owned vehicle; the balance pass over every job kind, retuning `economy.json` only | Sonnet Medium | TODO |  |  |
+| E8b | *proposed split:* renting out an owned vehicle; the balance pass over every job kind, retuning `economy.json` only | Opus 5.5 (lane 2, boss) | DONE | branch `claude/econ-e8b-rental` | Flag `rental` (needs the Home flags): a new `car_rental` group (4 offices, appended); rent out an owned vehicle (not the one in use, two at most) at an office for RM 1-3.50 a game day and 3 % wear; taken back free to a kerb. Balance pass: night 2's fares, tips and repair price moved to `economy.json` `night2` (read only with `?econ=0`; owner, 2026-12-12); delivery +20 %, taxi +10 %, courier, airport zones, repairs RM 5 + 26 (13 % of pay), vehicles about -55 %, home 3 / 5 / 1,400, medals halved, Sentral dawn x1.1. Purchases and the house now on the curve; earnings by five hours (RM 671), the shares and the loops stay findings. Unit 972/972; e2e econ-e8b 2/2 + touch 2/2; full suite 340 passed (the rest base failures or races fixed in the specs). `docs/economy/e8/NOTES.md` |
 | E9 | Tambang river ferry | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | TODO |  |  |
 | E10 | Docs and report | Sonnet Medium | TODO |  |  |
 | EM2 | Merge S3a-S4 (the rest of the south line), at the first milestone boundary after the south line reports S4 DONE | Opus 5.5 High (plan said Fable; a coordinator-started session cannot run above Opus) | DONE | (the merge-all commit, see `git log -- docs/merge-all`) | Done by the owner's "merge everything": the economy line (E1b tip `2d13e6d`) merged into the south line's tip (`f46c4c9`: S3a-S4, roundabouts S0/S1, the map grown to 1,316 chunks) as one merge commit. Only conflict: `src/flags.ts` and its test (both lines' flags kept). `services.json` regenerated on the grown map: 940 places, 24.5 kB (was 913); the new west column and north row have places. Unit 458/458, `data:validate` 11/11, build clean, full e2e 200/200 in Edge on a fresh port; spot check of the malls, Saradise, the airport, hire and minimap icons on the production build. Phone not used: EP stays open (`docs/merge-all/NOTES.md`) |
@@ -951,3 +952,15 @@ lights and one-way streets only. The questions are kept below for the record.
   against the flow, so corner cuts, junction overlaps and reversing never do. The detection numbers are in
   `economy.json` `fines` beside the prices. The lights are read from the traffic (`Traffic.signalAt`, new): with
   `?life=0` there are none, and nothing is fined.
+- 2026-12-12 E8b (owner asleep; built on the 2026-11-29 answer that renting out is allowed): a vehicle is rented out at
+  a mapped car rental office (a new `services.json` group, appended), never the one in use, two at most; the office
+  collects it wherever it stands; it pays at each game day's start and comes back 3 % worn a day; taken back free to a
+  kerb near the player. Needs the Home flags (E5b's game-day counter), as fines and regulars.
+- 2026-12-12 owner, E8b ("follow your recommendations"): night 2's delivery and taxi fares, tips and repair price move to
+  `economy.json` `night2`, read only with `?econ=0` (E0 holds), so the economy's own may be retuned; photos and medals
+  stay as they are.
+- 2026-12-12 E8b balance pass: delivery fares +20 %, taxi +10 %, courier to RM 4.20 + 3.10, airport zones 15 / 24 / 33,
+  repairs RM 5 + 26 (13 % of pay), vehicle prices (kapcai 80, hatch 250, pickup 450, taxi 400, saloon 350, SUV 700), the
+  home (room 3, house rent 5, house 1,400), the medals halved (5 / 10 / 20), Sentral's dawn x1.1, rental at half the
+  idea's prices. Purchases and repairs now meet the curve; earnings by five hours (RM 671), the shares, the two loops
+  and the photographs stay findings (`docs/economy/e8/NOTES.md`).

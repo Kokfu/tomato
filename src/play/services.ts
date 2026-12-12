@@ -16,6 +16,8 @@ export const SERVICE_GROUPS = [
   'bus_stop',
   // E4b: mapped marketplaces (also in `cargo`), where the dawn market run loads (not findable, no minimap icon)
   'market',
+  // E8b: mapped car rental offices, where an owned vehicle is rented out (findable and on the minimap with `rental` only)
+  'car_rental',
 ] as const;
 export type ServiceGroup = (typeof SERVICE_GROUPS)[number];
 
@@ -53,6 +55,7 @@ export const SERVICE_KINDS: Record<ServiceGroup, ServiceKind> = {
   mall: { group: 'mall', title: 'Shopping mall', one: 'a shopping mall', icon: '\u{1F6CD}\u{FE0F}', color: '#2874a6' },
   bus_stop: { group: 'bus_stop', title: 'Bus stop', one: 'a bus stop', icon: '\u{1F68F}', color: '#16a085' },
   market: { group: 'market', title: 'Market', one: 'a market', icon: '\u{1F96C}', color: '#b9770e' },
+  car_rental: { group: 'car_rental', title: 'Car rental office', one: 'a car rental office', icon: '\u{1F511}', color: '#2e86c1' },
 };
 
 /**

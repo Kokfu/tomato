@@ -2,7 +2,7 @@
 // rank of the bus terminal, a bus comes in ("the bus from Sibu": place names only, never a bus company) and its 2-3
 // passengers wait to be taken home to the tamans on the taxi meter; the phone's Jobs app has a Kuching Sentral row and
 // screen with the bus board; one passenger is taken home and paid the meter with the Sentral tip, in the Wallet under
-// Kuching Sentral. A bus in at 06:00 has its fares x1.2 (the dawn rate); a passenger who flies on takes the airport
+// Kuching Sentral. A bus in at 06:00 has its fares at the dawn rate (x1.1 since E8b); a passenger who flies on takes the airport
 // shuttle at its fixed fare to the Departure Hall, up on the deck. The parcel counter puts a bus parcel first among the
 // deliveries. A kapcai at the rank is refused; `?sentral=0` has none of it. No bus company appears anywhere.
 import { test, expect } from '@playwright/test';
@@ -49,7 +49,7 @@ test.describe('E11b work at Kuching Sentral', () => {
       expect(BUS_ORIGINS).toContain(m![1]);
     }
     await expect(page.locator('#ph-sentral-rule')).toContainText(`on the taxi meter, in any car with a boot; one may fly on, on the airport shuttle (${rm(ECON.fares.sentral.shuttle)} fixed, to the Departure Hall)`);
-    await expect(page.locator('#ph-sentral-rule')).toContainText('Buses in from 05:00 to 08:00: fares x1.2.');
+    await expect(page.locator('#ph-sentral-rule')).toContainText(`Buses in from 05:00 to 08:00: fares x${ECON.fares.sentral.dawnFactor}.`);
     await expect(page.locator('#phone')).toContainText('No bus passenger is waiting at the rank just now: the next bus brings more.');
     // (the countdown moves in place, a second at a time)
     const first = await page.locator('#ph-buses .ph-flight').first().textContent();
@@ -122,7 +122,7 @@ test.describe('E11b work at Kuching Sentral', () => {
     expect(issues.errors).toEqual([]);
   });
 
-  test('the dawn rate x1.2 at 06:00; the airport shuttle at its fixed fare to the Departure Hall deck; a bus parcel first among the deliveries', async ({ page }) => {
+  test('the dawn rate at 06:00; the airport shuttle at its fixed fare to the Departure Hall deck; a bus parcel first among the deliveries', async ({ page }) => {
     test.setTimeout(360_000);
     const issues = watch(page);
     await openWith(page, { 'k3d.save2': save2Rider('hatch', 10) }, './?hotspots=0');

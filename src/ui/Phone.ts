@@ -114,10 +114,13 @@ export interface PhoneHost {
   studies(): {key:string; place:string; caption:string}[];
   light():string;
   observeLight(id:string,choice:number):string;
-  fleet(): { stock:{name:string; price:number; detail:string}[]; kind:string; owned:{id:string; name:string; selected:boolean; /** E5a: where it stands ("Jalan Padungan · 340 m") */ where?:string; /** E5b: "bring it home" (null: no home, at home, or being driven) */ home?:{fee:string; value:number; ok:boolean; why:string} | null}[]; price:number|null; affordable:boolean; full?:boolean; /** E5a: vehicles are bought at dealers */ dealer?:boolean };
+  fleet(): { stock:{name:string; price:number; detail:string}[]; kind:string; owned:{id:string; name:string; selected:boolean; /** E5a: where it stands ("Jalan Padungan · 340 m") */ where?:string; /** E5b: "bring it home" (null: no home, at home, or being driven) */ home?:{fee:string; value:number; ok:boolean; why:string} | null; /** E8b: rented out (take it back), or rent it out at the office the player stands at (null: neither) */ rental?:{rented:boolean; label:string; line:string; ok:boolean; why:string} | null}[]; price:number|null; affordable:boolean; full?:boolean; /** E5a: vehicles are bought at dealers */ dealer?:boolean };
   locateOwned(id:string):void;
   /** Street cars: bring an owned vehicle to a kerb near the player; returns what to say. */
   callOwned(id:string):string;
+  /** E8b: rent an owned vehicle out at the car rental office the player stands at; take a rented-out one back. Each returns what to say. */
+  rentOut?(id:string):string;
+  takeBack?(id:string):string;
   /** E5a: buy a vehicle of this kind at the dealer the player stands at, at the price shown; returns what to say. */
   buyDealer?(kind:string,price:number):string;
   /** E8a: pay summons `index` (-1: all) at the amount shown; returns what to say. */
@@ -1524,6 +1527,16 @@ export class Phone {
         body.append(el('h3','','Owned vehicles'));
         body.append(this.row('Vehicle finishes','View earned colours and apply one while parked.','ph-garage-finishes',() => this.show('profile')));
         for (const o of fleet.owned) {
+          // E8b: a vehicle rented out is not in the world: its line, and "take it back" (free, to a kerb near the player)
+          if (o.rental?.rented) {
+            const r = o.rental, row = this.row(o.name, r.line, 'ph-owned-'+o.id, () => undefined);
+            row.disabled = true;
+            body.append(row);
+            const tb = this.row(r.label, r.why, 'ph-takeback-'+o.id, () => { tb.disabled = true; this.note = this.host.takeBack?.(o.id) ?? ''; this.show('garage'); });
+            tb.disabled = !r.ok;
+            body.append(tb);
+            continue;
+          }
           const row = this.row(o.name,ownedSub(o),'ph-owned-'+o.id,() => {
             this.host.locateOwned(o.id);
             this.toggle(false);
@@ -1541,6 +1554,12 @@ export class Phone {
             });
             hb.disabled = !o.home.ok;
             body.append(hb);
+          }
+          // E8b: at a car rental office, rent it out
+          if (o.rental) {
+            const r = o.rental, ro = this.row(r.label, r.why, 'ph-rentout-'+o.id, () => { ro.disabled = true; this.note = this.host.rentOut?.(o.id) ?? ''; this.show('garage'); });
+            ro.disabled = !r.ok;
+            body.append(ro);
           }
         }
         const dots = this.host.mapCars();

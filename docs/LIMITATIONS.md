@@ -456,6 +456,14 @@ plan's 4, and each is at or above the old-city view it was compared with. The ol
   traffic, no lights) nothing is fined; one-way streets are OpenStreetMap's `oneway` tags on the drive graph (service
   roads and back lanes are left out). The game checks the vehicle against the road it drives along four times a
   second; a red light passed at a crawl (under 2 m/s), or in the light's first red second, is not fined. Needs the Home app's game-day counter (off with `?home=0`).
+- **Renting out a vehicle** (E8b, flag `rental`): the prices (RM 1 a game day for a kapcai, RM 2.50 for a car, saloon or
+  taxi, RM 3.50 for a pickup or SUV) and the 3 % wear a game day are invented; no real rental company's terms are claimed.
+  Only 4 car rental offices are on the map (OpenStreetMap's `amenity=car_rental`, and Overture places listed with a
+  confidence of 0.75 or more; most of its 36 are below that): Jalan Tun Ahmad Zaidi Adruce, the airport's Arrival Hall,
+  Lorong Stutong 1A and Jalan Sekama, none in the old town. The office collects the vehicle wherever it stands, and
+  nobody is seen driving it: it is simply not in the world while rented out. It earns only while the game runs (at each
+  game day's start), never while the game is closed. Taken back, it is parked at a safe kerb near the player for
+  free, from anywhere. Needs the Home app's game-day counter (off with `?home=0`).
 - **A night-2 save is carried over once** (money, job counts, the vehicle); money already spent shows in the Wallet as
   "Before the Wallet". The old value is never written again, except that `?econ=0` plays night 2's game on it: the two
   saves then move apart.

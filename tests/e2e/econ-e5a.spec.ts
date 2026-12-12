@@ -79,7 +79,7 @@ test('a used kapcai bought at a motorcycle dealer without hiring; after a reload
 test('the taxi with its permit, at a car dealer found by "Find the nearest...": bought at the wheel, taken with no hire, fares offered', async ({ page }) => {
   test.setTimeout(240_000);
   const issues = watch(page);
-  await openWith(page, { 'k3d.save2': save2With(1100) }, './?hotspots=0');
+  await openWith(page, { 'k3d.save2': save2With(VEHICLES.taxi + 100) }, './?hotspots=0');
   await startAtCar(page);
   // "Find the nearest..." routes to a car dealer and says how to reach its stock there
   await phone(page);

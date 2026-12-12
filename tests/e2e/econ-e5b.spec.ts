@@ -145,7 +145,7 @@ test('rent the wallet cannot pay is owed, gently (no fail screen), and paid as s
   await expect(page.locator('#ph-home-rent')).toContainText(`1 day of rent owed: ${rm(HOME.roomPerDay)}`);
   await page.evaluate(() => (window as any).__k3d.play.credit('delivery', 10));
   await page.waitForFunction(() => { const k = (window as any).__k3d; return k.play.book.home.paidTo === k.play.book.day; }, null, { timeout: 5_000 });
-  expect(await homeState(page)).toMatchObject({ money: 4, rentOnTime: 1 });
+  expect(await homeState(page)).toMatchObject({ money: 10 - HOME.roomPerDay, rentOnTime: 1 });
   expect(issues.errors).toEqual([]);
 });
 

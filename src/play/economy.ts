@@ -3,6 +3,7 @@
 // the game does not know is an error (a misspelt price would otherwise be silently ignored). The unit test runs the same
 // check, so a bad edit fails there first. Pure (no three.js, no DOM). All prices are invented (docs/LIMITATIONS.md).
 import raw from './economy.json' with { type: 'json' };
+import { getFlags } from '../flags.ts';
 
 /** One number between two limits. */
 interface Num { readonly num: readonly [number, number] }
@@ -178,6 +179,20 @@ const SPEC = {
   // each game day for `days` game days at the normal fare x `fareFactor`, from a restaurant `fromMinM`-`fromMaxM` from
   // the place (`tries` draws), and a `retainer` when every day is done; at most `maxOpen` contracts at once
   regulars: { deliveries: num(2, 20), days: num(2, 30), fareFactor: factor, retainer: price, maxOpen: num(1, 5), fromMinM: num(50, 20_000), fromMaxM: num(100, 20_000), tries: count },
+  // E8b: renting out an owned vehicle (src/play/rental.ts). Listed at a mapped car rental office (within `officeM`), it
+  // earns its kind's price at each midnight and gains `wear` damage a game day (never past `maxWear`); at most
+  // `maxListed` at once
+  rental: {
+    kapcai: price, hatch: price, saloon: price, taxi: price, pickup: price, suv: price,
+    wear: num(0, 0.2), maxWear: num(0, 1), maxListed: num(1, 8), officeM: num(5, 200),
+  },
+  // E8b: night 2's fares, tips and repair price. With `?econ=0` (night 2's game) these replace the economy's own, so
+  // the balance pass may retune the economy without changing that game (E0: "changes no behaviour")
+  night2: {
+    fares: { delivery: fare, taxi: fare },
+    tips: { delivery: share, taxi: share, perCrash: share, par },
+    repair: { base: price, perDamage: price, minDamage: share },
+  },
 } satisfies Group;
 
 export type Economy = Values<typeof SPEC>;
@@ -252,13 +267,27 @@ export function parseEconomy(data: unknown): Economy {
   check(e.photo.smallSetBonus <= e.photo.setBonus, 'a night or rain set may not pay more than a set of landmarks');
   check(e.regulars.fromMinM < e.regulars.fromMaxM, 'regulars.fromMinM must be less than fromMaxM');
   check(Number.isInteger(e.regulars.deliveries) && Number.isInteger(e.regulars.days) && Number.isInteger(e.regulars.maxOpen), 'regulars.deliveries, days and maxOpen are whole numbers');
+  check(Number.isInteger(e.rental.maxListed), 'rental.maxListed is a whole number');
   check(Math.max(...Object.values(e.dealer.car)) === 1 && Math.max(...Object.values(e.dealer.moto)) === 1, 'every dealer must stock at least one kind (a share of 1 in dealer.car and dealer.moto)');
   return e;
 }
 
 const ECONOMY = parseEconomy(raw);
 
-/** One section of the tuning file: `tuning('fares').taxi.perKm`. */
+/** The tuning file as night 2's game reads it: its `night2` numbers in place of the economy's own. */
+export function night2Of(e: Economy): Economy {
+  const n = e.night2;
+  return Object.freeze({ ...e, fares: Object.freeze({ ...e.fares, ...n.fares }), tips: Object.freeze({ ...e.tips, ...n.tips }), repair: Object.freeze({ ...e.repair, ...n.repair }) });
+}
+const NIGHT2 = night2Of(ECONOMY);
+
+/** On a page with `?econ=0`: night 2's game. (Without a page, as in the unit tests and tools, the economy's own numbers.) */
+function night2Game(): boolean {
+  const loc = (globalThis as { location?: { search?: unknown } }).location;
+  return typeof loc?.search === 'string' && !getFlags().econ;
+}
+
+/** One section of the tuning file: `tuning('fares').taxi.perKm`. With `?econ=0`, night 2's fares, tips and repairs. */
 export function tuning<K extends keyof Economy>(section: K): Economy[K] {
-  return ECONOMY[section];
+  return (night2Game() ? NIGHT2 : ECONOMY)[section];
 }

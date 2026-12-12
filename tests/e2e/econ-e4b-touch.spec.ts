@@ -93,6 +93,8 @@ test.describe('E4b pickup cargo by touch', () => {
     await page.locator('#btn-phone').tap();
     await page.locator('#ph-app-jobs').tap();
     await fits(page, ['ph-delivery', 'ph-taxi', 'ph-express', 'ph-cargo', 'ph-ride']);
+    // (the street's parked vehicles are placed a little after the start: wait for the pickup the screen shows the way to)
+    await page.waitForFunction(() => (window as any).__k3d.play.parked.some((q: any) => q.drive === 'pickup'), null, { timeout: 30_000 });
     await expect(page.locator('#ph-cargo .ph-sub')).toContainText('carried in a pickup');
     await page.locator('#ph-cargo').tap();
     await expect(page.locator('#ph-find-pickup')).toBeVisible();

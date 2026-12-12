@@ -83,6 +83,8 @@ test.describe('E4a kapcai express', () => {
     await expect(page.locator('#phone .ph-note').first()).toHaveText('Opens after 5 jobs done: 1 to go.');
     await expect(page.locator('.ph-offer')).toHaveCount(0);
     // five jobs done: now the hatch is the reason, with the way to a parked kapcai
+    // (the street's parked vehicles are placed a little after the start: wait for the kapcai the screen shows the way to)
+    await page.waitForFunction(() => (window as any).__k3d.play.parked.some((q: any) => q.drive === 'kapcai'), null, { timeout: 30_000 });
     await k3d(page, (k) => { k.play.book.jobs.delivery = 5; k.play.phone.show('express'); });
     await expect(page.locator('#phone .ph-note').first()).toContainText('ridden on a kapcai');
     await expect(page.locator('#ph-find-kapcai')).toBeVisible();

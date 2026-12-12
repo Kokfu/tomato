@@ -4,6 +4,7 @@
 import { test, expect } from '@playwright/test';
 import { watch, start, frames } from './helpers.ts';
 import { V1, k3d, openWith, stored, startAtCar, standByCar, finishJob, walletLine, rm } from './econ-helpers.ts';
+import { mobilePrice } from './econ-e2b-helpers.ts';
 
 test.describe('E0 economy core', () => {
   test('a night-2 save is carried over; a fare shows in the Wallet; the walking place survives a reload', async ({ page }) => {
@@ -62,7 +63,8 @@ test.describe('E0 economy core', () => {
     await page.locator('#phone .ph-back').click();
     await page.locator('#ph-garage').click();
     await expect(page.locator('#phone .ph-title')).toHaveText('Vehicles');
-    const cost = await k3d(page, (k) => { k.play.money += 50; const w = Math.round((8 + 52 * k.driving.damage) * 10) / 10; return Math.round((w * 1.5 + 10) * 10 + 1e-6) / 10; });
+    // (the economy's repair price, from economy.json: E8b retuned it; ?econ=0 keeps night 2's RM 8 + 52)
+    const cost = mobilePrice('hatch', await k3d(page, (k) => { k.play.money += 50; return k.driving.damage as number; }));
     await page.locator('#phone .ph-back').click();
     await page.locator('#ph-garage').click();
     await page.locator('#ph-mechanic').click();

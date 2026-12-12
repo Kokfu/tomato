@@ -83,7 +83,7 @@ test('the unlock: 5 jobs done, then a pickup at the wheel', () => {
 
 test('services.json: the markets of the dawn run are a group of their own at the end; the cargo sources and homes are there', () => {
   const s = parseServices(read('services.json'));
-  assert.equal(s.places.length, 1029);
+  assert.equal(s.places.length, 1033); // (E8b: + 4 car rental offices, appended after the markets)
   const markets = s.byGroup.get('market') ?? [];
   assert.equal(markets.length, 5);
   assert.deepEqual(markets.map((m) => m.i), [1024, 1025, 1026, 1027, 1028], 'appended: every older place keeps its index');

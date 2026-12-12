@@ -38,7 +38,7 @@ test.describe('E1a places to spend on', () => {
     await page.locator('#ph-app-map').click();
     await page.locator('#ph-find').click();
     await expect(page.locator('#phone .ph-title')).toHaveText('Find the nearest…');
-    await expect(page.locator('#ph-kinds .ph-kind')).toHaveCount(11);
+    await expect(page.locator('#ph-kinds .ph-kind')).toHaveCount(12); // (car rental offices since E8b)
     await expect(page.locator('#ph-find-fuel .ph-sub')).toHaveText(/^about \d/, { timeout: 15_000 });
     // (opening the list searched no route)
     expect(await k3d(page, (k) => k.minimap.routeCount)).toBe(routes);

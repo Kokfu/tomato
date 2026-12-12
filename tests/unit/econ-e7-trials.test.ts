@@ -321,7 +321,7 @@ test('the desk: refused away from the start, moving, on foot, busy or broke; a r
   assert.equal(row.why, 'Drive to the start first.');
   assert.match(row.times, /^Gold \d:\d\d · Silver \d:\d\d · Bronze \d:\d\d$/);
   assert.equal(row.best, 'No run yet');
-  assert.equal(row.prize, 'Next prize: bronze RM 10.00');
+  assert.equal(row.prize, 'Next prize: bronze RM 5.00'); // (E8b's balance pass halved the medals: RM 5 / 10 / 20)
   assert.equal(f.desk.start('padungan'), 'Drive to the start first.');
   Object.assign(f.car, { x: c.start.x, z: c.start.z, heading: c.start.heading, speed: 5 });
   assert.equal(f.desk.start('padungan'), 'Stop at the start line first.');
@@ -363,7 +363,7 @@ test('the desk: refused away from the start, moving, on foot, busy or broke; a r
   assert.equal(f.book.courses.padungan.splits.length, c.checkpoints.length);
   assert.ok(f.book.courses.padungan.ghost!.pts.length / 4 > 10, 'its ghost is kept');
   assert.equal(f.log.saves, 1);
-  assert.match(f.log.toasts.at(-1)!, /^Padungan to the Cat Statue: \d:\d\d\.\d\. Bronze won: RM 10\.00\. Your first time on this course\.$/);
+  assert.match(f.log.toasts.at(-1)!, /^Padungan to the Cat Statue: \d:\d\d\.\d\. Bronze won: RM 5\.00\. Your first time on this course\.$/);
   // the same again: the bronze is not paid twice; the ghost drives beside the car
   Object.assign(f.car, { x: c.start.x, z: c.start.z, heading: c.start.heading });
   f.desk.start('padungan');
@@ -380,7 +380,7 @@ test('the desk: refused away from the start, moving, on foot, busy or broke; a r
   f.desk.start('padungan');
   driveDesk(f, c, c.length / (c.times.gold - 2));
   assert.equal(f.log.won, T.bronze + T.silver + T.gold);
-  assert.match(f.log.toasts.at(-1)!, /Silver, gold won: RM 60\.00\. A new best, [\d.]+ s faster\./);
+  assert.match(f.log.toasts.at(-1)!, /Silver, gold won: RM 30\.00\. A new best, [\d.]+ s faster\./);
   assert.ok(f.log.toasts.some((t) => /^Checkpoint 1 of \d · 0:\d\d\.\d \(-[\d.]+ s on your best\)$/.test(t)), 'checkpoints are timed against the best');
   assert.equal(f.desk.view().line, '3 closed courses · medals 3 of 9');
   // a gold again: the repeat prize
