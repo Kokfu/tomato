@@ -34,6 +34,18 @@ export function save2Tourist(rides = ECON.unlocks.tourRides, rating = ECON.unloc
   return JSON.stringify(s);
 }
 
+/**
+ * Keep every street closed to the moving traffic (E7's closures; parked vehicles stay). The tour specs stand the car at
+ * each goal by teleport, and on Jalan Main Bazaar a vehicle already on its way often ran into it there (closing at about
+ * 10 m/s, too close to brake): the bump toast replaced "Tourist aboard" and the tip lost its share (econ-e6c:37, flaky
+ * on base). `?life=0` cannot do this: the economy waits for life. Again after a reload.
+ */
+export const noTraffic = (page: Page): Promise<void> => k3d(page, (k) => {
+  const t = k.life.traffic;
+  t.close('e6c-quiet', Array.from({ length: t.g.edgeCount }, (_, e) => e));
+  if (t.vehicles.length) throw new Error(`${t.vehicles.length} vehicles left after closing every street`);
+});
+
 /** The offers on the Tours screen, as Play made them. */
 export interface TourShown { id: number; kind: string; fare: number; trip: number; from: string; stops: { name: string; x: number; z: number }[] }
 export const toursShown = (page: Page): Promise<TourShown[]> => k3d(page, (k) => k.play.offersShown.map((o: any) => ({ id: o.id, kind: o.kind, fare: o.fare, trip: o.trip, from: o.from.group, stops: (o.stops ?? []).map((s: any) => ({ name: s.name, x: s.x, z: s.z })) })));
