@@ -45,9 +45,29 @@ Raw logs: `D:/Projects/tomato-builds/bench-out/desktop-{1,2}.{txt,json}` (outsid
 No frame over 50 ms in either invocation. Render ms/frame varies about 0.1-0.35 ms between the two invocations: treat
 smaller differences as noise.
 
-## Phone: not run
+## Phone: `tools/dev/phone-bench.sh`, one run, 2026-12-12 afternoon
 
-`adb` was not on boss when 1a ran (`D:\DevTools\platform-tools` missing; installing it from this session was not
-allowed). The phone run (`tools/dev/phone-bench.sh <dist> <out> 1`, Low, A/C/E, `--cdp`) is still owed: run it under the
-bench lock once `D:\DevTools\platform-tools\adb.exe devices` lists the phone. Phone numbers in older notes stay roughly
-comparable meanwhile (same device).
+Device: HUAWEI Y9 Prime 2019 (`K7ENW19708002130`), Mali-G51 (ANGLE, OpenGL ES 3.2), Chrome over `--cdp`, USB on a rear
+port of boss. adb: `D:\DevTools\platform-tools\adb.exe` (37.0.3; the only adb on boss). Low quality, full render
+resolution (`RES=1`), pixel ratio 1.25 (buffer 450x875 for 360x700 CSS px), adaptation off, day pinned, cold page per
+run, cooling gate battery <= 32 °C / CPU <= 42 °C. The phone's display does not depend on boss's Remote Desktop, so
+these frame times are valid.
+
+Command: `RES=1 bash tools/dev/phone-bench.sh D:/Projects/tomato-builds/baseline <out> 1 K7ENW19708002130 4180`
+(with `PATH="/d/DevTools/platform-tools:$PATH"`). Raw: `D:/Projects/tomato-builds/bench-out/phone/`.
+
+| Scenario | median ms | p95 ms | p99 ms | worst ms | >50 ms | >100 ms | battery °C before |
+|---|---|---|---|---|---|---|---|
+| A stationary, cold | 30.3 | 35.2 | 47.0 | 59.3 | 1 | 0 | 31 |
+| C block loop, cold | 18.5 | 34.3 | 38.5 | 98.9 | 7 | 0 | 32 |
+| E central loop, cold (re-run alone) | 16.8 | 22.3 | 32.9 | 81.6 | 19 | 0 | 33 |
+
+Load to ready: 7.4 s (first page), 7.8 s (the E re-run); 68 programs at ready.
+
+- **E was run twice.** In the first page E's bench tab stopped drawing for about 21 minutes (one frame of 1,264,612 ms)
+  until it was brought to the front over CDP (`/json/activate/<id>`); that E is discarded. The phone's Chrome had other
+  tabs open, and the bench's tab does not always come to the front by itself: for later phone runs, activate the
+  bench's tab as soon as it appears in `http://localhost:9222/json/list`, or close the phone's other tabs first.
+- One run per scenario: the spread between phone runs in older notes is 1-2 ms p95, so treat differences of that size
+  as noise. Older phone tables measured adaptation on or `--res` other than 1, or A on a warm page: compare with these
+  rows only under the same settings.
