@@ -757,14 +757,32 @@ Notes, honesty, budget and sheets: `saradise/NOTES.md`, `saradise/budget.json`, 
 - **Found on the way:** the plan put the paint in the car park's own mesh; paint outside the road-marking mesh is hidden
   by the road's polygon offset at a low angle (round 3's finding), so it is drawn in `RoadBuilder`'s per-road pass. The
   unit test caught the rule's own clearance check stopping a metre short (a zebra in a back lane's mouth); fixed.
-- **Phone A/B (routes A, C, E, F): owed**, queued behind the Spring's run (`perf-phone-25`, build `sf4-sara`,
-  `OFFQ='sarafix=0'`).
+- **Phone A/B (routes A, C, E, F; `perf-phone-25/`): no measurable change** (the section after this one).
 - **What still reads wrong** (the judge's words first): the posters on the glass are "placeholder colour blocks rather
   than real signage or goods"; the arrow in view 17 is still "large" and "a graphic pasted on" (it lies on a 35 m piece
   of road that runs 10 degrees off the camera's axis, which reads as about 45 degrees on screen from 8 m); the new edge
   line beside the covered drain reads as a double line; the boards are blank (the block model cannot tell which lots
   have a mapped name, so lettering could not be kept clear of them); the lower 40 % of both phone frames is still
   asphalt between the camera's feet and the arrow.
+
+### Phone, 2026-12-13: `sarafix` (`perf-phone-25/`; third session, a Sonnet agent ran it)
+
+Build `sf4-sara`, `OFFQ='sarafix=0'`, Low, full resolution, routes A, C, E, F, order on, off, off, on, 06:23 to 07:24.
+Every arm ran in portrait (css 360 x 700). **No desktop work ran on this PC during the run.** p95 in ms, on against off
+(means of two arms each), and the difference:
+
+| A | C | E | F | Mean of routes | Median |
+|---|---|---|---|---|---|
+| 35.8 / 35.3 (+0.5) | 33.3 / 33.3 (+0.1) | 24.4 / 22.7 (+1.7) | 22.1 / 22.0 (+0.1) | 28.9 / 28.3 (+0.6) | 17.2 / 17.2 |
+
+**No measurable change.** The only route that moves is E, the old-town loop (24.9 and 23.9 on against 22.6 and 22.8
+off), and E cannot see the flag: its paint and ground floor are drawn only in Saradise's six chunks, 6 km south of
+that loop, and E's triangles are the same in both arms (605 / 603 thousand at most, 84 / 83 draw calls). E's arms
+spread as widely under flags that do not touch it either (22.4 to 25.8 in run 23, 22.9 to 24.7 in run 24), so +1.7 is
+that route's arm-to-arm noise falling on one side. A's +0.5 is one fast off arm (34.7). Frames over 50 ms: 22.0 / 16.5
+on E, 10.0 / 8.0 on C. None of the four routes drives through Saradise, so this run shows the flag costs nothing
+elsewhere; what it costs at Saradise itself is the triangle budget above (at most +5.2 % in a chunk, draw calls flat).
+Table: `perf-phone-25/AB-RESULTS.md`; raw JSON moved to `D:/Projects/tomato-tmp/sf4-phone-25-json/`.
 
 ## Round 4: state and flags awaiting the owner's approval
 
@@ -773,7 +791,7 @@ Notes, honesty, budget and sheets: `saradise/NOTES.md`, `saradise/budget.json`, 
 | `airportfix` | on | merged from Astra's pass; chunk `-2_30` +10.4 %; phone A/B: no measurable change (`perf-phone-23/`) |
 | `carfix` | **off** | not preferred blind (7 : 8 : 13); `?carfix=1`; a second try is priority 3 |
 | `springfix` | on | blind 8 : 0 : 8, budgets met; phone A/B: no measurable change (`perf-phone-24/`) |
-| `sarafix` | on | blind 16 : 0 : 4, budgets met (at most +5.2 % in a chunk); phone A/B owed |
+| `sarafix` | on | blind 16 : 0 : 4, budgets met (at most +5.2 % in a chunk); phone A/B: no measurable change (`perf-phone-25/`) |
 
 Commits (local, not pushed, not merged): ba3feb38 merge, cf233ffe `carfix` off, 271a183d tools read `K3D_CHANNEL`,
 a48d9cca `springfix`, 4cb2064c `sarafix`. Next in order: the phone A/Bs of `springfix` and `sarafix`; priority 3 (`carfix` v2);
