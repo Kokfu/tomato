@@ -37,7 +37,30 @@ from `night/city-realism-2` at `d8436b16`. Built on a second PC (Node 24, no Edg
 | e2e `econ-e8a-touch` | 2/2 (mobile-390, mobile-360): the Wallet's summonses fit upright, sideways and at 375x812, paid by taps, HUD no overlaps |
 | regressions | 25/25: econ-e0 (+touch), econ-e5a (+touch), econ-e5b (+touch), econ-e13 (+touch), signals, m7-play-touch |
 | production build | builds |
-| bench | **not run**: `tools/dev/drive-bench.ts` launches Edge only, and this PC has none. The added work is one graph snap (7 m) and two light lookups four times a second while driving. Owed: flag off/on pairs (`?fines=0`) on a PC with Edge, or in EP |
+| bench | **no measurable change** (boss, Chrome, GTX 1650, 2026-12-12): see below |
+
+## Bench (boss, 2026-12-12)
+
+Production builds of the base (`d8436b16`) and of E8a (`6a0a8830`), 3 alternating pairs (base, E8a, base, E8a, ...),
+`drive-bench.ts --scenarios=A,B,E --runs=2` on port 4180 under the bench lock, `K3D_CHANNEL=chrome`, medium quality.
+Boss is steered over RDP, which caps Chrome at ~31.6 ms a frame, so median and p95 are not valid here (lane 1's
+`docs/boss/baseline.md`); the columns below are. Means of the 3 pairs:
+
+| Scenario | render ms/frame base / E8a | play ms/frame | avg calls | max tris K | peak heap MB | frames > 50 ms |
+|---|---|---|---|---|---|---|
+| A stationary cold | 2.79 / 2.54 | 0.08 / 0.09 | 263 / 263 | 1162 / 1160 | 210 / 210 | 0 / 0 |
+| B Jalan China cold | 2.72 / 2.79 | 0.03 / 0.04 | 265 / 265 | 1328 / 1330 | 130 / 132 | 0 / 0 |
+| E central loop cold | 2.50 / 2.64 | 0.03 / 0.03 | 237 / 234 | 1152 / 1156 | 176 / 205 | 2 / 0 |
+| A stationary warm | 3.41 / 3.64 | 0.02 / 0.03 | 372 / 370 | 1362 / 1360 | 156 / 162 | 0 / 0 |
+| B Jalan China warm | 3.48 / 3.54 | 0.02 / 0.03 | 364 / 364 | 1434 / 1434 | 128 / 124 | 0 / 0 |
+| E central loop warm | 2.40 / 2.57 | 0.02 / 0.03 | 234 / 236 | 1160 / 1156 | 191 / 197 | 0 / 0 |
+
+- The fines check shows in `play` as +0.01 ms a frame at most.
+- Calls and triangles are the same: E8a draws nothing new. The render differences (-0.25 to +0.23 ms) go both ways,
+  and the pair-to-pair spread is as large (A cold, E8a: 2.10 to 2.77).
+- E cold peak heap: base 163/163/201, E8a 208/206/202. Warm E is level (base 194/183/197, E8a 195/198/198). This is a
+  peak of a garbage-collected sawtooth, and base run 3 reaches the same height. It is noted for EP, not taken as a cost.
+- Raw output: `D:/Projects/tomato-builds/bench-out/e8a/` (not tracked).
 
 ## For E8b and the owner
 
