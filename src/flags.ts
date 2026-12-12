@@ -123,7 +123,9 @@ export function parseFlags(search: string, defaultOn = true): Flags {
     saradise: resolve('saradise'), // S3b: Saradise's four shop-office blocks, their car parks and the mapped shops' boards
     airport: resolve('airport'), // S3c: Kuching International Airport (airfield paint and markings, terminal, tower, fence, aircraft, car park)
     airportfix: resolve('airportfix'), // West terminal kerb, accepted after the second independent review.
-    carfix: resolve('carfix'), // Shared city parked-car mesh.
+    // Round 4: the revised shared parked car. OFF by default, on with ?carfix=1: not preferred blind, 7 new : 8 old : 13 tie
+    // (docs/realism/improve-4/PROGRESS.md; the mostly white and silver palette read as cloned toys, the nose as a wedge)
+    carfix: q.get('carfix') === '1',
     heights: resolve('heights'), // R1: building heights measured by Google Open Buildings 2.5D Temporal (2023) instead of the guess
     realmap: resolve('realmap'), // MAP-REALISM-03: measured land cover, district roof palettes, frontage (MAP_REALISM_PROGRESS.md)
     streetfix: resolve('streetfix'), // street fix: Main Bazaar's lot table and the places after it, from docs/research/street-photos

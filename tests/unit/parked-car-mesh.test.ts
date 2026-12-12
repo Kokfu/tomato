@@ -18,11 +18,14 @@ test('parked-car fallback preserves the three old meshes and the new cars stay w
   const previous = env.location;
   try {
     for (const [h, hash] of oldCars) {
+      // Street fix round 4: carfix is off by default (not preferred blind, 7:8:13), so the default and ?carfix=0 both
+      // give the old mesh; the revised car needs ?carfix=1.
       for (const [search, quality, detail, triangles] of [
+        ['', 'low', 'high', 94],
         ['?carfix=0', 'low', 'high', 94],
-        ['', 'low', 'high', 120],
-        ['', 'high', 'high', 124],
-        ['', 'high', 'low', 120],
+        ['?carfix=1', 'low', 'high', 120],
+        ['?carfix=1', 'high', 'high', 124],
+        ['?carfix=1', 'high', 'low', 120],
       ] as const) {
         env.location = { search };
         resetFlags();
@@ -30,7 +33,7 @@ test('parked-car fallback preserves the three old meshes and the new cars stay w
         const b = new GeoBuf();
         car(b, { x: 10, z: 12, tx: 0, tz: 1, kind: 'car', h }, 0, 0, ctx);
         assert.equal(b.idx.length / 3, triangles);
-        if (search) {
+        if (search !== '?carfix=1') {
           assert.equal(createHash('sha256').update(JSON.stringify([b.pos, b.nor, b.col, b.idx])).digest('hex'), hash);
           continue;
         }
