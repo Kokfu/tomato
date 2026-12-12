@@ -693,9 +693,28 @@ Notes, honesty table, budget and sheets: `spring/NOTES.md`, `spring/budget.json`
 - **Found on the way:** N3-M2's tiled path looked for a road in the building's chunk (5_9), but the lane is in chunk
   6_9, so the path ran 24 m, under the lane and beyond. `springfix` has no path; `?springfix=0` still has the old one.
   At High an upward normal on a ceiling goes black under the occlusion pass (`spring/NOTES.md`, "Three things").
-- **Phone A/B (routes A, C, E, F): owed**, queued behind the airport run (one phone, one bench at a time).
+- **Phone A/B (routes A, C, E, F; `perf-phone-24/`): no measurable change** (the section below).
 - **What still reads wrong:** the mall's wall either side of the portal is one flat dark plane; the lower third of the
   phone frame is the lane's plain concrete (a mapped road); the figures in the hall are flat cut-outs.
+
+### Phone, 2026-12-13: `springfix` (`perf-phone-24/`; started by the second session's agent, written up by the third)
+
+Build `sf4-spring`, `OFFQ='springfix=0'`, Low, full resolution, routes A, C, E, F, order on, off, off, on, 05:18 to
+06:22. Every arm ran in portrait (css 360 x 700, `phone-ab-table.mjs`; the script's own `orientation.log` is empty
+again). p95 in ms, on against off (means of two arms each), and the difference:
+
+| A | C | E | F | Mean of routes | Median |
+|---|---|---|---|---|---|
+| 35.6 / 35.4 (+0.2) | 33.3 / 33.3 (0.0) | 23.0 / 24.1 (-1.1) | 22.1 / 22.1 (0.0) | 28.5 / 28.7 (-0.2) | 17.1 / 17.1 |
+
+**No measurable change.** E's -1.1 is one slow off arm (23.6 and 24.7 off against 23.1 and 22.9 on), not the flag:
+none of the four routes passes The Spring's entrance. Triangles at most 460 / 461, 550 / 550, 603 / 603 and 171 / 168
+thousand, draw calls 114 / 115, 103 / 103, 84 / 83, 68 / 67. This run did not drift upward in arm order as run 23 did
+(E 23.1, 23.6, 24.7, 22.9). **All four arms overlapped desktop work of the third session** on this PC, which serves the
+phone its chunk files: single looks at the parked car from a dev server (on-1, from 05:31), a build and three
+four-mode sheet matrices of about five minutes each (off-1 05:44, off-2 05:55, on-2 06:09). The levels match run 23's
+(A 36, C 33, E 24 to 25, F 22), so nothing shows the desktop work mattered. Table: `perf-phone-24/AB-RESULTS.md`;
+the raw JSON (5 MB an arm) was moved to `D:/Projects/tomato-tmp/sf4-phone-24-json/`.
 
 ### Tour views 16 to 18 on the phone: what fills the frame (17 and 18 fixed in R4-2b below; 16 is item 4's)
 
@@ -753,7 +772,7 @@ Notes, honesty, budget and sheets: `saradise/NOTES.md`, `saradise/budget.json`, 
 |---|---|---|
 | `airportfix` | on | merged from Astra's pass; chunk `-2_30` +10.4 %; phone A/B: no measurable change (`perf-phone-23/`) |
 | `carfix` | **off** | not preferred blind (7 : 8 : 13); `?carfix=1`; a second try is priority 3 |
-| `springfix` | on | blind 8 : 0 : 8, budgets met; phone A/B owed |
+| `springfix` | on | blind 8 : 0 : 8, budgets met; phone A/B: no measurable change (`perf-phone-24/`) |
 | `sarafix` | on | blind 16 : 0 : 4, budgets met (at most +5.2 % in a chunk); phone A/B owed |
 
 Commits (local, not pushed, not merged): ba3feb38 merge, cf233ffe `carfix` off, 271a183d tools read `K3D_CHANNEL`,
