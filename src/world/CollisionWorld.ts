@@ -1,4 +1,5 @@
 import { mallObstacles } from './district/malls.ts';
+import { springFrontObstacles } from './district/springFront.ts';
 import { saradiseFloors, saradiseObstacles } from './district/saradise.ts';
 import { airportObstacles } from './district/airport.ts';
 import { CHUNK_SIZE, QUANT, WATER_LEVEL, chunkKey } from './config.ts';
@@ -181,7 +182,8 @@ export class CollisionWorld {
     const icons = iconsEnabled() ? crocObstacles(chunkKey(data.cx, data.cz)) : [];
     // S3a: parked cars in The Spring's car parks and the vents along them (district/malls.ts, `?malls=1`).
     // S3b: parked cars in Saradise's bays and its five-foot ways' columns (district/saradise.ts, `?saradise=1`).
-    for (const o of [...heroObstacles(data), ...plazaObstacles(data), ...padunganObstacles(data), ...satokObstacles(data), ...icons, ...mallObstacles(data)]) {
+    // Street fix round 4: the glazed portal and the forecourt furniture of The Spring's entrance (district/springFront.ts, `?springfix=1`).
+    for (const o of [...heroObstacles(data), ...plazaObstacles(data), ...padunganObstacles(data), ...satokObstacles(data), ...icons, ...mallObstacles(data), ...springFrontObstacles(data)]) {
       const ring = Float32Array.from(o.ring);
       walls.push({ ...bbox(ring), rings: [ring], top: this.height.sample(ring[0], ring[1]) + o.h });
     }

@@ -5,9 +5,11 @@
 import type { LandmarkBuilder } from '../LandmarkManager.ts';
 import { CHUNK_SIZE } from '../config.ts';
 import { Model, col, findBuilding, fitFootprint, type V3 } from './kit.ts';
-import { SPRING_FLOORS, SPRING_ID, SPRING_PORTAL, springFace } from '../district/theSpring.ts';
+import { SPRING_FACE, SPRING_FLOORS, SPRING_ID, SPRING_PORTAL, springFace } from '../district/theSpring.ts';
 import { SPRING_S3A, springAllRound } from '../district/malls.ts';
+import { SPRING_ENTRANCE, springFixEnabled } from '../district/springFront.ts';
 import { springAround } from './springAround.ts';
+import { springEntrance } from './springFront.ts';
 
 const PANEL = col(0xe7e9ea), PANEL_2 = col(0xd5d8da), RIBBON = col(0x2d343a), GLASS = col(0x58707c), ROOF = col(0xa8aaa8);
 const CANOPY = col(0xf4f4f1), CANOPY_UNDER = col(0xdadcda), FRAME = col(0xf2f2ef), DOOR = col(0x6d8a96), PAVE = col(0xc8c0b0), PAVE_2 = col(0xa69f92);
@@ -38,11 +40,19 @@ export const buildTheSpring: LandmarkBuilder = ({ data, ctx }) => {
     m.poly([p(t0, y0), p(t1, y0), p(t1, y1), p(t0, y1)], c, [e.ax + e.ex * (t0 + t1) / 2 - e.nx, (y0 + y1) / 2, e.az + e.ez * (t0 + t1) / 2 - e.nz]);
   };
   const main = (e: (typeof edges)[number]) => e.L >= 40;
+  // street fix round 4 (`springfix`): the entrance on face 5 is landmarks/springFront.ts's, with the hall seen through it
+  const f = springFace(data), fix = springFixEnabled() && !!f;
   for (const e of edges) {
     if (e.L < 0.05) continue;
     // ground floor: glazing under a canopy on the long faces, panels elsewhere; panels above; the parapet
     if (main(e) && high) {
-      face(e, 0, e.L, 0, g - 0.6, g0 + FLOORS[1] - 0.3, GLASS);
+      if (fix && e.i === SPRING_FACE.edge) {
+        // (the wall is left open behind the portal, up to the hall's ceiling)
+        const tc = e.L * SPRING_FACE.at, hh = SPRING_ENTRANCE.hole;
+        face(e, 0, tc - hh, 0, g - 0.6, g0 + FLOORS[1] - 0.3, GLASS);
+        face(e, tc + hh, e.L, 0, g - 0.6, g0 + FLOORS[1] - 0.3, GLASS);
+        face(e, tc - hh, tc + hh, 0, g0 + SPRING_PORTAL.canopyY - 0.06, g0 + FLOORS[1] - 0.3, GLASS);
+      } else face(e, 0, e.L, 0, g - 0.6, g0 + FLOORS[1] - 0.3, GLASS);
       face(e, 0, e.L, 0, g0 + FLOORS[1] - 0.3, top + 0.9);
       const q = (t: number, o: number, y: number): V3 => [e.ax + e.ex * t + e.nx * o, y, e.az + e.ez * t + e.nz * o];
       const cy = g0 + FLOORS[1] - 0.5;
@@ -60,8 +70,8 @@ export const buildTheSpring: LandmarkBuilder = ({ data, ctx }) => {
   m.cap(loc, [], top, ROOF);
   if (s3a) springAround(m, data, ctx, edges, { g, g0, top, high, ox, oz });
   // the entrance on face 5: a projecting glazed portal in a white frame, a deep canopy on two columns, doors, a forecourt
-  const f = springFace(data);
-  if (f && high) {
+  if (f && high && fix) springEntrance(m, ctx, f, { g, g0, ox, oz });
+  else if (f && high) {
     const P = SPRING_PORTAL, W = (a: number, o: number, y: number): V3 => [f.x - ox + f.ex * a + f.nx * o, y, f.z - oz + f.ez * a + f.nz * o];
     const inner: V3 = [f.x - ox - f.nx * 2, g0 + 3, f.z - oz - f.nz * 2];
     const quad = (a0: number, a1: number, o0: number, o1: number, y0: number, y1: number, c = FRAME) => m.poly([W(a0, o0, y0), W(a1, o1, y0), W(a1, o1, y1), W(a0, o0, y1)], c, inner);

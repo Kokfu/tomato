@@ -1,0 +1,18 @@
+{
+  "what": "The Spring's main entrance, flag springfix: triangles and meshes of the two chunks it touches, on against ?springfix=0",
+  "build": "D:/Projects/tomato-builds/sf4-spring (vite build of the springfix work, served by vite preview on port 4192), ?life=0&adapt=0",
+  "tool": "tools/dev/chunk-tris.mts at 1600,2520 and 1500,2500, Chrome (K3D_CHANNEL=chrome), 2026-12-13",
+  "low": {
+    "5_9": { "off": { "tris": 53537, "meshes": 15 }, "on": { "tris": 56550, "meshes": 15 }, "change": "+5.6 %" },
+    "6_9": { "off": { "tris": 25113, "meshes": 14 }, "on": { "tris": 25497, "meshes": 14 }, "change": "+1.5 %" }
+  },
+  "high": {
+    "5_9": { "off": { "tris": 72099, "meshes": 22 }, "on": { "tris": 75557, "meshes": 22 }, "change": "+4.8 %" },
+    "6_9": { "off": { "tris": 46691, "meshes": 21 }, "on": { "tris": 47177, "meshes": 21 }, "change": "+1.0 %" }
+  },
+  "view10": {
+    "phoneLow": { "off": { "calls": 57, "tris": 145373 }, "on": { "calls": 57, "tris": 148978 } },
+    "desktopLow": { "off": { "calls": 72, "tris": 177424 }, "on": { "calls": 72, "tris": 180821 } }
+  },
+  "budget": "about +12 % triangles in the chunks it touches, draw calls flat: met (the entrance is in the mall's own mesh; chunk 6_9 gains only the two planter trees)"
+}

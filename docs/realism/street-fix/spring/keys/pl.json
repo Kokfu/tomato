@@ -1,0 +1,22 @@
+{
+ "01": {
+  "view": "16-the-spring-west",
+  "A": "off",
+  "photo": null
+ },
+ "02": {
+  "view": "15-vivacity",
+  "A": "off",
+  "photo": null
+ },
+ "03": {
+  "view": "10-the-spring",
+  "A": "on",
+  "photo": null
+ },
+ "04": {
+  "view": "sp-doors",
+  "A": "off",
+  "photo": null
+ }
+}

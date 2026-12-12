@@ -615,3 +615,32 @@ on against off (means of three runs each):
 Frames over 50 ms on E: 13.7 on against 16.7 off. A's +0.5 is the stationary view, within its arm-to-arm spread
 (35.2 to 36.7). The earlier readings were the phone's orientation (18b) and E's own drift (18), not the flag. Round 3's
 phone A/Bs are now all in: no flag of the round has a measurable phone cost.
+
+# Round 4 (branch `claude/street-fix-4`, cut from `night/city-realism-2` at 39d24f92, 2026-12-13)
+
+**Read this first, it changes two of the brief's rules on this machine:**
+
+- **No Edge on this PC, and installing it would write to C:** (CLAUDE.md: nothing goes on C:). Chrome is installed, so
+  every browser run of this round (e2e, shots, chunk budgets, sheets) ran in **Chrome** through `K3D_CHANNEL=chrome`.
+  The dev tools hard-coded `msedge`; they now read `K3D_CHANNEL` like `playwright.config.ts` does (271a183d; unset
+  still means Edge). Numbers measured in Chrome are marked so.
+- **The keep-awake tool is not offered in this session** (`request_keep_awake` was not found). The machine stayed up on
+  its own power settings; nothing else was changed.
+- Paths: this is "boss" (CLAUDE.md), so builds, locks and temp are on D: (`D:/Projects/tomato-builds/sf4-*`,
+  `bench.lock` there, `D:/Projects/tomato-tmp`), not the brief's `C:/Kuching3D-night-builds`.
+- The desktop session was disconnected (RDP) all round: desktop frames cap at about 31.6 ms, so no desktop frame-time
+  comparison is reported; triangles and draw calls are. The phone is not affected.
+
+## R4-1. Round 4 brought in: the airport pass on, the revised parked car off
+
+- Merged `claude/improve-4-cars` (ba3feb38, no conflicts). `airportfix` stays on (`?airportfix=0` is the airport as it
+  was). `carfix` is **off by default** now (`?carfix=1` turns it on): not preferred blind, 7 new : 8 old : 13 tie
+  (cf233ffe; `docs/FLAGS.md` says what it would need).
+- Re-pinned `tests/unit/parked-car-mesh.test.ts` with a comment: the default and `?carfix=0` are the old car (94
+  triangles), `?carfix=1` the revised one (120, 124 near the camera at High).
+- Verification (Chrome): typecheck clean; unit tests 988 of 988; e2e `district`, `landmarks`, `m5-padungan`,
+  `m5-waterfront`, `shader-prep`, `gps` on desktop-1920 (17 passed) and `touch-lowprep` on mobile-390 (1 passed);
+  production build.
+- Airport chunk `-2_30`, Low, `chunk-tris.mts` at -440, 7858 (Chrome): **80,758 triangles, 18 meshes** by default
+  against 73,132 with `?airportfix=0`: **+10.4 %**, inside the 12 % budget. With `?carfix=1` on top it is 89,610
+  (+22.5 %), one more reason the car stays off.

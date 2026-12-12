@@ -1,0 +1,47 @@
+[
+ {
+  "name": "00-warm",
+  "x": -188.9,
+  "z": -202,
+  "yaw": -1.162,
+  "pitch": 0.05,
+  "fp": true,
+  "wait": 3000
+ },
+ {
+  "name": "10-the-spring",
+  "x": 1622.9,
+  "z": 2536.8,
+  "yaw": 1.489,
+  "pitch": 0.05,
+  "fp": true,
+  "wait": 3000
+ },
+ {
+  "name": "16-the-spring-west",
+  "x": 1343.1,
+  "z": 2470,
+  "yaw": -2.103,
+  "pitch": 0,
+  "fp": true,
+  "wait": 3000
+ },
+ {
+  "name": "15-vivacity",
+  "x": 2600,
+  "z": 3398,
+  "yaw": -2.3,
+  "pitch": -0.12,
+  "fp": true,
+  "wait": 3000
+ },
+ {
+  "name": "sp-doors",
+  "x": 1616.6,
+  "z": 2536.9,
+  "yaw": 1.2,
+  "pitch": 0.02,
+  "fp": true,
+  "wait": 3000
+ }
+]
