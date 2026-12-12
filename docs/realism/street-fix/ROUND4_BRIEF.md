@@ -51,9 +51,8 @@ Useful: `tools/dev/shots.ts` (`@views.json`, `--url`, `--size`, `--mobile`, `--q
 ## Done
 
 1. Round 4 brought in (`airportfix` on, `carfix` off, tests re-pinned, airport chunk +10.4 %). Its phone A/B
-   (`perf-phone-23/`, routes A, C, E, F, G, K, a Sonnet subagent of the first session) was running at hand-off, due about
-   05:00 to 05:30 on 2026-12-13. **When `perf-phone-23/AB-RESULTS.md` exists: check `orientation.log` (every arm portrait,
-   360 x 700), write the numbers into PROGRESS.md under R4-1 and commit them with the `.txt` files.** Until then the phone is busy.
+   (`perf-phone-23/`, routes A, C, E, F, G, K) is in: **no measurable change** (mean of routes 26.2 against 26.5 ms p95,
+   medians equal, every arm portrait); table in PROGRESS.md under R4-1.
 2. The Spring's entrance, `springfix` (a48d9cca): blind 8 : 0 : 8, budgets met. **Phone A/B owed (A, C, E, F): run it
    as `perf-phone-24` once `perf-phone-23/AB-RESULTS.md` exists** (build `D:/Projects/tomato-builds/sf4-spring`,
    `OFFQ='springfix=0'`).

@@ -644,8 +644,27 @@ phone A/Bs are now all in: no flag of the round has a measurable phone cost.
 - Airport chunk `-2_30`, Low, `chunk-tris.mts` at -440, 7858 (Chrome): **80,758 triangles, 18 meshes** by default
   against 73,132 with `?airportfix=0`: **+10.4 %**, inside the 12 % budget. With `?carfix=1` on top it is 89,610
   (+22.5 %), one more reason the car stays off.
-- Phone A/B of `airportfix` (routes A, C, E, F, G, K; `perf-phone-23/`): running since 03:40 on 2026-12-13, four arms of
-  about 20 minutes; the numbers go in the paragraph below when it ends.
+- Phone A/B of `airportfix` (routes A, C, E, F, G, K; `perf-phone-23/`): see the section below. **No measurable change.**
+
+### Phone, 2026-12-13: `airportfix` (`perf-phone-23/`; written up by the second session)
+
+Build `sf4-airport` (the merge with `carfix` off), `OFFQ='airportfix=0'`, Low, full resolution, routes A, C, E, F and
+the two airport routes G (the airport drive) and K (standing at the kerb), order on, off, off, on, 03:40 to 05:17. Every
+arm ran in portrait (css 360 x 700, read from each arm's meta line; the script's own `orientation.log` grep did not
+match the JSON). p95 in ms, on against off (means of two runs each), and the difference:
+
+| A | C | E | F | G airport | K kerb | Mean of routes | Median |
+|---|---|---|---|---|---|---|---|
+| 36.3 / 35.6 (+0.6) | 33.0 / 33.3 (-0.3) | 24.1 / 25.0 (-0.9) | 21.9 / 22.0 (-0.1) | 22.3 / 22.8 (-0.5) | 20.0 / 20.2 (-0.2) | 26.2 / 26.5 (-0.2) | 17.0 / 17.0 |
+
+**No measurable change.** On the two routes that see the airport the flag reads 0.5 and 0.2 ms better, which is noise:
+G's arms are 21.6 and 22.9 on against 22.8 and 22.7 off. Triangles at most: 349 against 347 thousand on G and 121
+against 110 thousand at the kerb (K), with 64 and 51 draw calls in both arms. A's +0.6 is the stationary view within
+its arm-to-arm spread (34.5 to 36.8); E's own drift shows again (22.4 and 25.8 in the two on arms). One caveat: the
+last two arms (off-2 from 04:25, on-2 from 04:51) ran while this PC, which serves the phone its chunk files, was
+building, shooting sheets and running e2e for `sarafix`; one arm of each side was affected alike. The raw JSON of the
+four arms (10 MB each) was moved to `D:/Projects/tomato-tmp/sf4-phone-23-json/`; the `.txt` files and `AB-RESULTS.md`
+are in the folder. The table tool is `tools/dev/street-fix/phone-ab-table.mjs`.
 
 ## R4-2. The Spring's main entrance, tour view 10 (`springfix`, a48d9cca)
 
@@ -727,7 +746,7 @@ Notes, honesty, budget and sheets: `saradise/NOTES.md`, `saradise/budget.json`, 
 
 | Flag | Default | State |
 |---|---|---|
-| `airportfix` | on | merged from Astra's pass; chunk `-2_30` +10.4 %; phone A/B running (`perf-phone-23/`) |
+| `airportfix` | on | merged from Astra's pass; chunk `-2_30` +10.4 %; phone A/B: no measurable change (`perf-phone-23/`) |
 | `carfix` | **off** | not preferred blind (7 : 8 : 13); `?carfix=1`; a second try is priority 3 |
 | `springfix` | on | blind 8 : 0 : 8, budgets met; phone A/B owed |
 | `sarafix` | on | blind 16 : 0 : 4, budgets met (at most +5.2 % in a chunk); phone A/B owed |
