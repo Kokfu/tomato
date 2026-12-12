@@ -7,14 +7,47 @@ Host: boss, NVIDIA GeForce GTX 1650 (driver 32.0.15.9636), Windows 10 1809, Node
 Edge: `K3D_CHANNEL=chrome`, `tools/dev/browserChannel.ts`). Bench lock held for every run; nothing else on the GPU
 (the restart at about 01:10 voided an earlier attempt; these runs started after it).
 
-## Read this first: Remote Desktop caps the frame rate
+## Desktop baseline (use this): on the console, 2026-12-12 evening
+
+Session on the console (`query session`: `>console user 2 Active`), no Remote Desktop. Windows reports **no monitor**
+(no monitor device or modes; display 1024x768, Windows' fallback): the monitor is off, unplugged or not passing its
+details. Frames are held by vsync at about **17.8 ms median, 18.1 ms p95** (about 56 Hz) in every scenario.
+
+- **p95 at 18.1 ms is the vsync cap**, not GPU cost: the render takes 2-4 ms of CPU. A change shows in p95 only once a
+  frame's work passes about 17 ms. Compare a candidate with this build in alternating pairs on: frames over 50 ms and
+  worst frame (hitches), render ms/frame, draw calls, triangles, heap.
+- **Exploratory, uncapped** (`--unlimited`, one run, A and E cold): A median 2.0 / p95 21.2 ms; E median 2.1 / p95 3.7 /
+  worst 68.3 ms. A's p95 looks like start-up, so treat uncapped numbers as indicative only; use them only uncapped vs
+  uncapped.
+- Run 1 cold had hitches (C 155 ms, D 539 ms with 9 frames over 50, E 362 ms with 9) that run 2 did not repeat (worst
+  under 25 ms everywhere): first-run file and shader caches. Judge hitches over at least two invocations.
+
+Command: `K3D_CHANNEL=chrome node tools/dev/drive-bench.ts --dist=D:/Projects/tomato-builds/baseline --port=4180`
+(medium quality, 1920x1080, A-E, cold + warm). Raw: `D:/Projects/tomato-builds/bench-out/console-{1,2}.{txt,json}`.
+
+| Scenario | median ms (1 / 2) | p95 ms (1 / 2) | worst ms (1 / 2) | >50 ms (1 / 2) | render ms/frame (1 / 2) | avg draw calls | max tris (k) | peak heap MB (1 / 2) |
+|---|---|---|---|---|---|---|---|---|
+| A stationary, cold | 17.8 / 17.1 | 18.1 / 18.1 | 18.3 / 24.6 | 0 / 0 | 2.42 / 2.64 | 263 | 1149-1153 | 121 / 206 |
+| B Jalan China lane, cold | 17.8 / 17.2 | 18.1 / 18.1 | 21.9 / 20.4 | 0 / 0 | 2.39 / 2.65 | 264 | 1313-1337 | 129 / 127 |
+| C block loop, cold | 17.9 / 17.6 | 18.1 / 18.1 | 155.4 / 20.7 | 1 / 0 | 2.81 / 2.82 | 272 | 1359-1361 | 144 / 144 |
+| D high-speed 2 km, cold | 17.8 / 17.6 | 18.1 / 18.1 | 539.1 / 20.9 | 9 / 0 | 1.96 / 2.11 | 193-202 | 921-1004 | 178 / 181 |
+| E central loop, cold | 17.9 / 17.7 | 18.1 / 18.1 | 362.2 / 22.4 | 9 / 0 | 2.34 / 2.78 | 233 | 1154-1160 | 175 / 162 |
+| A stationary, warm | 17.9 / 17.7 | 18.1 / 18.1 | 38.7 / 18.5 | 0 / 0 | 2.94 / 3.53 | 368-371 | 1356-1367 | 163 / 163 |
+| B Jalan China lane, warm | 17.9 / 17.9 | 18.1 / 18.1 | 18.7 / 21.1 | 0 / 0 | 2.82 / 4.34 | 364-365 | 1431-1440 | 117 / 139 |
+| C block loop, warm | 17.8 / 17.7 | 18.1 / 18.1 | 177.7 / 24.4 | 4 / 0 | 2.98 / 3.32 | 300-301 | 1466-1469 | 138 / 153 |
+| D high-speed 2 km, warm | 17.5 / 17.6 | 18.1 / 18.1 | 31.0 / 23.4 | 0 / 0 | 1.99 / 2.17 | 186-195 | 922-925 | 170 / 133 |
+| E central loop, warm | 17.6 / 17.5 | 18.1 / 18.1 | 30.8 / 19.4 | 0 / 0 | 2.58 / 2.66 | 236-237 | 1146-1153 | 175 / 176 |
+
+Render ms/frame varies up to about 1.5 ms between invocations (B warm 2.82 / 4.34): treat smaller differences as noise.
+
+## History: the earlier runs over Remote Desktop (superseded by the console baseline above)
 
 Boss was in an active **RDP session** (`query session`: `rdp-tcp#0 Active`, console disconnected; desktop 1024x768 at
 60 Hz). There, Chrome delivers a frame about every **31.6 ms** whatever the GPU does: in every scenario the median is
 31.4-31.7 ms and p95 32.1-32.2 ms, while the render takes 2-4 ms of CPU and the rest of each frame is waiting.
 
 - **Frame times measured under RDP show only the cap.** A change has to cost about 28 ms before p95 moves.
-  Do not use p95/median from this file to judge a change.
+  Do not use p95/median from these Remote Desktop runs to judge a change.
 - **What is still valid under RDP:** render ms per frame (CPU side), draw calls, triangles, heap, chunk builds,
   and frames over 50 ms (a hitch longer than the cap still shows).
 - `--unlimited` (new in `drive-bench.ts`: vsync and frame-rate limit off) does not fix it: scenario A cold gave median
@@ -29,7 +62,7 @@ Boss was in an active **RDP session** (`query session`: `rdp-tcp#0 Active`, cons
   session on the `console` row with state Active (run `D:\DevTools\to-console.cmd` as administrator from inside the
   Remote Desktop session, before disconnecting).
 
-## Desktop: `tools/dev/drive-bench.ts`, medium quality, 1920x1080, scenarios A-E, `--runs=2` (cold + warm1), two invocations
+### Desktop over Remote Desktop (superseded): `tools/dev/drive-bench.ts`, medium quality, 1920x1080, scenarios A-E, `--runs=2` (cold + warm1), two invocations
 
 Command (from the lane worktree): `K3D_CHANNEL=chrome node tools/dev/drive-bench.ts --dist=D:/Projects/tomato-builds/baseline --port=4180`.
 Raw logs: `D:/Projects/tomato-builds/bench-out/desktop-{1,2}.{txt,json}` (outside the repo).
