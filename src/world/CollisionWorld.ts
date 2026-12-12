@@ -304,6 +304,36 @@ export class CollisionWorld {
     return false;
   }
 
+  /**
+   * E9: the lowest walkable surface over (x, z) that a boat on the water would have to pass under: a bridge or pier
+   * deck, or a tread of the riverside steps (Infinity: open sky, or the chunk is not loaded). Heights in metres.
+   */
+  overhead(x: number, z: number): number {
+    const c = this.at(x, z);
+    if (!c) return Infinity;
+    let low = Infinity;
+    for (const p of c.steps) {
+      if (x < p.minX || x > p.maxX || z < p.minZ || z > p.maxZ) continue;
+      if (p.h < low && pointInRing(x, z, p.ring)) low = p.h;
+    }
+    const d = c.decks;
+    for (let i = 0; i < d.length; i += 7) {
+      const ax = d[i], az = d[i + 1], bx = d[i + 3], bz = d[i + 4], hw = d[i + 6];
+      const vx = bx - ax, vz = bz - az, len2 = vx * vx + vz * vz;
+      let t = len2 > 0 ? ((x - ax) * vx + (z - az) * vz) / len2 : 0;
+      t = t < 0 ? 0 : t > 1 ? 1 : t;
+      const px = ax + vx * t - x, pz = az + vz * t - z;
+      if (px * px + pz * pz > hw * hw) continue;
+      const dh = d[i + 2] + (d[i + 5] - d[i + 2]) * t;
+      if (dh < low) low = dh;
+    }
+    for (const p of c.pdecks) {
+      if (x < p.minX || x > p.maxX || z < p.minZ || z > p.maxZ) continue;
+      if (p.h < low && pointInRing(x, z, p.ring)) low = p.h;
+    }
+    return low;
+  }
+
   private forNearWalls(x: number, z: number, pad: number, fn: (w: Wall) => void, dynamic = true): void {
     const cx = Math.floor(x / CHUNK_SIZE), cz = Math.floor(z / CHUNK_SIZE);
     for (let dz = -1; dz <= 1; dz++)

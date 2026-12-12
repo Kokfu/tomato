@@ -3,7 +3,6 @@
 import * as THREE from 'three';
 import type { CollisionWorld } from '../world/CollisionWorld.ts';
 import type { Input } from '../player/Input.ts';
-import type { VehicleBody } from './VehiclePhysics.ts';
 
 export const CHASE = {
   minDist: 3.6,
@@ -56,6 +55,9 @@ export function follow(cur: number, prev: number, next: number, k: number, dt: n
   return next - lag - (prev - cur - lag) * Math.exp(-k * dt);
 }
 
+/** What the camera follows: the driven vehicle, or (E9) the tambang at the helm. */
+export interface ChaseTarget { x: number; y: number; z: number; heading: number; vf: number; vx: number; vz: number; yawRate: number }
+
 /** The parts of CollisionWorld the camera uses. */
 export type CameraWorld = Pick<CollisionWorld, 'rayWalls' | 'groundAt' | 'insideBuilding'>;
 
@@ -91,7 +93,7 @@ export class ChaseCamera {
   }
 
   /** Jump straight behind the car (on entering it, after a reset or a teleport). */
-  snap(car?: VehicleBody): void {
+  snap(car?: ChaseTarget): void {
     this.initialised = false;
     if (car) { this.yaw = car.heading + Math.PI; this.pitch = CHASE.defaultPitch; this.idleLook = 10; this.reversing = 0; this.lookBack = false; }
   }
@@ -102,7 +104,7 @@ export class ChaseCamera {
     return this.distance;
   }
 
-  update(dt: number, car: VehicleBody, input: Input): void {
+  update(dt: number, car: ChaseTarget, input: Input): void {
     const looking = input.lookYaw !== 0 || input.lookPitch !== 0;
     this.yaw += input.lookYaw;
     this.pitch = THREE.MathUtils.clamp(this.pitch - input.lookPitch, CHASE.minPitch, CHASE.maxPitch);

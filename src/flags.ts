@@ -81,6 +81,7 @@ export interface Flags {
   /** E12b: durian season runs: one more cargo offer, a durian load from a fruit seller or market to a home or restaurant (never a hotel). */
   readonly durian: boolean;
   readonly fines: boolean;
+  /** E9: the tambang river ferry: a boat moored at each mapped jetty, carried across the river for RM 1.50 a passenger. */
   readonly ferry: boolean;
   readonly clothes: boolean;
   /** E13: regulars: a place delivered to three times offers a contract, a delivery each game day for five days at x1.1, a retainer at the end. */

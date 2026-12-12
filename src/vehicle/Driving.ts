@@ -65,6 +65,11 @@ export class Driving {
   nearPrice: string | null = null;
   /** Street cars: what the prompt says for that vehicle ("Hire this saloon", "Ask to borrow this SUV"); null: the usual words. */
   nearLabel: string | null = null;
+  /**
+   * E9 (set by the ferry desk): on foot by a moored tambang, the prompt's words and the line under them, shown when no
+   * vehicle is in reach (a vehicle in reach comes first); null: none. E then boards it (main.ts).
+   */
+  boardLabel: { text: string; price: string | null } | null = null;
   /** True while the player is in the car. */
   active = false;
   /** True once the car stands on loaded ground at its starting place. */
@@ -428,15 +433,50 @@ export class Driving {
 
   /** On foot: marker animation and the "get in" prompt. */
   idle(dt: number, player: PlayerController, promptAllowed: boolean): void {
+    // (E9: the tambang's prompt does not wait for the car to be placed)
+    if (!this.placed) { if (this.boardLabel || this.promptKind) this.setPrompt(promptAllowed && this.boardLabel ? 'enter' : null, this.kind, this.boardLabel?.price ?? null, this.boardLabel?.text ?? null); return; }
+    this.standing(dt, player);
+    // (the player's own vehicle comes first; `nearKind` is a parked one within reach, set by Play)
+    const own = this.canEnter(player), what = own ? this.kind : this.nearKind;
+    const boat = !what ? this.boardLabel : null;
+    if (boat) this.setPrompt(promptAllowed ? 'enter' : null, this.kind, boat.price, boat.text);
+    else this.setPrompt(promptAllowed && what ? 'enter' : null, what ?? this.kind, own ? null : this.nearPrice, own ? null : this.nearLabel);
+  }
+
+  /** E9: the car left standing while the player is elsewhere (at a tambang's helm): drawn when in view, no prompt. */
+  standing(dt: number, player: PlayerController): void {
     if (!this.placed) return;
     this.model.sync(this.car, dt);
     const p = player.position;
     const far = Math.hypot(p.x - this.car.x, p.z - this.car.z);
     this.model.root.visible = far < this.world.viewDistance;
     this.model.marker.visible = far < 260;
-    // (the player's own vehicle comes first; `nearKind` is a parked one within reach, set by Play)
-    const own = this.canEnter(player), what = own ? this.kind : this.nearKind;
-    this.setPrompt(promptAllowed && what ? 'enter' : null, what ?? this.kind, own ? null : this.nearPrice, own ? null : this.nearLabel);
+  }
+
+  /**
+   * E9: at the tambang's helm the car is not driven, but the player steers through the same HUD: `on` shows the
+   * speedometer (without the car's fuel gauge) and the touch layout of driving; off hides them again.
+   */
+  helm(on: boolean): void {
+    this.hud.classList.toggle('driving', on);
+    this.speedo.classList.toggle('hidden', !on);
+    this.hud.classList.toggle('at-helm', on);
+    if (this.fuelEl) this.fuelEl.hidden = on;
+    this.shownKmh = -1; this.shownGear = ''; this.shownNote = '?';
+    if (!on) this.setPrompt(null);
+  }
+
+  /** E9: the speedometer's three read-outs at the helm (written only when they change). */
+  gauge(kmh: number, gear: 'D' | 'R' | 'N', note: string): void {
+    const k = Math.round(kmh);
+    if (k !== this.shownKmh) { this.shownKmh = k; this.speedEl.textContent = String(k); }
+    if (gear !== this.shownGear) { this.shownGear = gear; this.gearEl.textContent = gear; this.gearEl.dataset.gear = gear; }
+    if (note !== this.shownNote) { this.shownNote = note; this.noteEl.textContent = note; }
+  }
+
+  /** E9: at the helm, the prompt to step ashore ("Step ashore at Batu Jetty"), or none. */
+  ashorePrompt(label: string | null): void {
+    this.setPrompt(label ? 'exit' : null, this.kind, null, label);
   }
 
   /** At the wheel, once per frame: "Exit Car" while the car is nearly stopped. */
@@ -458,7 +498,8 @@ export class Driving {
       // (the car keeps its V8 wording; the other kinds are named; E1b: a vehicle for hire says so, with its price;
       // street cars: Play may word it itself, "Hire this saloon")
       const bike = what === 'kapcai', name = KIND_NAME[what];
-      const text = kind === 'exit' ? (bike ? 'Get off' : `Exit ${name}`) : label ?? (price ? `Hire ${name}` : bike ? 'Ride Kapcai' : `Enter ${name}`);
+      // (E9: the tambang's prompts are worded by the ferry desk, getting out of it too)
+      const text = kind === 'exit' ? label ?? (bike ? 'Get off' : `Exit ${name}`) : label ?? (price ? `Hire ${name}` : bike ? 'Ride Kapcai' : `Enter ${name}`);
       this.prompt.innerHTML = `<kbd>E</kbd>${text}`;
       if (price && kind === 'enter') {
         const small = document.createElement('small');

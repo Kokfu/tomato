@@ -87,6 +87,7 @@ import { ridesDone, stopToast, tourStep, tourView } from './tourDesk.ts';
 import type { TourView } from './tourDesk.ts';
 // (E7: time trials on closed courses)
 import { TrialsDesk } from './trialsDesk.ts';
+import { FerryDesk } from './ferryDesk.ts';
 import { EventsDesk } from './eventsDesk.ts';
 import { countsForRegulars, durianOffer, durianSeason, fruitSellers } from './durian.ts';
 import { pageCalendar } from '../world/icons/calendar.ts';
@@ -350,6 +351,8 @@ export class Play {
   // E7: time trials on closed courses (the traffic keeps off a running course; the ghost of the best run)
   private readonly trialsOn = getFlags().trials;
   readonly trialsDesk: TrialsDesk | null = null;
+  /** E9: the tambang river ferry (a boat moored at each mapped jetty; at the helm the car stays parked). */
+  readonly ferry: FerryDesk | null = null;
   // E12a: the city's calendar (event surges, closed streets, Food Fair deliveries, crowd rides home); E12b: durian runs
   readonly eventsDesk: EventsDesk | null = null;
   private readonly durianOn = getFlags().durian;
@@ -522,11 +525,23 @@ export class Play {
         book: () => this.book, money: () => this.money,
         pay: (amount) => this.debit('trials', amount), win: (amount) => this.credit('trials', amount),
         save: () => this.save(), toast: (t, sec) => host.toast(t, sec),
-        busy: () => !!this.job || !!this.stopRun,
+        busy: () => !!this.job || !!this.stopRun || !!this.ferry?.active,
         closeRoads: (edges) => { const t = host.life?.traffic; if (!t) return; if (edges) t.close('trial', edges); else t.open('trial'); },
         mark: (at) => this.trialMark(at),
         route: (at) => this.trialRoute(at),
         changed: () => { this.showJob(); if (this.phone.open) this.phone.refresh(); },
+      });
+    }
+    if (getFlags().ferry) {
+      this.ferry = new FerryDesk({
+        world: host.world, player: host.player, driving: host.driving, camera: host.camera as THREE.PerspectiveCamera,
+        rand: () => this.rand(),
+        paid: (amount) => { this.credit('ferry', amount); this.book.jobs.ferry++; this.sfx.cash(); this.save(); },
+        toast: (t, sec) => host.toast(t, sec),
+        mark: (at) => this.trialMark(at),
+        changed: () => this.showJob(),
+        busy: () => (this.job ? 'Finish or give up the job in hand first.' : this.trialsDesk?.run ? 'Finish or stop the time trial first.' : this.stopRun ? 'Finish the stopping practice first.' : ''),
+        prepare: (o) => host.prepare(o),
       });
     }
     if (getFlags().events) {
@@ -795,8 +810,8 @@ export class Play {
   }
 
   /** Totals shown by tests and the phone. */
-  get stats(): { delivery: number; taxi: number; ride: number; express: number; cargo: number; airport: number; sentral: number; courier: number; tour: number; earned: number } {
-    return { delivery: this.book.jobs.delivery, taxi: this.book.jobs.taxi, ride: this.book.jobs.ride, express: this.book.jobs.express, cargo: this.book.jobs.cargo, airport: this.book.jobs.airport, sentral: this.book.jobs.sentral, courier: this.book.jobs.courier, tour: this.book.jobs.tour, earned: this.book.earned };
+  get stats(): { delivery: number; taxi: number; ride: number; express: number; cargo: number; airport: number; sentral: number; courier: number; tour: number; ferry: number; earned: number } {
+    return { delivery: this.book.jobs.delivery, taxi: this.book.jobs.taxi, ride: this.book.jobs.ride, express: this.book.jobs.express, cargo: this.book.jobs.cargo, airport: this.book.jobs.airport, sentral: this.book.jobs.sentral, courier: this.book.jobs.courier, tour: this.book.jobs.tour, ferry: this.book.jobs.ferry, earned: this.book.earned };
   }
 
   /** Money in, entered in both ledgers. */
@@ -828,6 +843,8 @@ export class Play {
   /** Where a saved game should stand the player: here on foot, or beside the vehicle being driven. */
   private walkerNow(): Walker | null {
     const { player, driving, world } = this.host;
+    // (E9: at a tambang's helm, ashore at the nearest jetty)
+    if (this.ferry?.active) return this.ferry.ashore();
     if (!driving.active) { const p = player.position; return { x: p.x, y: p.y, z: p.z, heading: player.heading }; }
     const spot = driving.besideSpot(), car = driving.car;
     if (!spot) return null;
@@ -2090,6 +2107,7 @@ export class Play {
   }
 
   accept(o: Offer): void {
+    if (this.ferry?.active) { this.host.toast('Step ashore from the tambang first.', 3); return; }
     if (this.trialsDesk?.run) { this.host.toast('Finish or stop the time trial first.', 3); return; }
     if (o.kind === 'taxi' && !(this.host.driving.active && this.host.driving.kind === 'taxi')) {
       this.host.toast('Get back into the taxi to take this fare.', 3);
@@ -2853,7 +2871,7 @@ export class Play {
 
   private showJob(): void {
     const job = this.job;
-    const trial = this.trialsDesk?.hud();
+    const trial = this.trialsDesk?.hud() ?? this.ferry?.hud();
     const text = trial ? trial : !job ? (this.objective?.title ?? '') : `${job.offer.transfer ? TRANSFER_TITLE[job.offer.transfer] : this.jobTitle(job.offer)}: ${job.stage === 'pickup' ? 'collect at' : 'take to'} ${describeSite(goalOf(job))}${job.offer.kind === 'cargo' && job.stage === 'dropoff' ? ` · load ${conditionText(job.condition ?? 1)}` : ''}${job.offer.transfer && job.stage === 'dropoff' ? ` · ${this.deadlineText(job)}` : ''}${job.offer.kind === 'courier' && job.stage === 'dropoff' ? ` · ${dropsDone(job)} of ${job.offer.drops?.length ?? 0} handed over` : ''}${nextStop(job) ? ` · stop ${(job.at ?? 0) + 1} of ${job.offer.stops!.length}` : ''}`;
     if (text !== this.shownJob) { this.shownJob = text; this.jobEl.textContent = text; this.wallet.classList.toggle('has-job', !!text); }
   }
@@ -2898,6 +2916,8 @@ export class Play {
     this.photoDesk?.update(dt);
     // E12a: the calendar's events once a second (their closures for the traffic and the GPS)
     this.eventsDesk?.update(dt);
+    // E9: the tambang (the board prompt, the jetty visit, the boats drawn)
+    this.ferry?.update(dt, inputOn);
     // E7: the time trial under way (its clock, the checkpoints, the ghost), and its line on the HUD ten times a second
     const trials = this.trialsDesk;
     if (trials) {
@@ -2987,7 +3007,9 @@ export class Play {
     }
     if (this.restore.length && this.tick % 12 === 5) this.restoreOwned();
     let near: Parked | null = null;
-    if (!driving.active) {
+    // (E9: at the tambang's helm the walker rides in the boat: no vehicle on the bank is in reach)
+    const helm = !!this.ferry?.active;
+    if (!driving.active && !helm) {
       const c = world.collision;
       let k = 0, best = ENTER_RANGE;
       const wall = this.wallIds;
@@ -3013,7 +3035,7 @@ export class Play {
     this.near = near;
     // street cars: with no parked vehicle in reach, a stopped traffic vehicle whose driver may be asked (looked for
     // three times a second among the few traffic vehicles; dropped at once if it moves off)
-    if (near || driving.active || !this.hireOn || !life?.active || !life.traffic) this.nearTraffic = null;
+    if (near || driving.active || helm || !this.hireOn || !life?.active || !life.traffic) this.nearTraffic = null;
     else if (this.tick % 3 === 0) this.nearTraffic = this.findBorrowable(p.x, p.y, p.z);
     else if (this.nearTraffic && borrowable(this.nearTraffic) !== 'ok') this.nearTraffic = null;
     const nt = near ? null : this.nearTraffic;
@@ -3036,7 +3058,7 @@ export class Play {
     if (this.job) this.watchBrake();
     if (this.job && this.tick % 15 === 0) this.stepJob();
     if (this.hotOn && this.tick % 15 === 7) this.stepHot();
-    if (this.job || this.stopRun || this.trialsDesk?.run) {
+    if (this.job || this.stopRun || this.trialsDesk?.run || this.ferry?.crossing) {
       if (this.beacon.visible && this.beaconAt) {
         const b = this.beaconAt, c = world.collision;
         const y = c.isLoaded(b.x, b.z) ? c.groundAt(b.x, b.z, 1e6).h : world.height.sample(b.x, b.z);
