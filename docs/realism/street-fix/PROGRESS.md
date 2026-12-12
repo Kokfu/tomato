@@ -644,3 +644,59 @@ phone A/Bs are now all in: no flag of the round has a measurable phone cost.
 - Airport chunk `-2_30`, Low, `chunk-tris.mts` at -440, 7858 (Chrome): **80,758 triangles, 18 meshes** by default
   against 73,132 with `?airportfix=0`: **+10.4 %**, inside the 12 % budget. With `?carfix=1` on top it is 89,610
   (+22.5 %), one more reason the car stays off.
+- Phone A/B of `airportfix` (routes A, C, E, F, G, K; `perf-phone-23/`): running since 03:40 on 2026-12-13, four arms of
+  about 20 minutes; the numbers go in the paragraph below when it ends.
+
+## R4-2. The Spring's main entrance, tour view 10 (`springfix`, a48d9cca)
+
+Notes, honesty table, budget and sheets: `spring/NOTES.md`, `spring/budget.json`, `spring/{dh,dl,ph,pl}/`,
+`spring/blind/`, `spring/keys/`. Flag `springfix`, on by default, needs `places`; `?springfix=0` is N3-M2's portal.
+
+- **What was fixed:** the flat navy wall became eight glass bays with mullions, a transom and a pair of sliding doors
+  with a mat; the hall is seen through the glass (floor, ceiling lights, four shopfronts, a kiosk, figures); the canopy
+  has a panelled soffit with downlights and a jointed fascia; the forecourt is paved out to the drop-off lane with a
+  grating, 13 bollards, two benches, a bin, two potted shrubs and two round planters with shrubs and a small tree.
+  Bollards, benches, planters, bin, pots and the glazed portal collide; the doors do not open. The camera did not move.
+- **Blind verdict** (a Sonnet judge, 16 shuffled sheets, desktop and phone, High and Low): **new 8, old 0, tie 8**; the
+  eight ties are the control views 16 and 15, which the flag does not touch. View 10 and the door camera: **2.5 -> 4**
+  in every one of the four modes. Nothing broken seen.
+- **Budget** (Chrome): chunk 5_9 +5.6 % triangles on Low (53,537 -> 56,550), +4.8 % on High; chunk 6_9 +1.5 % and
+  +1.0 % (the two trees); meshes flat (15 / 14 on Low, 22 / 21 on High); view 10 on phone Low 57 draw calls in both arms.
+- **Verification** (Chrome): typecheck; unit tests 994 of 994 (6 new in `streetfix-spring.test.ts`); e2e `district`,
+  `landmarks`, `shader-prep`, `opmode`, `econ-e3c` (19 passed), `m5-padungan`, `m5-waterfront` (3 passed),
+  `touch-lowprep` on mobile-390 (1 passed), `gps` (passed alone; it failed twice first, once on its hint under load and
+  once when a notes file was saved during the run, neither in The Spring); production build `sf4-spring`.
+- **Found on the way:** N3-M2's tiled path looked for a road in the building's chunk (5_9), but the lane is in chunk
+  6_9, so the path ran 24 m, under the lane and beyond. `springfix` has no path; `?springfix=0` still has the old one.
+  At High an upward normal on a ceiling goes black under the occlusion pass (`spring/NOTES.md`, "Three things").
+- **Phone A/B (routes A, C, E, F): owed**, queued behind the airport run (one phone, one bench at a time).
+- **What still reads wrong:** the mall's wall either side of the portal is one flat dark plane; the lower third of the
+  phone frame is the lane's plain concrete (a mapped road); the figures in the hall are flat cut-outs.
+
+### Tour views 16 to 18 on the phone: what fills the frame (not fixed yet)
+
+Phone frames shot first, Low and High (`tools/dev/street-fix/phone-1618-views.json`):
+
+- **17 (Saradise D1) and 18 (A2 front):** about 45 % of the frame is bare grey carriageway (no arrow, no hump, no
+  crossing, no edge line) and 35 % is sky; the block and the parked cars are a strip on the left a quarter of the frame
+  wide, where the ground floor reads as white wall with dark openings and two small yellow boards.
+  **Plan (flag `sarafix`, on by default, needs `saradise`):** road paint on the one-way loop roads in the car park's own
+  mesh (`landmarks/saradiseParking.ts`, `drawBays` already paints there): one-way arrows, a yellow and black speed hump
+  and a zebra crossing at each block's lane mouth, a broken edge line; then the ground floor at 390 px: a continuous
+  sign band with one coloured block per lot (no lettering beyond OSM's names), a darker five-foot way recess, lit
+  shopfront glass. All of it APPROXIMATE (no licensed photograph of Saradise exists; S3b's labels stay).
+- **16 (The Spring west):** 40 % sky; the lower half is the terrain's grass and paving smear with dark slab squares in
+  the footpath. That is priority 4's ground work (4a `verges` edges, 4c the smear), not a Spring fix: do it there and
+  re-shoot view 16 as one of its cameras.
+
+## Round 4: state and flags awaiting the owner's approval
+
+| Flag | Default | State |
+|---|---|---|
+| `airportfix` | on | merged from Astra's pass; chunk `-2_30` +10.4 %; phone A/B running (`perf-phone-23/`) |
+| `carfix` | **off** | not preferred blind (7 : 8 : 13); `?carfix=1`; a second try is priority 3 |
+| `springfix` | on | blind 8 : 0 : 8, budgets met; phone A/B owed |
+
+Commits (local, not pushed, not merged): ba3feb38 merge, cf233ffe `carfix` off, 271a183d tools read `K3D_CHANNEL`,
+a48d9cca `springfix`. Next in order: the phone A/B of `springfix`; `sarafix` (views 17, 18); priority 3 (`carfix` v2);
+priority 4 (verges, aprons, ground); 5 signs; 6 trees; 7 and 8 the places.
