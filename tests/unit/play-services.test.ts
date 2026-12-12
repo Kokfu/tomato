@@ -93,8 +93,10 @@ test('the nearest by road: the shortest road wins, unreachable places are skippe
 test('the generated file: every kind on the phone is mapped, and the nearest petrol station from the start is reached by road', async () => {
   const s = parseServices(read('services.json'));
   // 913 on E1b's map; 940 after the merge with S1's grown map; 982 with E3a's 42 malls; 1,024 with E3c's 42 bus stops;
-  // 1,029 with E4b's 5 markets
-  assert.equal(s.places.length, 1029);
+  // 1,029 with E4b's 5 markets; 1,033 with E8b's 4 car rental offices (appended: every older place keeps its index)
+  assert.equal(s.places.length, 1033);
+  assert.deepEqual(s.byGroup.get('car_rental')?.map((p) => p.i), [1029, 1030, 1031, 1032]);
+  assert.ok(!FINDABLE.includes('car_rental'), 'car rental offices are on the phone list and the minimap only with the rental flag (Play.findable)');
   assert.equal(s.byGroup.get('market')?.length, 5);
   assert.ok(!FINDABLE.includes('market'), 'markets are the dawn market run only (they are findable as cargo places)');
   assert.equal(s.byGroup.get('mall')?.length, 42);

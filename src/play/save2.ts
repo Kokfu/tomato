@@ -21,7 +21,11 @@ export type JobName = (typeof JOB_NAMES)[number];
 export interface Pose { x: number; z: number; heading: number }
 export interface VehicleState { kind: DriveKind; paint: number; damage: number; /** 0..1 of a tank. */ fuel: number }
 /** A vehicle of the player's own. `at` null: at home (until there is a home, where the first car waits in Jalan China). */
-export interface Owned extends VehicleState { id: string; upgrades: { engine: number; brakes: number; tyres: number }; at: Pose | null }
+export interface Owned extends VehicleState {
+  id: string; upgrades: { engine: number; brakes: number; tyres: number }; at: Pose | null;
+  /** E8b: rented out (rental.ts) since this game day; absent while the player has it. A rented vehicle is not in the world. */
+  rented?: number;
+}
 /** A vehicle in use that is not the player's own (hired; until E1, simply taken), with the hire's minutes so far. */
 export interface Hire extends VehicleState {
   at: Pose; minutes: number;
@@ -40,7 +44,8 @@ export interface Home {
   site: number; x: number; y: number; z: number; heading: number;
   tier: 'room' | 'house'; owned: boolean; paidTo: number; parking: Pose[];
 }
-export interface Fine { kind: 'redLight' | 'oneWay'; amount: number; day: number }
+/** E8a: a summons (fines.ts): its kind, the fine when issued (before any doubling), the game day it was issued, and the street. */
+export interface Fine { kind: 'redLight' | 'oneWay'; amount: number; day: number; street: string }
 
 import { readJournal, journal, type Journal } from './adventure.ts';
 import { whichCat } from './whichCat.ts';
@@ -209,7 +214,10 @@ function owned(v: unknown): Owned[] {
     if (!o || !base || typeof o.id !== 'string' || !ID.test(o.id) || out.some((q) => q.id === o.id)) continue;
     // (a vehicle whose place cannot be read is at home)
     const u = obj(o.upgrades) ?? {};
-    out.push({ ...base, id: o.id, upgrades: { engine: whole(u.engine, 3), brakes: whole(u.brakes, 3), tyres: whole(u.tyres, 3) }, at: pose(o.at) });
+    const own: Owned = { ...base, id: o.id, upgrades: { engine: whole(u.engine, 3), brakes: whole(u.brakes, 3), tyres: whole(u.tyres, 3) }, at: pose(o.at) };
+    // (E8b: rented out since a game day; anything else reads as not rented)
+    if (typeof o.rented === 'number' && Number.isInteger(o.rented) && o.rented >= 0 && o.rented <= 1e7) own.rented = o.rented;
+    out.push(own);
   }
   return out;
 }
@@ -270,11 +278,17 @@ export function parseSave2(text: string | null | undefined): Save2 | null {
   const fines: Fine[] = [];
   for (const item of list(r.fines, 100)) {
     const o = obj(item), amount = o && ringgit(o.amount);
-    if (o && amount != null && (o.kind === 'redLight' || o.kind === 'oneWay')) fines.push({ kind: o.kind, amount, day: whole(o.day, 1e7) });
+    if (o && amount != null && (o.kind === 'redLight' || o.kind === 'oneWay')) fines.push({ kind: o.kind, amount, day: whole(o.day, 1e7), street: typeof o.street === 'string' ? o.street.slice(0, 60) : '' });
   }
   // (E5b: rent is never paid beyond today)
   const day = whole(r.day, 1e7), house = readHome(r.home);
   if (house) house.paidTo = Math.min(house.paidTo, day);
+  // (E8b: the vehicle in use is never rented out, and none was rented out after today)
+  for (const o of mine) {
+    if (o.rented === undefined) continue;
+    if (o.id === using) delete o.rented;
+    else o.rented = Math.min(o.rented, day);
+  }
   return {
     activeJob: readJob(r.activeJob), adventure: readJournal(whichCat, r.adventure),
     passport: readPassport(r.passport),

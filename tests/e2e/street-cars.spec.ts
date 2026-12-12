@@ -49,16 +49,16 @@ test('hire -> buy from the hire card -> reload keeps it; charged once; no duplic
   await phone(page);
   await page.locator('#ph-hire-buy').click();
   const confirm = page.locator('#ph-confirm-hire');
-  await expect(confirm).toContainText('RM 1100');
+  await expect(confirm).toContainText('RM 450'); // (the pickup: RM 450 since E8b's balance pass)
   await confirm.click();
-  await expect(page.locator('#ph-money')).toHaveText('RM 98.00');
+  await expect(page.locator('#ph-money')).toHaveText('RM 748.00');
   await expect(page.locator('#ph-buy-hire')).toHaveCount(0);
   const after = await k3d(page, (k) => ({ hire: k.play.book.hire, using: k.play.book.using, owned: k.play.book.owned.map((o: any) => [o.id, o.kind, o.paint]), vehicles: k.play.book.ledger.out.vehicles }));
-  expect(after).toEqual({ hire: null, using: 'pickup-owned', owned: [['hatch', 'hatch', expect.any(Number)], ['pickup-owned', 'pickup', paint]], vehicles: 1100 });
+  expect(after).toEqual({ hire: null, using: 'pickup-owned', owned: [['hatch', 'hatch', expect.any(Number)], ['pickup-owned', 'pickup', paint]], vehicles: 450 });
   await page.reload(); await start(page, { navigate: false });
   await page.waitForFunction(() => (window as any).__k3d.driving.placed);
   const back = await k3d(page, (k) => ({ money: k.play.money, kind: k.driving.kind, paint: k.driving.paint, using: k.play.book.using, n: k.play.book.owned.length, hire: k.play.book.hire }));
-  expect(back).toEqual({ money: 98, kind: 'pickup', paint, using: 'pickup-owned', n: 2, hire: null });
+  expect(back).toEqual({ money: 748, kind: 'pickup', paint, using: 'pickup-owned', n: 2, hire: null });
   await phone(page);
   await page.locator('#ph-garage').click();
   await expect(page.locator('#ph-owned-pickup-owned')).toContainText('Current vehicle');

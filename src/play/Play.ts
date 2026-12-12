@@ -91,6 +91,8 @@ import { EventsDesk } from './eventsDesk.ts';
 import { countsForRegulars, durianOffer, durianSeason, fruitSellers } from './durian.ts';
 import { pageCalendar } from '../world/icons/calendar.ts';
 import { RegularsDesk } from './regularsDesk.ts';
+import { FinesDesk } from './finesDesk.ts';
+import { canRentOut, payRentals, rentOut, rentPerDay, RENT_OUT_WHY, takeBack } from './rental.ts';
 import { bringFee, bringHome, freePlaces, homePlaceOf, newDay, parkingOf, sleepFrom, takeHome, tierOf } from './home.ts';
 import { STOCK } from './workshop.ts';
 import type { Part, Upgrades } from './workshop.ts';
@@ -357,6 +359,13 @@ export class Play {
   // E13: regulars: a place delivered to three times offers a contract (regulars.ts, regularsDesk.ts)
   private readonly regularsOn = getFlags().regulars && this.homeOn; // (E5b's game-day counter: no Home, no regulars)
   readonly regularsDesk: RegularsDesk | null = null;
+  // E8a: fines: a red light or a one-way street run sends a summons, paid on the phone (fines.ts, finesDesk.ts)
+  private readonly finesOn = getFlags().fines && this.homeOn; // (E5b's game-day counter: no Home, no fines)
+  readonly finesDesk: FinesDesk | null = null;
+  // E8b: renting out an owned vehicle at a car rental office (rental.ts); paid at each game day's start
+  private readonly rentalOn = getFlags().rental && this.homeOn; // (E5b's game-day counter: no Home, no rental)
+  /** The kinds of place on the minimap and the Find app (E8b: car rental offices with `rental` only). */
+  private readonly findable: readonly ServiceGroup[] = this.rentalOn ? [...FINDABLE, 'car_rental'] : FINDABLE;
   /** E7: the list LifeRender draws as parked: `draw`, with the trial's ghost first while it is shown. */
   private lifeDraw: ParkedDraw[] = [];
   private trialAcc = 0;
@@ -384,7 +393,8 @@ export class Play {
     this.resume = home ? { x: home.x, y: home.y, z: home.z, heading: home.heading } : this.econ ? this.book.walker : null;
     if (this.hireOn) {
       if (this.book.hire) this.meterTaken = meterOwed(this.book.hire.kind, this.book.hire.minutes);
-      this.restore = this.book.owned.filter((o) => o.id !== this.book.using);
+      // (E8b: a vehicle rented out is the office's: it is not in the world)
+      this.restore = this.book.owned.filter((o) => o.id !== this.book.using && o.rented === undefined);
     }
     const mine = currentVehicle(this.book);
     if (mine) {
@@ -441,6 +451,7 @@ export class Play {
     if (this.dealerOn) {
       this.dealer = new DealerDesk({
         driving: host.driving, touch: host.touch, book: () => this.book, money: () => this.money,
+        summons: () => this.finesDesk?.owed() ?? 0,
         position: () => (host.driving.active ? host.driving.car : host.player.position),
         toast: (t, sec) => host.toast(t, sec), playing: () => host.playing(),
         places: () => {
@@ -554,6 +565,18 @@ export class Play {
         save: () => { this.save(); },
       });
     }
+    if (this.finesOn) {
+      this.finesDesk = new FinesDesk({
+        book: () => this.book,
+        roads: () => { const t = host.life?.traffic; return t ? { roads: t.g, light: (n, e) => t.signalAt(n, e) } : null; },
+        vehicle: () => { const d = host.driving; return d.active && d.placed ? { x: d.car.x, z: d.car.z, heading: d.car.heading, vf: d.car.vf } : null; },
+        suspended: () => !!this.trialsDesk?.run,
+        toast: (t, sec) => host.toast(t, sec),
+        debit: (amount) => this.debit('fines', amount),
+        refreshPhone: () => { if (this.phone.open) this.phone.refresh(); },
+        save: () => { this.save(); },
+      });
+    }
 
     // the marker over the place a job is heading for (the same kind of material as the car's marker: no new program)
     this.beacon = new THREE.Mesh(
@@ -610,7 +633,9 @@ export class Play {
         owned:this.book.owned.map((o,i,all) => {
           // (two of one kind are told apart by their order: "Car", "Car 2")
           const same = all.slice(0,i).filter(q => q.kind === o.kind).length;
-          return { id:o.id, name:KIND_NAME[o.kind]+(same ? ' '+(same+1) : ''), selected:o.id===this.book.using, where:this.dealerOn || this.homeOn ? this.whereOwned(o) : undefined, home:this.homeRow(o) };
+          const name = KIND_NAME[o.kind]+(same ? ' '+(same+1) : '');
+          if (o.rented !== undefined) return { id:o.id, name, selected:false, where:undefined, home:null, rental:this.rentalRow(o, name) };
+          return { id:o.id, name, selected:o.id===this.book.using, where:this.dealerOn || this.homeOn ? this.whereOwned(o) : undefined, home:this.homeRow(o), rental:this.rentalRow(o, name) };
         }),
         stock: this.hireOn ? BUYABLE.map(kind => ({ name:KIND_NAME[kind], price:buyPrice(kind), detail:KIND_DETAIL[kind] })) : [],
         kind:host.driving.kind, price:this.purchasePrice(), affordable:this.money >= (this.purchasePrice() ?? Infinity),
@@ -623,14 +648,17 @@ export class Play {
         this.stale = true;
       },
       callOwned: id => this.callOwned(id),
+      rentOut: id => this.rentOutOwned(id),
+      takeBack: id => this.takeBackOwned(id),
       buyDealer: (kind, price) => this.buyDealer(kind, price),
+      payFines: (index, shown) => this.finesDesk?.pay(index, shown) ?? '',
       bringHome: (id, fee) => this.bringHome(id, fee),
       takeHome: (how, price) => this.takeHome(how, price),
       sleep: () => this.sleep(),
       goHome: () => this.goHome(),
       locateOwned: id => {
         const o = this.book.owned.find(v => v.id === id);
-        if (!o) return;
+        if (!o || o.rented !== undefined) return;
         const p = this.book.using === id ? this.vehicleNow() : o.at ?? CAR_START;
         void host.minimap.routeTo(this.target('owned-'+id,KIND_NAME[o.kind],p.x,p.z),'walk');
       },
@@ -1012,6 +1040,7 @@ export class Play {
   callOwned(id: string): string {
     const d = this.host.driving, o = this.book.owned.find((v) => v.id === id);
     if (!this.hireOn || !o) return 'That vehicle is not yours.';
+    if (o.rented !== undefined) return `Your ${KIND_WORD[o.kind]} is rented out: take it back first.`;
     if (d.active) return 'Get out first, then call your vehicle.';
     const { world, player } = this.host, p = player.position, c = world.collision;
     if (!c.isLoaded(p.x, p.z)) return 'Wait for the street to load, then try again.';
@@ -1037,6 +1066,65 @@ export class Play {
     void this.host.minimap.routeTo(this.target('owned-' + id, KIND_NAME[o.kind], spot.x, spot.z), 'walk');
     const saved = this.save();
     return `Your ${KIND_WORD[o.kind]} is parked at the kerb ${far} m away (free).${saved ? '' : ' Storage unavailable: kept in this tab.'}`;
+  }
+
+  // ---- E8b: renting out an owned vehicle (rental.ts) -----------------------------------------------------------------
+
+  /** The car rental office the player stands at (within `rental.officeM`), or null. */
+  private rentalOffice(): ServicePlace | null {
+    if (!this.rentalOn) return null;
+    const { x, z } = this.host.player.position, r = tuning('rental').officeM;
+    return this.nearPlaces.find((p) => p.group === 'car_rental' && Math.hypot(p.x - x, p.z - z) <= r) ?? null;
+  }
+
+  /** The Vehicles app's rental row for one owned vehicle (null: rental off, or nothing to offer for it here). */
+  private rentalRow(o: Owned, name: string): { rented: boolean; label: string; line: string; ok: boolean; why: string } | null {
+    if (!this.rentalOn) return null;
+    const per = `${formatRM(rentPerDay(o.kind))} a game day`;
+    if (o.rented !== undefined) {
+      const why = this.host.driving.active ? `Get ${this.host.driving.kind === 'kapcai' ? 'off' : 'out'} first: it is brought to the kerb near you.` : '';
+      return { rented: true, label: `Take the ${name} back`, line: `Rented out · ${per}`, ok: !why, why: why || 'Free · parked at the nearest safe kerb' };
+    }
+    const office = this.rentalOffice();
+    if (!office) return null;
+    const r = canRentOut(this.book, o.id, true);
+    return { rented: false, label: `Rent out the ${name} · ${per}`, line: '', ok: r.ok, why: r.ok ? `Paid each game day; it comes back a little worn · ${describeService(office)}` : RENT_OUT_WHY[r.reason] };
+  }
+
+  /** Rent an owned vehicle out at the office the player stands at: the office collects it. Returns what the phone says. */
+  rentOutOwned(id: string): string {
+    const o = this.book.owned.find((v) => v.id === id);
+    if (!o) return RENT_OUT_WHY.none;
+    const r = rentOut(this.book, id, this.rentalOffice() !== null);
+    if (!r.ok) return RENT_OUT_WHY[r.reason];
+    for (let i = this.parked.length - 1; i >= 0; i--) if (this.parked[i].owned === id) this.parked.splice(i, 1);
+    const k = this.restore.findIndex((q) => q.id === id);
+    if (k >= 0) this.restore.splice(k, 1);
+    this.stale = true;
+    const saved = this.save();
+    return `Your ${KIND_WORD[o.kind]} is rented out: ${formatRM(r.perDay)} at the start of each game day, and it comes back a little worn. Take it back from the Vehicles app.${saved ? '' : ' Storage unavailable: kept in this tab.'}`;
+  }
+
+  /** A game day started: the rented-out vehicles' pay (credited) and wear. Returns what to say ('' for none rented out). */
+  private rentalDay(): string {
+    if (!this.rentalOn) return '';
+    const r = payRentals(this.book);
+    if (!r.count) return '';
+    this.credit('rental', r.total);
+    return `Rental: ${formatRM(r.total)} for ${r.count === 1 ? 'your vehicle' : `your ${r.count} vehicles`} rented out.`;
+  }
+
+  /** Take a rented-out vehicle back to a safe kerb near the player (free); with no safe kerb it stays rented out. */
+  takeBackOwned(id: string): string {
+    const o = this.book.owned.find((v) => v.id === id), d = this.host.driving;
+    if (!o || o.rented === undefined) return 'That vehicle is not rented out.';
+    if (d.active) return `Get ${d.kind === 'kapcai' ? 'off' : 'out'} first: it is brought to the kerb near you.`;
+    const since = o.rented;
+    takeBack(this.book, id);
+    const said = this.callOwned(id);
+    if (this.parked.some((q) => q.owned === id)) return said.replace(/^Your (\S+) is parked/, 'Your $1 is back, parked');
+    o.rented = since;
+    return `${said.replace(/: it stays where it is\./, ': it stays at the rental office.')}`;
   }
 
   /**
@@ -1085,9 +1173,10 @@ export class Play {
     const want = (DRIVE_KINDS as readonly string[]).includes(kind) ? (kind as DriveKind) : null;
     const spot = want ? this.kerbSpot(place.x, place.z, want, null) : null;
     const paint = want === 'taxi' ? TAXI_PAINT : PAINTS[(place.i * 7 + this.book.owned.length * 5 + 6) % PAINTS.length];
-    const r = buyAtDealer(this.book, place, { kind, price: shown }, spot, paint, (price) => this.debit('vehicles', price));
+    const r = buyAtDealer(this.book, place, { kind, price: shown }, spot, paint, (price) => this.debit('vehicles', price), this.finesDesk?.owed() ?? 0);
     if (!r.ok) {
-      return r.reason === 'money' ? 'There is not enough in your wallet.' : r.reason === 'full' ? `You own ${tuning('vehicles').fleetMax} vehicles already: that is as many as you can keep.`
+      return r.reason === 'summons' ? `Pay your summons first (${formatRM(this.finesDesk?.owed() ?? 0)}): no dealer sells you a vehicle while one is unpaid.`
+        : r.reason === 'money' ? 'There is not enough in your wallet.' : r.reason === 'full' ? `You own ${tuning('vehicles').fleetMax} vehicles already: that is as many as you can keep.`
         : r.reason === 'room' ? 'No free place on the forecourt just now: nothing was charged. Try again in a moment.' : r.reason === 'stock' ? 'This dealer does not sell that.' : 'The price has changed: look again before buying.';
     }
     const o = this.book.owned.find((v) => v.id === r.id)!, at = o.at!;
@@ -1131,6 +1220,7 @@ export class Play {
   bringHome(id: string, shown: number | null = null): string {
     const d = this.host.driving, o = this.book.owned.find((v) => v.id === id);
     if (!o) return 'That vehicle is not yours.';
+    if (o.rented !== undefined) return `Your ${KIND_WORD[o.kind]} is rented out: take it back first.`;
     if (!this.homeOn || !this.book.home) return 'You have no home to bring it to yet.';
     const using = id === this.book.using;
     if (using && d.active) return `Get ${d.kind === 'kapcai' ? 'off' : 'out'} first: it is brought home without you.`;
@@ -1204,7 +1294,7 @@ export class Play {
     const r = newDay(this.book, (p) => this.debit('home', p));
     const day = `Day ${this.book.day + 1}`;
     // (E13: the regulars' contracts: a missed day ends one, today's orders are on the phone)
-    const regulars = this.regularsDesk?.dayStarted() ?? '';
+    const regulars = [this.regularsDesk?.dayStarted() ?? '', this.finesDesk?.dayStarted() ?? '', this.rentalDay()].filter(Boolean).join(' ');
     const rent = r.kind === 'paid' ? `${day}: rent paid, ${formatRM(r.rent)}.`
       : r.kind === 'owed' ? `${day}: the rent (${formatRM(r.rent)}) could not be paid. ${r.days} day${r.days > 1 ? 's' : ''} owed: paid as soon as your wallet can; after ${tuning('home').graceDays} the landlord lets your home go.`
       : r.kind === 'lost' ? `The landlord has let your ${r.tier === 'room' ? 'room' : 'house'} go after ${r.days} days of unpaid rent. Nothing more is owed, and your vehicles stay where they stand. Rent another home from the phone's Home app.`
@@ -1582,7 +1672,7 @@ export class Play {
       if (!r.ok) throw new Error(`services.json ${r.status}`);
       const s = parseServices(await r.json());
       this.services = s;
-      this.serviceGrid = new ServiceGrid(s.places.filter((p) => FINDABLE.includes(p.group)));
+      this.serviceGrid = new ServiceGrid(s.places.filter((p) => this.findable.includes(p.group)));
       return s;
     })();
     this.servicesLoading.catch((e) => { console.warn('Place data unavailable:', e); this.servicesLoading = null; this.servicesFailed = this.time; });
@@ -1603,7 +1693,7 @@ export class Play {
   private placeKinds(): { group: string; title: string; icon: string; sub: string }[] {
     const { x, z } = this.host.player.position, s = this.services;
     if (!s) void this.loadServices().catch(() => undefined);
-    return FINDABLE.map((group) => {
+    return this.findable.map((group) => {
       const k = SERVICE_KINDS[group], list = s?.byGroup.get(group) ?? [];
       const near = s ? nearestStraight(list, x, z, 1)[0] : undefined;
       return { group, title: k.title, icon: k.icon, sub: !s ? '' : near ? `about ${formatDistance(Math.max(10, Math.round(near.d / 10) * 10))}` : 'none mapped' };
@@ -2516,6 +2606,7 @@ export class Play {
       courier: this.courierOn ? this.courierView() : null,
       trials: this.trialsDesk?.view() ?? null,
       regulars: this.regularsDesk?.view() ?? null,
+      fines: this.finesDesk?.view() ?? null,
     };
   }
 
@@ -2890,6 +2981,8 @@ export class Play {
     this.homeDesk?.update(dt);
     // E13: the regulars (midnight with ?home=0, a toast held back)
     this.regularsDesk?.update(dt);
+    // E8a: red lights and one-way streets, four times a second while a vehicle is driven
+    this.finesDesk?.update(dt);
     // E11a: the arrivals board and the taxi queue, four times a second; a transfer's countdown on the HUD each second
     this.airportDesk?.update(dt);
     // E11b: the bus board and the passengers at the rank at Kuching Sentral, four times a second

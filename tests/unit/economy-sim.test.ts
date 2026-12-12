@@ -24,9 +24,9 @@ test('there are enough offers from the six places to measure with', () => {
   assert.ok(offers.delivery.length >= 36 && offers.taxi.length >= 36, `${offers.delivery.length} deliveries, ${offers.taxi.length} fares`);
 });
 
-test("today's curve: about RM 1.70 a real minute on deliveries and RM 2.10 on fares", () => {
-  within(delivery.perMinute, 1.7, 1.7, 'deliveries, RM a minute');
-  within(taxi.perMinute, 2.1, 2.1, 'fares, RM a minute');
+test("today's curve: about RM 2.10 a real minute on deliveries and RM 2.20 on fares (E8b: they were 1.70 and 2.10, night 2's fares; ?econ=0 keeps those)", () => {
+  within(delivery.perMinute, 2.1, 2.1, 'deliveries, RM a minute');
+  within(taxi.perMinute, 2.2, 2.2, 'fares, RM a minute');
 });
 
 test("today's curve: RM 100 to 125 an hour, about RM 25 a game day", () => {
@@ -257,17 +257,22 @@ test('E5a: the purchases come in the plan order, kapcai, then the taxi, then the
   assert.ok(careful.minutes.kapcai < path.minutes.kapcai, 'a careful player (no crashes) buys sooner');
 });
 
-test('E5a, a finding for E8: vehicles take 2-3x the plan minutes (measured 2026-12-10: kapcai 144 min against 60, taxi 815 against about 300; RM 609 by five hours against 1,000-1,300)', () => {
-  // (pinned at the measured values ±20 %, so a tuning edit shows here; E8 moves these to the curve of section 3)
+test("E8b, the balance pass: section 3's purchases come on the curve: a used kapcai in the first hour, a taxi by about five (±25 %; measured 2026-12-12: 49 and 268 min; they were 144 and 815)", () => {
+  within(path.minutes.kapcai, path.plan.kapcaiBy, path.plan.kapcaiBy, 'minutes to a used kapcai');
+  within(path.minutes.taxi, path.plan.taxiBy, path.plan.taxiBy, 'minutes to a taxi, after the kapcai');
+  assert.ok(path.minutes.pickup < path.plan.taxiBy * 2.5, `the pickup after ${path.minutes.pickup} min`);
+  assert.ok(careful.minutes.kapcai < path.minutes.kapcai);
+  // (the curve's rates a minute: about RM 2 in the first ten minutes, RM 2.5-3 by the first hour, ±25 %)
+  within(path.stages.hatch.gross, 2, 2, 'the first stage, RM a minute');
+  within(path.stages.kapcai.gross, 2.5, 3, 'with the kapcai (the first hour), RM a minute');
+});
+
+test('E8b, a finding for the owner: no kind pays the later rate of the curve (RM 3.5-4 a minute by five hours), so the earnings by then stay short (measured 2026-12-12: RM 671 against 1,000-1,300, with repairs at 13 % of the pay)', () => {
+  // (pinned at the measured values ±20 %, so a tuning edit shows here)
   const near = (got: number, want: number, what: string) => assert.ok(Math.abs(got / want - 1) <= 0.2, `${what}: ${got}, measured ${want}`);
-  near(path.minutes.kapcai, 144, 'minutes to a used kapcai');
-  near(path.minutes.taxi, 815, 'minutes to a taxi, after the kapcai');
-  near(path.minutes.pickup, 1569, 'minutes to a pickup, after the taxi');
-  near(path.earned.hour5, 609, 'RM earned by five hours');
-  near(careful.minutes.kapcai, 101, 'a careful player: minutes to a used kapcai');
-  // (the gap: the later rates of section 3, RM 3.5-4 a minute, are not reached by any kind yet; repairs at a crash in
-  // five jobs take about a quarter of the pay)
-  assert.ok(path.minutes.kapcai > path.plan.kapcaiBy * 1.25 && path.minutes.taxi > path.plan.taxiBy * 1.25, 'if this fails, the curve is met: replace this finding with the curve');
+  near(path.earned.hour5, 671, 'RM earned by five hours');
+  near(path.earned.hour1, 126, 'RM earned in the first hour');
+  assert.ok(path.earned.hour5 < path.plan.hour5[0] * 0.75, 'if this fails, the curve is met: replace this finding with the curve');
 });
 
 // ---- E5b: the home on the same path ----------------------------------------------------------------------------------
@@ -280,13 +285,11 @@ test('E5b: a room within the first hour, and terrace houses open (three game wee
   assert.ok(home.minutes.terraceSleeping < home.minutes.terrace, 'sleeping through the nights brings the days on sooner');
 });
 
-test('E5b, a finding for E8: the room\'s rent takes about a third of what a minute keeps, and the house comes at 4-5x the plan (measured 2026-12-10: 4,538 min after the kapcai against 900-1,200)', () => {
-  // (pinned at the measured values ±20 %, so a tuning edit shows here; E8 moves these to the curve of section 3)
-  const near = (got: number, want: number, what: string) => assert.ok(Math.abs(got / want - 1) <= 0.2, `${what}: ${got}, measured ${want}`);
-  near(home.rentPerMinute.roomShareOfHatch, 0.36, "the room's rent as a share of the hatch stage's kept rate");
-  near(home.minutes.houseAfterKapcai, 4538, 'minutes to the house, after the used kapcai');
-  near(home.minutes.houseAfterVehicles, 6711, 'minutes to the house, after the kapcai, taxi and pickup');
-  assert.ok(home.minutes.houseAfterKapcai > home.plan.houseBy[1] * 1.25, 'if this fails, the curve is met: replace this finding with the curve');
+test("E8b, the balance pass: the room's rent takes under a fifth of what a minute keeps (it was a third), and the house is bought at 15-20 hours of play (±25 %; measured 2026-12-12: 929 min after the kapcai; it was 4,538)", () => {
+  assert.ok(home.rentPerMinute.roomShareOfHatch <= 0.2, `the room's rent as a share of the hatch stage's kept rate: ${home.rentPerMinute.roomShareOfHatch}`);
+  within(home.minutes.houseAfterKapcai, home.plan.houseBy[0], home.plan.houseBy[1], 'minutes to the house, after the used kapcai');
+  // (after the kapcai, the taxi and the pickup: later, pinned at the measured value ±20 %)
+  assert.ok(Math.abs(home.minutes.houseAfterVehicles / 1472 - 1) <= 0.2, `${home.minutes.houseAfterVehicles} min after the vehicles`);
 });
 
 // ---- E11a: work at the airport ----------------------------------------------------------------------------------------
@@ -334,11 +337,12 @@ test('E11b: a fare from the rank pays under 1.5x the median kind a minute (no ap
   within(earningRate(sen.parcels).perMinute, 2.66, 2.66, 'bus parcels from the counter, RM a minute (pinned)');
 });
 
-test('E11b: at dawn the same buses\' fares pay x1.2; findings for E8: dawn fares from the rank 1.55x the median (over the 1.5x rule), the rank as a loop (empty back) 0.66x (measured 2026-12-11: 3.09 and 1.32 against 2.0)', () => {
+test('E11b: at dawn the same buses\' fares pay x1.1 (E8b: it was x1.2, 1.55x the median), under the 1.5x rule; a finding kept: the rank as a loop (empty back) 0.66x (measured 2026-12-11: 1.32 against 2.0)', () => {
   assert.ok(dawnSen.fares.filter((o) => !o.shuttle).every((o) => o.dawn));
-  within(dawnRate.perMinute / senRate.perMinute, 1.2, 1.2, 'dawn over day');
-  assert.ok(Math.abs(dawnRate.perMinute / senRate.perMinute - 1.2) < 0.03);
-  within(dawnRate.perMinute, 3.09, 3.09, 'dawn rank fares (pinned: fails once E8 moves it)');
+  const factor = tuning('fares').sentral.dawnFactor;
+  assert.equal(factor, 1.1);
+  assert.ok(Math.abs(dawnRate.perMinute / senRate.perMinute - factor) < 0.03, `dawn ${dawnRate.perMinute} over day ${senRate.perMinute}`);
+  assert.ok(dawnRate.perMinute <= 1.5 * median5, `dawn rank fares ${dawnRate.perMinute} against the median ${median5}`);
   within(senLoop.perMinute, 1.32, 1.32, 'the rank loop, RM a minute (pinned: fails once E8 moves it)');
   assert.ok(senLoop.backShare > 0.4, 'most of the loop\'s lost time is the drive back');
 });
@@ -394,11 +398,11 @@ test('E7: every course is a run of one to three minutes; road speeds win a medal
   }
 });
 
-test('E7, findings for E8: the nine medals pay RM 210 once, 2.4-5.4x the median kind a minute while being won, about 8 % of 20 hours\' earnings (photos and trials together: 5 %); a gold again costs RM 3 (measured 2026-12-11)', () => {
-  assert.equal(ladder.pool, 210);
-  within(ladder.oneGold.perMinute, 10.7, 10.7, 'all nine medals in one run a course, RM a minute (pinned)');
-  within(ladder.threeTries.perMinute, 4.8, 4.8, 'three tries a course, RM a minute (pinned)');
-  assert.ok(ladder.threeTries.perMinute > median5, 'the medals pay more than work while they are being won');
+test('E7 and the E8b balance pass: the nine medals pay RM 105 once (halved: it was RM 210, 8 % of 20 hours\' earnings); won bronze, silver and gold a run each they pay about work, all golds at once 2.5x; a gold again costs RM 3 (measured 2026-12-12)', () => {
+  assert.equal(ladder.pool, 105);
+  within(ladder.oneGold.perMinute, 4.94, 4.94, 'all nine medals in one run a course, RM a minute (pinned)');
+  within(ladder.threeTries.perMinute, 1.75, 1.75, 'three tries a course, RM a minute (pinned)');
+  assert.ok(ladder.threeTries.perMinute <= 1.5 * median5 && ladder.threeTries.perMinute >= 0.75 * median5, 'won a medal at a time, the medals pay about what work pays');
   assert.equal(ladder.repeat, tuning('trials').repeatGold - tuning('trials').entry);
   assert.ok(ladder.repeat < 0, 'a repeat gold is a small sink');
 });

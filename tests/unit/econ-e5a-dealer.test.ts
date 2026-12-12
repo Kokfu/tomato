@@ -91,10 +91,10 @@ test('every refusal comes before the money: not stocked, a full garage, a change
   assert.equal(poor.owned.length, 1);
 });
 
-test('the taxi is sold with its permit at a car dealer that stocks it, at the plan price', () => {
+test('the taxi is sold with its permit at a car dealer that stocks it, at the price of the tuning file (RM 400 since E8b)', () => {
   const car = cars.find((p) => stockAt(p).includes('taxi'))!, s = freshSave2();
   const r = buyAtDealer(s, car, { kind: 'taxi', price: tuning('vehicles').taxi }, spot, 0xa8241c, () => true);
-  assert.deepEqual(r, { ok: true, id: 'taxi-owned', price: 1000 });
+  assert.deepEqual(r, { ok: true, id: 'taxi-owned', price: 400 });
   // (an owned taxi: no hire runs on it; the fares' one gate is being in a taxi, as before)
   assert.equal(s.hire, null);
 });

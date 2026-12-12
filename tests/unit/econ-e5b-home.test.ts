@@ -19,6 +19,8 @@ const flats = services.byGroup.get('flats') ?? [], terraces = services.byGroup.g
 const door = { x: 100, y: 3.2, z: 200, heading: 1 };
 const lot = [{ x: 110, z: 200, heading: 0 }, { x: 118, z: 200, heading: 0 }];
 const wallet = (s: { money: number }) => (p: number) => { if (s.money < p) return false; s.money = Math.round((s.money - p) * 100) / 100; return true; };
+/** The tuning file's home prices (E8b's balance pass set them: a room RM 3 a game day, a terrace house RM 5, buying one RM 1,400). */
+const ROOM = rentOf('room'), HOUSE_RENT = rentOf('house'), HOUSE = tuning('home').house;
 
 /** A player with money and (optionally) three game weeks of rent paid on time. */
 function player(money: number, onTime = 0): Save2 & { money: number } {
@@ -28,10 +30,10 @@ function player(money: number, onTime = 0): Save2 & { money: number } {
   return s;
 }
 
-test('the prices are section 3\'s: a room RM 6 a game day (one place), a terrace house RM 10 (two), buying one RM 4,500; three game weeks gate it', () => {
-  assert.equal(rentOf('room'), 6);
-  assert.equal(rentOf('house'), 10);
-  assert.equal(tuning('home').house, 4500);
+test('the prices (E8b\'s balance pass; section 3 had RM 6, 10 and 4,500): a room RM 3 a game day (one place), a terrace house RM 5 (two), buying one RM 1,400; three game weeks gate it', () => {
+  assert.equal(rentOf('room'), 3);
+  assert.equal(rentOf('house'), 5);
+  assert.equal(tuning('home').house, 1400);
   assert.equal(parkingOf('room'), 1);
   assert.equal(parkingOf('house'), 2);
   assert.equal(houseNeeds(), 21);
@@ -54,9 +56,9 @@ test('the door: the nearest block of flats or terrace street within home.doorM; 
 
 test('renting a room: the first day paid now, the door and one parking place kept, on time counted', () => {
   const s = player(20);
-  const r = takeHome(s, flats[0], 'rent', 6, door, lot, wallet(s));
-  assert.deepEqual(r, { ok: true, price: 6, tier: 'room', owned: false, left: 0 });
-  assert.equal(s.money, 14);
+  const r = takeHome(s, flats[0], 'rent', ROOM, door, lot, wallet(s));
+  assert.deepEqual(r, { ok: true, price: ROOM, tier: 'room', owned: false, left: 0 });
+  assert.equal(s.money, 20 - ROOM);
   assert.deepEqual(s.home, { site: flats[0].i, x: 100, y: 3.2, z: 200, heading: 1, tier: 'room', owned: false, paidTo: 0, parking: [lot[0]] });
   assert.equal(s.rentOnTime, 1);
   assert.ok(atHome(s, 105, 210));
@@ -72,26 +74,26 @@ test('every refusal comes before the money, and nothing changes', () => {
     if (reason !== 'money') assert.ok(!asked, `${reason}: the money was not asked for`);
     assert.equal(JSON.stringify(s), before, `${reason}: nothing changed`);
   };
-  check(player(100), { i: 9, group: 'car_dealer' }, 'rent', 6, 'place');
-  check(player(9000, 30), flats[0], 'buy', 4500, 'place');
-  check(player(100), terraces[0], 'rent', 10, 'gate');
-  check(player(9000), terraces[0], 'buy', 4500, 'gate');
-  check(player(100), flats[0], 'rent', 5, 'changed');
-  check(player(100), flats[0], 'rent', 6, 'parking', []);
-  check(player(5), flats[0], 'rent', 6, 'money');
+  check(player(100), { i: 9, group: 'car_dealer' }, 'rent', ROOM, 'place');
+  check(player(9000, 30), flats[0], 'buy', HOUSE, 'place');
+  check(player(100), terraces[0], 'rent', HOUSE_RENT, 'gate');
+  check(player(9000), terraces[0], 'buy', HOUSE, 'gate');
+  check(player(100), flats[0], 'rent', ROOM - 1, 'changed');
+  check(player(100), flats[0], 'rent', ROOM, 'parking', []);
+  check(player(ROOM - 1), flats[0], 'rent', ROOM, 'money');
   const owner = player(9000, 21);
-  assert.equal(takeHome(owner, terraces[0], 'buy', 4500, door, lot, wallet(owner)).ok, true);
-  check(owner, flats[0], 'rent', 6, 'owner');
+  assert.equal(takeHome(owner, terraces[0], 'buy', HOUSE, door, lot, wallet(owner)).ok, true);
+  check(owner, flats[0], 'rent', ROOM, 'owner');
   const tenant = player(100);
-  takeHome(tenant, flats[0], 'rent', 6, door, lot, wallet(tenant));
-  check(tenant, flats[0], 'rent', 6, 'same');
+  takeHome(tenant, flats[0], 'rent', ROOM, door, lot, wallet(tenant));
+  check(tenant, flats[0], 'rent', ROOM, 'same');
 });
 
 test('a game day: the rent taken at midnight; an owned house and no home cost nothing', () => {
   const s = player(20);
-  takeHome(s, flats[0], 'rent', 6, door, lot, wallet(s));
-  assert.deepEqual(newDay(s, wallet(s)), { kind: 'paid', rent: 6 });
-  assert.equal(s.money, 8);
+  takeHome(s, flats[0], 'rent', ROOM, door, lot, wallet(s));
+  assert.deepEqual(newDay(s, wallet(s)), { kind: 'paid', rent: ROOM });
+  assert.equal(s.money, 20 - 2 * ROOM);
   assert.equal(s.day, 1);
   assert.equal(s.home!.paidTo, 1);
   assert.equal(s.rentOnTime, 2);
@@ -99,21 +101,21 @@ test('a game day: the rent taken at midnight; an owned house and no home cost no
   assert.deepEqual(newDay(none, wallet(none)), { kind: 'none' });
   assert.equal(none.day, 1);
   assert.equal(none.money, 5);
-  const owner = player(4500, 21);
-  takeHome(owner, terraces[0], 'buy', 4500, door, lot, wallet(owner));
+  const owner = player(HOUSE, 21);
+  takeHome(owner, terraces[0], 'buy', HOUSE, door, lot, wallet(owner));
   assert.deepEqual(newDay(owner, wallet(owner)), { kind: 'none' });
 });
 
 test('the wallet short: the day is owed and paid late when it can be; after home.graceDays the home is let go, nothing kept owed', () => {
-  const s = player(6);
-  takeHome(s, flats[0], 'rent', 6, door, lot, wallet(s));
+  const s = player(ROOM);
+  takeHome(s, flats[0], 'rent', ROOM, door, lot, wallet(s));
   assert.equal(s.money, 0);
-  assert.deepEqual(newDay(s, wallet(s)), { kind: 'owed', rent: 6, days: 1, late: 0 });
+  assert.deepEqual(newDay(s, wallet(s)), { kind: 'owed', rent: ROOM, days: 1, late: 0 });
   assert.equal(owedDays(s), 1);
   // money comes in: the owed day is paid, late (not on time)
   s.money = 10;
   assert.equal(settleRent(s, wallet(s)), 1);
-  assert.equal(s.money, 4);
+  assert.equal(s.money, 10 - ROOM);
   assert.equal(owedDays(s), 0);
   assert.equal(s.rentOnTime, 1, 'a late day is not on time');
   // three days unpaid: the landlord lets it go
@@ -125,30 +127,30 @@ test('the wallet short: the day is owed and paid late when it can be; after home
   assert.equal(owedDays(s), 0);
   assert.equal(s.money, 0, 'no debt is kept');
   // (with arrears and money for some of it, the oldest days are paid first)
-  const t = player(6);
-  takeHome(t, flats[0], 'rent', 6, door, lot, wallet(t));
+  const t = player(ROOM);
+  takeHome(t, flats[0], 'rent', ROOM, door, lot, wallet(t));
   newDay(t, wallet(t));
-  t.money = 6;
-  assert.deepEqual(newDay(t, wallet(t)), { kind: 'owed', rent: 6, days: 1, late: 1 });
+  t.money = ROOM;
+  assert.deepEqual(newDay(t, wallet(t)), { kind: 'owed', rent: ROOM, days: 1, late: 1 });
 });
 
 test('three game weeks of rent on time open terrace houses; moving leaves the old home\'s vehicles where they stand; buying ends the rent', () => {
   const s = player(30);
-  takeHome(s, flats[0], 'rent', 6, door, lot, wallet(s));
+  takeHome(s, flats[0], 'rent', ROOM, door, lot, wallet(s));
   s.owned[0].at = { ...lot[0] };
   assert.equal(homePlaceOf(s, s.owned[0]), 0);
-  for (let d = 1; d < houseNeeds(); d++) { s.money += 6; assert.equal(newDay(s, wallet(s)).kind, 'paid'); }
+  for (let d = 1; d < houseNeeds(); d++) { s.money += ROOM; assert.equal(newDay(s, wallet(s)).kind, 'paid'); }
   assert.deepEqual(houseGate(s), { ok: true, paid: 21, need: 21 });
-  s.money += 10;
-  const t = takeHome(s, terraces[0], 'rent', 10, { x: 900, y: 1, z: 900, heading: 0 }, [{ x: 905, z: 900, heading: 0 }, { x: 912, z: 900, heading: 0 }, { x: 920, z: 900, heading: 0 }], wallet(s));
-  assert.deepEqual(t, { ok: true, price: 10, tier: 'house', owned: false, left: 1 });
+  s.money += HOUSE_RENT;
+  const t = takeHome(s, terraces[0], 'rent', HOUSE_RENT, { x: 900, y: 1, z: 900, heading: 0 }, [{ x: 905, z: 900, heading: 0 }, { x: 912, z: 900, heading: 0 }, { x: 920, z: 900, heading: 0 }], wallet(s));
+  assert.deepEqual(t, { ok: true, price: HOUSE_RENT, tier: 'house', owned: false, left: 1 });
   assert.equal(s.home!.parking.length, 2, 'a terrace house keeps two places');
   assert.equal(homePlaceOf(s, s.owned[0]), -1, 'the hatch at the old room is no longer at home');
   assert.deepEqual(s.owned[0].at, lot[0], 'and stands where it was');
   // buying the house rented keeps its door and parking, and ends the rent
-  s.money = 4500;
-  const b = takeHome(s, terraces[0], 'buy', 4500, door, [], wallet(s));
-  assert.deepEqual(b, { ok: true, price: 4500, tier: 'house', owned: true, left: 0 });
+  s.money = HOUSE;
+  const b = takeHome(s, terraces[0], 'buy', HOUSE, door, [], wallet(s));
+  assert.deepEqual(b, { ok: true, price: HOUSE, tier: 'house', owned: true, left: 0 });
   assert.equal(s.home!.x, 900);
   assert.equal(s.home!.parking.length, 2);
   assert.equal(s.money, 0);
@@ -171,14 +173,14 @@ test('"bring it home": a fee by distance to a free parking place; E5a\'s hook an
   assert.deepEqual(bringHome(s, 'hatch'), { ok: false, reason: 'noHome' });
   assert.deepEqual(dealerBringHome(s, 'hatch'), { ok: false, reason: 'noHome' });
   assert.deepEqual(bringHome(s, 'nope'), { ok: false, reason: 'notOwned' });
-  takeHome(s, flats[0], 'rent', 6, door, lot, wallet(s));
+  takeHome(s, flats[0], 'rent', ROOM, door, lot, wallet(s));
   assert.equal(bringFee(0), tuning('home').bringBase);
   assert.equal(bringFee(2500), 6.5);
   const from = { x: 100, z: 2200 };
   assert.deepEqual(bringHome(s, 'hatch', from, 5, wallet(s)), { ok: false, reason: 'changed' });
   const r = bringHome(s, 'hatch', from, bringFee(2000), wallet(s));
   assert.deepEqual(r, { ok: true, fee: 6, at: lot[0] });
-  assert.equal(s.money, 50 - 6 - 6);
+  assert.equal(s.money, 50 - ROOM - 6);
   assert.equal(homePlaceOf(s, s.owned[0]), 0);
   assert.deepEqual(bringHome(s, 'hatch', lot[0], null, wallet(s)), { ok: false, reason: 'already' });
   // a room's one place taken: a second vehicle cannot come
@@ -186,13 +188,13 @@ test('"bring it home": a fee by distance to a free parking place; E5a\'s hook an
   assert.deepEqual(freePlaces(s, 'kapcai-owned'), []);
   assert.deepEqual(bringHome(s, 'kapcai-owned', { x: 0, z: 0 }, null, wallet(s)), { ok: false, reason: 'full' });
   const poor = player(3);
-  takeHome(poor, flats[0], 'rent', 6, door, lot, () => true);
+  takeHome(poor, flats[0], 'rent', ROOM, door, lot, () => true);
   assert.deepEqual(bringHome(poor, 'hatch', { x: 0, z: 0 }, null, wallet(poor)), { ok: false, reason: 'money' });
 });
 
 test('save: home and rentOnTime read back; a save from before E5b (and v1) loads with no home yet', () => {
   const s = player(30);
-  takeHome(s, flats[0], 'rent', 6, door, lot, wallet(s));
+  takeHome(s, flats[0], 'rent', ROOM, door, lot, wallet(s));
   newDay(s, wallet(s));
   const back = parseSave2(JSON.stringify(s))!;
   assert.deepEqual(back.home, s.home);

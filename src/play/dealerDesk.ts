@@ -24,6 +24,8 @@ export interface DealerView {
   missing: string;
   /** The fleet is at its ceiling. */
   full: boolean;
+  /** E8a: unpaid summonses, which stop every sale here until paid (null for none). */
+  summons?: { owed: string; value: number } | null;
 }
 
 export interface DealerHost {
@@ -33,6 +35,8 @@ export interface DealerHost {
   position(): { x: number; z: number };
   book(): Save2;
   money(): number;
+  /** E8a: what is owed in unpaid summonses (0 for none, or with fines off): no dealer sells while it is more than 0. */
+  summons(): number;
   toast(text: string, seconds?: number): void;
   playing(): boolean;
   /** The mapped places (null while they load: asking loads them). */
@@ -123,19 +127,21 @@ export class DealerDesk {
   }
 
   view(): DealerView {
-    const p = this.forecourt, money = this.host.money(), full = fleetFull(this.host.book());
-    if (!p) return { place: null, title: 'Dealer', stock: [], missing: '', full };
+    const p = this.forecourt, money = this.host.money(), full = fleetFull(this.host.book()), owed = this.host.summons();
+    const summons = owed > 0 ? { owed: formatRM(owed), value: owed } : null;
+    if (!p) return { place: null, title: 'Dealer', stock: [], missing: '', full, summons };
     const car = p.group === 'car_dealer';
     const stock = stockAt(p).map((kind) => {
       const value = buyPrice(kind), afford = money + 1e-9 >= value;
       return {
         kind, name: this.host.name(kind), price: formatRM(value), value, detail: this.host.detail(kind),
-        ok: afford && !full, why: full ? 'Your garage is full.' : afford ? '' : `You have ${formatRM(money)}.`,
+        ok: afford && !full && !summons,
+        why: summons ? `Pay your summons first (${summons.owed}).` : full ? 'Your garage is full.' : afford ? '' : `You have ${formatRM(money)}.`,
       };
     });
     const gone = notStockedAt(p).map((k) => this.host.name(k).toLowerCase().replace('suv', 'SUV'));
     return {
-      place: describeService(p), title: car ? 'Car dealer' : 'Motorcycle dealer', stock, full,
+      place: describeService(p), title: car ? 'Car dealer' : 'Motorcycle dealer', stock, full, summons,
       missing: gone.length ? `Not in stock here: ${gone.join(', ')}. Other ${car ? 'car' : 'motorcycle'} dealers have ${gone.length > 1 ? 'them' : 'it'}.` : '',
     };
   }

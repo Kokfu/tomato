@@ -145,16 +145,16 @@ test('Done when: a Sentral burst on the real map offers 2-3 fares to taman homes
   assert.ok(bursts >= 18, `${bursts} of 20 bursts gave 2-3 fares`);
 });
 
-test('the dawn rate: a bus in from 05:00 to 08:00 game time has its meter fares at x1.2, never the shuttle\'s', () => {
+test('the dawn rate: a bus in from 05:00 to 08:00 game time has its meter fares at x1.1 (x1.2 until E8b\'s balance pass), never the shuttle\'s', () => {
   const f = tuning('fares').sentral;
-  assert.equal(f.dawnFactor, 1.2);
+  assert.equal(f.dawnFactor, 1.1);
   assert.equal(isDawn(4.99), false); assert.equal(isDawn(5), true); assert.equal(isDawn(7.99), true); assert.equal(isDawn(8), false); assert.equal(isDawn(12), false);
-  for (const m of [1200, 3500, 6800]) { assert.equal(meterFare(m, true), sen(fareFor('taxi', m) * 1.2)); assert.equal(meterFare(m, false), fareFor('taxi', m)); }
+  for (const m of [1200, 3500, 6800]) { assert.equal(meterFare(m, true), sen(fareFor('taxi', m) * f.dawnFactor)); assert.equal(meterFare(m, false), fareFor('taxi', m)); }
   const list = passengersOf({ id: 1, from: 'Sri Aman', arrives: 0, pax: 3 }, homes, 6, 0, rng(2));
   assert.ok(list.every((w) => w.dawn));
   const home = list.find((w) => !w.shuttle)!, o = requestOffer(home, 0, 4000, 1)!;
   assert.equal(o.dawn, true);
-  assert.equal(o.fare, sen(fareFor('taxi', 4000) * 1.2));
+  assert.equal(o.fare, sen(fareFor('taxi', 4000) * f.dawnFactor));
   const shuttle = requestOffer({ ...home, to: SHUTTLE_TO, shuttle: true }, 0, 2300, 2)!;
   assert.equal(shuttle.fare, shuttleFare());
   assert.equal(shuttle.dawn, undefined);
@@ -235,8 +235,8 @@ test('the desk: a bus in puts its passengers at the rank; one is taken; the rest
   hour = 6;
   const next = desk.buses.buses[0];
   now = next.arrives; desk.step();
-  assert.match(toasts.at(-1)!, /at the dawn rate x1\.2/);
-  assert.match(desk.view().dawn, /^Dawn: the overnight buses' fares are x1\.2 until 08:00$/);
+  assert.match(toasts.at(-1)!, /at the dawn rate x1\.1/);
+  assert.match(desk.view().dawn, /^Dawn: the overnight buses' fares are x1\.1 until 08:00$/);
   (driving as { kind: string }).kind = 'kapcai';
   const n = toasts.length;
   const third = desk.buses.buses[0];
@@ -290,7 +290,7 @@ test('the flag: `sentral` is an economy system, on by default, off with ?sentral
 test('the tuning check refuses a shuttle dearer than zone A, passengers out of order, trip ranges backwards and a dawn that ends first', () => {
   const base = JSON.parse(readFileSync('src/play/economy.json', 'utf8'));
   const bad = (f: (e: any) => void) => { const e = structuredClone(base); f(e); return () => parseEconomy(e); };
-  assert.throws(bad((e) => { e.fares.sentral.shuttle = 14; }), /shuttle/);
+  assert.throws(bad((e) => { e.fares.sentral.shuttle = e.fares.airport.zoneA + 1; }), /shuttle/);
   assert.throws(bad((e) => { e.sentral.paxMin = 4; }), /paxMin/);
   assert.throws(bad((e) => { e.sentral.tripMin = 8000; }), /trip range/);
   assert.throws(bad((e) => { e.fares.sentral.dawnToHour = 4; }), /dawn/);

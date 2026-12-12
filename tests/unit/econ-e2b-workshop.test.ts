@@ -71,13 +71,15 @@ test('economy.json: repair by kind, the mechanic, the bay and the upgrade factor
 });
 
 test('a workshop repair is the plan formula by kind; the mobile mechanic always costs more', () => {
-  // the plan: RM 8 + 52 x damage at a workshop (kapcai x0.5, pickup x1.2); E2b adds the SUV at the pickup's x1.2
-  near(workshopRepair('hatch', 0.5), 34);
-  near(workshopRepair('hatch', 1), 60);
-  near(workshopRepair('kapcai', 0.5), 17);
-  near(workshopRepair('pickup', 0.5), 40.8);
-  near(workshopRepair('suv', 0.5), 40.8);
-  for (const k of ['taxi', 'saloon'] as const) near(workshopRepair(k, 0.5), 34);
+  // the plan: base + perDamage x damage at a workshop (kapcai x0.5, pickup x1.2); E2b adds the SUV at the pickup's x1.2
+  // (night 2's RM 8 + 52; E8b's balance pass: RM 5 + 26, with ?econ=0 keeping night 2's)
+  assert.deepEqual([R.base, R.perDamage], [5, 26]);
+  near(workshopRepair('hatch', 0.5), 18);
+  near(workshopRepair('hatch', 1), 31);
+  near(workshopRepair('kapcai', 0.5), 9);
+  near(workshopRepair('pickup', 0.5), 21.6);
+  near(workshopRepair('suv', 0.5), 21.6);
+  for (const k of ['taxi', 'saloon'] as const) near(workshopRepair(k, 0.5), 18);
   // the hatch's workshop price is the old phone repair's (crash.ts repairCost), so nothing changed for it
   for (const d of [0, 0.01, 0.02, 0.13, 0.3, 0.77, 1, 3]) near(workshopRepair('hatch', d), repairCost(d));
   assert.equal(workshopRepair('hatch', R.minDamage - 0.001), 0);
@@ -89,9 +91,9 @@ test('a workshop repair is the plan formula by kind; the mobile mechanic always 
     near(m, Math.round((w * R.mobileFactor + R.mobileFee) * 10 + 1e-6) / 10);
     assert.equal(Math.round(w * 10), w * 10, 'to 10 sen');
   }
-  // a hard hit at 10 m/s (damage 0.28): RM 22.60 at the workshop, RM 43.90 by the mechanic
-  near(workshopRepair('hatch', 0.28), 22.6);
-  near(mobileRepair('hatch', 0.28), 43.9);
+  // a hard hit at 10 m/s (damage 0.28): RM 12.30 at the workshop, RM 28.50 by the mechanic (night 2's prices: 22.60, 43.90)
+  near(workshopRepair('hatch', 0.28), 12.3);
+  near(mobileRepair('hatch', 0.28), Math.round((12.3 * R.mobileFactor + R.mobileFee) * 10 + 1e-6) / 10);
   assert.equal(mobileRepair('hatch', 0), 0);
 });
 

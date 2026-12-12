@@ -10,6 +10,7 @@ import type { Offer } from '../../src/play/missions.ts';
 import { GROUPS, GROUP_LABEL, describeSite, groupOf, isPublicLandmark, sitesOf } from '../../src/play/sites.ts';
 import type { JobsFile, Site } from '../../src/play/sites.ts';
 import { SAVE_KEY, clearSave, freshSave, loadSave, parseSave, writeSave } from '../../src/play/save.ts';
+import { tuning } from '../../src/play/economy.ts';
 import type { Store } from '../../src/play/save.ts';
 import { boxOverlap, closingSpeed, damageFrom, powerAt, repairCost } from '../../src/play/crash.ts';
 import { PARK, STARTERS, parkingSpots, settle, spotPose, DRIVE_TO_KIND } from '../../src/play/parked.ts';
@@ -33,8 +34,8 @@ const jobs = JSON.parse(readFileSync(`${DATA}/jobs.json`, 'utf8')) as JobsFile;
 const offer = (kind: 'delivery' | 'taxi', trip: number): Offer => ({ id: 1, kind, from: { x: 0, z: 0, group: 'food' }, to: { x: trip, z: 0, group: 'stay' }, approach: 100, trip, fare: fareFor(kind, trip) });
 
 test('fares grow with the road distance; a taxi fare is more than a delivery; money is in ten sen', () => {
-  assert.equal(fareFor('delivery', 0), 3);
-  assert.equal(fareFor('taxi', 0), 4);
+  assert.equal(fareFor('delivery', 0), tuning('fares').delivery.base);
+  assert.equal(fareFor('taxi', 0), tuning('fares').taxi.base);
   assert.ok(fareFor('delivery', 2000) > fareFor('delivery', 1000));
   assert.ok(fareFor('taxi', 1500) > fareFor('delivery', 1500));
   for (const kind of ['taxi', 'delivery'] as const) for (const m of [137, 999, 1234, 2468, 3001]) { const x = fareFor(kind, m) * 10; assert.ok(Math.abs(x - Math.round(x)) < 1e-9, `${kind} ${m} m: RM ${x / 10} is whole ten sen`); }

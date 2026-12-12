@@ -2,7 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { parseEconomy, tuning } from '../../src/play/economy.ts';
+import { night2Of, parseEconomy, tuning } from '../../src/play/economy.ts';
+import { resetFlags } from '../../src/flags.ts';
 import { emptyLedger, incomeRows, parseLedger, recordIncome, recordSpending, spendingRows, totalIncome, totalSpending } from '../../src/play/ledger.ts';
 import { SAVE_KEY, parseSave, writeSave } from '../../src/play/save.ts';
 import type { SaveState, Store } from '../../src/play/save.ts';
@@ -17,9 +18,9 @@ const file = () => JSON.parse(readFileSync('src/play/economy.json', 'utf8'));
 
 test('economy.json passes its own check and holds every section of the plan', () => {
   const e = parseEconomy(file());
-  assert.deepEqual(Object.keys(e), ['fares', 'tips', 'surge', 'rating', 'skill', 'express', 'cargo', 'hotspots', 'airport', 'sentral', 'courier', 'fuel', 'repair', 'upgrades', 'paint', 'hire', 'vehicles', 'dealer', 'home', 'fines', 'photo', 'trials', 'events', 'durian', 'ferry', 'tour', 'upkeep', 'unlocks', 'regulars']);
+  assert.deepEqual(Object.keys(e), ['fares', 'tips', 'surge', 'rating', 'skill', 'express', 'cargo', 'hotspots', 'airport', 'sentral', 'courier', 'fuel', 'repair', 'upgrades', 'paint', 'hire', 'vehicles', 'dealer', 'home', 'fines', 'photo', 'trials', 'events', 'durian', 'ferry', 'tour', 'upkeep', 'unlocks', 'regulars', 'rental', 'night2']);
   assert.ok(Object.isFrozen(e) && Object.isFrozen(e.fares.taxi) && Object.isFrozen(e.upgrades.engine));
-  assert.equal(tuning('vehicles').usedKapcai, 180);
+  assert.equal(tuning('vehicles').usedKapcai, 80); // (E8b's balance pass; the plan's table said RM 180)
 });
 
 test("a bad edit is refused, naming the value: missing, unknown, not a number, out of range or in the wrong order", () => {
@@ -44,7 +45,9 @@ test("a bad edit is refused, naming the value: missing, unknown, not a number, o
   assert.throws(() => parseEconomy(null));
 });
 
-test('E0 changes no behaviour: the fares, the par time, the tips and the repair price are those of night 2', () => {
+test('E0 changes no behaviour: with ?econ=0 the fares, the par time, the tips and the repair price are those of night 2 (E8b: from economy.json `night2`)', (t) => {
+  (globalThis as any).location = { search: '?econ=0' }; resetFlags();
+  t.after(() => { delete (globalThis as any).location; resetFlags(); });
   for (const m of [0, 180, 1000, 1663, 3200]) {
     assert.equal(fareFor('delivery', m), Math.round((3 + (2.6 * m) / 1000) * 10) / 10);
     assert.equal(fareFor('taxi', m), Math.round((4 + (3.2 * m) / 1000) * 10) / 10);
@@ -54,6 +57,19 @@ test('E0 changes no behaviour: the fares, the par time, the tips and the repair 
   const tip = (kind: 'delivery' | 'taxi', crashes: number) => payout({ offer: { id: 1, kind, from: at, to: at, approach: 0, trip: 700, fare: 10 }, stage: 'dropoff', time: 1, crashes }).tip;
   assert.deepEqual([tip('delivery', 0), tip('taxi', 0), tip('delivery', 1), tip('taxi', 5)], [4, 3, 3.2, 0]);
   assert.deepEqual([repairCost(0), repairCost(0.019), repairCost(0.02), repairCost(0.5), repairCost(1), repairCost(3)], [0, 0, 9, 34, 60, 60]);
+});
+
+test('E8b: the economy has its own fares, tips and repair price; night2 holds night 2\'s, and only ?econ=0 reads them', () => {
+  const e = parseEconomy(file()), n = night2Of(e);
+  assert.deepEqual([n.fares.delivery, n.fares.taxi], [{ base: 3, perKm: 2.6 }, { base: 4, perKm: 3.2 }]);
+  assert.deepEqual([n.tips.delivery, n.tips.taxi, n.tips.perCrash, n.tips.par], [0.4, 0.3, 0.2, { seconds: 25, metresPerSecond: 7 }]);
+  assert.deepEqual([n.repair.base, n.repair.perDamage, n.repair.minDamage], [8, 52, 0.02]);
+  assert.equal(n.fares.ride, e.fares.ride, 'what night 2 did not have is the economy\'s');
+  assert.equal(n.repair.kapcaiFactor, e.repair.kapcaiFactor);
+  // (no page, as here: the economy's own; the balance pass moved them)
+  assert.notDeepEqual(tuning('fares').delivery, n.fares.delivery);
+  assert.notEqual(tuning('repair').perDamage, n.repair.perDamage);
+  assert.equal(fareFor('delivery', 0), e.fares.delivery.base);
 });
 
 // ---- the ledger -----------------------------------------------------------------------------------------------------
@@ -146,7 +162,7 @@ test('nothing in a stored version 2 value is trusted: unknown fields are dropped
   // (E1b: with no hire and no readable vehicle in use, the player is at the wheel of their first own one)
   assert.equal(s.using, 'a');
   assert.deepEqual([s.photos, s.trials, s.outfit], [['cat-statue'], { padang: 61.5 }, { shirt: 255 }]);
-  assert.deepEqual(s.fines, [{ kind: 'redLight', amount: 15, day: 2 }]);
+  assert.deepEqual(s.fines, [{ kind: 'redLight', amount: 15, day: 2, street: '' }]);
 });
 
 test('taking another vehicle keeps the owned one where it was left; the one in use is saved and read back', () => {

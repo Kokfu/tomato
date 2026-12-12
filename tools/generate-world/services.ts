@@ -42,6 +42,8 @@ const OSM_RULES: readonly [key: string, values: string, group: ServiceGroup][] =
   ['public_transport', 'platform', 'bus_stop'],
   // E4b: marketplaces again, on their own, for the dawn market run (they stay in `cargo` too)
   ['amenity', 'marketplace', 'market'],
+  // E8b: car rental offices, where an owned vehicle is rented out
+  ['amenity', 'car_rental', 'car_rental'],
 ];
 
 /** The groups of an OpenStreetMap element by its tags (a tag may list several values, "car;car_repair"). */
@@ -69,6 +71,7 @@ const OVERTURE_RULES: readonly [categories: string, group: ServiceGroup][] = [
   ['post_office shipping_center freight_and_cargo_service', 'courier'],
   ['shopping_mall shopping_center department_store', 'mall'],
   ['public_market', 'market'],
+  ['car_rental_service', 'car_rental'],
 ];
 
 /** The groups of an Overture place category (the taxonomy's primary category, else the basic one). */
@@ -116,6 +119,7 @@ export const DEDUPE_RULES: Record<ServiceGroup, DedupeRule> = {
   bus_stop: { same: 40, cross: 40, name: 0 },
   // a market hall or a row of stalls is mapped as one area, and its listings sit anywhere on it
   market: { same: 60, cross: 80, name: 200 },
+  car_rental: SHOPFRONT,
 };
 
 /** True when the two names are the same business name (as build-places.ts matches Overture against OSM). */

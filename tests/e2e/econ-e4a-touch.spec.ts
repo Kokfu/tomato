@@ -86,6 +86,8 @@ test.describe('E4a kapcai express by touch', () => {
     await page.locator('#btn-phone').tap();
     await page.locator('#ph-app-jobs').tap();
     await fits(page, ['ph-delivery', 'ph-taxi', 'ph-express', 'ph-ride']);
+    // (the street's parked vehicles are placed a little after the start: wait for the kapcai the screen shows the way to)
+    await page.waitForFunction(() => (window as any).__k3d.play.parked.some((q: any) => q.drive === 'kapcai'), null, { timeout: 30_000 });
     await expect(page.locator('#ph-express .ph-sub')).toContainText('ridden on a kapcai');
     await page.locator('#ph-express').tap();
     await expect(page.locator('#ph-find-kapcai')).toBeVisible();

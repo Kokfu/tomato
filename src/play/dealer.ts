@@ -57,20 +57,23 @@ export function forecourtOf<P extends { x: number; z: number; group: string }>(p
   return best;
 }
 
-export type DealResult = { ok: true; id: string; price: number } | { ok: false; reason: 'stock' | 'changed' | 'full' | 'room' | 'money' };
+export type DealResult = { ok: true; id: string; price: number } | { ok: false; reason: 'stock' | 'summons' | 'changed' | 'full' | 'room' | 'money' };
 
 /**
  * Buy a vehicle of `shown.kind` at the dealer `place`, at the price the phone showed (`shown.price`; refused when it has
  * changed since). `spot`: where the game would hand it over (null: no safe place on the forecourt now); `paint`: its
- * colour. Every check comes before `pay(price)`, which takes the money (false when it cannot). On success the vehicle
+ * colour. `summons`: what the player owes in unpaid summonses (E8a, fines.ts): while it is more than 0 no dealer sells.
+ * Every check comes before `pay(price)`, which takes the money (false when it cannot). On success the vehicle
  * joins the owned list standing at `spot`, new (no damage, a full tank, no upgrades); the vehicle in use does not change.
  * On failure nothing changes.
  */
 export function buyAtDealer(
   s: Save2, place: { i: number; group: string }, shown: { kind: string; price: number }, spot: Pose | null, paint: number, pay: (price: number) => boolean,
+  summons = 0,
 ): DealResult {
   const kind = stockAt(place).find((k) => k === shown.kind);
   if (!kind) return { ok: false, reason: 'stock' };
+  if (summons > 0) return { ok: false, reason: 'summons' };
   if (fleetFull(s)) return { ok: false, reason: 'full' };
   const price = buyPrice(kind);
   if (shown.price !== price) return { ok: false, reason: 'changed' };

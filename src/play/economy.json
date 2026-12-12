@@ -1,14 +1,14 @@
 {
   "fares": {
-    "delivery": { "base": 3, "perKm": 2.6 },
-    "taxi": { "base": 4, "perKm": 3.2 },
+    "delivery": { "base": 3.6, "perKm": 3.1 },
+    "taxi": { "base": 4.4, "perKm": 3.5 },
     "ride": { "base": 3.5, "perKm": 2.8 },
     "express": { "base": 4, "perKm": 3 },
     "cargo": { "base": 6, "perKm": 3.5, "perLoadUnit": 2, "dawnFactor": 1.3, "dawnFromHour": 5, "dawnToHour": 8 },
-    "courier": { "perDrop": 3.5, "perKm": 2.6, "roundBonus": 0.25, "dropsMin": 3, "dropsMax": 5 },
+    "courier": { "perDrop": 4.2, "perKm": 3.1, "roundBonus": 0.25, "dropsMin": 3, "dropsMax": 5 },
     "tour": { "base": 6, "perStop": 4, "stops": 3 },
-    "airport": { "zoneA": 13, "zoneB": 21, "zoneC": 29, "onTimeDeparture": 5, "onTimeShow": 4 },
-    "sentral": { "shuttle": 9, "dawnFactor": 1.2, "dawnFromHour": 5, "dawnToHour": 8 },
+    "airport": { "zoneA": 15, "zoneB": 24, "zoneC": 33, "onTimeDeparture": 5, "onTimeShow": 4 },
+    "sentral": { "shuttle": 9, "dawnFactor": 1.1, "dawnFromHour": 5, "dawnToHour": 8 },
     "taper": { "fromKm": 5, "rate": 0.6667 }
   },
   "tips": {
@@ -68,8 +68,8 @@
     "can": { "share": 0.25, "factor": 1.5, "fee": 5, "seconds": 20 }
   },
   "repair": {
-    "base": 8,
-    "perDamage": 52,
+    "base": 5,
+    "perDamage": 26,
     "minDamage": 0.02,
     "kapcaiFactor": 0.5,
     "pickupFactor": 1.2,
@@ -93,12 +93,12 @@
   },
   "paint": { "vehicle": 35, "outfitMin": 15, "outfitMax": 40 },
   "hire": { "unlock": 2, "perMinute": 0.3, "taxiPerMinute": 0.45 },
-  "vehicles": { "usedKapcai": 180, "hatch": 650, "pickup": 1100, "taxi": 1000, "saloon": 900, "suv": 1800, "borrowTip": 3, "fleetMax": 8 },
+  "vehicles": { "usedKapcai": 80, "hatch": 250, "pickup": 450, "taxi": 400, "saloon": 350, "suv": 700, "borrowTip": 3, "fleetMax": 8 },
   "dealer": { "forecourtM": 30, "car": { "hatch": 1, "saloon": 0.8, "taxi": 0.5, "pickup": 0.6, "suv": 0.4 }, "moto": { "kapcai": 1 } },
-  "home": { "roomPerDay": 6, "housePerDay": 10, "house": 4500, "roomParking": 1, "houseParking": 2, "doorM": 40, "graceDays": 3, "wakeHour": 7, "bedHour": 20, "bringBase": 4, "bringPerKm": 1 },
-  "fines": { "redLight": 15, "oneWay": 10, "lateFactor": 2, "dueDays": 2 },
+  "home": { "roomPerDay": 3, "housePerDay": 5, "house": 1400, "roomParking": 1, "houseParking": 2, "doorM": 40, "graceDays": 3, "wakeHour": 7, "bedHour": 20, "bringBase": 4, "bringPerKm": 1 },
+  "fines": { "redLight": 15, "oneWay": 10, "lateFactor": 2, "dueDays": 2, "redGrace": 1, "minSpeed": 2, "oneWayMetres": 20, "cooldown": 20 },
   "photo": { "landmark": 5, "artwork": 3, "setBonus": 20, "smallSetBonus": 10, "nightShots": 3, "rainShots": 2, "nightFrom": 19, "nightTo": 6, "rainFrom": 0.25, "frameDeg": 18, "nearM": 6 },
-  "trials": { "entry": 5, "bronze": 10, "silver": 20, "gold": 40, "repeatGold": 2, "bronzePace": 8, "silverPace": 10, "goldPace": 12.5, "limitFactor": 2, "checkpointM": 260, "reachM": 14, "startM": 25, "countdown": 3, "ghostHz": 4, "ghostMax": 1200 },
+  "trials": { "entry": 5, "bronze": 5, "silver": 10, "gold": 20, "repeatGold": 2, "bronzePace": 8, "silverPace": 10, "goldPace": 12.5, "limitFactor": 2, "checkpointM": 260, "reachM": 14, "startM": 25, "countdown": 3, "ghostHz": 4, "ghostMax": 1200 },
   "events": { "factor": 1.25, "placeM": 400, "reachM": 3500, "crowdHours": 1, "fairOffers": 2, "crowdOffers": 2, "tripMin": 600, "tripMax": 4000, "tries": 4 },
   "durian": { "units": 3, "nearM": 3000, "tripMin": 600, "tripMax": 4000 },
   "ferry": { "perPassenger": 1.5, "passengersMin": 1, "passengersMax": 6 },
@@ -117,5 +117,11 @@
     "tourPhotos": 5,
     "houseWeeksRentPaid": 3
   },
-  "regulars": { "deliveries": 3, "days": 5, "fareFactor": 1.1, "retainer": 10, "maxOpen": 2, "fromMinM": 300, "fromMaxM": 1500, "tries": 8 }
+  "regulars": { "deliveries": 3, "days": 5, "fareFactor": 1.1, "retainer": 10, "maxOpen": 2, "fromMinM": 300, "fromMaxM": 1500, "tries": 8 },
+  "rental": { "kapcai": 1, "hatch": 2.5, "saloon": 2.5, "taxi": 2.5, "pickup": 3.5, "suv": 3.5, "wear": 0.03, "maxWear": 0.5, "maxListed": 2, "officeM": 30 },
+  "night2": {
+    "fares": { "delivery": { "base": 3, "perKm": 2.6 }, "taxi": { "base": 4, "perKm": 3.2 } },
+    "tips": { "delivery": 0.4, "taxi": 0.3, "perCrash": 0.2, "par": { "seconds": 25, "metresPerSecond": 7 } },
+    "repair": { "base": 8, "perDamage": 52, "minDamage": 0.02 }
+  }
 }
