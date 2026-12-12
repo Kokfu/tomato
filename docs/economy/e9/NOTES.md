@@ -145,3 +145,59 @@ the shipped collision without touching anything but water.
 - Showing the paid toast and then the next passengers' toast in the same frame hides the first: one combined toast.
 - The Darul Hana Bridge and the piers are decks: under them `groundAt` reports the deck, so a boat rule must ask for
   the deck above the water (`overhead`), not the ground.
+
+**Performance** (bench lock held for every run; build `D:/Projects/tomato-builds/e9` from `afc3a946`; on/off in one
+build: the ferry on (default) against `?ferry=0`, alternating, which isolates the tambang from the branch's other
+differences with lane 1's baseline build `d8436b16`; raw in `D:/Projects/tomato-builds/bench-out/e9-{phone,desktop}/`)
+
+Phone (the Done-when: "the phone budget holds at the Waterfront, scenario E"): HUAWEI Y9 Prime 2019 over `--cdp`,
+`tools/dev/phone-bench.sh` with `SCEN=E RES=1`, Low, full resolution, adaptation off, day pinned, cold page per run.
+The bench tab was brought to the front over CDP as each page opened (a reused tab with a new URL too). The battery sat
+at 33-34 °C on USB charge, so after the first run the cooling gate was 33 °C (`COOL=33`; lane 1's E row started at 33).
+
+| run | median ms | p95 ms | p99 ms | worst ms | >50 ms | >100 ms | programs at ready / at the end |
+|---|---|---|---|---|---|---|---|
+| ferry on, 1 | 16.8 | 22.3 | 32.9 | 99.4 | 15 | 0 | 69 / 72 |
+| `?ferry=0`, 1 | 16.8 | 22.4 | 34.2 | 98.7 | 19 | 0 | 68 / 72 |
+| ferry on, 2 | 16.8 | 22.4 | 34.0 | 89.7 | 15 | 0 | |
+| `?ferry=0`, 2 | 16.8 | 22.3 | 34.0 | 74.9 | 22 | 0 | |
+| lane 1 baseline E (`d8436b16`) | 16.8 | 22.3 | 32.9 | 81.6 | 19 | 0 | 68 at ready |
+
+No measurable cost: the budget holds. The one program more at ready is not a new one: the end-of-run program key lists
+are identical (72 = 72); a moored tambang in view at the spawn compiles the traffic's vehicle program before the first
+traffic vehicle does.
+
+Desktop, on the console (`query session`: `>console ... Active` before and after), Medium, 1920x1080, E cold + warm,
+two invocations a side, alternating. Lane 1's `drive-bench.ts` (with `K3D_CHANNEL`, not on this branch) was run from an
+untracked temporary copy, deleted after.
+
+| run | median ms | p95 ms | worst ms | >50 | render ms/frame | avg draw calls | max tris (k) | play ms/frame | programs |
+|---|---|---|---|---|---|---|---|---|---|
+| on 1, cold / warm | 17.5 / 17.4 | 18.1 / 18.1 | 42.0 / 23.7 | 0 / 0 | 2.62 / 2.64 | 236 / 235 | 1168 / 1176 | 0.03 | 87 |
+| off 1, cold / warm | 17.5 / 17.6 | 18.1 / 18.1 | 48.5 / 24.1 | 0 / 0 | 2.68 / 2.77 | 235 / 236 | 1185 / 1157 | 0.02 | 87 |
+| on 2, cold / warm | 17.4 / 17.5 | 18.1 / 18.1 | 53.6 / 23.2 | 1 / 0 | 2.71 / 2.75 | 238 / 239 | 1164 / 1167 | 0.03 | 87 |
+| off 2, cold / warm | 17.4 / 17.4 | 18.1 / 18.1 | 39.8 / 22.8 | 0 / 0 | 2.61 / 2.56 | 235 / 233 | 1161 / 1155 | 0.02 | 87 |
+
+p95 is vsync-held (18.1). Render ms/frame within the 0.1-0.2 ms spread between invocations; +1 to +3 draw calls with
+the ferry on (its one instanced mesh, drawn when a tambang is in view); triangles within noise (nine tambang are 6.7 k);
+the desk's per-frame work 0.01 ms. The single 53.6 ms frame (on 2, cold) is a cold-page hitch the warm runs do not
+repeat (off 1 cold had 48.5 ms).
+
+**Verification**
+- `npm run typecheck` clean; `npm test` 963/963.
+- `econ-e9-ferry.spec.ts` 2/2 (desktop-1920), `econ-e9-touch.spec.ts` 1/1 (mobile-390).
+- Regression of what main.ts and Driving changed: desktop-1920 driving, m7-play, street-cars, econ-e1b, gps, ui 26/27
+  in one run; the one failure, `driving.spec.ts:448` (R reset: the first-drive hint toast "Press T for the phone"
+  where "Back on the road" was expected), passes alone: a toast race under load, not this change. mobile-390
+  touch-drive, m7-play-touch, econ-e0-touch, econ-e1a-touch, econ-e7-touch 7/7.
+- Job kinds: the ferry is not a `JobKind`, so the pinned kind lists of the e3b / e4a / e4b / e11b specs are untouched.
+
+**Status: DONE** in `afc3a946` (local, on `lane3/e9-ferry`; not merged or pushed). All four Done-when points are met.
+
+**For the owner**
+1. Not a `DriveKind` (decision 1 above): say if the tambang should become one anyway (much more code in hire, fuel,
+   workshops, dealer, home and save, for no gameplay change).
+2. The ferry earns up to 1.42x the median for a perfect helmsman (decision 5): within the rule; left at RM 1.50 a
+   passenger. E8b may lower it (RM 1.30 gives 1.23x).
+3. Passengers are figures on the benches, not N3-M1's walkers boarding from the jetty (the plan: "people from N3-M1 if it
+   has run, otherwise the stop marker"): walkers walking onto the boat would need a boarding animation; say if wanted.
