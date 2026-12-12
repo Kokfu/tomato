@@ -53,9 +53,14 @@ Useful: `tools/dev/shots.ts` (`@views.json`, `--url`, `--size`, `--mobile`, `--q
 1. Round 4 brought in (`airportfix` on, `carfix` off, tests re-pinned, airport chunk +10.4 %). Its phone A/B
    (`perf-phone-23/`, routes A, C, E, F, G, K) is in: **no measurable change** (mean of routes 26.2 against 26.5 ms p95,
    medians equal, every arm portrait); table in PROGRESS.md under R4-1.
-2. The Spring's entrance, `springfix` (a48d9cca): blind 8 : 0 : 8, budgets met. **Phone A/B owed (A, C, E, F): run it
-   as `perf-phone-24` once `perf-phone-23/AB-RESULTS.md` exists** (build `D:/Projects/tomato-builds/sf4-spring`,
-   `OFFQ='springfix=0'`).
+2. The Spring's entrance, `springfix` (a48d9cca): blind 8 : 0 : 8, budgets met. **Its phone A/B (A, C, E, F) was
+   running as `perf-phone-24` when the second session ended** (a Sonnet subagent, started 05:18 on 2026-12-13, four arms,
+   due about 07:00; log `D:/Projects/tomato-tmp/sf4-phone-24.log`, it ends with `== all arms done`; the bench serves on
+   port 4191). The phone is busy until then. **When it is done:** if `perf-phone-24/AB-RESULTS.md` is missing, write it
+   with `node tools/dev/street-fix/phone-ab-table.mjs docs/realism/street-fix/perf-phone-24`, check every arm is
+   360 x 700, move the four `.json` files to `D:/Projects/tomato-tmp/sf4-phone-24-json/`, write the table under R4-2 in
+   PROGRESS.md and commit it with the `.txt` files. Then run Saradise's (`perf-phone-25`, see 2b). The bench lock is
+   still held by this round (owner.txt: street-fix-4).
 
 2b. Saradise on the phone, tour views 17 and 18, `sarafix` (4cb2064c, second session): road paint on the loop roads and
     the blocks' ground floor; blind 16 : 0 : 4, budgets met (at most +5.2 % triangles in a chunk). **Phone A/B owed
