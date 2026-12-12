@@ -37,9 +37,11 @@ test('the season: 1 November to 31 December every year, the automated browser\'s
   assert.equal(durianSeason('2027-07-30'), false);
 });
 
-test('the fruit sellers: eight mapped places, by category and street only', () => {
+test('the fruit sellers: eleven mapped places, by category and street only', () => {
   const f = fruitSellers();
-  assert.equal(f.length, 8);
+  // (lane 1b: rebuilt from the whole city's data-src; the old north-only extract gave eight, none in the south)
+  assert.equal(f.length, 11);
+  assert.equal(f.filter((s) => s.z > 3500).length, 3);
   assert.ok(f.every((s) => s.group === 'fruit' && !s.name));
   assert.equal(describeSite(f.find((s) => s.street === 'Jalan Padungan')!), 'a fruit seller, Jalan Padungan');
   assert.equal(describeSite({ ...f[0], street: '' }), 'a fruit seller');
