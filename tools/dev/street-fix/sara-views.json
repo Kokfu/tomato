@@ -1,0 +1,8 @@
+[
+ {"name":"00-warm","x":-188.9,"z":-202,"yaw":-1.162,"pitch":0.05,"fp":true,"wait":3000},
+ {"name":"17-saradise-d1-plaza","x":2003,"z":5940.5,"yaw":1.64,"pitch":0.02,"fp":true,"wait":3000},
+ {"name":"18-saradise-a2-front","x":2028,"z":5796.5,"yaw":1.6,"pitch":0,"fp":true,"wait":3000},
+ {"name":"sa-d1-front","x":1950,"z":5937,"yaw":2.5,"pitch":0,"fp":true,"wait":3000},
+ {"name":"sa-a2-crossing","x":2016,"z":5795,"yaw":1.85,"pitch":0,"fp":true,"wait":3000},
+ {"name":"16-the-spring-west","x":1343.1,"z":2470,"yaw":-2.103,"pitch":0,"fp":true,"wait":3000}
+]

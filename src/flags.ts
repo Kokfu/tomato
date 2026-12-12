@@ -42,6 +42,8 @@ export interface Flags {
   readonly carfix: boolean;
   /** Street fix round 4: The Spring's main entrance (tour view 10) with framed glazing, the lit hall, a jointed soffit and a paved forecourt. */
   readonly springfix: boolean;
+  /** Street fix round 4: Saradise's loop roads painted (edge lines, arrows, humps, zebras) and its ground floor dressed (boards, shaded way, lit glass). */
+  readonly sarafix: boolean;
   readonly heights: boolean;
   readonly canopy: boolean;
   readonly realmap: boolean;
@@ -99,7 +101,7 @@ export interface Flags {
 export const ECON_SYSTEMS = ['services', 'hire', 'fuel', 'workshops', 'paint', 'ride', 'rating', 'hotspots', 'express', 'cargo', 'dealer', 'home', 'airportJobs', 'sentral', 'courier', 'photo', 'tour', 'trials', 'events', 'durian', 'fines', 'ferry', 'clothes', 'regulars', 'rental'] as const;
 
 /** Flags that ?lab=1 switches on. Add a name here only when the owner approves it for the preview. */
-export const LAB_FLAGS = ['v9', 'ux1', 'c1', 'char', 'm5', 'life', 'm7', 'roads', 'signals', 'inferredSignals', 'icons', 'places', 'nightlight', 'malls', 'saradise', 'airport', 'airportfix', 'carfix', 'springfix', 'heights', 'canopy', 'realmap', 'streetfix', 'shoprows', 'bwkerb', 'signs', 'verges', 'medians', 'aprons', 'kampung', 'trees', 'leaves', 'econ', ...ECON_SYSTEMS] as const;
+export const LAB_FLAGS = ['v9', 'ux1', 'c1', 'char', 'm5', 'life', 'm7', 'roads', 'signals', 'inferredSignals', 'icons', 'places', 'nightlight', 'malls', 'saradise', 'airport', 'airportfix', 'carfix', 'springfix', 'sarafix', 'heights', 'canopy', 'realmap', 'streetfix', 'shoprows', 'bwkerb', 'signs', 'verges', 'medians', 'aprons', 'kampung', 'trees', 'leaves', 'econ', ...ECON_SYSTEMS] as const;
 
 /** Pure: parse a query string such as "?v9=0". `defaultOn` is what a flag without a parameter means. */
 export function parseFlags(search: string, defaultOn = true): Flags {
@@ -129,6 +131,7 @@ export function parseFlags(search: string, defaultOn = true): Flags {
     // (docs/realism/improve-4/PROGRESS.md; the mostly white and silver palette read as cloned toys, the nose as a wedge)
     carfix: q.get('carfix') === '1',
     springfix: resolve('springfix'), // street fix round 4: The Spring's main entrance (district/springFront.ts; needs places)
+    sarafix: resolve('sarafix'), // street fix round 4: Saradise's road paint and ground floor (district/saradiseFix.ts; needs saradise)
     heights: resolve('heights'), // R1: building heights measured by Google Open Buildings 2.5D Temporal (2023) instead of the guess
     realmap: resolve('realmap'), // MAP-REALISM-03: measured land cover, district roof palettes, frontage (MAP_REALISM_PROGRESS.md)
     streetfix: resolve('streetfix'), // street fix: Main Bazaar's lot table and the places after it, from docs/research/street-photos

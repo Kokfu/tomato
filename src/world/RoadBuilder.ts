@@ -7,6 +7,7 @@ import { GeoBuf } from './Materials.ts';
 import type { BuildContext } from './ChunkManager.ts';
 import { streetEdges, laneMarkings, kampungBars, stopLine, KERB_H, PAINT_WHITE } from './StreetEdges.ts';
 import { kampungLane, townAt } from './roadside.ts';
+import { paintSaradiseRoad } from './district/SaradisePaint.ts';
 import { pointInRing } from './CollisionWorld.ts';
 import { roadsEnabled, roadWidthCm, ROAD_DEEP_TUNNEL, ROAD_LINK, ROAD_ROUNDABOUT, ROAD_SUSPENSION } from './roadsFlag.ts';
 import { m5Enabled } from './district/m5.ts';
@@ -481,6 +482,7 @@ export function* buildRoads(data: ChunkData, ctx: BuildContext, structure: GeoBu
       const edgeY = pts.map((p, i): [number, number] => (bridge ? [p.y, p.y] : [ctx.height.sample(ox + edge[i].lx, oz + edge[i].lz) + yOff, ctx.height.sample(ox + edge[i].rx, oz + edge[i].rz) + yOff]));
       laneMarkings(r, type, pts, hw, marks, off, edgeY, ctx.quality.name === 'low', blocked, ox, oz);
       if (!bridge && kampungLane(data, r)) kampungBars(r, pts, hw, marks, edgeY); // (street fix round 3, `kampung`)
+      if (!bridge) paintSaradiseRoad(data, r, pts, hw, marks, off, edgeY, blocked); // (street fix round 4, `sarafix`: Saradise's loop roads)
       // (a closed way, a roundabout drawn as one loop, has no end to stop at; roundabout entries use `gwl` give-way lines)
       if (!bridge && !(r.f & 2) && !(trueRoads && (r.f & ROAD_ROUNDABOUT)) && r === r0 && style.major && (r.p[0] !== r.p[r.p.length - 2] || r.p[1] !== r.p[r.p.length - 1])) {
         const n = r.p.length / 2;

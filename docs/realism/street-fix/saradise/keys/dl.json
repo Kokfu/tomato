@@ -1,0 +1,27 @@
+{
+ "01": {
+  "view": "16-the-spring-west",
+  "A": "on",
+  "photo": null
+ },
+ "02": {
+  "view": "18-saradise-a2-front",
+  "A": "off",
+  "photo": null
+ },
+ "03": {
+  "view": "17-saradise-d1-plaza",
+  "A": "on",
+  "photo": null
+ },
+ "04": {
+  "view": "sa-a2-crossing",
+  "A": "on",
+  "photo": null
+ },
+ "05": {
+  "view": "sa-d1-front",
+  "A": "off",
+  "photo": null
+ }
+}

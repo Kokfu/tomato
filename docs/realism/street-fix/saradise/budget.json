@@ -1,0 +1,24 @@
+{
+  "what": "Saradise's road paint and ground floor, flag sarafix: triangles and meshes of the five chunks it touches, on against ?sarafix=0",
+  "build": "D:/Projects/tomato-builds/sf4-sara (vite build of the sarafix work, served by vite preview on port 4193), ?life=0&adapt=0",
+  "tool": "tools/dev/chunk-tris.mts at 1940,5880 and 1640,5950, Chrome (K3D_CHANNEL=chrome), 2026-12-13",
+  "low": {
+    "7_22": { "off": { "tris": 59794, "meshes": 15 }, "on": { "tris": 61693, "meshes": 15 }, "change": "+3.2 %" },
+    "7_23": { "off": { "tris": 57577, "meshes": 15 }, "on": { "tris": 58830, "meshes": 15 }, "change": "+2.2 %" },
+    "6_22": { "off": { "tris": 41972, "meshes": 15 }, "on": { "tris": 42327, "meshes": 15 }, "change": "+0.8 %" },
+    "6_23": { "off": { "tris": 54302, "meshes": 15 }, "on": { "tris": 57115, "meshes": 15 }, "change": "+5.2 %" },
+    "5_23": { "off": { "tris": 21430, "meshes": 14 }, "on": { "tris": 21534, "meshes": 14 }, "change": "+0.5 %" }
+  },
+  "high": {
+    "7_22": { "off": { "tris": 86064, "meshes": 22 }, "on": { "tris": 87963, "meshes": 22 }, "change": "+2.2 %" },
+    "7_23": { "off": { "tris": 72848, "meshes": 22 }, "on": { "tris": 74101, "meshes": 22 }, "change": "+1.7 %" },
+    "6_22": { "off": { "tris": 64605, "meshes": 22 }, "on": { "tris": 65006, "meshes": 22 }, "change": "+0.6 %" },
+    "6_23": { "off": { "tris": 73263, "meshes": 22 }, "on": { "tris": 76076, "meshes": 22 }, "change": "+3.8 %" },
+    "5_23": { "off": { "tris": 35562, "meshes": 21 }, "on": { "tris": 35666, "meshes": 21 }, "change": "+0.3 %" }
+  },
+  "views": {
+    "17 phoneLow": { "off": { "calls": 62, "tris": 208766 }, "on": { "calls": 62, "tris": 213974 } },
+    "18 phoneLow": { "off": { "calls": 72, "tris": 232394 }, "on": { "calls": 72, "tris": 237808 } }
+  },
+  "budget": "about +12 % triangles in the chunks it touches, draw calls flat: met (the paint is in each chunk's road-marking mesh, the ground floor in the blocks' own mesh; no new mesh, material or texture)"
+}

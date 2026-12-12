@@ -10,12 +10,15 @@ import type { LandmarkBuilder } from '../LandmarkManager.ts';
 import { CHUNK_SIZE, QUANT } from '../config.ts';
 import { Model, col, type V3 } from './kit.ts';
 import { hash3 } from '../arch/frontage.ts';
+import { BOARD_PAINTS, lotBoard, saraFixEnabled } from '../district/saradiseFix.ts';
 import { ARCADE_DEPTH as AD, COLUMN, EDGE_CANOPY, EDGE_STOREY, STOREY, blockFaces, blockRoof, blockGround, edgeStoreys, isEdgePavilion, faceTouches, laneMouths, lotDatum, lotSlabs, saradiseBlock, saradiseFronts, type Face } from '../district/saradise.ts';
 
 const FLOOR_TILE = col(0xb7aea0), CEIL = col(0xc9c5bc), KERB = col(0x8d8a84), PLINTH = col(0x3c3f42), MULLION = col(0xc3c7c9), FRAME = col(0xd9dbdc);
 const SHUTTER = col(0x9da2a6), GROOVE = col(0x6f7478), INTERIOR = col(0x2a2e31), TUBE = col(0xf4f2e6), ROOF = col(0x8f8d88), COPING = col(0xd4d0c8);
 const AC = col(0xd8d8d4), AC_GRILLE = col(0x55595c), TANK = [col(0xe9ece9), col(0x9fc2d6)], CORE = col(0xc9c3b7), LANE = col(0x1e2123), GRILLE = col(0x45494c);
 const CURTAIN = [col(0xd9cfb8), col(0xb8c4c9), col(0xe6dfd2)];
+/** Street fix round 4 (`sarafix`): the lit shop behind the glass, the goods in its window, the shaded ceiling of the way. */
+const LIT = col(0xcfc7ae), GLASS_LIT = col(0x6f8789), POSTER = [col(0xb5332e), col(0xe0b23a), col(0x2f62a8), col(0xe8e4d8), col(0x3f8a55), col(0xd9722a)], CEIL_SHADE = col(0x8f8c85);
 /** Saradise Edge paint (APPROXIMATE): pale or dark upper walls, timber-brown slab bands, a dark canopy and coping. */
 const EDGE_WALL = [col(0xece8df), col(0xd9d4c8), col(0x494c50)], EDGE_ACC = col(0x7a5a43), EDGE_CANOPY_C = col(0x2f3236);
 
@@ -24,6 +27,7 @@ export const buildSaradise: LandmarkBuilder = ({ data, ctx }) => {
   const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE;
   const m = new Model().world();
   let any = false;
+  const fix = saraFixEnabled();
   for (const b of data.buildings) {
     if (isEdgePavilion(b.id)) { any = true; pavilion(b); continue; }
     const blk = saradiseBlock(b.id);
@@ -34,6 +38,23 @@ export const buildSaradise: LandmarkBuilder = ({ data, ctx }) => {
     const sample = ctx.height.sample.bind(ctx.height), { g, gMin } = blockGround(ring, ox, oz, sample);
     const TOP = blockRoof(faces, sample, ox, oz), H = TOP + STOREY.parapet, base = gMin - 0.6;
     const WALL = col(blk.wall), ACC = col(blk.accent), FASCIA = col(blk.fascia), GLASS = col(blk.glass), END = col(blk.wall).multiplyScalar(0.93);
+    // (`sarafix`: the five-foot way is in shade: its back wall and the shutters are darker than the sunlit columns)
+    const BACK = fix ? col(blk.wall).multiplyScalar(0.62) : WALL, SHUT = fix ? col(0x9da2a6).multiplyScalar(0.74) : SHUTTER;
+    /**
+     * `sarafix`: a lot's signboard on the sign band, in the band's own plane (the band is drawn round it, so nothing
+     * overlaps): the lot's paint between two thin trims. The mapped shops' boards (places/PlaceIndex.ts) hang over it.
+     */
+    const band = (f: Face, i: number, y0: number, y1: number, trims: boolean, o = 0.02) => {
+      const t0 = i * f.lotW, t1 = t0 + f.lotW, bd = lotBoard(b.id, f.edge, i);
+      if (!fix || bd.none) { face(f, t0, t1, o, y0, y1, FASCIA); return; }
+      const p = BOARD_PAINTS[bd.paint], a0 = t0 + 0.4, a1 = t1 - 0.4, b0 = y0 + 0.1, b1 = y1 - 0.08, tr = trims ? 0.045 : 0;
+      face(f, t0, a0, o, y0, y1, FASCIA);
+      face(f, a1, t1, o, y0, y1, FASCIA);
+      face(f, a0, a1, o, y0, b0, FASCIA);
+      face(f, a0, a1, o, b1, y1, FASCIA);
+      if (trims) { face(f, a0, a1, o, b0, b0 + tr, col(p.trim)); face(f, a0, a1, o, b1 - tr, b1, col(p.trim)); }
+      face(f, a0, a1, o, b0 + tr, b1 - tr, col(p.board));
+    };
 
     const P = (f: Face, t: number, o: number, y: number): V3 => [f.ax + f.ex * t + f.nx * o, y, f.az + f.ez * t + f.nz * o];
     /** A vertical quad along the face at offset o (outward positive), facing out. */
@@ -91,7 +112,8 @@ export const buildSaradise: LandmarkBuilder = ({ data, ctx }) => {
         if (slabs) {
           const G = slabs.reduce((a, c) => a + lotDatum(c), 0) / slabs.length;
           face(f, 0, f.len, 0.05, G, G + STOREY.beam, INTERIOR);
-          face(f, 0, f.len, 0.05, G + STOREY.beam, G + STOREY.ground, FASCIA);
+          if (fix) for (let i = 0; i < f.lots; i++) band(f, i, G + STOREY.beam, G + STOREY.ground, false, 0.05);
+          else face(f, 0, f.len, 0.05, G + STOREY.beam, G + STOREY.ground, FASCIA);
           for (let fl = 0; fl < STOREY.uppers; fl++) { const y0 = G + STOREY.ground + fl * STOREY.upper; face(f, 0.4, f.len - 0.4, 0.05, y0 + 0.95, y0 + 3.0, GLASS); }
         }
         continue;
@@ -105,8 +127,8 @@ export const buildSaradise: LandmarkBuilder = ({ data, ctx }) => {
           slab(f, t0, t1, -AD, 0, y, FLOOR_TILE);
           const xo = f.ax + (f.ex * (t0 + t1)) / 2 + f.nx * 0.4, zo = f.az + (f.ez * (t0 + t1)) / 2 + f.nz * 0.4;
           face(f, t0, t1, 0, Math.min(y - 0.3, ctx.height.sample(ox + xo, oz + zo) - 0.2), y, KERB);
-          ceil(f, t0, t1, -AD, 0, beamOf(i), CEIL);
-          face(f, t0, t1, 0.02, beamOf(i), gfOf(i), FASCIA); // the sign band: the mapped shops' boards hang here
+          ceil(f, t0, t1, -AD, 0, beamOf(i), fix ? CEIL_SHADE : CEIL);
+          band(f, i, beamOf(i), gfOf(i), true); // the sign band: the mapped shops' boards hang here
           if (i > 0 && Math.abs(slabs[i - 1] - y) > 0.02) {
             const lo = Math.min(slabs[i - 1], y), hi = Math.max(slabs[i - 1], y), up = slabs[i - 1] > y ? -1 : 1;
             m.poly([P(f, t0, -AD, lo), P(f, t0, 0, lo), P(f, t0, 0, hi), P(f, t0, -AD, hi)], KERB, P(f, t0 + up, -AD / 2, lo));
@@ -121,22 +143,40 @@ export const buildSaradise: LandmarkBuilder = ({ data, ctx }) => {
         // ---- a shopfront per lot, set back behind the way
         for (let i = 0; i < f.lots; i++) {
           const t0 = i * f.lotW, t1 = t0 + f.lotW, h = hash3(b.id, f.edge, i), v = (h % 100) / 100, o = -AD, g = G[i], beam = beamOf(i);
-          face(f, t0, t0 + 0.4, o, g, beam, WALL);
-          face(f, t1 - 0.4, t1, o, g, beam, WALL);
+          face(f, t0, t0 + 0.4, o, g, beam, BACK);
+          face(f, t1 - 0.4, t1, o, g, beam, BACK);
           const a0 = t0 + 0.4, a1 = t1 - 0.4;
-          face(f, a0, a1, o, g + 3.0, beam, WALL);
+          face(f, a0, a1, o, g + 3.0, beam, BACK);
           if (v < 0.64) {
             // glass shopfront: plinth, glazing in aluminium frames, transom bars
             face(f, a0, a1, o, g, g + 0.4, PLINTH);
-            face(f, a0, a1, o, g + 0.4, g + 3.0, GLASS);
+            if (fix) {
+              // the lit shop seen through the glass: the bright head of the shop over the transom with its strip
+              // light, a darker door pane, a poster stuck on two panes in three (all side by side in the glass's
+              // plane; the mullions stand 3 cm proud of it)
+              const w4 = (a1 - a0) / 4, door = h % 4;
+              face(f, a0, a1, o, g + 2.52, g + 3.0, LIT);
+              face(f, a0 + 0.25, a1 - 0.25, o + 0.02, g + 2.66, g + 2.78, TUBE);
+              for (let q = 0; q < 4; q++) {
+                const p0 = a0 + w4 * q, p1 = p0 + w4, hp = hash3(b.id, f.edge * 7 + q, i * 3 + 1);
+                if (q === door) { face(f, p0, p1, o, g + 0.4, g + 2.52, GLASS); continue; }
+                if (hp % 3 === 0) { face(f, p0, p1, o, g + 0.4, g + 2.52, GLASS_LIT); continue; }
+                const m0 = p0 + 0.18 + (hp % 2) * 0.12, m1 = p1 - 0.2, y0 = g + 0.85 + ((hp >>> 2) % 3) * 0.15, y1 = y0 + 0.85 + ((hp >>> 4) % 3) * 0.2;
+                face(f, p0, p1, o, g + 0.4, y0, GLASS_LIT);
+                face(f, p0, p1, o, y1, g + 2.52, GLASS_LIT);
+                face(f, p0, m0, o, y0, y1, GLASS_LIT);
+                face(f, m1, p1, o, y0, y1, GLASS_LIT);
+                face(f, m0, m1, o, y0, y1, POSTER[(hp >>> 6) % POSTER.length]);
+              }
+            } else face(f, a0, a1, o, g + 0.4, g + 3.0, GLASS);
             for (let q = 1; q < 4; q++) { const t = a0 + ((a1 - a0) * q) / 4; face(f, t - 0.04, t + 0.04, o + 0.03, g + 0.4, g + 3.0, MULLION); }
             face(f, a0, a1, o + 0.03, g + 2.45, g + 2.52, MULLION);
             face(f, a0, a1, o + 0.03, g + 2.95, g + 3.02, MULLION);
           } else if (v < 0.9) {
             // a roller shutter pulled down, its box above
-            face(f, a0, a1, o, g, g + 3.0, SHUTTER);
+            face(f, a0, a1, o, g, g + 3.0, SHUT);
             for (let y = g + 0.5; y < g + 2.9; y += 0.5) face(f, a0, a1, o + 0.02, y, y + 0.04, GROOVE);
-            obox(f, a0, a1, o, o + 0.28, g + 2.95, g + 3.25, SHUTTER);
+            obox(f, a0, a1, o, o + 0.28, g + 2.95, g + 3.25, SHUT);
           } else {
             // open to the way: the dark shop inside, a strip light under the transom
             face(f, a0, a1, o, g, g + 3.0, INTERIOR);
