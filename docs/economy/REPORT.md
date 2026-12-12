@@ -232,9 +232,8 @@ For the owner to decide:
 2. **The late rate:** a better-paid late kind, or larger level bonuses (E8b's options), or accept the curve as it is.
    Raising all fares would bring purchases two to three times sooner.
 3. **Photos and medals** at about 13 % of earnings against 5 %: cut further (the hunt then pays less than work) or keep.
-4. **The tambang:** keep RM 1.50 a passenger (1.42x for a perfect helmsman) or lower it (RM 1.30 gives 1.23x); whether
-   it should become a drivable vehicle kind (E9 decision 1: much more code in hire, fuel, workshops, dealer, home and
-   save, for no gameplay change); whether passengers should walk aboard instead of sitting as bench figures.
+4. **The tambang (decided 2026-12-13):** the owner kept RM 1.50 a passenger (1.42x for a perfect helmsman), kept it
+   apart from the drivable vehicle kinds (E9 decision 1), and kept the passengers as bench figures.
 5. **Car rental offices:** lower the confidence floor to add Overture's unconfirmed listings (only four now, none in
    the old town).
 6. **Clothes and road tax** are tuned or reserved but not built: build them, or drop them from the plan.
