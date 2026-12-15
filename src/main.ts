@@ -15,8 +15,9 @@ import { CharacterTimings, yieldToMain } from './player/character/timings.ts';
 import { uploadTexturesStaged } from './player/character/stagedPrepare.ts';
 import { DEFAULT_CHARACTER_ID, charEnabled, getProfile, loadSavedCharacter, resolveStartCharacter, saveCharacter } from './player/character/CharacterProfile.ts';
 import type { CharacterPicker, PickerMode } from './ui/CharacterPicker.ts';
-import { ThirdPersonCamera } from './player/ThirdPersonCamera.ts';
-import { GameMenu } from './ui/GameMenu.ts';
+import { CAMERA, ThirdPersonCamera } from './player/ThirdPersonCamera.ts';
+import { GameMenu, showStartupError } from './ui/GameMenu.ts';
+import { createFirstWalk } from './play/firstWalk.ts';
 import { Minimap } from './ui/Minimap.ts';
 import { GpsPanel } from './ui/GpsPanel.ts';
 import { MobileControls } from './ui/MobileControls.ts';
@@ -51,13 +52,47 @@ import { nightLightEnabled, noRoof } from './world/nightRain.ts';
  *  comparison modes stay available in Settings > Developer settings, by keys 1-4 and by ?render=v4|a|b|c. */
 const DEFAULT_RENDER_MODE: RenderMode = 'c';
 
+// A hidden tab may stop getting animation frames. Only count uninterrupted visible time
+// without map progress. A late response must never revive a partially failed startup.
+const STALL_MS = 45_000;
+let stalledTimer = 0;
+let launchFailed = false;
+function watchLoad(): void {
+  window.clearTimeout(stalledTimer);
+  if (!document.hidden && !launchFailed) {
+    stalledTimer = window.setTimeout(() => failLoad('Loading stalled. Check your connection, close other 3D tabs and retry.'), STALL_MS);
+  }
+}
+function finishLoad(): void {
+  window.clearTimeout(stalledTimer);
+  document.removeEventListener('visibilitychange', watchLoad);
+}
+function failLoad(message: string, cause?: unknown): void {
+  if (launchFailed) return;
+  launchFailed = true;
+  finishLoad();
+  if (cause) console.error(cause);
+  showStartupError(message);
+}
+function sceneFailed(cause: unknown): void {
+  failLoad('The city could not start. Close other 3D tabs and retry, or try another browser.', cause);
+}
+
 async function boot(): Promise<void> {
+  document.addEventListener('visibilitychange', watchLoad);
+  watchLoad();
   const canvas = document.getElementById('scene') as HTMLCanvasElement;
   let qualityName: QualityName = defaultQuality();
   applyHudBlur(qualityName); // phone speed: no frosted HUD buttons on Low (GraphicsSettings.ts)
   let quality = QUALITY[qualityName];
 
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: !isTouchDevice(), powerPreference: 'high-performance' });
+  let renderer: THREE.WebGLRenderer;
+  try {
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: !isTouchDevice(), powerPreference: 'high-performance' });
+  } catch (cause) {
+    failLoad('WebGL 2 is unavailable. Enable hardware acceleration and restart your browser, or try another device.', cause);
+    return;
+  }
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   // Khronos PBR Neutral keeps the pastel facade colours true; ACES visibly desaturated them.
   renderer.toneMapping = THREE.NeutralToneMapping;
@@ -111,15 +146,19 @@ async function boot(): Promise<void> {
   /** True while a preset change's programs compile (the last frame stays on screen); see onQuality. */
   let holdDraw = false;
   let prepareToken = 0;
+  const firstWalk = createFirstWalk();
   const menu = new GameMenu(
     {
-      onStart: () => {
+      onStart: (guided) => {
         started = true;
+        if (guided && canGuide) {
+          if (resume) frameWaterfront();
+          firstWalk.start();
+        }
         steps.unlock();
         rainSound.unlock();
         play?.unlock();
         if (charStart.needsPick) void openPicker('first'); // CHAR-P5 G2: first launch: choose before entering the world
-        else if (charStart.flag && !charStart.persist) menu.toast(`Playing as ${getProfile(charStart.id)?.picker?.name ?? 'your character'}. Change character is in the pause menu.`, 3.5);
         syncInput();
         // The default rendering is built behind the start screen; its street ambience waits for this first click.
         if (v5) {
@@ -186,10 +225,11 @@ async function boot(): Promise<void> {
   try {
     world = await WorldManager.load(quality);
   } catch (e) {
-    console.error(e);
-    menu.showError('Could not load map data. Run "npm run data:build" and reload.');
+    failLoad('The Kuching map did not load. Check your connection and retry.', e);
     return;
   }
+  if (launchFailed) return;
+  watchLoad();
   world.setTime(modes.time, modes.hour ?? undefined);
   world.setRain(modes.rain, modes.rain === 'on' ? 1 : undefined);
   registerLandmarks(world.landmarks);
@@ -349,7 +389,7 @@ async function boot(): Promise<void> {
             menu.setPickerOpen(false, false);
             if (pickerMode === 'change') menu.resume(); // back into the game, same place, same camera
             else syncInput();
-            menu.toast(`Playing as ${getProfile(id)?.picker?.name ?? id}`, 2.5);
+            if (!firstWalk.active) menu.toast(`Playing as ${getProfile(id)?.picker?.name ?? id}`, 2.5);
             syncCharacterButton();
             return 'ok';
           }
@@ -376,7 +416,19 @@ async function boot(): Promise<void> {
   };
   const spawn = world.manifest.spawn;
   player.position.set(spawn.x, world.height.sample(spawn.x, spawn.z), spawn.z);
-  // Face the river (north) at spawn; the camera sits behind, to the south.
+  // The map spawn is unchanged. Start inside the shelter post with Darul Hana on the left
+  // and the DUN to the right. Ease back as the walker clears the shelter; zoom takes priority.
+  const qs = new URLSearchParams(location.search);
+  const waterfrontStart = !qs.has('at') && !qs.has('view') && !qs.has('render') && getFlags().ux1;
+  let shortBoom = false;
+  function frameWaterfront(): void {
+    player.heading = Math.PI - 0.38;
+    tpc.yaw = -0.38;
+    tpc.pitch = 0.045;
+    tpc.distance = 2.8;
+    shortBoom = true;
+    tpc.snap();
+  }
   player.heading = Math.PI;
   tpc.yaw = 0;
 
@@ -457,7 +509,17 @@ async function boot(): Promise<void> {
   if (life) life.noParked = !getFlags().m7;
   applyDetail(adaptive, life); // (P3: only a forced step changes anything here)
   const applyInitialMode = () => {
-    const done = () => { startHold = false; world.chunks.holdWarm = false; world.chunks.onBuilt = null; renderReady = true; menu.setLoading(1, 'Ready', true); void life?.start(); };
+    watchLoad();
+    const done = () => {
+      if (launchFailed) return;
+      finishLoad();
+      startHold = false;
+      world.chunks.holdWarm = false;
+      world.chunks.onBuilt = null;
+      renderReady = true;
+      menu.setLoading(1, 'Ready', true);
+      void life?.start();
+    };
     // (N1-M6: this rendering draws from the first frame, so only what is not drawn by day, the rain and the pools of
     // lamp light, is still to compile: now, not on the frame night falls or rain starts)
     if (initialMode === 'v4') { prepareObject(world.scene); roofMask?.prewarm(renderer, world.scene, player.position); return done(); }
@@ -536,7 +598,7 @@ async function boot(): Promise<void> {
         warmGeoNoUv?.dispose();
         warmGeoLeaf?.dispose();
       }
-    }).finally(done);
+    }).then(done).catch(sceneFailed);
   };
 
   // Pause menu "Drive Car": stream the car's surroundings, then stand the character beside it, facing it. The
@@ -623,6 +685,7 @@ async function boot(): Promise<void> {
     world, player, driving, minimap, life,
     baseUrl: import.meta.env.BASE_URL,
     touch: isTouchDevice(),
+    guidingWalk: () => firstWalk.active,
     toast: (t, s) => menu.toast(t, s),
     playing: () => started && !paused && spawnReady,
     canOpenPhone: () => started && spawnReady && !paused && !mapOpen && !placeOpen && !pickerOpen && !fly.active && !carTrip,
@@ -636,6 +699,9 @@ async function boot(): Promise<void> {
 
   // E0: a saved game stands the player where they were on foot (not with `?econ=0`; a place without map data is ignored).
   const resume = play?.resume && world.chunks.hasData(play.resume.x, play.resume.z) ? play.resume : null;
+  // A walk never relocates a saved character or takes over an explicit developer camera.
+  const canGuide = waterfrontStart && (!resume || Math.hypot(resume.x - spawn.x, resume.z - spawn.z) <= 1);
+  menu.setGuidedAvailable(canGuide);
   if (resume) player.position.set(resume.x, resume.y, resume.z);
   const standAtResume = () => {
     if (!resume) return;
@@ -783,11 +849,17 @@ async function boot(): Promise<void> {
   let hudTimer = 0;
   let fpsAcc = 0, fpsFrames = 0, fps = 0;
   let spawnReady = false;
+  let maxLoaded = 0;
   let simulatedDt = 0; // test hook: fixed timestep when > 0
   let wasAway = false; // CHAR-P5 N9: driving or flying on the previous frame
   let stepsPerFrame = 1; // test hook: run the simulation faster than real time
 
   function frame(): void {
+    if (launchFailed) return;
+    if (started) return drawFrame();
+    try { drawFrame(); } catch (cause) { sceneFailed(cause); }
+  }
+  function drawFrame(): void {
     requestAnimationFrame(frame);
     const rawDt = clock.getDelta();
     const dt = simulatedDt > 0 ? simulatedDt : Math.min(rawDt, 0.1);
@@ -809,11 +881,13 @@ async function boot(): Promise<void> {
     if (!spawnReady) {
       // Never let the player move before ground + collision at the spawn point exist.
       const p = world.chunks.progress();
+      if (p > maxLoaded) { maxLoaded = p; watchLoad(); }
       const from = resume ?? spawn;
       spawnReady = world.chunks.isReady(from.x, from.z) && p > 0.6;
       if (spawnReady) {
         resetLocation();
         standAtResume();
+        if (waterfrontStart && !resume) frameWaterfront();
         applyInitialMode();
       } else menu.setLoading(p * 0.95, `Loading Kuching Waterfront… ${Math.round(p * 100)}%`, false);
     }
@@ -824,6 +898,15 @@ async function boot(): Promise<void> {
     // mid-air left the air pose in the hidden body until ~30 frames after leaving. Settle it once on entry.
     play?.update(dt * stepsPerFrame, started && !paused && spawnReady && !flying, input.enabled);
     const away = flying || driving.active;
+    if (shortBoom) {
+      if (input.zoom) shortBoom = false;
+      else {
+        const moved = Math.hypot(player.position.x - spawn.x, player.position.z - spawn.z);
+        const t = away || trip ? 1 : THREE.MathUtils.smoothstep(moved, 0.55, 3);
+        tpc.distance = THREE.MathUtils.lerp(2.8, CAMERA.defaultDist, t);
+        if (t === 1) shortBoom = false;
+      }
+    }
     if (charStart.flag && away && !wasAway) player.visual.update(0, { speed: 0, grounded: true, vy: 0 });
     wasAway = away;
     if (flying) {
@@ -846,6 +929,10 @@ async function boot(): Promise<void> {
       player.position.copy(driving.position);
       player.velocity.copy(driving.velocity);
       player.heading = driving.car.heading;
+    }
+    if (firstWalk.active) {
+      if (away || trip || play?.job) firstWalk.stop();
+      else firstWalk.update(player.position.x, player.position.z, tpc.yaw, input.enabled && spawnReady, tpc.pitch, dt);
     }
     input.endFrame();
     // V8.5: touch control set follows the controllable; held touch controls are released while menus are open.
@@ -941,7 +1028,6 @@ async function boot(): Promise<void> {
   frame();
 
   // ?render=a|b starts in a V5 mode (after the spawn area has loaded); ?at=carpenter starts at the test section.
-  const qs = new URLSearchParams(location.search);
   const wantMode = qs.get('render') as RenderMode | null;
   if (qs.get('at') === 'carpenter' || wantMode === 'a' || wantMode === 'b') {
     const wait = window.setInterval(() => {
@@ -981,7 +1067,7 @@ async function boot(): Promise<void> {
     /** Protected landmarks that reached a generic building generator (must stay empty). */
     landmarkGuard: guardViolations,
     get fps() { return fps; },
-    get ready() { return spawnReady && renderReady; },
+    get ready() { return !launchFailed && spawnReady && renderReady; },
     controls,
     /** CHAR debug hook: current profile id, loaded files, swap(id). Only with ?char: without the flag there is no hook. */
     character: !charStart.flag ? undefined : {
@@ -1024,4 +1110,4 @@ async function boot(): Promise<void> {
   };
 }
 
-boot();
+void boot().catch(sceneFailed);

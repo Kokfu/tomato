@@ -147,16 +147,42 @@
       </div>
     </div>
 
-    <div id="start">
+    <section id="start" aria-labelledby="start-title">
       <div class="start-card">
-        <h1>KUCHING 3D</h1>
-        <p class="tagline">Explore the real streets of Kuching, Sarawak.</p>
-        <div id="load-bar"><div id="load-fill"></div></div>
-        <div id="load-text">Loading map data&hellip;</div>
-        <button id="btn-start" class="primary" disabled>Start Exploring</button>
-        <p class="note">Roads, buildings and the Sarawak River are generated from OpenStreetMap data; where OpenStreetMap has no building, machine-detected footprints (Microsoft, Google) from Overture Maps fill the gaps with inferred roofs and colours.<br />&copy; OpenStreetMap contributors, Overture Maps Foundation &middot; Elevation: Copernicus DEM &middot; Tree canopy: Meta &amp; WRI (CC BY 4.0) &middot; <button type="button" id="start-credits" class="link-btn">Credits &amp; Licences</button></p>
+        <header>
+          <h1 id="start-title">KUCHING <span>3D</span></h1>
+          <p class="tagline">Explore the real streets of Kuching, Sarawak.</p>
+        </header>
+
+        <div class="launch-progress">
+          <div id="load-bar" role="progressbar" aria-label="Loading Kuching" aria-valuenow="0"><div id="load-fill"></div></div>
+          <div id="load-text">Loading map data&hellip;</div>
+        </div>
+
+        <div id="start-choices">
+          <div class="launch-option" id="walk-option">
+            <button id="btn-guided" type="button" class="primary" aria-describedby="walk-tip" disabled>Waterfront walk</button>
+            <span id="walk-tip">Follow the arrow to a river view. Skip anytime.</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="18" r="3"/><path d="M8 18h10a3 3 0 0 0 0-6H6a3 3 0 0 1 0-6h7m8 0-4 5s-4-4-4-6a4 4 0 1 1 8 1Z"/></svg>
+          </div>
+          <div class="launch-option">
+            <button id="btn-start" type="button" aria-describedby="explore-tip" disabled>Start Exploring</button>
+            <span id="explore-tip">Free roam. Walk, drive or pick up a job.</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m17 7-3 7-7 3 3-7 7-3Z"/></svg>
+          </div>
+        </div>
+        <button id="btn-retry" class="primary hidden" type="button">Try again</button>
+
+        <div id="walk-controls" aria-label="Walking controls" role="group">
+          <p id="walk-keys"><b>WASD</b> move &middot; <b>Shift</b> run &middot; <b>Click and drag</b> to look</p>
+          <p id="walk-touch" class="hidden"><b>Left stick</b> to walk &middot; <b>Drag the scene</b> to look</p>
+        </div>
+        <footer class="start-data note">
+          <button type="button" id="start-credits" class="link-btn" disabled>Credits &amp; Licences</button>
+          <small>&copy; OpenStreetMap contributors, Overture Maps Foundation<br />Elevation: Copernicus DEM &middot; Tree canopy: Meta &amp; WRI (CC BY 4.0)</small>
+        </footer>
       </div>
-    </div>
+    </section>
 
     <script type="module" src="/src/main.ts"></script>
   </body>

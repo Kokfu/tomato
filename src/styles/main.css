@@ -79,18 +79,99 @@ button.primary:disabled { opacity: 0.45; cursor: default; }
 .note { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 0; }
 input[type='range'] { width: 100%; accent-color: var(--accent); }
 
-/* Start screen */
+/* Launch: local vector poster, no duplicate scene, embedded fonts or extra WebGL work. */
 #start {
-  position: fixed; inset: 0; z-index: 30; display: grid; place-items: center; padding: 20px;
-  background: radial-gradient(120% 90% at 50% 0%, rgba(63, 167, 181, 0.35), transparent 60%), linear-gradient(180deg, rgba(8, 20, 28, 0.78), rgba(8, 20, 28, 0.93));
+  position: fixed; inset: 0; z-index: 30; display: flex; overflow-y: auto; touch-action: pan-y;
+  padding: calc(22px + var(--safe-t)) calc(20px + var(--safe-r)) calc(22px + var(--safe-b)) calc(7vw + var(--safe-l));
+  background: linear-gradient(90deg, #061925 0%, #061925f7 16%, #061925dc 32%, #06192500 60%),
+              url('./waterfront.svg') 80% center / cover no-repeat, #061925;
+  color: #fef8e8;
 }
-.start-card { width: min(520px, 100%); text-align: center; display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.start-card h1 { margin: 0; font-size: clamp(38px, 9vw, 68px); letter-spacing: 0.08em; font-weight: 800; line-height: 1; }
-.tagline { margin: 0 0 8px; color: #d5e2e8; font-size: clamp(15px, 3.6vw, 19px); }
-#load-bar { width: min(320px, 80%); height: 5px; border-radius: 3px; background: rgba(255, 255, 255, 0.14); overflow: hidden; }
-#load-fill { width: 0%; height: 100%; background: var(--river); transition: width 0.2s; }
-#load-text { color: var(--muted); font-size: 12px; min-height: 16px; }
-#btn-start { padding: 14px 34px; border-radius: 12px; font-size: 17px; border: 0; }
+.start-card { width: min(440px, 100%); margin-block: auto; display: grid; gap: clamp(15px, 3vh, 32px); }
+.start-card h1 { margin: 0; font: 1000 clamp(42px, 5.6vw, 64px)/1 'Arial Black', system-ui, sans-serif; letter-spacing: -.055em; }
+.start-card h1 span { color: #ffbf67; }
+.tagline { margin: 9px 0 0; color: #e8eff0; font-size: clamp(15px, 1.4vw, 18px); }
+#load-bar { height: 3px; background: #accacd45; border-radius: 2px; overflow: hidden; }
+#load-fill { width: 0%; height: 100%; background: #7cdccd; }
+#load-text { color: #b4e6e2; font-size: 13px; line-height: 18px; margin-top: 7px; font-variant-numeric: tabular-nums; }
+#start.start-failed :is(#load-bar, #start-choices, #walk-controls) { display: none; }
+#start.start-failed #load-text { color: #ffd5b4; font-size: 16px; line-height: 1.45; }
+#start-choices { display: grid; gap: 10px; }
+.launch-option {
+  position: relative; display: grid; grid-template-columns: 58px 1fr 30px;
+  grid-template-rows: 40px auto; color: #e8ffff;
+}
+.launch-option button, #btn-retry {
+  border-radius: 10px; border: 1px solid #a5cbcf82; background: #10303ef2;
+  font-weight: 760; font-size: 18px; line-height: 22px;
+}
+.launch-option button {
+  grid-area: 1 / 1 / 3 / -1; padding: 14px 30px 0 57px;
+  display: flex; align-items: flex-start; text-align: left;
+}
+.launch-option span {
+  grid-area: 2 / 2; align-self: end; z-index: 1; padding-bottom: 13px;
+  pointer-events: none; font-size: 13px; line-height: 17px;
+}
+.launch-option svg { grid-area: 1 / 1 / 3 / 2; z-index: 1; place-self: center; width: 26px;
+  pointer-events: none; stroke: currentColor; stroke-width: 1.65; stroke-linejoin: round; stroke-linecap: round; fill: none; }
+.launch-option button::after {
+  content: ''; position: absolute; right: 20px; top: calc(50% - 4px);
+  width: 8px; height: 8px; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg);
+}
+.launch-option:has(.primary) { color: #221604; }
+#start button.primary { background: #ffc36b !important; color: #221604; }
+#start button:disabled { opacity: 1; cursor: wait; }
+.launch-option:has(:disabled) { opacity: .74; }
+.launch-option button:enabled:hover, #btn-retry:hover { filter: brightness(1.12); }
+.launch-option button:enabled:active, #btn-retry:active { filter: brightness(.88); }
+#start button:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+#btn-retry { min-height: 52px; }
+#walk-controls p { color: #d5e6eb; margin: 0; font-size: 14px; line-height: 1.55; }
+#walk-controls b { color: white; font-weight: 670; }
+.start-data small { display: block; color: #c0d1d6; font-size: 11px; line-height: 1.45; }
+#start-credits { min-height: 36px; color: #ffd290; font-size: 13px; text-underline-offset: 3px; }
+@media (max-width: 1070px) and (min-width: 701px), (max-height: 520px) {
+  #start {
+    background-image: linear-gradient(90deg, #061925 0%, #061925eb min(37vw, 325px), #06192500 min(74vw, 565px)), url('./waterfront.svg');
+    background-position: center, 69% center;
+    padding-left: calc(4vw + var(--safe-l));
+  }
+  .start-card { width: min(394px, 100%); }
+  .launch-option span { font-size: 12px; }
+}
+@media (max-width: 700px) and (min-height: 521px), (orientation: portrait) and (max-width: 1100px) {
+  #start {
+    --poster: clamp(105px, calc(100vh - 494px - var(--safe-b)), 42vh);
+    padding: max(var(--safe-t), var(--poster)) calc(20px + var(--safe-r)) calc(16px + var(--safe-b)) calc(20px + var(--safe-l));
+    /* Centre the river vertically within a variable-height crop, then fade to solid below. */
+    --scene-h: max(62.5vw, calc(var(--poster) * 1.44));
+    background: linear-gradient(transparent calc(var(--poster) * .74), #061925 var(--poster)),
+                url('./waterfront.svg') 83% calc(var(--poster) * .5 - var(--scene-h) * .524) / auto var(--scene-h) no-repeat, #061925;
+  }
+  .start-card { margin: auto; width: min(440px, 100%); gap: clamp(10px, 2vh, 20px); }
+  .start-card h1 { font-size: clamp(38px, 12vw, 62px); }
+  .tagline { font-size: clamp(13px, 3.55vw, 17px); margin-top: 5px; }
+  .launch-option { grid-template-columns: 47px 1fr 24px; }
+  .launch-option button { padding-left: 46px; }
+  .launch-option button::after { right: 15px; }
+  .launch-option span { font-size: 12px; }
+  #walk-controls p { font-size: 13px; }
+}
+@media (max-height: 520px) {
+  #start { padding-block: calc(10px + var(--safe-t)) calc(8px + var(--safe-b)); }
+  .start-card { width: min(366px, 100%); gap: 8px; }
+  .start-card h1 { font-size: clamp(28px, 10vh, 46px); }
+  .tagline { margin-top: 3px; font-size: 13px; }
+  #load-text { margin-top: 4px; font-size: 12px; }
+  #start-choices { gap: 6px; }
+  .launch-option { grid-template-rows: 30px auto; }
+  .launch-option button { font-size: 16px; padding-top: 6px; }
+  .launch-option span { padding-bottom: 6px; }
+  #walk-controls p { font-size: 12px; }
+  #start-credits { min-height: 26px; font-size: 12px; }
+  .start-data small { font-size: 10px; }
+}
 
 /* Full map (owned by the Minimap module) */
 #fullmap { position: fixed; inset: 0; z-index: 15; background: rgba(6, 14, 19, 0.82); }
@@ -292,6 +373,12 @@ body.touch-drive #speedo-kmh { font-size: 26px; }
 body.touch-drive #speedo-exit { display: none; }
 body.touch-drive #toast { bottom: calc(270px + var(--safe-b)); }
 body.touch #toast { white-space: normal; text-align: center; width: max-content; max-width: calc(100vw - 24px); }
+/* A multiline activity hint should clear the top of JUMP (182px), the stick and a nearby place/car prompt. */
+body.touch:not(.touch-drive) #toast { bottom: calc(194px + var(--safe-b)); }
+body.touch:not(.touch-drive) #hud:has(:is(#place-prompt, #car-prompt):not(.hidden)) #toast { bottom: calc(246px + var(--safe-b)); }
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
+  body.touch:not(.touch-drive) #hud #toast { bottom: calc(104px + var(--safe-b)); max-width: calc(100vw - 326px - var(--safe-l) - var(--safe-r)); font-size: 12px; }
+}
 /* On foot the car / shop prompts stand above the joystick and buttons. */
 body.touch #car-prompt { bottom: calc(190px + var(--safe-b)); }
 body.touch #car-prompt kbd { display: none; }
@@ -328,8 +415,9 @@ body.touch-drive #attribution { font-size: 9px; line-height: 1.25; }
 /* OP-mode hint shown above the full map (z-index 15), which covers the shared toast. */
 .guide-hint { position: fixed; left: 50%; bottom: calc(56px + var(--safe-b)); transform: translateX(-50%); z-index: 16; max-width: calc(100vw - 24px); padding: 8px 14px; border-radius: 9px; font-size: 13px; font-weight: 500; text-align: center; color: #fff; background: rgba(6, 14, 19, 0.94); border: 1px solid var(--accent); pointer-events: none; }
 @media (max-height: 520px) { .guide { font-size: 11px; line-height: 1.3; padding: 5px 8px; } .guide p + p { margin-top: 2px; } }
-/* Landscape phones: widen the Start-card guide past the 520px card and tighten the card gap (only when a guide exists) so the credit line stays on screen. */
-@media (max-height: 520px) { .start-card .guide { width: min(760px, calc(100vw - 40px)); margin-top: -6px; padding: 4px 8px; line-height: 1.25; } .start-card:has(.guide) { gap: 6px; } }
+/* The opt-in detailed controls replace, rather than duplicate, the normal one-line hint. */
+.start-card:has(.guide) #walk-controls { display: none; }
+.start-card:has(.guide) { gap: 8px; }
 
 /* ===== CHAR-P5 G2: character picker and pause menu (only with ?char: body.char-ui / the #char-picker element exist only then) ===== */
 body.picker-open #hud, body.picker-open #touch { display: none !important; }

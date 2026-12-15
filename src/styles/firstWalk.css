@@ -1,0 +1,60 @@
+/* The walk temporarily replaces location and the long desktop key legend.
+   Never cover the player, camera drag surface, joystick or minimap controls. */
+#hud.guiding-walk #location, #hud.guiding-walk #help { visibility: hidden; }
+#hud #first-walk {
+  position: absolute; top: calc(10px + var(--safe-t)); left: calc(12px + var(--safe-l));
+  display: flex; align-items: center; gap: 11px; padding: 8px 8px 9px 11px;
+  width: min(308px, calc(100vw - 250px)); border: 1px solid #fff3cd45; border-radius: 14px;
+  background: linear-gradient(110deg, #0f3239f7, #0a1d24ed); box-shadow: 0 5px 20px #00191c35;
+  overflow: hidden; pointer-events: none;
+}
+#hud #first-walk[hidden] { display: none; }
+#hud.guiding-walk #wallet { top: calc(96px + var(--safe-t)); }
+#first-walk .fw-dial {
+  flex: none; display: grid; place-items: center; width: 40px; height: 40px;
+  color: #ffda87; background: #ffe19512; border: 1px solid #ffd57973; border-radius: 50%;
+}
+#first-walk .fw-dial svg { width: 66%; fill: currentColor; }
+#first-walk:not([data-step="done"]) svg + svg, #first-walk[data-step="done"] svg:first-child { display: none; }
+#first-walk .fw-copy { flex: 1; line-height: 1.25; color: #fafeff; }
+#first-walk .fw-meta { font-size: 10px; font-weight: 700; color: #ffda87; letter-spacing: .09em; text-transform: uppercase; }
+#first-walk strong { display: block; font-size: 16px; margin: 2px 0; }
+#first-walk .fw-cue { font-size: 13px; color: #dbedef; }
+#first-walk-skip {
+  pointer-events: auto; touch-action: manipulation; padding: 0 10px; flex: none;
+  min-height: 44px; min-width: 44px; border: 1px solid #ffffff30;
+  border-radius: 9px; color: white; background: #ffffff0c; font-size: 12px;
+}
+#first-walk-skip:hover, #first-walk-skip:focus-visible { border-color: #ffda87; color: #ffda87; }
+#first-walk .fw-track { position: absolute; bottom: 0; left: 0; right: 0; height: 3px; background: #ffda87; transform-origin: left; }
+@media (max-width: 720px), (max-height: 520px) {
+  #hud #first-walk {
+    top: calc(8px + var(--safe-t)); left: calc(8px + var(--safe-l));
+    width: min(266px, calc(100vw - 138px - var(--safe-l) - var(--safe-r)));
+    gap: 7px; padding: 7px 6px 8px 8px;
+  }
+  #first-walk .fw-dial { width: 30px; height: 30px; }
+  #first-walk strong { font-size: 13px; }
+  #first-walk .fw-cue { font-size: 12px; }
+  #first-walk .fw-meta { font-size: 9px; letter-spacing: .055em; }
+  #first-walk-skip { padding: 0 5px; }
+  #hud.guiding-walk #wallet { top: calc(108px + var(--safe-t)); }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  body.touch #hud #first-walk { width: min(266px, calc(100vw - 360px - var(--safe-l) - var(--safe-r))); }
+  body.touch #hud.guiding-walk #wallet { top: calc(92px + var(--safe-t)); }
+}
+@media (max-width: 355px), (orientation: landscape) and (max-height: 520px) and (max-width: 580px) {
+  #hud #first-walk { gap: 4px; padding-inline: 5px; }
+  #first-walk .fw-dial { width: 24px; height: 24px; }
+  #first-walk strong { font-size: 12px; }
+  #first-walk .fw-cue { font-size: 11px; }
+  #first-walk .fw-meta { font-size: 9px; letter-spacing: 0; }
+}
+/* Very short landscape windows: place the cue below the toolbar and left of minimap zoom. */
+@media (orientation: landscape) and (max-height: 520px) and (max-width: 559px) {
+  body.touch #hud #first-walk {
+    top: calc(54px + var(--safe-t));
+    width: min(220px, calc(100vw - 264px - var(--safe-l) - var(--safe-r)));
+  }
+}

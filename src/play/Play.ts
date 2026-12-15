@@ -149,6 +149,8 @@ export interface PlayHost {
   playing(): boolean;
   /** Menus and panels that the phone must not cover. */
   canOpenPhone(): boolean;
+  /** Defer unsolicited phone tips while the player is following the short Waterfront walk. */
+  guidingWalk?(): boolean;
   onPhone(open: boolean): void;
   openGps(): void;
   openMap(): void;
@@ -2803,7 +2805,12 @@ export class Play {
     const pos = d.active ? d.car : this.host.player.position;
     const hour=this.host.world.hour;
     const area = Math.floor(pos.x/24)+','+Math.floor(pos.z/24)+','+(this.host.world.weather.rain >= 0.25)+','+(hour>=17 && hour<23);
-    if (area !== this.lastStreetArea && this.time > 10) {
+    const guiding = this.host.guidingWalk?.();
+    if (guiding) {
+      // The walk gives a single, device-specific Nearby cue instead of competing toasts.
+      this.invited = true;
+      this.lastStreetArea = area;
+    } else if (area !== this.lastStreetArea && this.time > 10) {
       this.lastStreetArea = area;
       if (!this.book.encounters.active && !j.run && !this.job) {
         const m = this.meeting(true);

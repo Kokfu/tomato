@@ -8,6 +8,7 @@ import type { BuildContext } from './ChunkManager.ts';
 import type { GeoBuf } from './Materials.ts';
 import { pointInRing } from './CollisionWorld.ts';
 import { inDistrict } from './district/mainBazaar.ts';
+import { waterfrontTrees } from './district/waterfrontTrees.ts';
 import { statueKeepOut } from './district/padungan.ts';
 import { pdOnMedian, pdTrees } from './district/padunganStreet.ts';
 import { iconsEnabled } from './icons/iconsFlag.ts';
@@ -36,7 +37,7 @@ export const tallCrown = (t: TreeSite): boolean => ((t.a * 31.7) % 1) < (t.kind 
  * thinned, and `wood` where it stands among others: 0 by a road to 1 well away from one; without `top` the size is
  * invented from `a` and `b`.
  */
-export interface TreeSite { x: number; z: number; kind: number; a: number; b: number; top?: number; wide?: number; wood?: number }
+export interface TreeSite { x: number; z: number; kind: number; a: number; b: number; top?: number; wide?: number; wood?: number; size?: { h: number; r: number } }
 
 /** R2: the share of a chunk's canopy crowns each preset draws near the camera (a prefix of the evenly ordered list). */
 export const CANOPY_SHARE = { low: 0.4, medium: 0.7, high: 1 } as const;
@@ -177,7 +178,7 @@ export function treeSites(data: ChunkData, ctx: BuildContext, far = false): Tree
   const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE;
   for (let i = 0; i < data.trees.length; i += 2) {
     const x = data.trees[i] / QUANT, z = data.trees[i + 1] / QUANT;
-    // Mapped trees inside the test district are drawn as rain trees by district/Dressing.ts.
+    // Mapped district trees belong to the near dressing (including waterfrontTrees below), never the inferred planting.
     if (inDistrict(ox + x, oz + z)) continue;
     const h = hash(data.trees[i] + 91, data.trees[i + 1] + 13);
     out.push({ x, z, kind: h < 0.24 ? TREE.palm : h < 0.6 ? TREE.rain : TREE.small, a: hash(data.trees[i], data.trees[i + 1]), b: hash(data.trees[i + 1] + 17, data.trees[i] - 5) });
@@ -442,6 +443,8 @@ export function canopySites(data: ChunkData, preset: keyof typeof CANOPY_SHARE, 
  * crown's vertical radius `ry`, its centre's height `cy` and the trunk's thickness factor `girth`.
  */
 export function measure(t: TreeSite): { h: number; r: number; ry: number; cy: number; girth: number } {
+  // Hand-placed trees use the dimensions of their street, not the height map or random forest size.
+  if (t.size) return { h: t.size.h, r: t.size.r, ry: 0, cy: 0, girth: 1 };
   if (t.top !== undefined) {
     // R2: the whole tree is the measured height; in a wood it varies a little round it (CANOPY_WOOD)
     const wood = t.wood !== undefined, deep = t.wood ?? 0, v = woodVariation(t), mix = (p: number, q: number) => p + (q - p) * deep;
@@ -581,6 +584,9 @@ export function bakeTrees(parts: { geo: THREE.BufferGeometry; matrix: THREE.Matr
 /** Trees of a nearby (high-detail) chunk: at most six instanced meshes whatever the number of trees (one baked mesh on Low). */
 export function buildVegetation(data: ChunkData, ctx: BuildContext): THREE.Object3D[] {
   const sites = treeSites(data, ctx), tone = treeTone(data.lc);
+  // Append after canopy sampling so these never displace a mapped site or affect the far pass.
+  // The same bake (Low) and instanced kit (Medium/High) own LOD, shadows and disposal.
+  for (const { form, ...site } of waterfrontTrees(data)) sites.push({ ...site, kind: TREE[form] });
   // hand-built places and unobserved cells (`cm`) keep their planting's colours too
   const toneAt = (t: TreeSite) => (tone && !canopyUnseen(data.cm, t.x, t.z) ? tone : null);
   if (!sites.length) return [];

@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 900" width="1440" height="900">
+  <title>Kuching at sundown, Sarawak River</title>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#123454"/><stop offset=".25" stop-color="#3e8496"/>
+      <stop offset=".51" stop-color="#ffa489"/><stop offset=".73" stop-color="#ffd18a"/>
+      <stop offset="1" stop-color="#ff724a"/>
+    </linearGradient>
+    <linearGradient id="water" x2=".15" y2="1">
+      <stop stop-color="#eb947a"/><stop offset=".22" stop-color="#746275"/>
+      <stop offset=".62" stop-color="#235069"/><stop offset="1" stop-color="#092339"/>
+    </linearGradient>
+    <linearGradient id="stone">
+      <stop stop-color="#b45143"/><stop offset=".48" stop-color="#583a49"/><stop offset="1" stop-color="#20394f"/>
+    </linearGradient>
+    <linearGradient id="gold">
+      <stop stop-color="#fff096"/><stop offset=".43" stop-color="#ffb640"/><stop offset="1" stop-color="#c25636"/>
+    </linearGradient>
+    <radialGradient id="glow">
+      <stop stop-color="#ffdf63" stop-opacity=".94"/><stop offset="1" stop-color="#ffca45" stop-opacity="0"/>
+    </radialGradient>
+    <g id="gull" fill="none" stroke="#2a344b" stroke-width="2.6" stroke-linecap="round">
+      <path d="M-15-4Q-3-5 0 3Q4-5 17-9"/>
+    </g>
+    <g id="bay">
+      <path d="M0 0V86M0 36Q1 18 17 13Q32 18 34 36V86" fill="none" stroke="#ffae64" stroke-width="2"/>
+      <path d="M7 39h20M7 50h20M7 61h20M7 72h20" stroke="#e98655" stroke-width="3" stroke-dasharray="3 2"/>
+      <path d="M-1 4Q13 0 17-17Q20 0 35 4Z" fill="#ffba4e"/>
+      <path d="M17-17Q20 0 35 4H19Z" fill="#c75638"/>
+    </g>
+    <g id="trees">
+      <path d="M0 32V9Q4 2 15 6Q23-3 37 6Q44 6 52 9Q56 3 62 3Q83-11 89 5
+        Q103 3 106 15Q120 15 125 8Q138 1 148 14L152 33Z"/>
+    </g>
+    <g id="palm" fill="#112d40">
+      <path d="M3 0Q-9-64 1-115L4-113Q-2-54 12 0Z"/>
+      <path d="M3-109Q-31-132-54-84Q-38-103-33-101L-35-98Q-13-109 3-109
+        Q-29-101-25-62Q-20-85-14-85L-17-77Q-8-95 3-109
+        Q10-90 21-91L17-94Q30-89 33-75Q29-109 3-109
+        Q37-106 43-99L41-103L57-100Q31-130 3-109
+        Q22-124 37-124L29-126L47-130Q12-139 3-109
+        Q1-141-31-143L-19-134L-22-135Q-6-126 3-109Q-28-137-44-119Q-26-120 3-109"/>
+    </g>
+    <g id="lamp"><circle r="8" fill="#ffac40" opacity=".15"/><circle r="2.5" fill="#ffeb92"/></g>
+    <g id="streak" fill="none" stroke-linecap="round">
+      <path d="M0 0h34m6 0h4m-67 8h50m12 3h22m-54 5h30m-28 7h11m-22 7h46m32-6h9" stroke-width="3"/>
+    </g>
+  </defs>
+
+  <!-- Mountains above the north bank. -->
+  <path fill="url(#sky)" d="M0 0h1440v550H0z"/>
+  <circle cx="905" cy="402" r="329" fill="url(#glow)"/>
+  <circle cx="905" cy="402" r="120" fill="#fff9ce"/>
+  <path fill="#ffccb1" opacity=".6" d="M1440 215l-149 2-9-7-74-5 20-6 18 1 12-10 48 2 13-14h41l30-13 50-2z
+    M1175 225l139-1 46 4-145 2zM430 224l101-14 31 6 25-11 60 4 33 18 42 1 16 11 59 6-350 3z"/>
+  <path fill="#ffce93" opacity=".7" d="M519 340l71-25 94 5 15 8h85l25 4 58 7zM752 359l59-2 31 3zM1313 372l127-11v16z"/>
+  <use href="#gull" transform="translate(887 197) rotate(9)"/>
+  <use href="#gull" transform="translate(920 171) scale(.71)"/>
+  <use href="#gull" transform="translate(957 183) rotate(-7) scale(.55)"/>
+  <use href="#gull" transform="translate(948 218) scale(.4)"/>
+  <path fill="#b75558" d="M0 399l436 10 122-30 44 26 84 8 87 57 57-16 39 3 125-47 91 12 168 29 59-38 82-20 46-28v183H0z"/>
+  <path fill="#6a4661" d="M0 410l500 12 119 19 87 33 45-5 53 21 32-6 66 18 102-30 155 14 73-28 117-20 47-9 44-31v150H0z"/>
+
+  <!-- The State Legislative Assembly: fluted payung roof and pointed galleries. -->
+  <g transform="translate(1154 400)">
+    <path d="M-101-61h202L83-5H-83Z" fill="#32354b"/>
+    <path d="M-105-67h207l-4 17-25-5-16 9-21-4-19 8-19-3-19 3-17-9-24 5-18-10-26 6Z" fill="#8f443f"/>
+    <path d="M-115-54Q-22-90 0-186Q27-83 115-54Q95-62 82-49Q61-56 45-46Q21-52 0-43Q-23-53-44-46Q-60-57-83-49Q-91-60-115-54Z" fill="url(#gold)"/>
+    <path d="M0-182Q-18-93-83-49Q-53-76-40-76ZM0-182Q-20-90-44-46L-14-88ZM0-182L0-43Q9-71 7-92Z" fill="#ffef8c"/>
+    <path d="M0-183Q15-90 45-46L23-69ZM0-183Q24-82 82-49L53-76ZM0-183Q38-75 115-54L87-68Z" fill="#bb4e33"/>
+    <path d="M0-180V-219" stroke="#6e3f3e" stroke-width="3"/>
+    <circle cx="0" cy="-192" r="5" fill="#ffce70"/>
+    <path d="M-90-47l10 35m16-33 6 33m25-30 2 30m31-26v26m31-30-2 30m35-34-8 34m33-35-13 35" stroke="#ffaa66" stroke-width="2"/>
+    <path d="M-136 0Q0-29 136 0v121h-272Z" fill="url(#stone)"/>
+    <path d="M-136 13H136M-136 19H136M-136 86H136M-136 91H136" stroke="#dda570" stroke-width="2"/>
+    <use href="#bay" x="-136"/><use href="#bay" x="-102"/><use href="#bay" x="-68"/><use href="#bay" x="-34"/>
+    <use href="#bay"/><use href="#bay" x="34"/><use href="#bay" x="68"/><use href="#bay" x="102"/>
+    <path d="M136 0v96M-144 5h288" stroke="#ffd088" stroke-width="4"/>
+  </g>
+  <path fill="#1a3d51" d="M0 518Q1006 521 1038 489L1217 493L1330 528 1440 516V550H0Z"/>
+  <g fill="#1a3d51">
+    <use href="#trees" x="1237" y="485"/><use href="#trees" x="916" y="485"/>
+    <use href="#trees" x="794" y="506"/><use href="#trees" x="681" y="494"/>
+    <use href="#trees" x="1311" y="495"/>
+  </g>
+  <use href="#palm" transform="translate(1344 536) scale(.58)"/>
+  <use href="#palm" transform="translate(1324 537) scale(.39)"/>
+  <path fill="#102d41" d="M0 538H1440v11H0z"/>
+
+  <!-- Darul Hana footbridge and lamps. -->
+  <g fill="none" stroke="#4d3851">
+    <path stroke-width="2" d="M430 496L641 337L778 516M478 496L639 347L743 512M515 501L635 357L718 505M553 501L629 377L702 504"/>
+    <path stroke-width="8" d="M574 546L644 326"/>
+    <path stroke-width="3" d="M597 543L644 326"/>
+    <path stroke-width="4" d="M220 503Q474 463 692 497T1015 534"/>
+    <path stroke-width="9" d="M220 518Q474 478 692 512T1015 544"/>
+    <path stroke="#f7b575" stroke-width="2" stroke-dasharray="4 8" d="M219 511Q474 471 692 505T1015 538"/>
+  </g>
+  <g fill="#142d40">
+    <path d="M673 510h24l-6 41h-12zM774 521h22l-6 31h-10zM875 535h18l-5 18h-10zM643 328l-8 19 33-7-23-1z"/>
+    <use href="#trees" x="1015" y="516"/><use href="#trees" x="1158" y="521"/>
+  </g>
+  <use href="#lamp" x="1026" y="530"/><use href="#lamp" x="1057" y="530"/><use href="#lamp" x="1104" y="530"/>
+  <use href="#lamp" x="1214" y="530"/><use href="#lamp" x="1287" y="530"/><use href="#lamp" x="1374" y="530"/>
+
+  <!-- River and perahu tambang. -->
+  <path fill="url(#water)" d="M0 549H1440V900H0Z"/>
+  <path fill="#3a405d" d="M991 549h449v48l-98-11-11 9-53 5-26 11-175 1 17-11-43-7-15-17-112-7 78-7z"/>
+  <path fill="#ff9c72" d="M0 598h692l121-28 192-10 85 18-64-3 15 9-343 24-119 27H0Z"/>
+  <path fill="#2e405a" d="M1440 612l-213 25 131 3-47 10 129-9ZM0 572h771l-153 12 52 5-449 52H0Z"/>
+  <g stroke="#ffe997">
+    <use href="#streak" x="890" y="558"/><use href="#streak" x="931" y="581"/><use href="#streak" x="859" y="586"/>
+    <use href="#streak" transform="translate(844 617) scale(2.2 1)"/>
+    <use href="#streak" transform="translate(901 653) scale(1.4 1.7)" opacity=".7"/>
+    <use href="#streak" transform="translate(815 722) scale(2.2 1.3)" opacity=".42"/>
+    <use href="#streak" transform="translate(802 787) scale(3 1)" opacity=".28"/>
+  </g>
+  <g stroke="#ff9260" opacity=".75">
+    <use href="#streak" transform="translate(1239 556) scale(.4 1)"/>
+    <use href="#streak" transform="translate(1100 560) scale(.65 1)"/>
+    <use href="#streak" transform="translate(1136 578) scale(1.2 1.2)"/>
+    <use href="#streak" transform="translate(1363 550) scale(.7 1)"/>
+  </g>
+  <path d="M1027 699l199-4 50-20 104-2-76 8 46 3-90 6-42 19-97 4 65 12-157-13 20-5-98-4z" fill="#132d45"/>
+  <g transform="translate(954 681)">
+    <path fill="#0d2436" d="M0-37Q94-12 303-28L264 12H43Q24 3 0-37"/>
+    <path d="M14-28Q109-5 284-20L278-13Q98 0 19-20Z" fill="#ff8a50"/>
+    <path d="M60-21v-48m43 52v-52m51 53v-53m55 52v-52m43 46v-46" stroke="#132439" stroke-width="5"/>
+    <path d="M38-65Q136-104 271-70L259-57Q127-80 37-56Z" fill="#11263a"/>
+    <path d="M46-66Q143-106 271-70Q166-87 46-66Z" fill="#ffd582"/>
+    <path d="M65-24Q63-41 76-43Q93-43 94-21L129-19Q129-39 140-39Q152-39 151-16L180-18Q186-42 197-42Q207-38 206-19Z" fill="#112638"/>
+    <g fill="#112638"><circle cx="77" cy="-47" r="6"/><circle cx="139" cy="-43" r="6"/><circle cx="196" cy="-46" r="6"/></g>
+    <use href="#lamp" x="52" y="-57"/>
+  </g>
+  <path fill="#0a2031" d="M1440 738L948 900h492Z"/>
+  <path fill="none" stroke="#071b29" stroke-width="16" d="M1109 890V739m179 86V675m125 77V641M980 797l460-143"/>
+  <use href="#palm" transform="translate(1479 781) rotate(-5) scale(4.9)"/>
+</svg>

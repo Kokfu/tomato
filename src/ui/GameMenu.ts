@@ -1,4 +1,4 @@
-import { QUALITY, saveQuality } from './GraphicsSettings.ts';
+import { QUALITY, isTouchDevice, saveQuality } from './GraphicsSettings.ts';
 import type { QualityName } from './GraphicsSettings.ts';
 import { buildLabel } from '../version.ts';
 import { populateCredits } from './Credits.ts';
@@ -6,8 +6,20 @@ import type { RainMode, TimeMode } from '../world/dayCycle.ts';
 
 const $ = (id: string) => document.getElementById(id)!;
 
+/** This path also works if WebGL setup fails before the menu can be constructed. */
+export function showStartupError(text: string): void {
+  const start = $('start');
+  if (start.classList.contains('hidden')) return;
+  start.classList.add('start-failed');
+  $('load-text').setAttribute('role', 'alert');
+  $('load-text').textContent = text;
+  for (const id of ['btn-start', 'btn-guided']) ($(id) as HTMLButtonElement).disabled = true;
+  $('btn-retry').classList.remove('hidden');
+  $('btn-retry').onclick = () => location.reload();
+}
+
 export interface MenuCallbacks {
-  onStart: () => void;
+  onStart: (guided: boolean) => void;
   onResume: () => void;
   onPause: () => void;
   onReset: () => void;
@@ -37,11 +49,22 @@ export class GameMenu {
 
   constructor(cb: MenuCallbacks, quality: QualityName, modes: { time: TimeMode; rain: RainMode } = { time: 'day', rain: 'off' }) {
     this.cb = cb;
-    $('btn-start').addEventListener('click', () => {
+    const touch = isTouchDevice();
+    $('walk-keys').classList.toggle('hidden', touch);
+    $('walk-touch').classList.toggle('hidden', !touch);
+    ($('start-credits') as HTMLButtonElement).disabled = false;
+    // Keep native Space activation on entry/credits buttons despite the global jump key.
+    for (const panel of [$('start'), $('credits')]) panel.addEventListener('keydown', (event) => {
+      if (event.code === 'Space' && event.target instanceof HTMLButtonElement) event.stopPropagation();
+    });
+    const launch = (guided: boolean) => {
+      if ($('start').classList.contains('hidden') || this.creditsOpen) return;
       $('start').classList.add('hidden');
       $('hud').classList.remove('hidden');
-      cb.onStart();
-    });
+      cb.onStart(guided);
+    };
+    $('btn-start').addEventListener('click', () => launch(false));
+    $('btn-guided').addEventListener('click', () => launch(true));
     $('btn-pause').addEventListener('click', () => this.pause());
     $('pause-resume').addEventListener('click', () => this.resume());
     $('pause-drive').addEventListener('click', () => cb.onDriveCar?.());
@@ -126,13 +149,17 @@ export class GameMenu {
     populateCredits($('credits-body'));
     this.creditsFromPause = fromPause;
     if (fromPause) $('pause').classList.add('hidden');
+    $('start').inert = !fromPause;
     $('credits').classList.remove('hidden');
+    $('credits-close').focus({ preventScroll: true });
   }
 
   closeCredits(): void {
     if (!this.creditsOpen) return;
     $('credits').classList.add('hidden');
+    $('start').inert = false;
     if (this.creditsFromPause) $('pause').classList.remove('hidden');
+    $(this.creditsFromPause ? 'pause-credits' : 'start-credits').focus({ preventScroll: true });
     this.creditsFromPause = false;
   }
 
@@ -205,15 +232,27 @@ export class GameMenu {
     else this.resume();
   }
 
+  /** Don't invite a returning player off their saved route or away from a custom spawn. */
+  setGuidedAvailable(available: boolean): void {
+    $('walk-option').classList.toggle('hidden', !available);
+    $('btn-start').classList.toggle('primary', !available);
+    ($('btn-guided') as HTMLButtonElement).disabled = !available || ($('btn-start') as HTMLButtonElement).disabled;
+  }
+
   setLoading(fraction: number, text: string, ready: boolean): void {
-    $('load-fill').style.width = `${Math.round(fraction * 100)}%`;
+    if ($('start').classList.contains('start-failed')) return;
+    const percent = Math.round(fraction * 100);
+    $('load-fill').style.width = `${percent}%`;
+    $('load-bar').setAttribute('aria-valuenow', String(percent));
+    // Announce readiness once, not every chunk's percentage.
+    if (ready) $('load-text').setAttribute('role', 'status');
     $('load-text').textContent = text;
     ($('btn-start') as HTMLButtonElement).disabled = !ready;
+    ($('btn-guided') as HTMLButtonElement).disabled = !ready || $('walk-option').classList.contains('hidden');
   }
 
   showError(text: string): void {
-    $('load-text').textContent = text;
-    $('load-text').style.color = '#ff9b8a';
+    showStartupError(text);
   }
 
   setLocation(name: string, lat: number, lon: number): void {
