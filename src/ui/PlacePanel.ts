@@ -22,7 +22,7 @@ export interface PlacePanelHost {
 }
 
 /**
- * "Inspect a business" interaction: a prompt appears next to a known place; opening it shows the
+ * "View place" interaction: a prompt appears next to a known place; opening it shows the
  * verified information and a link out to Google Maps. With ?admin=1 the same panel becomes an
  * editor whose corrections are stored locally and can be exported as data/places-overrides.json.
  */
@@ -33,7 +33,7 @@ export class PlacePanel {
   private list: Place[] = [];
   open = false;
 
-  /** True while a shop is within reach (its "Inspect Shop" prompt is up, unless the car takes E). */
+  /** True while a place is within reach (its "View place" prompt is up, unless the car takes E). */
   get nearShop(): boolean { return this.list.length > 0 && !this.open; }
 
   constructor(host: PlacePanelHost) {
@@ -63,8 +63,8 @@ export class PlacePanel {
     const p = $('place-prompt');
     const first = this.list[0];
     p.classList.toggle('hidden', (!first && !this.admin) || this.open);
-    if (first) p.innerHTML = `<kbd>E</kbd>Inspect Shop <span class="more">${esc(first.name)}${this.list.length > 1 ? ` +${this.list.length - 1}` : ''}</span>`;
-    else if (this.admin) p.innerHTML = '<kbd>E</kbd> Add a place here';
+    if (first) p.innerHTML = `<kbd aria-hidden="true">E</kbd>View place <span class="more">${esc(first.name)}${this.list.length > 1 ? ` +${this.list.length - 1}` : ''}</span>`;
+    else if (this.admin) p.innerHTML = '<kbd aria-hidden="true">E</kbd> Add a place here';
   }
 
   toggle(): void {

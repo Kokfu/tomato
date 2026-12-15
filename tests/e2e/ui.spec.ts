@@ -1,5 +1,5 @@
 // V8 UI cleanup: default rendering, the developer renderer comparison in Settings, the pause menu's "Drive Car"
-// and the contextual controls (Enter / Exit Car, Inspect Shop, driving and OP mode help).
+// and the contextual controls (Enter / Exit Car, View place, driving and OP mode help).
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { mkdirSync, readFileSync } from 'node:fs';
@@ -244,7 +244,32 @@ test.describe('V8 UI cleanup', () => {
     expect(issues.errors).toEqual([]);
   });
 
-  test('contextual controls: Inspect Shop, the car taking E when both are in reach, OP mode and back', async ({ page }) => {
+  test('Batu Jetty opens mapped place information, not a shop or a ferry boarding action', async ({ page }) => {
+    await start(page);
+    await waitChunks(page);
+    const jetty = { x: 186.90, z: -179.10 }; // Dry promenade, ~5.5m from OSM node 8374126463.
+    await page.evaluate(({ x, z }) => {
+      const k = (window as any).__k3d;
+      k.player.teleport(x, z);
+      k.tpc.snap();
+    }, jetty);
+    const prompt = page.getByRole('button', { name: 'View place Batu Jetty' });
+    await expect(prompt).toBeVisible();
+    await expect(page.locator('#help')).toContainText('view place');
+    await prompt.click();
+    const panel = page.getByRole('dialog', { name: 'Place information' });
+    await expect(panel.getByRole('heading', { name: 'Batu Jetty' })).toBeVisible();
+    await expect(panel.locator('.place-cat')).toHaveText('ferry terminal');
+    await expect(panel.getByRole('link', { name: /Open in Google Maps/ })).toBeVisible();
+    await panel.getByRole('button', { name: 'Close', exact: true }).click();
+    await expect(panel).toBeHidden();
+    await expect.poll(() => page.evaluate(() => {
+      const k = (window as any).__k3d;
+      return k.input.enabled && !k.driving.active;
+    })).toBe(true);
+  });
+
+  test('contextual controls: View place, the car taking E when both are in reach, OP mode and back', async ({ page }) => {
     const issues = watch(page);
     await start(page);
     await page.waitForFunction(() => (window as any).__k3d.driving.placed, null, { timeout: 60_000 });
@@ -256,9 +281,9 @@ test.describe('V8 UI cleanup', () => {
     await page.evaluate(({ x, z }) => { const k = (window as any).__k3d; k.player.teleport(x, z); k.tpc.snap(); }, shop);
     await hudTick(page);
     await expect(page.locator('#place-prompt')).toBeVisible();
-    await expect(page.locator('#place-prompt')).toContainText('Inspect Shop');
+    await expect(page.locator('#place-prompt')).toContainText('View place');
     await expect(page.locator('#car-prompt')).toBeHidden();
-    await expect(page.locator('#help')).toContainText('inspect shop');
+    await expect(page.locator('#help')).toContainText('view place');
     await shot(page, '06-hud-shop');
     await page.keyboard.press('KeyE');
     await expect(page.locator('#place-panel')).toBeVisible();
@@ -275,7 +300,7 @@ test.describe('V8 UI cleanup', () => {
     await expect(page.locator('#car-prompt')).toHaveText('EEnter Car');
     await expect(page.locator('#place-prompt')).toBeHidden();
     await expect(page.locator('#help')).toContainText('enter car');
-    await expect(page.locator('#help')).not.toContainText('inspect shop');
+    await expect(page.locator('#help')).not.toContainText('view place');
     await page.keyboard.press('KeyE');
     expect((await carState(page)).active).toBe(true);
     await expect(page.locator('#place-panel')).toBeHidden();

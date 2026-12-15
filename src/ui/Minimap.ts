@@ -13,6 +13,7 @@ import { compassPoint, describeManeuver, formatDistance, formatDuration, isStopp
 import type { Route, RouteGraph } from './Router.ts';
 import { serviceSprite } from './ServiceIcons.ts';
 import type { ServicePlace } from '../play/services.ts';
+import { walkingApproach, type LandmarkApproach } from './landmarkApproaches.ts';
 
 export interface MinimapDeps {
   world: WorldManager;
@@ -31,6 +32,8 @@ export type NavMode = 'walk' | 'drive';
 /** Outcome of a route request. `route` is null when no mapped walking connection exists. */
 export interface NavState {
   target: Landmark;
+  /** A public exterior arrival point for selected landmarks; the landmark's own pin is unchanged. */
+  approach?: LandmarkApproach;
   route: Route | null;
   /** Which off-network connector segments are safe to draw (clear of water and buildings). */
   connectorOk: boolean[];
@@ -287,7 +290,8 @@ export class Minimap {
     this.renderInfo();
     try {
       await this.loadGraphs(m);
-      this.nav = { target: lm, route: null, connectorOk: [], arrivedAt: 0, mode: m, stop: null, walkAfter: 0, walkMapped: false, reason: '', ...(profile && profile !== 'car' ? { profile } : {}) };
+      const approach = m === 'walk' ? walkingApproach(lm) : undefined;
+      this.nav = { target: lm, ...(approach ? { approach } : {}), route: null, connectorOk: [], arrivedAt: 0, mode: m, stop: null, walkAfter: 0, walkMapped: false, reason: '', ...(profile && profile !== 'car' ? { profile } : {}) };
       this.computeRoute();
       this.routeBusy = false;
       this.renderInfo(); // the card's final height feeds the route framing
@@ -568,9 +572,15 @@ export class Minimap {
       drawMarker(g, x, y, (l === focus ? 4.5 : 3.5) * dpr, landmarkColor(l), l === focus);
       if (d < R * 0.8 && (l === focus || (l.priority ?? 3) <= 1)) drawLabel(g, l.name.length > 22 ? `${l.name.slice(0, 21)}…` : l.name, x, y - 7 * dpr);
     }
+    const approach = nav?.approach;
+    if (approach) {
+      const [x, y] = toScreen(approach.x, approach.z);
+      if (Math.hypot(x - R, y - R) <= R - 8 * dpr) drawMarker(g, x, y, 4.5 * dpr, MAP_COLORS.route, true);
+    }
     // Destination outside the disc: a pointer on the rim.
-    if (focus) {
-      const [x, y] = toScreen(focus.x, focus.z);
+    const destination = approach ?? focus;
+    if (destination && focus) {
+      const [x, y] = toScreen(destination.x, destination.z);
       const d = Math.hypot(x - R, y - R);
       if (d > R - 8 * dpr) {
         const ux = (x - R) / d, uy = (y - R) / d, rr = R - 9 * dpr;
@@ -695,7 +705,13 @@ export class Minimap {
     const t0 = performance.now();
     const p = this.deps.player.position;
     if (nav.mode === 'drive' && this.driveGraph) Object.assign(nav, this.planDrive(p.x, p.z, nav.target, nav.profile));
-    else nav.route = this.graph.route(p.x, p.z, nav.target.x, nav.target.z, { blocked: this.connectorBlocked });
+    else {
+      const approach = nav.approach, graph = this.graph, destination = approach ?? nav.target;
+      nav.route = graph.route(p.x, p.z, destination.x, destination.z, {
+        blocked: this.connectorBlocked,
+        ...(approach ? { maxSnap: 2, endEdge: (e: number) => graph.wayOf(e) === approach.endWay } : {}),
+      });
+    }
     this.lastRouteMs = performance.now() - t0;
     this.routeCount++;
     this.checkConnectors();
@@ -708,8 +724,9 @@ export class Minimap {
     if (nav.mode === 'drive') return this.updateDriveNav(nav);
     const { player, camera } = this.deps;
     const px = player.position.x, pz = player.position.z;
-    const t = nav.target;
+    const t = nav.approach ?? nav.target;
     const direct = Math.hypot(t.x - px, t.z - pz);
+    const onLanding = nav.approach && direct < 3 && !this.deps.world.collision.inWater(px, pz);
     let main: string, sub: string;
     this.aim = [t.x, t.z];
     if (nav.arrivedAt) {
@@ -730,7 +747,7 @@ export class Minimap {
       }
       const route = nav.route!;
       const remaining = Math.max(0, route.length - prog.along);
-      if (remaining < 12 || direct < 8) {
+      if (nav.approach ? onLanding : remaining < 12 || direct < 8) {
         nav.arrivedAt = performance.now();
         return this.updateNav();
       }
@@ -759,7 +776,7 @@ export class Minimap {
       }
       if (++this.connTick % 8 === 0) this.checkConnectors(); // chunks near the ends may have loaded since
     } else {
-      if (direct < 10) {
+      if (nav.approach ? onLanding : direct < 10) {
         nav.arrivedAt = performance.now();
         return this.updateNav();
       }
@@ -968,6 +985,8 @@ export class Minimap {
 
     const isTarget = this.nav?.target === l;
     const driving = this.deps.isDriving?.() ?? false;
+    const approach = !driving ? walkingApproach(l) : undefined;
+    if (approach) el.append(h('div', 'fm-info-rows fm-approach-note', approach.note));
     if (this.routeBusy) el.append(h('div', 'fm-route', driving ? 'Finding a driving route…' : 'Finding a walking route…'));
     else if (this.routeNote) el.append(h('div', 'fm-route none', this.routeNote));
     else if (isTarget && this.nav!.mode === 'drive') {
@@ -992,7 +1011,7 @@ export class Minimap {
       el.append(h('div', 'fm-route none', `No mapped walking connection from here. Straight line ${formatDistance(dist)}, bearing ${pad3(bearing)}° ${compassPoint(bearing)}.`));
     }
     const btns = h('div', 'fm-info-btns');
-    const routeBtn = button('fm-btn primary fm-route-btn', isTarget ? 'Re-route' : driving ? 'Drive here' : 'Route', driving ? 'Driving route from the car' : 'Walking route from your position', () => void this.routeTo(l));
+    const routeBtn = button('fm-btn primary fm-route-btn', isTarget ? 'Re-route' : driving ? 'Drive here' : approach ? 'Walk to viewpoint' : 'Route', driving ? 'Driving route from the car' : approach ? 'Walk to the DUN viewpoint' : 'Walking route from your position', () => void this.routeTo(l));
     routeBtn.disabled = this.routeBusy;
     btns.append(routeBtn);
     if (this.nav) btns.append(button('fm-btn fm-clear-btn', 'Clear route', 'Remove the active route', () => this.clearRoute()));
@@ -1226,6 +1245,13 @@ export class Minimap {
       if (!hot && placed.some((b) => box[0] < b[2] && b[0] < box[2] && box[1] < b[3] && b[1] < box[3])) continue;
       placed.push(box);
       drawLabel(g, l.name, x, y - 11 * dpr);
+    }
+    if (nav?.approach) {
+      const [x, y] = toScreen(nav.approach.x, nav.approach.z);
+      if (x >= 0 && x <= W && y >= 0 && y <= H) {
+        drawMarker(g, x, y, 6 * dpr, MAP_COLORS.route, true);
+        drawLabel(g, nav.approach.mapLabel, x, y + 18 * dpr);
+      }
     }
     const [sx, sy] = toScreen(player.position.x, player.position.z);
     g.beginPath();

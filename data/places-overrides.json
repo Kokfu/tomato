@@ -1,1 +1,9 @@
-{ "upsert": [], "remove": [] }
+{
+  "upsert": [],
+  "remove": [
+    "overture:58700825-55e6-451c-b274-378666bcf24e",
+    "overture:5ce20576-79b8-4f88-827d-0c610133c987",
+    "overture:6f1e2354-c765-4e33-a41a-531bde24c314",
+    "overture:eeb7ee02-7188-4f51-9ed9-2bcc1c0356b7"
+  ]
+}

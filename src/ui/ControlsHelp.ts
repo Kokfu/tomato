@@ -14,7 +14,7 @@ const action = (what: string) => `<b class="ctx-action">E</b> ${what}`;
 const TEXT: Record<ControlsContext, string> = {
   walk: line(...WALK),
   'walk-car': line(action('enter car'), ...WALK),
-  'walk-shop': line(action('inspect shop'), ...WALK),
+  'walk-shop': line(action('view place'), ...WALK),
   drive: line(...DRIVE),
   'drive-stopped': line(action('exit car'), ...DRIVE),
   fly: line(k('WASD', 'fly'), k('Mouse', 'look'), k('Space', 'up'), k('Ctrl / C', 'down'), k('Shift', 'boost'), k('1-3', 'speed'), k('E', 'inspect'), k('R', 'reference'), k('K', 'screenshot'), k('F', 'flag spot'), k('L', 'flags'), k('P', 'exit OP mode'), k('Esc', 'free the mouse')),

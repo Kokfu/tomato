@@ -14,6 +14,7 @@ import { edgeOutward, hash3, ringArea2, unitsAlong } from '../arch/frontage.ts';
 import { geoToWorld } from '../GeoProjection.ts';
 import { heritageFascia } from '../arch/HeritageRow.ts';
 import { indiaSign } from '../district/indiaStreet.ts';
+import { mosqueLaneLabels } from '../district/mosqueLane.ts';
 import { plazaSign } from '../district/plazaMerdeka.ts';
 import { satokSign } from '../district/satok.ts';
 import { springSigns } from '../district/theSpring.ts';
@@ -175,7 +176,7 @@ export class PlaceIndex {
 
 /** Sign mesh for a chunk: storefront signboards of associated places plus street-name plates. */
 export function buildChunkLabels(data: ChunkData, ctx: BuildContext): THREE.Object3D | null {
-  const specs: LabelSpec[] = [];
+  const specs: LabelSpec[] = mosqueLaneLabels(data, (x, z) => ctx.height.sample(x, z));
   const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE;
 
   // Storefront signs.

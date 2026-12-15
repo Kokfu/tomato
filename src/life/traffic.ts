@@ -1,8 +1,8 @@
 // N1-M6 part B: ambient traffic on the mapped carriageways (drive-graph.json).
 //
 // Pure TypeScript (no three.js, no DOM): the game and the Node unit tests run this same code. Vehicles exist only in a
-// ring round the player. Each follows the centre line of a mapped carriageway, offset to the LEFT of its direction
-// of travel (Malaysia drives on the left), never enters a one-way street against its direction, stops at mapped
+// ring round the player. Each follows a mapped carriageway, generally offset to the LEFT of its direction of travel
+// (except where painted parking bays take that side), never goes against a one-way and stops at mapped
 // traffic signals and gives way at junctions, and brakes for whatever stands in its path: another vehicle, a walker
 // or the player.
 //
@@ -11,6 +11,7 @@
 // the signal positions are mapped.
 import { EDGE_BRIDGE, EDGE_TUNNEL, EDGE_ROUNDABOUT } from '../ui/Router.ts';
 import type { RouteGraph } from '../ui/Router.ts';
+import { PD_BAY, PD_BAYS, PD_MEDIAN, pdEnabled, pdStation } from '../world/district/padunganStreet.ts';
 import { SIGNAL_TIMING, junctionSignalAt, signalPhaseGroup } from '../world/signalsFlag.ts';
 
 /**
@@ -114,6 +115,25 @@ const CORNER = 6;
 const SAMPLE = [0.8, 2.5, 4.5, 7, 10, 14, 19, 25];
 /** Seconds between two looks at the road by one driver (speed and position are advanced every frame). */
 const THINK = 0.1;
+
+// On the historic Padungan stretch both carriageways use their shop-side edge (driver's
+// left) for bays. The lane paint uses the same PD_BAY/2 shift towards the median as here.
+// The drive graph only retains OSM way IDs needed by turn restrictions. Check the road name
+// in lane() as well as the actual bay corridor, rather than touching those derived IDs.
+const PD_BLEND = 8, PD_NEAR = 9, PD_FADE = 2;
+const PD_X0 = PD_MEDIAN[0][0] - PD_NEAR, PD_X1 = PD_MEDIAN[PD_MEDIAN.length - 1][0] + PD_NEAR;
+const smooth = (n: number) => {
+  const t = Math.min(1, Math.max(0, n));
+  return t * t * (3 - 2 * t);
+};
+function padunganBayOffset(x: number, z: number, normal: number): number {
+  if (x < PD_X0 || x > PD_X1 || !pdEnabled()) return normal;
+  const { s, d } = pdStation(x, z);
+  const mix = smooth((s - PD_BAYS[0] + PD_BLEND) / PD_BLEND)
+    * smooth((PD_BAYS[1] + PD_BLEND - s) / PD_BLEND)
+    * smooth((PD_NEAR - Math.abs(d)) / PD_FADE);
+  return normal + (-PD_BAY / 2 - normal) * mix;
+}
 
 /** Small seeded generator (mulberry32): the same traffic for the same seed and steps. */
 export function rng(seed: number): () => number {
@@ -271,7 +291,9 @@ export class Traffic {
   /** The same, on the lane: `off` metres to the left of the direction of travel. */
   private lane(leg: Leg, s: number, out: Pt): void {
     this.along(leg.e, leg.fwd, s, out);
-    out.x += out.tz * leg.off; out.z -= out.tx * leg.off;
+    const off = leg.fwd && this.g.names[this.g.ename[leg.e]] === 'Jalan Padungan' && this.g.isOneWay(leg.e)
+      ? padunganBayOffset(out.x, out.z, leg.off) : leg.off;
+    out.x += out.tz * off; out.z -= out.tx * off;
   }
 
   private corner(a: Leg, b: Leg): number { return Math.min(CORNER, 0.45 * a.len, 0.45 * b.len); }

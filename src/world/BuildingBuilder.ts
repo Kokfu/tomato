@@ -10,6 +10,7 @@ import { addShophouseRow, addRowRoof } from './arch/Shophouse.ts';
 import { addHeritageRow, addHeritageRoof } from './arch/HeritageRow.ts';
 import { inDistrict, isDistrictRow } from './district/mainBazaar.ts';
 import { NORTH_BLOCK } from './district/indiaStreet.ts';
+import { mosqueLaneApertures, openMosqueLane } from './district/mosqueLane.ts';
 import { wfReplaces } from './district/waterfrontKit.ts';
 import { crTent } from './district/courtRiver.ts';
 import { pbReplaces } from './district/padangBuildings.ts';
@@ -352,9 +353,19 @@ export function* buildBuildings(data: ChunkData, ctx: BuildContext): Generator<v
   const typed = typedBuildings(data);
   const arch = new GeoBuf(true);
   const herit = new GeoBuf(true);
+  const lane = mosqueLaneApertures(data, (x, z) => ctx.height.sample(x, z));
+  const laneBufs = [walls, arch, herit], marks = [0, 0, 0];
+  let lastId = 0;
+  const finishLanePiece = () => {
+    for (let i = 0; i < laneBufs.length; i++) {
+      openMosqueLane(lastId, lane, laneBufs[i], marks[i]);
+      marks[i] = laneBufs[i].idx.length;
+    }
+  };
   // N3-M3: a light at each lit shop of a shophouse row, under its five-foot way (near chunks only)
   const shops: number[] | null = nightLightEnabled() && ctx.detail === 'high' ? [] : null;
   for (const b of data.buildings) {
+    if (lane.length) { finishLanePiece(); lastId = b.id; }
     yield;
     if (ctx.landmarks.replacesBuilding(b.id)) continue;
     // Street fix: near, the waterfront kit draws these mapped structures (district/WaterfrontKitMesh.ts, with the dressing).
@@ -405,6 +416,7 @@ export function* buildBuildings(data: ChunkData, ctx: BuildContext): Generator<v
       addTypedBuilding(t, rings, ox, oz, ctx, walls, roofs, front, kampungHouse(data, t), aisle);
     }
   }
+  if (lane.length) finishLanePiece();
   const out: THREE.Object3D[] = [];
   if (shops?.length) { const o = new THREE.Object3D(); o.name = 'shop-lights'; o.userData.lights = shops; out.push(o); }
   yield;
