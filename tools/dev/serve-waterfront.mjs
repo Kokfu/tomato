@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import { execFile } from 'node:child_process';
 
 const host = '127.0.0.1';
-const port = 61743;
+const port = 41743;
 const origin = 'http://' + host + ':' + port;
 const root = fileURLToPath(new URL('../../dist', import.meta.url));
 const types = new Map([
@@ -51,7 +51,7 @@ const server = createServer(async (req, res) => {
 
 server.on('error', err => {
   console.error(err.code === 'EADDRINUSE'
-    ? 'Port 61743 is already in use. No other server was stopped. Check for an existing preview window.'
+    ? 'Port 41743 is already in use. No other server was stopped. Check for an existing preview window.'
     : 'Could not start preview: ' + err.message);
   process.exitCode = 1;
 });
