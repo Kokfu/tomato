@@ -1,4 +1,6 @@
 import '../styles/map.css';
+import { ARRIVALS, arrivalsOptions, reachedArrivals } from './airportWalk.ts';
+import { airportEnabled } from '../world/district/airport.ts';
 import { CHUNK_SIZE, DATA_ROOT } from '../world/config.ts';
 import { withDataVersion } from '../version.ts';
 import type { ChunkData, Landmark } from '../world/types.ts';
@@ -143,6 +145,7 @@ export class Minimap {
   selected: Landmark | null = null;
   nav: NavState | null = null;
   private routeBusy = false;
+  private pendingArrivals: symbol | null = null;
   private routeNote = '';
   private graph: RouteGraph | null = null;
   private driveGraph: RouteGraph | null = null;
@@ -265,9 +268,30 @@ export class Minimap {
     this.clampFull();
   }
 
+  private canWalkToAirport(): boolean {
+    return airportEnabled() && !this.deps.isDriving?.();
+  }
+
+  private mapLandmarks(): readonly Landmark[] {
+    const list = this.deps.world.landmarks.landmarks;
+    return this.canWalkToAirport() ? [...list, ARRIVALS] : list;
+  }
+
+  private mapTarget(l: Landmark | string | null): Landmark | null {
+    if ((typeof l === 'string' ? l : l?.id) === ARRIVALS.id) return this.canWalkToAirport() ? ARRIVALS : null;
+    return typeof l === 'string' ? this.deps.world.landmarks.landmarks.find(x => x.id === l) ?? null : l;
+  }
+
+  private cancelArrivalsRequest(): void {
+    if (this.pendingArrivals) {
+      this.pendingArrivals = null;
+      this.routeBusy = false;
+    }
+  }
+
   /** Select a landmark (by id or object) and show its details; null clears the selection. */
   selectLandmark(l: Landmark | string | null, reveal = true): void {
-    const lm = typeof l === 'string' ? this.deps.world.landmarks.landmarks.find((x) => x.id === l) ?? null : l;
+    const lm = this.mapTarget(l);
     this.selected = lm;
     this.routeNote = '';
     if (lm && reveal && this.fullOpen) this.reveal(lm.x, lm.z);
@@ -282,14 +306,26 @@ export class Minimap {
    * connection exists (the HUD then shows straight-line distance and bearing instead).
    */
   async routeTo(l: Landmark | string, mode?: NavMode, profile?: DriveProfile): Promise<NavState | null> {
-    const lm = typeof l === 'string' ? this.deps.world.landmarks.landmarks.find((x) => x.id === l) : l;
+    const lm = this.mapTarget(l);
     if (!lm || this.routeBusy) return null;
     const m: NavMode = mode ?? (this.deps.isDriving?.() ? 'drive' : 'walk');
+    if (lm === ARRIVALS && m !== 'walk') return null;
+    // Loading the graph can outlive boarding or cancelling on a slow connection.
+    const pending = lm === ARRIVALS ? Symbol() : null;
+    this.pendingArrivals = pending;
     this.routeBusy = true;
     this.routeNote = '';
     this.renderInfo();
     try {
       await this.loadGraphs(m);
+      if (pending) {
+        if (pending !== this.pendingArrivals) return null;
+        if (!this.canWalkToAirport()) {
+          this.cancelArrivalsRequest();
+          this.selectLandmark(null);
+          return null;
+        }
+      }
       const approach = m === 'walk' ? walkingApproach(lm) : undefined;
       this.nav = { target: lm, ...(approach ? { approach } : {}), route: null, connectorOk: [], arrivedAt: 0, mode: m, stop: null, walkAfter: 0, walkMapped: false, reason: '', ...(profile && profile !== 'car' ? { profile } : {}) };
       this.computeRoute();
@@ -297,10 +333,12 @@ export class Minimap {
       this.renderInfo(); // the card's final height feeds the route framing
       if (this.nav.route && this.fullOpen) this.fitRoute(this.nav.route);
     } catch (e) {
+      if (pending && pending !== this.pendingArrivals) return null;
       console.warn('Routing data unavailable:', e);
       this.routeNote = 'Routing data could not be loaded.';
       this.nav = null;
     }
+    this.pendingArrivals = null;
     this.routeBusy = false;
     this.offRoute = 0;
     this.navAcc = 1;
@@ -321,7 +359,7 @@ export class Minimap {
       this.loadOverview(),
     ]);
     this.graph = graph;
-    this.driveGraph = drive;
+    if (mode === 'drive') this.driveGraph = drive;
   }
 
   /**
@@ -329,13 +367,14 @@ export class Minimap {
    * Needs loadGraphs('drive') first; returns null when the graphs are not loaded.
    */
   previewDrive(lm: Landmark): { length: number; walk: number; reason: string } | null {
-    if (!this.driveGraph) return null;
+    if (!this.driveGraph || lm.id === ARRIVALS.id) return null;
     const p = this.deps.player.position;
     const plan = this.planDrive(p.x, p.z, lm);
     return { length: plan.route?.length ?? 0, walk: plan.walkAfter, reason: plan.reason };
   }
 
   clearRoute(): void {
+    this.cancelArrivalsRequest();
     const had = !!this.nav;
     this.nav = null;
     this.aim = null;
@@ -353,6 +392,12 @@ export class Minimap {
    */
   setDriving(driving: boolean): void {
     const nav = this.nav;
+    if (this.fullOpen) { this.rebuildList(); this.fmOverlayDirty = true; }
+    if (driving) {
+      this.cancelArrivalsRequest();
+      if (this.selected === ARRIVALS) this.selectLandmark(null);
+      if (nav?.target === ARRIVALS) { this.clearRoute(); return; }
+    }
     if (!nav || nav.mode === (driving ? 'drive' : 'walk')) return;
     if (!driving || !nav.arrivedAt) void this.routeTo(nav.target, driving ? 'drive' : 'walk', nav.profile);
   }
@@ -565,7 +610,7 @@ export class Minimap {
     g.textBaseline = 'alphabetic';
     g.lineWidth = 3 * dpr;
     const focus = nav?.target ?? this.selected;
-    for (const l of world.landmarks.landmarks) {
+    for (const l of this.mapLandmarks()) {
       const [x, y] = toScreen(l.x, l.z);
       const d = Math.hypot(x - R, y - R);
       if (d > R + 6 * dpr) continue;
@@ -709,7 +754,7 @@ export class Minimap {
       const approach = nav.approach, graph = this.graph, destination = approach ?? nav.target;
       nav.route = graph.route(p.x, p.z, destination.x, destination.z, {
         blocked: this.connectorBlocked,
-        ...(approach ? approachOptions(graph, approach) : {}),
+        ...(nav.target === ARRIVALS ? arrivalsOptions(graph) : approach ? approachOptions(graph, approach) : {}),
       });
     }
     this.lastRouteMs = performance.now() - t0;
@@ -726,7 +771,12 @@ export class Minimap {
     const px = player.position.x, pz = player.position.z;
     const t = nav.approach ?? nav.target;
     const direct = Math.hypot(t.x - px, t.z - pz);
-    const onLanding = nav.approach && direct < 3 && !this.deps.world.collision.inWater(px, pz);
+    // The Phone's existing on-foot route shares this exact kerb, not the driving stop.
+    const airport = nav.target === ARRIVALS || (nav.target.id === 'airport-kerb'
+      && nav.target.x === ARRIVALS.x && nav.target.z === ARRIVALS.z);
+    const onLanding = airport ? reachedArrivals(player.position, this.deps.world.collision.inWater(px, pz))
+      : nav.approach && direct < 3 && !this.deps.world.collision.inWater(px, pz);
+    if (airport && !onLanding) nav.arrivedAt = 0;
     let main: string, sub: string;
     this.aim = [t.x, t.z];
     if (nav.arrivedAt) {
@@ -747,7 +797,7 @@ export class Minimap {
       }
       const route = nav.route!;
       const remaining = Math.max(0, route.length - prog.along);
-      if (nav.approach ? onLanding : remaining < 12 || direct < 8) {
+      if (airport || nav.approach ? onLanding : remaining < 12 || direct < 8) {
         nav.arrivedAt = performance.now();
         return this.updateNav();
       }
@@ -760,7 +810,10 @@ export class Minimap {
       const next = route.maneuvers.find((m) => m.kind !== 'depart' && m.at > prog.along + 2) ?? route.maneuvers[route.maneuvers.length - 1];
       const depart = route.maneuvers[0];
       const eta = `${formatDistance(remaining)} · ${formatDuration(remaining / WALK_SPEED)}`;
-      if (prog.off > 12) {
+      if (airport && direct < 25 && remaining < 12) {
+        main = 'Find the ground-level Arrivals kerb';
+        sub = 'Below Departures';
+      } else if (prog.off > 12) {
         main = 'Walk to the highlighted route';
         sub = `${formatDistance(prog.off)} away · ${eta}`;
       } else if (depart.kind === 'depart' && prog.along < depart.at + 20 && next.at - prog.along > 25) {
@@ -776,7 +829,7 @@ export class Minimap {
       }
       if (++this.connTick % 8 === 0) this.checkConnectors(); // chunks near the ends may have loaded since
     } else {
-      if (nav.approach ? onLanding : direct < 10) {
+      if (airport || nav.approach ? onLanding : direct < 10) {
         nav.arrivedAt = performance.now();
         return this.updateNav();
       }
@@ -940,7 +993,7 @@ export class Minimap {
 
   private rebuildList(): void {
     const p = this.deps.player.position;
-    const items = this.deps.world.landmarks.landmarks
+    const items = this.mapLandmarks()
       .map((l) => ({ l, d: Math.hypot(l.x - p.x, l.z - p.z) }))
       .sort((a, b) => a.d - b.d);
     this.listItems.textContent = '';
@@ -987,6 +1040,7 @@ export class Minimap {
     const driving = this.deps.isDriving?.() ?? false;
     const approach = !driving ? walkingApproach(l) : undefined;
     if (approach) el.append(h('div', 'fm-info-rows fm-approach-note', approach.note));
+    if (l === ARRIVALS) el.append(h('div', 'fm-info-rows fm-approach-note', 'Walk to the Arrivals kerb on the ground level, below Departures. This route ends if you board a vehicle.'));
     if (this.routeBusy) el.append(h('div', 'fm-route', driving ? 'Finding a driving route…' : 'Finding a walking route…'));
     else if (this.routeNote) el.append(h('div', 'fm-route none', this.routeNote));
     else if (isTarget && this.nav!.mode === 'drive') {
@@ -1011,7 +1065,7 @@ export class Minimap {
       el.append(h('div', 'fm-route none', `No mapped walking connection from here. Straight line ${formatDistance(dist)}, bearing ${pad3(bearing)}° ${compassPoint(bearing)}.`));
     }
     const btns = h('div', 'fm-info-btns');
-    const routeBtn = button('fm-btn primary fm-route-btn', isTarget ? 'Re-route' : driving ? 'Drive here' : approach?.action ?? 'Route', driving ? 'Driving route from the car' : approach ? `Walk to the ${approach.mapLabel}` : 'Walking route from your position', () => void this.routeTo(l));
+    const routeBtn = button('fm-btn primary fm-route-btn', isTarget ? 'Re-route' : driving ? 'Drive here' : l === ARRIVALS ? 'Walk to Arrivals' : approach?.action ?? 'Route', l === ARRIVALS ? 'Walk to Arrivals' : driving ? 'Driving route from the car' : approach ? `Walk to the ${approach.mapLabel}` : 'Walking route from your position', () => void this.routeTo(l));
     routeBtn.disabled = this.routeBusy;
     btns.append(routeBtn);
     if (this.nav) btns.append(button('fm-btn fm-clear-btn', 'Clear route', 'Remove the active route', () => this.clearRoute()));
@@ -1172,7 +1226,7 @@ export class Minimap {
   private tapFull(sx: number, sy: number, radius: number): void {
     const v = this.fullView, w = this.fmCanvas.clientWidth, hgt = this.fmCanvas.clientHeight;
     let best: Landmark | null = null, bd = radius;
-    for (const l of this.deps.world.landmarks.landmarks) {
+    for (const l of this.mapLandmarks()) {
       const d = Math.hypot(w / 2 + (l.x - v.x) * v.scale - sx, hgt / 2 + (l.z - v.z) * v.scale - sy);
       if (d < bd) { bd = d; best = l; }
     }
@@ -1221,14 +1275,14 @@ export class Minimap {
     if (nav?.stop) { const [sx, sy] = toScreen(nav.stop.x, nav.stop.z); drawStop(g, sx, sy, 6 * dpr); }
 
     // Landmark markers and labels (labels skip each other instead of piling up).
-    const { world, player } = this.deps;
+    const { player } = this.deps;
     const focus = this.selected;
     g.font = `600 ${12 * dpr}px system-ui, sans-serif`;
     g.textAlign = 'center';
     g.textBaseline = 'alphabetic';
     g.lineWidth = 3.5 * dpr;
     const placed: number[][] = [];
-    const ordered = [...world.landmarks.landmarks].sort((a, b) => Number(b === focus || b === nav?.target) - Number(a === focus || a === nav?.target) || (a.priority ?? 3) - (b.priority ?? 3));
+    const ordered = [...this.mapLandmarks()].sort((a, b) => Number(b === focus || b === nav?.target) - Number(a === focus || a === nav?.target) || (a.priority ?? 3) - (b.priority ?? 3));
     for (let i = ordered.length - 1; i >= 0; i--) {
       const l = ordered[i];
       const [x, y] = toScreen(l.x, l.z);

@@ -21,6 +21,7 @@ import { v5Exclusion } from '../v5/geo.ts';
 import { addFarTrees } from './VegetationBuilder.ts';
 import { typedBuildings } from './arch/buildingType.ts';
 import { addTypedBuilding } from './arch/TypedBuilding.ts';
+import { wismaFront } from './arch/wismaElica.ts';
 import { FRONTAGE, inFrontageExperiment, streetFrontage } from './arch/frontageRow.ts';
 import { shopRowsEnabled } from './district/streetfix.ts';
 import { kampungHouse } from './roadside.ts';
@@ -413,7 +414,8 @@ export function* buildBuildings(data: ChunkData, ctx: BuildContext): Generator<v
       const rows = t.type === 'shophouse' && shopRowsEnabled();
       const aisle = new Set<number>(); // (street fix round 3, `aprons`: walls with a car park's aisle in front)
       const front = ctx.detail === 'high' && (rows || ((t.type === 'shophouse' || t.type === 'terrace') && inFrontageExperiment(ox + t.fp.cx, oz + t.fp.cz))) ? streetFrontage(rings[0], data, ox, oz, rows ? FRONTAGE.farReach : FRONTAGE.reach, rows ? aisle : undefined) : undefined;
-      addTypedBuilding(t, rings, ox, oz, ctx, walls, roofs, front, kampungHouse(data, t), aisle);
+      addTypedBuilding(t, rings, ox, oz, ctx, walls, roofs, front, kampungHouse(data, t), aisle,
+        ctx.detail === 'high' && t.type === 'midrise' && t.storeys === 10 && wismaFront(b, data.cx, data.cz));
     }
   }
   if (lane.length) finishLanePiece();

@@ -8,6 +8,7 @@ import { SIGN, planSigns } from './ShopSigns.ts';
 import { KAMPUNG_PAINT } from '../roadside.ts';
 import type { BuildingType, TypedBuilding } from './buildingType.ts';
 import { ringArea } from './buildingType.ts';
+import { wismaScreen } from './wismaElica.ts';
 import { pickRoof } from './roofPalette.ts';
 import { FRONTAGE, lotsAlong, canopyDepth } from './frontageRow.ts';
 import { hash3 } from './frontage.ts';
@@ -157,7 +158,7 @@ function flatCap(roofs: GeoBuf, outer: number[], holes: number[][], y: number, c
  * (ox, oz) the chunk origin. Far chunks (`ctx.detail` low) get the same silhouette and colours with one quad per
  * wall, no atlas and no small parts.
  */
-export function addTypedBuilding(t: TypedBuilding, rings: number[][], ox: number, oz: number, ctx: BuildContext, walls: GeoBuf, roofs: GeoBuf, front?: ReadonlyMap<number, number>, kampung = false, aisle?: ReadonlySet<number>): void {
+export function addTypedBuilding(t: TypedBuilding, rings: number[][], ox: number, oz: number, ctx: BuildContext, walls: GeoBuf, roofs: GeoBuf, front?: ReadonlyMap<number, number>, kampung = false, aisle?: ReadonlySet<number>, wisma = false): void {
   if (t.type === 'open_roof') return;
   const st = STYLE[t.type], h = t.hash, near = ctx.detail === 'high', fine = near && ctx.quality?.name !== 'low';
   const outer = rings[0], fp = t.fp;
@@ -226,6 +227,7 @@ export function addTypedBuilding(t: TypedBuilding, rings: number[][], ox: number
         run = frontageWall(t, st, ax, az, bx, bz, nx, nz, ccw, front.get(j / 2)!, base, ground, gMin, floor, top, upperH, fine, run, walls, quad, (x, z) => ctx.height.sample(ox + x, oz + z), !!aisle?.has(j / 2));
         continue;
       }
+      const elica = wisma && ri === 0 && j === 10 && nz < -0.999;
       const blank = len < 1.7;
       const bays = Math.max(1, Math.round(len / st.bay));
       const u0 = blank ? pu : run / 2, u1 = blank ? pu : (run + bays) / 2;
@@ -235,12 +237,13 @@ export function addTypedBuilding(t: TypedBuilding, rings: number[][], ox: number
       if (plinth) quad(ax, az, bx, bz, base, ground, nx, nz, ccw, footC, footC, pu, pu, pv, pv);
       for (let k = 0; k < t.storeys; k++) {
         const y0 = k === 0 ? (plinth ? ground : base) : floor + t.ground + (k - 1) * upperH, y1 = floor + t.ground + k * upperH;
-        const v = blank ? [pv, pv] : rowV(k === 0 ? st.ground : upperRow);
+        const v = blank ? [pv, pv] : rowV(k === 0 ? st.ground : elica ? ROW.curtain : upperRow);
         // N1-M6: a whole number of atlas repeats is added to u, different for every building and storey. The picture
         // does not move, but the bay number the shader reads from u (which windows are lit at night) differs.
         const uo = blank ? 0 : ((h >>> 3) % 53) + k * 7;
         quad(ax, az, bx, bz, y0, y1, nx, nz, ccw, k === 0 && !t.stilt ? footC : wallC, wallC, u0 + uo, u1 + uo, v[0], v[1]);
       }
+      if (elica) wismaScreen(walls, ax, az, len, nx, nz, base, floor + t.ground, top, fine);
       if (st.parapet) {
         quad(ax, az, bx, bz, top, top + st.parapet, nx, nz, ccw, wallC, wallC, pu, pu, pv, pv);
         if (fine) quad(ax, az, bx, bz, top, top + st.parapet, -nx, -nz, !ccw, footC, footC, pu, pu, pv, pv); // its inner face
