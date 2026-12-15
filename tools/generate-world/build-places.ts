@@ -17,6 +17,7 @@ import { edgeOutward, projectOnSegment } from '../../src/world/arch/frontage.ts'
 import { associate, normName } from '../../src/world/places/associate.ts';
 import type { CandidateBuilding } from '../../src/world/places/associate.ts';
 import { isSignCategory } from '../../src/world/places/types.ts';
+import { removeFormerHotel } from './wisma-elica.ts';
 import type { Place, PlaceOverrides } from '../../src/world/places/types.ts';
 
 const ROOT = `public/${DATA_ROOT}`;
@@ -126,6 +127,7 @@ if (existsSync('data-src/overture/places.geojsonl')) {
   }
 }
 
+if (removeFormerHotel(places)) stats.removedByOverride++;
 const OVERRIDES = 'data/places-overrides.json';
 if (existsSync(OVERRIDES)) {
   const o = JSON.parse(readFileSync(OVERRIDES, 'utf8')) as PlaceOverrides;

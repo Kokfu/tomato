@@ -13,7 +13,7 @@ import { compassPoint, describeManeuver, formatDistance, formatDuration, isStopp
 import type { Route, RouteGraph } from './Router.ts';
 import { serviceSprite } from './ServiceIcons.ts';
 import type { ServicePlace } from '../play/services.ts';
-import { walkingApproach, type LandmarkApproach } from './landmarkApproaches.ts';
+import { approachOptions, walkingApproach, type LandmarkApproach } from './landmarkApproaches.ts';
 
 export interface MinimapDeps {
   world: WorldManager;
@@ -709,7 +709,7 @@ export class Minimap {
       const approach = nav.approach, graph = this.graph, destination = approach ?? nav.target;
       nav.route = graph.route(p.x, p.z, destination.x, destination.z, {
         blocked: this.connectorBlocked,
-        ...(approach ? { maxSnap: 2, endEdge: (e: number) => graph.wayOf(e) === approach.endWay } : {}),
+        ...(approach ? approachOptions(graph, approach) : {}),
       });
     }
     this.lastRouteMs = performance.now() - t0;
@@ -1005,13 +1005,13 @@ export class Minimap {
       const b = h('b', '', `Walking route ${formatDistance(r.length)}`);
       box.append(b, document.createTextNode(` · about ${formatDuration(r.seconds)}`));
       const bridges = [...new Set(r.maneuvers.filter((m) => m.kind === 'bridge').map((m) => m.name ?? 'a mapped bridge'))];
-      if (bridges.length) box.append(h('div', '', `Crosses the river via ${bridges.join(', ')}`));
+      if (bridges.length) box.append(h('div', '', `Crosses ${bridges.join(', ')}`));
       el.append(box);
     } else if (isTarget) {
       el.append(h('div', 'fm-route none', `No mapped walking connection from here. Straight line ${formatDistance(dist)}, bearing ${pad3(bearing)}° ${compassPoint(bearing)}.`));
     }
     const btns = h('div', 'fm-info-btns');
-    const routeBtn = button('fm-btn primary fm-route-btn', isTarget ? 'Re-route' : driving ? 'Drive here' : approach ? 'Walk to viewpoint' : 'Route', driving ? 'Driving route from the car' : approach ? 'Walk to the DUN viewpoint' : 'Walking route from your position', () => void this.routeTo(l));
+    const routeBtn = button('fm-btn primary fm-route-btn', isTarget ? 'Re-route' : driving ? 'Drive here' : approach?.action ?? 'Route', driving ? 'Driving route from the car' : approach ? `Walk to the ${approach.mapLabel}` : 'Walking route from your position', () => void this.routeTo(l));
     routeBtn.disabled = this.routeBusy;
     btns.append(routeBtn);
     if (this.nav) btns.append(button('fm-btn fm-clear-btn', 'Clear route', 'Remove the active route', () => this.clearRoute()));

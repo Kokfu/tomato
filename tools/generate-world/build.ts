@@ -18,6 +18,7 @@ import { roadAlignments, openCutWays } from './osm.ts';
 import { loadOsm, project, polygonsOf, cleanRing, ringArea, pointInPoly, roadTypeOf, roadWidth, roadWidthTrue, overriddenTags, isBridge, isTunnel, isWalkable, isClosedWay } from './osm.ts';
 import type { OsmEl, Pt } from './osm.ts';
 import { LANDMARK_DEFS } from './landmark-defs.ts';
+import { packedBuildingName } from './wisma-elica.ts';
 import { readOverture, conflate, SOURCE_NAMES, ML_SIMPLIFY_TOL, ML_MIN_AREA } from './overture.ts';
 import type { ConflateRoad } from './overture.ts';
 import { roundaboutZones, clearRoundabouts } from './roundabout-clear.ts';
@@ -1079,7 +1080,7 @@ for (let cz = CZ0; cz <= CZ1; cz++) for (let cx = CX0; cx <= CX1; cx++) {
     roads: b.roads,
     buildings: b.buildings.map((bd) => {
       const o: BuildingData = { id: bd.id, r: bd.poly.map((r) => ringQ(r, ox, oz)).filter((r) => r.length >= 6), h: q(bd.h), hs: bd.hs, k: bd.k };
-      const n = nameOf(b, bd.name);
+      const n = nameOf(b, packedBuildingName(bd));
       if (n !== undefined) o.n = n;
       if (bd.s) o.s = bd.s;
       if (bd.ac) o.ac = bd.ac;

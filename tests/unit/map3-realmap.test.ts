@@ -1,12 +1,12 @@
 // MAP-REALISM-03 phase 1 (?realmap): measured land cover and district roof palettes (node --test).
 // - the `lc` grid: encoding, the pilot rectangle only, identical nodes on shared chunk edges (no seams by construction)
-// - nothing else in a chunk file changed (geography, roads, navigation and collision inputs are the committed ones)
+// - geography, roads, navigation and collision inputs are the committed ones; one verified building display name changed
 // - roofs: deterministic, only colours / surface kind change (geometry identical flag on and off), shares by district
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import type { ChunkData } from '../../src/world/types.ts';
+import { FURN, type ChunkData } from '../../src/world/types.ts';
 import { LC_AREA, LC_NODES, LC_N, classOf, decodeLandCover, encodeLandCover, quantNode, setRealMap, realMapEnabled, treeTone } from '../../src/world/landcover.ts';
 import { pickRoof, roofDistrict, ROOF_TABLE, type RoofMaterial } from '../../src/world/arch/roofPalette.ts';
 import { typedBuildings } from '../../src/world/arch/buildingType.ts';
@@ -66,15 +66,28 @@ test('pilot land cover: woodland, grass and built all present; the north bank is
   assert.ok((old.woodland ?? 0) < 0.15);
 });
 
-test('chunk files: every changed chunk file differs from the baseline (0e807e6) in `lc` only', () => {
+test('chunk files: every changed chunk file differs from the baseline (0e807e6) only in `lc` and the Wisma Elica display name', () => {
   let names: string[];
   try { names = execFileSync('git', ['diff', '--name-only', '0e807e6', '--', `${D}chunks`], { encoding: 'utf8' }).split(String.fromCharCode(10)).filter(Boolean); } catch { return; } // shallow clone
   assert.ok(names.length > 0);
   for (const f of names) {
-    const now = JSON.parse(readFileSync(f, 'utf8')) as Partial<ChunkData>;
+    const now = JSON.parse(readFileSync(f, 'utf8')) as ChunkData;
     const base = JSON.parse(execFileSync('git', ['show', `0e807e6:${f}`], { encoding: 'utf8', maxBuffer: 1 << 26 }));
     delete now.lc;
-    assert.deepEqual(now, base, `${f}: a field other than lc changed`);
+    if (f === D + 'chunks/2_24.json') {
+      const n = now.buildings.find(b => b.id === 234063601)?.n;
+      assert.ok(n !== undefined);
+      assert.equal(now.names[n], 'Wisma Elica');
+      assert.equal(base.names[n], 'Century Kuching Hotel');
+      assert.deepEqual(now.buildings.filter(b => b.n === n).map(b => b.id), [234063601]);
+      assert.ok(now.roads.every(r => r.n !== n));
+      const furn = now.furn ?? [];
+      for (let i = 0; i < furn.length; i += 5) {
+        if (furn[i] === FURN.sign) assert.notEqual(furn[i + 4], n);
+      }
+      now.names[n] = base.names[n];
+    }
+    assert.deepEqual(now, base, `${f}: a field other than land cover or the exact building alias changed`);
   }
 });
 

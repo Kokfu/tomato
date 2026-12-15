@@ -848,14 +848,14 @@
     "overtureDroppedLowConfidence": 8796,
     "overtureDroppedDuplicateOfOsm": 1097,
     "manual": 0,
-    "removedByOverride": 4,
-    "associatedInside": 3852,
+    "removedByOverride": 5,
+    "associatedInside": 3851,
     "inLandmarkSites": 7,
     "associatedAdjacent": 818,
     "unassociated": 3126,
     "signs": 1792,
-    "total": 7796,
+    "total": 7795,
     "files": 819,
-    "bytes": 1980291
+    "bytes": 1980096
   }
 }

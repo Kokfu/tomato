@@ -5,6 +5,7 @@
 // The graph itself is generated offline from OpenStreetMap ways; nothing here invents geometry.
 
 import { patchEweHaiGraph } from '../world/district/eweHaiGraph.ts';
+import { patchLorongSempitGraph } from '../world/district/lorongSempitGraph.ts';
 
 export const GRAPH_VERSION = 1;
 /** Graph coordinates are integers in 1/GRAPH_SCALE metres (decimetres), world frame (+x east, +z south). */
@@ -661,7 +662,11 @@ export function loadRouteGraph(url: string): Promise<RouteGraph> {
         if (!r.ok) throw new Error(`routing graph: HTTP ${r.status}`);
         return r.json() as Promise<GraphFile>;
       })
-      .then((f) => { patchEweHaiGraph(f); return new RouteGraph(f); }) // street fix: the car graph follows the redrawn street
+      .then((f) => {
+        if (f.profile === 'drive') patchEweHaiGraph(f);
+        else patchLorongSempitGraph(f);
+        return new RouteGraph(f);
+      })
       .catch((e) => {
         graphPromises.delete(url);
         throw e;
