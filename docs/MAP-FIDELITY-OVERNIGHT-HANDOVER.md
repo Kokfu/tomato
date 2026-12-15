@@ -25,3 +25,11 @@ Separate [checkpoint 01](MAP-FIDELITY-NIGHT.md), [checkpoint 02](MAP-FIDELITY-CO
 1. Add a sourced Vivacity entrance-side navigation target. The new visual clearance does not fix its centroid-wall route.
 2. Match Farley's 6th Mile corner and AEON Central's west frontage with original roadside exterior geometry. Use developer viewpoints for comparison, not public navigation stops. Do not turn procedural floor counts into claims about real retail storeys.
 3. Improve Sheraton's recognizable curved tower and canopy; then test end-to-end driving and physical phone performance across this route, including parking and separate walking approaches.
+
+## Verification, 16 Dec MYT
+
+Runtime checkpoint 4678eccb, production bundle index-CKVKqhzM.js. TypeScript, 978 unit checks and both production Edge tests passed. First visit: 109 paths, about 2.70 MB app plus 1.15 MB map data in gzip estimates. These figures are transfer measurements, not GPU performance.
+
+Independent Edge: Airport M shortcut and Phone flow produce the same 9,613.492 m route with zero endpoint offset. Both completed the final ~143 m with actual character input, no water or model collision, and arrived only on the ground level. The original Phone path incorrectly said Arrived from the upper deck; both now show the ground-level cue there. The shortcut's 390 px emulated-touch layout, real car boarding/exit, eight request-cancellation cases, and geometry opt-out passed. No real handset test.
+
+Independent same-angle dry daylight Wisma Elica comparison: four viewpoints each at Low and Medium, baseline and candidate camera poses matched, no browser errors or major clipping in those views. Game before/after and QA logs are retained in test-results/wisma-night06. These art shots do not certify signage, physical door access, landscaping, or performance through the entire corridor.

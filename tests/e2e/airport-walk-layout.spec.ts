@@ -43,6 +43,10 @@ test('Arrivals is a walk-only map shortcut; boarding and cancelled requests cann
   await page.keyboard.press('m');
   await expect(item).toHaveCount(1);
 
+  // Reproduce the same well-connected start for each request, not the
+  // potentially disconnected pavement beside the parked car.
+  await page.locator('.fm-reset').click();
+  await frames(page, 3);
   // Force request order, including a delayed failure after exit. Test the open
   // list as well: normal player input closes the map before boarding.
   const cases = await page.evaluate(async () => {
