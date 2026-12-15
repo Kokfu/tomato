@@ -186,6 +186,10 @@ export const buildVivacity: LandmarkBuilder = ({ data, ctx }) => {
     if (e.nz > -0.7 || e.L < 8) continue; // the north (Jalan Wan Alwi) faces
     for (let t = 4; t < e.L - 3; t += 9) for (let o = 3; o < 16; o += 1.5) {
       const [x, , z] = P(e, t, o, 0);
+      // A clear patch of ground can still be under the drop-off roof. Keep the
+      // whole palm (3.7 m fronds + up to 0.48 m lean) outside its footprint.
+      if (e.i === VIVACITY_PORTE.edge && Math.abs(t - e.L / 2) <= VIVACITY_PORTE.half + 4.25
+        && o <= VIVACITY_PORTE.depth + 4.25) continue;
       if (!clear(x, z)) continue;
       palm(x, z, gy(x, z), hash3(VIVACITY_ID, e.i, Math.round(t)));
       break;
