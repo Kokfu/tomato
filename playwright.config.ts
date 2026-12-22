@@ -7,7 +7,9 @@ import { fileURLToPath } from 'node:url';
 // Browser tests run against the Vite dev server with the system Edge (Chromium) and GPU enabled.
 // Set K3D_CHANNEL=chromium to use Playwright's bundled browser instead (npx playwright install chromium).
 const channel = process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge';
-const launchOptions = { args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] };
+// K3D_ANGLE picks the graphics backend. Over Remote Desktop, Windows may give Direct3D only its software renderer ("Microsoft
+// Basic Render Driver"): slow, and tests time out. K3D_ANGLE=vulkan reaches the real GPU there (docs/boss/baseline.md).
+const launchOptions = { args: [`--use-angle=${process.env.K3D_ANGLE ?? 'd3d11'}`, '--enable-gpu', '--ignore-gpu-blocklist'] };
 
 // The suite must test the code of this checkout, so it always starts its own server and never reuses a running one
 // (a server left over from another worktree was once tested without anyone noticing). Each checkout directory gets its
