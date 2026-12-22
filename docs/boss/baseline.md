@@ -99,6 +99,46 @@ Raw logs: `D:/Projects/tomato-builds/bench-out/desktop-{1,2}.{txt,json}` (outsid
 No frame over 50 ms in either invocation. Render ms/frame varies about 0.1-0.35 ms between the two invocations: treat
 smaller differences as noise.
 
+## Baseline against `claude/boss-e8`, three alternating pairs, 2026-12-22 to 23 (desktop, Remote Desktop)
+
+Baseline = the `d8436b16` build above. Candidate = `claude/boss-e8` at `ac04bf22` (local `night/city-realism-2`
+`a05e1bb1` with E8a, E8b, E9 and E10, plus the fines fix). It does **not** hold `fix/map-fidelity-night-20261216`, which
+was not on origin.
+
+Host: boss, GTX 1650 (driver 32.0.16.1088), **Windows 11 Pro**, **Edge** 159, Node 24.24.0, session on Remote Desktop
+(`rdp-tcp#0 Active`), bench lock held. Over Remote Desktop, Direct3D gave the browser "Microsoft Basic Render Driver"
+(no GPU), so these runs use **Vulkan** (`K3D_ANGLE=vulkan`); all six report the GTX 1650. **Compare only within this
+table**: the system, driver, browser and graphics backend all differ from the 12 December tables.
+
+Command, per build: `K3D_ANGLE=vulkan node tools/dev/drive-bench.ts --dist=D:/Projects/tomato-builds/<build> --port=4180
+--scenarios=A,B,E --runs=2`. Raw: `D:/Projects/tomato-builds/bench-out/boss-e8/{1,2,3}-{baseline,boss-e8}.{txt,json}`.
+
+Mean of the three runs, baseline -> boss-e8. "Own work" is a frame's time minus `other` (the timed game systems and the
+render call, CPU side), taken from the raw per-frame rows.
+
+| Scenario | own work ms/frame | own work p99 ms | render ms/frame | play ms/frame | avg draw calls | max tris (k) | peak heap MB |
+|---|---|---|---|---|---|---|---|
+| A stationary, cold | 3.17 -> 3.64 | 4.5 -> 5.2 | 2.49 -> 2.89 | 0.083 -> 0.113 | 263 -> 265 | 1152 -> 1164 | 212 -> 210 |
+| B Jalan China lane, cold | 3.35 -> 3.91 | 5.8 -> 6.3 | 2.57 -> 3.01 | 0.043 -> 0.070 | 263 -> 264 | 1329 -> 1347 | 128 -> 132 |
+| E central loop, cold | 3.20 -> 3.33 | 5.7 -> 5.8 | 2.52 -> 2.59 | 0.033 -> 0.057 | 239 -> 235 | 1158 -> 1165 | 166 -> 156 |
+| A stationary, warm | 4.43 -> 3.67 | 6.0 -> 5.4 | 3.80 -> 3.10 | 0.033 -> 0.043 | 371 -> 372 | 1366 -> 1371 | 156 -> 156 |
+| B Jalan China lane, warm | 3.92 -> 3.88 | 5.5 -> 5.6 | 3.17 -> 3.16 | 0.023 -> 0.040 | 364 -> 365 | 1427 -> 1437 | 134 -> 137 |
+| E central loop, warm | 3.51 -> 3.07 | 6.1 -> 5.3 | 2.78 -> 2.42 | 0.033 -> 0.047 | 237 -> 239 | 1160 -> 1167 | 163 -> 167 |
+
+- **No clear cost found on the CPU side.** Cold is 0.1-0.6 ms dearer and warm 0.0-0.8 ms cheaper. One build differs from
+  itself by as much (A warm baseline render 3.22 / 3.15 / 5.02; B cold boss-e8 2.81 / 2.62 / 3.61), and pair 3 alone
+  makes most of the cold rise.
+- **The play loop costs about 0.01-0.03 ms a frame more**, in every scenario: small, but the same direction each time.
+- Frames whose own work passed 16 ms: 0-2 a run, except one baseline run with 5 (E warm). Neither build is worse.
+- **Frame times and frames over 50 ms cannot be judged here.** The median is Remote Desktop's cap (28-33 ms). On top,
+  long frames of up to 98 ms came and went by run in both builds: more than 5 % of the frames in 14 of 18 baseline runs
+  and 13 of 18 boss-e8 runs. In those frames the game's own work averages 3-6 ms; the rest is `other`, which these runs
+  cannot split into display and GPU waiting. In B cold they came in all three boss-e8 runs against one of three for the
+  baseline (a second had 3 %); in the warm runs, less often in boss-e8.
+- **So a GPU cost would not show**, beyond draw calls and triangles (within 2 %). That, and p95, need a run with boss's
+  session on the console.
+- **Phone run owed:** `adb devices` listed no phone (last checked 2026-12-23).
+
 ## Phone: `tools/dev/phone-bench.sh`, one run, 2026-12-12 afternoon
 
 Device: HUAWEI Y9 Prime 2019 (`K7ENW19708002130`), Mali-G51 (ANGLE, OpenGL ES 3.2), Chrome over `--cdp`, USB on a rear
