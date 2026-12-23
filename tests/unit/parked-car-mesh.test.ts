@@ -4,7 +4,9 @@ import { createHash } from 'node:crypto';
 import { resetFlags } from '../../src/flags.ts';
 import { GeoBuf } from '../../src/world/Materials.ts';
 import type { BuildContext } from '../../src/world/ChunkManager.ts';
+import * as THREE from 'three';
 import { car } from '../../src/world/district/IndiaStreetMesh.ts';
+import { CAR_PAINT, parkedCar2, parkedCarTriangles } from '../../src/world/district/parkedCar.ts';
 
 // Hashes measured on b2f3b387 with these poses, for hatchback, saloon and MPV respectively.
 const oldCars = [
@@ -18,14 +20,15 @@ test('parked-car fallback preserves the three old meshes and the new cars stay w
   const previous = env.location;
   try {
     for (const [h, hash] of oldCars) {
-      // Street fix round 4: carfix is off by default (not preferred blind, 7:8:13), so the default and ?carfix=0 both
-      // give the old mesh; the revised car needs ?carfix=1.
+      // Street fix round 4: carfix is on by default (the second revision, district/parkedCar.ts, preferred blind
+      // 18 : 2 : 12); ?carfix=0 gives the old mesh. 106 triangles on Low and in far chunks, 120 near the camera at High.
       for (const [search, quality, detail, triangles] of [
-        ['', 'low', 'high', 94],
         ['?carfix=0', 'low', 'high', 94],
-        ['?carfix=1', 'low', 'high', 120],
-        ['?carfix=1', 'high', 'high', 124],
-        ['?carfix=1', 'high', 'low', 120],
+        ['?carfix=0', 'high', 'high', 94],
+        ['', 'low', 'high', 106],
+        ['?carfix=1', 'low', 'high', 106],
+        ['?carfix=1', 'high', 'high', 120],
+        ['?carfix=1', 'high', 'low', 106],
       ] as const) {
         env.location = { search };
         resetFlags();
@@ -33,7 +36,7 @@ test('parked-car fallback preserves the three old meshes and the new cars stay w
         const b = new GeoBuf();
         car(b, { x: 10, z: 12, tx: 0, tz: 1, kind: 'car', h }, 0, 0, ctx);
         assert.equal(b.idx.length / 3, triangles);
-        if (search !== '?carfix=1') {
+        if (search === '?carfix=0') {
           assert.equal(createHash('sha256').update(JSON.stringify([b.pos, b.nor, b.col, b.idx])).digest('hex'), hash);
           continue;
         }
@@ -49,4 +52,40 @@ test('parked-car fallback preserves the three old meshes and the new cars stay w
     if (previous === undefined) delete env.location; else env.location = previous;
     resetFlags();
   }
+});
+
+// Street fix round 4, the second revision of the shared parked car (district/parkedCar.ts; `?carfix=0` is the old one).
+test('second revision: triangles, footprint, wheels inside the arches, windings that agree with the normals', () => {
+  const tyre = new THREE.Color(0x151617);
+  for (const h of [0, 48, 80, 0x1234, 0xabcde]) {
+    for (const [quality, detail, coarse] of [['low', 'high', true], ['high', 'high', false], ['high', 'low', true]] as const) {
+      const ctx = { detail, quality: { name: quality }, height: { sample: () => 5 } } as unknown as BuildContext;
+      const b = new GeoBuf();
+      parkedCar2(b, { x: 10, z: 12, tx: 0, tz: 1, kind: 'car', h }, 0, 0, ctx);
+      assert.equal(b.idx.length / 3, parkedCarTriangles(coarse));
+      assert.ok(parkedCarTriangles(true) <= 94 * 1.15 && parkedCarTriangles(false) <= 124, 'the car stays near the old one\'s 94 triangles on Low');
+      let tyres = 0;
+      for (let i = 0; i < b.pos.length; i += 3) {
+        const across = Math.abs(b.pos[i] - 10), along = Math.abs(b.pos[i + 2] - 12), up = b.pos[i + 1] - 5;
+        assert.ok(across <= 0.881 && along <= 2.26, 'inside the old footprint');
+        assert.ok(up >= 0.019 && up <= 1.7, 'on the ground, no taller than an MPV');
+        assert.ok(Math.abs(Math.hypot(b.nor[i], b.nor[i + 1], b.nor[i + 2]) - 1) < 1e-6);
+        if (Math.abs(b.col[i] - tyre.r) < 1e-6 && Math.abs(b.col[i + 1] - tyre.g) < 1e-6 && Math.abs(b.col[i + 2] - tyre.b) < 1e-6) {
+          tyres++;
+          // the body's side is at 0.84 m and the arch's top at 0.63 m or higher: the tyre stands behind and below them
+          assert.ok(across <= 0.811 && up <= 0.63, 'a tyre inside its arch');
+        }
+      }
+      assert.equal(tyres, 4 * 8);
+      // every triangle is wound counter-clockwise about its corners' normal (the material is double sided and turns a
+      // back face's normal round, so a wrong winding would light the face from inside)
+      const v = (k: number) => new THREE.Vector3(b.pos[k * 3], b.pos[k * 3 + 1], b.pos[k * 3 + 2]);
+      for (let t = 0; t < b.idx.length; t += 3) {
+        const [i0, i1, i2] = [b.idx[t], b.idx[t + 1], b.idx[t + 2]], p0 = v(i0);
+        const n = v(i1).sub(p0).cross(v(i2).sub(p0));
+        assert.ok(n.dot(new THREE.Vector3(b.nor[i0 * 3], b.nor[i0 * 3 + 1], b.nor[i0 * 3 + 2])) > 0, `triangle ${t / 3}`);
+      }
+    }
+  }
+  assert.equal(CAR_PAINT.length, 13, 'the old car\'s thirteen paints');
 });

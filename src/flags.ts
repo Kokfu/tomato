@@ -127,9 +127,9 @@ export function parseFlags(search: string, defaultOn = true): Flags {
     saradise: resolve('saradise'), // S3b: Saradise's four shop-office blocks, their car parks and the mapped shops' boards
     airport: resolve('airport'), // S3c: Kuching International Airport (airfield paint and markings, terminal, tower, fence, aircraft, car park)
     airportfix: resolve('airportfix'), // West terminal kerb, accepted after the second independent review.
-    // Round 4: the revised shared parked car. OFF by default, on with ?carfix=1: not preferred blind, 7 new : 8 old : 13 tie
-    // (docs/realism/improve-4/PROGRESS.md; the mostly white and silver palette read as cloned toys, the nose as a wedge)
-    carfix: q.get('carfix') === '1',
+    // street fix round 4: the shared parked car's second revision (district/parkedCar.ts; preferred blind 18 : 2 : 12).
+    // ?carfix=0 is the old car. (The first revision, improve-4's, was not preferred, 7 : 8 : 13, and is gone.)
+    carfix: resolve('carfix'),
     springfix: resolve('springfix'), // street fix round 4: The Spring's main entrance (district/springFront.ts; needs places)
     sarafix: resolve('sarafix'), // street fix round 4: Saradise's road paint and ground floor (district/saradiseFix.ts; needs saradise)
     heights: resolve('heights'), // R1: building heights measured by Google Open Buildings 2.5D Temporal (2023) instead of the guess

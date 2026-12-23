@@ -1,0 +1,11 @@
+[
+ {"name":"00-warm","x":-188.9,"z":-202,"yaw":-1.162,"pitch":0.05,"fp":true,"wait":3000},
+ {"name":"05-jalan-gambier","x":-45.8,"z":-222.4,"yaw":-3.032,"pitch":0.05,"fp":true,"wait":3000},
+ {"name":"gambier-close","x":-133.4,"z":-211.4,"yaw":2.4,"pitch":-0.05,"fp":true,"wait":3000},
+ {"name":"10-the-spring","x":1622.9,"z":2536.8,"yaw":1.489,"pitch":0.05,"fp":true,"wait":3000},
+ {"name":"16-the-spring-west","x":1343.1,"z":2470,"yaw":-2.103,"pitch":0,"fp":true,"wait":3000},
+ {"name":"17-saradise-d1-plaza","x":2003,"z":5940.5,"yaw":1.64,"pitch":0.02,"fp":true,"wait":3000},
+ {"name":"sa-cars","x":1996,"z":5936,"yaw":2.3,"pitch":-0.08,"fp":true,"wait":3000},
+ {"name":"18-saradise-a2-front","x":2028,"z":5796.5,"yaw":1.6,"pitch":0,"fp":true,"wait":3000},
+ {"name":"19-airport-kerb","x":-440,"z":7858,"yaw":-1.7,"pitch":-0.17,"fp":true,"wait":3000}
+]

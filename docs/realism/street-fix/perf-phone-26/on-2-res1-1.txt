@@ -1,0 +1,124 @@
+bench: cooling down, battery 41 °C (want ≤ 36), cpu 52 °C (want ≤ 42), gpu 51 °C
+bench: cooling down, battery 41 °C (want ≤ 36), cpu 48 °C (want ≤ 42), gpu 48 °C
+bench: cooling down, battery 41 °C (want ≤ 36), cpu 46 °C (want ≤ 42), gpu 47 °C
+bench: cooling down, battery 41 °C (want ≤ 36), cpu 46 °C (want ≤ 42), gpu 45 °C
+bench: cooling down, battery 41 °C (want ≤ 36), cpu 45 °C (want ≤ 42), gpu 45 °C
+bench: cooling down, battery 41 °C (want ≤ 36), cpu 45 °C (want ≤ 42), gpu 45 °C
+bench: cooling down, battery 40 °C (want ≤ 36), cpu 45 °C (want ≤ 42), gpu 45 °C
+bench: cooling down, battery 40 °C (want ≤ 36), cpu 45 °C (want ≤ 42), gpu 44 °C
+bench: cooling down, battery 40 °C (want ≤ 36), cpu 45 °C (want ≤ 42), gpu 45 °C
+bench: cooling down, battery 40 °C (want ≤ 36), cpu 44 °C (want ≤ 42), gpu 44 °C
+bench: cooling down, battery 40 °C (want ≤ 36), cpu 44 °C (want ≤ 42), gpu 44 °C
+bench: cooling down, battery 39 °C (want ≤ 36), cpu 44 °C (want ≤ 42), gpu 44 °C
+bench: cooling down, battery 39 °C (want ≤ 36), cpu 44 °C (want ≤ 42), gpu 44 °C
+bench: cooling down, battery 39 °C (want ≤ 36), cpu 44 °C (want ≤ 42), gpu 44 °C
+bench: cooling down, battery 39 °C (want ≤ 36), cpu 44 °C (want ≤ 42), gpu 44 °C
+bench: cooling down, battery 39 °C (want ≤ 36), cpu 44 °C (want ≤ 42), gpu 43 °C
+bench: cooling down, battery 39 °C (want ≤ 36), cpu 43 °C (want ≤ 42), gpu 43 °C
+bench: cooling down, battery 39 °C (want ≤ 36), cpu 43 °C (want ≤ 42), gpu 43 °C
+bench: cooling down, battery 39 °C (want ≤ 36), cpu 43 °C (want ≤ 42), gpu 43 °C
+bench: cooling down, battery 39 °C (want ≤ 36), cpu 43 °C (want ≤ 42), gpu 43 °C
+bench: cooling down, battery 39 °C (want ≤ 36), cpu 43 °C (want ≤ 42), gpu 43 °C
+bench: cooling down, battery 39 °C (want ≤ 36), cpu 43 °C (want ≤ 42), gpu 43 °C
+bench: cooling down, battery 39 °C (want ≤ 36), cpu 43 °C (want ≤ 42), gpu 43 °C
+bench: cooling down, battery 39 °C (want ≤ 36), cpu 43 °C (want ≤ 42), gpu 43 °C
+bench: cooling down, battery 39 °C (want ≤ 36), cpu 43 °C (want ≤ 42), gpu 43 °C
+bench: cooling down, battery 39 °C (want ≤ 36), cpu 43 °C (want ≤ 42), gpu 43 °C
+bench: cooling down, battery 38 °C (want ≤ 36), cpu 43 °C (want ≤ 42), gpu 43 °C
+bench: cooling down, battery 38 °C (want ≤ 36), cpu 43 °C (want ≤ 42), gpu 42 °C
+bench: cooling down, battery 38 °C (want ≤ 36), cpu 42 °C (want ≤ 42), gpu 42 °C
+bench: cooling down, battery 38 °C (want ≤ 36), cpu 42 °C (want ≤ 42), gpu 42 °C
+bench: cooling down, battery 38 °C (want ≤ 36), cpu 42 °C (want ≤ 42), gpu 42 °C
+bench: cooling down, battery 38 °C (want ≤ 36), cpu 42 °C (want ≤ 42), gpu 42 °C
+bench: cooling down, battery 38 °C (want ≤ 36), cpu 42 °C (want ≤ 42), gpu 42 °C
+bench: cooling down, battery 38 °C (want ≤ 36), cpu 42 °C (want ≤ 42), gpu 42 °C
+bench: cooling down, battery 38 °C (want ≤ 36), cpu 42 °C (want ≤ 42), gpu 42 °C
+bench: cooling down, battery 38 °C (want ≤ 36), cpu 42 °C (want ≤ 42), gpu 42 °C
+bench: cooling down, battery 38 °C (want ≤ 36), cpu 42 °C (want ≤ 42), gpu 42 °C
+bench: cooling down, battery 38 °C (want ≤ 36), cpu 42 °C (want ≤ 42), gpu 42 °C
+bench: cooling down, battery 38 °C (want ≤ 36), cpu 42 °C (want ≤ 42), gpu 42 °C
+bench: cooling down, battery 38 °C (want ≤ 36), cpu 42 °C (want ≤ 42), gpu 42 °C
+bench: cooling down, battery 38 °C (want ≤ 36), cpu 42 °C (want ≤ 42), gpu 42 °C
+bench: cooling down, battery 38 °C (want ≤ 36), cpu 41 °C (want ≤ 42), gpu 41 °C
+bench: cooling down, battery 37 °C (want ≤ 36), cpu 41 °C (want ≤ 42), gpu 41 °C
+bench: cooling down, battery 37 °C (want ≤ 36), cpu 41 °C (want ≤ 42), gpu 41 °C
+bench: cooling down, battery 37 °C (want ≤ 36), cpu 41 °C (want ≤ 42), gpu 41 °C
+bench: cooling down, battery 37 °C (want ≤ 36), cpu 41 °C (want ≤ 42), gpu 41 °C
+bench: cooling down, battery 37 °C (want ≤ 36), cpu 41 °C (want ≤ 42), gpu 41 °C
+bench: cooling down, battery 37 °C (want ≤ 36), cpu 41 °C (want ≤ 42), gpu 41 °C
+bench: cooling down, battery 37 °C (want ≤ 36), cpu 41 °C (want ≤ 42), gpu 41 °C
+bench: cooling down, battery 37 °C (want ≤ 36), cpu 41 °C (want ≤ 42), gpu 41 °C
+bench: cooling down, battery 37 °C (want ≤ 36), cpu 41 °C (want ≤ 42), gpu 41 °C
+bench: cooling down, battery 37 °C (want ≤ 36), cpu 41 °C (want ≤ 42), gpu 41 °C
+bench: cooling down, battery 37 °C (want ≤ 36), cpu 41 °C (want ≤ 42), gpu 41 °C
+bench: cooling down, battery 37 °C (want ≤ 36), cpu 41 °C (want ≤ 42), gpu 40 °C
+bench: cooling down, battery 37 °C (want ≤ 36), cpu 40 °C (want ≤ 42), gpu 40 °C
+bench: cooling down, battery 37 °C (want ≤ 36), cpu 40 °C (want ≤ 42), gpu 40 °C
+bench: cooling down, battery 37 °C (want ≤ 36), cpu 40 °C (want ≤ 42), gpu 40 °C
+bench: cooling down, battery 37 °C (want ≤ 36), cpu 40 °C (want ≤ 42), gpu 40 °C
+bench: cooling down, battery 37 °C (want ≤ 36), cpu 40 °C (want ≤ 42), gpu 40 °C
+bench: cooling down, battery 37 °C (want ≤ 36), cpu 40 °C (want ≤ 42), gpu 40 °C
+
+=== A stationary cold
+{"camera":{"frames":461,"inside":0,"occluded":0,"wallWithin02":0,"wallWithin04":0,"heightReversals":0,"boomReversals":0,"maxBoomJump":0,"maxHeightJump":0,"angAccMedian":0,"angAccP95":0,"angAccP99":0,"boomMedian":6.68},"frames":461,"seconds":9.9,"avgFps":46.5,"medianMs":17.9,"p95Ms":34.5,"p99Ms":40.1,"worstMs":46.4,"over50":0,"over100":0,"over200":0,"chunkBuilds":0,"buildMsMedian":0,"buildMsMax":0,"decors":0,"decorMsMax":0,"stageMax":{},"worstBuilds":[],"buildTotalMsMax":0,"peakHeapMB":212,"maxCalls":115,"avgCalls":115,"maxTrisK":461,"programs":[73,73],"msPerFrame":{"world.update":0.21,"chunks.update":0.09,"build":0.05,"lmModels":0.01,"v5.update":0.24,"life":0.43,"play":0.28,"gps":0.01,"physics":0.65,"camera":0.61,"minimap":0.2,"render":8.16,"pipeline":8.17,"other":10.7},"slowFrameAttribution":{"n":0,"totalMs":0},"gcFrames":0,"gcWorst":[],"compiles":[],"collision":{"stationary":true}}
+  env {"start":{"hour":9.67,"rain":0,"time":"day"},"end":{"hour":9.67,"rain":0,"time":"day"}}
+  worst {"dt":46.4,"sp":0,"render":7.6,"pipeline":7.6,"other":36.3,"newProgs":0,"newGeo":0,"newTex":0,"builtΔ":0}
+  worst {"dt":45.9,"sp":0,"render":9.4,"pipeline":9.4,"other":34.4,"newProgs":0,"newGeo":0,"newTex":0,"builtΔ":0}
+  worst {"dt":43.9,"sp":0,"render":7.9,"pipeline":7.9,"other":33.7,"newProgs":0,"newGeo":0,"newTex":0,"builtΔ":0}
+  worst {"dt":40.6,"sp":0,"render":8.3,"pipeline":8.3,"other":30,"newProgs":0,"newGeo":0,"newTex":0,"builtΔ":0}
+  worst {"dt":40.1,"sp":0,"render":7.4,"pipeline":7.4,"other":30.7,"newProgs":0,"newGeo":0,"newTex":0,"builtΔ":0}
+  adapt {"settledS":0,"enabled":false,"scale":1,"detail":0,"meanMs":0,"windows":0,"log":[]}
+  thermal {"before":{"at":"2026-12-13T01:10:08.695Z","battery":36,"level":100,"gpu":50,"cluster0":49,"shell_frame":36.2,"cluster1":49,"thermalStatus":1},"after":{"at":"2026-12-13T01:10:20.862Z","battery":36,"level":100,"gpu":59,"cluster0":53,"shell_frame":36.355,"cluster1":55,"thermalStatus":1}}
+
+=== C block loop cold
+{"camera":{"frames":4305,"inside":0,"occluded":0,"wallWithin02":0,"wallWithin04":0,"heightReversals":0,"boomReversals":0,"maxBoomJump":0,"maxHeightJump":0.01,"angAccMedian":1.03,"angAccP95":13.9,"angAccP99":38.3,"boomMedian":6.66},"frames":4305,"seconds":81.6,"avgFps":52.7,"medianMs":17,"p95Ms":33.3,"p99Ms":38.7,"worstMs":59,"over50":6,"over100":0,"over200":0,"chunkBuilds":21,"buildMsMedian":1,"buildMsMax":2.2,"decors":8,"decorMsMax":2.2,"stageMax":{"worker":0.9,"wrap":1.4,"upload":1.7,"show":1.1,"decor":0.9},"worstBuilds":[{"kind":"build","key":"0_1","detail":"high","ms":2.2,"totalMs":3.4,"frames":7,"worker":0.1,"wrap":1.4,"upload":0.8,"show":1.1},{"kind":"decor","key":"2_0","detail":"high","ms":2.2,"totalMs":3,"frames":11,"worker":0.4,"decor":0.9,"upload":1.5,"show":0.2},{"kind":"decor","key":"1_1","detail":"high","ms":2,"totalMs":3.2,"frames":9,"worker":0.7,"decor":0.6,"upload":1.7,"show":0.2},{"kind":"decor","key":"-1_1","detail":"high","ms":1.6,"totalMs":2.1,"frames":7,"worker":0.3,"decor":0.8,"upload":0.8,"show":0.2},{"kind":"build","key":"2_1","detail":"high","ms":1.6,"totalMs":2.2,"frames":8,"worker":0,"wrap":1,"upload":0.6,"show":0.6},{"kind":"build","key":"-1_-2","detail":"low","ms":1.4,"totalMs":1.5,"frames":3,"worker":0,"wrap":1,"upload":0.4,"show":0.1}],"buildTotalMsMax":3.4,"peakHeapMB":212,"maxCalls":143,"avgCalls":103,"maxTrisK":551,"programs":[73,73],"msPerFrame":{"world.update":0.27,"chunks.update":0.17,"build":0.06,"dispose":0,"unload":0,"recompute":0,"col.add":0.09,"col.remove":0,"json.parse":0.01,"lmModels":0.01,"v5.update":0.21,"life":0.39,"play":0.19,"gps":0.01,"physics":0.91,"camera":0.48,"minimap":0.15,"render":7.41,"pipeline":7.43,"other":8.93},"slowFrameAttribution":{"n":6,"totalMs":325,"world.update":3.6,"chunks.update":2.9,"build":0.3,"col.add":35.4,"json.parse":2.1,"v5.update":1.3,"life":2.2,"play":2.5,"physics":8.1,"camera":3.3,"minimap":2,"render":45.8,"pipeline":45.8,"other":256},"gcFrames":0,"gcWorst":[],"compiles":[{"dt":33.7,"t":99067,"at":[237,-58],"programs":"lambert/highp/srgb","who":["MeshLambertMaterial:- @ plaques<carpenter-street-harmony-arch:lod0<landmark-models<Scene"],"keys":["lambert,highp,srgb,false,,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,1,131075,srgb,onBeforeCompile(){}"]}],"collision":{"reached":true,"distance":386,"maxKmh":33,"everInBuilding":false,"everInWater":false,"blocked":[],"impacts":0,"maxImpact":0,"unbuiltFrames":0,"offRoadFrames":0,"recoveries":0,"maxHeightError":0.15}}
+  env {"start":{"hour":9.67,"rain":0,"time":"day"},"end":{"hour":9.67,"rain":0,"time":"day"}}
+  worst {"dt":59,"sp":3.7,"world.update":2,"chunks.update":1.9,"col.add":17.6,"json.parse":1.2,"physics":1.2,"render":7.5,"pipeline":7.5,"other":46.4,"newProgs":0,"newGeo":0,"newTex":0,"builtΔ":0}
+  worst {"dt":54.3,"sp":3.6,"render":6.7,"pipeline":6.7,"other":45.7,"newProgs":0,"newGeo":0,"newTex":0,"builtΔ":0}
+  worst {"dt":54.3,"sp":3.6,"physics":1.7,"render":6.6,"pipeline":6.6,"other":43,"newProgs":0,"newGeo":0,"newTex":0,"builtΔ":0}
+  worst {"dt":53.3,"sp":3,"play":1.5,"render":7.9,"pipeline":7.9,"other":41.9,"newProgs":0,"newGeo":0,"newTex":0,"builtΔ":0}
+  worst {"dt":52.3,"sp":0.9,"col.add":17.8,"physics":1.7,"render":10.1,"pipeline":10.1,"other":37.6,"newProgs":0,"newGeo":0,"newTex":0,"builtΔ":0}
+  build {"kind":"build","key":"0_1","detail":"high","ms":2.2,"totalMs":3.4,"frames":7,"worker":0.1,"wrap":1.4,"upload":0.8,"show":1.1}
+  build {"kind":"decor","key":"2_0","detail":"high","ms":2.2,"totalMs":3,"frames":11,"worker":0.4,"decor":0.9,"upload":1.5,"show":0.2}
+  build {"kind":"decor","key":"1_1","detail":"high","ms":2,"totalMs":3.2,"frames":9,"worker":0.7,"decor":0.6,"upload":1.7,"show":0.2}
+  build {"kind":"decor","key":"-1_1","detail":"high","ms":1.6,"totalMs":2.1,"frames":7,"worker":0.3,"decor":0.8,"upload":0.8,"show":0.2}
+  build {"kind":"build","key":"2_1","detail":"high","ms":1.6,"totalMs":2.2,"frames":8,"worker":0,"wrap":1,"upload":0.6,"show":0.6}
+  build {"kind":"build","key":"-1_-2","detail":"low","ms":1.4,"totalMs":1.5,"frames":3,"worker":0,"wrap":1,"upload":0.4,"show":0.1}
+  compile {"dt":33.7,"t":99067,"at":[237,-58],"programs":"lambert/highp/srgb","who":["MeshLambertMaterial:- @ plaques<carpenter-street-harmony-arch:lod0<landmark-models<Scene"]}
+  adapt {"settledS":0,"enabled":false,"scale":1,"detail":0,"meanMs":0,"windows":0,"log":[]}
+  thermal {"before":{"at":"2026-12-13T01:10:21.597Z","battery":36,"level":100,"gpu":59,"cluster0":52,"shell_frame":36.355,"cluster1":55,"thermalStatus":1},"after":{"at":"2026-12-13T01:11:47.156Z","battery":39,"level":100,"gpu":63,"cluster0":56,"shell_frame":38.983,"cluster1":59,"thermalStatus":1}}
+
+=== E central loop cold
+{"camera":{"frames":18217,"inside":0,"occluded":0,"wallWithin02":0,"wallWithin04":0,"heightReversals":0,"boomReversals":0,"maxBoomJump":0,"maxHeightJump":0.009,"angAccMedian":0.58,"angAccP95":13.6,"angAccP99":31.5,"boomMedian":6.64},"frames":18217,"seconds":322.1,"avgFps":56.6,"medianMs":16.9,"p95Ms":28.2,"p99Ms":35.9,"worstMs":104.4,"over50":25,"over100":1,"over200":0,"chunkBuilds":78,"buildMsMedian":1,"buildMsMax":2.9,"decors":28,"decorMsMax":4,"stageMax":{"worker":1,"wrap":2.3,"upload":3.1,"show":1.5,"decor":1.1},"worstBuilds":[{"kind":"decor","key":"1_0","detail":"high","ms":4,"totalMs":5.3,"frames":20,"worker":1,"decor":1.1,"upload":3.1,"show":0.1},{"kind":"decor","key":"-1_-1","detail":"high","ms":3.7,"totalMs":4.5,"frames":14,"worker":0.7,"decor":0.6,"upload":3.1,"show":0.1},{"kind":"build","key":"-1_2","detail":"low","ms":2.9,"totalMs":3.2,"frames":6,"worker":0.1,"wrap":2.3,"upload":0.6,"show":0.2},{"kind":"decor","key":"0_0","detail":"high","ms":2.3,"totalMs":3.1,"frames":13,"worker":0.5,"decor":0.8,"upload":1.7,"show":0.1},{"kind":"build","key":"0_0","detail":"high","ms":2.2,"totalMs":3.2,"frames":12,"worker":0.2,"wrap":1,"upload":1.2,"show":0.8},{"kind":"build","key":"-1_2","detail":"high","ms":2.2,"totalMs":2.8,"frames":8,"worker":0.1,"wrap":1.7,"upload":0.5,"show":0.5}],"buildTotalMsMax":5.3,"peakHeapMB":212,"maxCalls":155,"avgCalls":83,"maxTrisK":605,"programs":[72,72],"msPerFrame":{"world.update":0.25,"chunks.update":0.15,"build":0.05,"dispose":0,"unload":0,"recompute":0,"col.add":0.07,"col.remove":0,"json.parse":0,"lmModels":0.01,"v5.update":0.22,"life":0.36,"play":0.17,"gps":0.01,"physics":0.76,"camera":0.43,"minimap":0.12,"render":6.27,"pipeline":6.29,"other":9.08},"slowFrameAttribution":{"n":25,"totalMs":1404,"world.update":13.7,"chunks.update":10.9,"build":6.7,"dispose":1.4,"lmModels":0.3,"v5.update":5.2,"life":18.6,"play":10.9,"gps":0.5,"physics":17.4,"camera":10.6,"minimap":2.9,"render":154.4,"pipeline":154.7,"other":1169.8},"gcFrames":0,"gcWorst":[],"compiles":[{"dt":33.5,"t":250325,"at":[237,-57],"programs":"lambert/highp/srgb","who":["MeshLambertMaterial:- @ plaques<carpenter-street-harmony-arch:lod0<landmark-models<Scene"],"keys":["lambert,highp,srgb,false,,uv,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,false,0,,false,0,,1,0,0,0,1,0,0,0,0,0,0,2,6,0,0,0,1,131075,srgb,onBeforeCompile(){}"]}],"collision":{"reached":true,"distance":2879,"maxKmh":54,"everInBuilding":false,"everInWater":false,"blocked":[],"impacts":0,"maxImpact":0,"unbuiltFrames":0,"offRoadFrames":0,"recoveries":0,"maxHeightError":0.15}}
+  env {"start":{"hour":9.67,"rain":0,"time":"day"},"end":{"hour":9.67,"rain":0,"time":"day"}}
+  worst {"dt":104.4,"sp":13.3,"render":6.3,"pipeline":6.3,"other":96.1,"newProgs":0,"newGeo":0,"newTex":0,"builtΔ":0}
+  worst {"dt":65.4,"sp":14,"render":5.3,"pipeline":5.3,"other":57.6,"newProgs":0,"newGeo":0,"newTex":0,"builtΔ":0}
+  worst {"dt":63.9,"sp":13.4,"render":4.7,"pipeline":4.7,"other":57.9,"newProgs":0,"newGeo":0,"newTex":0,"builtΔ":0}
+  worst {"dt":61.1,"sp":14,"life":2.3,"play":1.5,"render":6.3,"pipeline":6.3,"other":48.9,"newProgs":0,"newGeo":0,"newTex":0,"builtΔ":0}
+  worst {"dt":60.9,"sp":14.5,"world.update":1.3,"chunks.update":1.2,"render":6,"pipeline":6,"other":51.6,"newProgs":0,"newGeo":-9,"newTex":-1,"builtΔ":1}
+  build {"kind":"decor","key":"1_0","detail":"high","ms":4,"totalMs":5.3,"frames":20,"worker":1,"decor":1.1,"upload":3.1,"show":0.1}
+  build {"kind":"decor","key":"-1_-1","detail":"high","ms":3.7,"totalMs":4.5,"frames":14,"worker":0.7,"decor":0.6,"upload":3.1,"show":0.1}
+  build {"kind":"build","key":"-1_2","detail":"low","ms":2.9,"totalMs":3.2,"frames":6,"worker":0.1,"wrap":2.3,"upload":0.6,"show":0.2}
+  build {"kind":"decor","key":"0_0","detail":"high","ms":2.3,"totalMs":3.1,"frames":13,"worker":0.5,"decor":0.8,"upload":1.7,"show":0.1}
+  build {"kind":"build","key":"0_0","detail":"high","ms":2.2,"totalMs":3.2,"frames":12,"worker":0.2,"wrap":1,"upload":1.2,"show":0.8}
+  build {"kind":"build","key":"-1_2","detail":"high","ms":2.2,"totalMs":2.8,"frames":8,"worker":0.1,"wrap":1.7,"upload":0.5,"show":0.5}
+  compile {"dt":33.5,"t":250325,"at":[237,-57],"programs":"lambert/highp/srgb","who":["MeshLambertMaterial:- @ plaques<carpenter-street-harmony-arch:lod0<landmark-models<Scene"]}
+  adapt {"settledS":0,"enabled":false,"scale":1,"detail":0,"meanMs":0,"windows":0,"log":[]}
+  thermal {"before":{"at":"2026-12-13T01:11:49.561Z","battery":39,"level":100,"gpu":61,"cluster0":57,"shell_frame":39.121,"cluster1":59,"thermalStatus":1},"after":{"at":"2026-12-13T01:17:22.627Z","battery":39,"level":100,"gpu":58,"cluster0":53,"shell_frame":39.807,"cluster1":55,"thermalStatus":1}}
+
+=== F fast trunk cold
+{"camera":{"frames":7297,"inside":0,"occluded":0,"wallWithin02":0,"wallWithin04":0,"heightReversals":0,"boomReversals":0,"maxBoomJump":0,"maxHeightJump":0.002,"angAccMedian":0.14,"angAccP95":0.7,"angAccP99":1.3,"boomMedian":6.62},"frames":7297,"seconds":124.4,"avgFps":58.7,"medianMs":16.8,"p95Ms":21.9,"p99Ms":33,"worstMs":65.8,"over50":3,"over100":0,"over200":0,"chunkBuilds":62,"buildMsMedian":0.8,"buildMsMax":6.6,"decors":24,"decorMsMax":1.8,"stageMax":{"worker":1.1,"wrap":1.4,"upload":5.8,"show":0.7,"decor":0.8},"worstBuilds":[{"kind":"build","key":"-5_10","detail":"low","ms":6.6,"totalMs":6.9,"frames":5,"worker":0.1,"wrap":0.8,"upload":5.8,"show":0.2},{"kind":"build","key":"-3_5","detail":"high","ms":2.2,"totalMs":2.8,"frames":5,"worker":0,"wrap":1.3,"upload":0.9,"show":0.6},{"kind":"build","key":"-3_10","detail":"high","ms":2.1,"totalMs":2.7,"frames":11,"worker":0,"wrap":1,"upload":1.1,"show":0.6},{"kind":"build","key":"-3_9","detail":"high","ms":2,"totalMs":2.7,"frames":10,"worker":0,"wrap":1.4,"upload":0.6,"show":0.7},{"kind":"decor","key":"-4_8","detail":"high","ms":1.8,"totalMs":2.2,"frames":10,"worker":0.2,"decor":0.6,"upload":1.2,"show":0.2},{"kind":"decor","key":"-5_8","detail":"high","ms":1.7,"totalMs":1.9,"frames":11,"worker":0.1,"decor":0.8,"upload":0.9,"show":0.1}],"buildTotalMsMax":6.9,"peakHeapMB":212,"maxCalls":94,"avgCalls":66,"maxTrisK":160,"programs":[72,72],"msPerFrame":{"world.update":0.25,"chunks.update":0.15,"build":0.06,"dispose":0,"unload":0,"recompute":0.01,"col.add":0.03,"col.remove":0,"json.parse":0,"lmModels":0.01,"v5.update":0.23,"life":0.47,"play":0.19,"gps":0.01,"physics":0.57,"camera":0.32,"minimap":0.11,"render":5.29,"pipeline":5.3,"other":9.6},"slowFrameAttribution":{"n":3,"totalMs":170,"world.update":0.6,"chunks.update":0.4,"v5.update":0.5,"life":0.4,"play":0.2,"physics":1.5,"camera":0.8,"render":15.1,"pipeline":15.1,"other":151.2},"gcFrames":0,"gcWorst":[],"compiles":[],"collision":{"reached":true,"distance":1871,"maxKmh":78,"everInBuilding":false,"everInWater":false,"blocked":[],"impacts":0,"maxImpact":0,"unbuiltFrames":0,"offRoadFrames":0,"recoveries":0,"maxHeightError":0.09}}
+  env {"start":{"hour":9.67,"rain":0,"time":"day"},"end":{"hour":9.67,"rain":0,"time":"day"}}
+  worst {"dt":65.8,"sp":21.2,"render":5.7,"pipeline":5.7,"other":58.5,"newProgs":0,"newGeo":0,"newTex":0,"builtΔ":0}
+  worst {"dt":54,"sp":13.4,"render":4.8,"pipeline":4.8,"other":47.9,"newProgs":0,"newGeo":0,"newTex":0,"builtΔ":0}
+  worst {"dt":50.5,"sp":21.1,"render":4.6,"pipeline":4.6,"other":44.8,"newProgs":0,"newGeo":0,"newTex":0,"builtΔ":0}
+  worst {"dt":49.8,"sp":21.5,"play":1.8,"render":5.1,"pipeline":5.1,"other":41.7,"newProgs":0,"newGeo":0,"newTex":0,"builtΔ":0}
+  worst {"dt":47.2,"sp":21.7,"render":4.9,"pipeline":4.9,"other":40.5,"newProgs":0,"newGeo":4,"newTex":0,"builtΔ":1}
+  build {"kind":"build","key":"-5_10","detail":"low","ms":6.6,"totalMs":6.9,"frames":5,"worker":0.1,"wrap":0.8,"upload":5.8,"show":0.2}
+  build {"kind":"build","key":"-3_5","detail":"high","ms":2.2,"totalMs":2.8,"frames":5,"worker":0,"wrap":1.3,"upload":0.9,"show":0.6}
+  build {"kind":"build","key":"-3_10","detail":"high","ms":2.1,"totalMs":2.7,"frames":11,"worker":0,"wrap":1,"upload":1.1,"show":0.6}
+  build {"kind":"build","key":"-3_9","detail":"high","ms":2,"totalMs":2.7,"frames":10,"worker":0,"wrap":1.4,"upload":0.6,"show":0.7}
+  build {"kind":"decor","key":"-4_8","detail":"high","ms":1.8,"totalMs":2.2,"frames":10,"worker":0.2,"decor":0.6,"upload":1.2,"show":0.2}
+  build {"kind":"decor","key":"-5_8","detail":"high","ms":1.7,"totalMs":1.9,"frames":11,"worker":0.1,"decor":0.8,"upload":0.9,"show":0.1}
+  adapt {"settledS":0,"enabled":false,"scale":1,"detail":0,"meanMs":0,"windows":0,"log":[]}
+  thermal {"before":{"at":"2026-12-13T01:17:25.136Z","battery":39,"level":100,"gpu":59,"cluster0":55,"shell_frame":39.807,"cluster1":57,"thermalStatus":1},"after":{"at":"2026-12-13T01:19:34.972Z","battery":39,"level":100,"gpu":59,"cluster0":54,"shell_frame":39.94,"cluster1":56,"thermalStatus":1}}
