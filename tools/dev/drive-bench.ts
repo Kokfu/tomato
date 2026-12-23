@@ -24,7 +24,7 @@ import { RouteGraph, isStoppingEdge } from '../../src/ui/Router.ts';
 import { CHINA } from '../../src/v5/geo.ts';
 import { geoToWorld } from '../../src/world/GeoProjection.ts';
 import { pinDryDay } from './benchQuery.ts';
-import { browserChannel } from './browserChannel.ts';
+import { angleArg, browserChannel } from './browserChannel.ts';
 
 const opt = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
 const DIST = opt('dist', 'dist'), PORT = +opt('port', '4181'), OUT = opt('out', 'test-results/drive-bench.json');
@@ -530,7 +530,7 @@ if (DEV) {
   await new Promise<void>((r, rej) => { httpServer!.once('error', rej); httpServer!.listen(PORT, () => r()); });
 }
 const results: any[] = [];
-const browser = CDP ? await chromium.connectOverCDP(CDP) : await chromium.launch({ channel: browserChannel(), args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--enable-precise-memory-info', ...(UNLIMITED ? ['--disable-gpu-vsync', '--disable-frame-rate-limit'] : [])] });
+const browser = CDP ? await chromium.connectOverCDP(CDP) : await chromium.launch({ channel: browserChannel(), args: [angleArg(), '--enable-gpu', '--ignore-gpu-blocklist', '--enable-precise-memory-info', ...(UNLIMITED ? ['--disable-gpu-vsync', '--disable-frame-rate-limit'] : [])] });
 let benchPage: Page | null = null;
 try {
   const ctx = CDP ? browser.contexts()[0] : await browser.newContext(MOBILE ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 } : { viewport: { width: 1920, height: 1080 } });

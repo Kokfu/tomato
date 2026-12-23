@@ -85,6 +85,8 @@ export class FerryDesk {
   private lookAcc = 1;
   private toastWait = 0;
   private visited = false;
+  /** The visit hint is armed once the walker has been out of every jetty's range (the start point is 14 m from Batu Jetty). */
+  private armed = false;
   private prepared = false;
   private boardText: { text: string; price: string | null };
 
@@ -167,11 +169,13 @@ export class FerryDesk {
       }
       this.reach = best;
       d.boardLabel = inputOn && best >= 0 ? this.boardText : null;
-      // the plan's unlock, "visit a jetty": the first jetty walked up to says what the tambang is for
+      // the plan's unlock, "visit a jetty": the first jetty walked up to says what the tambang is for (not the one a new
+      // game starts beside: its toast would take the place of the start's own)
       if (!this.visited && (this.lookAcc += dt) >= 0.25) {
         this.lookAcc = 0;
         const n = nearestJetty(p.x, p.z, this.jetties);
-        if (n && n.d <= VISIT_RANGE && !d.active) {
+        if (n && n.d > VISIT_RANGE) this.armed = true;
+        else if (n && this.armed && !d.active) {
           this.visited = true;
           const t = tuning('ferry');
           this.host.toast(`${n.jetty.name}: a tambang waits at the jetty. Take the helm (${this.touchKey()}) and carry passengers across the river, ${formatRM(t.perPassenger)} each.`, 5);

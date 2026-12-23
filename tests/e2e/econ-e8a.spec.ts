@@ -3,11 +3,12 @@
 // on green, gets no summons; driven through it on red, exactly one, on the street of its approach; it is listed on the
 // Wallet app and paying it there clears it (the money in the Wallet's Fines line). A summons not paid in time has
 // doubled, and while it is unpaid no dealer sells: paid on the dealer's screen, the vehicle can be bought. With
-// `?fines=0` a red light run is no summons.
+// `?fines=0` a red light run is no summons. Nobody is fined for walking or flying through the red light, or for stopping
+// at the line and going on green; a summons is still there, once, after the page is loaded again.
 import { test, expect } from '@playwright/test';
 import type { Page } from '@playwright/test';
-import { frames, watch } from './helpers.ts';
-import { k3d, openWith, startAtCar } from './econ-helpers.ts';
+import { frames, start, teleport, walk, watch } from './helpers.ts';
+import { k3d, loadAt, openWith, startAtCar } from './econ-helpers.ts';
 import { getIn } from './econ-e2a-helpers.ts';
 import { save2Rider } from './econ-e4a-helpers.ts';
 import { buyOnScreen, dealersNear, toForecourt } from './econ-e5a-helpers.ts';
@@ -25,7 +26,7 @@ const money = (page: Page) => k3d(page, (k) => k.play.money as number);
  * the car stood 45 m before the node on the approach. Returns the road to drive: the rest of the approach, then 45 m
  * of the straightest road out.
  */
-async function junctionRun(page: Page, light: 'red' | 'green'): Promise<{ path: [number, number][]; street: string; state: string }> {
+async function junctionRun(page: Page, light: 'red' | 'green'): Promise<{ path: [number, number][]; street: string; state: string; sig: number; app: number }> {
   const run = await page.evaluate((light) => {
     const k = (window as any).__k3d, t = k.life.traffic, g = t.g;
     let sig = -1, app = -1, out = -1;
@@ -70,7 +71,7 @@ async function junctionRun(page: Page, light: 'red' | 'green'): Promise<{ path: 
       const update = t.update.bind(t);
       t.update = (...a: unknown[]) => { update(...a); t.vehicles.length = 0; k.life.walkers?.clear(); };
     }
-    return { path, street: g.names[g.ename[app]] ?? '', state: t.signalState(sig, app) };
+    return { path, street: g.names[g.ename[app]] ?? '', state: t.signalState(sig, app), sig, app };
   }, light);
   expect(run, 'the signal junction, its approach and a road out').not.toBeNull();
   const [a, b] = run!.path;
@@ -79,6 +80,17 @@ async function junctionRun(page: Page, light: 'red' | 'green'): Promise<{ path: 
   await frames(page, 5);
   return run!;
 }
+
+/** The point `m` metres along a polyline. */
+function pointAt(path: [number, number][], m: number): [number, number] {
+  for (let i = 0; i + 1 < path.length; i++) {
+    const [ax, az] = path[i], [bx, bz] = path[i + 1], l = Math.hypot(bx - ax, bz - az);
+    if (m <= l && l > 0) return [ax + ((bx - ax) * m) / l, az + ((bz - az) * m) / l];
+    m -= l;
+  }
+  return path[path.length - 1];
+}
+const lightNow = (page: Page, j: { sig: number; app: number }) => page.evaluate(({ sig, app }) => (window as any).__k3d.life.traffic.signalState(sig, app) as string, j);
 
 test.describe('E8a fines', () => {
   test('Done when: a red light run issues one summons (a green one none); it is on the Wallet, and paying it clears it', async ({ page }) => {
@@ -167,5 +179,78 @@ test.describe('E8a fines', () => {
     await page.keyboard.press('KeyT');
     await expect(page.locator('#ph-app-wallet .ph-sub')).not.toContainText('summons');
     expect(issues.errors).toEqual([]);
+  });
+
+  test('no summons for walking or flying through a red light, nor for stopping at the line and going on green', async ({ page }) => {
+    test.setTimeout(240_000);
+    const issues = watch(page);
+    await openWith(page, { 'k3d.save2': save2Rider('hatch', 5, 60) }, './?hotspots=0');
+    await startAtCar(page);
+    await k3d(page, (k) => k.setTime(12));
+
+    // on foot, from 9 m before the node to 9 m after it, on red all the way (the world streams round the walker)
+    await loadAt(page, -329.95, 1116.61);
+    const foot = await junctionRun(page, 'red');
+    await teleport(page, ...pointAt(foot.path, 36));
+    await walk(page, [pointAt(foot.path, 45), pointAt(foot.path, 54)], { run: true, maxSeconds: 30 });
+    expect(await lightNow(page, foot)).toBe('red');
+    expect(await k3d(page, (k) => k.driving.active)).toBe(false);
+    expect(await fines(page)).toEqual([]);
+
+    // flying from the wheel, over the junction
+    await getIn(page);
+    const air = await junctionRun(page, 'red');
+    await page.keyboard.press('KeyP');
+    await page.waitForFunction(() => (window as any).__k3d.fly.active === true, null, { timeout: 10_000 });
+    for (const m of [30, 40, 50, 60]) {
+      await page.evaluate(([x, z]) => { const f = (window as any).__k3d.fly; f.position.x = x; f.position.z = z; }, pointAt(air.path, m));
+      await frames(page, 20);
+    }
+    expect(await lightNow(page, air)).toBe('red');
+    expect(await fines(page)).toEqual([]);
+    await page.keyboard.press('KeyP');
+    await page.waitForFunction(() => (window as any).__k3d.fly.active === false, null, { timeout: 10_000 });
+
+    // up to the line on red, a wait there, and on when it turns green
+    const stop = await junctionRun(page, 'red');
+    const r = await driveRoute(page, [pointAt(stop.path, 20), pointAt(stop.path, 34)], { speed: 8, maxSeconds: 40 });
+    expect(r.reached, JSON.stringify(r)).toBe(true);
+    await frames(page, 90);
+    expect(await lightNow(page, stop), 'the car stands at the red light').toBe('red');
+    expect(await fines(page)).toEqual([]);
+    await page.evaluate(({ sig, app }) => { const t = (window as any).__k3d.life.traffic; for (let i = 0; i < 2000 && t.signalState(sig, app) !== 'green'; i++) t.time += 0.05; }, stop);
+    expect(await lightNow(page, stop)).toBe('green');
+    const on = await driveRoute(page, [pointAt(stop.path, 45), pointAt(stop.path, 60), pointAt(stop.path, 88)], { speed: 8, maxSeconds: 40 });
+    expect(on.reached, JSON.stringify(on)).toBe(true);
+    await frames(page, 20);
+    expect(await fines(page)).toEqual([]);
+    expect(issues.errors).toEqual([]);
+  });
+
+  test('a summons is still there, once, after the page is loaded again, and can be paid then', async ({ page }) => {
+    test.setTimeout(240_000);
+    await openWith(page, { 'k3d.save2': save2Rider('hatch', 5, 60) }, './?hotspots=0');
+    await startAtCar(page);
+    await getIn(page);
+    await k3d(page, (k) => k.setTime(12));
+    const red = await junctionRun(page, 'red');
+    const r = await driveRoute(page, red.path.slice(1), { speed: 8, maxSeconds: 40 });
+    expect(r.reached, JSON.stringify(r)).toBe(true);
+    await frames(page, 20);
+    const issued = await fines(page);
+    expect(issued.map((f) => f.kind)).toEqual(['redLight']);
+
+    await page.reload();
+    await start(page, { navigate: false });
+    await page.waitForFunction(() => (window as any).__k3d.driving.placed, null, { timeout: 60_000 });
+    expect(await fines(page)).toEqual(issued);
+    const before = await money(page);
+    await page.keyboard.press('KeyT');
+    await expect(page.locator('#ph-app-wallet .ph-sub')).toContainText('1 summons');
+    await page.locator('#ph-app-wallet').click();
+    await page.locator('#ph-summons-0').click();
+    await expect(page.locator('#ph-note')).toContainText('Nothing more is owed.');
+    expect(await fines(page)).toEqual([]);
+    expect(await money(page)).toBeCloseTo(before - FINES.redLight, 2);
   });
 });

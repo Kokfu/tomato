@@ -69,6 +69,23 @@ Boss is steered over RDP, which caps Chrome at ~31.6 ms a frame, so median and p
   then goes on red is fined only if it had not reached the node.
 - Unit coverage of the red light rule is on a small synthetic road; the real junction is covered by the e2e only.
 
+## Unfair one-way fines, fixed 2026-12-22 (branch `claude/boss-e8`)
+
+- **Fault:** a vehicle is matched to the nearest road's centre line. On a narrow divided road, a car keeping to the lane
+  beside the median is nearer the opposite carriageway's line, so legal driving was read as "against a one-way street".
+  Driving every one-way public street of the shipped graph with the flow, in five lane positions, was fined on 112 of
+  3,471 streets (Batu Tiga Underpass, Jalan Tabuan, Jalan McDougall, Jalan Badruddin, Jalan Stutong; none on Jalan
+  Padungan).
+- **Fix** (`fines.ts` `legalBeside`, `LEGAL_M` 5 m): a run does not count while a road that may be driven the vehicle's way
+  lies within 5 m. Now 0 of 3,471.
+- **Still caught:** the wrong way down the 1,608 one-way streets of 60 m or more is fined on 1,607 at the centre line, 1,581
+  on the left half and 1,603 on the right half (before: 1,608 / 1,608 / 1,606). The check costs about 9 us (it was 4), four
+  times a second.
+- **Not checked:** the repaired Padungan gate lanes. `fix/map-fidelity-night-20261216` is not on origin and was not on this
+  PC. The new unit test reads whatever `drive-graph.json` ships, so it covers those lanes once that branch is merged.
+- **New tests:** unit: the whole-map check above; the desk on foot and in a time trial. e2e: no summons for walking or
+  flying through a red light, or for stopping at the line and going on green; one summons survives a page reload.
+
 # E8b: rental income and the balance pass (notes)
 
 PLAN_ECONOMY.md E8, second half. Branch `claude/econ-e8b-rental`, cut from `claude/econ-e8a-fines` (`f7a9ede8`) with

@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { FineWatch, MAX_FINES, daysLeft, fineOf, isLate, issue, newlyLate, owedOn, payFines, totalOwed } from '../../src/play/fines.ts';
 import type { FineRoads, FineSample, Issued, LightAt } from '../../src/play/fines.ts';
+import { FinesDesk } from '../../src/play/finesDesk.ts';
 import { parseEconomy, tuning } from '../../src/play/economy.ts';
 import { freshSave2, parseSave2 } from '../../src/play/save2.ts';
 import type { Save2 } from '../../src/play/save2.ts';
@@ -36,9 +37,10 @@ const roads: FineRoads = {
   ename: EDGES.map((e) => e.name), names: ['Jalan Utara', 'Jalan Timur', 'Jalan Sehala'], types: ['residential', 'service'],
   epts: EDGES.map((e) => [...NODES[e.a], ...NODES[e.b]]),
   elen: EDGES.map((e) => Math.hypot(NODES[e.b][0] - NODES[e.a][0], NODES[e.b][1] - NODES[e.a][1])),
-  snap(x, z, maxDist = 220) {
+  snap(x, z, maxDist = 220, _blocked, accept) {
     const out: { edge: number; offset: number; dist: number }[] = [];
     for (let e = 0; e < EDGES.length; e++) {
+      if (accept && !accept(e)) continue;
       const [ax, az, bx, bz] = this.epts[e], vx = bx - ax, vz = bz - az, l2 = vx * vx + vz * vz;
       const t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / l2));
       const d = Math.hypot(x - ax - vx * t, z - az - vz * t);
@@ -232,4 +234,59 @@ test('E8a: on the real drive graph, every one-way public street can be fined, an
   for (let i = p.length - 2; i >= 0; i -= 2) path.push([p[i], p[i + 1]]);
   const w = new FineWatch(g, () => null);
   assert.equal(drive(w, path, 10).filter((r) => r.kind === 'oneWay').length, 1, `edge ${e}, ${Math.round(g.elen[e])} m`);
+});
+
+test('E8a: on the real map, keeping to any lane of a one-way street is never "against a one-way street"; the wrong way still is', () => {
+  // Beside the opposite carriageway of a narrow divided road (Batu Tiga Underpass, Jalan Tabuan, Jalan McDougall) that
+  // carriageway's centre line is the nearer one: legal driving there used to be fined on 112 streets.
+  const g = new RouteGraph(JSON.parse(readFileSync('public/data/kuching/drive-graph.json', 'utf8')) as GraphFile);
+  const WIDTH: Record<string, number> = { motorway: 11, trunk: 10, primary: 9, secondary: 8, tertiary: 7, residential: 6 }; // Traffic.ts's
+  /** Summonses along a polyline at 10 m/s (a check every 2.5 m), driven `off` metres to the left of it. */
+  const summonses = (p: readonly number[], off: number): number => {
+    const w = new FineWatch(g, () => null);
+    let n = 0;
+    for (let i = 0; i + 3 < p.length; i += 2) {
+      const dx = p[i + 2] - p[i], dz = p[i + 3] - p[i + 1], l = Math.hypot(dx, dz);
+      for (let s = 0; l > 0 && s < l; s += 2.5) if (w.step({ x: p[i] + (dx * s + dz * off) / l, z: p[i + 1] + (dz * s - dx * off) / l, heading: Math.atan2(dx, dz), vf: 10 }, 0.25)) n++;
+    }
+    return n;
+  };
+  const wrongful: string[] = [];
+  let streets = 0, long = 0, caught = 0;
+  for (let e = 0; e < g.edgeCount; e++) {
+    const width = WIDTH[g.types[g.etype[e]]];
+    if (!width || !(g.eflags[e] & EDGE_ONEWAY) || g.elen[e] < 20) continue;
+    streets++;
+    const p = g.epts[e], half = width / 2 - 1;
+    for (const off of [-half, -half / 2, 0, half / 2, half]) if (summonses(p, off)) wrongful.push(`edge ${e} ${g.names[g.ename[e]] ?? ''} at ${off} m`);
+    if (g.elen[e] < 60) continue;
+    long++;
+    const back: number[] = [];
+    for (let i = p.length - 2; i >= 0; i -= 2) back.push(p[i], p[i + 1]);
+    if (summonses(back, 0)) caught++;
+  }
+  assert.ok(streets > 3000, `${streets} one-way streets`);
+  assert.deepEqual(wrongful, []);
+  assert.ok(caught / long > 0.99, `${caught} of ${long} drives the wrong way fined`);
+});
+
+test('E8a: the desk watches only a driven vehicle: nothing on foot or in a time trial, one summons at the wheel', () => {
+  const s = book(), toasts: string[] = [];
+  let vehicle: FineSample | null = null, trial = false;
+  const desk = new FinesDesk({
+    book: () => s, roads: () => ({ roads, light }), vehicle: () => vehicle, suspended: () => trial,
+    toast: (t) => toasts.push(t), debit: () => true, refreshPhone: () => {}, save: () => {},
+  });
+  aspect = { state: 'red', redFor: 5 };
+  /** Through the red light at 10 m/s; `driven` false: nobody is at the wheel. */
+  const through = (driven: boolean) => { for (let z = 40; z < 160; z += 2.5) { vehicle = driven ? { x: 1.5, z, heading: 0, vf: 10 } : null; desk.update(0.25); } };
+  through(false);
+  assert.equal(s.fines.length, 0);
+  trial = true;
+  through(true);
+  assert.equal(s.fines.length, 0);
+  trial = false;
+  through(true);
+  assert.deepEqual(s.fines.map((f) => [f.kind, f.amount, f.street]), [['redLight', 15, 'Jalan Utara']]);
+  assert.equal(toasts.length, 1);
 });
