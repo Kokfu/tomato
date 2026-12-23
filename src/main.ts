@@ -44,6 +44,7 @@ import { headlightGeometry } from './world/StreetFurniture.ts';
 import { Life } from './life/Life.ts';
 import { Play } from './play/Play.ts';
 import { getFlags } from './flags.ts';
+import { CameraSolids } from './player/cameraSolids.ts';
 import { RoofMask } from './world/RoofMask.ts';
 import { nightLightEnabled, noRoof } from './world/nightRain.ts';
 
@@ -217,6 +218,9 @@ async function boot(): Promise<void> {
   player.onFootstep = (speed, deck, impact) => steps.step(speed, deck ? 'deck' : 'paving', impact);
   world.scene.add(player.visual.root);
   const tpc = new ThirdPersonCamera(camera, world.collision);
+  // N3-M4 (`campull`): both cameras behind the player also keep out of the shophouse rows' columns and upper floors.
+  const camSolids = getFlags().campull ? new CameraSolids((cx, cz) => world.chunks.dataAt(cx, cz), (x, z) => world.height.sample(x, z)) : null;
+  tpc.solids = camSolids;
   // CHAR-P2a: character profiles. Without ?char nothing changes: the default model is loaded as before.
   const charStart = resolveStartCharacter(location.search, charEnabled(location.search) ? loadSavedCharacter() : null);
   // CHAR-P5 G2 (D3): shader error checking is a named configuration. DIAGNOSTIC (checks on) is the default in the dev server and in
@@ -233,7 +237,7 @@ async function boot(): Promise<void> {
     ? new CharacterRegistry({}, { ...(cacheMB > 0 ? { budgetBytes: cacheMB * 1024 * 1024 } : {}), stallMs: stallQ >= 200 ? stallQ : LOAD_STALL_MS })
     : new CharacterRegistry();
   /** The single rule for showing the player's body (src/player/character/visibility.ts). */
-  const syncBody = () => { player.visual.root.visible = bodyVisible({ firstPerson: tpc.firstPerson, driving: driving.active || !!play?.ferry?.active, flying: fly.active }); };
+  const syncBody = () => { player.visual.root.visible = bodyVisible({ firstPerson: tpc.firstPerson, driving: driving.active || !!play?.ferry?.active, flying: fly.active, close: tpc.close }); };
   /** CHAR-P5 (only with ?char): stage timings of the swaps, `__k3d.character.timings`. */
   const charTimings = charStart.flag ? new CharacterTimings() : null;
   // CHAR-P5 (profiling, G1c): with the check on, a program's first draw calls getProgramInfoLog/getShaderInfoLog, which wait for the GPU process
@@ -383,6 +387,7 @@ async function boot(): Promise<void> {
   // V8: one drivable car on the real road network (see src/vehicle). While it is driven the character rides
   // along (hidden), so the map, the location read-out and the streaming keep following `player.position`.
   const driving = new Driving(world, camera, { toast: (t) => menu.toast(t, 2) });
+  driving.camera.solids = camSolids;
   world.scene.add(driving.mount);
   const lowCar = new LowCar(); // P3: on Low the player's car is drawn merged, with a Lambert material
   // N1-M6: while it is driven at night the car lights the road ahead (the lamp-pool material: additive, not drawn by day).
@@ -873,7 +878,9 @@ async function boot(): Promise<void> {
       tpc.yaw = ferry.camera.yaw;
     } else {
       if (spawnReady && !paused) for (let i = 0; i < stepsPerFrame; i++) player.update(dt, input, tpc.yaw);
+      const wasClose = tpc.close;
       tpc.update(dt, player, input);
+      if (tpc.close !== wasClose) syncBody();
       driving.idle(dt, player, input.enabled);
     }
     if (driving.active) {

@@ -55,6 +55,8 @@ export interface Flags {
   readonly dodge: boolean;
   /** N3-M4: kerbs and drains felt through the wheels of the driven vehicle (src/vehicle/kerbs.ts). */
   readonly kerbbump: boolean;
+  /** N3-M4: the cameras behind the player keep out of columns, upper floors and the character's head (src/player/cameraSolids.ts). */
+  readonly campull: boolean;
   readonly econ: boolean;
   // the later economy systems (PLAN_ECONOMY.md E1-E9); each is off whenever `econ` is off
   readonly services: boolean;
@@ -101,7 +103,7 @@ export interface Flags {
 export const ECON_SYSTEMS = ['services', 'hire', 'fuel', 'workshops', 'paint', 'ride', 'rating', 'hotspots', 'express', 'cargo', 'dealer', 'home', 'airportJobs', 'sentral', 'courier', 'photo', 'tour', 'trials', 'events', 'durian', 'fines', 'ferry', 'clothes', 'regulars', 'rental', 'freight'] as const;
 
 /** Flags that ?lab=1 switches on. Add a name here only when the owner approves it for the preview. */
-export const LAB_FLAGS = ['v9', 'ux1', 'c1', 'char', 'm5', 'life', 'm7', 'roads', 'signals', 'inferredSignals', 'icons', 'places', 'nightlight', 'malls', 'saradise', 'airport', 'heights', 'canopy', 'realmap', 'streetfix', 'shoprows', 'bwkerb', 'signs', 'verges', 'medians', 'aprons', 'kampung', 'trees', 'leaves', 'dodge', 'kerbbump', 'econ', ...ECON_SYSTEMS] as const;
+export const LAB_FLAGS = ['v9', 'ux1', 'c1', 'char', 'm5', 'life', 'm7', 'roads', 'signals', 'inferredSignals', 'icons', 'places', 'nightlight', 'malls', 'saradise', 'airport', 'heights', 'canopy', 'realmap', 'streetfix', 'shoprows', 'bwkerb', 'signs', 'verges', 'medians', 'aprons', 'kampung', 'trees', 'leaves', 'dodge', 'kerbbump', 'campull', 'econ', ...ECON_SYSTEMS] as const;
 
 /** Pure: parse a query string such as "?v9=0". `defaultOn` is what a flag without a parameter means. */
 export function parseFlags(search: string, defaultOn = true): Flags {
@@ -146,6 +148,7 @@ export function parseFlags(search: string, defaultOn = true): Flags {
     leaves: resolve('leaves'), // leaf cards: near rain-tree and round crowns break up into leaves against the sky (docs/realism/street-fix/leaves)
     dodge: resolve('dodge'),
     kerbbump: resolve('kerbbump'),
+    campull: resolve('campull'),
     canopy: resolve('canopy'), // R2: generated trees stand where the Meta / WRI canopy height map (v2) has canopy, at its heights
     econ,
     ...systems,
