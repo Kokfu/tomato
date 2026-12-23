@@ -26,6 +26,8 @@ const SPEC = {
   fares: {
     delivery: fare, taxi: fare, ride: fare, express: fare,
     cargo: { ...fare, perLoadUnit: price, dawnFactor: factor, dawnFromHour: hour, dawnToHour: hour },
+    // (E14: lorry freight, by road distance and the pallets carried)
+    freight: { ...fare, perPallet: price },
     courier: { perDrop: price, perKm: price, roundBonus: share, dropsMin: count, dropsMax: count },
     tour: { base: price, perStop: price, stops: count },
     // (E11a: the Arrival Hall queue's fixed fare by zone, and the deadline transfers' on-time bonuses)
@@ -35,7 +37,7 @@ const SPEC = {
     // E3a: above `fromKm` of trip the rate a km falls to `rate` of itself, for every kind (owner, 2026-11-29)
     taper: { fromKm: num(0.5, 100), rate: num(0.1, 1) },
   },
-  tips: { delivery: share, taxi: share, ride: share, express: share, tour: share, airport: share, sentral: share, perCrash: share, par, expressPar: par },
+  tips: { delivery: share, taxi: share, ride: share, express: share, tour: share, airport: share, sentral: share, perCrash: share, par, expressPar: par, freightPar: par },
   // E3a: the e-hail surge (src/play/rides.ts): rain by its strength from `rainFrom`, the hours (a window may wrap past
   // midnight), near a hotel or mall within `nearM`; a ride of `shortKm` or less in the rain at most `rainShortCap`
   surge: {
@@ -74,6 +76,10 @@ const SPEC = {
     maxUnits: num(1, 8), engineLoss: num(0, 0.15), brakeLoss: num(0, 0.15), knock: share, perDamage: num(0, 5), tries: count,
     dawnNearM: num(100, 20_000), dawnTripMin: num(80, 20_000), dawnTripMax: num(80, 20_000),
   },
+  // E14: lorry freight (src/play/freight.ts). A load is 1 to `maxPallets` pallets; each takes `engineLoss` of the lorry's
+  // pull and `brakeLoss` of its brakes (as cargo's units on a pickup); a knock costs it as it costs cargo (`cargo.knock`,
+  // `perDamage`). `tries`: pairs of places tried an offer
+  freight: { maxPallets: num(1, 8), engineLoss: num(0, 0.15), brakeLoss: num(0, 0.15), tries: count },
   hotspots: {
     downpourRain: share, stopM: num(50, 10_000), stops: count, downpourSeconds: num(5, 1200), downpourTripMin: num(80, 20_000), downpourTripMax: num(80, 20_000), retrySeconds: num(0.25, 600),
     closingHour: hour, closing: factor, mallM: num(50, 20_000), malls: count, closingMin: count, closingMax: count, closingSeconds: num(5, 1200),
@@ -103,28 +109,28 @@ const SPEC = {
   // `roundMaxM` by road; `tries` sets of drops tried a round
   courier: { nearM: num(100, 20_000), dropMinM: num(50, 20_000), dropMaxM: num(100, 20_000), spacingM: num(0, 5000), roundMaxM: num(500, 50_000), tries: count },
   fuel: {
-    hatch: tank, kapcai: tank, pickup: tank, taxi: tank, saloon: tank, suv: tank,
+    hatch: tank, kapcai: tank, pickup: tank, taxi: tank, saloon: tank, suv: tank, lorry: tank,
     lowShare: num(0.01, 0.9), limpKmh: num(2, 30), forecourtM: num(5, 120), hireMin: share, hireMax: share,
     can: { share: num(0.05, 1), factor: factor, fee: price, seconds: num(0, 600) },
   },
   repair: {
-    base: price, perDamage: price, minDamage: share, kapcaiFactor: num(0.1, 5), pickupFactor: num(0.1, 5), suvFactor: num(0.1, 5),
+    base: price, perDamage: price, minDamage: share, kapcaiFactor: num(0.1, 5), pickupFactor: num(0.1, 5), suvFactor: num(0.1, 5), lorryFactor: num(0.1, 5),
     mobileFactor: factor, mobileFee: price, mobileSeconds: num(0, 600), bayM: num(5, 120),
   },
   upgrades: {
-    engine: tiers(1, 5000), brakes: tiers(1, 5000), tyres: tiers(1, 5000), kapcaiFactor: num(0.1, 5),
+    engine: tiers(1, 5000), brakes: tiers(1, 5000), tyres: tiers(1, 5000), kapcaiFactor: num(0.1, 5), lorryFactor: num(0.1, 5),
     // E2b: what each tier multiplies in VEHICLE_SPECS (engine: `engine`; topSpeed: `maxSpeed`; brakes: `brake`; tyres: `lateralGrip`)
     effect: { engine: tiers(1, 2), topSpeed: tiers(1, 2), brakes: tiers(1, 2), tyres: tiers(1, 2) },
   },
   paint: { vehicle: price, outfitMin: price, outfitMax: price },
   hire: { unlock: price, perMinute: price, taxiPerMinute: price },
-  vehicles: { usedKapcai: big, hatch: big, pickup: big, taxi: big, saloon: big, suv: big, borrowTip: price, fleetMax: num(1, 32) },
+  vehicles: { usedKapcai: big, hatch: big, pickup: big, taxi: big, saloon: big, suv: big, lorry: big, borrowTip: price, fleetMax: num(1, 32) },
   // E5a: the dealer (src/play/dealer.ts). Stopped (or on foot) within `forecourtM` of a mapped car or motorcycle dealer,
   // its stock is on the phone. Each kind is stocked by a share of the dealers of its group (1: every one), chosen by the
   // place's index, so a dealer always has the same stock; the prices are `vehicles`'
   dealer: {
     forecourtM: num(5, 120),
-    car: { hatch: share, saloon: share, taxi: share, pickup: share, suv: share },
+    car: { hatch: share, saloon: share, taxi: share, pickup: share, suv: share, lorry: share },
     moto: { kapcai: share },
   },
   // E5b: a home (src/play/home.ts). Rent a game day of a room and of a terrace house, the price of buying one, and the
@@ -183,7 +189,7 @@ const SPEC = {
   // earns its kind's price at each midnight and gains `wear` damage a game day (never past `maxWear`); at most
   // `maxListed` at once
   rental: {
-    kapcai: price, hatch: price, saloon: price, taxi: price, pickup: price, suv: price,
+    kapcai: price, hatch: price, saloon: price, taxi: price, pickup: price, suv: price, lorry: price,
     wear: num(0, 0.2), maxWear: num(0, 1), maxListed: num(1, 8), officeM: num(5, 200),
   },
   // E8b: night 2's fares, tips and repair price. With `?econ=0` (night 2's game) these replace the economy's own, so

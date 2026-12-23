@@ -11,6 +11,8 @@
 // - one way: the vehicle drives nose first against a one-way street for `oneWayMetres` (so a corner cut or a junction's
 //   overlap does not count, and reversing never does); service roads and back lanes are left out. Once a run against the
 //   flow is fined it is not fined again until the vehicle has been the right way (or off one-way streets) for a moment.
+//   Where a road the vehicle may drive along this way lies within `LEGAL_M`, it has the benefit of the doubt: beside the
+//   opposite carriageway of a narrow divided road, that one's centre line can be the nearer.
 // - never more than one summons in `cooldown` seconds.
 import { tuning } from './economy.ts';
 import type { Fine, Save2 } from './save2.ts';
@@ -27,6 +29,8 @@ const SNAP_M = 7, ALIGN = Math.cos((40 * Math.PI) / 180);
 const APPROACH_M = 18;
 /** Seconds after the last check on the road into a junction that its passing may still be read (a turn snaps late). */
 const PASS_S = 2;
+/** A road that may be driven the vehicle's way, with its centre line this near (m: half a wide carriageway), clears it. */
+const LEGAL_M = 5;
 /** Seconds the right way (or off one-way streets) that end a run against the flow. */
 const RIGHT_WAY_S = 1.5;
 
@@ -41,7 +45,7 @@ export interface FineRoads {
   readonly epts: readonly (readonly number[])[];
   readonly names: readonly string[];
   readonly types: readonly string[];
-  snap(x: number, z: number, maxDist?: number): readonly { edge: number; offset: number; dist: number }[];
+  snap(x: number, z: number, maxDist?: number, blocked?: undefined, accept?: (edge: number) => boolean): readonly { edge: number; offset: number; dist: number }[];
 }
 
 /** A signal's aspect for traffic arriving at node `n` along edge `e`, and its junction; null where `n` has no signal. */
@@ -109,6 +113,21 @@ export class FineWatch {
     };
   }
 
+  /** Whether another road within `LEGAL_M` may be driven the way the vehicle goes (nose first), apart from edge `not`. */
+  private legalBeside(s: FineSample, not: number): boolean {
+    const r = this.roads, fx = Math.sin(s.heading), fz = Math.cos(s.heading), tried = new Set([not]);
+    for (let n = 0; n < 8; n++) {
+      const hits = r.snap(s.x, s.z, LEGAL_M, undefined, (e) => !tried.has(e));
+      if (!hits.length) return false;
+      for (const h of hits) {
+        const [tx, tz] = tangentAt(r.epts[h.edge], h.offset), dot = fx * tx + fz * tz;
+        if (dot >= ALIGN || (dot <= -ALIGN && !(r.eflags[h.edge] & ONEWAY))) return true;
+        tried.add(h.edge);
+      }
+    }
+    return false;
+  }
+
   /** One check, `dt` seconds after the last. Returns the summons to issue, or null. */
   step(s: FineSample, dt: number): Issued | null {
     const F = tuning('fines');
@@ -131,7 +150,7 @@ export class FineWatch {
     }
     // one way: nose first against the flow (never reversing), on a public street
     const r = this.roads;
-    const counted = !!on && !on.withFlow && s.vf >= F.minSpeed && r.types[r.etype[on.edge]] !== 'service' && !(r.eflags[on.edge] & ALLEY);
+    const counted = !!on && !on.withFlow && s.vf >= F.minSpeed && r.types[r.etype[on.edge]] !== 'service' && !(r.eflags[on.edge] & ALLEY) && !this.legalBeside(s, on.edge);
     if (counted) {
       const street = this.street(on!.edge);
       if (street !== this.againstStreet && this.against === 0) this.againstStreet = street;

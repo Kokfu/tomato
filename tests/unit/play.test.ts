@@ -243,7 +243,7 @@ test('shove: the body moves clear and loses its speed toward the other vehicle; 
 // ---- four kinds of vehicle -----------------------------------------------------------------------------------------
 
 test('four kinds: sizes agree between physics, traffic and model; each drives, and they feel different', () => {
-  assert.deepEqual([...DRIVE_KINDS], ['hatch', 'kapcai', 'taxi', 'pickup', 'saloon', 'suv']);
+  assert.deepEqual([...DRIVE_KINDS], ['hatch', 'kapcai', 'taxi', 'pickup', 'saloon', 'suv', 'lorry']);
   assert.equal(VEHICLE_SPECS.hatch, CAR);
   assert.equal(SIZE.length, KINDS);
   for (const kind of DRIVE_KINDS) {
@@ -332,7 +332,8 @@ test('parking places: beside service roads and residential edges only, clear of 
     }
   }
   assert.ok(all > 60, `${all} places in seven chunks`);
-  for (const k of DRIVE_KINDS) assert.ok(kinds[k] >= 4, `${k}: ${kinds[k]} parked`);
+  // (E14: never a lorry: only the player owns one)
+  for (const k of DRIVE_KINDS) assert.ok(k === 'lorry' ? !kinds[k] : kinds[k] >= 4, `${k}: ${kinds[k]} parked`);
 });
 
 test('settle: only clear places are kept, none overlap, and the three starters stand a short walk from the car', () => {

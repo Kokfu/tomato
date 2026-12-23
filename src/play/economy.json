@@ -5,6 +5,7 @@
     "ride": { "base": 3.5, "perKm": 2.8 },
     "express": { "base": 4, "perKm": 3 },
     "cargo": { "base": 6, "perKm": 3.5, "perLoadUnit": 2, "dawnFactor": 1.3, "dawnFromHour": 5, "dawnToHour": 8 },
+    "freight": { "base": 17, "perKm": 11, "perPallet": 6 },
     "courier": { "perDrop": 4.2, "perKm": 3.1, "roundBonus": 0.25, "dropsMin": 3, "dropsMax": 5 },
     "tour": { "base": 6, "perStop": 4, "stops": 3 },
     "airport": { "zoneA": 15, "zoneB": 24, "zoneC": 33, "onTimeDeparture": 5, "onTimeShow": 4 },
@@ -21,7 +22,8 @@
     "sentral": 0.3,
     "perCrash": 0.2,
     "par": { "seconds": 25, "metresPerSecond": 7 },
-    "expressPar": { "seconds": 15, "metresPerSecond": 9 }
+    "expressPar": { "seconds": 15, "metresPerSecond": 9 },
+    "freightPar": { "seconds": 40, "metresPerSecond": 6 }
   },
   "surge": {
     "rain": 1.6, "night": 1.2, "rush": 1.3, "nearHotelsAndMalls": 1.15, "max": 2,
@@ -34,6 +36,7 @@
   },
   "skill": { "jobsPerLevel": 10, "perLevel": 0.04, "maxLevel": 5, "streakJobs": 3, "streakTip": 0.2 },
   "express": { "laneM": 20, "tries": 8 },
+  "freight": { "maxPallets": 6, "engineLoss": 0.04, "brakeLoss": 0.035, "tries": 8 },
   "cargo": { "maxUnits": 4, "engineLoss": 0.06, "brakeLoss": 0.05, "knock": 0.1, "perDamage": 1, "tries": 8, "dawnNearM": 4000, "dawnTripMin": 600, "dawnTripMax": 5000 },
   "hotspots": {
     "downpourRain": 0.5, "stopM": 1200, "stops": 3, "downpourSeconds": 90, "downpourTripMin": 500, "downpourTripMax": 2000, "retrySeconds": 5,
@@ -60,6 +63,7 @@
     "taxi": { "rangeKm": 20, "perKm": 0.45 },
     "saloon": { "rangeKm": 22, "perKm": 0.45 },
     "suv": { "rangeKm": 18, "perKm": 0.6 },
+    "lorry": { "rangeKm": 30, "perKm": 0.8 },
     "lowShare": 0.15,
     "limpKmh": 8,
     "forecourtM": 30,
@@ -74,6 +78,7 @@
     "kapcaiFactor": 0.5,
     "pickupFactor": 1.2,
     "suvFactor": 1.2,
+    "lorryFactor": 1.6,
     "mobileFactor": 1.5,
     "mobileFee": 10,
     "mobileSeconds": 30,
@@ -84,6 +89,7 @@
     "brakes": [40, 100, 220],
     "tyres": [50, 120, 260],
     "kapcaiFactor": 0.5,
+    "lorryFactor": 1.5,
     "effect": {
       "engine": [1.08, 1.16, 1.25],
       "topSpeed": [1.03, 1.06, 1.1],
@@ -93,8 +99,8 @@
   },
   "paint": { "vehicle": 35, "outfitMin": 15, "outfitMax": 40 },
   "hire": { "unlock": 2, "perMinute": 0.3, "taxiPerMinute": 0.45 },
-  "vehicles": { "usedKapcai": 80, "hatch": 250, "pickup": 450, "taxi": 400, "saloon": 350, "suv": 700, "borrowTip": 3, "fleetMax": 8 },
-  "dealer": { "forecourtM": 30, "car": { "hatch": 1, "saloon": 0.8, "taxi": 0.5, "pickup": 0.6, "suv": 0.4 }, "moto": { "kapcai": 1 } },
+  "vehicles": { "usedKapcai": 80, "hatch": 250, "pickup": 450, "taxi": 400, "saloon": 350, "suv": 700, "lorry": 220, "borrowTip": 3, "fleetMax": 8 },
+  "dealer": { "forecourtM": 30, "car": { "hatch": 1, "saloon": 0.8, "taxi": 0.5, "pickup": 0.6, "suv": 0.4, "lorry": 0.35 }, "moto": { "kapcai": 1 } },
   "home": { "roomPerDay": 3, "housePerDay": 5, "house": 1400, "roomParking": 1, "houseParking": 2, "doorM": 40, "graceDays": 3, "wakeHour": 7, "bedHour": 20, "bringBase": 4, "bringPerKm": 1 },
   "fines": { "redLight": 15, "oneWay": 10, "lateFactor": 2, "dueDays": 2, "redGrace": 1, "minSpeed": 2, "oneWayMetres": 20, "cooldown": 20 },
   "photo": { "landmark": 5, "artwork": 3, "setBonus": 20, "smallSetBonus": 10, "nightShots": 3, "rainShots": 2, "nightFrom": 19, "nightTo": 6, "rainFrom": 0.25, "frameDeg": 18, "nearM": 6 },
@@ -118,7 +124,7 @@
     "houseWeeksRentPaid": 3
   },
   "regulars": { "deliveries": 3, "days": 5, "fareFactor": 1.1, "retainer": 10, "maxOpen": 2, "fromMinM": 300, "fromMaxM": 1500, "tries": 8 },
-  "rental": { "kapcai": 1, "hatch": 2.5, "saloon": 2.5, "taxi": 2.5, "pickup": 3.5, "suv": 3.5, "wear": 0.03, "maxWear": 0.5, "maxListed": 2, "officeM": 30 },
+  "rental": { "kapcai": 1, "hatch": 2.5, "saloon": 2.5, "taxi": 2.5, "pickup": 3.5, "suv": 3.5, "lorry": 5, "wear": 0.03, "maxWear": 0.5, "maxListed": 2, "officeM": 30 },
   "night2": {
     "fares": { "delivery": { "base": 3, "perKm": 2.6 }, "taxi": { "base": 4, "perKm": 3.2 } },
     "tips": { "delivery": 0.4, "taxi": 0.3, "perCrash": 0.2, "par": { "seconds": 25, "metresPerSecond": 7 } },

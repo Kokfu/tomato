@@ -102,8 +102,8 @@ test('a courier round and a tour in hand each survive a reload beside the album 
 });
 
 test('the job kinds in one order everywhere: missions, save v2\'s job counts and the ledger', () => {
-  assert.deepEqual([...JOB_KINDS], ['delivery', 'taxi', 'ride', 'express', 'cargo', 'airport', 'sentral', 'courier', 'tour']);
-  assert.deepEqual(JOB_NAMES.filter((n) => n !== 'ferry'), [...JOB_KINDS], 'save v2 counts every job kind, in the same order (ferry is E9\'s)');
+  assert.deepEqual([...JOB_KINDS], ['delivery', 'taxi', 'ride', 'express', 'cargo', 'airport', 'sentral', 'courier', 'tour', 'freight']);
+  assert.deepEqual(JOB_NAMES.filter((n) => n !== 'ferry'), [...JOB_KINDS], 'save v2 counts every job kind, in the same order (ferry is E9\'s; E14 appended freight after it)');
   for (const k of [...JOB_KINDS, 'photo', 'trials'] as const) assert.ok((INCOME as readonly string[]).includes(k) && INCOME_LABEL[k], `${k} in the ledger`);
   assert.ok((SPENDING as readonly string[]).includes('trials'), 'trial entries are spending');
   const s = freshSave2();

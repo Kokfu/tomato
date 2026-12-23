@@ -27,13 +27,16 @@ const BOTTOMS = [0x1f2433, 0x17181c, 0x8d7b5c, 0x55585e, 0x3d5a80, 0x2a2c33, 0x6
 const SKINS = [0xc79a72, 0xb07a52, 0x95653f, 0xd9b08c, 0x7a5236, 0xbd8d68];
 
 /** Body style of each kind of src/life/traffic.ts (KIND order); the kapcai has its own builder. */
-const CAR_KINDS: VehicleKind[] = ['hatch', 'saloon', 'suv', 'hatch', 'saloon', 'pickup'];
+const CAR_KINDS: VehicleKind[] = ['hatch', 'saloon', 'suv', 'hatch', 'saloon', 'pickup', 'lorry'];
 const LAMP_RED = hex(0x9a100c), LAMP_CLEAR = hex(0xdfe3e6);
 /** N1-M7: the one plain paint of the generic taxi (ambient and parked alike). */
 export const TAXI_PAINT = 0xa8241c;
 /** N1-M7: what a wrecked body's paint turns toward (the damage tint). */
 export const SOOT = 0x2b2622;
-/** N1-M7: kinds that stand parked for the player to take, so they get a mesh on every preset. */
+/**
+ * N1-M7: kinds that stand parked for the player to take, so they get a mesh on every preset. (E14: not the lorry, which
+ * only the player owns: its mesh is built when one is first drawn parked, so a game without one pays nothing for it.)
+ */
 export const PARKED_KINDS: readonly number[] = [KIND.hatch, KIND.saloon, KIND.suv, KIND.kapcai, KIND.taxi, KIND.pickup];
 
 /** N1-M7: a vehicle standing parked (src/play/parked.ts), drawn with the traffic's meshes. */
@@ -422,6 +425,9 @@ export class LifeRender {
   private counts = new Array<number>(KINDS).fill(0);
   private maxVehicles: number;
   private maxWalkers: number;
+  private shadows: boolean;
+  /** E14: parked vehicles are drawn (a lazily built kind may be added). */
+  private parkedOn: boolean;
   private pools: THREE.MeshBasicMaterial;
   /** Triangles of one walker (after the bake). */
   walkerTriangles = 0;
@@ -432,17 +438,10 @@ export class LifeRender {
     this.group.name = 'life';
     const parked = budget.parked ?? 0;
     this.maxVehicles = budget.vehicles + 4 + parked; this.maxWalkers = budget.walkers + 4;
+    this.shadows = budget.shadows; this.parkedOn = parked > 0;
     for (let kind = 0; kind < KINDS; kind++) {
       if (!((budget.kinds[kind] ?? 0) > 0) && !(parked > 0 && PARKED_KINDS.includes(kind))) continue;
-      const g = vehicleGeometry(kind), a = new THREE.InstancedBufferAttribute(new Float32Array(this.maxVehicles * 4), 4);
-      a.setUsage(THREE.DynamicDrawUsage);
-      g.setAttribute('iPaint', a);
-      const mesh = new THREE.InstancedMesh(g, this.carMat, this.maxVehicles);
-      mesh.count = 0; mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.castShadow = budget.shadows; mesh.userData.noAO = true; mesh.name = `life-vehicles-${kind}`;
-      mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      if (kind === KIND.kapcai && budget.shadows) mesh.customDepthMaterial = this.depthMat = kapcaiDepthMaterial();
-      this.cars[kind] = mesh; this.paint[kind] = a;
-      this.group.add(mesh);
+      this.addKind(kind);
     }
     const n = this.maxVehicles + this.maxWalkers;
     this.blobs = new THREE.InstancedMesh(
@@ -463,6 +462,20 @@ export class LifeRender {
       this.view.setFromProjectionMatrix(this.viewM.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse));
       this.viewSet = true;
     };
+  }
+
+  /** One instanced mesh for a vehicle kind, in the shared vehicle material (no program of its own). */
+  private addKind(kind: number): THREE.InstancedMesh {
+    const g = vehicleGeometry(kind), a = new THREE.InstancedBufferAttribute(new Float32Array(this.maxVehicles * 4), 4);
+    a.setUsage(THREE.DynamicDrawUsage);
+    g.setAttribute('iPaint', a);
+    const mesh = new THREE.InstancedMesh(g, this.carMat, this.maxVehicles);
+    mesh.count = 0; mesh.frustumCulled = false; mesh.receiveShadow = true; mesh.castShadow = this.shadows; mesh.userData.noAO = true; mesh.name = `life-vehicles-${kind}`;
+    mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    if (kind === KIND.kapcai && this.shadows) mesh.customDepthMaterial = this.depthMat = kapcaiDepthMaterial();
+    this.cars[kind] = mesh; this.paint[kind] = a;
+    this.group.add(mesh);
+    return mesh;
   }
 
   /** P2: is a ball at (x, y, z) of radius r (plus the margin) in the last frame's view? */
@@ -536,7 +549,8 @@ export class LifeRender {
     }
     // N1-M7: the parked vehicles, in the same meshes (no lamps, no rider on a kapcai, paint dulled by damage)
     for (const v of parked) {
-      const mesh = this.cars[v.kind];
+      // (E14: the lorry's mesh is built the first time an owned lorry stands parked)
+      const mesh = this.cars[v.kind] ?? (v.kind === KIND.lorry && this.parkedOn ? this.addKind(v.kind) : null);
       if (!mesh || drawn >= this.maxVehicles) continue;
       drawn++;
       if (!this.seen(v.x, v.y + 1, v.z, SIZE[v.kind].half + 1, CULL_MARGIN)) continue;

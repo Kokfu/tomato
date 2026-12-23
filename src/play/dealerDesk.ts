@@ -11,6 +11,10 @@ import type { ServicePlace, ServicePlaces } from './services.ts';
 import type { Save2 } from './save2.ts';
 import type { DriveKind } from '../vehicle/VehiclePhysics.ts';
 import { DEALER_GROUPS, forecourtOf, notStockedAt, stockAt } from './dealer.ts';
+import { getFlags } from '../flags.ts';
+
+/** E14: the lorry is sold only with lorry freight on (`?freight=0`: the game before it). */
+const sold = (kind: DriveKind): boolean => kind !== 'lorry' || getFlags().freight;
 
 /** What the phone shows of the dealer the player stands at. */
 export interface DealerView {
@@ -131,7 +135,7 @@ export class DealerDesk {
     const summons = owed > 0 ? { owed: formatRM(owed), value: owed } : null;
     if (!p) return { place: null, title: 'Dealer', stock: [], missing: '', full, summons };
     const car = p.group === 'car_dealer';
-    const stock = stockAt(p).map((kind) => {
+    const stock = stockAt(p).filter(sold).map((kind) => {
       const value = buyPrice(kind), afford = money + 1e-9 >= value;
       return {
         kind, name: this.host.name(kind), price: formatRM(value), value, detail: this.host.detail(kind),
@@ -139,7 +143,7 @@ export class DealerDesk {
         why: summons ? `Pay your summons first (${summons.owed}).` : full ? 'Your garage is full.' : afford ? '' : `You have ${formatRM(money)}.`,
       };
     });
-    const gone = notStockedAt(p).map((k) => this.host.name(k).toLowerCase().replace('suv', 'SUV'));
+    const gone = notStockedAt(p).filter(sold).map((k) => this.host.name(k).toLowerCase().replace('suv', 'SUV'));
     return {
       place: describeService(p), title: car ? 'Car dealer' : 'Motorcycle dealer', stock, full, summons,
       missing: gone.length ? `Not in stock here: ${gone.join(', ')}. Other ${car ? 'car' : 'motorcycle'} dealers have ${gone.length > 1 ? 'them' : 'it'}.` : '',

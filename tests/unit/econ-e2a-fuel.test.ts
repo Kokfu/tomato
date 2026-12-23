@@ -163,7 +163,8 @@ test('fuel takes a modest share of what a minute of work pays (tools/dev/earn-ra
   near(fuelPerMinute('hatch', km), 0.18);
   near(fuelPerMinute('kapcai', km), 0.09);
   // (deliveries pay about RM 1.70 a minute: fuel is 5 to 12 % of it in every kind but the thirstiest)
-  for (const k of DRIVE_KINDS) assert.ok(fuelPerMinute(k, km) / 1.7 >= 0.05 && fuelPerMinute(k, km) / 1.7 <= 0.17, k);
+  // (E14: not the lorry, which does no deliveries: its fuel against a freight minute is in econ-e14-freight.test.ts)
+  for (const k of DRIVE_KINDS) if (k !== 'lorry') assert.ok(fuelPerMinute(k, km) / 1.7 >= 0.05 && fuelPerMinute(k, km) / 1.7 <= 0.17, k);
 });
 
 test('save v2 keeps each vehicle its own tank: owned, on hire, borrowed, bought, every kind, across a reload', () => {

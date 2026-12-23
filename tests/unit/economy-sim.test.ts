@@ -267,12 +267,12 @@ test("E8b, the balance pass: section 3's purchases come on the curve: a used kap
   within(path.stages.kapcai.gross, 2.5, 3, 'with the kapcai (the first hour), RM a minute');
 });
 
-test('E8b, a finding for the owner: no kind pays the later rate of the curve (RM 3.5-4 a minute by five hours), so the earnings by then stay short (measured 2026-12-12: RM 671 against 1,000-1,300, with repairs at 13 % of the pay)', () => {
+test('E8b, a finding for the owner: no kind before E14 pays the later rate of the curve (RM 3.5-4 a minute by five hours), so on E5a\'s path (no lorry) the earnings by then stay short (measured 2026-12-12: RM 671 against 1,000-1,300, with repairs at 13 % of the pay; E14\'s freight meets the curve: econ-e14-freight.test.ts)', () => {
   // (pinned at the measured values ±20 %, so a tuning edit shows here)
   const near = (got: number, want: number, what: string) => assert.ok(Math.abs(got / want - 1) <= 0.2, `${what}: ${got}, measured ${want}`);
   near(path.earned.hour5, 671, 'RM earned by five hours');
   near(path.earned.hour1, 126, 'RM earned in the first hour');
-  assert.ok(path.earned.hour5 < path.plan.hour5[0] * 0.75, 'if this fails, the curve is met: replace this finding with the curve');
+  assert.ok(path.earned.hour5 < path.plan.hour5[0] * 0.75, 'if this fails, the curve is met without the lorry: replace this finding with the curve');
 });
 
 // ---- E5b: the home on the same path ----------------------------------------------------------------------------------

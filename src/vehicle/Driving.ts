@@ -13,15 +13,18 @@ import { powerAt } from '../play/crash.ts';
 import { enginePull, fuelLevel, fuelText } from '../play/fuel.ts';
 import { STOCK, upgradedSpec } from '../play/workshop.ts';
 import { loadedSpec } from '../play/cargo.ts';
+import { lorryLoadedSpec } from '../play/freight.ts';
 import type { Upgrades } from '../play/workshop.ts';
 import { ChaseCamera } from './ChaseCamera.ts';
 
 /** Walking distance from the car body within which E gets in (metres). */
 export const ENTER_RANGE = 2.6;
 /** N1-M7: what each kind is called in the prompts. */
-export const KIND_NAME: Record<DriveKind, string> = { hatch: 'Car', kapcai: 'Kapcai', taxi: 'Taxi', pickup: 'Pickup', saloon: 'Saloon', suv: 'SUV' };
+export const KIND_NAME: Record<DriveKind, string> = { hatch: 'Car', kapcai: 'Kapcai', taxi: 'Taxi', pickup: 'Pickup', saloon: 'Saloon', suv: 'SUV', lorry: 'Lorry' };
 /** Street cars: the same names inside a sentence ("your car", "this SUV"). */
-export const KIND_WORD: Record<DriveKind, string> = { hatch: 'car', kapcai: 'kapcai', taxi: 'taxi', pickup: 'pickup', saloon: 'saloon', suv: 'SUV' };
+export const KIND_WORD: Record<DriveKind, string> = { hatch: 'car', kapcai: 'kapcai', taxi: 'taxi', pickup: 'pickup', saloon: 'saloon', suv: 'SUV', lorry: 'lorry' };
+/** E14: the chase camera's boom and pivot for the lorry: further back and higher, to see over its cab. */
+const LORRY_VIEW = { boom: 1.5, lift: 1.0 };
 /** The car must be slower than this to get out (m/s). */
 const EXIT_SPEED = 1.5;
 const WALL_ID = 'drivable-car';
@@ -156,6 +159,7 @@ export class Driving {
       for (const o of this.riders) next.root.add(o);
       this.model = next;
       this.kind = kind;
+      this.camera.fit(kind === 'lorry' ? LORRY_VIEW : null);
       this.prepare?.(next.root);
     }
     this.upgrades = upgrades;
@@ -172,18 +176,20 @@ export class Driving {
 
   /**
    * E4b: `units` of cargo go into the pickup's bed (0: it is empty again): the load is drawn in the bed and the engine
-   * and the brakes are scaled by it (cargo.ts `loadedSpec`, on top of the upgrades). Another kind carries none.
+   * and the brakes are scaled by it (cargo.ts `loadedSpec`, on top of the upgrades). E14: on a lorry `units` are pallets
+   * of freight on its deck (freight.ts `lorryLoadedSpec`). Another kind carries none.
    */
   setLoad(units: number): void {
-    const n = this.kind === 'pickup' ? Math.max(0, Math.round(units)) : 0;
+    const n = this.kind === 'pickup' || this.kind === 'lorry' ? Math.max(0, Math.round(units)) : 0;
     if (n === this.load) return;
     this.load = n;
     this.applyLoad();
   }
 
   private applyLoad(): void {
-    if (this.kind !== 'pickup') this.load = 0;
-    this.car.setSpec(loadedSpec(upgradedSpec(this.kind, this.upgrades), this.load));
+    if (this.kind !== 'pickup' && this.kind !== 'lorry') this.load = 0;
+    const spec = upgradedSpec(this.kind, this.upgrades);
+    this.car.setSpec(this.kind === 'lorry' ? lorryLoadedSpec(spec, this.load) : loadedSpec(spec, this.load));
     this.model.setLoad(this.load);
   }
 

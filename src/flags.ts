@@ -94,11 +94,13 @@ export interface Flags {
   readonly regulars: boolean;
   /** E8b: renting out an owned vehicle at a mapped car rental office: it earns each game day and comes back worn. */
   readonly rental: boolean;
+  /** E14: lorry freight: the lorry sold at car dealers, and hauls from the port roads, yards and factories in it. */
+  readonly freight: boolean;
   readonly lab: boolean;
 }
 
 /** The economy systems that `?econ=0` turns off together. */
-export const ECON_SYSTEMS = ['services', 'hire', 'fuel', 'workshops', 'paint', 'ride', 'rating', 'hotspots', 'express', 'cargo', 'dealer', 'home', 'airportJobs', 'sentral', 'courier', 'photo', 'tour', 'trials', 'events', 'durian', 'fines', 'ferry', 'clothes', 'regulars', 'rental'] as const;
+export const ECON_SYSTEMS = ['services', 'hire', 'fuel', 'workshops', 'paint', 'ride', 'rating', 'hotspots', 'express', 'cargo', 'dealer', 'home', 'airportJobs', 'sentral', 'courier', 'photo', 'tour', 'trials', 'events', 'durian', 'fines', 'ferry', 'clothes', 'regulars', 'rental', 'freight'] as const;
 
 /** Flags that ?lab=1 switches on. Add a name here only when the owner approves it for the preview. */
 export const LAB_FLAGS = ['v9', 'ux1', 'c1', 'char', 'm5', 'life', 'm7', 'roads', 'signals', 'inferredSignals', 'icons', 'places', 'nightlight', 'malls', 'saradise', 'airport', 'airportfix', 'carfix', 'springfix', 'sarafix', 'heights', 'canopy', 'realmap', 'streetfix', 'shoprows', 'bwkerb', 'signs', 'verges', 'medians', 'aprons', 'kampung', 'trees', 'leaves', 'econ', ...ECON_SYSTEMS] as const;

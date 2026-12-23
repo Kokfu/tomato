@@ -21,6 +21,9 @@ test.describe('E9 tambang river ferry', () => {
 
     // 1. on foot at Batu Jetty: the moored tambang, its prompt and the controls line; the jetty says what it is for
     const from = jetty('Batu Jetty');
+    // (a new game starts 14 m from Batu Jetty: the hint is for walking up to a jetty, so first step out of its range)
+    await k3d(page, (k) => k.player.teleport(185, -100));
+    await frames(page, 30);
     await atJetty(page, from);
     await frames(page, 10);
     await expect(page.locator('#car-prompt')).toBeVisible();

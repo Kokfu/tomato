@@ -16,9 +16,9 @@ import { KIND, SIZE } from '../life/traffic.ts';
 import type { DriveKind } from '../vehicle/VehiclePhysics.ts';
 
 /** Kinds that stand parked, as traffic kinds (src/life/traffic.ts). */
-export const DRIVE_TO_KIND: Record<DriveKind, number> = { hatch: KIND.hatch, kapcai: KIND.kapcai, taxi: KIND.taxi, pickup: KIND.pickup, saloon: KIND.saloon, suv: KIND.suv };
+export const DRIVE_TO_KIND: Record<DriveKind, number> = { hatch: KIND.hatch, kapcai: KIND.kapcai, taxi: KIND.taxi, pickup: KIND.pickup, saloon: KIND.saloon, suv: KIND.suv, lorry: KIND.lorry };
 /** Street cars: the drivable kind of each traffic kind (KIND order); every traffic kind can be driven. */
-export const KIND_TO_DRIVE: readonly DriveKind[] = ['hatch', 'saloon', 'suv', 'kapcai', 'taxi', 'pickup'];
+export const KIND_TO_DRIVE: readonly DriveKind[] = ['hatch', 'saloon', 'suv', 'kapcai', 'taxi', 'pickup', 'lorry'];
 
 export interface Spot {
   /** Stable name: chunk, road (its index in the chunk) and place along it. */

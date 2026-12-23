@@ -164,8 +164,10 @@ test('measured: a tier-1 engine cuts 0-50 km/h by its factor (within 2.5 %; tier
       const up = zeroTo(upgradedSpec(k, { engine: t, brakes: 0, tyres: 0 }), 50), f = U.effect.engine[t - 1];
       const gain = base / up;
       // (the rolling resistance does not grow with the engine, and the top speed rises with it, so the measured gain is a
-      // little above the factor: 1.3-1.7 % at tier 1, up to 4.6 % at tier 3)
-      assert.ok(gain >= f - 0.005 && gain <= f * (t === 1 ? 1.025 : 1.05), `${k} tier ${t}: 0-50 ${base.toFixed(3)} s -> ${up.toFixed(3)} s, x${gain.toFixed(3)} for factor ${f}`);
+      // little above the factor: 1.3-1.7 % at tier 1, up to 4.6 % at tier 3; E14: on the lorry, whose resistances take a
+      // larger part of a smaller pull and whose 50 km/h is nearer its top speed, 3.6 % at tier 1, 10 % at tier 3)
+      const over = k === 'lorry' ? (t === 1 ? 1.045 : 1.12) : t === 1 ? 1.025 : 1.05;
+      assert.ok(gain >= f - 0.005 && gain <= f * over, `${k} tier ${t}: 0-50 ${base.toFixed(3)} s -> ${up.toFixed(3)} s, x${gain.toFixed(3)} for factor ${f}`);
     }
     const v0 = topSpeed(VEHICLE_SPECS[k]), v3 = topSpeed(upgradedSpec(k, { engine: 3, brakes: 0, tyres: 0 }));
     assert.ok(v3 > v0 + 0.5, `${k}: top speed ${v0.toFixed(1)} -> ${v3.toFixed(1)} m/s`);

@@ -13,7 +13,7 @@ import { ENV } from '../world/env.ts';
 import { SIGNAL_TIMING, inferredSignalsEnabled, signalsEnabled } from '../world/signalsFlag.ts';
 import type { SignalsFile } from '../world/signalsFlag.ts';
 import { nearestDrivable } from '../vehicle/RoadQuery.ts';
-import { Traffic, rng, SIZE } from './traffic.ts';
+import { Traffic, bodyCircles, rng, SIZE } from './traffic.ts';
 import type { FillOptions, Obstacle } from './traffic.ts';
 import { Walkers } from './walkers.ts';
 import type { WalkOptions, Walker } from './walkers.ts';
@@ -57,7 +57,7 @@ export interface LifeHost {
 export interface PlayerState {
   x: number; z: number; vx: number; vz: number; driving: boolean;
   /** The player's car, wherever it stands (null until it has been placed). */
-  car: { x: number; z: number; heading: number } | null;
+  car: { x: number; z: number; heading: number; spec: { halfLen: number } } | null;
 }
 
 const WALLS = 3;
@@ -249,7 +249,7 @@ export class Life {
       const smoke = this.host.world.smoke;
       const fill: FillOptions = { want: Math.round(b.vehicles * (1 - 0.45 * night) * (1 - 0.25 * smoke) * this.crowd), rMin: b.vMin, rMax: b.vMax, far: b.vFar, kinds: b.kinds, tints: PAINTS.length };
       const walk: WalkOptions = { want: Math.round(b.walkers * (1 - 0.5 * night) * (1 - 0.6 * rain) * (1 - 0.55 * smoke) * this.crowd), rMin: b.wMin, rMax: b.wMax, far: b.wFar };
-      // what the traffic brakes for: the player (the car as two circles) and every walker
+      // what the traffic brakes for: the player (the car as circles along it) and every walker
       const obs = this.obstacles;
       let n = 0;
       const put = (x: number, z: number, rad: number, vx: number, vz: number) => {
@@ -259,8 +259,7 @@ export class Life {
       if (!player.driving) put(player.x, player.z, 0.5, player.vx, player.vz);
       if (player.car) {
         const car = player.car, hx = Math.sin(car.heading), hz = Math.cos(car.heading), vx = player.driving ? player.vx : 0, vz = player.driving ? player.vz : 0;
-        put(car.x + hx, car.z + hz, 1.0, vx, vz);
-        put(car.x - hx, car.z - hz, 1.0, vx, vz);
+        for (const a of bodyCircles(car.spec.halfLen)) put(car.x + hx * a, car.z + hz * a, 1.0, vx, vz);
       }
       for (const p of w.list) put(p.x, p.z, 0.3, Math.sin(p.heading) * p.v, Math.cos(p.heading) * p.v);
       for (const p of this.queue) put(p.x, p.z, 0.3, 0, 0);
