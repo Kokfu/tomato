@@ -12,6 +12,8 @@ import { CHUNK_SIZE, QUANT } from '../world/config.ts';
 import { ROAD_TYPES } from '../world/types.ts';
 import type { ChunkData, RoadData } from '../world/types.ts';
 import { ARCADE_DEPTH, edgeOutward } from '../world/arch/frontage.ts';
+import { DODGE, along, inTheWay, outOfBody, waysOut } from './dodge.ts';
+import type { Dodge, Threat } from './dodge.ts';
 
 export interface WalkerHost {
   /** Loaded chunk data, or undefined. */
@@ -48,6 +50,8 @@ export interface Walker {
   look: number;
   height: number;
   dead: boolean;
+  /** N3-M4: out of its route, for the player's vehicle or a horn (dodge.ts). */
+  dodge?: Dodge | null;
 }
 
 export interface WalkOptions {
@@ -78,6 +82,13 @@ function longestRun(ok: boolean[]): [number, number] | null {
   return best;
 }
 
+/** Turn a walker toward a bearing at TURN rad/s; returns what is left to turn. */
+function turnTo(w: Walker, target: number, dt: number): number {
+  const dy = Math.atan2(Math.sin(target - w.heading), Math.cos(target - w.heading)), by = Math.max(-TURN * dt, Math.min(TURN * dt, dy));
+  w.heading += by;
+  return dy - by;
+}
+
 export class Walkers {
   readonly host: WalkerHost;
   readonly list: Walker[] = [];
@@ -87,6 +98,8 @@ export class Walkers {
   built = 0;
   private frame = 0;
   private lists = new WeakMap<ChunkData, ChunkLists>();
+  /** N3-M4 (flag `dodge`, set by Life): walkers make way for the player's vehicle and look round at its horn. */
+  dodging = false;
 
   constructor(host: WalkerHost, rand: () => number) { this.host = host; this.rand = rand; }
 
@@ -228,14 +241,98 @@ export class Walkers {
     return Math.atan2((p[i * 2] - p[i * 2 - 2]) * w.dir, (p[i * 2 + 1] - p[i * 2 - 1]) * w.dir);
   }
 
-  /** Advance by dt seconds. (px, pz) is the player: a walker waits rather than walk into them. */
-  update(dt: number, fx: number, fz: number, o: WalkOptions, px: number, pz: number, fresh = false): void {
+  // ---- N3-M4: making way for the player's vehicle (dodge.ts) -------------------------------------------------------
+
+  /** Whether a walker at (x, z), feet near height y, can go to (x + ox, z + oz) in a straight line and stand there. */
+  private open(x: number, z: number, y: number, ox: number, oz: number): boolean {
+    const n = Math.max(1, Math.ceil(Math.hypot(ox, oz) / 1.2));
+    for (let i = 1; i <= n; i++) {
+      const qx = x + (ox * i) / n, qz = z + (oz * i) / n;
+      if (!this.host.clear(qx, qz, this.host.ground(qx, qz, y + 0.4) + 0.6)) return false;
+    }
+    return true;
+  }
+
+  /** The walker's dodge, begun where it stands (looking at (lx, lz)) if it has none yet. */
+  private begin(w: Walker, lx: number, lz: number): Dodge {
+    const d = (w.dodge ??= { ox: 0, oz: 0, tx: 0, tz: 0, run: false, hold: 0, retry: 0, lx, lz, back: false, face: w.heading });
+    d.lx = lx; d.lz = lz;
+    return d;
+  }
+
+  /** Send the walker to the first of `ways` (offsets from where it is) it can get to. */
+  private flee(w: Walker, d: Dodge, ways: [number, number][]): void {
+    const way = ways.find(([ox, oz]) => this.open(w.x, w.z, w.y, ox, oz));
+    if (way) { d.tx = d.ox + way[0]; d.tz = d.oz + way[1]; }
+  }
+
+  /** Notice the vehicle: begin or carry on a dodge while it comes at the walker. */
+  private notice(w: Walker, t: Threat, dt: number): void {
+    const way = inTheWay(w.x, w.z, t);
+    if (!way) return;
+    const d = this.begin(w, t.x, t.z), start = d.hold <= 0 || d.back;
+    d.run ||= way.run; d.back = false;
+    d.hold = d.run ? DODGE.holdFast : DODGE.hold;
+    if ((d.retry -= dt) > 0 && !start) return;
+    d.retry = DODGE.retry;
+    this.flee(w, d, waysOut(way.left, way.half, d.run, way.ux, way.uz));
+  }
+
+  /** One step of a dodge: out, a look at the vehicle, and back to the route. */
+  private dodgeStep(w: Walker, d: Dodge, dt: number, t: Threat | null, turn: boolean): void {
+    let gx = d.tx - d.ox, gz = d.tz - d.oz, far = Math.hypot(gx, gz);
+    if (far < 0.04 && !d.back) {
+      if (d.hold > 0) d.hold -= dt;
+      else { d.back = true; d.run = false; d.tx = d.tz = 0; gx = -d.ox; gz = -d.oz; far = Math.hypot(gx, gz); }
+    }
+    if (d.back && far < 0.04) {
+      // on the route again: a walker walks on, a standing figure turns back to what it was doing
+      w.v = 0;
+      if (!w.stand || Math.abs(turnTo(w, d.face, dt)) < 0.05) { w.dodge = null; this.at(w, w.s); }
+      return;
+    }
+    const top = d.run ? DODGE.run : d.back ? 1.2 : DODGE.step;
+    let v = far < 0.04 ? 0 : Math.min(top, w.v + DODGE.accel * dt, Math.sqrt(2 * DODGE.accel * far) + 0.05);
+    // (the way back waits while the vehicle stands on it)
+    if (d.back && t && outOfBody(w.x + (gx / far) * 0.5, w.z + (gz / far) * 0.5, t)) v = 0;
+    const step = Math.min(far, v * dt);
+    if (step > 0) { d.ox += (gx / far) * step; d.oz += (gz / far) * step; w.phase = (w.phase + step / (d.run ? STRIDE * 1.5 : STRIDE)) % 1; }
+    w.v = v;
+    // (it faces the way it goes, turning faster when it runs; standing, it looks at the vehicle)
+    turnTo(w, v > 0.1 ? Math.atan2(gx, gz) : Math.atan2((t?.x ?? d.lx) - w.x, (t?.z ?? d.lz) - w.z), dt * (d.run ? 3 : 1.8));
+    this.at(w, w.s); w.x += d.ox; w.z += d.oz;
+    if (t) this.clearOf(w, t);
+    if (turn || d.run) w.gy = this.host.ground(w.x, w.z, w.y + 0.4);
+    w.y += (w.gy - w.y) * Math.min(1, dt * 14);
+  }
+
+  /** Never inside the vehicle's body: moved to its nearest free side at once, whatever the walker was doing. */
+  private clearOf(w: Walker, t: Threat): void {
+    const way = outOfBody(w.x, w.z, t)?.find(([ox, oz]) => {
+      const x = w.x + ox, z = w.z + oz;
+      return this.host.clear(x, z, this.host.ground(x, z, w.y + 0.4) + 0.6);
+    });
+    if (!way) return;
+    const d = this.begin(w, t.x, t.z);
+    d.ox += way[0]; d.oz += way[1]; w.x += way[0]; w.z += way[1];
+    d.tx = d.ox; d.tz = d.oz; d.back = false; d.retry = 0;
+    d.hold = Math.max(d.hold, DODGE.hold);
+  }
+
+  /**
+   * Advance by dt seconds. (px, pz) is the player: a walker waits rather than walk into them. N3-M4: `car` is the
+   * player's vehicle: with `dodging` on, walkers make way for it.
+   */
+  update(dt: number, fx: number, fz: number, o: WalkOptions, px: number, pz: number, fresh = false, car: Threat | null = null): void {
+    if (!this.dodging) car = null;
     const h = this.host, list = this.list;
     this.frame++;
     for (const w of list) {
       // (whether it is still wanted, and the ground under a standing figure, are looked at every eighth frame, in turn)
       const turn = ((this.frame + w.id) & 7) === 0;
       if (turn && (Math.hypot(w.x - fx, w.z - fz) > o.far || !h.chunk(Math.floor(w.x / CHUNK_SIZE), Math.floor(w.z / CHUNK_SIZE)))) { w.dead = true; continue; }
+      if (car && Math.abs(w.x - car.x) + Math.abs(w.z - car.z) < 120) { this.notice(w, car, dt); if (!w.dodge) this.clearOf(w, car); }
+      if (w.dodge) { this.dodgeStep(w, w.dodge, dt, car, turn); continue; }
       if (w.stand) { if (turn) w.y = w.gy = h.ground(w.x, w.z, w.y + 0.4); continue; }
       let want = w.pace;
       const end = w.dir > 0 ? w.len - w.s : w.s;
@@ -248,6 +345,11 @@ export class Walkers {
         want = Math.min(want, Math.sqrt(2 * ACCEL * end) + 0.05);
         const ox = px - w.x, oz = pz - w.z;
         if (ox * ox + oz * oz < 1.3 && ox * Math.sin(w.heading) + oz * Math.cos(w.heading) > 0) want = 0;
+        // N3-M4: the player's vehicle stands across the way: turn round rather than walk into its side
+        if (car && Math.abs(car.x - w.x) + Math.abs(car.z - w.z) < 8) {
+          const to = this.dirAt(w);
+          if (outOfBody(w.x + Math.sin(to) * 0.8, w.z + Math.cos(to) * 0.8, car)) { want = 0; if (w.v < 0.1) { w.wait = 0.8; w.dir = -w.dir as 1 | -1; } }
+        }
       }
       w.v += Math.max(-ACCEL * dt, Math.min(ACCEL * dt, want - w.v));
       if (w.v > 0.02 && w.wait <= 0) {
@@ -271,12 +373,23 @@ export class Walkers {
 
   /**
    * N1-M7: a horn sounds at (x, z) from something facing (hx, hz): walkers within 10 m ahead of it stop for a moment.
-   * Returns how many did.
+   * Returns how many did. N3-M4 (`dodging`): they look round at it, standing figures too, up to 14 m ahead, and those in
+   * front of a vehicle `halfWid` wide step out of its way, also when it stands still.
    */
-  startle(x: number, z: number, hx: number, hz: number): number {
+  startle(x: number, z: number, hx: number, hz: number, halfWid = 0.9): number {
     let n = 0;
     for (const w of this.list) {
       const dx = w.x - x, dz = w.z - z, d = Math.hypot(dx, dz);
+      if (this.dodging) {
+        if (d > DODGE.horn || d < 0.2 || (dx * hx + dz * hz) / d < 0.3) continue;
+        n++;
+        const g = this.begin(w, x, z), { left } = along(w.x, w.z, x, z, hx, hz);
+        if (g.run) continue; // (already running)
+        if (g.back || g.hold <= 0) { g.tx = g.ox; g.tz = g.oz; }
+        g.back = false; g.hold = Math.max(g.hold, DODGE.look);
+        if (Math.abs(left) < halfWid + DODGE.near) this.flee(w, g, waysOut(left, halfWid, false, hx, hz));
+        continue;
+      }
       if (w.stand || d > 10 || d < 0.2 || (dx * hx + dz * hz) / d < 0.3) continue;
       w.wait = Math.max(w.wait, 1.4);
       n++;

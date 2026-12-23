@@ -1664,7 +1664,7 @@ export class Play {
     const d = this.host.driving, car = d.car, life = this.host.life;
     const hx = Math.sin(car.heading), hz = Math.cos(car.heading);
     life?.traffic?.honk(car.x, car.z, hx, hz);
-    life?.walkers?.startle(car.x, car.z, hx, hz);
+    life?.walkers?.startle(car.x, car.z, hx, hz, car.spec.halfWid);
   }
 
   // ---- jobs -------------------------------------------------------------------------------------------------------
