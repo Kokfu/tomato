@@ -784,15 +784,47 @@ on E, 10.0 / 8.0 on C. None of the four routes drives through Saradise, so this 
 elsewhere; what it costs at Saradise itself is the triangle budget above (at most +5.2 % in a chunk, draw calls flat).
 Table: `perf-phone-25/AB-RESULTS.md`; raw JSON moved to `D:/Projects/tomato-tmp/sf4-phone-25-json/`.
 
+## R4-3. The shared parked car, second try (`carfix` v2; built 2026-12-13, finished 2026-12-24)
+
+Notes, verdict, budget and sheets: `cars/NOTES.md`, `cars/BLIND-VERDICT.md`, `cars/budget.json`, `cars/{dh,dl,ph,pl}/`,
+`cars/merged/`. On by default; `?carfix=0` is the old car. The session that built it hit its usage limit on 2026-12-13 with
+the work uncommitted; it was committed as found (2d31991e), checked and finished on 2026-12-24.
+
+- **Blind verdict: new 18, old 2, tie 12**, decoded again from the judge's own rows. After the judged sheets only comments
+  and the default changed; the views were re-shot from the merged build and look the same.
+- **Budget:** the car alone at most +5.0 % (Low) and +10.2 % (High) in a chunk, meshes flat. **Over budget as a sum:** the
+  airport chunk `-2_30` is +16.0 % on Low and +20.9 % on High over `night/city-realism-2`, with `airportfix` and the cars
+  together.
+- **Merge:** `night/city-realism-2` (685b08f7) merged in as 731f479a, no conflicts.
+- **Verification** (merged branch; Edge, Vulkan): typecheck; unit tests 1022 of 1022; production builds; e2e 26 of 26:
+  `district`, `m5-india`, `m5-padungan`, `landmarks`, `opmode`, `shader-prep`, `m5-waterfront`, `street-cars`, `gps` on
+  desktop-1920 and `touch-lowprep` on mobile-390. The full suite was not run.
+- **Bench** against a build of `night/city-realism-2`: no clear CPU cost.
+
+  | Medium, 1080p, mean of 4 runs, base -> this branch | A Jalan China, standing | B Jalan China lane | K airport kerb | S Saradise |
+  |---|---|---|---|---|
+  | own work, ms a frame | 3.58 -> 3.35 | 3.93 -> 4.17 | 1.88 -> 1.76 | 2.22 -> 2.09 |
+  | average draw calls | 265 -> 265 | 266 -> 265 | 119 -> 120 | 164 -> 166 |
+  | peak triangles, thousand | 1171 -> 1171 | 1339 -> 1342 | 344 -> 381 (+10.8 %) | 558 -> 586 (+5.1 %) |
+
+  Two alternating pairs (base, new, new, base), two runs each (one cold, one warm), `drive-bench.ts --scenarios=A,B,K,S --runs=2`,
+  under the bench lock over Remote Desktop, GTX 1650. **No clear cost on the CPU side:** single runs of one build differ by more
+  than the means do (B's rise is one run at 5.69 ms). Frame times are capped there and are not reported, so a GPU cost would
+  show only as triangles. Raw: `D:/Projects/tomato-builds/bench-out/sf4/`.
+- **Phone** (`perf-phone-26/`): the run stopped in its fourth arm. No cost seen; a full run of routes G and K is owed.
+- **What still reads wrong:** simple boxes with no mirrors or handles, rows too uniform (no pickups or vans), eight-sided
+  wheels close by.
+- The changed `docs/screenshots/gps/*.png` of the earlier session are left uncommitted for the owner to decide.
+
 ## Round 4: state and flags awaiting the owner's approval
 
 | Flag | Default | State |
 |---|---|---|
 | `airportfix` | on | merged from Astra's pass; chunk `-2_30` +10.4 %; phone A/B: no measurable change (`perf-phone-23/`) |
-| `carfix` | **off** | not preferred blind (7 : 8 : 13); `?carfix=1`; a second try is priority 3 |
+| `carfix` | on | second revision: blind 18 : 2 : 12; at most +5.0 % (Low), +10.2 % (High) in a chunk; phone run incomplete, G and K owed |
 | `springfix` | on | blind 8 : 0 : 8, budgets met; phone A/B: no measurable change (`perf-phone-24/`) |
 | `sarafix` | on | blind 16 : 0 : 4, budgets met (at most +5.2 % in a chunk); phone A/B: no measurable change (`perf-phone-25/`) |
 
 Commits (local, not pushed, not merged): ba3feb38 merge, cf233ffe `carfix` off, 271a183d tools read `K3D_CHANNEL`,
-a48d9cca `springfix`, 4cb2064c `sarafix`. Next in order: the phone A/Bs of `springfix` and `sarafix`; priority 3 (`carfix` v2);
-priority 4 (verges, aprons, ground); 5 signs; 6 trees; 7 and 8 the places.
+a48d9cca `springfix`, 4cb2064c `sarafix`. 2d31991e `carfix` v2, 731f479a merge of
+`night/city-realism-2`. Next in order, none started: priority 4 (verges, aprons, ground); 5 signs; 6 trees; 7 and 8 the places.

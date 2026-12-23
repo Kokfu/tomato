@@ -1,10 +1,11 @@
 // Triangles and meshes of named chunks in the running game (the stable per-place measure; view totals vary run to run).
 // Usage: node tools/dev/chunk-tris.mts <url> <x,z;x,z;...> <key,key,...> [--quality=medium]
 import { chromium } from '@playwright/test';
+import { angleArg } from './browserChannel.ts';
 
 const [url, spots, keys, ...rest] = process.argv.slice(2);
 const quality = rest.find((a) => a.startsWith('--quality='))?.slice(10) ?? 'medium';
-const browser = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge', args: [angleArg(), '--enable-gpu', '--ignore-gpu-blocklist'] });
 const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
 await ctx.addInitScript(() => { try { if (!localStorage.getItem('k3d.character')) localStorage.setItem('k3d.character', 'man'); } catch { /* ignore */ } });
 const page = await ctx.newPage();

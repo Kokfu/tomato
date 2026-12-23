@@ -12,6 +12,7 @@
 //           `redFor` s at the shot; probe logs the vehicles within r m and why the stopped ones stopped)
 import { chromium } from '@playwright/test';
 import { mkdirSync, readFileSync } from 'node:fs';
+import { angleArg } from './browserChannel.ts';
 
 const [outDir, viewsJson, ...rest] = process.argv.slice(2);
 const opt = (k: string, d: string) => rest.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d; // N3-M2: keep any '=' in the value (a --url with ?flag=0 lost its '=0')
@@ -41,7 +42,7 @@ mkdirSync(outDir, { recursive: true });
 // P0: --cdp=http://localhost:9222 shoots on an already-running Chrome (the real phone over adb: `adb reverse` for the
 // preview port, `adb forward tcp:9222 localabstract:chrome_devtools_remote`), in a new tab that is closed at the end.
 const cdp = opt('cdp', '');
-const browser = cdp ? await chromium.connectOverCDP(cdp) : await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = cdp ? await chromium.connectOverCDP(cdp) : await chromium.launch({ channel: process.env.K3D_CHANNEL === 'chromium' ? undefined : process.env.K3D_CHANNEL ?? 'msedge', args: [angleArg(), '--enable-gpu', '--ignore-gpu-blocklist'] });
 const ctx = cdp ? browser.contexts()[0] : await browser.newContext({ viewport: { width: w, height: h }, hasTouch: mobile, isMobile: mobile, deviceScaleFactor: mobile ? 2 : 1 });
 const page = await ctx.newPage();
 const host = new URL(url).host;

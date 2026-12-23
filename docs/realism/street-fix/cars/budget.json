@@ -1,0 +1,359 @@
+{
+ "note": "Triangles and meshes per chunk, tools/dev/chunk-tris.mts, 2026-12-24, merged branch (Edge, Vulkan). base = night/city-realism-2 at 685b08f7; oldCar = this branch with ?carfix=0; newCar = this branch by default.",
+ "low": {
+  "-1_-1": {
+   "base": {
+    "tris": 46350,
+    "meshes": 18
+   },
+   "oldCar": {
+    "tris": 46350,
+    "meshes": 18
+   },
+   "newCar": {
+    "tris": 46758,
+    "meshes": 18
+   },
+   "carPct": 0.9,
+   "vsBasePct": 0.9
+  },
+  "5_9": {
+   "base": {
+    "tris": 53537,
+    "meshes": 15
+   },
+   "oldCar": {
+    "tris": 56550,
+    "meshes": 15
+   },
+   "newCar": {
+    "tris": 58902,
+    "meshes": 15
+   },
+   "carPct": 4.2,
+   "vsBasePct": 10
+  },
+  "5_10": {
+   "base": {
+    "tris": 38920,
+    "meshes": 14
+   },
+   "oldCar": {
+    "tris": 38920,
+    "meshes": 14
+   },
+   "newCar": {
+    "tris": 39208,
+    "meshes": 14
+   },
+   "carPct": 0.7,
+   "vsBasePct": 0.7
+  },
+  "5_23": {
+   "base": {
+    "tris": 21430,
+    "meshes": 14
+   },
+   "oldCar": {
+    "tris": 21534,
+    "meshes": 14
+   },
+   "newCar": {
+    "tris": 21594,
+    "meshes": 14
+   },
+   "carPct": 0.3,
+   "vsBasePct": 0.8
+  },
+  "6_22": {
+   "base": {
+    "tris": 41972,
+    "meshes": 15
+   },
+   "oldCar": {
+    "tris": 42327,
+    "meshes": 15
+   },
+   "newCar": {
+    "tris": 42927,
+    "meshes": 15
+   },
+   "carPct": 1.4,
+   "vsBasePct": 2.3
+  },
+  "6_23": {
+   "base": {
+    "tris": 54302,
+    "meshes": 15
+   },
+   "oldCar": {
+    "tris": 57115,
+    "meshes": 15
+   },
+   "newCar": {
+    "tris": 57655,
+    "meshes": 15
+   },
+   "carPct": 0.9,
+   "vsBasePct": 6.2
+  },
+  "7_22": {
+   "base": {
+    "tris": 59794,
+    "meshes": 15
+   },
+   "oldCar": {
+    "tris": 61693,
+    "meshes": 15
+   },
+   "newCar": {
+    "tris": 63337,
+    "meshes": 15
+   },
+   "carPct": 2.7,
+   "vsBasePct": 5.9
+  },
+  "7_23": {
+   "base": {
+    "tris": 57577,
+    "meshes": 15
+   },
+   "oldCar": {
+    "tris": 58830,
+    "meshes": 15
+   },
+   "newCar": {
+    "tris": 60186,
+    "meshes": 15
+   },
+   "carPct": 2.3,
+   "vsBasePct": 4.5
+  },
+  "-1_30": {
+   "base": {
+    "tris": 18986,
+    "meshes": 16
+   },
+   "oldCar": {
+    "tris": 18986,
+    "meshes": 16
+   },
+   "newCar": {
+    "tris": 19358,
+    "meshes": 16
+   },
+   "carPct": 2,
+   "vsBasePct": 2
+  },
+  "-2_29": {
+   "base": {
+    "tris": 17853,
+    "meshes": 13
+   },
+   "oldCar": {
+    "tris": 17853,
+    "meshes": 13
+   },
+   "newCar": {
+    "tris": 17925,
+    "meshes": 13
+   },
+   "carPct": 0.4,
+   "vsBasePct": 0.4
+  },
+  "-2_30": {
+   "base": {
+    "tris": 73132,
+    "meshes": 18
+   },
+   "oldCar": {
+    "tris": 80758,
+    "meshes": 18
+   },
+   "newCar": {
+    "tris": 84822,
+    "meshes": 18
+   },
+   "carPct": 5,
+   "vsBasePct": 16
+  }
+ },
+ "high": {
+  "-1_-1": {
+   "base": {
+    "tris": 56500,
+    "meshes": 23
+   },
+   "oldCar": {
+    "tris": 56500,
+    "meshes": 23
+   },
+   "newCar": {
+    "tris": 57384,
+    "meshes": 23
+   },
+   "carPct": 1.6,
+   "vsBasePct": 1.6
+  },
+  "5_9": {
+   "base": {
+    "tris": 72087,
+    "meshes": 22
+   },
+   "oldCar": {
+    "tris": 75391,
+    "meshes": 22
+   },
+   "newCar": {
+    "tris": 80499,
+    "meshes": 22
+   },
+   "carPct": 6.8,
+   "vsBasePct": 11.7
+  },
+  "5_10": {
+   "base": {
+    "tris": 61138,
+    "meshes": 21
+   },
+   "oldCar": {
+    "tris": 61138,
+    "meshes": 21
+   },
+   "newCar": {
+    "tris": 61762,
+    "meshes": 21
+   },
+   "carPct": 1,
+   "vsBasePct": 1
+  },
+  "5_23": {
+   "base": {
+    "tris": 35562,
+    "meshes": 21
+   },
+   "oldCar": {
+    "tris": 35672,
+    "meshes": 21
+   },
+   "newCar": {
+    "tris": 35796,
+    "meshes": 21
+   },
+   "carPct": 0.3,
+   "vsBasePct": 0.7
+  },
+  "6_22": {
+   "base": {
+    "tris": 64599,
+    "meshes": 22
+   },
+   "oldCar": {
+    "tris": 64954,
+    "meshes": 22
+   },
+   "newCar": {
+    "tris": 66254,
+    "meshes": 22
+   },
+   "carPct": 2,
+   "vsBasePct": 2.6
+  },
+  "6_23": {
+   "base": {
+    "tris": 73263,
+    "meshes": 22
+   },
+   "oldCar": {
+    "tris": 76076,
+    "meshes": 22
+   },
+   "newCar": {
+    "tris": 77246,
+    "meshes": 22
+   },
+   "carPct": 1.5,
+   "vsBasePct": 5.4
+  },
+  "7_22": {
+   "base": {
+    "tris": 86064,
+    "meshes": 22
+   },
+   "oldCar": {
+    "tris": 87963,
+    "meshes": 22
+   },
+   "newCar": {
+    "tris": 91525,
+    "meshes": 22
+   },
+   "carPct": 4,
+   "vsBasePct": 6.3
+  },
+  "7_23": {
+   "base": {
+    "tris": 72848,
+    "meshes": 22
+   },
+   "oldCar": {
+    "tris": 74101,
+    "meshes": 22
+   },
+   "newCar": {
+    "tris": 77039,
+    "meshes": 22
+   },
+   "carPct": 4,
+   "vsBasePct": 5.8
+  },
+  "-1_30": {
+   "base": {
+    "tris": 25096,
+    "meshes": 20
+   },
+   "oldCar": {
+    "tris": 25096,
+    "meshes": 20
+   },
+   "newCar": {
+    "tris": 25902,
+    "meshes": 20
+   },
+   "carPct": 3.2,
+   "vsBasePct": 3.2
+  },
+  "-2_29": {
+   "base": {
+    "tris": 34175,
+    "meshes": 20
+   },
+   "oldCar": {
+    "tris": 34181,
+    "meshes": 20
+   },
+   "newCar": {
+    "tris": 34331,
+    "meshes": 20
+   },
+   "carPct": 0.4,
+   "vsBasePct": 0.5
+  },
+  "-2_30": {
+   "base": {
+    "tris": 78824,
+    "meshes": 20
+   },
+   "oldCar": {
+    "tris": 86456,
+    "meshes": 20
+   },
+   "newCar": {
+    "tris": 95302,
+    "meshes": 20
+   },
+   "carPct": 10.2,
+   "vsBasePct": 20.9
+  }
+ }
+}

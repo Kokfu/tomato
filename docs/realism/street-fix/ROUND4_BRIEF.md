@@ -27,7 +27,7 @@ append to PROGRESS.md after every item.**
 - Phone: adb serial `K7ENW19708002130`, adb in `D:\DevTools\platform-tools`. Phone A/Bs go to a **Sonnet subagent, one
   at a time**: `SCEN=A,C,E,F PORT=4191 OFFQ='<flag>=0' bash tools/dev/street-fix/phone-ab2.sh <dist> docs/realism/street-fix/perf-phone-<n>`
   (it pins the bench tab, waits for portrait, logs each arm's css size in `orientation.log`; four arms of about 15 to
-  20 to 25 minutes). Next free number: **26** (24 is the Spring's, 25 Saradise's; see "Done" for which have run). Leave the owner's Chrome tabs on the phone alone. If `adb devices` shows no
+  20 to 25 minutes). Next free number: **27** (24 is the Spring's, 25 Saradise's, 26 the parked cars'). Leave the owner's Chrome tabs on the phone alone. If `adb devices` shows no
   phone, write "phone A/B owed" and go on. Do not edit `tools/dev/drive-bench.ts` or `phone-bench.sh` during a run.
 - Do not save source files while an e2e run is going (the dev server reloads; even a notes file broke one run). Pass
   Playwright **spec file paths**. Known failures on the base: `m6-life:119`, `econ-e6c:37`, `econ-e11a:29`,
@@ -63,10 +63,20 @@ Useful: `tools/dev/shots.ts` (`@views.json`, `--url`, `--size`, `--mobile`, `--q
    still held by this round (owner.txt: street-fix-4).
 
 2b. Saradise on the phone, tour views 17 and 18, `sarafix` (4cb2064c, second session): road paint on the loop roads and
-    the blocks' ground floor; blind 16 : 0 : 4, budgets met (at most +5.2 % triangles in a chunk). **Phone A/B owed
-    (A, C, E, F) as `perf-phone-25`** (build `D:/Projects/tomato-builds/sf4-sara`, `OFFQ='sarafix=0'`), after the
-    Spring's. Its weak spots (posters read as colour blocks, the arrow in view 17, blank boards) are in
+    the blocks' ground floor; blind 16 : 0 : 4, budgets met (at most +5.2 % triangles in a chunk). Phone A/B
+    (`perf-phone-25`): no measurable change. Its weak spots (posters read as colour blocks, the arrow in view 17, blank boards) are in
     `saradise/NOTES.md`. View 16 belongs to item 4.
+
+2c. Parked cars, second try, `carfix` v2, **on by default** (`cars/NOTES.md`): blind 18 : 2 : 12. The car alone adds at most
+    +5.0 % (Low) and +10.2 % (High) in a chunk. **With `airportfix` the airport chunk `-2_30` is +16.0 % / +20.9 % over
+    `night/city-realism-2`**: over 12 % as a sum, though each item kept to its own. Phone run 26 stopped in its fourth arm: no
+    cost seen; **a full run of routes G and K is owed** (next free number: 27).
+2d. `night/city-realism-2` (685b08f7) merged into this branch on 2026-12-24 (731f479a), no conflicts. Whether to merge
+    the branch back is the owner's decision.
+
+**Since 2026-12-24 this PC has Edge** (no `K3D_CHANNEL` needed), and over Remote Desktop every browser tool needs
+`K3D_ANGLE=vulkan`; `shots.ts` and `chunk-tris.mts` read it now. The bench lock is not held by this round any more: take
+it per run.
 
 Second session's tools and pitfalls: `tools/dev/street-fix/phone-ab-table.mjs <dir>` prints a phone folder's p95 and
 median table and each arm's page size (`orientation.log` of run 23 has no sizes: its grep does not match the JSON);
@@ -80,10 +90,7 @@ runs 24 and 25 were left alone (no desktop work while they ran).
 
 ## Left, in order
 
-3. **Parked cars, second try (`carfix` v2):** the old colour variety, a rounded nose, darker glass, near-camera detail;
-   wheels stay in the arches; one shared mesh and atlas; watch airport chunk `-2_30` (80,758 triangles now, 89,610 with
-   today's `?carfix=1`); a blind verdict on fresh shuffled sheets. Read `ASTRA_ROUND4_CARS_PROMPT.md` and
-   `docs/realism/improve-4/` (cars notes, `blind-3/README.md`) first.
+3. Parked cars: done, see "Done" 2c. Next is item 4; ground, shop signs and trees have not been started.
 4. **Ground, verges, aprons:** (a) `verges` second try (terrain grass, leaf-card hedges, a railing, a street-based town
    test; `verges/NOTES.md`); (b) `aprons` second try (aisle cameras, 0.15 m bay lines, bays clipped to the aisle;
    `aprons/NOTES.md`); (c) the airport's muddy ground smear and the south's flat ground textures, if one terrain
