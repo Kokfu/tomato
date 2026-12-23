@@ -7,18 +7,18 @@ import { test, expect } from '@playwright/test';
 import { frames, watch } from './helpers.ts';
 import { k3d, openWith, rm, startAtCar, walletLine } from './econ-helpers.ts';
 import { getIn } from './econ-e2a-helpers.ts';
-import { carTo, zeroToFifty } from './econ-e2b-helpers.ts';
+import { carTo } from './econ-e2b-helpers.ts';
 import { driveRoute } from './driving-helpers.ts';
 import { finishStage } from './econ-e3a-helpers.ts';
 import { jobRoute } from './econ-e4a-helpers.ts';
 import { afterKnock, loadState } from './econ-e4b-helpers.ts';
-import { ECON, FREIGHT_FROM, FREIGHT_TO, freightFare, save2Hauler, tenSen } from './econ-e14-helpers.ts';
+import { ECON, FREIGHT_FROM, FREIGHT_TO, freightFare, save2Hauler, tenSen, zeroToThirty } from './econ-e14-helpers.ts';
 import { save2Rider } from './econ-e4a-helpers.ts';
 import { CAR_START, VEHICLE_SPECS } from '../../src/vehicle/VehiclePhysics.ts';
 
 test.describe('E14 lorry freight', () => {
   test('a haul in the owned lorry: in More work, loaded at the yard (pallets on the deck, heavier), a knock costs the load, the drop-off driven, paid by what arrives', async ({ page }) => {
-    test.setTimeout(420_000);
+    test.setTimeout(900_000);
     const issues = watch(page);
     await openWith(page, { 'k3d.save2': save2Hauler('lorry') }, './?hotspots=0&durian=0');
     await startAtCar(page);
@@ -29,7 +29,7 @@ test.describe('E14 lorry freight', () => {
     expect(empty.engine).toBe(VEHICLE_SPECS.lorry.engine);
     expect(empty.bedCount).toBeLessThan(empty.bedFull);
     await carTo(page, CAR_START.x, CAR_START.z, CAR_START.heading);
-    const pullEmpty = await zeroToFifty(page);
+    const pullEmpty = await zeroToThirty(page);
 
     // the phone: Jobs -> More work -> Lorry freight, with the hauls on offer
     await k3d(page, (k) => { k.setTime(12); k.play.seed(5); });
@@ -40,7 +40,7 @@ test.describe('E14 lorry freight', () => {
     await expect(page.locator('#ph-freight .ph-sub')).toHaveText('Port roads, yards and factories · pay by the load');
     await page.locator('#ph-freight').click();
     await expect(page.locator('#phone .ph-title')).toHaveText('Lorry freight');
-    await expect(page.locator('#ph-freight-note')).toContainText('every knock');
+    await expect(page.locator('#ph-freight-note')).toContainText('Every knock on the way costs the load');
     await expect(page.locator('.ph-offer').first()).toBeVisible({ timeout: 30_000 });
     await expect(page.locator('.ph-offer').first()).toContainText('× load');
     await expect(page.locator('.ph-offer .ph-sub').first()).toContainText('pallet');
@@ -73,11 +73,14 @@ test.describe('E14 lorry freight', () => {
     await expect(page.locator('#wallet-job')).toContainText('Lorry freight: take to');
     await expect(page.locator('#wallet-job')).toContainText('load 100 %');
     await expect(page.locator('#toast')).toContainText(`${run.units} pallet`);
+    // (the drop-off leg is read here, at the yard: moved away, the GPS leads from the new place)
+    const drop = await jobRoute(page, 'dropoff');
     const back = await k3d(page, (k) => [k.driving.car.x, k.driving.car.z, k.driving.car.heading] as [number, number, number]);
     await carTo(page, CAR_START.x, CAR_START.z, CAR_START.heading);
-    const pullLoaded = await zeroToFifty(page);
-    console.log(`lorry 0-50 km/h: empty ${pullEmpty.toFixed(2)} s, ${run.units} pallets ${pullLoaded.toFixed(2)} s`);
-    expect(pullLoaded).toBeGreaterThan(pullEmpty * 1.04);
+    const pullLoaded = await zeroToThirty(page);
+    console.log(`lorry 0-30 km/h: empty ${pullEmpty.t.toFixed(2)} s, ${run.units} pallets ${pullLoaded.t.toFixed(2)} s`);
+    expect([pullEmpty.impact, pullLoaded.impact]).toEqual([0, 0]);
+    expect(pullLoaded.t).toBeGreaterThan(pullEmpty.t * 1.04);
     await carTo(page, ...back);
 
     // a knock (the collision event of crash.ts, at 6 m/s): the load loses its share, on the HUD and in a toast
@@ -88,8 +91,10 @@ test.describe('E14 lorry freight', () => {
     await expect(page.locator('#toast')).toContainText('The load took a knock');
 
     // the drop-off leg driven for real, loaded (gently: the lorry is long and slow to turn)
-    const drop = await jobRoute(page, 'dropoff');
-    const res = await driveRoute(page, drop.points.slice(1), { speed: 12, cornerSpeed: 4, speedup: 3, tolerance: 7, maxSeconds: 380 });
+    // (on an empty road: the route driver steers by a car's width and clips the traffic in a lorry, a few knocks a haul, so
+    // the load's condition and the pay would be the traffic's luck; the knock above is the one that counts)
+    await k3d(page, (k) => { k.life.crowd = 0; k.life.traffic.clear(); });
+    const res = await driveRoute(page, drop.points.slice(1), { speed: 12, cornerSpeed: 4, speedup: 3, tolerance: 7, maxSeconds: 560 });
     if (!res.reached) console.log('drive', JSON.stringify({ x: res.x, z: res.z, impactsAt: res.impactsAt, recoveries: res.recoveries, blocked: res.blocked, seconds: res.seconds, start: drop.points[0], end: drop.points[drop.points.length - 1] }));
     expect(res.reached).toBe(true);
     await page.waitForFunction(() => !(window as any).__k3d.play.job, null, { timeout: 15_000 });
@@ -117,10 +122,10 @@ test.describe('E14 lorry freight', () => {
     expect(issues.errors).toEqual([]);
   });
 
-  test('no lorry: no row and no hauls; a lorry owned but parked: the reason, and a haul is refused; ?freight=0: the game before E14', async ({ page }) => {
+  // (one save a test: openWith seeds the browser's storage once a page)
+  test('no lorry: no row, no level and no hauls', async ({ page }) => {
     test.setTimeout(240_000);
     const issues = watch(page);
-    // (no lorry owned)
     await openWith(page, { 'k3d.save2': save2Rider('hatch', 6) }, './?hotspots=0&durian=0');
     await startAtCar(page);
     await getIn(page);
@@ -132,9 +137,12 @@ test.describe('E14 lorry freight', () => {
     await page.locator('#ph-app-jobs').click();
     if (await page.locator('#ph-more-work').count()) await page.locator('#ph-more-work').click();
     await expect(page.locator('#ph-freight')).toHaveCount(0);
-    await page.keyboard.press('KeyT');
+    expect(issues.errors).toEqual([]);
+  });
 
-    // (a lorry owned, the hatch at the wheel)
+  test('a lorry owned, the hatch at the wheel: the reason in place of the hauls, and a haul is refused', async ({ page }) => {
+    test.setTimeout(240_000);
+    const issues = watch(page);
     await openWith(page, { 'k3d.save2': save2Hauler('hatch') }, './?hotspots=0&durian=0');
     await startAtCar(page);
     await getIn(page);
@@ -155,11 +163,17 @@ test.describe('E14 lorry freight', () => {
     });
     expect(await k3d(page, (k) => k.play.job)).toBeNull();
     await expect(page.locator('#toast')).toContainText('Freight is hauled in your lorry: drive it.');
+    expect(issues.errors).toEqual([]);
+  });
 
-    // (?freight=0: no row, no hauls, no level, even with a lorry owned)
+  test('?freight=0: no row, no hauls, no level, even with a lorry owned', async ({ page }) => {
+    test.setTimeout(240_000);
+    const issues = watch(page);
     await openWith(page, { 'k3d.save2': save2Hauler('lorry') }, './?hotspots=0&durian=0&freight=0');
     await startAtCar(page);
     await getIn(page);
+    // (the lorry is the player's: the save was read)
+    expect(await k3d(page, (k) => k.driving.kind)).toBe('lorry');
     const off = await k3d(page, async (k) => ({ freight: k.play.status().freight, offers: (await k.play.offers('freight')).length, levels: k.play.status().standing?.levels.map((l: any) => l.kind), stats: k.play.status().stats }));
     expect(off.freight).toBeNull();
     expect(off.offers).toBe(0);

@@ -1,4 +1,6 @@
 // PLAN_ECONOMY.md E14: helpers shared by the lorry freight specs (desktop and touch).
+import type { Page } from '@playwright/test';
+import { k3d } from './econ-helpers.ts';
 import { START_PAINT } from '../../src/vehicle/VehiclePhysics.ts';
 import { ECON, tenSen } from './econ-e3a-helpers.ts';
 
@@ -19,6 +21,20 @@ export function freightFare(trip: number, pallets: number): number {
   const km = trip / 1000, { fromKm, rate } = ECON.fares.taper, paid = km <= fromKm ? km : fromKm + (km - fromKm) * rate, f = ECON.fares.freight;
   return tenSen(f.base + f.perKm * paid + f.perPallet * pallets);
 }
+
+/**
+ * Seconds from rest to 30 km/h at full throttle, on the vehicle's own body in the world where it stands, then put back;
+ * `impact`: the hardest wall contact on the way. (Not E2b's 0-50 km/h: that needs 30 m clear, and a lorry takes 42-61 m
+ * to reach 50 km/h; 30 km/h takes it 13-18 m.)
+ */
+export const zeroToThirty = (page: Page): Promise<{ t: number; impact: number }> => k3d(page, (k) => {
+  const car = k.driving.car, x = car.x, z = car.z, h = car.heading;
+  car.place(x, z, h);
+  let t = 0, impact = 0;
+  while (car.vf * 3.6 < 30 && t < 30) { car.update(1 / 120, { throttle: 1, steer: 0, handbrake: false }); t += 1 / 120; impact = Math.max(impact, car.impact); }
+  car.place(x, z, h);
+  return { t, impact };
+});
 
 export const FREIGHT_FROM = ['port', 'estate', 'yard', 'factory'];
 export const FREIGHT_TO = ['warehouse', 'site', 'merchant', 'market'];
