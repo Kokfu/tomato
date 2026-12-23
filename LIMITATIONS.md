@@ -88,17 +88,17 @@ Where a line below says "the notes", it means the milestone's notes under `docs/
 
 ## Open balance findings (not fixed; E8b's pass retuned `economy.json` only)
 
-From `docs/economy/e8/NOTES.md` and `docs/economy/e9/NOTES.md`:
+From `docs/economy/e8/NOTES.md`, `docs/economy/e9/NOTES.md` and `docs/economy/e14/NOTES.md`:
 
-1. **Earnings by five hours are short:** RM 671 in the simulation against the plan's RM 1,000-1,300. Hours two to five of
-   the curve need about RM 3.5-4 a minute and no job kind pays that (the best stage is about RM 2.3 gross; levels add
-   at most 20 %). Raising every fare by half would meet it but bring purchases two to three times sooner than the curve.
-   The purchases themselves are on the curve; the later rate is a design choice.
+1. **Earnings by five hours come near the curve only with the lorry (E14):** RM 989 in the simulation for a player who buys
+   a lorry (at about 169 minutes) and then hauls freight, against the plan's RM 1,000-1,300; RM 671 for one who never does.
+   Freight pays RM 4.70 a minute, 2.2x the median and over the plan's 1.5x rule, by the owner's choice
+   (`docs/economy/e14/NOTES.md`). It also brings the house (RM 1,400) to about 762 minutes, sooner than the curve's 900-1,200.
 2. **Income shares barely moved:** deliveries, express and courier 38 %; fares 28 %; cargo and tours 34 %, against the
    plan's 35 / 35 / 25. The fares' share is held down by the airport queue (0.61x the median as a loop) and the Sentral
    rank (0.67x), mostly the empty drive back. Raising taxi fares further puts Sentral's dawn fares over 1.5x the
    median.
-3. **Photographs and medals** are about 13 % of 20 hours' earnings against the plan's 5 % (the photo hunt pays RM 235
+3. **Photographs and medals** are about 13 % of 20 hours' earnings (6.5 % on the lorry's path) against the plan's 5 % (the photo hunt pays RM 235
    once, 1.36x the median while it is hunted). Left, because cutting them further makes the hunt pay less than work.
 4. **The tambang is the kind closest to the 1.5x rule:** 1.42x the then median (RM 1.90 a minute) for a perfect
    helmsman, 1.13x to 1.26x with 15 to 30 s lost a crossing; RM 1.30 a passenger would give 1.23x. Left at RM 1.50.
