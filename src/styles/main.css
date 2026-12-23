@@ -295,6 +295,15 @@ body.touch #toast { white-space: normal; text-align: center; width: max-content;
 /* On foot the car / shop prompts stand above the joystick and buttons. */
 body.touch #car-prompt { bottom: calc(190px + var(--safe-b)); }
 body.touch #car-prompt kbd { display: none; }
+/* N3-M4, upright phones: on foot a message stands above the prompts (it covered the joystick and JUMP); at the wheel the
+   GPS list ends above a message; and nothing shows through the open phone. */
+@media (orientation: portrait) {
+  body.touch:not(.touch-drive) #toast { bottom: calc(256px + var(--safe-b)); }
+  body.touch:not(.touch-drive) #hud.at-dealer #toast { bottom: calc(300px + var(--safe-b)); }
+  body.touch-drive #hud:has(#gps-panel:not(.hidden)) #toast { bottom: calc(270px + var(--safe-b)); }
+  body.touch-drive #hud:has(#toast:not(.hidden)) #gps-panel { bottom: calc(352px + var(--safe-b)); max-height: min(420px, calc(100vh - 482px - var(--safe-b) - var(--safe-t))); }
+  body.touch #phone { background: rgb(10, 20, 27); }
+}
 /* The map credit stays at the bottom edge, under the driving controls. */
 body.touch-drive #attribution { font-size: 9px; line-height: 1.25; }
 @media (max-width: 720px), (max-height: 520px) {
