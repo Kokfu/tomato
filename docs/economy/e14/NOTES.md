@@ -149,9 +149,33 @@ every player, not the cost of driving one.
   set cannot say whether it is real.
 - Frame times and frames over 50 ms are not judged over Remote Desktop.
 
+## Bench, second set: four pairs, order swapped (2026-12-23 22:34 to 2026-12-24)
+
+Same builds and settings; E14 ran first in pairs 2 and 4. Raw: `D:/Projects/tomato-builds/bench-out/e14-clean/`. Other programs'
+share of the CPU was logged through every run: under 1 % in pairs 1 and 2 and in pair 3's E14 run, but Python processes took
+8 % in pair 3's base run and 12 % (E14) and 5 % (base) in pair 4. **So pairs 1 and 2 are the clean ones.** Own work, ms a frame:
+
+| Scenario | pair 1 (clean) | pair 2 (clean) | pair 3 (base disturbed) | pair 4 (both disturbed) | mean of four |
+|---|---|---|---|---|---|
+| A stationary, cold | 2.80 -> 3.19 | 3.40 -> 3.16 | 3.80 -> 3.35 | 3.91 -> 2.97 | 3.48 -> 3.17 |
+| B Jalan China lane, cold | 2.92 -> 3.68 | 3.54 -> 3.54 | 4.33 -> 3.40 | 3.62 -> 3.32 | 3.60 -> 3.49 |
+| E central loop, cold | 2.70 -> 3.26 | 3.11 -> 3.16 | 4.36 -> 3.10 | 2.84 -> 3.71 | 3.25 -> 3.31 |
+| A stationary, warm | 3.44 -> 3.76 | 3.83 -> 3.81 | 4.65 -> 3.84 | 4.14 -> 6.28 | 4.01 -> 4.42 |
+| B Jalan China lane, warm | 3.51 -> 4.03 | 3.92 -> 3.95 | 4.37 -> 3.97 | 5.30 -> 5.01 | 4.28 -> 4.24 |
+| E central loop, warm | 3.26 -> 3.16 | 3.17 -> 3.22 | 3.03 -> 3.22 | 3.57 -> 4.43 | 3.26 -> 3.51 |
+
+- **No clear CPU cost found.** Pair 1 has E14 0.3-0.8 ms dearer in five of six scenarios; pair 2, in the other order, has them level
+  (-0.24 to +0.05). Pair 1's base run is the fastest of the set; E14's three undisturbed runs (3.2-4.0 ms by scenario) sit where the
+  same base build did the night before (3.1-3.9, `docs/boss/baseline.md`). The rise in B from the first set did not repeat.
+- **A cost of a few tenths of a millisecond cannot be ruled out** with two clean pairs.
+- Draw calls and triangles within 1 % and the play loop within 0.005 ms (means of four). Programs at ready 81 or 84 in both builds.
+- Long frames: E14's pair 4 loop had 87 frames of own work over 16 ms and one of 341 ms, during the 12 % disturbance. Every other run
+  had 0-2, with single worst frames up to 96 ms (E14) and 98 ms (base).
+- Frame times and frames over 50 ms are not judged over Remote Desktop, so a GPU cost would show only as draw calls or triangles.
+
 ## Status
 
 - Done: the lorry kind (`aff5aca0`); freight places, job kind, offers, pay, phone, HUD, toasts, flag, save, ledger; the
   sim's lorry stage and the balance in `economy.json` (`08e5b7a7`); the merge, the traffic fix and the checks above.
-- Owed: a clean bench (four pairs, order swapped, quiet CPU); a phone run (`adb devices` lists an STK-L22 over Wi-Fi, but it
+- Owed: a phone run (`adb devices` lists an STK-L22 over Wi-Fi, but it
   was asleep and locked: it needs unlocking with Chrome open); a person playing a haul.
