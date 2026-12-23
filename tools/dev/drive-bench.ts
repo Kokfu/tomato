@@ -25,6 +25,7 @@ import { CHINA } from '../../src/v5/geo.ts';
 import { geoToWorld } from '../../src/world/GeoProjection.ts';
 import { pinDryDay } from './benchQuery.ts';
 import { angleArg, browserChannel } from './browserChannel.ts';
+import { START_PAINT } from '../../src/vehicle/VehiclePhysics.ts';
 
 const opt = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
 const DIST = opt('dist', 'dist'), PORT = +opt('port', '4181'), OUT = opt('out', 'test-results/drive-bench.json');
@@ -74,6 +75,11 @@ const SETTLE = +opt('settle', '0');
  *  frames are capped near 32 ms whatever the GPU does, so frame times only measure the cap; uncapped they measure the
  *  work again (compare uncapped with uncapped only). */
 const UNLIMITED = process.argv.includes('--unlimited');
+/** --haul=lorry|hatch (EP), for scenario L: the player owns a lorry and a hatchback and drives this one across the centre
+ *  with a job in hand and its GPS on. The lorry carries --pallets=6 of freight; the hatch a delivery over the same leg. */
+const HAUL = opt('haul', 'lorry') as 'lorry' | 'hatch', PALLETS = +opt('pallets', '6');
+/** --leg-m=700 (EP): scenario L drives this much of the leg (about a minute), so the load is still aboard at the end. */
+const LEG_M = +opt('leg-m', '700');
 
 /** Battery level and temperatures of the phone from `dumpsys` (no settings are read or changed). */
 function thermal(): Record<string, number | string> | null {
@@ -155,6 +161,20 @@ function airportRoute(): { pts: [number, number][]; speeds: number[] } {
     pts.push(p); speeds.push(e >= 0 ? (G_SPEED[g.typeOf(e)] ?? 11.1) : 8.3);
   }
   return { pts, speeds };
+}
+
+/** EP Scenario L: a haul's drop-off leg, from the builders' merchant at (962, 188) west across the centre to the market at (-474, 159). */
+const L_FROM: [number, number] = [962, 188], L_TO: [number, number] = [-474, 159];
+function haulRoute(): [number, number][] {
+  const g = new RouteGraph(JSON.parse(readFileSync(`${DATA}/drive-graph.json`, 'utf8')));
+  const r = g.route(L_FROM[0], L_FROM[1], L_TO[0], L_TO[1], { endEdge: (e) => isStoppingEdge(g, e) });
+  if (!r) throw new Error('Scenario L: no route for the haul');
+  const out: [number, number][] = [];
+  for (let k = 2; k < r.points.length - 2; k += 2) {
+    const p: [number, number] = [r.points[k], r.points[k + 1]];
+    if (!out.length || Math.hypot(p[0] - out[out.length - 1][0], p[1] - out[out.length - 1][1]) > 0.5) out.push(p);
+  }
+  return out;
 }
 
 function centralCityRoute(): [number, number][] {
@@ -542,6 +562,10 @@ try {
   // R2: the game saves where the player stood. After a standing scenario far from the car, the next load of this origin
   // restored that spot, the car was never placed and the run timed out; every run starts without a saved game.
   await page.addInitScript((host) => { if (location.host !== host) return; try { for (const k of ['k3d.save', 'k3d.save2']) localStorage.removeItem(k); } catch { /* ignore */ } }, `localhost:${PORT}`);
+  if (SCEN.includes('L')) {
+    const save = JSON.stringify({ v: 2, money: 20, earned: 20, spent: 0, ledger: { in: { delivery: 20 }, out: {} }, jobs: { delivery: 6 }, clean: { delivery: 6 }, rating: 4.5, owned: ['lorry', 'hatch'].map((kind) => ({ id: kind, kind, paint: START_PAINT, damage: 0, fuel: 1, upgrades: { engine: 0, brakes: 0, tyres: 0 }, at: null })), using: HAUL, hire: null, home: null, day: 0, photos: [], trials: {}, fines: [], outfit: {}, walker: null });
+    await page.addInitScript(([s, host]) => { if (location.host === host) try { localStorage.setItem('k3d.save2', s); } catch { /* ignore */ } }, [save, `localhost:${PORT}`]);
+  }
   page.on('console', (m) => { if (m.type() === 'error' || m.text().startsWith('bench')) console.log('[page]', m.text()); });
   const thermalAtStart = thermal();
   const tLoad = Date.now();
@@ -565,6 +589,7 @@ try {
   const hs = SCEN.includes('D') ? highSpeedRoute() : [];
   const cc = SCEN.includes('E') ? centralCityRoute() : [];
   const fr = SCEN.includes('F') ? fastRoute() : [];
+  const haul = SCEN.includes('L') ? haulRoute() : [];
   const ap = SCEN.includes('G') ? airportRoute() : { pts: [], speeds: [] };
   for (let runNo = 1; runNo <= RUNS; runNo++) {
     const tag = runNo === 1 ? 'cold' : `warm${runNo - 1}`;
@@ -596,8 +621,8 @@ try {
         await page.evaluate(() => { const k = (window as any).__k3d; k.tpc.firstPerson = false; k.player.visual.root.visible = true; });
         continue;
       }
-      if (sc === 'D' || sc === 'E' || sc === 'F' || sc === 'G') {
-        const route = sc === 'D' ? hs : sc === 'E' ? cc : sc === 'F' ? fr : ap.pts;
+      if (sc === 'D' || sc === 'E' || sc === 'F' || sc === 'G' || sc === 'L') {
+        const route = sc === 'D' ? hs : sc === 'E' ? cc : sc === 'F' ? fr : sc === 'L' ? haul : ap.pts;
         const h0 = Math.atan2(route[1][0] - route[0][0], route[1][1] - route[0][1]);
         await page.evaluate(([x, z]) => (window as any).__k3d.player.teleport(x, z), route[0]);
         await waitChunks(page);
@@ -639,6 +664,24 @@ try {
       if (sc === 'E') results.push(await run(page, `E central loop ${tag}`, () => driveRoute(page, cc, { speed: 15, cornerSpeed: 5.5, realTime: true, maxSeconds: 320, tolerance: 7 })));
       if (sc === 'F') results.push(await run(page, `F fast trunk ${tag}`, () => driveRoute(page, fr, { speed: 22.2, cornerSpeed: 12, realTime: true, maxSeconds: 200, tolerance: 8 })));
       if (sc === 'G') results.push(await run(page, `G airport ${tag}`, () => driveRoute(page, ap.pts, { speed: 22.2, speeds: ap.speeds, cornerSpeed: 7, realTime: true, maxSeconds: 1500, tolerance: 8 })));
+      if (sc === 'L') {
+        // The job is taken where the vehicle stands: collected at once, then its GPS leads along the leg.
+        await page.evaluate(([from, to, freight, units]) => {
+          const p = (window as any).__k3d.play, at = (q: any, group: string) => ({ x: q[0], z: q[1], group });
+          p.accept({ id: 9100, kind: freight ? 'freight' : 'delivery', from: at(from, 'merchant'), to: at(to, 'market'), approach: 1, trip: 2000, fare: 40, ...(freight ? { units } : {}) });
+        }, [haul[0], haul[haul.length - 1], HAUL === 'lorry', PALLETS] as [[number, number], [number, number], boolean, number]);
+        await page.waitForFunction(() => { const k = (window as any).__k3d; return k.play.job?.stage === 'dropoff' && !!k.minimap.nav?.route; }, null, { timeout: 60_000 });
+        const got = await page.evaluate(() => { const k = (window as any).__k3d; return { kind: k.driving.kind, load: k.driving.load }; });
+        if (got.kind !== HAUL || got.load !== (HAUL === 'lorry' ? PALLETS : 0)) throw new Error(`Scenario L: ${JSON.stringify(got)}`);
+        await page.waitForTimeout(1500);
+        let m = 0;
+        const part = haul.filter((p, j) => (m += j ? Math.hypot(p[0] - haul[j - 1][0], p[1] - haul[j - 1][1]) : 0) <= LEG_M);
+        results.push(await run(page, `L ${HAUL} ${got.load} pallets ${tag}`, async () => {
+          const r = await driveRoute(page, part, { speed: 12, cornerSpeed: 4, realTime: true, maxSeconds: 300, tolerance: 7 });
+          console.log('  haul', JSON.stringify(await page.evaluate(() => { const k = (window as any).__k3d; return { kind: k.driving.kind, load: k.driving.load, stage: k.play.job?.stage ?? null, condition: k.play.job?.condition ?? null }; })), 'leg', Math.round(r.distance), 'm', r.seconds.toFixed(0), 's');
+          return r;
+        }));
+      }
       if (tracing) await browser.stopTracing();
       const adapt = await page.evaluate(() => { const a = (window as any).__k3d.adaptive; return a ? { enabled: a.enabled, scale: a.scale, detail: a.detailStep, meanMs: +a.meanMs.toFixed(1), windows: a.windows, log: a.log.slice() } : null; });
       if (adapt) { results[results.length - 1].adapt = { settledS, ...adapt }; console.log('  adapt', JSON.stringify({ settledS, ...adapt })); }
