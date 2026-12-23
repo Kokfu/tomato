@@ -242,6 +242,7 @@ export class Play {
   private stale = true;
   private nextParkedId = 1;
   private lastHit = -10;
+  private lastThump = -1;
   private hornHeld = false;
   private hornKey = false;
   private hornTouch = false;
@@ -1608,6 +1609,8 @@ export class Play {
     const d = this.host.driving, car = d.car, spec = car.spec;
     if (!d.active) return;
     if (car.impact > 0) this.hit(car.impact, null, null);
+    // (N3-M4: a kerb or a drain is only heard: no crash, no damage, nothing off a load)
+    if (car.bump > 0.5 && this.time - this.lastThump > 0.11) { this.lastThump = this.time; this.sfx.thump(Math.min(1, car.bump / 5)); }
     const me = this.box, other = this.other;
     me.heading = car.heading; me.half = spec.halfLen; me.hw = spec.halfWid;
     const traffic = this.host.life?.active ? this.host.life.traffic : null;

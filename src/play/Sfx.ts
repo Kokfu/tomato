@@ -11,6 +11,9 @@ export class Sfx {
   /** Sounds started (tests and diagnostics): horn, honk, crash, cash. */
   readonly played = { horn: 0, honk: 0, crash: 0, cash: 0 };
 
+  /** N3-M4: kerb thumps started (tests and diagnostics). */
+  thumps = 0;
+
   /** Call from a user gesture (the Start button): browsers allow audio only after one. */
   unlock(): void {
     if (this.ctx) { void this.ctx.resume(); return; }
@@ -110,6 +113,20 @@ export class Sfx {
     og.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
     o.connect(og); og.connect(this.master);
     o.start(t); o.stop(t + 0.24);
+  }
+
+  /** N3-M4: a wheel over a kerb or a drain: a short dull thump, no crash. `level` 0..1. */
+  thump(level: number): void {
+    this.thumps++;
+    const ctx = this.live;
+    if (!ctx || !this.master) return;
+    const t = ctx.currentTime, o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.setValueAtTime(86, t);
+    o.frequency.exponentialRampToValueAtTime(46, t + 0.09);
+    g.gain.setValueAtTime(0.12 + 0.3 * level, t);
+    g.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+    o.connect(g); g.connect(this.master);
+    o.start(t); o.stop(t + 0.14);
   }
 
   /** Money in: two short rising notes. */

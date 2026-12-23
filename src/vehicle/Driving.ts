@@ -8,6 +8,8 @@ import type { PlayerController } from '../player/PlayerController.ts';
 import { CAR_START, NEUTRAL, VehicleBody } from './VehiclePhysics.ts';
 import type { DriveKind, Pose, VehicleEnv, ResetResult } from './VehiclePhysics.ts';
 import { nearestDrivable } from './RoadQuery.ts';
+import { KerbField } from './kerbs.ts';
+import { getFlags } from '../flags.ts';
 import { CarModel, START_PAINT } from './CarModel.ts';
 import { powerAt } from '../play/crash.ts';
 import { enginePull, fuelLevel, fuelText } from '../play/fuel.ts';
@@ -77,6 +79,9 @@ export class Driving {
   active = false;
   /** True once the car stands on loaded ground at its starting place. */
   placed = false;
+  /** N3-M4: the kerbs and drains round the vehicle (null: `?kerbbump=0`), and the seconds since they were looked up afresh. */
+  private kerbs: KerbField | null = null;
+  private kerbAge = 0;
   /** World velocity of the car (for chunk streaming and the minimap). */
   readonly velocity = new THREE.Vector3();
   readonly position = new THREE.Vector3();
@@ -104,7 +109,9 @@ export class Driving {
     this.world = world;
     this.host = host;
     const c = world.collision, chunks = world.chunks;
+    const kerbs = (this.kerbs = getFlags().kerbbump ? new KerbField((cx, cz) => chunks.dataAt(cx, cz), () => chunks.quality.name === 'low') : null);
     const env: VehicleEnv = {
+      ...(kerbs ? { kerb: (x: number, z: number) => kerbs.height(x, z) } : {}),
       // A deck lying on dry land at ground level (a footway "bridge" over a drain, crossing the carriageway at
       // grade) is ordinary ground for a car. Only raised decks and decks over water are bridges.
       ground: (x, z, y) => {
@@ -413,6 +420,7 @@ export class Driving {
 
   /** One simulation step with the player at the wheel. */
   drive(dt: number, input: Input): void {
+    if ((this.kerbAge += dt) > 1) { this.kerbAge = 0; this.kerbs?.stale(); }
     this.car.update(dt, { throttle: input.moveY, steer: input.moveX, handbrake: input.handbrake });
     this.after(dt);
     this.toastWait -= dt;

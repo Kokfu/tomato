@@ -286,10 +286,10 @@ export class CarModel {
   /** Copy the physics state onto the meshes. */
   sync(car: VehicleBody, dt: number): void {
     this.time += dt;
-    this.root.position.set(car.x, car.y, car.z);
+    this.root.position.set(car.x, car.y + car.kerbY, car.z);
     const bike = this.kind === 'kapcai';
     // (two wheels in line: the ground gives no roll worth showing; the bike leans into the turn instead)
-    this.root.rotation.set(-car.pitch, car.heading, bike ? 0 : car.roll);
+    this.root.rotation.set(-car.pitch - car.kerbPitch, car.heading, bike ? 0 : car.roll + car.kerbRoll);
     // Body lean on its springs: squat under power, dive under braking, roll out of a turn.
     const k = 1 - Math.exp(-9 * dt);
     const pitch = THREE.MathUtils.clamp(car.accelLong * 0.0045, -0.05, 0.035);
