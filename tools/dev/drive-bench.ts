@@ -57,6 +57,8 @@ const QUERY = pinDryDay(opt('query', ''));
  *  opens in a new tab and is closed at the end; the phone's other tabs are not touched. Files are served `no-store`, so
  *  every run downloads them again (the phone's HTTP cache cannot be cleared for one origin); its shader cache stays warm. */
 const CDP = opt('cdp', '');
+/** --cdp-page (EP): use the page that is already open (an Android WebView opens no new tabs and refuses Playwright's download defaults) and leave it blank at the end. */
+const CDP_PAGE = process.argv.includes('--cdp-page');
 /** --res=0.5 (P0 GPU split): draw at this share of the normal render resolution on each axis (0.5 = a quarter of the pixels). */
 const RES = +opt('res', '1');
 /** --adb=<serial> (P0): record the phone's battery and CPU/GPU temperatures (°C) before and after every scenario. */
@@ -550,11 +552,12 @@ if (DEV) {
   await new Promise<void>((r, rej) => { httpServer!.once('error', rej); httpServer!.listen(PORT, () => r()); });
 }
 const results: any[] = [];
-const browser = CDP ? await chromium.connectOverCDP(CDP) : await chromium.launch({ channel: browserChannel(), args: [angleArg(), '--enable-gpu', '--ignore-gpu-blocklist', '--enable-precise-memory-info', ...(UNLIMITED ? ['--disable-gpu-vsync', '--disable-frame-rate-limit'] : [])] });
+const browser = CDP ? await chromium.connectOverCDP(CDP, { noDefaults: CDP_PAGE }) : await chromium.launch({ channel: browserChannel(), args: [angleArg(), '--enable-gpu', '--ignore-gpu-blocklist', '--enable-precise-memory-info', ...(UNLIMITED ? ['--disable-gpu-vsync', '--disable-frame-rate-limit'] : [])] });
 let benchPage: Page | null = null;
 try {
   const ctx = CDP ? browser.contexts()[0] : await browser.newContext(MOBILE ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 } : { viewport: { width: 1920, height: 1080 } });
-  const page = benchPage = await ctx.newPage();
+  const page = benchPage = CDP_PAGE ? ctx.pages()[0] : await ctx.newPage();
+  if (!page) throw new Error('--cdp-page: no page is open');
   // (on the page, not the context: over --cdp the context is the phone's own browser with its other tabs)
   await page.addInitScript(([q, host]) => { if (location.host !== host) return; try { localStorage.setItem('k3d.quality', q); } catch { /* ignore */ } }, [QUALITY, `localhost:${PORT}`]);
   await page.addInitScript((host) => { if (location.host !== host) return; try { if (!localStorage.getItem('k3d.character')) localStorage.setItem('k3d.character', 'man'); } catch { /* ignore */ } }, `localhost:${PORT}`); // N1-M1: skip the first-launch character picker
@@ -704,7 +707,8 @@ try {
   process.exitCode = 1;
 } finally {
   // Over --cdp only the bench's own tab is closed; closing the connection leaves the phone's Chrome running.
-  if (CDP) await benchPage?.close().catch(() => { /* gone */ });
+  if (CDP_PAGE) await benchPage?.goto('about:blank').catch(() => { /* gone */ });
+  else if (CDP) await benchPage?.close().catch(() => { /* gone */ });
   await browser.close();
   if (httpServer) await new Promise((r) => httpServer!.close(r));
   if (server) {

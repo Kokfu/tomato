@@ -3,7 +3,8 @@
 // (`adb shell input tap`, through the phone's own touch input), and records for each: did the tap arrive on the button and
 // open the screen, is the panel inside the display, does anything spill sideways or get cut, are the buttons on top and
 // at least 38 CSS px. Without --cdp it runs in an emulated phone on this machine (a test of this script, not of a phone).
-// Usage: node tools/dev/phone-ui-check.ts --dist=<build> --out=<dir> [--port=4180] [--cdp=http://localhost:9222 --adb=<serial>]
+// Usage: node tools/dev/phone-ui-check.ts --dist=<build> --out=<dir> [--port=4180] [--cdp=http://localhost:9222 --adb=<serial> [--cdp-page]]
+// --cdp-page: use the page that is already open (an Android WebView opens no new tabs) and leave it blank at the end.
 import { chromium } from '@playwright/test';
 import { execFileSync } from 'node:child_process';
 import { createServer } from 'node:http';
@@ -15,6 +16,7 @@ import { angleArg, browserChannel } from './browserChannel.ts';
 const opt = (k: string, d = '') => process.argv.find((a) => a.startsWith(`--${k}=`))?.slice(k.length + 3) ?? d;
 const DIST = resolve(opt('dist', 'dist')), OUT = opt('out', 'test-results/phone-ui'), PORT = +opt('port', '4180'), CDP = opt('cdp'), ADB = opt('adb');
 if (CDP && !ADB) throw new Error('--cdp needs --adb=<serial> for the touches');
+const CDP_PAGE = process.argv.includes('--cdp-page');
 const HOST = `localhost:${PORT}`;
 const SAVE = JSON.stringify({ v: 2, money: 120, earned: 300, spent: 180, ledger: { in: { delivery: 300 }, out: {} }, jobs: { delivery: 12 }, clean: { delivery: 6 }, rating: 4.5, owned: ['lorry', 'hatch'].map((kind) => ({ id: kind, kind, paint: START_PAINT, damage: 0, fuel: 1, upgrades: { engine: 0, brakes: 0, tyres: 0 }, at: null })), using: 'lorry', hire: null, home: null, day: 0, photos: [], trials: {}, fines: [], outfit: {}, walker: null });
 const MIME: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8', '.glb': 'model/gltf-binary', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml' };
@@ -25,9 +27,9 @@ const server = createServer((req, res) => {
 });
 await new Promise<void>((r, rej) => { server.once('error', rej); server.listen(PORT, () => r()); });
 mkdirSync(OUT, { recursive: true });
-const browser = CDP ? await chromium.connectOverCDP(CDP) : await chromium.launch({ channel: browserChannel(), args: [angleArg(), '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = CDP ? await chromium.connectOverCDP(CDP, { noDefaults: CDP_PAGE }) : await chromium.launch({ channel: browserChannel(), args: [angleArg(), '--enable-gpu', '--ignore-gpu-blocklist'] });
 const ctx = CDP ? browser.contexts()[0] : await browser.newContext({ viewport: { width: 360, height: 700 }, hasTouch: true, isMobile: true, deviceScaleFactor: 3 });
-const page = await ctx.newPage();
+const page = CDP_PAGE ? ctx.pages()[0] : await ctx.newPage();
 const steps: any[] = [], errors: string[] = [];
 let ok = true;
 try {
@@ -38,7 +40,7 @@ try {
     if (!localStorage.getItem('k3d.character')) localStorage.setItem('k3d.character', 'man');
   }, [SAVE, HOST]);
   await page.goto(`http://${HOST}/?time=day&rain=off&hotspots=0&durian=0`);
-  if (CDP) await page.bringToFront();
+  if (CDP && !CDP_PAGE) await page.bringToFront();
   await page.waitForFunction(() => (window as any).__k3d?.ready, null, { timeout: 180_000 });
   await page.evaluate(() => (document.getElementById('btn-start') as HTMLElement).click());
   await page.waitForFunction(() => { const k = (window as any).__k3d; return k.driving.placed && k.life?.active; }, null, { timeout: 120_000 });
@@ -52,10 +54,12 @@ try {
   const press = (x: number, y: number) => execFileSync('adb', ['-s', ADB, 'shell', 'input', 'tap', String(Math.round(x * dpr + ox)), String(Math.round(y * dpr + oy))]);
   if (CDP) {
     dpr = await page.evaluate(() => { const d = document.createElement('div'); d.id = 'ep-cover'; d.style.cssText = 'position:fixed;inset:0;z-index:2147483647'; document.body.append(d); return devicePixelRatio; });
-    execFileSync('adb', ['-s', ADB, 'shell', 'input', 'tap', '540', '1170']);
+    // (the display's middle, by its size override when it has one)
+    const [w, h] = [...execFileSync('adb', ['-s', ADB, 'shell', 'wm', 'size']).toString().matchAll(/(\d+)x(\d+)/g)].pop()!.slice(1).map((v) => Math.round(+v / 2));
+    execFileSync('adb', ['-s', ADB, 'shell', 'input', 'tap', String(w), String(h)]);
     await page.waitForFunction(() => (window as any).__touches.length > 0, null, { timeout: 10_000 });
     const t = await page.evaluate(() => { document.getElementById('ep-cover')!.remove(); return (window as any).__touches.pop(); });
-    ox = 540 - t.x * dpr; oy = 1170 - t.y * dpr;
+    ox = w - t.x * dpr; oy = h - t.y * dpr;
   }
   const tap = async (sel: string) => {
     const b = await page.locator(sel).first().boundingBox();
@@ -101,7 +105,7 @@ try {
 finally {
   writeFileSync(`${OUT}/ui.json`, JSON.stringify({ when: new Date().toISOString(), dist: DIST, real: !!CDP, ok, errors, steps }, null, 1));
   console.log(ok ? 'all screens ok' : 'NOT all ok', 'page errors:', errors.length);
-  await page.close().catch(() => undefined);
+  if (CDP_PAGE) await page.goto('about:blank').catch(() => undefined); else await page.close().catch(() => undefined);
   await browser.close();
   server.close();
   process.exit(ok ? 0 : 1);
