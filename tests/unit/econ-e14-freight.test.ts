@@ -28,7 +28,8 @@ import { earningRate, progression, sampleCargoOffers, sampleExpressOffers, sampl
 import { RIDE_KINDS } from '../../src/play/rides.ts';
 import { BOOT_KINDS } from '../../src/play/airport.ts';
 import { DRIVE_TO_KIND, KIND_TO_DRIVE } from '../../src/play/parked.ts';
-import { KIND, SIZE } from '../../src/life/traffic.ts';
+import { boxOverlap } from '../../src/play/crash.ts';
+import { KIND, SIZE, Traffic, bodyCircles } from '../../src/life/traffic.ts';
 import { Kit } from '../../src/v5/kit.ts';
 import { LORRY, lorryDeck, vehicle, vehicleSize, vehicleWheels } from '../../src/v5/vehicles.ts';
 import { NEUTRAL, VEHICLE_SPECS, VehicleBody } from '../../src/vehicle/VehiclePhysics.ts';
@@ -287,4 +288,40 @@ test("the balance: with the lorry bought after the kapcai, five hours earn near 
   // (pinned at the measured values ±10 %, so a tuning edit shows here)
   assert.ok(Math.abs(path.earned.hour5 / 989 - 1) <= 0.1 && Math.abs(path.earned.hour1 / 126 - 1) <= 0.1);
   assert.ok(path.later === path.stages.lorry, 'the hauls are the later rate');
+});
+
+test('the traffic sees the whole lorry: a driver stops clear of its tail, behind it or across the road; the cars and the pickup are seen as before', () => {
+  for (const kind of ['hatch', 'kapcai', 'taxi', 'pickup', 'saloon', 'suv'] as const) assert.deepEqual(bodyCircles(VEHICLE_SPECS[kind].halfLen), [1, -1], kind);
+  const graph = new RouteGraph(JSON.parse(readFileSync('public/data/kuching/drive-graph.json', 'utf8'))), L = SIZE[KIND.lorry];
+  /**
+   * Drivers with 40 m of straight road ahead come up to a lorry standing at 30 m, seen as `circles`: along the road, or
+   * (`across`) square to it with its middle that far to the side, so that only its tail is in the way. For each driver the
+   * gap left when it stopped (m, bumper to lorry), or null when it drove into the lorry.
+   */
+  const meet = (circles: readonly number[], across = 0): (number | null)[] => {
+    const out: (number | null)[] = [];
+    for (let seed = 1; seed <= 12; seed++) {
+      const t = new Traffic(graph, { ground: () => 0, loaded: () => true, width: () => null, signal: () => false }, seed);
+      const fill = { want: 20, rMin: 60, rMax: 220, far: 300, kinds: [3, 3, 2, 0, 1, 2], tints: 8 };
+      for (let i = 0; i < 300; i++) t.update(1 / 30, -1600, 900, fill, [], i < 40);
+      const P = { x: 0, z: 0, tx: 0, tz: 1 }, Q = { ...P };
+      const v = t.vehicles.find((q) => { if (q.v < 5) return false; t.pathPoint(q, 0, Q); t.pathPoint(q, 40, P); return Math.hypot(P.x - q.x, P.z - q.z) > 39.8 && P.tx * Q.tx + P.tz * Q.tz > 0.999; });
+      if (!v) continue;
+      t.pathPoint(v, 30, P);
+      const tx = P.tx, tz = P.tz, at = { x: P.x + tz * across, z: P.z - tx * across }, dx = across ? tz : tx, dz = across ? -tx : tz;
+      const lorry = { ...at, heading: Math.atan2(dx, dz), half: L.half, hw: L.hw }, body = circles.map((a) => ({ x: at.x + dx * a, z: at.z + dz * a, r: 1, vx: 0, vz: 0 }));
+      let hit = false;
+      for (let i = 0; i < 30 * 10 && !hit && !(v.v < 0.05 && v.held > 0.5); i++) { t.update(1 / 30, -1600, 900, fill, body); hit = !!boxOverlap({ x: v.x, z: v.z, heading: v.heading, ...SIZE[v.kind] }, lorry); }
+      if (hit) out.push(null);
+      else if (v.v < 0.05 && v.held > 0.5) out.push((P.x - v.x) * tx + (P.z - v.z) * tz - (across ? L.hw : L.half) - SIZE[v.kind].half);
+    }
+    return out;
+  };
+  const now = bodyCircles(VEHICLE_SPECS.lorry.halfLen), say = (g: (number | null)[]) => g.map((x) => x?.toFixed(2) ?? 'hit').join(', ');
+  for (const across of [0, 3.6]) {
+    const seen = meet(now, across), asCar = meet([1, -1], across);
+    assert.ok(seen.length >= 4 && seen.every((g) => g !== null && g > 1), `across ${across}: ${say(seen)}`);
+    // (what it was as a car's two circles: 0.4 m behind it, and into its tail across the road)
+    assert.ok(asCar.length >= 4 && asCar.every((g) => (across ? g === null : g !== null && g < 0.6)), `as a car, across ${across}: ${say(asCar)}`);
+  }
 });

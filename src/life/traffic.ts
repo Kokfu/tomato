@@ -55,6 +55,13 @@ export interface TrafficHost {
 /** Something a vehicle must not drive into: a walker or the player (on foot or in the car). */
 export interface Obstacle { x: number; z: number; r: number; vx: number; vz: number }
 
+const BODY: readonly number[] = [1, -1], LONG_BODY: readonly number[] = [SIZE[KIND.lorry].half - 1, 0, 1 - SIZE[KIND.lorry].half];
+/**
+ * The player's vehicle as the traffic sees it: circles of 1 m radius at these places along it (m from its middle). Two for
+ * the cars; E14: three for the lorry, out to its bumpers, or drivers would pull up 0.4 m from it and cut across its tail.
+ */
+export const bodyCircles = (halfLen: number): readonly number[] => (halfLen > SIZE[KIND.pickup].half + 0.1 ? LONG_BODY : BODY);
+
 /** One stretch of a trip: an edge of the graph, travelled a -> b (`fwd`) or b -> a, `off` metres left of its centre line. */
 interface Leg { e: number; fwd: boolean; off: number; len: number }
 
