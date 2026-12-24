@@ -177,6 +177,8 @@ const FIND_ROUTES = 6;
 const SERVICES_RETRY = 30;
 /** N3-M1: the job list waits at most this long for the places' mapped words (ms). */
 const WORDS_WAIT = 1500;
+/** N3-M1: so many characters of a place fit on one line of the phone's job card, upright. */
+const CARD_LINE = 38;
 const JOB_TITLE: Record<JobKind, string> = { delivery: 'Food delivery', taxi: 'Taxi fare', ride: 'E-hail ride', express: 'Kapcai express', cargo: 'Pickup cargo', airport: 'Airport fare', sentral: 'Bus passenger', courier: 'Courier round', tour: 'Tour', freight: 'Lorry freight' };
 /** E3b: the harsh stop is measured over windows of at least this many game seconds (rating.ts `harshBrake`). */
 const BRAKE_WINDOW = 0.2;
@@ -1800,6 +1802,12 @@ export class Play {
     await Promise.race([this.words.load(sites), new Promise((ok) => setTimeout(ok, WORDS_WAIT))]);
   }
 
+  /** A place on the phone's job card, which has one line for it: without its street where a long name fills the line. */
+  private cardPlace(s: Site): string {
+    const all = describeSite(s);
+    return this.folkOn && s.street && all.length > CARD_LINE && this.words?.of(s)?.name ? describeSite({ ...s, street: undefined }) : all;
+  }
+
   private sitesOfOffer(o: Offer): Site[] { return [o.from, o.to, ...(o.via ? [o.via] : []), ...(o.drops ?? [])]; }
 
   /** Someone rides along (not a parcel or an order). */
@@ -2730,7 +2738,7 @@ export class Play {
       job: job && job.offer.kind === 'courier' ? this.roundCard(job) : job ? {
         title: job.offer.via ? (job.offer.kind === 'taxi' ? 'Shared taxi shuttle' : 'Two-order kitchen round') : job.offer.soup ? 'Laksa delivery' : job.offer.transfer ? TRANSFER_TITLE[job.offer.transfer] : this.jobTitle(job.offer),
         step: job.offer.kind === 'tour' && job.stage === 'dropoff' ? tourStep(job) : job.stage === 'pickup' ? (job.offer.kind === 'cargo' ? 'Load the pickup at' : job.offer.kind === 'freight' ? 'Load the lorry at' : job.offer.kind !== 'delivery' && job.offer.kind !== 'express' ? 'Collect the passenger' : 'Collect the order') : job.offer.kind === 'cargo' ? 'Carry the load to' : job.offer.kind === 'freight' ? 'Haul the pallets to' : job.offer.kind === 'express' ? 'Ride the order to' : job.offer.kind !== 'delivery' ? 'Drive the passenger to' : 'Deliver the order to',
-        place: describeSite(goalOf(job)),
+        place: this.cardPlace(goalOf(job)),
         ...(nextStop(job) ? { skip: true } : {}),
         pay: job.offer.kind === 'tour' ? this.tourPayText(job) : job.offer.transfer ? `${formatRM(job.offer.fare)} + ${formatRM(job.offer.bonus ?? 0)} on time${job.stage === 'dropoff' ? ` · ${this.deadlineText(job)}` : ` · ${DEADLINE_WORD[job.offer.transfer]} ${clockLeft(job.offer.deadline ?? 0)} after the pick-up`}` : job.offer.kind === 'airport' ? `Zone ${job.offer.zone} · ${formatRM(job.offer.fare)} + tip` : job.offer.kind === 'sentral' ? `${formatRM(job.offer.fare)} + tip · ${job.offer.shuttle ? 'shuttle, fixed fare' : `on the meter${job.offer.dawn ? `, dawn x${tuning('fares').sentral.dawnFactor}` : ''}`}` : job.offer.soup ? formatRM(job.offer.fare)+(job.crashes ? ' · bowl spilled' : ' + spill-free tip') : job.offer.kind === 'freight' ? `${formatRM(job.offer.fare)} × load${job.stage === 'dropoff' ? ` · load ${conditionText(job.condition ?? 1)}` : ''}` : job.offer.kind === 'cargo' ? `${formatRM(job.offer.fare)} × load${job.stage === 'dropoff' ? ` · load ${conditionText(job.condition ?? 1)}` : ''}${job.offer.dawn ? ' · dawn market run' : ''}` : `${formatRM(job.offer.fare)} + tip${job.offer.surge && job.offer.surge > 1 ? ` · surge ${surgeLabel(job.offer.surge)}` : ''}`,
       } : null,
@@ -2770,9 +2778,9 @@ export class Play {
     return {
       title: 'Courier round',
       step: job.stage === 'pickup' ? `Collect ${n} parcels at` : `Hand over parcel ${k + 1} of ${n} at`,
-      place: describeSite(goalOf(job)),
+      place: this.cardPlace(goalOf(job)),
       pay: `${formatRM(dropPay(job.offer, 0))} a drop · ${formatRM(paidSoFar(job))} paid of ${formatRM(job.offer.fare)} · round bonus ${formatRM(maxBonus(job.offer))} (${clock})`,
-      ...(job.stage === 'dropoff' ? { drops: (job.offer.drops ?? []).map((d, i) => ({ place: describeSite(d), done: !!job.done?.[i], next: i === job.next })) } : {}),
+      ...(job.stage === 'dropoff' ? { drops: (job.offer.drops ?? []).map((d, i) => ({ place: this.cardPlace(d), done: !!job.done?.[i], next: i === job.next })) } : {}),
     };
   }
 
