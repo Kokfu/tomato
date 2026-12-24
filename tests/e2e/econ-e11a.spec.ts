@@ -15,6 +15,7 @@ import { finishStage } from './econ-e3a-helpers.ts';
 import { save2Rider } from './econ-e4a-helpers.ts';
 import { carTo } from './econ-e2b-helpers.ts';
 import { AIRLINES, ECON, LAYBY, ORIGINS, airport, landNext, tenSen, toKerb, zoneFare, zoneOf } from './econ-e11a-helpers.ts';
+import { placeText } from './place-words.ts';
 
 async function openAirport(page: Page): Promise<void> {
   await page.keyboard.press('KeyT');
@@ -137,7 +138,7 @@ test.describe('E11a work at the airport', () => {
     await openAirport(page);
     await expect(page.locator('#ph-transfers')).toBeVisible();
     await expect(page.locator('.ph-offer').first()).toBeVisible({ timeout: 30_000 });
-    const offers = await k3d(page, (k) => k.play.offersShown.map((o: any) => ({ id: o.id, transfer: o.transfer, fare: o.fare, bonus: o.bonus, deadline: o.deadline, trip: o.trip, zone: o.zone ?? null, from: o.from.group })));
+    const offers = await k3d(page, (k) => k.play.offersShown.map((o: any) => ({ id: o.id, transfer: o.transfer, fare: o.fare, bonus: o.bonus, deadline: o.deadline, trip: o.trip, zone: o.zone ?? null, from: o.from.group, site: o.from })));
     expect(offers.map((o: any) => o.transfer)).toEqual(['departure', 'cruise']);
     for (const o of offers) {
       expect(o.from).toBe('stay');
@@ -150,7 +151,7 @@ test.describe('E11a work at the airport', () => {
     await expect(card.locator('.ph-sub')).toContainText(/^The 17:30 cruise leaves \d+:\d\d after the pick-up · on time RM \d+\.\d\d more · on the meter · /);
     await expect(card.locator('.ph-fare')).toHaveText(`${rm(cruise.fare)} + ${rm(cruise.bonus)} on time`);
     await card.click();
-    await expect(page.locator('#toast')).toContainText('Sunset cruise transfer accepted. Collect the traveller: a hotel');
+    await expect(page.locator('#toast')).toContainText(`Sunset cruise transfer accepted. Collect the traveller: ${await placeText(cruise.site)}`);
     await finishStage(page, 'pickup');
     await expect(page.locator('#toast')).toContainText('Traveller aboard with their luggage. Take them to the cruise jetty, Kuching Waterfront. The 17:30 cruise leaves in');
     await expect(page.locator('#wallet-job')).toContainText(/Sunset cruise transfer: take to the cruise jetty, Kuching Waterfront · The 17:30 cruise leaves in \d+:\d\d/);

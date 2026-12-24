@@ -19,6 +19,7 @@ import type { WorldManager } from '../world/WorldManager.ts';
 import type { PlayerController } from '../player/PlayerController.ts';
 import type { Minimap } from '../ui/Minimap.ts';
 import type { Life } from '../life/Life.ts';
+import type { JobPlayer } from '../life/jobPeople.ts';
 import type { Landmark } from '../world/types.ts';
 import { CHUNK_SIZE, DATA_ROOT } from '../world/config.ts';
 import { withDataVersion } from '../version.ts';
@@ -62,7 +63,8 @@ import { arrive, arrived, claimStarter, fareFor, formatRM, goalOf, LANE_ALONG, m
 import type { Job, JobKind, Offer, Payout } from './missions.ts';
 import { bonusText, harshBrake, isClean, levelBonus, levelOf, levelOffer, nextRating, nextStreak, rated, shortOnly, starsText, surgeCap, toNextLevel } from './rating.ts';
 import type { BrakeSample } from './rating.ts';
-import { describeSite, isPublicLandmark, sitesOf } from './sites.ts';
+import { describeSite, isPublicLandmark, setPlaceWords, sitesOf } from './sites.ts';
+import { PlaceWords } from './placeWords.ts';
 import type { JobsFile, Site } from './sites.ts';
 import { loadSave, writeSave } from './save.ts';
 import type { SavedVehicle } from './save.ts';
@@ -173,6 +175,8 @@ const NEAR_R = 400, NEAR_MAX = 24;
 const FIND_ROUTES = 6;
 /** E1a: after services.json fails to load, the minimap's lookup asks for it again only after this many seconds. */
 const SERVICES_RETRY = 30;
+/** N3-M1: the job list waits at most this long for the places' mapped words (ms). */
+const WORDS_WAIT = 1500;
 const JOB_TITLE: Record<JobKind, string> = { delivery: 'Food delivery', taxi: 'Taxi fare', ride: 'E-hail ride', express: 'Kapcai express', cargo: 'Pickup cargo', airport: 'Airport fare', sentral: 'Bus passenger', courier: 'Courier round', tour: 'Tour', freight: 'Lorry freight' };
 /** E3b: the harsh stop is measured over windows of at least this many game seconds (rating.ts `harshBrake`). */
 const BRAKE_WINDOW = 0.2;
@@ -833,6 +837,9 @@ export class Play {
     // getting out: a place inside a parked vehicle's outline is not free (their walls are down while driving)
     host.driving.spotTaken = (x, z) => this.draw.some((q) => this.reach(q, x, z) < 0.45);
     this.job = this.book.activeJob;
+    // (N3-M1: the regulars' places in words, for the notes of a new day)
+    const reg = this.book.regulars, kept = reg ? [...reg.open, ...(reg.offer ? [reg.offer] : [])].flatMap((c) => [c.place, c.from]) : [];
+    if (kept.length) void this.wordsFor(kept);
     if (this.job) void this.load().then(() => { if (this.job) this.route(); })
       .catch(() => host.toast('Job restored. Open Jobs to retry directions.',4));
     this.showMoney();
@@ -1777,8 +1784,62 @@ export class Play {
     s.street = snap ? g.nameOf(snap.edge) ?? '' : '';
   }
 
-  /** Up to three offers of one kind from where the player is. */
+  // ---- N3-M1 (flag `jobpeople`): places by their mapped category, a person at each end of a job -----------------------
+
+  private readonly folkOn = getFlags().jobpeople;
+  private words: PlaceWords | null = null;
+
+  /** The mapped words of these places, at most `WORDS_WAIT` ms (later they are there for the next look). */
+  private async wordsFor(sites: Site[]): Promise<void> {
+    if (!this.folkOn) return;
+    if (!this.words) {
+      // (the place files of the map's signs, fetched once for both)
+      const index = this.host.world.chunks.places, words = this.words = new PlaceWords(async (k) => { await index.fetchChunk(k); return index.inChunk(k); });
+      setPlaceWords((s) => words.of(s));
+    }
+    await Promise.race([this.words.load(sites), new Promise((ok) => setTimeout(ok, WORDS_WAIT))]);
+  }
+
+  private sitesOfOffer(o: Offer): Site[] { return [o.from, o.to, ...(o.via ? [o.via] : []), ...(o.drops ?? [])]; }
+
+  /** Someone rides along (not a parcel or an order). */
+  private carries(o: Offer): boolean { return !o.parcel && (o.kind === 'taxi' || o.kind === 'ride' || o.kind === 'airport' || o.kind === 'sentral' || o.kind === 'tour'); }
+
+  /** The player as the people of a job see them. */
+  private folkPlayer(): JobPlayer {
+    const { driving, player } = this.host, car = driving.active ? driving.car : null, h = car?.heading ?? 0;
+    return {
+      x: player.position.x, z: player.position.z, driving: !!car,
+      car: car ? { x: car.x, z: car.z, hx: Math.sin(h), hz: Math.cos(h), vx: Math.sin(h) * car.speed, vz: Math.cos(h) * car.speed, halfLen: car.spec.halfLen, halfWid: car.spec.halfWid } : null,
+    };
+  }
+
+  private folkY(): number { const { driving, player } = this.host; return driving.active ? driving.car.y : player.position.y; }
+
+  /** The figure of a job's passenger (the same one gets in and out), or of who hands over. */
+  private folkLook(job: Job): number { return 13 + (Math.abs(Math.round(job.offer.from.x * 31 + job.offer.from.z * 17 + job.offer.to.x * 7)) % 9973) + (job.stage === 'pickup' ? 0 : job.offer.via && job.firstDone ? 1 : this.carries(job.offer) ? 0 : 5 + (job.next ?? 0)); }
+
+  /** Four times a second: who waits where the job goes next. */
+  private stepFolk(job: Job | null, stop: { x: number; z: number } | null): void {
+    const folk = this.host.life?.jobPeople;
+    if (!folk) return;
+    if (!job || !stop || nextStop(job)) { folk.goal(null); return; }
+    const goal = goalOf(job), rides = this.carries(job.offer), up = job.stage === 'pickup';
+    folk.goal({
+      key: `${job.offer.id}|${job.stage}|${goal.x}|${goal.z}`, stop, place: { x: goal.x, z: goal.z }, look: this.folkLook(job),
+      // (a passenger is dropped where nobody waits; two share a taxi)
+      wait: !rides ? 1 : !up ? 0 : job.offer.via ? 2 : 1,
+    });
+  }
+
+  /** Up to three offers of one kind from where the player is, their places in words. */
   async offers(kind: JobKind): Promise<Offer[]> {
+    const list = await this.offersOf(kind);
+    if (this.folkOn && list.length) await this.wordsFor(list.flatMap((o) => this.sitesOfOffer(o)));
+    return list;
+  }
+
+  private async offersOf(kind: JobKind): Promise<Offer[]> {
     if (kind === 'ride' && !this.rideOn) return [];
     if (kind === 'express') return this.expressOffers();
     if (kind === 'cargo') return this.cargoOffers();
@@ -2224,7 +2285,7 @@ export class Play {
     if (o.kind === 'courier') {
       const n = o.drops?.length ?? 0;
       return {
-        id: o.id, from: describeSite(o.from), to: `${n} drops: ${(o.drops ?? []).map(describeSite).join(' · ')}`,
+        id: o.id, from: describeSite(o.from), to: `${n} drops: ${(o.drops ?? []).map((d) => describeSite(d)).join(' · ')}`,
         meta: `${n} parcels, any order · ${formatRM(dropPay(o, 0))} a drop · round bonus ${formatRM(maxBonus(o))} inside ${clockLeft(roundTime(o))} · ${o.level ? `Level ${o.level}: ${bonusText(levelBonus(o.level))} pay · ` : ''}${formatDistance(o.approach)} away · ${formatDistance(o.trip)} round`,
         fare: `${formatRM(o.fare)} + bonus`,
       };
@@ -2314,6 +2375,7 @@ export class Play {
   cancelJob(): void {
     const job = this.job;
     if (!job) return;
+    this.host.life?.jobPeople?.cancel(job.stage === 'dropoff' && this.carries(job.offer) && this.host.driving.active && Math.abs(this.host.driving.car.speed) < 2.5, this.folkPlayer(), this.folkY(), this.folkLook(job));
     this.job = null;
     // (E6a: a round given up part-way: the drops made stay paid, no bonus, the other parcels go back to the depot)
     if (job.offer.kind === 'courier') {
@@ -2342,6 +2404,8 @@ export class Play {
     return { id, name, kind: 'job', lat, lon, x, z };
   }
 
+  private wordsOfJob: Job | null = null;
+
   /** Point the GPS (or the walking route, on foot) at the place the job is heading for. */
   route(): void {
     const job = this.job;
@@ -2349,6 +2413,11 @@ export class Play {
     if (!this.graph) {
       void this.load().then(() => { if (this.job === job) this.route(); }).catch(() => this.host.toast('Directions unavailable. Try Show the route again.',4));
       return;
+    }
+    // (N3-M1: a job loaded with the game, or taken elsewhere than in the list: its places in words when they are there)
+    if (this.folkOn && this.wordsOfJob !== job) {
+      this.wordsOfJob = job;
+      void this.wordsFor(this.sitesOfOffer(job.offer)).then(() => { if (this.job === job) this.showJob(); });
     }
     const goal = goalOf(job), g = this.graph;
     const snap = g ? g.snap(goal.x, goal.z, 160, undefined, (e) => isStoppingEdge(g, e))[0] : undefined;
@@ -2392,6 +2461,7 @@ export class Play {
       (this.beacon.material as THREE.MeshBasicMaterial).color.setHex(job.stage === 'pickup' ? 0x35d6c2 : nextStop(job) ? 0xffc640 : 0xff5fd2);
     }
     this.beacon.visible = Math.hypot(at.x - p.x, at.z - p.z) < 400;
+    this.stepFolk(job, this.goalStop);
     // (E6c: a tour's stop is made by standing still in view of its landmark, not by arriving)
     if (nextStop(job)) { this.stepTourStop(job); return; }
     const speed = driving.active ? driving.car.speed : player.speed;
@@ -2433,6 +2503,8 @@ export class Play {
       this.host.toast(job.stage === 'pickup' ? 'Freight goes on your lorry: bring the lorry here.' : 'The pallets are on the lorry: bring the lorry here.', 2.5);
       return;
     }
+    // (N3-M1: they get in, get out, or hand over: seen only)
+    this.host.life?.jobPeople?.done(!this.carries(job.offer) ? 'hand' : job.stage === 'pickup' ? 'in' : 'out', this.folkPlayer(), this.folkY());
     const pay = arrive(job, this.ratingOn ? this.book.streak : 0);
     if (!pay) {
       this.save();
@@ -2519,8 +2591,10 @@ export class Play {
       return arrived(p.x, p.z, speed, d, this.dropStops[i], 14) || (i === job.next && arrived(p.x, p.z, speed, d, navStop, 14));
     });
     if (at === undefined) return;
-    const n = job.offer.drops!.length, r = handOver(job, at);
+    // (N3-M1: who takes the parcel waits at the drop the GPS is on)
+    const n = job.offer.drops!.length, met = at === (job.next ?? 0), r = handOver(job, at);
     if (!r) return;
+    if (met) this.host.life?.jobPeople?.done('hand', this.folkPlayer(), this.folkY());
     this.credit('courier', r.pay);
     this.regularsDesk?.dropped(job.offer.drops![at], job);
     this.sfx.cash();

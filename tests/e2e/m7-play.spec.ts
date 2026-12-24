@@ -8,6 +8,7 @@ import { carState, placeCar, driveRoute } from './driving-helpers.ts';
 import { drawCheck, lookAt } from './life-helpers.ts';
 import { CHINA } from '../../src/v5/geo.ts';
 import { CAR_START } from '../../src/vehicle/VehiclePhysics.ts';
+import { placeText, siteText } from './place-words.ts';
 
 const k3d = <T>(page: Page, fn: (k: any) => T): Promise<T> => page.evaluate(`(${fn.toString()})(window.__k3d)`) as Promise<T>;
 /** V7 Jalan China: the lane between the parked rows into the Jalan Carpenter junction (as gps.spec.ts). */
@@ -239,7 +240,7 @@ test.describe('N1-M7 play loop', () => {
     expect((await carState(page)).active).toBe(true);
     await expect(page.locator('#toast')).toContainText('phone');
 
-    // the phone: delivery offers, each a kind of place and its street, none a business name
+    // the phone: delivery offers, each a kind of place (or its mapped name) and its street
     await page.keyboard.press('KeyT');
     await expect(page.locator('#phone')).toBeVisible();
     await expect(page.locator('#ph-money')).toHaveText('RM 0.00');
@@ -248,18 +249,22 @@ test.describe('N1-M7 play loop', () => {
     await page.locator('#phone .ph-back').click();
     await page.locator('#ph-delivery').click();
     await expect(page.locator('.ph-offer').first()).toBeVisible({ timeout: 30_000 });
-    const offers = await k3d(page, (k) => k.play.offersShown.map((o: any) => ({ id: o.id, from: o.from, to: o.to, approach: o.approach, trip: o.trip, fare: o.fare })));
+    const offers = await k3d(page, (k) => k.play.offersShown.map((o: any) => ({ id: o.id, from: o.from, to: o.to, via: o.via ?? null, approach: o.approach, trip: o.trip, fare: o.fare })));
     expect(offers.length).toBeGreaterThanOrEqual(2);
     for (const o of offers) { expect(o.from.group).toBe('food'); expect(o.from.name).toBeUndefined(); expect(o.to.name).toBeUndefined(); }
-    const texts = await page.locator('.ph-offer').allTextContents();
-    for (const t of texts) expect(t).toMatch(/^a restaurant(, .+)?to (a hotel|an office|a school|a clinic or hospital|a shop)/);
+    // (N3-M1: by its mapped category, or the mapped name of a place to eat or a shop)
+    for (const o of offers) {
+      const card = page.locator(`.ph-offer[data-id="${o.id}"]`);
+      await expect(card.locator('.ph-from')).toHaveText(await siteText(o.from));
+      await expect(card.locator('.ph-to')).toHaveText(`to ${o.via ? `${await siteText(o.via)} → ` : ''}${await siteText(o.to)}`);
+    }
     const job = offers[0];
     await page.locator('.ph-offer').first().click();
     await expect(page.locator('#phone')).toBeHidden();
-    await expect(page.locator('#wallet-job')).toContainText('collect at a restaurant');
+    await expect(page.locator('#wallet-job')).toContainText(`collect at ${await placeText(job.from)}`);
     await page.waitForFunction(() => { const n = (window as any).__k3d.minimap.nav; return n && n.target.id === 'job-goal' && n.mode === 'drive' && !!n.route; }, null, { timeout: 20_000 });
     await expect(page.locator('#nav-hint')).toBeVisible();
-    await expect(page.locator('#nav-hint .nav-sub')).toContainText('pick-up: a restaurant');
+    await expect(page.locator('#nav-hint .nav-sub')).toContainText(`pick-up: ${await placeText(job.from)}`);
 
     /** Follow the GPS to wherever the job is heading, re-reading the route when the GPS re-plans, until the stage changes. */
     const follow = async (stage: 'pickup' | 'dropoff') => {

@@ -6,6 +6,7 @@ import type { CDPSession, Page } from '@playwright/test';
 import { watch, start, frames } from './helpers.ts';
 import { carState, driveRoute } from './driving-helpers.ts';
 import { CHINA } from '../../src/v5/geo.ts';
+import { placeText } from './place-words.ts';
 
 const k3d = <T>(page: Page, fn: (k: any) => T): Promise<T> => page.evaluate(`(${fn.toString()})(window.__k3d)`) as Promise<T>;
 const CHINA_LANE: [number, number][] = ([[60, 0], [30, 0], [-4.5, 0], [-3.5, 8], [-3, 14]] as [number, number][]).map(([s, o]) => CHINA.toWorld(s, o));
@@ -80,10 +81,10 @@ test.describe('N1-M7 play loop by touch', () => {
     await page.locator('#ph-app-jobs').tap();
     await page.locator('#ph-delivery').tap();
     await expect(page.locator('.ph-offer').first()).toBeVisible({ timeout: 30_000 });
-    const job = await k3d(page, (k) => ({ fare: k.play.offersShown[0].fare, trip: k.play.offersShown[0].trip }));
+    const job = await k3d(page, (k) => ({ fare: k.play.offersShown[0].fare, trip: k.play.offersShown[0].trip, from: k.play.offersShown[0].from }));
     await page.locator('.ph-offer').first().tap();
     await expect(page.locator('#phone')).toBeHidden();
-    await expect(page.locator('#wallet-job')).toContainText('collect at a restaurant');
+    await expect(page.locator('#wallet-job')).toContainText(`collect at ${await placeText(job.from)}`);
     await page.waitForFunction(() => { const n = (window as any).__k3d.minimap.nav; return n && n.target.id === 'job-goal' && n.mode === 'drive' && !!n.route; }, null, { timeout: 20_000 });
     await expect(page.locator('#nav-hint')).toBeVisible();
     expect(await overlaps(page)).toEqual([]);
