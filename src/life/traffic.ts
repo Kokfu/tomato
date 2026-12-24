@@ -113,6 +113,12 @@ export interface Vehicle {
 const SPEED: Record<string, number> = { motorway: 13, trunk: 12.5, primary: 12, secondary: 11, tertiary: 10, residential: 7.5 };
 const DEFAULT_WIDTH: Record<string, number> = { motorway: 11, trunk: 10, primary: 9, secondary: 8, tertiary: 7, residential: 6 };
 const POOL_WEIGHT: Record<string, number> = { motorway: 2.2, trunk: 2.2, primary: 1.8, secondary: 1.4, tertiary: 1.1, residential: 0.9 };
+const MAIN: readonly string[] = ['motorway', 'trunk', 'primary'];
+/**
+ * N3-M1 (`FillOptions.busy`): by a main road (one passes within `BUSY_NEAR` metres of the player) the same number of
+ * vehicles is kept in a smaller ring, and a vehicle is this much likelier to appear on that road than the weights above say.
+ */
+const BUSY_WEIGHT = 4, BUSY_NEAR = 70;
 /** Comfortable braking, braking behind a leader, hardest braking, acceleration (m/s2). */
 const B_EASY = 2.6, B_FOLLOW = 3.5, B_MAX = 7, ACCEL = 1.8;
 /** Signal cycle, seconds: each of the two directions has 15 s green and 2 s amber, with 1 s of red for all between. */
@@ -148,6 +154,8 @@ export interface FillOptions {
   kinds: readonly number[];
   /** Number of paints to choose from. */
   tints: number;
+  /** N3-M1 (flag `busyroads`): by a main road, `rMax` and `far` are this share of what they are elsewhere (absent: never). */
+  busy?: number;
 }
 
 export class Traffic {
@@ -185,6 +193,10 @@ export class Traffic {
   /** N2-M3 road rules on (`TrafficHost.roadRules`). */
   private readonly rules: boolean;
   private poolAt: [number, number, number] = [Infinity, Infinity, 0];
+  /** N3-M1: the main roads by the player ('' for one without a name; null: none, or `busy` is off), and where that was looked up. */
+  private busyNear: Set<string> | null = null;
+  private busyAt: [number, number] = [Infinity, Infinity];
+  private mains: number[] | null = null;
   private bends: (number[] | undefined)[] = [];
   private fx = new Float64Array(SAMPLE.length + 1);
   private fz = new Float64Array(SAMPLE.length + 1);
@@ -655,6 +667,21 @@ export class Traffic {
     v.pitch += (v.gp - v.pitch) * k;
   }
 
+  /** N3-M1: the names of the main roads that pass within BUSY_NEAR of (x, z) ('' for one without a name), or null. */
+  private mainRoadNear(x: number, z: number): Set<string> | null {
+    const g = this.g, out = new Set<string>();
+    if (!this.mains) { this.mains = []; for (let e = 0; e < g.edgeCount; e++) if (this.ok[e] && MAIN.includes(g.typeOf(e))) this.mains.push(e); }
+    for (const e of this.mains) {
+      const p = g.epts[e], reach = BUSY_NEAR + g.elen[e]; // (its middle is no farther from any of its points than its length)
+      if (Math.abs(this.mx[e] - x) > reach || Math.abs(this.mz[e] - z) > reach) continue;
+      for (let i = 2; i < p.length; i += 2) {
+        const ax = p[i - 2], az = p[i - 1], vx = p[i] - ax, vz = p[i + 1] - az, t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1)));
+        if (Math.hypot(ax + vx * t - x, az + vz * t - z) < BUSY_NEAR) { out.add(g.nameOf(e) ?? ''); break; }
+      }
+    }
+    return out.size ? out : null;
+  }
+
   /** Put one vehicle on the road near the focus. Returns it, or null when no free place was found. */
   spawn(fx: number, fz: number, o: FillOptions, rMin = o.rMin): Vehicle | null {
     const g = this.g;
@@ -663,11 +690,13 @@ export class Traffic {
       this.pool = [];
       this.poolCum = [];
       this.poolTotal = 0;
-      const r = o.rMax + 60;
+      const r = o.rMax + 60, busy = this.busyNear;
       for (let e = 0; e < g.edgeCount; e++) {
         if (this.ok[e] && g.elen[e] >= 18 && !(g.eflags[e] & EDGE_BRIDGE) && Math.abs(this.mx[e] - fx) < r && Math.abs(this.mz[e] - fz) < r) {
           this.pool.push(e);
-          this.poolTotal += this.rules ? (POOL_WEIGHT[g.typeOf(e)] ?? 1) * (0.6 + 0.01 * Math.min(g.elen[e], 90)) : 1; // night 1: every edge alike
+          let w = this.rules ? (POOL_WEIGHT[g.typeOf(e)] ?? 1) * (0.6 + 0.01 * Math.min(g.elen[e], 90)) : 1; // night 1: every edge alike
+          if (busy && MAIN.includes(g.typeOf(e)) && busy.has(g.nameOf(e) ?? '')) w *= BUSY_WEIGHT;
+          this.poolTotal += w;
           this.poolCum.push(this.poolTotal);
         }
       }
@@ -711,6 +740,10 @@ export class Traffic {
    */
   update(dt: number, fx: number, fz: number, o: FillOptions, obstacles: readonly Obstacle[] = [], fresh = false): void {
     this.time += dt; this.frame++;
+    if (o.busy) {
+      if (Math.hypot(fx - this.busyAt[0], fz - this.busyAt[1]) > 25) { this.busyAt = [fx, fz]; this.busyNear = this.mainRoadNear(fx, fz); }
+      if (this.busyNear) o = { ...o, rMax: Math.max(o.rMin + 30, o.rMax * o.busy), far: o.far * o.busy };
+    }
     const g = this.g, list = this.vehicles;
     for (const v of list) {
       if (v.ghost > 0) v.ghost -= dt;

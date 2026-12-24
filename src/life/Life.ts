@@ -261,7 +261,7 @@ export class Life {
       this.last.set(fx, fz);
       // icons Q3 (round 2): smoke haze keeps people indoors (fewer walkers) and thins the traffic a little
       const smoke = this.host.world.smoke;
-      const fill: FillOptions = { want: Math.round(b.vehicles * (1 - 0.45 * night) * (1 - 0.25 * smoke) * this.crowd), rMin: b.vMin, rMax: b.vMax, far: b.vFar, kinds: b.kinds, tints: PAINTS.length };
+      const fill: FillOptions = { want: Math.round(b.vehicles * (1 - 0.45 * night) * (1 - 0.25 * smoke) * this.crowd), rMin: b.vMin, rMax: b.vMax, far: b.vFar, kinds: b.kinds, tints: PAINTS.length, busy: getFlags().busyroads ? (this.quality === 'low' ? 0.8 : 0.7) : undefined };
       const walk: WalkOptions = { want: Math.round(b.walkers * (1 - 0.5 * night) * (1 - 0.6 * rain) * (1 - 0.55 * smoke) * this.crowd), rMin: b.wMin, rMax: b.wMax, far: b.wFar };
       // what the traffic brakes for: the player (the car as circles along it) and every walker
       const obs = this.obstacles;
