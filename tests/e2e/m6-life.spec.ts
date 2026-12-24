@@ -145,8 +145,9 @@ test.describe('N1-M6 traffic and walkers', () => {
     expect(low.walkers.length).toBeLessThanOrEqual(11);
     expect(low.walkers.length).toBeGreaterThanOrEqual(5);
     for (const v of low.vehicles) expect([0, 3]).toContain(v.kind);
-    // (N1-M7: the taxi and the pickup have a mesh on Low too, for the parked ones; the traffic itself is still two kinds)
-    expect(Object.keys(low.drawn).sort()).toEqual(['life-headlights', 'life-shadows', 'life-vehicles-0', 'life-vehicles-3', 'life-vehicles-4', 'life-vehicles-5', 'life-walkers']);
+    // (Every kind that stands parked to be hired has a mesh on Low too: the taxi and the pickup since N1-M7, the saloon and
+    // the SUV since "Street cars 4", 2fef6fd8, docs/street-cars/NOTES.md. The traffic itself is still two kinds, checked above.)
+    expect(Object.keys(low.drawn).sort()).toEqual(['life-headlights', 'life-shadows', 'life-vehicles-0', 'life-vehicles-1', 'life-vehicles-2', 'life-vehicles-3', 'life-vehicles-4', 'life-vehicles-5', 'life-walkers']);
     expect(issues.errors).toEqual([]);
 
     await seedCharacter(page);
