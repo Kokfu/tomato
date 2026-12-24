@@ -495,6 +495,7 @@ body.touch-drive #hud:has(#gps-panel:not(.hidden)) #wallet { display: none; }
 }
 #phone .ph-row:hover, #phone .ph-offer:hover { border-color: var(--accent); }
 #phone .ph-row.primary { background: rgba(63, 167, 181, 0.22); border-color: rgba(63, 167, 181, 0.7); }
+#phone .ph-row.primary .ph-sub { color: inherit; } /* (button.primary is yellow with dark ink: the muted grey is unreadable on it) */
 #phone .ph-row:disabled { opacity: 0.5; cursor: default; }
 #phone .ph-label, #phone .ph-from { font-weight: 600; font-size: 14px; }
 #phone .ph-to { font-size: 13px; }
@@ -532,7 +533,6 @@ body.touch-drive #hud:has(#gps-panel:not(.hidden)) #wallet { display: none; }
 #phone .ph-apps:has(.fifth) .ph-app { padding: 5px 4px; gap: 1px; }
 #phone .ph-apps:has(.fifth) .ph-icon { font-size: 20px; }
 #phone .ph-apps:has(.fifth) .ph-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
-#phone #ph-sleep.primary .ph-sub, #phone [id^="ph-take-"].primary .ph-sub { color: inherit; }
 @media (max-height: 520px) { #phone .ph-apps:has(.fifth) { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 /* E1a: "Find the nearest..." (a grid of the kinds of place) */
 #phone .ph-kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; flex: none; }
@@ -586,7 +586,6 @@ body.touch-drive #hud:has(#gps-panel:not(.hidden)) #wallet { display: none; }
 #phone .ph-activities .ph-row { min-height: 44px; justify-content: center; }
 #phone .ph-activities .ph-row:not(#ph-nearby) .ph-sub { display: none; }
 #phone .ph-activities #ph-nearby { grid-column: 1 / -1; }
-#phone .ph-activities .primary .ph-sub { color: inherit; }
 /* (with a job in hand the job card takes the room: Nearby activities shares the first row) */
 #phone .ph-body:has(> #ph-job) #ph-nearby { grid-column: auto; }
 #phone .ph-body:has(> #ph-job) #ph-nearby .ph-sub { display: none; }
