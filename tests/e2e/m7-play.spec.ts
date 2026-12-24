@@ -165,37 +165,46 @@ test.describe('N1-M7 play loop', () => {
     await expect(page.locator('#speedo-note')).toContainText('DAMAGE'); // (off the road it takes turns with OFF ROAD)
 
     // --- the traffic reacts: run into an ambient vehicle from behind; it stops, and its driver hoots
+    // (the car is steered straight at it, so in a bend it can meet a wall first: then the next vehicle is tried, eight at most)
     const bumped = await page.evaluate(() => new Promise<{ tried: number; halt: number; honks: number; crashes: number } | null>((resolve) => {
       const k = (window as any).__k3d, d = k.driving, car = d.car, t = k.life.traffic;
       const list = t.vehicles.slice().sort((a: any, b: any) => Math.hypot(a.x - car.x, a.z - car.z) - Math.hypot(b.x - car.x, b.z - car.z));
-      let tried = 0;
-      for (const v of list) {
+      const damage = d.damage, power = car.power;
+      let tried = 0, last: { tried: number; halt: number; honks: number; crashes: number } | null = null;
+      const next = (): void => {
+      for (let v = list.shift(); v && tried < 8; v = list.shift()) {
         const x = v.x - Math.sin(v.heading) * 9, z = v.z - Math.cos(v.heading) * 9;
-        if (!k.world.collision.isLoaded(x, z) || !car.canOccupy(x, z, v.heading)) continue;
+        if (v.halt > 0 || !k.world.collision.isLoaded(x, z) || !car.canOccupy(x, z, v.heading)) continue;
+        // (room behind it: not in a queue, where the car would be set down inside the vehicle that follows)
+        if (t.vehicles.some((q: any) => q !== v && Math.hypot(q.x - x, q.z - z) < 7)) continue;
         tried++;
+        d.damage = damage; car.power = power;
         car.place(x, z, v.heading); d.position.set(car.x, car.y, car.z); d.camera.snap(car);
         k.player.position.copy(d.position);
         const honks0 = k.play.sfx.played.honk, crashes0 = k.play.crashes;
         k.setSimulatedDt(1 / 60);
-        let n = 0, halt = 0;
+        let n = 0, halt = 0, still = 0;
         const tick = () => {
           k.input.touchY = 1;
           // steer at it (it may be rounding a bend)
           const err = Math.atan2(Math.sin(Math.atan2(v.x - car.x, v.z - car.z) - car.heading), Math.cos(Math.atan2(v.x - car.x, v.z - car.z) - car.heading));
           k.input.touchX = Math.max(-1, Math.min(1, -err * 2));
           halt = Math.max(halt, v.halt);
-          if (halt > 0 && n > 30 || n++ > 420) {
+          still = n > 60 && Math.abs(car.speed) < 0.3 ? still + 1 : 0;
+          if (halt > 0 && n > 30 || still > 30 || n++ > 420) {
             k.input.touchX = k.input.touchY = 0;
             // (the hoot comes a third of a second after the blow)
             let wait = 0;
-            const done = () => { if (wait++ < 50) return void requestAnimationFrame(done); k.setSimulatedDt(0); resolve({ tried, halt, honks: k.play.sfx.played.honk - honks0, crashes: k.play.crashes - crashes0 }); };
+            const done = () => { if (wait++ < 50) return void requestAnimationFrame(done); k.setSimulatedDt(0); last = { tried, halt, honks: k.play.sfx.played.honk - honks0, crashes: k.play.crashes - crashes0 }; if (halt > 0) resolve(last); else next(); };
             return void requestAnimationFrame(done);
           }
           requestAnimationFrame(tick);
         };
         return void requestAnimationFrame(tick);
       }
-      resolve(null);
+      resolve(last);
+      };
+      next();
     }));
     expect(bumped, 'an ambient vehicle with room behind it').not.toBeNull();
     expect(bumped!.halt).toBeGreaterThan(0);
