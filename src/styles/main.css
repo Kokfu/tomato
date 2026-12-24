@@ -653,6 +653,12 @@ body.touch #viewfinder .vf-subject { left: 8px; top: calc(50% - 64px); transform
   #phone .ph-apps:has(.sixth) .ph-label { font-size: 13px; }
   #phone .ph-apps:has(.sixth) .ph-sub { display: none; }
 }
+/* The same low page but narrow too (a split screen, a keyboard up): half the phone's width is 45 px an app, less than their
+   names. The activities and the apps stand under one another there, three across each. Sideways phones are wider than this. */
+@media (max-height: 520px) and (max-width: 520px) {
+  #phone .ph-body:has(> .ph-activities) > :is(.ph-activities, .ph-apps) { grid-column: 1 / -1; }
+  #phone .ph-apps:has(.fifth) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 #phone .ph-sets { display: grid; gap: 4px; }
 #phone .ph-set { display: flex; justify-content: space-between; gap: 8px; padding: 4px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); }
 #phone .ph-set.done .ph-label::before { content: '✓ '; color: var(--accent); }
