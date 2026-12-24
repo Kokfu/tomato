@@ -29,7 +29,7 @@ test.describe('E14 lorry freight', () => {
     expect(empty.engine).toBe(VEHICLE_SPECS.lorry.engine);
     expect(empty.bedCount).toBeLessThan(empty.bedFull);
     await carTo(page, CAR_START.x, CAR_START.z, CAR_START.heading);
-    const pullEmpty = await zeroToThirty(page);
+    const pullEmpty = await zeroToThirty(page, CAR_START);
 
     // the phone: Jobs -> More work -> Lorry freight, with the hauls on offer
     await k3d(page, (k) => { k.setTime(12); k.play.seed(5); });
@@ -77,7 +77,7 @@ test.describe('E14 lorry freight', () => {
     const drop = await jobRoute(page, 'dropoff');
     const back = await k3d(page, (k) => [k.driving.car.x, k.driving.car.z, k.driving.car.heading] as [number, number, number]);
     await carTo(page, CAR_START.x, CAR_START.z, CAR_START.heading);
-    const pullLoaded = await zeroToThirty(page);
+    const pullLoaded = await zeroToThirty(page, CAR_START);
     console.log(`lorry 0-30 km/h: empty ${pullEmpty.t.toFixed(2)} s, ${run.units} pallets ${pullLoaded.t.toFixed(2)} s`);
     expect([pullEmpty.impact, pullLoaded.impact]).toEqual([0, 0]);
     expect(pullLoaded.t).toBeGreaterThan(pullEmpty.t * 1.04);
