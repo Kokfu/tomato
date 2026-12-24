@@ -21,7 +21,7 @@ import { addFarTrees } from './VegetationBuilder.ts';
 import { typedBuildings } from './arch/buildingType.ts';
 import { addTypedBuilding } from './arch/TypedBuilding.ts';
 import { FRONTAGE, inFrontageExperiment, streetFrontage } from './arch/frontageRow.ts';
-import { shopRowsEnabled } from './district/streetfix.ts';
+import { shopRowsEnabled, signs2Part } from './district/streetfix.ts';
 import { kampungHouse } from './roadside.ts';
 import { ROW, rowV, PLAIN_UV } from './arch/CityAtlas.ts';
 import { ARCADE_DEPTH, edgeOutward, hash3, ringArea2, unitsAlong } from './arch/frontage.ts';
@@ -402,7 +402,10 @@ export function* buildBuildings(data: ChunkData, ctx: BuildContext): Generator<v
       const rows = t.type === 'shophouse' && shopRowsEnabled();
       const aisle = new Set<number>(); // (street fix round 3, `aprons`: walls with a car park's aisle in front)
       const front = ctx.detail === 'high' && (rows || ((t.type === 'shophouse' || t.type === 'terrace') && inFrontageExperiment(ox + t.fp.cx, oz + t.fp.cz))) ? streetFrontage(rings[0], data, ox, oz, rows ? FRONTAGE.farReach : FRONTAGE.reach, rows ? aisle : undefined) : undefined;
-      addTypedBuilding(t, rings, ox, oz, ctx, walls, roofs, front, kampungHouse(data, t), aisle);
+      // street fix round 4 (`signs2`): street walls of terrace rows and of generic malls that carry a board
+      const boards = ctx.detail === 'high' && ((t.type === 'terrace' && !front && signs2Part('terrace')) || (t.type === 'mall' && t.rule === 'large retail footprint' && signs2Part('mall')))
+        ? streetFrontage(rings[0], data, ox, oz, t.type === 'mall' ? 60 : FRONTAGE.reach) : undefined;
+      addTypedBuilding(t, rings, ox, oz, ctx, walls, roofs, front, kampungHouse(data, t), aisle, boards);
     }
   }
   const out: THREE.Object3D[] = [];
