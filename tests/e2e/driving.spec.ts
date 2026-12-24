@@ -452,6 +452,9 @@ test.describe('V8 driving prototype', () => {
     await waitChunks(page);
     await page.keyboard.press('KeyE');
     expect((await carState(page)).active).toBe(true);
+    // The first time at a wheel the game says where the jobs are, on the frame after getting in. Let it: E and R pressed
+    // inside one frame (35 ms apart here, which no player does) put that hint over the first "Back on the road".
+    await expect(page.locator('#toast')).toHaveText(/^Press T for the phone/);
     const down = Math.atan2(-CHINA.dx, -CHINA.dz); // heading down Jalan China, with the one-way traffic
     /** Put the car at a pose (overlapping whatever stands there), with or without its remembered poses. */
     const put = (x: number, z: number, h: number, keepRecent = false) => page.evaluate(([x, z, h, keep]) => {
