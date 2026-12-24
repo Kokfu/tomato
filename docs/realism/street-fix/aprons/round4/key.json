@@ -1,0 +1,62 @@
+{
+ "10": {
+  "view": "zaidi-a-along",
+  "A": "off",
+  "photo": null
+ },
+ "11": {
+  "view": "stut-a-along",
+  "A": "on",
+  "photo": null
+ },
+ "12": {
+  "view": "satok-a-along",
+  "A": "on",
+  "photo": "docs/research/street-photos/img/west-satok-east-02.jpg"
+ },
+ "01": {
+  "view": "rock-a-along",
+  "A": "off",
+  "photo": null
+ },
+ "02": {
+  "view": "rock-a-front",
+  "A": "off",
+  "photo": null
+ },
+ "03": {
+  "view": "satok-a-front",
+  "A": "on",
+  "photo": "docs/research/street-photos/img/west-satok-east-02.jpg"
+ },
+ "04": {
+  "view": "stut-a-front",
+  "A": "off",
+  "photo": null
+ },
+ "05": {
+  "view": "penr-a-front",
+  "A": "on",
+  "photo": "docs/research/street-photos/img/south-penrissen-01.jpg"
+ },
+ "06": {
+  "view": "penr-a-along",
+  "A": "off",
+  "photo": "docs/research/street-photos/img/south-penrissen-01.jpg"
+ },
+ "07": {
+  "view": "stc-a-front",
+  "A": "on",
+  "photo": null
+ },
+ "08": {
+  "view": "zaidi-a-front",
+  "A": "off",
+  "photo": null
+ },
+ "09": {
+  "view": "stc-a-along",
+  "A": "on",
+  "photo": null
+ }
+}

@@ -1,4 +1,24 @@
-# Street fix round 3: `aprons` (paving and bays in front of shop rows): OFF by default, not judged
+# Street fix rounds 3 and 4: `aprons` (painted parking bays by shop rows): ON by default since 2026-12-24
+
+## Round 4, second try
+
+On by default; `?aprons=0` turns it off. **Blind verdict: on 9, off 1, same 2** (12 sheets, High, `round4/`; the judge's sheets are
+numbered, `round4/key.json` tells which side was which). Only 2 of the 9 were marked high confidence: the judge called the gain small.
+
+- **What it draws:** where the map's service road runs along a shop row it is the car park's aisle, and parallel bays (5.6 x 2.2 m)
+  are painted along its shop side, with a line along their open side that leaves a lane beside them. An aisle of 8.4 m or more
+  gets right-angled bays. Paint only: no cars, no collision.
+- **Dropped:** round 3's flat paving and tarmac slabs in front of rows without an aisle (untextured patches up close).
+- **How it got here:** a first look with right-angled bays across the whole aisle won 9 : 2 : 1, but the judge named real
+  faults (bars across the only lane, doubled lines between neighbours, lines over the kerb). The bays were redrawn and a new judge
+  saw the redrawn ones; that is the verdict above.
+- **Changed after the verdict:** where two rows face each other across one narrow aisle their bays crossed in a ladder shape (the one
+  lost sheet, Penrissen). Now only the first row gets bays there. Looked at by me, not judged again.
+- **Still weak:** without parked cars the bays look empty, and from across the main road they can barely be seen.
+
+---
+
+# Round 3: OFF by default, not judged
 
 Flag `aprons`, **off by default**; `?aprons=1` turns it on. Code: `src/world/arch/TypedBuilding.ts` (`shopApron`) and
 `src/world/arch/frontageRow.ts` (`APRON_AISLE`, the `aisle` set of `streetFrontage`). Paint and paving only, as the

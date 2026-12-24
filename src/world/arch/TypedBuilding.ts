@@ -157,7 +157,7 @@ function flatCap(roofs: GeoBuf, outer: number[], holes: number[][], y: number, c
  * (ox, oz) the chunk origin. Far chunks (`ctx.detail` low) get the same silhouette and colours with one quad per
  * wall, no atlas and no small parts.
  */
-export function addTypedBuilding(t: TypedBuilding, rings: number[][], ox: number, oz: number, ctx: BuildContext, walls: GeoBuf, roofs: GeoBuf, front?: ReadonlyMap<number, number>, kampung = false, aisle?: ReadonlySet<number>): void {
+export function addTypedBuilding(t: TypedBuilding, rings: number[][], ox: number, oz: number, ctx: BuildContext, walls: GeoBuf, roofs: GeoBuf, front?: ReadonlyMap<number, number>, kampung = false, aisle?: ReadonlyMap<number, number>): void {
   if (t.type === 'open_roof') return;
   const st = STYLE[t.type], h = t.hash, near = ctx.detail === 'high', fine = near && ctx.quality?.name !== 'low';
   const outer = rings[0], fp = t.fp;
@@ -223,7 +223,7 @@ export function addTypedBuilding(t: TypedBuilding, rings: number[][], ox: number
       // MAP-REALISM-03 phase 2 (?realmap, experiment areas): a street wall of a shophouse block or terrace row is drawn
       // lot by lot (arch/frontageRow.ts); everything else of the building is drawn as before.
       if (front && ri === 0 && front.has(j / 2) && len >= 4) {
-        run = frontageWall(t, st, ax, az, bx, bz, nx, nz, ccw, front.get(j / 2)!, base, ground, gMin, floor, top, upperH, fine, run, walls, quad, (x, z) => ctx.height.sample(ox + x, oz + z), !!aisle?.has(j / 2));
+        run = frontageWall(t, st, ax, az, bx, bz, nx, nz, ccw, front.get(j / 2)!, base, ground, gMin, floor, top, upperH, fine, run, walls, quad, (x, z) => ctx.height.sample(ox + x, oz + z), aisle?.get(j / 2) ?? 0);
         continue;
       }
       const blank = len < 1.7;
@@ -409,7 +409,7 @@ const SHOP_PAINT = [0xeee6d0, 0xf1efe8, 0xecc94f, 0xe9e2cf, 0xf0dc8c, 0xe9a9b0, 
  */
 function frontageWall(t: TypedBuilding, st: Style, ax: number, az: number, bx: number, bz: number, nx: number, nz: number, ccw: boolean, room: number,
   base: number, ground: number, gMin: number, floor: number, top: number, upperH: number, fine: boolean, run: number, walls: GeoBuf, quad: QuadFn,
-  H: (x: number, z: number) => number, aisle = false): number {
+  H: (x: number, z: number) => number, aisle = 0): number {
   const len = Math.hypot(bx - ax, bz - az), dx = (bx - ax) / len, dz = (bz - az) / len;
   const shop = t.type !== 'terrace' && t.type !== 'house';
   const lean = shop && shopRowsEnabled(); // street fix 5 (`shoprows`): the city-wide rule, with its own paints
@@ -449,7 +449,7 @@ function frontageWall(t: TypedBuilding, st: Style, ax: number, az: number, bx: n
   const canopy = fine && shop && canopyDepth(room) > 0 && floor + t.ground - 0.16 - ground >= FRONTAGE.minClear ? canopyDepth(room) : 0;
   if (signs) shopSigns(t, ax, az, dx, dz, nx, nz, count, width, edgeKey, floor + t.ground, upperH, top, fine, walls, canopy);
   // street fix round 3 (`aprons`): the paved walk and the car park's bays in front of a row that stands back from the road
-  if (lean && genEnabled('aprons')) shopApron(ax, az, dx, dz, nx, nz, len, room, canopy || FRONTAGE.maxDepth, edgeKey, walls, H, aisle);
+  if (lean && aisle && genEnabled('aprons')) shopApron(ax, az, dx, dz, nx, nz, len, room, edgeKey, walls, H, aisle);
   if (!fine) return run;
   // pilasters on the lot lines (party walls), standing a little proud of the wall
   const hw = FRONTAGE.pilaster / 2, hd = (FRONTAGE.proud + 0.05) / 2, off = (FRONTAGE.proud - 0.05) / 2;
@@ -486,41 +486,39 @@ function frontageWall(t: TypedBuilding, st: Style, ax: number, az: number, bx: n
 }
 
 const signC = new THREE.Color(), signEdge = new THREE.Color();
-const APRON_TAR = new THREE.Color(0x5b5d5f), APRON_WALK = new THREE.Color(0xa7a399), APRON_LINE = new THREE.Color(0xeeede6);
-/** Street fix round 3 (`aprons`): the apron's measures (m): least depth of bays, bay width and length, the road's own edge left clear. */
-export const APRON = { minDepth: 5.4, bay: 2.5, bayLen: 5.0, roadEdge: 2.7, line: 0.1, overRoad: 0.09 }; // (overRoad: paint over a service road's surface)
+const APRON_LINE = new THREE.Color(0xeeede6);
+/** Street fix rounds 3 and 4 (`aprons`), m: a parallel bay's length and depth; a right-angled bay's; the aisle that has room for those; the lines' width; the paint's height over a service road's surface. */
+export const APRON = { along: 5.6, deep: 2.2, bay: 2.5, bayLen: 5.0, wide: 8.4, aisleMin: 3.4, line: 0.12, overRoad: 0.09 };
 
 /**
- * Street fix round 3 (`aprons`): in front of a shop row that stands back from its street (south-penrissen-01,
- * west-satok-east-02): the five-foot way paved to the canopy's edge, then tarmac to the road's edge with a row of
- * painted bays at right angles to the row. Paint and paving only (flat pieces a few centimetres over the ground, lot by
- * lot so they follow a slope); the parked cars are the play code's (src/play/), not drawn here. Nothing is added to
- * collision. A row with less room than a bay's length gets the paved walk only.
+ * Street fix rounds 3 and 4 (`aprons`): where the map's service road runs close along a shop row it is the car park's
+ * aisle (frontageRow.ts APRON_AISLE; south-penrissen-01, west-satok-east-02), and a row of painted bays runs along its
+ * shop side: parallel bays that leave a lane beside them, or right-angled ones where the aisle is wide enough. A line
+ * along their open side; the cross lines stand half a bay in from the wall's ends, so neighbouring buildings never
+ * draw two side by side. Where two rows face each other across one aisle only the first gets bays. Paint only: the parked cars are the play code's (src/play/), nothing is added to collision.
+ * (Round 3 also laid flat paving and tarmac in front of rows without an aisle; untextured slabs, dropped.)
  */
-function shopApron(ax: number, az: number, dx: number, dz: number, nx: number, nz: number, len: number, room: number, walk: number, edgeKey: number, walls: GeoBuf,
-  H: (x: number, z: number) => number, aisle = false): void {
-  const [pu, pv] = PLAIN_UV, end = room - APRON.roadEdge, lift = 0.05 + (edgeKey & 1) * 0.004; // (two walls meeting at a corner do not fight)
-  walk = Math.min(walk, room - 0.3); // the walk stops short of a lane that runs close in front
-  if (walk < 0.8) return;
-  const flat = (s0: number, s1: number, d0: number, d1: number, c: THREE.Color, up: number): void => {
-    const P = [[s0, d0], [s1, d0], [s1, d1], [s0, d1]].map(([s, d]) => { const x = ax + dx * s + nx * d, z = az + dz * s + nz * d; return [x, H(x, z) + lift + up, z]; });
-    face(walls, P, c, true, pu, pv);
+const aprons = new WeakMap<GeoBuf, number[][]>(); // the strips painted so far in each chunk's walls mesh
+function shopApron(ax: number, az: number, dx: number, dz: number, nx: number, nz: number, len: number, room: number, edgeKey: number, walls: GeoBuf,
+  H: (x: number, z: number) => number, aisle: number): void {
+  if (aisle < APRON.aisleMin) return;
+  const [pu, pv] = PLAIN_UV, up = APRON.overRoad + 0.05 + (edgeKey & 1) * 0.004; // (two walls meeting at a corner do not fight)
+  const square = aisle >= APRON.wide, b0 = room + 0.25, b1 = b0 + (square ? APRON.bayLen : APRON.deep), h = APRON.line / 2;
+  const strips = aprons.get(walls) ?? [];
+  const taken = (s: number, d: number): boolean => {
+    const x = ax + dx * s + nx * d, z = az + dz * s + nz * d;
+    return strips.some(([qx, qz, ex, ez, mx, mz, l, d0, d1]) => { const u = (x - qx) * ex + (z - qz) * ez, w = (x - qx) * mx + (z - qz) * mz; return u > -0.5 && u < l + 0.5 && w > d0 - 0.5 && w < d1 + 0.5; });
   };
-  const step = Math.max(2, len / Math.max(1, Math.round(len / 5)));
-  const bays = aisle || end - walk >= APRON.minDepth;
-  for (let s = 0; s < len - 0.01; s += step) {
-    const s1 = Math.min(len, s + step);
-    flat(s, s1, 0, walk, APRON_WALK, 0.01);
-    if (bays && !aisle) flat(s, s1, walk, end, APRON_TAR, 0);
-  }
-  if (!bays) return;
-  // bay lines at right angles to the row, a line along the bays' far end; where the map's service road is the car
-  // park's aisle (frontageRow.ts APRON_AISLE) the bays are painted on its near side, over its surface
-  const b0 = aisle ? room + 0.1 : walk + 0.4, b1 = aisle ? b0 + APRON.bayLen : Math.min(end, b0 + APRON.bayLen), h = APRON.line / 2, n = Math.floor((len - 1) / APRON.bay);
-  const up = aisle ? APRON.overRoad : 0.02;
-  const off = (len - n * APRON.bay) / 2;
-  for (let k = 0; k <= n; k++) flat(off + k * APRON.bay - h, off + k * APRON.bay + h, b0, b1, APRON_LINE, up);
-  if (aisle || b1 < end - 0.3) for (let s = off; s < off + n * APRON.bay - 0.01; s += step) flat(s, Math.min(off + n * APRON.bay, s + step), b1 - h, b1 + h, APRON_LINE, up);
+  const flat = (s0: number, s1: number, d0: number, d1: number): void => {
+    if (taken(s0, d0) || taken(s1, d1) || taken((s0 + s1) / 2, (d0 + d1) / 2)) return;
+    const P = [[s0, d0], [s1, d0], [s1, d1], [s0, d1]].map(([s, d]) => { const x = ax + dx * s + nx * d, z = az + dz * s + nz * d; return [x, H(x, z) + up, z]; });
+    face(walls, P, APRON_LINE, true, pu, pv);
+  };
+  const n = Math.max(1, Math.round(len / (square ? APRON.bay : APRON.along))), bay = len / n;
+  for (let k = 0; k < n; k++) flat((k + 0.5) * bay - h, (k + 0.5) * bay + h, b0, b1);
+  const m = Math.max(1, Math.round(len / 6)); // (short pieces follow a slope)
+  for (let k = 0; k < m; k++) flat((k * len) / m, ((k + 1) * len) / m, b1 - h, b1 + h);
+  aprons.set(walls, [...strips, [ax, az, dx, dz, nx, nz, len, b0, b1]]);
 }
 /** Four corners as one quad with its own uv per corner, wound to face (nx, ny, nz). */
 function panel(buf: GeoBuf, P: number[][], uv: number[][], nx: number, ny: number, nz: number, c: THREE.Color): void {

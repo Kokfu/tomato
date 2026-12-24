@@ -400,7 +400,7 @@ export function* buildBuildings(data: ChunkData, ctx: BuildContext): Generator<v
       // experiment areas (arch/frontageRow.ts); visual only, the footprint and collider are unchanged
       // street fix 5 (`shoprows`): every shophouse block, city-wide
       const rows = t.type === 'shophouse' && shopRowsEnabled();
-      const aisle = new Set<number>(); // (street fix round 3, `aprons`: walls with a car park's aisle in front)
+      const aisle = new Map<number, number>(); // (street fix round 3, `aprons`: walls with a car park's aisle in front, its width)
       const front = ctx.detail === 'high' && (rows || ((t.type === 'shophouse' || t.type === 'terrace') && inFrontageExperiment(ox + t.fp.cx, oz + t.fp.cz))) ? streetFrontage(rings[0], data, ox, oz, rows ? FRONTAGE.farReach : FRONTAGE.reach, rows ? aisle : undefined) : undefined;
       addTypedBuilding(t, rings, ox, oz, ctx, walls, roofs, front, kampungHouse(data, t), aisle);
     }
