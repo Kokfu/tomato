@@ -12,15 +12,15 @@
 //
 // Pure (no three.js): the plan per row and the atlas painting, safe under node and in a worker.
 
-/** The atlas with `signs2` on: 32 rows of 128 px (4096 px tall; Low 2048). Rows 20-21 (round 3's bands) hold the mall boxes. */
+/** The atlas with `signs2` on: 32 rows of 128 px (4096 px tall; Low 2048). Row 20 (round 3's bands) holds the mall boxes, row 21 two more names. */
 export const ROWS2 = 32;
 const ROW_H = 128, W = 256;
 const MALL_ROW = 20, NAME_ROW = 23, SIDE_ROW = 29, BLADE_ROW = 30;
-export const NAME_CELLS = 12, SIDE_CELLS = 8, BLADE_CELLS = 4, MALL_CELLS = 4;
+export const NAME_CELLS = 14, SIDE_CELLS = 8, BLADE_CELLS = 4, MALL_CELLS = 2;
 
 /** Ink groups: A white paper with tinted ink, B tinted board with white ink, C light tinted board with dark ink. */
 export type Ink = 'A' | 'B' | 'C';
-const NAMES: Record<Ink, readonly number[]> = { A: [0, 1, 2, 3, 4, 5], B: [6, 7, 8, 9], C: [10, 11] };
+const NAMES: Record<Ink, readonly number[]> = { A: [0, 1, 2, 3, 4, 5], B: [6, 7, 8, 9, 12, 13], C: [10, 11] };
 const SIDES: Record<Ink, readonly number[]> = { A: [0, 1, 2], B: [4, 5, 6, 7], C: [3] };
 const BLADES: Record<Ink, readonly number[]> = { A: [0, 1], B: [2, 3], C: [] };
 
@@ -30,7 +30,8 @@ function cellOf(x: number, y: number, w: number, h: number): Cell {
   const p = 0.75; // texels kept clear of the neighbours
   return [(x + p) / W, (x + w - p) / W, (y + h - p) / (ROWS2 * ROW_H), (y + p) / (ROWS2 * ROW_H)];
 }
-export const nameCell = (i: number): Cell => cellOf(0, NAME_ROW * ROW_H + i * 64, 256, 64);
+const nameY = (i: number): number => (i < 12 ? NAME_ROW * ROW_H + i * 64 : (MALL_ROW + 1) * ROW_H + (i - 12) * 64);
+export const nameCell = (i: number): Cell => cellOf(0, nameY(i), 256, 64);
 export const sideCell = (i: number): Cell => cellOf((i & 3) * 64, SIDE_ROW * ROW_H + (i >> 2) * 64, 64, 64);
 export const bladeCell = (i: number): Cell => cellOf(i * 64, BLADE_ROW * ROW_H, 64, 256);
 export const mallCell = (i: number): Cell => cellOf(0, MALL_ROW * ROW_H + i * 64, 256, 64);
@@ -106,24 +107,24 @@ function litOf(r: (n: number) => number): number {
   return mode + 4 * r(4);
 }
 
-/** The pieces of one board `len` board-heights long; `avoid`, `avoidS`: name cells and marks its neighbour carries. */
+/** The pieces of one board `len` board-heights long; `avoid`, `avoidS`: name cells and marks its neighbours carry, the nearest first. */
 export function boardSegs(ink: Ink, hex: number, len: number, avoid: readonly number[], avoidS: readonly number[], r: (n: number) => number): { segs: Seg[]; names: number[]; sides: number[] } {
   let best = Infinity;
   for (const l of LAYOUTS) best = Math.min(best, Math.abs(Math.log(len / l.len)));
   const fit = LAYOUTS.filter((l) => Math.abs(Math.log(len / l.len)) < Math.max(best + 0.02, 0.2));
   const lay = fit[r(fit.length)], total = lay.len;
   const pick = (from: readonly number[], not: readonly number[]): number => {
-    const free = from.filter((c) => !not.includes(c)), of = free.length ? free : from;
-    return of[r(of.length)];
+    // (with too few cells to avoid them all, the nearest neighbours count first)
+    for (let k = not.length; ; k--) { const free = from.filter((c) => !not.slice(0, k).includes(c)); if (free.length) return free[r(free.length)]; }
   };
-  const n1 = pick(NAMES[ink], avoid), n2 = pick(NAMES[ink], [n1]), s1 = pick(SIDES[ink], avoidS), s2 = pick(SIDES[ink], [s1, ...avoidS]);
+  const n1 = pick(NAMES[ink], avoid), n2 = pick(NAMES[ink], [n1, ...avoid]), s1 = pick(SIDES[ink], avoidS), s2 = pick(SIDES[ink], [s1, ...avoidS]);
   // now and then the mark at the end stands on a field of another paint
   const other = ink === 'B' && r(4) === 0 ? weighted(PAINT_B, r) : hex;
   const segs = lay.parts.map((p): Seg => ({
     cell: p === 'name' ? nameCell(n1) : p === 'name2' ? nameCell(n2) : sideCell(p === 'side' ? s1 : s2),
     w: PART_LEN(p) / total, hex: p === 'side' || p === 'side2' ? other : hex,
   }));
-  return { segs, names: lay.parts.includes('name2') ? [n1, n2] : [n1], sides: lay.parts.includes('side2') ? [s1, s2] : lay.parts.includes('side') ? [s1] : [] };
+  return { segs, names: lay.parts.includes('name2') ? [n2, n1] : [n1], sides: lay.parts.includes('side2') ? [s1, s2] : lay.parts.includes('side') ? [s1] : [] };
 }
 
 function paintOf(r: (n: number) => number): { ink: Ink; hex: number } {
@@ -152,21 +153,21 @@ export function planSigns2(count: number, width: number, lotHash: (q: number) =>
     }
     const upper = (lot: number): void => {
       for (let s = 2; s < storeys; s++) {
-        if (r(100) >= (s === 2 ? 30 : 12)) { lastUp = []; continue; }
+        if (r(100) >= (s === 2 ? 30 : 12)) continue;
         const p = paintOf(r), h = SIGN2.upH[r(3)], span = [0.55, 0.72, 0.9][r(3)];
         const b = boardSegs(p.ink, p.hex, (width * span) / h, lastUp, [], r);
-        lastUp = b.names;
+        lastUp = [...b.names, ...lastUp].slice(0, 3);
         out.push({ kind: 'upper', q0: lot, q1: lot, h, storey: s, span, segs: b.segs, lit: litOf(r) });
         break; // one upper board a lot
       }
     };
     const k = r(100), p = paintOf(r);
     upper(q);
-    if (k < 6) { last = lastS = []; continue; } // no board
+    if (k < 6) { lastS = []; continue; } // no board
     const wide = k < 16 && q + 1 < count;
     const h = wide ? SIGN2.wide : SIGN2.heights[r(SIGN2.heights.length)], span = wide || r(5) ? 1 : 0.82;
     const b = boardSegs(p.ink, p.hex, ((wide ? 2 : 1) * width * span) / h, last, lastS, r);
-    last = b.names; lastS = b.sides;
+    last = [...b.names, ...last].slice(0, 4); lastS = b.sides;
     out.push({ kind: wide ? 'wide' : 'board', q0: q, q1: wide ? q + 1 : q, h, storey: 1, span, segs: b.segs, lit: litOf(r) });
     if (wide) { q++; upper(q); }
   }
@@ -189,7 +190,7 @@ export function planTerrace(count: number, width: number, lotHash: (q: number) =
 export function mallSign(hash: number): Seg & { lit: number } {
   const r = stream(hash ^ 0x3a11);
   const i = r(MALL_CELLS);
-  return { cell: mallCell(i), w: 1, hex: i < 2 ? weighted(PAINT_B, r) : weighted(INKS_A, r), lit: LIT.box + 4 * 3 };
+  return { cell: mallCell(i), w: 1, hex: weighted(PAINT_B, r), lit: LIT.box + 4 * 3 };
 }
 
 // ---- the atlas cells ---------------------------------------------------------------------------------------------
@@ -254,7 +255,7 @@ export function paintSigns2(c: G, m: G, g: G): void {
   };
   /** Name cell: Latin and Chinese in one of four arrangements. */
   const name = (i: number, ink: Ink, lay: number, latin: string, han1: string, small: string, font: string): void => {
-    const y = NAME_ROW * ROW_H + i * 64;
+    const y = nameY(i);
     board(0, y, W, 64, ink);
     const main = ink === 'A' ? VERT : ink === 'B' ? WHITE : DARK, second = ink === 'A' ? DARK : ink === 'B' ? YEL : RED;
     if (!han && lay !== 3) lay = 0;
@@ -285,6 +286,8 @@ export function paintSigns2(c: G, m: G, g: G): void {
   name(7, 'B', 0, 'KEDAI RUNCIT', '\u6742\u8d27', 'BARANGAN HARIAN', COND);
   name(8, 'B', 2, 'KEDAI EMAS', '\u91d1\u94fa', '', SERIF);
   name(9, 'B', 0, 'FOTOSTAT', '\u6587\u5177', 'ALAT TULIS \u00b7 BUKU \u00b7 CETAK', SANS);
+  name(12, 'B', 1, 'PERABOT', '\u5bb6\u5177', 'KATIL \u00b7 MEJA \u00b7 KERUSI', PLAIN);
+  name(13, 'B', 3, 'Kedai Telefon', '\u624b\u673a', '', SANS);
   // C: light painted boards, dark ink
   name(10, 'C', 1, 'TAYAR', '\u8f6e\u80ce', 'TAYAR & BATERI', SANS);
   name(11, 'C', 0, 'KEDAI MAKAN', '\u5c0f\u98df', 'SARAPAN \u00b7 MAKAN TENGAH HARI', COND);
@@ -322,6 +325,5 @@ export function paintSigns2(c: G, m: G, g: G): void {
   blade(3, 'B', (x, y, main) => down('OPTIK', x, y + 12, 232, main, COND));
 
   // the light boxes of generic malls: what such a building sells, not its name
-  const mall = (i: number, ink: Ink, s: string, font: string): void => { const y = MALL_ROW * ROW_H + i * 64; board(0, y, W, 64, ink); type(s, 12, y + 15, 232, 34, ink === 'A' ? VERT : WHITE, font); };
-  mall(0, 'B', 'PASARAYA', SANS); mall(1, 'B', 'SUPERMARKET', SANS); mall(2, 'A', 'PASARAYA', SANS); mall(3, 'A', 'GEDUNG', SANS);
+  ['PASARAYA', 'SUPERMARKET'].forEach((s, i) => { const y = MALL_ROW * ROW_H + i * 64; board(0, y, W, 64, 'B'); type(s, 12, y + 15, 232, 34, WHITE, SANS); });
 }

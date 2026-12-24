@@ -43,6 +43,7 @@ test('cells: inside the atlas, none overlap, none touch a wall row', () => {
 
 test('plan: deterministic; one board a lot; pieces fill the board; neighbours never carry the same name', () => {
   assert.deepEqual(rows(3), rows(3));
+  let pairs = 0, next = 0, again = 0;
   for (const plan of rows(400)) {
     const used = new Map<number, Sign2>();
     for (const s of plan) {
@@ -54,8 +55,9 @@ test('plan: deterministic; one board a lot; pieces fill the board; neighbours ne
       if (s.kind === 'board' || s.kind === 'wide') for (let q = s.q0; q <= s.q1; q++) { assert.ok(!used.has(q)); used.set(q, s); }
     }
     const names = (s: Sign2): string[] => s.segs.filter((g) => g.cell[1] - g.cell[0] > 0.9).map((g) => g.cell.join());
-    for (const [q, s] of used) { const n = used.get(q + 1); if (n && n !== s) assert.notEqual(names(s).at(-1), names(n)[0]); }
+    for (const [q, s] of used) { const n = used.get(q + 1); if (n && n !== s) { assert.notEqual(names(s).at(-1), names(n)[0]); pairs++; } const m = used.get(q + 2); if (m && n && n !== s && m !== n) { next++; if (names(s)[0] === names(m)[0]) again++; } }
   }
+  assert.ok(pairs > 2000 && again / next < 0.05, `the next lot but one repeats a name in ${again} of ${next}`);
 });
 
 test('plan: lettering is never stretched or squeezed by more than about a third', () => {
