@@ -14,6 +14,7 @@ import type { ChunkData, RoadData } from '../world/types.ts';
 import { ARCADE_DEPTH, edgeOutward } from '../world/arch/frontage.ts';
 import { DODGE, along, inTheWay, outOfBody, waysOut } from './dodge.ts';
 import type { Dodge, Threat } from './dodge.ts';
+import { LANE_STEP, LEDGE, arcadeLane, indiaLanes } from './lanes.ts';
 
 export interface WalkerHost {
   /** Loaded chunk data, or undefined. */
@@ -22,6 +23,11 @@ export interface WalkerHost {
   ground(x: number, z: number, y: number): number;
   /** True where a standing person is on loaded ground, outside every wall, pier, parked vehicle and the water. */
   clear(x: number, z: number, y: number): boolean;
+  /**
+   * N3-M1 (`peopled`): how a person standing at (x, z), feet at height y, is seen from the player's place at (fx, fz):
+   * behind a wall, or in the open, and whether the camera is turned to them.
+   */
+  view?(fx: number, fz: number, x: number, z: number, y: number): { open: boolean; onScreen: boolean };
 }
 
 export interface Walker {
@@ -50,6 +56,8 @@ export interface Walker {
   look: number;
   height: number;
   dead: boolean;
+  /** N3-M1: how many looks in a row found it far out of the player's sight (it leaves, and another comes where people are seen). */
+  unseen?: number;
   /** N3-M4: out of its route, for the player's vehicle or a horn (dodge.ts). */
   dodge?: Dodge | null;
 }
@@ -65,11 +73,35 @@ const BESIDE: Record<string, number | null> = {
   stream: null, rail: null,
 };
 const STEP = 2, MIN_RUN = 9, MAX_RUN = 70, TURN = 4.5, ACCEL = 2.2, STRIDE = 1.45;
+/**
+ * N3-M1: the same number of walkers, where the player sees them. Of the places for a new one, only these shares are taken:
+ * behind a wall (more of them ahead, where the player is about to come round the corner), and behind the camera. Nobody
+ * appears in plain view nearer than POP metres, or this share of their ring when that is less.
+ */
+const HIDDEN_SHARE = 0.2, HIDDEN_AHEAD = 0.5, BACK_SHARE = 0.35, POP = 45, POP_RING = 0.5;
+/** N3-M1: how many of the walkers along a shop front keep to the street's side of its columns, and those routes' keys. */
+const LEDGE_SHARE = 0.4, LEDGE_KEY = -500_000;
+/** N3-M1: so much of a long front's ledge is looked at for a walk, somewhere along it (m): one route is worked out in one frame. */
+const LEDGE_RUN = 45;
+/** N3-M1: a carriageway this far to the right of a road's right-hand edge makes that edge a median (m; the first: the route is on one itself). */
+const MEDIAN = [0, 3, 6, 9, 12];
+/** N3-M1: how many routes of a chunk are drawn, to take the one nearest the place asked for. */
+const DRAWS = 5;
+/** N3-M1: above 1, more of the walkers are wanted near the player than at the edge of their ring. */
+const NEARER = 1.7;
+/**
+ * N3-M1: a walker is looked for every LOOK frames, and leaves, never in view, to come again elsewhere: after LOOKS_AHEAD
+ * looks in a row behind a wall more than AHEAD metres ahead; after LOOKS_BACK behind the camera, more than BACK metres off,
+ * or more than BACK_WALL when a wall hides it too.
+ */
+const LOOK = 64, LOOKS_AHEAD = 8, AHEAD = 45, LOOKS_BACK = 2, BACK = 28, BACK_WALL = 20;
+/** N3-M1: how many of the walkers of a chunk with walks laid by hand take one, and the keys these are remembered by. */
+const LANE_SHARE = 0.45, LANE_KEY = -1_000_000;
 /** Points of one route that are tested against the collision world (the first 190 m of a long street). */
 const MAX_SAMPLES = 96;
 
 /** Per chunk: the roads and street fronts people may walk along, and the routes already worked out (null: none there). */
-interface ChunkLists { roads: number[]; fronts: [number, number][]; runs: Map<number, Float32Array | null> }
+interface ChunkLists { roads: number[]; fronts: [number, number][]; runs: Map<number, Float32Array | null>; /** N3-M1: walks laid by hand (lanes.ts). */ lanes: number[][] }
 
 /** Longest stretch of consecutive `true`, as [first, last] indices (or null). */
 function longestRun(ok: boolean[]): [number, number] | null {
@@ -80,6 +112,27 @@ function longestRun(ok: boolean[]): [number, number] | null {
     a = -1;
   }
   return best;
+}
+
+/** Distance from (x, z) to the segment a-b. */
+function segDist(x: number, z: number, ax: number, az: number, bx: number, bz: number): number {
+  const vx = bx - ax, vz = bz - az, t = Math.max(0, Math.min(1, ((x - ax) * vx + (z - az) * vz) / (vx * vx + vz * vz || 1)));
+  return Math.hypot(ax + vx * t - x, az + vz * t - z);
+}
+
+/** Distance from (x, z), world metres, to a road's line (in the chunk's units: only compared). */
+function roadDist(data: ChunkData, r: RoadData, x: number, z: number): number {
+  const lx = (x - data.cx * CHUNK_SIZE) * QUANT, lz = (z - data.cz * CHUNK_SIZE) * QUANT, p = r.p;
+  let best = Infinity;
+  for (let i = 2; i < p.length; i += 2) best = Math.min(best, segDist(lx, lz, p[i - 2], p[i - 1], p[i], p[i + 1]));
+  return best;
+}
+
+/** Index of the point of [x, z, ...] nearest to (x, z). */
+function nearestPoint(pts: Float32Array, x: number, z: number): number {
+  let k = 0, best = Infinity;
+  for (let i = 0; i < pts.length; i += 2) { const q = Math.hypot(pts[i] - x, pts[i + 1] - z); if (q < best) { best = q; k = i / 2; } }
+  return k;
 }
 
 /** Turn a walker toward a bearing at TURN rad/s; returns what is left to turn. */
@@ -100,13 +153,15 @@ export class Walkers {
   private lists = new WeakMap<ChunkData, ChunkLists>();
   /** N3-M4 (flag `dodge`, set by Life): walkers make way for the player's vehicle and look round at its horn. */
   dodging = false;
+  /** N3-M1 (flag `people`, set by Life before the first walker): people step round what stands in a five-foot way, and walk India Street. */
+  peopled = false;
 
   constructor(host: WalkerHost, rand: () => number) { this.host = host; this.rand = rand; }
 
   private listsOf(data: ChunkData): ChunkLists {
     let l = this.lists.get(data);
     if (!l) {
-      l = { roads: [], fronts: [], runs: new Map() };
+      l = { roads: [], fronts: [], runs: new Map(), lanes: this.peopled ? indiaLanes(data.cx, data.cz) : [] };
       data.roads.forEach((r, i) => { if (BESIDE[ROAD_TYPES[r.t]] !== null && !(r.f & 3) && r.p.length >= 4) l!.roads.push(i); });
       data.buildings.forEach((b, i) => { if (b.lm === undefined && b.a?.f.length) for (const e of b.a.f) l!.fronts.push([i, e]); });
       this.lists.set(data, l);
@@ -156,7 +211,7 @@ export class Walkers {
   }
 
   /** The middle of the five-foot way behind one street-front edge of a shophouse block. */
-  private arcadeRoute(data: ChunkData, bi: number, edge: number): Float32Array | null {
+  private arcadeRoute(data: ChunkData, bi: number, edge: number, ledge = false): Float32Array | null {
     const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE, r = data.buildings[bi].r[0], n = r.length / 2;
     if (edge < 0 || edge >= n) return null;
     const j = (edge + 1) % n, [nx, nz] = edgeOutward(r, edge);
@@ -164,39 +219,78 @@ export class Walkers {
     const l = Math.hypot(bx - ax, bz - az), d = ARCADE_DEPTH * 0.5;
     if (l < MIN_RUN + 2) return null;
     const ux = (bx - ax) / l, uz = (bz - az) / l;
+    if (this.peopled) {
+      // (the ledge in front of the columns only where it is not the carriageway)
+      const roads = ledge ? this.roadsBy(data, [ax, az, bx, bz], 2) : [];
+      const len = ledge ? Math.min(l, LEDGE_RUN) : l, from = len < l ? this.rand() * (l - len) : 0;
+      const lane = arcadeLane(ax + ux * from, az + uz * from, ux, uz, nx, nz, len, (x, z) => this.host.clear(x, z, this.host.ground(x, z, -1e6) + 0.6)
+        && !(ledge && this.onCarriageway(data, x, z, roads)), MIN_RUN, ledge ? LEDGE : undefined);
+      return lane && Float32Array.from(lane);
+    }
     return this.clearRun([ax + ux - nx * d, az + uz - nz * d, bx - ux - nx * d, bz - uz - nz * d]);
   }
 
+  /** One of `n` routes at random; N3-M1: of a few drawn, the one that passes nearest to the place asked for. */
+  private pick(n: number, dist: (i: number) => number): number {
+    let k = Math.floor(this.rand() * n);
+    if (!this.peopled) return k;
+    for (let j = 1, d = dist(k); j < DRAWS; j++) { const i = Math.floor(this.rand() * n), q = dist(i); if (q < d) { d = q; k = i; } }
+    return k;
+  }
+
+  private frontDist(data: ChunkData, [bi, e]: [number, number], x: number, z: number): number {
+    const r = data.buildings[bi].r[0], j = (e + 1) % (r.length / 2);
+    return segDist((x - data.cx * CHUNK_SIZE) * QUANT, (z - data.cz * CHUNK_SIZE) * QUANT, r[e * 2], r[e * 2 + 1], r[j * 2], r[j * 2 + 1]);
+  }
+
   /** Put one walker near the focus. Returns it, or null when no route was found this time. */
-  spawn(fx: number, fz: number, o: WalkOptions, rMin = o.rMin): Walker | null {
-    const a = this.rand() * Math.PI * 2, d = rMin + this.rand() * (o.rMax - rMin);
+  spawn(fx: number, fz: number, o: WalkOptions, rMin = o.rMin, fresh = false): Walker | null {
+    const a = this.rand() * Math.PI * 2, near = this.rand(), d = rMin + (this.peopled ? near ** NEARER : near) * (o.rMax - rMin);
     const tx = fx + Math.cos(a) * d, tz = fz + Math.sin(a) * d;
     const data = this.host.chunk(Math.floor(tx / CHUNK_SIZE), Math.floor(tz / CHUNK_SIZE));
     if (!data) return null;
     const lists = this.listsOf(data);
-    let pts: Float32Array | null = null, arcade = false;
-    if (lists.fronts.length && this.rand() < 0.5) {
-      const k = Math.floor(this.rand() * lists.fronts.length), [bi, e] = lists.fronts[k];
-      pts = this.run(lists, -1 - k, () => this.arcadeRoute(data, bi, e)); arcade = true;
+    let pts: Float32Array | null = null, arcade = false, ledge = false;
+    if (lists.lanes.length && this.rand() < LANE_SHARE) {
+      const k = Math.floor(this.rand() * lists.lanes.length);
+      pts = this.run(lists, LANE_KEY - k, () => this.clearRun(lists.lanes[k]));
+    } else if (lists.fronts.length && this.rand() < 0.5) {
+      const k = this.pick(lists.fronts.length, (i) => this.frontDist(data, lists.fronts[i], tx, tz)), [bi, e] = lists.fronts[k];
+      ledge = this.peopled && this.rand() < LEDGE_SHARE;
+      pts = this.run(lists, ledge ? LEDGE_KEY - k : -1 - k, () => this.arcadeRoute(data, bi, e, ledge)); arcade = !ledge;
     } else if (lists.roads.length) {
-      const i = lists.roads[Math.floor(this.rand() * lists.roads.length)], r = data.roads[i];
+      const i = lists.roads[this.pick(lists.roads.length, (k) => roadDist(data, data.roads[lists.roads[k]], tx, tz))], r = data.roads[i];
       // (on a one-way main road the other carriageway is on the right: the footpath is on the left)
-      const side = r.f & 8 && r.t <= 4 ? 1 : this.rand() < 0.5 ? 1 : -1;
-      pts = this.run(lists, i * 2 + (side > 0 ? 0 : 1), () => this.roadRoute(data, r, side));
+      const lone = r.f & 8 && r.t <= 4, side = lone && !this.peopled ? 1 : this.rand() < 0.5 ? 1 : -1;
+      pts = this.run(lists, i * 2 + (side > 0 ? 0 : 1), () => {
+        const p = this.roadRoute(data, r, side);
+        // (N3-M1: a one-way main road with no other carriageway beside it, as Main Bazaar, has a footpath on its right too)
+        return p && lone && side < 0 ? this.offRoad(data, p) : p;
+      });
     }
     if (!pts) return null;
     // a long route is walked in part: at most MAX_RUN metres of it
-    const max = Math.floor(MAX_RUN / STEP);
-    if (pts.length / 2 - 1 > max) { const a = Math.floor(this.rand() * (pts.length / 2 - 1 - max)); pts = pts.subarray(a * 2, (a + max) * 2 + 2); }
+    const max = Math.floor(MAX_RUN / ((arcade || ledge) && this.peopled ? LANE_STEP : STEP));
+    if (pts.length / 2 - 1 > max) {
+      const over = pts.length / 2 - 1 - max;
+      let a = Math.floor(this.rand() * over);
+      // (N3-M1: the part that passes the place asked for)
+      if (this.peopled) a = Math.max(0, Math.min(over, nearestPoint(pts, tx, tz) - Math.floor(this.rand() * max)));
+      pts = pts.subarray(a * 2, (a + max) * 2 + 2);
+    }
     const n = pts.length / 2, cum = new Float32Array(n);
     for (let i = 1; i < n; i++) cum[i] = cum[i - 1] + Math.hypot(pts[i * 2] - pts[i * 2 - 2], pts[i * 2 + 1] - pts[i * 2 - 1]);
     const len = cum[n - 1];
     // start at the point of the route nearest the place asked for
-    let k = 0, best = Infinity;
-    for (let i = 0; i < n; i++) { const q = Math.hypot(pts[i * 2] - tx, pts[i * 2 + 1] - tz); if (q < best) { best = q; k = i; } }
+    const k = nearestPoint(pts, tx, tz);
     const x = pts[k * 2], z = pts[k * 2 + 1], df = Math.hypot(x - fx, z - fz);
     if (df < rMin || df > o.rMax) return null;
     if (this.list.some((w) => Math.abs(w.x - x) < 1.5 && Math.abs(w.z - z) < 1.5)) return null;
+    if (this.peopled && this.host.view) {
+      const v = this.host.view(fx, fz, x, z, this.host.ground(x, z, -1e6));
+      if (!v.open ? this.rand() >= (v.onScreen ? HIDDEN_AHEAD : HIDDEN_SHARE) : !fresh && v.onScreen && df < Math.min(POP, o.rMax * POP_RING)) return null;
+      if (!v.onScreen && this.rand() >= BACK_SHARE) return null;
+    }
     // (nobody is left standing in the mouth of a side street: the traffic would wait for them for good)
     const stand = this.rand() < (arcade ? 0.3 : 0.14) && (arcade || !this.onCarriageway(data, x, z));
     const w: Walker = {
@@ -209,10 +303,39 @@ export class Walkers {
     return w;
   }
 
+  /** The carriageways of a chunk that come within `pad` metres of the box round these points (world metres): the few worth testing. */
+  private roadsBy(data: ChunkData, pts: ArrayLike<number>, pad: number): RoadData[] {
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (let i = 0; i < pts.length; i += 2) { x0 = Math.min(x0, pts[i]); x1 = Math.max(x1, pts[i]); z0 = Math.min(z0, pts[i + 1]); z1 = Math.max(z1, pts[i + 1]); }
+    const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE;
+    return data.roads.filter((r) => {
+      if (r.t > 6) return false;
+      const m = pad * QUANT + r.w / 2, a = (x0 - ox) * QUANT - m, b = (x1 - ox) * QUANT + m, c = (z0 - oz) * QUANT - m, d = (z1 - oz) * QUANT + m, p = r.p;
+      for (let i = 2; i < p.length; i += 2) if (Math.max(p[i - 2], p[i]) >= a && Math.min(p[i - 2], p[i]) <= b && Math.max(p[i - 1], p[i + 1]) >= c && Math.min(p[i - 1], p[i + 1]) <= d) return true;
+      return false;
+    });
+  }
+
+  /** The longest part of a route on the right of a road that is a footpath: not on a carriageway, nor a median with the other one beyond it. Null when that is short. */
+  private offRoad(data: ChunkData, p: Float32Array): Float32Array | null {
+    const roads = this.roadsBy(data, p, MEDIAN[MEDIAN.length - 1] + 1);
+    let from = 0, best = 0, at = 0;
+    for (let k = 0; k <= p.length; k += 2) {
+      if (k < p.length) {
+        // (the route has the road's own direction: its right is (-dz, dx))
+        const a = Math.max(0, k - 2), b = Math.min(p.length - 2, k + 2), dx = p[b] - p[a], dz = p[b + 1] - p[a + 1], l = Math.hypot(dx, dz) || 1;
+        if (!MEDIAN.some((m) => this.onCarriageway(data, p[k] - (dz / l) * m, p[k + 1] + (dx / l) * m, roads))) continue;
+      }
+      if (k - from > best) { best = k - from; at = from; }
+      from = k + 2;
+    }
+    return (best / 2 - 1) * STEP >= MIN_RUN ? p.slice(at, at + best) : null;
+  }
+
   /** True within a carriageway of this chunk (plus half a metre). */
-  private onCarriageway(data: ChunkData, x: number, z: number): boolean {
+  private onCarriageway(data: ChunkData, x: number, z: number, roads: readonly RoadData[] = data.roads): boolean {
     const lx = (x - data.cx * CHUNK_SIZE) * QUANT, lz = (z - data.cz * CHUNK_SIZE) * QUANT;
-    for (const r of data.roads) {
+    for (const r of roads) {
       if (r.t > 6) continue; // motorway .. service
       const p = r.p, lim = r.w / 2 + 0.5 * QUANT;
       for (let i = 2; i < p.length; i += 2) {
@@ -331,6 +454,12 @@ export class Walkers {
       // (whether it is still wanted, and the ground under a standing figure, are looked at every eighth frame, in turn)
       const turn = ((this.frame + w.id) & 7) === 0;
       if (turn && (Math.hypot(w.x - fx, w.z - fz) > o.far || !h.chunk(Math.floor(w.x / CHUNK_SIZE), Math.floor(w.z / CHUNK_SIZE)))) { w.dead = true; continue; }
+      if (this.peopled && h.view && (this.frame + w.id) % LOOK === 0) {
+        const v = h.view(fx, fz, w.x, w.z, w.y), away = Math.hypot(w.x - fx, w.z - fz);
+        const gone = v.onScreen ? !v.open && away > AHEAD : away > (v.open ? BACK : BACK_WALL);
+        w.unseen = gone ? (w.unseen ?? 0) + 1 : 0;
+        if (w.unseen >= (v.onScreen ? LOOKS_AHEAD : LOOKS_BACK)) { w.dead = true; continue; }
+      }
       if (car && Math.abs(w.x - car.x) + Math.abs(w.z - car.z) < 120) { this.notice(w, car, dt); if (!w.dodge) this.clearOf(w, car); }
       if (w.dodge) { this.dodgeStep(w, w.dodge, dt, car, turn); continue; }
       if (w.stand) { if (turn) w.y = w.gy = h.ground(w.x, w.z, w.y + 0.4); continue; }
@@ -368,7 +497,7 @@ export class Walkers {
     // new walkers: several tries a frame, but at most one route worked out afresh (two while the streets are being
     // filled); the rest come from the chunk's memory
     const tries = fresh ? o.want * 6 : 3, limit = this.built + (fresh ? 2 : 1);
-    for (let i = 0; i < tries && list.length < o.want && this.built < limit; i++) this.spawn(fx, fz, o, fresh ? Math.min(o.rMin, 6) : o.rMin);
+    for (let i = 0; i < tries && list.length < o.want && this.built < limit; i++) this.spawn(fx, fz, o, fresh ? Math.min(o.rMin, 6) : o.rMin, fresh);
   }
 
   /**

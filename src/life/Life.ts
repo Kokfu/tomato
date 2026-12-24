@@ -176,8 +176,13 @@ export class Life {
           const [rx, rz] = c.resolve(x, z, 0.32, y);
           return Math.abs(rx - x) + Math.abs(rz - z) < 0.02;
         },
+        view: (fx, fz, x, z, y) => {
+          const eye = c.groundAt(fx, fz, y + 2).h + 1.6;
+          return { open: c.rayWalls(fx, eye, fz, (x - fx) * 0.98, y + 1.4 - eye, (z - fz) * 0.98) >= 1, onScreen: this.render?.inView(x, y, z) ?? true };
+        },
       }, rng(20261127));
       this.walkers.dodging = getFlags().dodge;
+      this.walkers.peopled = getFlags().people;
       const b = this.budget, render = new LifeRender({ vehicles: b.vehicles, walkers: b.walkers, kinds: b.kinds, shadows: this.quality !== 'low', parked: b.parked }, world.materials.pools);
       this.traffic.pitch = this.quality !== 'low';
       // (whatever the new preset does not draw must not stay in the simulation, unseen)
