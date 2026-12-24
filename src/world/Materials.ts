@@ -3,6 +3,7 @@ import { facadeAtlas } from './arch/FacadeAtlas.ts';
 import { heritageAtlas } from './arch/HeritageAtlas.ts';
 import { cityAtlas, cityGlow } from './arch/CityAtlas.ts';
 import { ENV, ENV_PARS } from './env.ts';
+import { getFlags } from '../flags.ts';
 import { NL, ROOF, WET_PARS, fadeInHaze, litAtNight, markNoRoof, nightLightEnabled, wetGround } from './nightRain.ts';
 import { treesEnabled } from './trees.ts';
 import { LEAF, leafDepthMaterial, leafMaterial, leafTexture, leavesEnabled } from './leaves.ts';
@@ -240,6 +241,51 @@ const DETAIL = {
     vec3 grass = mix(col * gp * (0.8 + 0.4 * big), vec3(0.2, 0.1, 0.052) * ep, bare * 0.55);
     vec3 hard = col * cp * (0.88 + 0.2 * big) * (1.0 - 0.16 * smoothstep(0.5, 0.8, k3n(p.xz * 0.21 + 17.0)));
     col = mix(mix(hard, col * ep, eW), grass, gW);`,
+  // Street fix round 4 (`groundfix`): the same three surfaces from the same photographs, told apart cleanly. The map's
+  // texel is 0.5 to 1 m, so between grass and paving it holds a metre of colours that are neither, and the rule above
+  // drew them as a smear; its worn patches turned a third of every lawn mustard. Here the edge is narrow and ragged
+  // (the tufts of the photograph push it about), each side of it takes its own surface's colour, the lawn's foot is
+  // a little darker against the slab, and wear shows between the tufts only. No texture read more than before.
+  ground2: /* glsl */ `
+    float big = k3n(p.xz * 0.043), mid = k3n(p.xz * 0.37 + 5.0);
+    vec3 gp = k3p(uGrass, p.xz / 2.9, ${GM}), ep = k3p(uEarth, p.xz / 3.3, ${EM}), cp = k3p(uConc, p.xz / 4.1, ${CM});
+    float tuft = dot(gp, vec3(0.3, 0.6, 0.1)) - 1.0;
+    #ifndef K3_LOW
+      float far = 0.7 * smoothstep(14.0, 60.0, dist);
+      gp = mix(gp, k3p(uGrass, p.xz / 31.0, ${GM}), far);
+      ep = mix(ep, k3p(uEarth, p.xz / 27.0, ${EM}), far);
+      cp = mix(cp, k3p(uConc, p.xz / 37.0, ${CM}), far);
+    #endif
+    float hue = col.g - max(col.r, col.b), blue = col.b / max(col.g, 0.01);
+    // rough grass washed with the laterite fringe or with paving is olive, neither green nor red earth: worn grass
+    float olive = (1.0 - smoothstep(0.62, 0.76, blue)) * (1.0 - smoothstep(0.07, 0.12, col.r - col.g)) * (1.0 - smoothstep(0.38, 0.46, col.g));
+    float edge = max(hue, olive * 0.075) + (mid - 0.5) * 0.034 + clamp(tuft, -0.6, 0.6) * 0.036 * fade;
+    float gW = smoothstep(0.034, 0.05, edge);
+    float eW = (1.0 - gW) * smoothstep(0.1, 0.19, col.r - col.b + (mid - 0.5) * 0.06);
+    // the lawn: a texel half paving takes the rough grass's own colour; light and dry stretches some metres across
+    vec3 lawn = mix(vec3(0.135, 0.215, 0.055), col, smoothstep(0.1, 0.28, hue / max(col.g, 0.01)));
+    float dry = smoothstep(0.42, 0.8, k3n(p.xz * 0.1 + 31.0) * 0.65 + mid * 0.35);
+    lawn *= mix(vec3(0.96, 0.95, 1.0), vec3(1.1, 1.0, 0.95), dry) * (0.76 + 0.42 * big);
+    float worn = smoothstep(0.62, 0.8, k3n(p.xz * 0.1 + 31.0) * 0.72 + mid * 0.28) * smoothstep(0.1, -0.35, tuft) * fade;
+    vec3 grass = mix(lawn * gp, vec3(0.2, 0.125, 0.07) * ep, worn * 0.5);
+    // the paving: a texel half grass loses its green; a dark foot where the grass meets it
+    vec3 slab = mix(col, vec3(0.98, 0.95, 0.88) * max(col.r, col.b) * 1.05, max(smoothstep(-0.005, 0.03, hue), 1.0 - smoothstep(0.7, 0.82, blue)) * (1.0 - eW));
+    vec3 hard = slab * cp * (0.88 + 0.2 * big) * (1.0 - 0.16 * smoothstep(0.5, 0.8, k3n(p.xz * 0.21 + 17.0)));
+    hard *= 1.0 - 0.22 * smoothstep(0.012, 0.034, edge) * fade;
+    col = mix(mix(hard, col * ep, eW), grass, gW);`,
+  // Street fix round 4 (`groundfix`): the lowest road layer (drain floors, the grass of medians, islands and verges). Its
+  // grass was one flat green; it gets the terrain's photograph and the same light and dry stretches. The rest is `concrete`.
+  concrete2: /* glsl */ `
+    float lawnW = smoothstep(0.02, 0.05, col.g - max(col.r, col.b));
+    if (lawnW > 0.0) {
+      float mid = k3n(p.xz * 0.37 + 5.0), dry = smoothstep(0.42, 0.8, k3n(p.xz * 0.1 + 31.0) * 0.65 + mid * 0.35);
+      vec3 gp = k3p(uGrass, p.xz / 2.9, ${GM});
+      #ifndef K3_LOW
+        gp = mix(gp, k3p(uGrass, p.xz / 31.0, ${GM}), 0.7 * smoothstep(14.0, 60.0, dist));
+      #endif
+      vec3 lawn = mix(vec3(0.135, 0.215, 0.055), col, 0.45) * mix(vec3(0.96, 0.95, 1.0), vec3(1.1, 1.0, 0.95), dry) * (0.76 + 0.42 * k3n(p.xz * 0.043));
+      col = mix(col, lawn * gp, lawnW);
+    } else col *= 0.88 + 0.2 * k3n(p.xz * 0.9 + p.y * 1.7);`,
   foliage: /* glsl */ `
     float lf = k3n(p.xz * 1.7 + p.y * 2.3) * 0.6 + k3n(p.xz * 5.5 - p.y * 4.1) * 0.4;
     col *= 0.62 + 0.8 * lf;
@@ -311,7 +357,7 @@ const WET = /* glsl */ `
       #endif
       totalEmissiveRadiance += uSkyRefl * (uWet * (0.03 + 0.55 * pow(1.0 - max(kv.y, 0.0), 5.0)) * (0.3 + 0.7 * pud) * shine);
     }`;
-const WET_KEYS = new Set<string>(['asphalt', 'paving', 'concrete']);
+const WET_KEYS = new Set<string>(['asphalt', 'paving', 'concrete', 'concrete2']);
 /**
  * N3-M3: wet ground on the terrain (land-use colours): everything darkens, and the hard part (paving, forecourts, brick,
  * bare earth: not grass, `gW` of the ground snippet) shines with the sky at a grazing angle like a road, a little less.
@@ -332,7 +378,7 @@ type PhotoUniforms = Record<'uGrass' | 'uEarth' | 'uConc' | 'uAsphalt', { value:
 function detail<T extends THREE.Material>(mat: T, key: keyof typeof DETAIL, photos: PhotoUniforms, low = false): T {
   // N3-M3 (`nightlight`): wet ground shared with the Jalan China section, kept dry under roofs (nightRain.ts)
   const n3 = nightLightEnabled();
-  const wet = WET_KEYS.has(key) ? (n3 ? `\nvec3 nrAlb = col;${wetGround(low)}\ncol = nrAlb;` : WET) : key === 'ground' ? (n3 ? GROUND_WET : '\ncol *= mix(1.0, 0.78, uWet);') : '';
+  const wet = WET_KEYS.has(key) ? (n3 ? `\nvec3 nrAlb = col;${wetGround(low)}\ncol = nrAlb;` : WET) : key === 'ground' || key === 'ground2' ? (n3 ? GROUND_WET : '\ncol *= mix(1.0, 0.78, uWet);') : '';
   mat.onBeforeCompile = (shader) => {
     Object.assign(shader.uniforms, photos, ENV);
     if (n3) Object.assign(shader.uniforms, NL, ROOF);
@@ -422,7 +468,7 @@ export class Materials {
     const withDetail = <T extends THREE.Material>(mat: T, key: keyof typeof DETAIL) => detail(mat, key, photos);
     // (the Low preset's road programs leave out the raindrop rings)
     this.roads = [0, 1, 2, 3].map((g) =>
-      detail(new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -(g + 1), polygonOffsetUnits: -(g + 1) * 4 }), g === 1 ? 'paving' : g === 0 ? 'concrete' : 'asphalt', photos, smallTextures),
+      detail(new THREE.MeshLambertMaterial({ vertexColors: true, polygonOffset: true, polygonOffsetFactor: -(g + 1), polygonOffsetUnits: -(g + 1) * 4 }), g === 1 ? 'paving' : g === 0 ? (getFlags().groundfix ? 'concrete2' : 'concrete') : 'asphalt', photos, smallTextures),
     );
     // N3-M3: lit shops light the five-foot ways and the kerb (lamps and headlights already have their pool on the ground)
     this.roads.forEach((m) => litAtNight(m, `${m.customProgramCacheKey()}-nl`));
@@ -600,7 +646,7 @@ export class Materials {
 
   /** Terrain material (one per chunk because each chunk owns its land-use texture). */
   terrain(map: THREE.Texture): THREE.MeshLambertMaterial {
-    const m = detail(new THREE.MeshLambertMaterial({ map, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }), 'ground', this.photos, this.smallTextures);
+    const m = detail(new THREE.MeshLambertMaterial({ map, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 }), getFlags().groundfix ? 'ground2' : 'ground', this.photos, this.smallTextures);
     if (nightLightEnabled()) markNoRoof(m);
     return m;
   }

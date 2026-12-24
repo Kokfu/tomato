@@ -23,7 +23,7 @@ export function shopRowsEnabled(): boolean { return rows !== null ? rows : getFl
 export function bwKerbEnabled(): boolean { return kerbs !== null ? kerbs : getFlags().bwkerb; }
 
 // Street fix round 3: the generator flags, one each (docs/FLAGS.md `signs`, ...). Off under node, like every flag.
-export type GenFlag = 'signs' | 'verges' | 'medians' | 'aprons' | 'kampung';
+export type GenFlag = 'signs' | 'verges' | 'medians' | 'aprons' | 'kampung' | 'railings';
 const genOv: Partial<Record<GenFlag, boolean | null>> = {};
 /** Explicit override of one round-3 generator flag (tests, tools). Pass null to follow the URL again. */
 export function setGenFlag(name: GenFlag, v: boolean | null): void { genOv[name] = v; }

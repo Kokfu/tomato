@@ -55,6 +55,8 @@ export interface Flags {
   readonly medians: boolean;
   readonly aprons: boolean;
   readonly kampung: boolean;
+  readonly groundfix: boolean;
+  readonly railings: boolean;
   readonly trees: boolean;
   readonly leaves: boolean;
   /** N3-M4: walkers make way for the player's vehicle, run from a speeding one and look round at its horn (src/life/dodge.ts). */
@@ -109,7 +111,7 @@ export interface Flags {
 export const ECON_SYSTEMS = ['services', 'hire', 'fuel', 'workshops', 'paint', 'ride', 'rating', 'hotspots', 'express', 'cargo', 'dealer', 'home', 'airportJobs', 'sentral', 'courier', 'photo', 'tour', 'trials', 'events', 'durian', 'fines', 'ferry', 'clothes', 'regulars', 'rental', 'freight'] as const;
 
 /** Flags that ?lab=1 switches on. Add a name here only when the owner approves it for the preview. */
-export const LAB_FLAGS = ['v9', 'ux1', 'c1', 'char', 'm5', 'life', 'm7', 'roads', 'signals', 'inferredSignals', 'icons', 'places', 'nightlight', 'malls', 'saradise', 'airport', 'airportfix', 'carfix', 'springfix', 'sarafix', 'heights', 'canopy', 'realmap', 'streetfix', 'shoprows', 'bwkerb', 'signs', 'verges', 'medians', 'aprons', 'kampung', 'trees', 'leaves', 'dodge', 'kerbbump', 'campull', 'econ', ...ECON_SYSTEMS] as const;
+export const LAB_FLAGS = ['v9', 'ux1', 'c1', 'char', 'm5', 'life', 'm7', 'roads', 'signals', 'inferredSignals', 'icons', 'places', 'nightlight', 'malls', 'saradise', 'airport', 'airportfix', 'carfix', 'springfix', 'sarafix', 'heights', 'canopy', 'realmap', 'streetfix', 'shoprows', 'bwkerb', 'signs', 'verges', 'medians', 'aprons', 'kampung', 'groundfix', 'railings', 'trees', 'leaves', 'dodge', 'kerbbump', 'campull', 'econ', ...ECON_SYSTEMS] as const;
 
 /** Pure: parse a query string such as "?v9=0". `defaultOn` is what a flag without a parameter means. */
 export function parseFlags(search: string, defaultOn = true): Flags {
@@ -146,16 +148,20 @@ export function parseFlags(search: string, defaultOn = true): Flags {
     shoprows: resolve('shoprows'), // street fix 5: every generic shophouse block's street walls lot by lot (arch/frontageRow.ts), city-wide
     bwkerb: resolve('bwkerb'), // street fix 5: black-and-white painted kerbs along trunk, primary and secondary roads
     signs: resolve('signs'), // street fix round 3: signboard bands on the generic shop rows (arch/ShopSigns.ts; needs shoprows)
-    // street fix round 3: grass verges and hedges (StreetEdges.ts). OFF by default, on with ?verges=1: the blind judge
-    // preferred the footpath in round 2 (3 to 8; docs/realism/street-fix/verges/NOTES.md)
+    // street fix rounds 3 and 4: grass verges and hedges on open main roads (roadside.ts, StreetEdges.ts).
+    // OFF by default, on with ?verges=1 (docs/realism/street-fix/verges/NOTES.md)
     verges: q.get('verges') === '1',
     medians: resolve('medians'), // street fix round 3: planted medians on divided roads, yellow rumble bars before junctions (StreetEdges.ts)
-    // street fix round 3: the paved walk and painted bays in front of shop rows (TypedBuilding.ts). OFF by default, on with
-    // ?aprons=1: no blind verdict yet (the bays draw but are too thin to see from the judged views; aprons/NOTES.md)
-    aprons: q.get('aprons') === '1',
+    // street fix rounds 3 and 4: painted parking bays along the car park aisle of a shop row (TypedBuilding.ts shopApron);
+    // preferred blind 9 to 1 in round 4 (docs/realism/street-fix/aprons/NOTES.md)
+    aprons: resolve('aprons'),
     // street fix round 3: kampung lanes without kerb or drain, a narrow concrete edge, yellow bars, a lighter lane surface
     // and brighter kampung houses (roadside.ts); second try preferred blind 6 to 0 (docs/realism/street-fix/kampung/NOTES.md)
     kampung: resolve('kampung'),
+    // street fix round 4: clean edges between grass and paving, no mustard patches on the lawns (Materials.ts `ground2`)
+    groundfix: resolve('groundfix'),
+    // street fix round 4: the slatted railing along the footpaths of Jalan Song Thian Cheok and Jalan Ban Hock (StreetEdges.ts)
+    railings: resolve('railings'),
     trees: resolve('trees'), // street fix round 2: crown colours and shading, irregular crowns, roots and limbs, royal palms, wind (docs/realism/street-fix/trees)
     leaves: resolve('leaves'), // leaf cards: near rain-tree and round crowns break up into leaves against the sky (docs/realism/street-fix/leaves)
     dodge: resolve('dodge'),
