@@ -587,7 +587,7 @@ export class LifeRender {
         if (n >= this.maxWalkers) break;
         e.set(0, w.heading, 0);
         q.setFromEuler(e);
-        const ahead = w.stand || w.wait > 0 ? 0 : w.v * age, wx = w.x + Math.sin(w.heading) * ahead, wz = w.z + Math.cos(w.heading) * ahead;
+        const idle = w.stand && !w.dodge, ahead = idle || (w.wait > 0 && !w.dodge) ? 0 : w.v * age, wx = w.x + Math.sin(w.heading) * ahead, wz = w.z + Math.cos(w.heading) * ahead;
         m.compose(p.set(wx, w.y, wz), q, s.setScalar(w.height));
         this.people.setMatrixAt(n, m);
         if (dress) {
@@ -595,7 +595,7 @@ export class LifeRender {
           c.setHex(BOTTOMS[(w.look >>> 5) % BOTTOMS.length]); a.bottom.setXYZ(n, c.r, c.g, c.b);
           c.setHex(SKINS[(w.look >>> 9) % SKINS.length]); a.skin.setXYZW(n, c.r, c.g, c.b, 0.012 + ((w.look >>> 13) % 4) * 0.012);
         }
-        a.anim.setXY(n, w.phase + ahead / 1.45, w.stand || w.v < 0.08 ? 1 : 0);
+        a.anim.setXY(n, w.phase + ahead / 1.45, idle || w.v < 0.08 ? 1 : 0);
         n++;
         m.compose(p.set(wx, w.y + 0.02, wz), q, s.set(0.8, 1, 0.8));
         this.blobs.setMatrixAt(blobs++, m);

@@ -79,6 +79,42 @@ export function nearestDrivable(dataAt: ChunkLookup, x: number, z: number, carWi
   return hit;
 }
 
+/** N3-M4: one straight piece of a carriageway: world metres, half width, and whether it begins or ends its way here. */
+export interface RoadPiece {
+  ax: number; az: number; bx: number; bz: number;
+  half: number;
+  type: string;
+  bridge: boolean;
+  first: boolean; last: boolean;
+  road: RoadData; data: ChunkData;
+}
+
+/** N3-M4: the pieces of every drivable carriageway whose surface comes within `r` metres of (x, z). */
+export function roadPieces(dataAt: ChunkLookup, x: number, z: number, r: number): RoadPiece[] {
+  const out: RoadPiece[] = [];
+  // (a road is kept by the chunk it is in, up to its border: a wide one may reach across from the next)
+  const pad = r + 12;
+  for (let cz = Math.floor((z - pad) / CHUNK_SIZE); cz <= Math.floor((z + pad) / CHUNK_SIZE); cz++)
+    for (let cx = Math.floor((x - pad) / CHUNK_SIZE); cx <= Math.floor((x + pad) / CHUNK_SIZE); cx++) {
+      const d = dataAt(cx, cz);
+      if (!d) continue;
+      const ox = cx * CHUNK_SIZE, oz = cz * CHUNK_SIZE;
+      for (const road of d.roads) {
+        if (!isDrivable(road, 0)) continue;
+        const p = road.p, half = roadWidthCm(road) / QUANT / 2, lim = half + r;
+        // (a loop drawn as one way, a roundabout, has no ends)
+        const loop = p[0] === p[p.length - 2] && p[1] === p[p.length - 1];
+        for (let i = 2; i < p.length; i += 2) {
+          const ax = ox + p[i - 2] / QUANT, az = oz + p[i - 1] / QUANT, bx = ox + p[i] / QUANT, bz = oz + p[i + 1] / QUANT;
+          if (x < Math.min(ax, bx) - lim || x > Math.max(ax, bx) + lim || z < Math.min(az, bz) - lim || z > Math.max(az, bz) + lim) continue;
+          if (Math.abs(bx - ax) + Math.abs(bz - az) < 0.01) continue;
+          out.push({ ax, az, bx, bz, half, type: ROAD_TYPES[road.t], bridge: (road.f & 3) !== 0, first: i === 2 && !loop, last: i === p.length - 2 && !loop, road, data: d });
+        }
+      }
+    }
+  return out;
+}
+
 /** Extra distance beyond the mapped half width that still counts as "on the road" (widths are mostly inferred). */
 export const ROAD_EDGE_TOLERANCE = 1.0;
 

@@ -14,7 +14,7 @@ Baseline: the production build of night 2's last commit, measured in N3-M0 with 
 | N3-M1 | People where the player looks | Fable High | TODO | | |
 | N3-M2 | The weakest places | Opus 5.5 (out of order, parallel) | DONE | `f11f151` (branch `night/n3-m2-weak-places`; merged into `perf-south` by the merge session, `docs/south/merge/NOTES.md`) | `?places=1`: Satok halls with shell roofs + 88 weekend stalls + lattice pylons, The Spring frontage, mosque forecourt cleared (3 ML footprints), chunk-border context (flips across a border 24.1 % -> 15.5 %, = inside 15.8 %; 0 in tour), V5 threshold walls; views 08/09/10 = 4.5/4.5/4 (mean 4.2); phone p95 A/C/E -26.5 %/-11.4 %/0 %, ready -1.5 %; worst chunk +9.7 %; parking bays moved after E1 |
 | N3-M3 | Night and rain done properly | Fable High, built by Opus 5.5 | PARTIAL | `f6df8a7` (branch `night/n3-m3-night-rain`; merged into `perf-south` by the merge session, `docs/south/merge/NOTES.md`) | `?nightlight=1`: nearest lamps/shops/headlights light walls, people, vehicles (6+2 uniforms, Low 3+1); roof mask keeps rain off arcades, five-foot ways, India St canopy; one wet look (seam fixed), warm tint, streaks on Medium+; river on High, daytime-rain pools fixed. Night set 4.0 (base 3.5), **rain set 3.9** (base 3.3; Satok, view 13). Phone cold p95 A/C/E -24/-24/+1 % (day, noisy), on/off at night in rain -6/+2/+1 %; ready +0.5 %; 339 unit, 10 e2e |
-| N3-M4 | Feel: collisions, reactions, a second job | Fable High | TODO | | |
+| N3-M4 | Feel: collisions, reactions, a second job | Fable High, built by Opus 5.6 | DONE | `26e2764a` `2f96e483` `b0dcdc9c` `d6549538` (branch `claude/n3-feel`, not merged) | `docs/night3/n3-m4/NOTES.md`. `?dodge`: walkers step aside, run from 30 km/h, look round at the horn; `?kerbbump`: kerbs and drains rock the vehicle, driving and loads bit-identical; `?campull`: camera out of walls, columns, upper floors and the head; upright phone HUD free of overlaps at 375x812 and 360x800. 1030 unit; e2e touch 46/46, desktop 79/82 (2 fail on the base too, 1 freight failure not reproduced, unexplained); +0.03-0.06 ms a frame, draw calls and triangles unchanged. Owed: real phone run |
 | N3-M5 | Docs and night-3 report | Sonnet Medium | TODO | | |
 
 ## Milestones
@@ -112,3 +112,6 @@ Baseline: the production build of night 2's last commit, measured in N3-M0 with 
 - 2026-11-28 N3-M3: hard terrain (forecourts, brick, earth) shines wet like a road, a little less: Satok's forecourt was the
   weakest rain view. Status PARTIAL: the night set reaches 4.0, the rain set 3.9 (Satok's empty forecourt and view 13's camera,
   which sees trees, not the river); the rest of "Done when" (the phone budget) holds.
+- 2026-12-24 N3-M4: the kerb ride is an offset on the drawn body, not a force: ordinary driving over a kerb can then never count as
+  a crash or cost a load. Columns and upper floors hold off the camera only (read from the chunk data), so nobody's walk changes.
+- 2026-12-24 N3-M4: vehicle damage and the second job were already done in the economy (E2, E4); N3-M1 stays for later.

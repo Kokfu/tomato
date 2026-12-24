@@ -17,6 +17,8 @@ import { Traffic, bodyCircles, rng, SIZE } from './traffic.ts';
 import type { FillOptions, Obstacle } from './traffic.ts';
 import { Walkers } from './walkers.ts';
 import type { WalkOptions, Walker } from './walkers.ts';
+import type { Threat } from './dodge.ts';
+import { getFlags } from '../flags.ts';
 import { fritterOpen, fritterPeople, fritterState } from '../world/icons/places.ts';
 import { airportEnabled, frontXZ, kerbTravellers } from '../world/district/airport.ts';
 import { ehLaneWidth } from '../world/district/eweHai.ts';
@@ -57,7 +59,7 @@ export interface LifeHost {
 export interface PlayerState {
   x: number; z: number; vx: number; vz: number; driving: boolean;
   /** The player's car, wherever it stands (null until it has been placed). */
-  car: { x: number; z: number; heading: number; spec: { halfLen: number } } | null;
+  car: { x: number; z: number; heading: number; spec: { halfLen: number; halfWid: number } } | null;
 }
 
 const WALLS = 3;
@@ -175,6 +177,7 @@ export class Life {
           return Math.abs(rx - x) + Math.abs(rz - z) < 0.02;
         },
       }, rng(20261127));
+      this.walkers.dodging = getFlags().dodge;
       const b = this.budget, render = new LifeRender({ vehicles: b.vehicles, walkers: b.walkers, kinds: b.kinds, shadows: this.quality !== 'low', parked: b.parked }, world.materials.pools);
       this.traffic.pitch = this.quality !== 'low';
       // (whatever the new preset does not draw must not stay in the simulation, unseen)
@@ -212,6 +215,17 @@ export class Life {
     this.render = null;
     this.warm = 0;
     this.clearWalls();
+  }
+
+  /** N3-M4: the player's vehicle as the walkers see it: driven, or standing where it was left. */
+  private readonly threat: Threat = { x: 0, z: 0, hx: 0, hz: 1, vx: 0, vz: 0, halfLen: 0, halfWid: 0 };
+  private threatOf(player: PlayerState): Threat | null {
+    const car = player.car, t = this.threat;
+    if (!car) return null;
+    t.x = car.x; t.z = car.z; t.hx = Math.sin(car.heading); t.hz = Math.cos(car.heading);
+    t.vx = player.driving ? player.vx : 0; t.vz = player.driving ? player.vz : 0;
+    t.halfLen = car.spec.halfLen; t.halfWid = car.spec.halfWid;
+    return t;
   }
 
   private clearWalls(): void {
@@ -266,7 +280,7 @@ export class Life {
       for (const o of this.extraObstacles) put(o.x, o.z, o.r, 0, 0);
       obs.length = n;
       t.update(dt, fx, fz, fill, obs, this.fresh > 0 && t.vehicles.length < fill.want * 0.7);
-      w.update(dt, fx, fz, walk, player.x, player.z, this.fresh > 0 && w.list.length < walk.want * 0.7);
+      w.update(dt, fx, fz, walk, player.x, player.z, this.fresh > 0 && w.list.length < walk.want * 0.7, this.threatOf(player));
       // the nearest vehicles block the walking player (and the walking camera), like the parked car does
       let k = 0;
       if (!player.driving) for (const v of t.vehicles) {

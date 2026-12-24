@@ -133,11 +133,16 @@ export interface VehicleEnv {
   road(x: number, z: number): RoadHit | null;
   /** The chunk at this position has its mesh built (road surface drawn). Reset only; absent = always. */
   ready?(x: number, z: number): boolean;
+  /** N3-M4: height of a kerb, footpath or drain lip over the ground under a wheel (kerbs.ts). Absent = flat street edges. */
+  kerb?(x: number, z: number): number;
   /** The point lies inside a blocking outline (building, pier, parked car) below its top. Reset only; absent = never. */
   solid?(x: number, z: number, y: number): boolean;
 }
 
 export interface Pose { x: number; z: number; heading: number }
+
+/** N3-M4: the springs of `ride`: stiffness (rad/s) and damping (1 = no bounce at all). */
+const RIDE = { stiff: 21, damp: 0.42 };
 
 const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
 const toward = (v: number, target: number, step: number) => (Math.abs(target - v) <= step ? target : v + Math.sign(target - v) * step);
@@ -168,6 +173,18 @@ export class VehicleBody {
   blocked: CarBlock = '';
   /** Closing speed of the last wall contact this update (m/s), 0 if none. */
   impact = 0;
+  /**
+   * N3-M4: how the body rides over a kerb or a drain, on top of `y`, `pitch` and `roll`: metres up, nose-up and
+   * left-side-up (rad). Drawn only (CarModel.sync): the driving itself, collisions and damage never see it.
+   */
+  kerbY = 0;
+  kerbPitch = 0;
+  kerbRoll = 0;
+  /** The hardest a wheel went up or down a kerb this update (m/s, vertical), 0 if none: the thump. */
+  bump = 0;
+  /** The springs' speeds, and the kerb height last under each wheel (NaN: just placed). */
+  private rideV = [0, 0, 0];
+  private wheelH = [NaN, NaN, NaN, NaN];
   /** Poses the car held on a carriageway with room round it, verified when stored, newest first (reset key). */
   readonly recent: Pose[] = [];
   /** The newest of `recent`; setting it replaces the list (null clears it). */
@@ -214,6 +231,38 @@ export class VehicleBody {
     // Settle on the surface that is really under the wheels (not on a roof above them).
     const g = this.settle(1);
     this.y = g.y; this.pitch = g.pitch; this.roll = g.roll; this.onDeck = g.deck;
+    this.wheelH.fill(NaN);
+    this.ride(0);
+  }
+
+  /**
+   * N3-M4: the body on its springs over the street edge under its four wheels (`env.kerb`): one bounce, then still.
+   * After `place` it stands settled at once.
+   */
+  private ride(dt: number): void {
+    const kerb = this.env.kerb;
+    if (!kerb) return;
+    const s = Math.sin(this.heading), c = Math.cos(this.heading), a = this.spec.wheelBase / 2, b = this.spec.track / 2, h = this.wheelH, placed = h[0] !== h[0];
+    for (let i = 0; i < 4; i++) {
+      const u = i < 2 ? a : -a, v = i % 2 ? -b : b, now = this.onDeck ? 0 : kerb(this.x + s * u + c * v, this.z + c * u - s * v);
+      if (!placed && dt > 0) this.bump = Math.max(this.bump, Math.abs(now - h[i]) / dt);
+      h[i] = now;
+    }
+    const [fl, fr, rl, rr] = h, y = (fl + fr + rl + rr) / 4;
+    const pitch = Math.atan2((fl + fr - rl - rr) / 2, this.spec.wheelBase), roll = Math.atan2((fl + rl - fr - rr) / 2, this.spec.track);
+    if (placed) { this.kerbY = y; this.kerbPitch = pitch; this.kerbRoll = roll; this.rideV.fill(0); return; }
+    const V = this.rideV;
+    if (y === 0 && pitch === 0 && roll === 0 && Math.abs(this.kerbY) + Math.abs(this.kerbPitch) + Math.abs(this.kerbRoll) + Math.abs(V[0]) + Math.abs(V[1]) + Math.abs(V[2]) < 1e-4) {
+      this.kerbY = this.kerbPitch = this.kerbRoll = 0; V.fill(0);
+      return;
+    }
+    // (short steps: a long frame must not throw the springs)
+    const n = Math.max(1, Math.ceil(dt / 0.012)), k = dt / n, W2 = RIDE.stiff * RIDE.stiff, D = 2 * RIDE.damp * RIDE.stiff;
+    for (let i = 0; i < n; i++) {
+      V[0] += (W2 * (y - this.kerbY) - D * V[0]) * k; this.kerbY += V[0] * k;
+      V[1] += (W2 * (pitch - this.kerbPitch) - D * V[1]) * k; this.kerbPitch += V[1] * k;
+      V[2] += (W2 * (roll - this.kerbRoll) - D * V[2]) * k; this.kerbRoll += V[2] * k;
+    }
   }
 
   /**
@@ -287,6 +336,7 @@ export class VehicleBody {
   update(dt: number, controls: Controls): void {
     this.blocked = '';
     this.impact = 0;
+    this.bump = 0;
     // The road under the car is looked up once per frame; it changes slowly compared with a sub-step.
     this.road = this.env.road(this.x, this.z);
     this.onRoad = onRoad(this.road);
@@ -416,6 +466,7 @@ export class VehicleBody {
     // --- ride height and attitude follow the ground under the wheels (a stiff, damped suspension)
     const g = this.settle(Math.min(1, dt * 16));
     this.y = g.y; this.pitch = g.pitch; this.roll = g.roll; this.onDeck = g.deck;
+    this.ride(dt);
 
     const k = Math.min(1, dt * 7);
     this.accelLong += ((vf - vf0) / dt - this.accelLong) * k;

@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import type { CollisionWorld } from '../world/CollisionWorld.ts';
 import type { Input } from '../player/Input.ts';
+import type { CameraSolids } from '../player/cameraSolids.ts';
 
 export const CHASE = {
   minDist: 3.6,
@@ -86,6 +87,8 @@ export class ChaseCamera {
   private clearance = 0;
   private fov = CHASE.fov;
   private world: CameraWorld;
+  /** N3-M4 (`campull`, set by main.ts): the shophouse rows' columns and upper floors, kept out of as walls are. */
+  solids: CameraSolids | null = null;
   /** E14: the boom's length times `boom`, the pivot `lift` metres higher (a large vehicle: the lorry); 1 and 0 otherwise. */
   private boom = 1;
   private lift = 0;
@@ -192,6 +195,7 @@ export class ChaseCamera {
         break;
       }
     }
+    if (this.solids) allowed = Math.max(0.35, this.solids.limit(px, py, pz, dx, dy, dz, allowed, this.current));
     if (allowed < this.current) this.current = allowed;
     else this.current += (allowed - this.current) * damp(3.5, dt);
 

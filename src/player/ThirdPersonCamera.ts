@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { CollisionWorld } from '../world/CollisionWorld.ts';
+import type { CameraSolids } from './cameraSolids.ts';
 import type { Input } from './Input.ts';
 
 export const CAMERA = {
@@ -23,6 +24,20 @@ export const CAMERA = {
   autoFollowDelay: 1.4,
 };
 
+/** N3-M4 (`campull`): the pull-in that never shows the inside of a wall, a column or the character's head. */
+export const PULL = {
+  /** Half the width swept behind the character, and the room kept before a wall (the near plane's corners), metres. */
+  side: 0.36, margin: 0.3,
+  /** The shortest boom: closer than the character's own radius to a wall behind it. */
+  least: 0.06,
+  /** The view may lag this far behind a shortening boom (metres): less than `margin`, so never into the wall. */
+  lag: 0.12,
+  /** Below `from` metres of boom the camera rises, up to `rise` at `to`: it looks over the character's head. */
+  from: 2.0, to: 0.8, rise: 0.36,
+  /** The body is hidden nearer than `hide` metres to the middle of the character, shown again from `show`. */
+  hide: 0.52, show: 0.62,
+};
+
 /** What the camera follows. A future vehicle controller provides the same shape (see docs/VEHICLES.md). */
 export interface CameraTarget {
   position: THREE.Vector3;
@@ -41,6 +56,9 @@ const damp = (rate: number, dt: number) => 1 - Math.exp(-rate * dt);
  * behind the character while moving, and a swept boom that shortens smoothly at walls and ground.
  * Also provides the first-person view.
  */
+/** What the walking camera asks of the collision world. */
+export type WalkCameraWorld = Pick<CollisionWorld, 'rayWalls' | 'groundAt'>;
+
 export class ThirdPersonCamera {
   readonly camera: THREE.PerspectiveCamera;
   /** Orbit yaw: the camera looks along (-sin yaw, -cos yaw) on the ground plane. */
@@ -53,7 +71,11 @@ export class ThirdPersonCamera {
   private current = CAMERA.defaultDist;
   private pivot = new THREE.Vector3();
   private lead = new THREE.Vector2();
-  private world: CollisionWorld;
+  private world: WalkCameraWorld;
+  /** N3-M4 (`campull`, set by main.ts): columns and upper floors to keep out of; null = the camera as it was before. */
+  solids: CameraSolids | null = null;
+  /** N3-M4: the camera is so close to the character that the body must not be drawn (visibility.ts). */
+  close = false;
   private initialised = false;
   private idleLook = 0;
   private fov = CAMERA.fov;
@@ -62,7 +84,7 @@ export class ThirdPersonCamera {
   private pivotH = CAMERA.pivot;
   private eyeH = CAMERA.eye;
 
-  constructor(camera: THREE.PerspectiveCamera, world: CollisionWorld) {
+  constructor(camera: THREE.PerspectiveCamera, world: WalkCameraWorld) {
     this.camera = camera;
     this.world = world;
   }
@@ -117,6 +139,7 @@ export class ThirdPersonCamera {
       this.camera.position.set(target.x, target.y + this.eyeH, target.z);
       this.camera.lookAt(target.x - dx, target.y + this.eyeH - dy, target.z - dz);
       this.initialised = false;
+      this.close = false;
       return;
     }
 
@@ -143,6 +166,7 @@ export class ThirdPersonCamera {
     const wantSide = clearR < 1 ? (clearL < 1 ? (clearR - clearL) * 0.5 : -0.6) : 1;
     this.side += (wantSide - this.side) * damp(6, dt);
     const sh = CAMERA.shoulder * this.side * Math.min(1, this.current / CAMERA.defaultDist);
+    if (this.solids) { this.pull(dt, target, sh, rx, rz, dx, dy, dz, clearR * 1.3, clearL * 1.3); return; }
     const px = this.pivot.x + rx * sh, py = this.pivot.y, pz = this.pivot.z + rz * sh;
 
     // Boom length: sweep three rays (centre and both sides) against the walls, then keep clear of the ground.
@@ -168,5 +192,54 @@ export class ThirdPersonCamera {
 
     this.camera.position.set(px + dx * this.current, py + dy * this.current, pz + dz * this.current);
     this.camera.lookAt(px, py, pz);
+  }
+
+  /**
+   * N3-M4 (`campull`): the boom from the pivot, `sh` metres over the shoulder (right free for `freeR`, left for `freeL`),
+   * swept as wide as the view's near plane. It is cut before every wall, column and upper floor, whatever the easing says;
+   * squeezed short it rises over the character's head, and the body is hidden where it would fill the view.
+   */
+  private pull(dt: number, target: THREE.Vector3, sh: number, rx: number, rz: number, dx: number, dy: number, dz: number, freeR: number, freeL: number): void {
+    const W = this.world, ray = (x: number, y: number, z: number, ax: number, ay: number, az: number) => W.rayWalls(x, y, z, ax, ay, az);
+    const py = this.pivot.y;
+    // the pivot trails or leads the character: never into a wall, nor round its corner
+    let bx = this.pivot.x - target.x, bz = this.pivot.z - target.z;
+    const lead = Math.hypot(bx, bz);
+    if (lead > 1e-4) {
+      const r = (lead + PULL.margin) / lead, keep = Math.max(0, Math.min(1, (ray(target.x, py, target.z, bx * r, 0, bz * r) * r * lead - PULL.margin) / lead));
+      bx *= keep; bz *= keep;
+    }
+    // the shoulder: not into a wall beside
+    const room = (free: number) => (free < 1.3 ? Math.max(0, free - PULL.margin) : 1);
+    sh = sh > 0 ? Math.min(sh, room(freeR)) : Math.max(sh, -room(freeL));
+    const px = target.x + bx + rx * sh, pz = target.z + bz + rz * sh;
+
+    let allowed = this.distance;
+    const reach = this.distance + PULL.margin;
+    for (const s of [0, -PULL.side, PULL.side]) {
+      // (a fan from the pivot: the sides of the view reach their full width at the camera)
+      const ax = dx * reach + rx * s, az = dz * reach + rz * s, hit = ray(px, py, pz, ax, dy * reach, az);
+      if (hit < 1) allowed = Math.min(allowed, Math.max(PULL.least, hit * reach - PULL.margin));
+    }
+    for (let i = 1; i <= 4; i++) {
+      const d = (allowed * i) / 4, gy = py + dy * d, ground = W.groundAt(px + dx * d, pz + dz * d, gy).h + 0.28;
+      if (gy < ground && dy < 0) { allowed = Math.min(allowed, Math.max(PULL.least, (py - ground) / -dy)); break; }
+    }
+    allowed = Math.max(PULL.least, this.solids!.limit(px, py, pz, dx, dy, dz, allowed, this.current));
+    this.current += (allowed - this.current) * damp(allowed < this.current ? 28 : 4, dt);
+    if (this.current > allowed + PULL.lag) this.current = allowed + PULL.lag;
+
+    const up = (1 - THREE.MathUtils.smoothstep(this.current, PULL.to, PULL.from)) * PULL.rise;
+    let cx = px + dx * this.current, cz = pz + dz * this.current;
+    const cy = py + dy * this.current + up;
+    // a wall close beside the camera (the boom runs along a frontage): step away from it
+    for (const s of [1, -1]) {
+      const t = ray(cx, cy, cz, rx * s * PULL.side, 0, rz * s * PULL.side);
+      if (t < 1) { const push = (1 - t) * PULL.side; cx -= rx * s * push; cz -= rz * s * push; }
+    }
+    this.camera.position.set(cx, cy, cz);
+    this.camera.lookAt(cx - dx, cy - dy, cz - dz);
+    const gap = Math.hypot(cx - target.x, cz - target.z, Math.max(0, cy - (target.y + this.eyeH + 0.15)));
+    this.close = gap < (this.close ? PULL.show : PULL.hide);
   }
 }
