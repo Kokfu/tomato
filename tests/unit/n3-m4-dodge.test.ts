@@ -92,6 +92,22 @@ test('the horn: those ahead look round, those in front of the vehicle step out o
   assert.equal(front.dodge ?? null, null); assert.ok(Math.abs(front.x - 0.2) < 0.05, 'back where it stood');
 });
 
+test('N3-M1: a vehicle that stops on the way back does not keep them out in the road: they go round it, and the traffic is free', () => {
+  for (const peopled of [false, true]) for (const stand of [false, true]) {
+    const { w, add } = street(), p = add(0.5, 0, stand), t = car({ z: -14 });
+    w.peopled = peopled;
+    // (it comes, they step aside, and it stops level with them)
+    for (let i = 0; i < 300 && t.z < p.z - 0.2; i++) drive(w, t, 4, 1 / 30);
+    assert.ok(Math.abs(p.x - t.x) > 1, 'aside');
+    let out = 0;
+    t.vz = 0;
+    for (let i = 0; i < 30 * 20; i++) { w.update(1 / 30, 0, 0, NONE, t.x, t.z, false, t); assert.ok(!inside(p, t, 0.2), 'not in the body'); if (Math.abs(p.x - 0.5) > 0.4) out += 1 / 30; }
+    // (a driver held by someone in the road edges past after 12 s, traffic.ts: they are back well before)
+    if (peopled) assert.ok(out < 9 && !p.dodge, `back on the route after ${out.toFixed(1)} s`);
+    else assert.ok(out > 19, `before: out for as long as it stands (${out.toFixed(1)} s)`);
+  }
+});
+
 test('off (?dodge=0): the vehicle changes nothing, as before N3-M4', () => {
   assert.equal(parseFlags('').dodge, true);
   assert.equal(parseFlags('?dodge=0').dodge, false);

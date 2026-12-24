@@ -22,6 +22,8 @@ export interface Dodge {
   back: boolean;
   /** The way a standing figure faced before. */
   face: number;
+  /** N3-M1: seconds the vehicle has stood on the way back. */
+  kept?: number;
 }
 
 export const DODGE = {

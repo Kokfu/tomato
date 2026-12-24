@@ -83,6 +83,8 @@ const HIDDEN_SHARE = 0.2, HIDDEN_AHEAD = 0.5, BACK_SHARE = 0.35, POP = 45, POP_R
 const LEDGE_SHARE = 0.4, LEDGE_KEY = -500_000;
 /** N3-M1: so much of a long front's ledge is looked at for a walk, somewhere along it (m): one route is worked out in one frame. */
 const LEDGE_RUN = 45;
+/** N3-M1: so long someone who stepped aside waits for a vehicle that stands on their way back (s). */
+const KEPT = 2;
 /** N3-M1: a carriageway this far to the right of a road's right-hand edge makes that edge a median (m; the first: the route is on one itself). */
 const MEDIAN = [0, 3, 6, 9, 12];
 /** N3-M1: how many routes of a chunk are drawn, to take the one nearest the place asked for. */
@@ -417,7 +419,11 @@ export class Walkers {
     const top = d.run ? DODGE.run : d.back ? 1.2 : DODGE.step;
     let v = far < 0.04 ? 0 : Math.min(top, w.v + DODGE.accel * dt, Math.sqrt(2 * DODGE.accel * far) + 0.05);
     // (the way back waits while the vehicle stands on it)
-    if (d.back && t && outOfBody(w.x + (gx / far) * 0.5, w.z + (gz / far) * 0.5, t)) v = 0;
+    if (d.back && t && outOfBody(w.x + (gx / far) * 0.5, w.z + (gz / far) * 0.5, t)) {
+      v = 0;
+      // (N3-M1: not for ever, for they may stand in the road and hold the traffic: they go round it)
+      if (this.peopled && (d.kept = (d.kept ?? 0) + dt) > KEPT) { d.kept = 0; if (this.goRound(w, d, t)) return; }
+    }
     const step = Math.min(far, v * dt);
     if (step > 0) { d.ox += (gx / far) * step; d.oz += (gz / far) * step; w.phase = (w.phase + step / (d.run ? STRIDE * 1.5 : STRIDE)) % 1; }
     w.v = v;
@@ -427,6 +433,25 @@ export class Walkers {
     if (t) this.clearOf(w, t);
     if (turn || d.run) w.gy = this.host.ground(w.x, w.z, w.y + 0.4);
     w.y += (w.gy - w.y) * Math.min(1, dt * 14);
+  }
+
+  /** Back to the route at another place, that can be walked to straight past the vehicle: the nearest on either side of it. */
+  private goRound(w: Walker, d: Dodge, t: Threat): boolean {
+    const s0 = w.s, x0 = w.x, z0 = w.z;
+    for (let far = 1; far <= 12; far++) for (const side of [w.dir, -w.dir]) {
+      const s = s0 + side * far;
+      if (s < 0 || s > w.len) continue;
+      w.s = s; this.at(w, s);
+      const dx = w.x - x0, dz = w.z - z0, n = Math.max(2, Math.ceil(Math.hypot(dx, dz) / 0.4));
+      let ok = true;
+      for (let i = 1; i <= n && ok; i++) {
+        const x = x0 + (dx * i) / n, z = z0 + (dz * i) / n;
+        ok = !outOfBody(x, z, t) && this.host.clear(x, z, this.host.ground(x, z, w.y + 0.4) + 0.6);
+      }
+      if (ok) { d.ox = -dx; d.oz = -dz; d.tx = d.tz = 0; w.x = x0; w.z = z0; return true; }
+    }
+    w.s = s0; w.x = x0; w.z = z0;
+    return false;
   }
 
   /** Never inside the vehicle's body: moved to its nearest free side at once, whatever the walker was doing. */
