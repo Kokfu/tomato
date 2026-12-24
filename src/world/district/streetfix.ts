@@ -33,11 +33,12 @@ export function genEnabled(name: GenFlag): boolean { const o = genOv[name]; retu
 /** Street fix round 4: the signboards' second pass, on top of `signs` and `shoprows`. */
 export function signs2Enabled(): boolean { return shopRowsEnabled() && genEnabled('signs') && genEnabled('signs2'); }
 /**
- * Parts of `signs2` beyond the shop rows, each judged on its own (docs/realism/street-fix/signs/NOTES.md, "Round 4").
+ * Parts of `signs2` beyond the shop rows, each judged on its own (docs/realism/street-fix/signs/NOTES.md, "Round 4"):
+ * the malls' box is on; the terrace rows' boards are off, the blind judges preferred the bare house fronts every time.
  * `?signs2parts=terrace,mall` is a diagnostic (not a flag): exactly these parts are drawn, whatever SIGNS2_PARTS says.
  */
 export type Signs2Part = 'terrace' | 'mall';
-const SIGNS2_PARTS: Record<Signs2Part, boolean> = { terrace: true, mall: true };
+const SIGNS2_PARTS: Record<Signs2Part, boolean> = { terrace: false, mall: true };
 let partsUrl: string[] | null | undefined;
 export function signs2Part(p: Signs2Part): boolean {
   if (partsUrl === undefined) partsUrl = /[?&]signs2parts=([\w,]*)/.exec((globalThis as { location?: { search?: string } }).location?.search ?? '')?.[1].split(',') ?? null;

@@ -107,17 +107,17 @@ function litOf(r: (n: number) => number): number {
   return mode + 4 * r(4);
 }
 
+/** One of `from`, none of `not` if that can be had: with too few cells to avoid them all, the first in the list count first. */
+function pick(from: readonly number[], not: readonly number[], r: (n: number) => number): number {
+  for (let k = not.length; ; k--) { const free = from.filter((c) => !not.slice(0, k).includes(c)); if (free.length) return free[r(free.length)]; }
+}
 /** The pieces of one board `len` board-heights long; `avoid`, `avoidS`: name cells and marks its neighbours carry, the nearest first. */
 export function boardSegs(ink: Ink, hex: number, len: number, avoid: readonly number[], avoidS: readonly number[], r: (n: number) => number): { segs: Seg[]; names: number[]; sides: number[] } {
   let best = Infinity;
   for (const l of LAYOUTS) best = Math.min(best, Math.abs(Math.log(len / l.len)));
   const fit = LAYOUTS.filter((l) => Math.abs(Math.log(len / l.len)) < Math.max(best + 0.02, 0.2));
   const lay = fit[r(fit.length)], total = lay.len;
-  const pick = (from: readonly number[], not: readonly number[]): number => {
-    // (with too few cells to avoid them all, the nearest neighbours count first)
-    for (let k = not.length; ; k--) { const free = from.filter((c) => !not.slice(0, k).includes(c)); if (free.length) return free[r(free.length)]; }
-  };
-  const n1 = pick(NAMES[ink], avoid), n2 = pick(NAMES[ink], [n1, ...avoid]), s1 = pick(SIDES[ink], avoidS), s2 = pick(SIDES[ink], [s1, ...avoidS]);
+  const n1 = pick(NAMES[ink], avoid, r), n2 = pick(NAMES[ink], [n1, ...avoid], r), s1 = pick(SIDES[ink], avoidS, r), s2 = pick(SIDES[ink], [s1, ...avoidS], r);
   // now and then the mark at the end stands on a field of another paint
   const other = ink === 'B' && r(4) === 0 ? weighted(PAINT_B, r) : hex;
   const segs = lay.parts.map((p): Seg => ({
@@ -136,40 +136,43 @@ function paintOf(r: (n: number) => number): { ink: Ink; hex: number } {
 
 /**
  * The signs of one street wall of `count` lots, `width` m each. `lotHash(q)`: the lot's own hash. Deterministic; boards
- * of one storey never overlap; neighbours never carry the same name cell.
+ * of one storey never overlap; neighbours never carry the same name cell, nor (paints with only two words
+ * apart) do the boards one above the other on a lot.
  */
 export function planSigns2(count: number, width: number, lotHash: (q: number) => number, storeys: number): Sign2[] {
   const out: Sign2[] = [];
-  let last: number[] = [], lastS: number[] = [], lastUp: number[] = [];
+  let last: number[] = [], lastS: number[] = [], lastUp: number[] = [], lastBlade: number[] = [];
   for (let q = 0; q < count; q++) {
     const r = stream(lotHash(q));
     if (q > 0) {
       const k = r(100);
       if (k < 22) {
         const tall = k < 10, p = r(100) < 45 ? { ink: 'A' as Ink, hex: weighted(INKS_A, r) } : { ink: 'B' as Ink, hex: weighted(PAINT_B, r) };
-        const cell = tall ? bladeCell(BLADES[p.ink][r(BLADES[p.ink].length)]) : sideCell(SIDES[p.ink][r(SIDES[p.ink].length)]);
+        const c = tall ? pick(BLADES[p.ink], lastBlade, r) : pick(SIDES[p.ink], lastS, r), cell = tall ? bladeCell(c) : sideCell(c);
+        if (tall) lastBlade = [c, ...lastBlade].slice(0, 3);
         out.push({ kind: tall ? 'tall' : 'box', q0: q, q1: q, h: tall ? SIGN2.tallH : SIGN2.boxS, storey: 1, span: 0, segs: [{ cell, w: 1, hex: p.hex }], lit: litOf(r) });
       }
     }
-    const upper = (lot: number): void => {
+    const upper = (lot: number, below: readonly number[]): number[] => {
       for (let s = 2; s < storeys; s++) {
         if (r(100) >= (s === 2 ? 30 : 12)) continue;
         const p = paintOf(r), h = SIGN2.upH[r(3)], span = [0.55, 0.72, 0.9][r(3)];
-        const b = boardSegs(p.ink, p.hex, (width * span) / h, lastUp, [], r);
+        const b = boardSegs(p.ink, p.hex, (width * span) / h, [...below, ...lastUp], [], r);
         lastUp = [...b.names, ...lastUp].slice(0, 3);
         out.push({ kind: 'upper', q0: lot, q1: lot, h, storey: s, span, segs: b.segs, lit: litOf(r) });
-        break; // one upper board a lot
+        return b.names; // one upper board a lot
       }
+      return [];
     };
     const k = r(100), p = paintOf(r);
-    upper(q);
+    const above = upper(q, []);
     if (k < 6) { lastS = []; continue; } // no board
     const wide = k < 16 && q + 1 < count;
     const h = wide ? SIGN2.wide : SIGN2.heights[r(SIGN2.heights.length)], span = wide || r(5) ? 1 : 0.82;
-    const b = boardSegs(p.ink, p.hex, ((wide ? 2 : 1) * width * span) / h, last, lastS, r);
+    const b = boardSegs(p.ink, p.hex, ((wide ? 2 : 1) * width * span) / h, [...last.slice(0, 1), ...above, ...last.slice(1)], lastS, r);
     last = [...b.names, ...last].slice(0, 4); lastS = b.sides;
     out.push({ kind: wide ? 'wide' : 'board', q0: q, q1: wide ? q + 1 : q, h, storey: 1, span, segs: b.segs, lit: litOf(r) });
-    if (wide) { q++; upper(q); }
+    if (wide) { q++; upper(q, b.names); }
   }
   return out;
 }
@@ -308,7 +311,7 @@ export function paintSigns2(c: G, m: G, g: G): void {
   side(3, 'C', (x, y) => { disc(x + 32, y + 32, 24, RED); star(x + 32, y + 32, 16, 8, 0.6, YEL); });
   side(4, 'B', (x, y, main, back) => { disc(x + 32, y + 32, 24, main); disc(x + 32, y + 32, 18, back, false); star(x + 32, y + 32, 15, 6, 0.5, main); });
   side(5, 'B', (x, y) => { rect(x + 6, y + 10, 52, 44, YEL); type('BUKA', x + 10, y + 16, 44, 14, RED, SANS); type('SETIAP HARI', x + 10, y + 40, 44, 7, DARK, PLAIN); });
-  side(6, 'B', (x, y, main) => { if (han) zh('\u5feb\u9910', x + 14, y + 6, 36, 52, main, HEI, true); else star(x + 32, y + 32, 22, 4, 0.4, main); });
+  side(6, 'B', (x, y, main) => { if (han) zh('\u6b22\u8fce', x + 14, y + 6, 36, 52, main, HEI, true); else star(x + 32, y + 32, 22, 4, 0.4, main); });
   side(7, 'B', (x, y, main, back) => { rect(x + 8, y + 12, 48, 40, main); [[14, 0.2], [26, 0.55], [38, 0.35]].forEach(([dx, f]) => rect(x + dx, y + 16 + 28 * f, 9, 32 - 28 * f, back, false)); });
 
   // blade signs, read downwards

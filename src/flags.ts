@@ -148,7 +148,7 @@ export function parseFlags(search: string, defaultOn = true): Flags {
     shoprows: resolve('shoprows'), // street fix 5: every generic shophouse block's street walls lot by lot (arch/frontageRow.ts), city-wide
     bwkerb: resolve('bwkerb'), // street fix 5: black-and-white painted kerbs along trunk, primary and secondary roads
     signs: resolve('signs'), // street fix round 3: signboard bands on the generic shop rows (arch/ShopSigns.ts; needs shoprows)
-    signs2: resolve('signs2'), // street fix round 4: the signboards' second pass (arch/ShopSigns2.ts; needs signs and shoprows)
+    signs2: resolve('signs2'), // street fix round 4: the signboards' second pass (arch/ShopSigns2.ts; needs signs and shoprows); preferred blind 53 to 0, its terrace boards lost and are off
     // street fix round 3: grass verges and hedges (StreetEdges.ts). OFF by default, on with ?verges=1: the blind judge
     // preferred the footpath in round 2 (3 to 8; docs/realism/street-fix/verges/NOTES.md)
     verges: q.get('verges') === '1',

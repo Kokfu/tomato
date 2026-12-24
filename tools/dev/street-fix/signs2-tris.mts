@@ -1,5 +1,5 @@
 // Street fix round 4 (`signs2`): triangles per chunk with the flag off and on, built by the game's own builders in Node
-// (no browser, no lock). Usage: node tools/dev/street-fix/signs2-tris.mts <low|high> [shard/shards] [parts]
+// (no browser, no lock). Usage: node --experimental-transform-types tools/dev/street-fix/signs2-tris.mts <low|high> [shard/shards] [parts]
 //   The buildings stage of every chunk with a sign gives the difference; the whole chunk is built for the 60 that grow
 //   most, for the share. Landmark models and labels are left out of the total, so the shares are upper bounds.
 import { readFileSync, readdirSync } from 'node:fs';

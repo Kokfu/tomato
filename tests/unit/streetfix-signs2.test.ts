@@ -23,6 +23,8 @@ test('flag: on by default in a page, off without one, needs signs and shoprows; 
   assert.equal(signs2Enabled(), false, 'alone it does nothing');
   setGenFlag('signs', true); setShopRows(true);
   assert.equal(signs2Enabled(), true);
+  assert.equal(signs2Part('mall'), true);
+  assert.equal(signs2Part('terrace'), false, 'the blind judges preferred the bare house fronts');
   setGenFlag('signs', null); setGenFlag('signs2', null); setShopRows(null);
   assert.equal(signs2Part('mall'), false);
 });
@@ -43,7 +45,7 @@ test('cells: inside the atlas, none overlap, none touch a wall row', () => {
 
 test('plan: deterministic; one board a lot; pieces fill the board; neighbours never carry the same name', () => {
   assert.deepEqual(rows(3), rows(3));
-  let pairs = 0, next = 0, again = 0;
+  let pairs = 0, next = 0, again = 0, stacks = 0, twice = 0;
   for (const plan of rows(400)) {
     const used = new Map<number, Sign2>();
     for (const s of plan) {
@@ -55,9 +57,11 @@ test('plan: deterministic; one board a lot; pieces fill the board; neighbours ne
       if (s.kind === 'board' || s.kind === 'wide') for (let q = s.q0; q <= s.q1; q++) { assert.ok(!used.has(q)); used.set(q, s); }
     }
     const names = (s: Sign2): string[] => s.segs.filter((g) => g.cell[1] - g.cell[0] > 0.9).map((g) => g.cell.join());
+    for (const s of plan) if (s.kind === 'upper' && used.has(s.q0)) { stacks++; if (names(used.get(s.q0)!).some((n) => names(s).includes(n))) twice++; }
     for (const [q, s] of used) { const n = used.get(q + 1); if (n && n !== s) { assert.notEqual(names(s).at(-1), names(n)[0]); pairs++; } const m = used.get(q + 2); if (m && n && n !== s && m !== n) { next++; if (names(s)[0] === names(m)[0]) again++; } }
   }
   assert.ok(pairs > 2000 && again / next < 0.05, `the next lot but one repeats a name in ${again} of ${next}`);
+  assert.ok(stacks > 500 && twice / stacks < 0.03, `the same name twice on one lot in ${twice} of ${stacks}`);
 });
 
 test('plan: lettering is never stretched or squeezed by more than about a third', () => {
