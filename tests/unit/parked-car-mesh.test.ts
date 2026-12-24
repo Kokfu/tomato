@@ -21,14 +21,15 @@ test('parked-car fallback preserves the three old meshes and the new cars stay w
   try {
     for (const [h, hash] of oldCars) {
       // Street fix round 4: carfix is on by default (the second revision, district/parkedCar.ts, preferred blind
-      // 18 : 2 : 12); ?carfix=0 gives the old mesh. 106 triangles on Low and in far chunks, 120 near the camera at High.
+      // 18 : 2 : 12); ?carfix=0 gives the old mesh. 98 triangles on Low and in far chunks, 112 near the camera at High
+      // (8 fewer than when it was judged: the hidden top of each tyre; airport budget, 2026-12-24).
       for (const [search, quality, detail, triangles] of [
         ['?carfix=0', 'low', 'high', 94],
         ['?carfix=0', 'high', 'high', 94],
-        ['', 'low', 'high', 106],
-        ['?carfix=1', 'low', 'high', 106],
-        ['?carfix=1', 'high', 'high', 120],
-        ['?carfix=1', 'high', 'low', 106],
+        ['', 'low', 'high', 98],
+        ['?carfix=1', 'low', 'high', 98],
+        ['?carfix=1', 'high', 'high', 112],
+        ['?carfix=1', 'high', 'low', 98],
       ] as const) {
         env.location = { search };
         resetFlags();
@@ -76,7 +77,7 @@ test('second revision: triangles, footprint, wheels inside the arches, windings 
           assert.ok(across <= 0.811 && up <= 0.63, 'a tyre inside its arch');
         }
       }
-      assert.equal(tyres, 4 * 8);
+      assert.equal(tyres, 4 * 6);
       // every triangle is wound counter-clockwise about its corners' normal (the material is double sided and turns a
       // back face's normal round, so a wrong winding would light the face from inside)
       const v = (k: number) => new THREE.Vector3(b.pos[k * 3], b.pos[k * 3 + 1], b.pos[k * 3 + 2]);
@@ -87,5 +88,9 @@ test('second revision: triangles, footprint, wheels inside the arches, windings 
       }
     }
   }
+  // a big car park's rows (the airport's 322 cars in one chunk) have the simpler arches near the camera at High
+  const row = new GeoBuf();
+  parkedCar2(row, { x: 10, z: 12, tx: 0, tz: 1, kind: 'car', h: 0, row: true }, 0, 0, { detail: 'high', quality: { name: 'high' }, height: { sample: () => 5 } } as unknown as BuildContext);
+  assert.equal(row.idx.length / 3, parkedCarTriangles(false, true));
   assert.equal(CAR_PAINT.length, 13, 'the old car\'s thirteen paints');
 });

@@ -381,12 +381,13 @@ function westGlazing(m: Model, a: V3, b: V3, nx: number, nz: number, bottom: num
     m.poly([W(l, lo, depth), W(r, lo, depth), W(r, hi, depth), W(l, hi, depth)], colour, W((l + r) / 2, lo, depth - 1));
   const bays = Math.max(1, Math.round(len / 5.4)), width = len / bays;
   const sill = bottom + 0.45, shoulder = bottom + (top - bottom) * 0.64;
+  // What runs along the whole wall in one colour is one strip, not a piece per bay.
+  face(0, len, bottom, sill, 0.01, FIN);
+  face(0, len, shoulder - 0.065, shoulder + 0.065, 0.14, FIN);
+  for (let i = 0; i < bays; i += 3) face(i * width, Math.min(bays, i + 3) * width, shoulder, top, 0.01, REFLECT[(i / 3) % REFLECT.length]);
   for (let i = 0; i < bays; i++) {
     const l = i * width, r = (i + 1) * width;
-    const tint = REFLECT[Math.floor(i / 3) % REFLECT.length];
     face(l, r, bottom, top, -0.66, INSIDE[i % INSIDE.length]);
-    face(l, r, bottom, sill, 0.01, FIN);
-    face(l, r, shoulder, top, 0.01, tint);
     // A continuous reflected horizon spans several panes. Door bays open onto the lit hall.
     if (i % 4 !== 1 || service) {
       const horizon = (j: number) => shoulder - 0.6 - 0.45 * Math.sin(j * 0.9);
@@ -411,7 +412,6 @@ function westGlazing(m: Model, a: V3, b: V3, nx: number, nz: number, bottom: num
     face(l + width * 0.10, r - width * 0.12, shoulder - 0.59, shoulder - 0.29, -0.48, LAMP);
     face(l, l + 0.15, sill, top, 0.13, FIN);
     m.poly([W(l, sill, -0.66), W(l, sill, 0.13), W(l, top, 0.13), W(l, top, -0.66)], LOUVRE, W(l - 1, sill, 0));
-    face(l, r, shoulder - 0.065, shoulder + 0.065, 0.14, FIN);
     face((l + r) / 2 - 0.045, (l + r) / 2 + 0.045, sill, shoulder, 0.06, HALL.mullion);
   }
 }
@@ -469,7 +469,7 @@ function kerbAndVerge(m: Model, ox: number, oz: number, ctx: BuildContext): void
     const y = gy(x, z);
     m.lathe(x - ox, z - oz, [[0.1, y - 0.05], [0.1, y + 0.74], [0.1, y + 0.84], [0.1, y + 0.94], [0, y + 0.98]], 6, (r) => (r === 1 || r === 3 ? KERBC.bollardTop : KERBC.bollard));
   }
-  for (const c of kerbCars()) car(m.buf, { x: c.x, z: c.z, tx: c.tx, tz: c.tz, kind: 'car', h: c.seed }, ox, oz, ctx);
+  for (const c of kerbCars()) car(m.buf, { x: c.x, z: c.z, tx: c.tx, tz: c.tz, kind: 'car', h: c.seed, row: true }, ox, oz, ctx);
   if (getFlags().life || getFlags().airportfix) kerbTravellers().forEach((p, i) => {
     if (!getFlags().life && i >= 3) return;
     const y = gy(p.bx, p.bz), x = p.bx - ox, z = p.bz - oz, bag = BAGS[(i * 7 + 3) % BAGS.length], big = i % 3 ? 0 : 0.1;
@@ -648,6 +648,6 @@ export const buildAirportPark: LandmarkBuilder = ({ data, ctx }) => {
   const bays = chunkAirportBays(data);
   if (!bays.length) return null;
   const m = new Model().world();
-  drawBays(m, bays, data, ctx, nearAirportCar);
+  drawBays(m, bays, data, ctx, nearAirportCar, true);
   return m.mesh(ctx, 'airport-car-park');
 };

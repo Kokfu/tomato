@@ -21,7 +21,7 @@ let ball: SphereGeometry | undefined, nearBall: SphereGeometry | undefined;
 function shrub(buf: GeoBuf, x: number, y: number, z: number, radius: number, height: number, seed: number, near: boolean): void {
   ball ??= new SphereGeometry(1, 12, 5);
   // Spend the extra silhouette vertices only on the last bed by the footpath.
-  const shape = near ? (nearBall ??= new SphereGeometry(1, 20, 9)) : ball;
+  const shape = near ? (nearBall ??= new SphereGeometry(1, 18, 8)) : ball;
   const pos = shape.getAttribute('position'), start = buf.count;
   const tint = foliage[seed % foliage.length], colour = tint.clone();
   for (let i = 0; i < pos.count; i++) {
@@ -34,13 +34,14 @@ function shrub(buf: GeoBuf, x: number, y: number, z: number, radius: number, hei
     colour.copy(tint).multiplyScalar(0.85 + 0.16 * v + 0.08 * noise + mottling);
     buf.vert(x + radius * u * scale, y + height * v * scale, z + radius * w * scale, nx / len, ny / len, nz / len, colour);
   }
-  const index = shape.index!;
-  for (let i = 0; i < index.count; i += 3) buf.tri(start + index.getX(i), start + index.getX(i + 1), start + index.getX(i + 2));
+  // The ball's last row of triangles closes its underside, down by the soil: never seen.
+  const index = shape.index!, sides = shape.parameters.widthSegments;
+  for (let i = 0; i < index.count - 3 * sides; i += 3) buf.tri(start + index.getX(i), start + index.getX(i + 1), start + index.getX(i + 2));
   if (!near) return;
   // Paired leaflets follow the surface of the nearest crowns. Their midribs
   // sit just proud of the core so they stay legible at a grazing angle.
-  for (let i = 0; i < 104; i++) {
-    const v = (i + 0.5) / 104 * 1.55 - 0.55, ring = Math.sqrt(1 - v * v);
+  for (let i = 0; i < 80; i++) {
+    const v = (i + 0.5) / 80 * 1.55 - 0.55, ring = Math.sqrt(1 - v * v);
     const angle = i * 2.39996 + seed, ca = Math.cos(angle), sa = Math.sin(angle);
     const u = ca * ring, w = sa * ring;
     const scale = 1.025 + 0.055 * Math.sin(u * 6 + seed) * Math.cos(w * 5 + v * 3);
@@ -56,8 +57,8 @@ function shrub(buf: GeoBuf, x: number, y: number, z: number, radius: number, hei
 }
 const bark = col(0x766852), contact = col(0x555456);
 
-function rosette(m: Model, x: number, y: number, z: number, phase: number): void {
-  for (let k = 0; k < 8; k++) {
+function rosette(m: Model, x: number, y: number, z: number, phase: number, blade = 8): void {
+  for (let k = 0; k < blade; k++) {
     const angle = phase + k * 2.4, dx = Math.cos(angle), dz = Math.sin(angle);
     const length = 0.22 + (k % 4) * 0.048, h = 0.17 + (k % 3) * 0.052;
     const p = (r: number, w: number, up: number): V3 => [x + r * dx - w * dz, y + up, z + r * dz + w * dx];
@@ -131,7 +132,7 @@ export function drawWestKerb(buf: GeoBuf, data: ChunkData, ctx: BuildContext): v
       if (tall) m.tube([x, y - 0.42, z], [x + 0.05, y + 1.0, z], 0.09, 0.055, 6, bark);
       shrub(buf, x, y + (tall ? 1.34 : 0.05 * Math.sin(i)), z, tall ? 0.82 : 0.66, tall ? 0.82 : 0.42, bed * 7 + i, bed === WEST_BEDS.length - 1);
       const [lx, ly, lz] = point(t + 0.5, -20.91, 0.15);
-      rosette(m, lx, ly, lz, i * 1.8 + bed);
+      rosette(m, lx, ly, lz, i * 1.8 + bed, bed === WEST_BEDS.length - 1 ? 8 : 7);
     }
   }
 

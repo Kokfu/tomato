@@ -1,0 +1,9 @@
+[
+ {"name":"00-warm","x":-440,"z":7858,"yaw":-1.7,"pitch":-0.17,"fp":true,"wait":4000},
+ {"name":"19-airport-kerb","x":-440,"z":7858,"yaw":-1.7,"pitch":-0.17,"fp":true,"wait":3000},
+ {"name":"park-a","cam":{"x":-325.41,"z":7750.17,"eye":1.6,"yaw":-1.9058,"pitch":-0.06,"fov":62},"wait":2500},
+ {"name":"park-b","cam":{"x":-321.03,"z":7761.34,"eye":1.6,"yaw":-0.4885,"pitch":-0.06,"fov":62},"wait":2500},
+ {"name":"park-c","cam":{"x":-433.98,"z":7795.28,"eye":1.6,"yaw":1.2412,"pitch":-0.06,"fov":62},"wait":2500},
+ {"name":"park-d","cam":{"x":-375.72,"z":7759.14,"eye":1.6,"yaw":2.6584,"pitch":-0.06,"fov":62},"wait":2500},
+ {"name":"bed-close","cam":{"x":-434.5,"z":7859,"eye":1.5,"yaw":-1.938,"pitch":-0.2,"fov":62},"wait":2500}
+]

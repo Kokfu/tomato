@@ -24,8 +24,9 @@ export const buildSaradiseParking: LandmarkBuilder = ({ data, ctx }) => {
 /**
  * Rows of bays into a chunk-local model (S3c's airport car park uses it too): darker tarmac, white lines, a car in each
  * taken bay, kapcai in threes in one empty bay in four, a lamp post at every eighth bay clear of the cars (`nearCar`).
+ * `plain`: the cars have the simpler wheel arches on every preset (the airport's 322 cars in one chunk).
  */
-export function drawBays(m: Model, bays: SBay[], data: ChunkData, ctx: BuildContext, nearCar: (x: number, z: number, d: number) => boolean): void {
+export function drawBays(m: Model, bays: SBay[], data: ChunkData, ctx: BuildContext, nearCar: (x: number, z: number, d: number) => boolean, plain = false): void {
   const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE;
   const gy = (x: number, z: number) => ctx.height.sample(x, z);
   /** A flat strip on the ground between two world points, `w` wide. */
@@ -49,7 +50,7 @@ export function drawBays(m: Model, bays: SBay[], data: ChunkData, ctx: BuildCont
       drawn.add(key);
       strip(sx - b.nx * b.d / 2, sz - b.nz * b.d / 2, sx + b.nx * b.d / 2, sz + b.nz * b.d / 2, 0.16, LINE);
     }
-    if (b.taken) { const c = sBayCar(b); car(m.buf, { x: c.x, z: c.z, tx: c.tx, tz: c.tz, kind: 'car', h: b.seed }, ox, oz, ctx); }
+    if (b.taken) { const c = sBayCar(b); car(m.buf, { x: c.x, z: c.z, tx: c.tx, tz: c.tz, kind: 'car', h: b.seed, row: plain }, ox, oz, ctx); }
     else if (b.seed % 4 === 1) kapcai(m.buf, { x: b.x, z: b.z, tx: b.ux, tz: b.uz, kind: 'kapcai', h: b.seed }, ox, oz, ctx);
     // a lamp post at the back of every eighth bay of a row, between two bays, clear of every parked car
     const lx = b.x + b.ux * hw + b.nx * (b.d / 2 + 0.25), lz = b.z + b.uz * hw + b.nz * (b.d / 2 + 0.25);

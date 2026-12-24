@@ -43,8 +43,14 @@ const ARCH_COARSE = [[-ARCH, SILL], [-0.215, CREASE], [0.215, CREASE], [ARCH, SI
 
 const c = new THREE.Color(), nrm = new THREE.Vector3(), e1 = new THREE.Vector3(), e2 = new THREE.Vector3();
 
-/** Triangles of one parked car of the second revision: 106 on the Low preset and in far chunks, 120 otherwise. */
-export function parkedCarTriangles(coarse: boolean): number { return coarse ? 106 : 120; }
+/**
+ * The tyre's outline in tyre radii (along the car, up from the wheel's centre): an octagon's lower half, closed by two
+ * corners that lie behind the body beside the arch. The octagon's own top could not be told from the dark well behind it.
+ */
+const TYRE_RING = [[-0.924, -0.383], [-0.383, -0.924], [0.383, -0.924], [0.924, -0.383], [0.806, 0.87], [-0.806, 0.87]];
+
+/** Triangles of one parked car of the second revision: 98 on the Low preset and in far chunks, 112 otherwise, 102 of those in a big car park's rows. */
+export function parkedCarTriangles(coarse: boolean, row = false): number { return coarse ? 98 : row ? 102 : 112; }
 
 interface Look {
   /** Brightness of the colour. */ k?: number;
@@ -110,8 +116,9 @@ export function parkedCar2(buf: GeoBuf, p: Parked, ox: number, oz: number, ctx: 
   // the flank below the crease: darker towards the sill and lit as if it curved under; the shoulder above it: plain
   const FLANK: Look = { k: 0.9, low: 0.8, bend: 0.5 }, END: Look = { k: 0.88, low: 0.82, bend: 0.3 };
 
-  // the ground under the car, dark: the car sits on it instead of floating (inside the outline from above)
-  {
+  // the ground under the car, dark: the car sits on it instead of floating (inside the outline from above). A car
+  // park's row leaves it to the sun's shadow where there is one.
+  if (coarse || !p.row) {
     const i0 = buf.count;
     c.setHex(UNDER);
     for (const [u, b] of [[-0.99, -0.62], [0.99, -0.62], [0.99, 0.62], [-0.99, 0.62]]) {
@@ -121,12 +128,13 @@ export function parkedCar2(buf: GeoBuf, p: Parked, ox: number, oz: number, ctx: 
     buf.triUp(i0, i0 + 1, i0 + 2); buf.triUp(i0, i0 + 2, i0 + 3);
   }
   // a dark wall along the car's middle: what is seen through the arches (it ends short of both bumpers and above
-  // the sills' foot, so it does not show under the car from the front)
-  quad([P(-0.86, 0, 0.2), P(0.86, 0, 0.2), P(0.86, 0, 0.66), P(-0.86, 0, 0.66)], WELL);
+  // the sills' foot, so it does not show under the car from the front; with no dark ground under it, it reaches down there)
+  const foot = !coarse && p.row ? 0.02 : 0.2;
+  quad([P(-0.86, 0, foot), P(0.86, 0, foot), P(0.86, 0, 0.66), P(-0.86, 0, 0.66)], WELL);
 
   // the lower body's sides. Below the crease one flat panel with both arches cut out of it: for each arch its corner
   // on the crease behind it, its outline from rear foot to front foot, its corner on the crease in front of it.
-  const arch = coarse ? ARCH_COARSE : ARCH_FINE, na = arch.length, half = na / 2, wu = TUCK - ARCH / hl;
+  const arch = coarse || p.row ? ARCH_COARSE : ARCH_FINE, na = arch.length, half = na / 2, wu = TUCK - ARCH / hl;
   const flankTris: number[] = [];
   for (const a0 of [0, na + 2]) {
     for (let i = 0; i < half - 1; i++) flankTris.push(a0, a0 + 1 + i, a0 + 2 + i);
@@ -188,13 +196,13 @@ export function parkedCar2(buf: GeoBuf, p: Parked, ox: number, oz: number, ctx: 
 
   // wheels: the tyre stands inside the arch, behind the body's side; a light rim on it
   const fan = (n: number): number[] => { const t: number[] = []; for (let i = 1; i < n - 1; i++) t.push(0, i, i + 1); return t; };
-  const TYRE_TRIS = fan(8), RIM_TRIS = fan(6);
+  const TYRE_TRIS = fan(TYRE_RING.length), RIM_TRIS = fan(6);
   for (const uc of [wu, -wu]) for (const s of [-1, 1]) {
     const ring = (rad: number, n: number, inset: number): number[][] => [...Array(n).keys()].map((k) => {
       const t = (k / n) * Math.PI * 2 + Math.PI / n;
       return P(uc + (Math.cos(t) * rad) / hl, s * (hb - inset), TYRE_R + Math.sin(t) * rad);
     });
-    shape(ring(TYRE_R, 8, 0.03), TYRE_TRIS, TYRE);
+    shape(TYRE_RING.map(([a, h]) => P(uc + (a * TYRE_R) / hl, s * (hb - 0.03), TYRE_R + h * TYRE_R)), TYRE_TRIS, TYRE);
     shape(ring(RIM_R, 6, 0.022), RIM_TRIS, RIM);
   }
 }

@@ -211,7 +211,7 @@ export function indiaStalls(): Stall[] {
   return out;
 }
 
-export interface Parked { x: number; z: number; tx: number; tz: number; kind: 'car' | 'kapcai'; h: number }
+export interface Parked { x: number; z: number; tx: number; tz: number; kind: 'car' | 'kapcai'; h: number; /** One of a big car park's rows: the simpler wheel arches on every preset (parkedCar2). */ row?: boolean }
 const parkedCache = new Map<string, Parked[]>();
 /**
  * Jalan Gambier (chunk -1_-1): cars and kapcai parked along the shophouse-side kerb, and cars in the bays of the
