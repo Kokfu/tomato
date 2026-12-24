@@ -3,7 +3,7 @@
 // (tests/e2e/driving-helpers.ts driveRoute, real time) and records every frame.
 //
 // Usage: node tools/dev/drive-bench.ts [--dist=dist] [--port=4181] [--out=test-results/drive-bench.json]
-//        [--scenarios=A,B,C,D,E,F,G,H,V]  (S3a: H, V stand at the mall tour cameras 16 and 15; S3b: S at Saradise, view 17; S3c: K at the airport kerb, view 19; R2: M in the densest canopy, view r2-d) [--quality=medium] [--runs=2]
+//        [--scenarios=A,B,C,D,E,F,G,H,V]  (S3a: H, V stand at the mall tour cameras 16 and 15; S3b: S at Saradise, view 17; S3c: K at the airport kerb, view 19; R2: M in the densest canopy, view r2-d; phone speed: I on India Street, view 4, O on Jalan Tun Abang Haji Openg, view 12) [--quality=medium] [--runs=2]
 // Scenarios: A stationary at Jalan China, B the 88 m Jalan China lane, C the block loop (Carpenter, Bishopgate,
 // Main Bazaar), D the 2 km high-speed run on Jalan Tun Abang Haji Openg (crosses many chunk borders),
 // E the central-city loop (Main Bazaar -> India Street south edge -> City Mosque -> Jalan Gambier -> Main Bazaar -> Padungan),
@@ -31,9 +31,9 @@ const opt = (k: string, d: string) => process.argv.find((a) => a.startsWith(`--$
 const DIST = opt('dist', 'dist'), PORT = +opt('port', '4181'), OUT = opt('out', 'test-results/drive-bench.json');
 /** --mobile: V8.5 phone emulation (390x844 CSS px, DPR 3, touch, mobile viewport); pair with --quality=low --cpu=4. Emulated, not a real phone. */
 const MOBILE = process.argv.includes('--mobile');
-/** S3a/S3b/S3c: standing scenes at tour cameras: x, z, yaw, pitch (tools/dev/city-tour.json views 16, 15, 17 and 19). */
-const STAND_NAME: Record<string, string> = { H: 'The Spring west', V: 'Vivacity', S: 'Saradise', K: 'Airport kerb', M: 'Museum hill canopy' };
-const STAND: Record<string, [number, number, number, number]> = { H: [1343.1, 2470, -2.103, 0], V: [2600, 3398, -2.3, -0.12], S: [2003, 5940.5, 1.64, 0.02], K: [-440, 7858, -1.7, -0.17], M: [70.1, 1256.6, -0.391, 0.08] };
+/** S3a/S3b/S3c: standing scenes at tour cameras: x, z, yaw, pitch (tools/dev/city-tour.json views 16, 15, 17 and 19; I and O are views 4 and 12). */
+const STAND_NAME: Record<string, string> = { H: 'The Spring west', V: 'Vivacity', S: 'Saradise', K: 'Airport kerb', M: 'Museum hill canopy', I: 'India Street', O: 'Trunk road Openg' };
+const STAND: Record<string, [number, number, number, number]> = { H: [1343.1, 2470, -2.103, 0], V: [2600, 3398, -2.3, -0.12], S: [2003, 5940.5, 1.64, 0.02], K: [-440, 7858, -1.7, -0.17], M: [70.1, 1256.6, -0.391, 0.08], I: [-134.1, -110.1, -0.219, 0.05], O: [-321, 1290, 3.05, 0.05] };
 const SCEN = opt('scenarios', MOBILE ? 'A,C,E' : 'A,B,C,D,E').split(','), QUALITY = opt('quality', 'medium'), RUNS = +opt('runs', '2');
 /** --dev: run against the Vite dev server (as the e2e suite does) instead of a production build. */
 const DEV = process.argv.includes('--dev');
@@ -82,6 +82,27 @@ const UNLIMITED = process.argv.includes('--unlimited');
 const HAUL = opt('haul', 'lorry') as 'lorry' | 'hatch', PALLETS = +opt('pallets', '6');
 /** --leg-m=700 (EP): scenario L drives this much of the leg (about a minute), so the load is still aboard at the end. */
 const LEG_M = +opt('leg-m', '700');
+
+/** --gpu (phone speed): time each frame's drawing including the graphics chip's part, which a display capped at 30 Hz cannot
+ *  hide: with EXT_disjoint_timer_query_webgl2 the chip's own time ('timer'), without it the time from the first draw call
+ *  until one pixel of the finished frame can be read back ('sync': script and chip together, each frame made to wait).
+ *  Both change the frame, so compare such runs only with each other. */
+const GPU = process.argv.includes('--gpu');
+
+/** Memory (MB, PSS) of the game's app on the phone and of its page process, from `dumpsys meminfo` (reads only). */
+function phoneMemory(): Record<string, number> | null {
+  if (!ADB) return null;
+  try {
+    const out: Record<string, number> = {};
+    for (const l of execSync(`adb -s ${ADB} shell ps -A -o PID,NAME`).toString().split(/\r?\n/)) {
+      const m = /^\s*(\d+)\s+(org\.chromium\.webview_shell\S*|com\.google\.android\.webview:sandboxed\S*|com\.android\.webview:sandboxed\S*|com\.android\.chrome\S*)/.exec(l);
+      if (!m) continue;
+      const pss = /TOTAL PSS:\s*(\d+)/.exec(execSync(`adb -s ${ADB} shell dumpsys meminfo ${m[1]}`).toString());
+      if (pss) { const key = m[2].includes('sandboxed') ? 'page' : 'app'; out[key] = Math.round((out[key] ?? 0) + +pss[1] / 1024); }
+    }
+    return out;
+  } catch (e) { console.log('bench: no memory reading', String(e).slice(0, 200)); return null; }
+}
 
 /** Battery level and temperatures of the phone from `dumpsys` (no settings are read or changed). */
 function thermal(): Record<string, number | string> | null {
@@ -377,6 +398,30 @@ function instrument(): void {
   wrap(k.v5, 'update', 'v5.update');
   wrap(k.renderer, 'render', 'render');
   if (k.v5?.pipeline) wrap(k.v5.pipeline, 'render', 'pipeline');
+  if (w.__gpuTime) {
+    const gl = k.renderer.getContext(), ext = gl.getExtension('EXT_disjoint_timer_query_webgl2'), pending: any[] = [];
+    P.gpu = []; P.gpuBy = ext ? 'timer' : 'sync';
+    const owner = k.v5?.pipeline ?? k.renderer, draw = owner.render;
+    let busy = false;
+    const px = new Uint8Array(4);
+    if (!ext) owner.render = function (...a: any[]) {
+      if (busy) return draw.apply(this, a);
+      busy = true; const t = performance.now();
+      try { return draw.apply(this, a); } finally {
+        busy = false; gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        if (P.on) P.gpu.push(performance.now() - t);
+      }
+    };
+    else owner.render = function (...a: any[]) {
+      if (busy || pending.length > 5) return draw.apply(this, a);
+      const q = gl.createQuery(); busy = true; gl.beginQuery(ext.TIME_ELAPSED_EXT, q);
+      try { return draw.apply(this, a); } finally {
+        gl.endQuery(ext.TIME_ELAPSED_EXT); busy = false; pending.push(q);
+        const bad = gl.getParameter(ext.GPU_DISJOINT_EXT);
+        while (pending.length && gl.getQueryParameter(pending[0], gl.QUERY_RESULT_AVAILABLE)) { const p = pending.shift(); if (P.on && !bad) P.gpu.push(gl.getQueryParameter(p, gl.QUERY_RESULT) / 1e6); gl.deleteQuery(p); }
+      }
+    };
+  }
   wrap(k.driving, 'drive', 'physics');
   // --physics-detail (P0): split the physics call into the car's own update, its collision queries and the model sync.
   if (w.__physDetail) {
@@ -467,7 +512,7 @@ function summarise(frames: any[], builds: any[], loaf: any[]) {
     worstBuilds: [...builds].sort((a: any, c: any) => c.ms - a.ms).slice(0, 6).map((x: any) => ({ kind: x.kind, key: x.key, detail: x.detail, ms: x.ms, totalMs: x.totalMs, frames: x.frames, ...x.prof })),
     buildTotalMsMax: Math.max(0, ...builds.map((x: any) => x.totalMs ?? x.ms)),
     peakHeapMB: Math.max(...frames.map((f) => f.heap)), maxCalls: Math.max(...frames.map((f) => f.calls)), avgCalls: Math.round(sum('calls') / frames.length),
-    maxTrisK: Math.round(Math.max(...frames.map((f) => f.tris)) / 1000), programs: [frames[0]?.progs, frames[frames.length - 1]?.progs],
+    maxTrisK: Math.round(Math.max(...frames.map((f) => f.tris)) / 1000), avgTrisK: Math.round(sum('tris') / frames.length / 1000), maxGeo: Math.max(...frames.map((f) => f.geo)), maxTex: Math.max(...frames.map((f) => f.tex)), programs: [frames[0]?.progs, frames[frames.length - 1]?.progs],
     msPerFrame: Object.fromEntries(Object.entries(attrib(frames)).map(([key, v]) => [key, +((v as number) / frames.length).toFixed(2)])),
     slowFrameAttribution: { n: slow.length, totalMs: +sum('dt', slow).toFixed(0), ...attrib(slow) },
     // P0: frames in which the heap shrank inside a timed call (a garbage collection ran there): how many, and the
@@ -481,19 +526,21 @@ function summarise(frames: any[], builds: any[], loaf: any[]) {
 }
 
 async function run(page: Page, name: string, fn: () => Promise<any>) {
-  await page.evaluate(() => { const P = (window as any).__prof, ch = (window as any).__k3d.world.chunks; P.frames = []; P.builds = []; P.loaf = []; P.last = 0; P.on = true; if (ch.jobLog) ch.jobLog = []; });
+  await page.evaluate(() => { const P = (window as any).__prof, ch = (window as any).__k3d.world.chunks; P.frames = []; P.gpu = []; P.builds = []; P.loaf = []; P.last = 0; P.on = true; if (ch.jobLog) ch.jobLog = []; });
   const envNow = () => page.evaluate(() => { const w = (window as any).__k3d.world; return { hour: +(+w.hour).toFixed(2), rain: +(+(w.weather?.rain ?? 0)).toFixed(2), time: w.timeMode }; });
   const envStart = await envNow();
   const res = await fn();
   // The game's hour and rain at both ends of the run (a bench meant to be a dry day must read the same hour twice).
   const env = { start: envStart, end: await envNow() };
-  const { frames, builds, loaf } = await page.evaluate(() => {
+  const { frames, builds, loaf, gpu, by } = await page.evaluate(() => {
     const P = (window as any).__prof, ch = (window as any).__k3d.world.chunks;
     P.on = false;
     const jobs = (ch.jobLog ?? []).map((j: any) => ({ kind: j.kind, key: j.key, detail: j.detail, ms: +j.maxFrameMs.toFixed(2), totalMs: +j.ms.toFixed(2), frames: j.frames, prof: Object.fromEntries(Object.entries(j.prof).map(([k, v]) => [k, +(v as number).toFixed(2)])) }));
-    return { frames: P.frames.slice(3), builds: ch.jobLog ? jobs : P.builds, loaf: P.loaf };
+    return { frames: P.frames.slice(3), builds: ch.jobLog ? jobs : P.builds, loaf: P.loaf, gpu: (P.gpu ?? null) as number[] | null, by: P.gpuBy as string };
   });
-  const s = summarise(frames, builds, loaf);
+  const g = GPU && gpu?.length ? [...gpu].sort((a, b) => a - b) : null;
+  const gpuMs = g ? { by, n: g.length, median: +pct(g, 50).toFixed(2), mean: +(g.reduce((a, b) => a + b, 0) / g.length).toFixed(2), p95: +pct(g, 95).toFixed(2) } : undefined;
+  const s = { ...summarise(frames, builds, loaf), gpuMs };
   const collision = res && typeof res === 'object' && 'reached' in res
     ? { reached: res.reached, distance: Math.round(res.distance), maxKmh: +res.maxKmh.toFixed(0), everInBuilding: res.everInBuilding, everInWater: res.everInWater, blocked: res.blocked, impacts: res.impacts, maxImpact: +res.maxImpact.toFixed(1), unbuiltFrames: res.unbuiltFrames, offRoadFrames: res.offRoadFrames, recoveries: res.recoveries, maxHeightError: +res.maxHeightError.toFixed(2) }
     : res;
@@ -587,6 +634,7 @@ try {
   if (process.argv.includes('--who-geo')) await page.evaluate(() => { (window as any).__whoGeo = true; });
   if (process.argv.includes('--who-render')) await page.evaluate(() => { (window as any).__whoRender = true; });
   if (process.argv.includes('--physics-detail')) await page.evaluate(() => { (window as any).__physDetail = true; });
+  if (GPU) await page.evaluate(() => { (window as any).__gpuTime = true; });
   await page.evaluate(instrument);
   const start = await page.evaluate(() => { const c = (window as any).__k3d.driving.car; return { x: c.x, z: c.z, h: c.heading }; });
   const hs = SCEN.includes('D') ? highSpeedRoute() : [];
@@ -696,7 +744,7 @@ try {
     }
   }
   const meta: any = await page.evaluate(() => { const k = (window as any).__k3d; return { loadMs: 0, programsAtReady: 0, quality: k.world.chunks.quality.name, pixelRatio: k.renderer.getPixelRatio(), mode: k.v5?.mode, gl: (() => { const g = k.renderer.getContext(); const e = g.getExtension('WEBGL_debug_renderer_info'); return e ? g.getParameter(e.UNMASKED_RENDERER_WEBGL) : ''; })(), css: [innerWidth, innerHeight], dpr: devicePixelRatio, buffer: [k.renderer.getContext().drawingBufferWidth, k.renderer.getContext().drawingBufferHeight], ua: navigator.userAgent }; });
-  meta.loadMs = loadMs; meta.programsAtReady = programsAtReady; meta.res = RES; meta.cdp = !!CDP; meta.thermalAtStart = thermalAtStart; meta.thermalAtEnd = thermal();
+  meta.loadMs = loadMs; meta.programsAtReady = programsAtReady; meta.res = RES; meta.cdp = !!CDP; meta.thermalAtStart = thermalAtStart; meta.thermalAtEnd = thermal(); meta.memoryMB = phoneMemory();
   (meta as any).programKeys = await page.evaluate(() => (window as any).__k3d.renderer.info.programs.map((p: any) => String(p.cacheKey)));
   mkdirSync(dirname(OUT), { recursive: true });
   writeFileSync(OUT, JSON.stringify({ meta, dist: DIST, when: new Date().toISOString(), results }, null, 1));
