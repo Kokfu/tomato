@@ -109,6 +109,10 @@ test.describe('V8.4 GPS navigation', () => {
     // 2. Pick the nearest destination: route through real junctions on drivable classes only.
     await page.locator('#gps-panel .gps-item[data-id="lau-ya-keng-food-court"]').click();
     await expect(page.locator('#gps-panel')).toBeHidden();
+    // The route is planned after the click and its hint is drawn by the minimap's next update: wait for the route, then
+    // two frames of the game, no longer (reading at once failed on a busy PC, between the click and that frame).
+    await expect.poll(async () => (await nav(page)).hasRoute).toBe(true);
+    await frames(page, 2);
     let n = await nav(page);
     expect(n.mode).toBe('drive');
     expect(n.hasRoute).toBe(true);
