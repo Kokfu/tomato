@@ -89,6 +89,7 @@ try {
         inside: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight, sideways: body.scrollWidth - body.clientWidth, scrollDown: body.scrollHeight - body.clientHeight, cut,
         small: buttons.map((q) => ({ q, a: touchArea(q) })).filter((t) => Math.min(...t.a) < 38).map((t) => `${t.q.e.id || t.q.e.className} ${t.a.join('x')}`),
         covered: buttons.filter((q) => { const top = document.elementFromPoint(q.r.left + q.r.width / 2, q.r.top + q.r.height / 2); return top !== q.e && !q.e.contains(top); }).map((q) => q.e.id || q.e.className),
+        highlight: [...body.querySelectorAll<HTMLElement>('.ph-row.primary .ph-sub')].map((e) => [getComputedStyle(e).color, getComputedStyle(e.closest('button')!).backgroundColor]), // (the highlighted row's description on its row)
         text: body.innerText.replace(/\s+/g, ' ').slice(0, 400),
       };
     });
@@ -103,6 +104,8 @@ try {
   console.log('in the lorry by touch', JSON.stringify(prompt));
   await step('home', '#btn-phone', 'Phone');
   await step('jobs', '#ph-app-jobs', 'Jobs');
+  await step('back', '#phone .ph-back', 'Phone');
+  await step('jobs-2', '#ph-app-jobs', 'Jobs');
   await step('more-work', '#ph-more-work', 'More work');
   await step('freight', '#ph-freight', 'Lorry freight');
   await tap('#phone .ph-close'); await step('home-2', '#btn-phone', 'Phone');
