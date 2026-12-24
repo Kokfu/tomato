@@ -487,7 +487,9 @@ body.touch-drive #hud:has(#gps-panel:not(.hidden)) #wallet { display: none; }
 #phone .ph-head { display: flex; align-items: center; gap: 8px; padding: 2px 4px 8px; border-bottom: 1px solid var(--line); }
 #phone .ph-title { flex: 1; font-size: 15px; }
 #phone .ph-money { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
-#phone .ph-back, #phone .ph-close { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.06); padding: 0; font-size: 17px; line-height: 1; }
+#phone .ph-back, #phone .ph-close { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.06); padding: 0; font-size: 17px; line-height: 1; position: relative; }
+/* (drawn 34 px, 42 px to a finger: the head's own padding round them, so nothing moves and no other button is covered) */
+#phone .ph-back::after, #phone .ph-close::after { content: ''; position: absolute; inset: -5px; }
 #phone .ph-body { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; overflow-y: auto; touch-action: pan-y; }
 #phone .ph-row, #phone .ph-offer {
   display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; min-height: 44px; padding: 8px 11px;
@@ -495,6 +497,7 @@ body.touch-drive #hud:has(#gps-panel:not(.hidden)) #wallet { display: none; }
 }
 #phone .ph-row:hover, #phone .ph-offer:hover { border-color: var(--accent); }
 #phone .ph-row.primary { background: rgba(63, 167, 181, 0.22); border-color: rgba(63, 167, 181, 0.7); }
+#phone .ph-row.primary .ph-sub { color: inherit; } /* (button.primary is yellow with dark ink: the muted grey is unreadable on it) */
 #phone .ph-row:disabled { opacity: 0.5; cursor: default; }
 #phone .ph-label, #phone .ph-from { font-weight: 600; font-size: 14px; }
 #phone .ph-to { font-size: 13px; }
@@ -532,7 +535,6 @@ body.touch-drive #hud:has(#gps-panel:not(.hidden)) #wallet { display: none; }
 #phone .ph-apps:has(.fifth) .ph-app { padding: 5px 4px; gap: 1px; }
 #phone .ph-apps:has(.fifth) .ph-icon { font-size: 20px; }
 #phone .ph-apps:has(.fifth) .ph-sub { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; }
-#phone #ph-sleep.primary .ph-sub, #phone [id^="ph-take-"].primary .ph-sub { color: inherit; }
 @media (max-height: 520px) { #phone .ph-apps:has(.fifth) { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 /* E1a: "Find the nearest..." (a grid of the kinds of place) */
 #phone .ph-kinds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; flex: none; }
@@ -586,7 +588,6 @@ body.touch-drive #hud:has(#gps-panel:not(.hidden)) #wallet { display: none; }
 #phone .ph-activities .ph-row { min-height: 44px; justify-content: center; }
 #phone .ph-activities .ph-row:not(#ph-nearby) .ph-sub { display: none; }
 #phone .ph-activities #ph-nearby { grid-column: 1 / -1; }
-#phone .ph-activities .primary .ph-sub { color: inherit; }
 /* (with a job in hand the job card takes the room: Nearby activities shares the first row) */
 #phone .ph-body:has(> #ph-job) #ph-nearby { grid-column: auto; }
 #phone .ph-body:has(> #ph-job) #ph-nearby .ph-sub { display: none; }
@@ -653,6 +654,12 @@ body.touch #viewfinder .vf-subject { left: 8px; top: calc(50% - 64px); transform
   #phone .ph-apps:has(.sixth) .ph-icon { font-size: 16px; }
   #phone .ph-apps:has(.sixth) .ph-label { font-size: 13px; }
   #phone .ph-apps:has(.sixth) .ph-sub { display: none; }
+}
+/* The same low page but narrow too (a split screen, a keyboard up): half the phone's width is 45 px an app, less than their
+   names. The activities and the apps stand under one another there, three across each. Sideways phones are wider than this. */
+@media (max-height: 520px) and (max-width: 520px) {
+  #phone .ph-body:has(> .ph-activities) > :is(.ph-activities, .ph-apps) { grid-column: 1 / -1; }
+  #phone .ph-apps:has(.fifth) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 #phone .ph-sets { display: grid; gap: 4px; }
 #phone .ph-set { display: flex; justify-content: space-between; gap: 8px; padding: 4px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.04); }
