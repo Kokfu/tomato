@@ -479,6 +479,9 @@ export class LifeRender {
   }
 
   /** P2: is a ball at (x, y, z) of radius r (plus the margin) in the last frame's view? */
+  /** N3-M1: whether a person standing at (x, y, z) is in the camera's view (true until the view is known). */
+  inView(x: number, y: number, z: number): boolean { return !this.viewSet || this.seen(x, y + 0.9, z, 1.2, 0); }
+
   private seen(x: number, y: number, z: number, r: number, margin: number): boolean {
     if (!LIFE_CULL || !this.viewSet) return true;
     this.ball.center.set(x, y, z);

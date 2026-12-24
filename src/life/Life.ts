@@ -16,6 +16,7 @@ import { nearestDrivable } from '../vehicle/RoadQuery.ts';
 import { Traffic, bodyCircles, rng, SIZE } from './traffic.ts';
 import type { FillOptions, Obstacle } from './traffic.ts';
 import { Walkers } from './walkers.ts';
+import { JobPeople } from './jobPeople.ts';
 import type { WalkOptions, Walker } from './walkers.ts';
 import type { Threat } from './dodge.ts';
 import { getFlags } from '../flags.ts';
@@ -95,6 +96,8 @@ export class Life {
   extraObstacles: readonly Obstacle[] = [];
   /** N1-M7: no parked vehicles are drawn (`?m7=0`). */
   noParked = false;
+  /** N3-M1 (flag `jobpeople`): the person at a job's pick-up and drop-off (Play says where and when). */
+  jobPeople: JobPeople | null = null;
   /**
    * P3 (adaptive quality): the share of the preset's vehicles and walkers the streets are filled up to. Those already
    * there are not removed: they thin out as they drive and walk away.
@@ -176,8 +179,14 @@ export class Life {
           const [rx, rz] = c.resolve(x, z, 0.32, y);
           return Math.abs(rx - x) + Math.abs(rz - z) < 0.02;
         },
+        view: (fx, fz, x, z, y) => {
+          const eye = c.groundAt(fx, fz, y + 2).h + 1.6;
+          return { open: c.rayWalls(fx, eye, fz, (x - fx) * 0.98, y + 1.4 - eye, (z - fz) * 0.98) >= 1, onScreen: this.render?.inView(x, y, z) ?? true };
+        },
       }, rng(20261127));
       this.walkers.dodging = getFlags().dodge;
+      this.walkers.peopled = getFlags().people;
+      if (getFlags().jobpeople) this.jobPeople ??= new JobPeople({ ground: this.walkers.host.ground, clear: this.walkers.host.clear, road: (x, z) => nearestDrivable(dataAt, x, z, 0, 14) }, getFlags().dodge);
       const b = this.budget, render = new LifeRender({ vehicles: b.vehicles, walkers: b.walkers, kinds: b.kinds, shadows: this.quality !== 'low', parked: b.parked }, world.materials.pools);
       this.traffic.pitch = this.quality !== 'low';
       // (whatever the new preset does not draw must not stay in the simulation, unseen)
@@ -261,7 +270,7 @@ export class Life {
       this.last.set(fx, fz);
       // icons Q3 (round 2): smoke haze keeps people indoors (fewer walkers) and thins the traffic a little
       const smoke = this.host.world.smoke;
-      const fill: FillOptions = { want: Math.round(b.vehicles * (1 - 0.45 * night) * (1 - 0.25 * smoke) * this.crowd), rMin: b.vMin, rMax: b.vMax, far: b.vFar, kinds: b.kinds, tints: PAINTS.length };
+      const fill: FillOptions = { want: Math.round(b.vehicles * (1 - 0.45 * night) * (1 - 0.25 * smoke) * this.crowd), rMin: b.vMin, rMax: b.vMax, far: b.vFar, kinds: b.kinds, tints: PAINTS.length, busy: getFlags().busyroads ? (this.quality === 'low' ? 0.8 : 0.7) : undefined };
       const walk: WalkOptions = { want: Math.round(b.walkers * (1 - 0.5 * night) * (1 - 0.6 * rain) * (1 - 0.55 * smoke) * this.crowd), rMin: b.wMin, rMax: b.wMax, far: b.wFar };
       // what the traffic brakes for: the player (the car as circles along it) and every walker
       const obs = this.obstacles;
@@ -277,10 +286,12 @@ export class Life {
       }
       for (const p of w.list) put(p.x, p.z, 0.3, Math.sin(p.heading) * p.v, Math.cos(p.heading) * p.v);
       for (const p of this.queue) put(p.x, p.z, 0.3, 0, 0);
+      if (this.jobPeople) for (const p of this.jobPeople.list) put(p.x, p.z, 0.3, Math.sin(p.heading) * p.v, Math.cos(p.heading) * p.v);
       for (const o of this.extraObstacles) put(o.x, o.z, o.r, 0, 0);
       obs.length = n;
       t.update(dt, fx, fz, fill, obs, this.fresh > 0 && t.vehicles.length < fill.want * 0.7);
       w.update(dt, fx, fz, walk, player.x, player.z, this.fresh > 0 && w.list.length < walk.want * 0.7, this.threatOf(player));
+      this.jobPeople?.update(dt, { x: player.x, z: player.z, driving: player.driving, car: this.threatOf(player) });
       // the nearest vehicles block the walking player (and the walking camera), like the parked car does
       let k = 0;
       if (!player.driving) for (const v of t.vehicles) {
@@ -299,9 +310,11 @@ export class Life {
     this.fritterQueue(rain);
     this.kerbQueue(fx, fz);
     let list = w.list;
-    if (this.queue.length || this.travellers.length) {
+    const folk = this.jobPeople?.list ?? [];
+    if (this.queue.length || this.travellers.length || folk.length) {
       // (one array kept from frame to frame: the standing people first, so the walker budget never drops them)
       list = this.merged; list.length = 0;
+      for (const p of folk) list.push(p);
       for (const p of this.queue) list.push(p);
       for (const p of this.travellers) list.push(p);
       for (const p of w.list) list.push(p);

@@ -1,9 +1,10 @@
 // N1-M7: the real places that jobs go to. Pure (no three.js, no DOM): shared by the data tool
 // (tools/generate-world/build-jobs.ts), the game and the unit tests.
 //
-// A job never shows a business name. A place is described by what kind of place it is (its mapped category, grouped
-// below) and by the mapped street it stands on: "a restaurant, Jalan Padungan". Only the game's landmarks, which are
-// public places already listed in the GPS, are called by their mapped names.
+// A place is described by what kind of place it is and by the mapped street it stands on: "a restaurant, Jalan
+// Padungan". The game's landmarks, public places already listed in the GPS, are called by their mapped names. N3-M1 (flag
+// `jobpeople`): the word is the place's own mapped category, and a place to eat or a shop that OpenStreetMap maps is
+// called by its mapped name (placeWords.ts), never by an invented one. Without the flag: the group's word, no name.
 
 /** Groups of mapped place categories, in the order stored in jobs.json. */
 export const GROUPS = ['food', 'stay', 'care', 'office', 'school', 'shop', 'worship', 'sight'] as const;
@@ -85,11 +86,19 @@ export function sitesOf(file: JobsFile): Site[] {
   return out;
 }
 
-/** "a restaurant, Jalan Padungan" / "Kuching Waterfront": how a job names a place. */
-export function describeSite(s: Site): string {
+/** N3-M1: the words of a mapped place (placeWords.ts), set by the game with `jobpeople` on. */
+let wordsOf: ((s: Site) => { word: string; name?: string } | null) | null = null;
+export function setPlaceWords(of: typeof wordsOf): void { wordsOf = of; }
+
+/**
+ * "a restaurant, Jalan Padungan" / "Kuching Waterfront": how a job names a place. `named` false: by its category only
+ * (a regular's contract: the game does not say of a real business that it made or ended one).
+ */
+export function describeSite(s: Site, named = true): string {
   if (s.group === 'landmark') return s.name ?? 'a landmark';
   // (E14: "the road in from Pending, Jalan Pending")
   if (s.group === 'port') return `the road in from ${s.name ?? 'the port'}${s.street ? `, ${s.street}` : ''}`;
-  const label = s.group === 'fruit' ? FRUIT_LABEL : s.group in CARGO_LABEL ? CARGO_LABEL[s.group as CargoGroup] : s.group in FREIGHT_LABEL ? FREIGHT_LABEL[s.group as FreightGroup] : GROUP_LABEL[s.group as Group];
+  const own = wordsOf?.(s), said = (named && own?.name) || own?.word;
+  const label = said ? said : s.group === 'fruit' ? FRUIT_LABEL : s.group in CARGO_LABEL ? CARGO_LABEL[s.group as CargoGroup] : s.group in FREIGHT_LABEL ? FREIGHT_LABEL[s.group as FreightGroup] : GROUP_LABEL[s.group as Group];
   return s.street ? `${label}, ${s.street}` : label;
 }

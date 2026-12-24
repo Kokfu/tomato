@@ -108,7 +108,9 @@ Offline: `tools/generate-world/build-streetscape.ts` annotates chunks (`a`, `fur
 |---|---|
 | `play/Play` | Glue: wallet HUD, job in hand, parked vehicles (which exist, are drawn, block the walker, can be taken), vehicle-to-vehicle collisions, horn, phone callbacks, saving |
 | `play/missions` | Pure: job offers on the road graph, the two stages of a job, fares, tips |
-| `play/sites` | Pure: groups of mapped place categories and how a job names a place (never a business name) |
+| `play/sites` | Pure: groups of mapped place categories and how a job names a place |
+| `play/placeWords` | N3-M1 (`jobpeople`): a place's own mapped category, and the mapped name of a place to eat or a shop, looked up in the place files when a job is shown (never in the save) |
+| `life/jobPeople` | N3-M1 (`jobpeople`), pure: the person at a job's pick-up and drop-off; only seen, the job's rules do not know them |
 | `play/parked` | Pure: parking places from chunk data (beside service roads), the starters near the first car |
 | `play/crash` | Pure: oriented-box overlap, closing speed, damage, engine power left, repair cost |
 | `play/save` | Pure: the saved value (validated on reading, every storage call wrapped) |

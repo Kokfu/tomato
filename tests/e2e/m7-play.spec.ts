@@ -8,6 +8,7 @@ import { carState, placeCar, driveRoute } from './driving-helpers.ts';
 import { drawCheck, lookAt } from './life-helpers.ts';
 import { CHINA } from '../../src/v5/geo.ts';
 import { CAR_START } from '../../src/vehicle/VehiclePhysics.ts';
+import { placeText, siteText } from './place-words.ts';
 
 const k3d = <T>(page: Page, fn: (k: any) => T): Promise<T> => page.evaluate(`(${fn.toString()})(window.__k3d)`) as Promise<T>;
 /** V7 Jalan China: the lane between the parked rows into the Jalan Carpenter junction (as gps.spec.ts). */
@@ -164,37 +165,46 @@ test.describe('N1-M7 play loop', () => {
     await expect(page.locator('#speedo-note')).toContainText('DAMAGE'); // (off the road it takes turns with OFF ROAD)
 
     // --- the traffic reacts: run into an ambient vehicle from behind; it stops, and its driver hoots
+    // (the car is steered straight at it, so in a bend it can meet a wall first: then the next vehicle is tried, eight at most)
     const bumped = await page.evaluate(() => new Promise<{ tried: number; halt: number; honks: number; crashes: number } | null>((resolve) => {
       const k = (window as any).__k3d, d = k.driving, car = d.car, t = k.life.traffic;
       const list = t.vehicles.slice().sort((a: any, b: any) => Math.hypot(a.x - car.x, a.z - car.z) - Math.hypot(b.x - car.x, b.z - car.z));
-      let tried = 0;
-      for (const v of list) {
+      const damage = d.damage, power = car.power;
+      let tried = 0, last: { tried: number; halt: number; honks: number; crashes: number } | null = null;
+      const next = (): void => {
+      for (let v = list.shift(); v && tried < 8; v = list.shift()) {
         const x = v.x - Math.sin(v.heading) * 9, z = v.z - Math.cos(v.heading) * 9;
-        if (!k.world.collision.isLoaded(x, z) || !car.canOccupy(x, z, v.heading)) continue;
+        if (v.halt > 0 || !k.world.collision.isLoaded(x, z) || !car.canOccupy(x, z, v.heading)) continue;
+        // (room behind it: not in a queue, where the car would be set down inside the vehicle that follows)
+        if (t.vehicles.some((q: any) => q !== v && Math.hypot(q.x - x, q.z - z) < 7)) continue;
         tried++;
+        d.damage = damage; car.power = power;
         car.place(x, z, v.heading); d.position.set(car.x, car.y, car.z); d.camera.snap(car);
         k.player.position.copy(d.position);
         const honks0 = k.play.sfx.played.honk, crashes0 = k.play.crashes;
         k.setSimulatedDt(1 / 60);
-        let n = 0, halt = 0;
+        let n = 0, halt = 0, still = 0;
         const tick = () => {
           k.input.touchY = 1;
           // steer at it (it may be rounding a bend)
           const err = Math.atan2(Math.sin(Math.atan2(v.x - car.x, v.z - car.z) - car.heading), Math.cos(Math.atan2(v.x - car.x, v.z - car.z) - car.heading));
           k.input.touchX = Math.max(-1, Math.min(1, -err * 2));
           halt = Math.max(halt, v.halt);
-          if (halt > 0 && n > 30 || n++ > 420) {
+          still = n > 60 && Math.abs(car.speed) < 0.3 ? still + 1 : 0;
+          if (halt > 0 && n > 30 || still > 30 || n++ > 420) {
             k.input.touchX = k.input.touchY = 0;
             // (the hoot comes a third of a second after the blow)
             let wait = 0;
-            const done = () => { if (wait++ < 50) return void requestAnimationFrame(done); k.setSimulatedDt(0); resolve({ tried, halt, honks: k.play.sfx.played.honk - honks0, crashes: k.play.crashes - crashes0 }); };
+            const done = () => { if (wait++ < 50) return void requestAnimationFrame(done); k.setSimulatedDt(0); last = { tried, halt, honks: k.play.sfx.played.honk - honks0, crashes: k.play.crashes - crashes0 }; if (halt > 0) resolve(last); else next(); };
             return void requestAnimationFrame(done);
           }
           requestAnimationFrame(tick);
         };
         return void requestAnimationFrame(tick);
       }
-      resolve(null);
+      resolve(last);
+      };
+      next();
     }));
     expect(bumped, 'an ambient vehicle with room behind it').not.toBeNull();
     expect(bumped!.halt).toBeGreaterThan(0);
@@ -239,7 +249,7 @@ test.describe('N1-M7 play loop', () => {
     expect((await carState(page)).active).toBe(true);
     await expect(page.locator('#toast')).toContainText('phone');
 
-    // the phone: delivery offers, each a kind of place and its street, none a business name
+    // the phone: delivery offers, each a kind of place (or its mapped name) and its street
     await page.keyboard.press('KeyT');
     await expect(page.locator('#phone')).toBeVisible();
     await expect(page.locator('#ph-money')).toHaveText('RM 0.00');
@@ -248,18 +258,22 @@ test.describe('N1-M7 play loop', () => {
     await page.locator('#phone .ph-back').click();
     await page.locator('#ph-delivery').click();
     await expect(page.locator('.ph-offer').first()).toBeVisible({ timeout: 30_000 });
-    const offers = await k3d(page, (k) => k.play.offersShown.map((o: any) => ({ id: o.id, from: o.from, to: o.to, approach: o.approach, trip: o.trip, fare: o.fare })));
+    const offers = await k3d(page, (k) => k.play.offersShown.map((o: any) => ({ id: o.id, from: o.from, to: o.to, via: o.via ?? null, approach: o.approach, trip: o.trip, fare: o.fare })));
     expect(offers.length).toBeGreaterThanOrEqual(2);
     for (const o of offers) { expect(o.from.group).toBe('food'); expect(o.from.name).toBeUndefined(); expect(o.to.name).toBeUndefined(); }
-    const texts = await page.locator('.ph-offer').allTextContents();
-    for (const t of texts) expect(t).toMatch(/^a restaurant(, .+)?to (a hotel|an office|a school|a clinic or hospital|a shop)/);
+    // (N3-M1: by its mapped category, or the mapped name of a place to eat or a shop)
+    for (const o of offers) {
+      const card = page.locator(`.ph-offer[data-id="${o.id}"]`);
+      await expect(card.locator('.ph-from')).toHaveText(await siteText(o.from));
+      await expect(card.locator('.ph-to')).toHaveText(`to ${o.via ? `${await siteText(o.via)} → ` : ''}${await siteText(o.to)}`);
+    }
     const job = offers[0];
     await page.locator('.ph-offer').first().click();
     await expect(page.locator('#phone')).toBeHidden();
-    await expect(page.locator('#wallet-job')).toContainText('collect at a restaurant');
+    await expect(page.locator('#wallet-job')).toContainText(`collect at ${await placeText(job.from)}`);
     await page.waitForFunction(() => { const n = (window as any).__k3d.minimap.nav; return n && n.target.id === 'job-goal' && n.mode === 'drive' && !!n.route; }, null, { timeout: 20_000 });
     await expect(page.locator('#nav-hint')).toBeVisible();
-    await expect(page.locator('#nav-hint .nav-sub')).toContainText('pick-up: a restaurant');
+    await expect(page.locator('#nav-hint .nav-sub')).toContainText(`pick-up: ${await placeText(job.from)}`);
 
     /** Follow the GPS to wherever the job is heading, re-reading the route when the GPS re-plans, until the stage changes. */
     const follow = async (stage: 'pickup' | 'dropoff') => {

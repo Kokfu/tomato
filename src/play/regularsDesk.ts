@@ -80,9 +80,9 @@ export class RegularsDesk {
    */
   dayStarted(): string {
     const day = this.host.book().day, r = newDay(this.state, day), out: string[] = [];
-    for (const c of r.missed) out.push(`${cap(describeSite(c.place))} has ended its contract: an order was missed. Nothing is charged.`);
-    if (r.due.length) out.push(r.due.length === 1 ? `Your regular, ${describeSite(r.due[0].place)}, has today's order: Jobs, More work, Regulars.` : `Your ${r.due.length} regulars have today's orders: Jobs, More work, Regulars.`);
-    if (r.withdrawn) out.push(`${cap(describeSite(r.withdrawn.place))} found someone else: its contract offer is withdrawn.`);
+    for (const c of r.missed) out.push(`${cap(describeSite(c.place, false))} has ended its contract: an order was missed. Nothing is charged.`);
+    if (r.due.length) out.push(r.due.length === 1 ? `Your regular, ${describeSite(r.due[0].place, false)}, has today's order: Jobs, More work, Regulars.` : `Your ${r.due.length} regulars have today's orders: Jobs, More work, Regulars.`);
+    if (r.withdrawn) out.push(`${cap(describeSite(r.withdrawn.place, false))} found someone else: its contract offer is withdrawn.`);
     if (out.length) { this.host.save(); this.host.refreshPhone(); }
     return out.join(' ');
   }
@@ -94,8 +94,8 @@ export class RegularsDesk {
       const r = contractDone(s, o.regular, day);
       if (r?.finished) {
         this.host.credit(r.retainer);
-        this.say(`${cap(describeSite(r.contract.place))}: all ${r.contract.done} days done. Retainer paid: ${formatRM(r.retainer)}.`);
-      } else if (r) this.say(`${cap(describeSite(r.contract.place))}: day ${r.contract.done} of ${tuning('regulars').days} done. The next order comes when the next game day starts.`, 5);
+        this.say(`${cap(describeSite(r.contract.place, false))}: all ${r.contract.done} days done. Retainer paid: ${formatRM(r.retainer)}.`);
+      } else if (r) this.say(`${cap(describeSite(r.contract.place, false))}: day ${r.contract.done} of ${tuning('regulars').days} done. The next order comes when the next game day starts.`, 5);
       this.host.save();
       return;
     }
@@ -110,7 +110,7 @@ export class RegularsDesk {
     if (!src) return;
     const o = propose(this.state, place, src.from, src.trip, this.host.book().day, this.host.taper);
     this.host.save();
-    this.say(`${cap(describeSite(place))} would like you as its regular: an order each game day for ${tuning('regulars').days} days at ${formatRM(o.fare)}, and ${formatRM(tuning('regulars').retainer)} when all are done. Answer on the phone: Jobs, More work, Regulars.`, 7);
+    this.say(`${cap(describeSite(place, false))} would like you as its regular: an order each game day for ${tuning('regulars').days} days at ${formatRM(o.fare)}, and ${formatRM(tuning('regulars').retainer)} when all are done. Answer on the phone: Jobs, More work, Regulars.`, 7);
   }
 
   /** Yes to the offer waiting. Returns what to say. */
@@ -118,7 +118,7 @@ export class RegularsDesk {
     const c = acceptContract(this.state, this.host.book().day);
     if (!c) return this.state.offer ? `At most ${tuning('regulars').maxOpen} contracts at once: finish one first.` : 'That offer is no longer open.';
     this.host.save();
-    return `Contract agreed with ${describeSite(c.place)}: the first order comes when the next game day starts. Miss a day and it ends, with nothing charged.`;
+    return `Contract agreed with ${describeSite(c.place, false)}: the first order comes when the next game day starts. Miss a day and it ends, with nothing charged.`;
   }
 
   /** No to the offer waiting. */
@@ -146,13 +146,13 @@ export class RegularsDesk {
   view(): RegularsView {
     const s = this.state, day = this.host.book().day, r = tuning('regulars');
     const dueN = s.open.filter((c) => due(c, day)).length;
-    const line = dueN ? `${plural(dueN, 'order')} today from your regulars` : s.offer ? `A contract is on offer: ${describeSite(s.offer.place)}` : s.open.length ? `${plural(s.open.length, 'contract')} running` : `The same place ${r.deliveries} times: a contract`;
+    const line = dueN ? `${plural(dueN, 'order')} today from your regulars` : s.offer ? `A contract is on offer: ${describeSite(s.offer.place, false)}` : s.open.length ? `${plural(s.open.length, 'contract')} running` : `The same place ${r.deliveries} times: a contract`;
     return {
       line,
       rule: `Deliver to the same place ${r.deliveries} times and it may offer a contract: one order at the start of each game day for ${r.days} days, at the fare x${r.fareFactor}, done before the next day starts, and ${formatRM(r.retainer)} when all ${r.days} are done. A missed day ends it, with nothing charged. At most ${r.maxOpen} at once.`,
-      offer: s.offer ? { place: describeSite(s.offer.place), from: `Orders from ${describeSite(s.offer.from)}`, pay: `${formatRM(s.offer.fare)} an order + tip · ${formatRM(r.retainer)} at the end`, until: s.offer.day < day ? 'Answer today' : 'Answer by the end of tomorrow' } : null,
+      offer: s.offer ? { place: describeSite(s.offer.place, false), from: `Orders from ${describeSite(s.offer.from, false)}`, pay: `${formatRM(s.offer.fare)} an order + tip · ${formatRM(r.retainer)} at the end`, until: s.offer.day < day ? 'Answer today' : 'Answer by the end of tomorrow' } : null,
       contracts: s.open.map((c) => ({
-        id: c.id, place: describeSite(c.place), from: `Orders from ${describeSite(c.from)}`,
+        id: c.id, place: describeSite(c.place, false), from: `Orders from ${describeSite(c.from, false)}`,
         progress: `${c.done} of ${r.days} days done`, pay: `${formatRM(c.fare)} an order + tip`, today: this.today(c, day),
       })),
       busy: this.host.busy(),

@@ -7,6 +7,7 @@ import { save2Rider } from './econ-e4a-helpers.ts';
 import { ECON, tenSen } from './econ-e3a-helpers.ts';
 import { RouteGraph, isStoppingEdge } from '../../src/ui/Router.ts';
 import type { GraphFile } from '../../src/ui/Router.ts';
+import type { Site } from '../../src/play/sites.ts';
 
 export { ECON, tenSen };
 
@@ -47,8 +48,8 @@ export const noTraffic = (page: Page): Promise<void> => k3d(page, (k) => {
 });
 
 /** The offers on the Tours screen, as Play made them. */
-export interface TourShown { id: number; kind: string; fare: number; trip: number; from: string; stops: { name: string; x: number; z: number }[] }
-export const toursShown = (page: Page): Promise<TourShown[]> => k3d(page, (k) => k.play.offersShown.map((o: any) => ({ id: o.id, kind: o.kind, fare: o.fare, trip: o.trip, from: o.from.group, stops: (o.stops ?? []).map((s: any) => ({ name: s.name, x: s.x, z: s.z })) })));
+export interface TourShown { id: number; kind: string; fare: number; trip: number; from: string; site: Site; stops: { name: string; x: number; z: number }[] }
+export const toursShown = (page: Page): Promise<TourShown[]> => k3d(page, (k) => k.play.offersShown.map((o: any) => ({ id: o.id, kind: o.kind, fare: o.fare, trip: o.trip, from: o.from.group, site: o.from, stops: (o.stops ?? []).map((s: any) => ({ name: s.name, x: s.x, z: s.z })) })));
 
 /** The most a tour pays before its tip (the test's own copy of the rule): its fare, every stop and the bonus. */
 export const tourMost = (fare: number, stops: number) => tenSen(fare + stops * ECON.fares.tour.perStop + ECON.tour.allStops);

@@ -14,6 +14,7 @@ import { carTo } from './econ-e2b-helpers.ts';
 import { finishStage } from './econ-e3a-helpers.ts';
 import { save2Rider } from './econ-e4a-helpers.ts';
 import { ECON, PHOTOGRAPHED, WATERFRONT, makeStop, noTraffic, save2Tourist, tenSen, tourMost, toursShown } from './econ-e6c-helpers.ts';
+import { placeText, siteText } from './place-words.ts';
 
 async function openTours(page: Page): Promise<void> {
   await page.keyboard.press('KeyT');
@@ -61,7 +62,7 @@ test.describe('E6c the tour guide', () => {
       expect(o.trip).toBeGreaterThanOrEqual(ECON.tour.tripMin);
       expect(o.trip).toBeLessThanOrEqual(ECON.tour.tripMax);
       const card = page.locator(`.ph-offer[data-id="${o.id}"]`);
-      await expect(card.locator('.ph-from')).toHaveText(/^a hotel(, .+)?$/);
+      await expect(card.locator('.ph-from')).toHaveText(await siteText(o.site));
       await expect(card.locator('.ph-to')).toHaveText(`to ${o.stops.map((s) => s.name).join(', ')}, and back`);
       await expect(card.locator('.ph-sub')).toContainText(`3 stops in view · ${rm(ECON.fares.tour.perStop)} a stop, ${rm(ECON.tour.allStops)} for all · `);
       await expect(card.locator('.ph-fare')).toHaveText(`up to ${rm(tourMost(o.fare, 3))} + tip`);
@@ -70,7 +71,7 @@ test.describe('E6c the tour guide', () => {
     // taken: collect the tourist at the hotel
     const tour = offers[0];
     await page.locator(`.ph-offer[data-id="${tour.id}"]`).click();
-    await expect(page.locator('#toast')).toContainText(`Tour accepted. Collect the tourist at a hotel`);
+    await expect(page.locator('#toast')).toContainText(`Tour accepted. Collect the tourist at ${await placeText(tour.site)}`);
     await expect(page.locator('#toast')).toContainText(`then ${tour.stops.map((s) => s.name).join(', ')}, and back.`);
     await finishStage(page, 'pickup');
     await expect(page.locator('#toast')).toContainText(`Tourist aboard with their camera. First stop: ${tour.stops[0].name}.`);
@@ -90,7 +91,7 @@ test.describe('E6c the tour guide', () => {
       await expect(page.locator('#toast')).toContainText(`Photographs taken at ${name} (${k + 1} of 3 stops): ${rm(ECON.fares.tour.perStop)}.`);
       expect(await k3d(page, (k) => k.play.job.seen)).toBe(k + 1);
     }
-    await expect(page.locator('#wallet-job')).toHaveText(/^Tour: take to a hotel/);
+    await expect(page.locator('#wallet-job')).toContainText(`Tour: take to ${await placeText(tour.site)}`);
 
     // back at the hotel: paid
     await finishStage(page, 'dropoff');
