@@ -816,15 +816,54 @@ the work uncommitted; it was committed as found (2d31991e), checked and finished
   wheels close by.
 - The changed `docs/screenshots/gps/*.png` of the earlier session are left uncommitted for the owner to decide.
 
+## R4-4. The airport lighter; ground, verges, parking bays, railings (2026-12-24)
+
+Started from f8c4e68a (`night/city-realism-2` after the merge of R4-1 to R4-3). Local on `claude/street-fix-4`, not merged, not pushed.
+
+- **Airport chunk `-2_30` is inside 12 %** with `airportfix` and `carfix` together: Low +16.0 % -> **+10.9 %**, High +20.9 % ->
+  **+11.9 %** over 685b08f7, meshes unchanged. Hidden and very small parts went; within a few metres of a parked car on High the wheel
+  arches are plainer. Sheets and list: `airport-light/NOTES.md`.
+- **Item 4, four blind verdicts** (Sonnet judges, desktop High, sides balanced and shuffled):
+
+  | Flag | On : off : same | Default | Notes |
+  |---|---|---|---|
+  | `groundfix` | 7 : 1 : 6 | **on** | clean grass edges, no mustard smears, textured medians; shading only (`ground/NOTES.md`) |
+  | `verges`, second try | 8 : 7 : 2 in all; **grass on views drawn by lot 3 : 7 : 2** | **off** | `verges/NOTES.md` |
+  | `railings` (split off `verges`) | 6 : 1 : 3 on fresh views | **on** | Song Thian Cheok, Ban Hock (`railings/NOTES.md`) |
+  | `aprons`, second try | 9 : 1 : 2 | **on** | painted parking bays on shop aisles (`aprons/NOTES.md`) |
+
+  **Most picks for `railings` and `aprons` were low confidence:** small gains. `aprons` was changed once more after its verdict (no crossing
+  bays where two rows face one aisle).
+- **Budget:** `railings` and `aprons` together add at most +7.2 % (Low) and +6.3 % (High) in the 18 chunks measured (`4_2`, Jalan Song
+  Thian Cheok), meshes flat; `groundfix` adds none. Table: `railings/budget.json`.
+- **Verification:** typecheck; unit tests 1049 of 1049; production build; e2e 22 of 22 (`district`, `m5-india`, `m5-padungan`, `landmarks`,
+  `shader-prep`, `m5-waterfront`, `street-cars` on desktop-1920, `touch-lowprep` on mobile-390). The full suite was not run, nor `gps` and `opmode`.
+- **Bench** (f8c4e68a against this branch; Medium, 1080p; base, new, new, base, two runs each): no clear CPU cost.
+
+  | Mean of 4 runs, base -> new | A Jalan China, standing | B Jalan China lane | K airport kerb |
+  |---|---|---|---|
+  | own work, ms a frame | 9.20 -> 9.30 | 9.73 -> 9.62 | 4.76 -> 4.55 |
+  | peak triangles, thousand | 1166 -> 1170 | 1338 -> 1338 | 377 -> 364 |
+
+  Single runs of one build differ by more than these means do. Own work is about 2.5 times the figures of R4-3, on both builds alike, so compare only within this
+  table. Frame times are capped over Remote Desktop: **a GPU cost of the new ground shading would not show here**; the phone run has to tell.
+  Raw: `D:/Projects/tomato-builds/bench-out/sf4-r2/`
+- **Phone run owed** (next folder number 27): routes G and K for the parked cars and the airport, plus a route through Song Thian
+  Cheok and the south for this item. Only phone-size pictures on the PC were taken, and only for the ground and the airport.
+
 ## Round 4: state and flags awaiting the owner's approval
 
 | Flag | Default | State |
 |---|---|---|
 | `airportfix` | on | merged from Astra's pass; chunk `-2_30` +10.4 %; phone A/B: no measurable change (`perf-phone-23/`) |
 | `carfix` | on | second revision: blind 18 : 2 : 12; at most +5.0 % (Low), +10.2 % (High) in a chunk; phone run incomplete, G and K owed |
+| `groundfix` | on | blind 7 : 1 : 6; shading only; phone run owed |
+| `railings` | on | blind 6 : 1 : 3, mostly low confidence; phone run owed |
+| `aprons` | on | blind 9 : 1 : 2, mostly low confidence; phone run owed |
+| `verges` | off | two tries, not preferred |
 | `springfix` | on | blind 8 : 0 : 8, budgets met; phone A/B: no measurable change (`perf-phone-24/`) |
 | `sarafix` | on | blind 16 : 0 : 4, budgets met (at most +5.2 % in a chunk); phone A/B: no measurable change (`perf-phone-25/`) |
 
 Commits (local, not pushed, not merged): ba3feb38 merge, cf233ffe `carfix` off, 271a183d tools read `K3D_CHANNEL`,
 a48d9cca `springfix`, 4cb2064c `sarafix`. 2d31991e `carfix` v2, 731f479a merge of
-`night/city-realism-2`. Next in order, none started: priority 4 (verges, aprons, ground); 5 signs; 6 trees; 7 and 8 the places.
+`night/city-realism-2`. Priority 4 is done (R4-4). Next in order: 5 signs (another chat, `claude/street-signs`); 6 trees; 7 and 8 the places, not started.

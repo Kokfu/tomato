@@ -1,0 +1,403 @@
+{
+ "note": "triangles and meshes a chunk with ?aprons=0&railings=0 (off) and by default (on); chunk-tris.mts, life=0&adapt=0, build of 3cb68176",
+ "low": {
+  "2_2": {
+   "off": {
+    "tris": 41758,
+    "meshes": 13
+   },
+   "on": {
+    "tris": 43054,
+    "meshes": 13
+   },
+   "growthPct": 3.1
+  },
+  "3_1": {
+   "off": {
+    "tris": 22945,
+    "meshes": 14
+   },
+   "on": {
+    "tris": 24463,
+    "meshes": 14
+   },
+   "growthPct": 6.6
+  },
+  "3_2": {
+   "off": {
+    "tris": 28650,
+    "meshes": 15
+   },
+   "on": {
+    "tris": 30594,
+    "meshes": 15
+   },
+   "growthPct": 6.8
+  },
+  "4_0": {
+   "off": {
+    "tris": 23538,
+    "meshes": 16
+   },
+   "on": {
+    "tris": 24150,
+    "meshes": 16
+   },
+   "growthPct": 2.6
+  },
+  "4_1": {
+   "off": {
+    "tris": 19265,
+    "meshes": 14
+   },
+   "on": {
+    "tris": 19519,
+    "meshes": 14
+   },
+   "growthPct": 1.3
+  },
+  "4_2": {
+   "off": {
+    "tris": 23194,
+    "meshes": 13
+   },
+   "on": {
+    "tris": 24868,
+    "meshes": 13
+   },
+   "growthPct": 7.2
+  },
+  "-5_21": {
+   "off": {
+    "tris": 14291,
+    "meshes": 13
+   },
+   "on": {
+    "tris": 14615,
+    "meshes": 13
+   },
+   "growthPct": 2.3
+  },
+  "-5_22": {
+   "off": {
+    "tris": 17072,
+    "meshes": 13
+   },
+   "on": {
+    "tris": 17094,
+    "meshes": 13
+   },
+   "growthPct": 0.1
+  },
+  "-4_2": {
+   "off": {
+    "tris": 20425,
+    "meshes": 13
+   },
+   "on": {
+    "tris": 21067,
+    "meshes": 13
+   },
+   "growthPct": 3.1
+  },
+  "-4_3": {
+   "off": {
+    "tris": 22059,
+    "meshes": 13
+   },
+   "on": {
+    "tris": 22645,
+    "meshes": 13
+   },
+   "growthPct": 2.7
+  },
+  "-2_15": {
+   "off": {
+    "tris": 26449,
+    "meshes": 14
+   },
+   "on": {
+    "tris": 26519,
+    "meshes": 14
+   },
+   "growthPct": 0.3
+  },
+  "-3_15": {
+   "off": {
+    "tris": 15911,
+    "meshes": 13
+   },
+   "on": {
+    "tris": 16323,
+    "meshes": 13
+   },
+   "growthPct": 2.6
+  },
+  "-2_16": {
+   "off": {
+    "tris": 31640,
+    "meshes": 14
+   },
+   "on": {
+    "tris": 31648,
+    "meshes": 14
+   },
+   "growthPct": 0
+  },
+  "-3_16": {
+   "off": {
+    "tris": 23488,
+    "meshes": 13
+   },
+   "on": {
+    "tris": 23542,
+    "meshes": 13
+   },
+   "growthPct": 0.2
+  },
+  "7_22": {
+   "off": {
+    "tris": 62241,
+    "meshes": 15
+   },
+   "on": {
+    "tris": 62385,
+    "meshes": 15
+   },
+   "growthPct": 0.2
+  },
+  "8_22": {
+   "off": {
+    "tris": 24091,
+    "meshes": 13
+   },
+   "on": {
+    "tris": 24091,
+    "meshes": 13
+   },
+   "growthPct": 0
+  },
+  "7_23": {
+   "off": {
+    "tris": 59282,
+    "meshes": 15
+   },
+   "on": {
+    "tris": 59282,
+    "meshes": 15
+   },
+   "growthPct": 0
+  },
+  "-2_30": {
+   "off": {
+    "tris": 81104,
+    "meshes": 18
+   },
+   "on": {
+    "tris": 81104,
+    "meshes": 18
+   },
+   "growthPct": 0
+  }
+ },
+ "high": {
+  "2_2": {
+   "off": {
+    "tris": 89407,
+    "meshes": 20
+   },
+   "on": {
+    "tris": 91391,
+    "meshes": 20
+   },
+   "growthPct": 2.2
+  },
+  "3_1": {
+   "off": {
+    "tris": 44085,
+    "meshes": 21
+   },
+   "on": {
+    "tris": 46435,
+    "meshes": 21
+   },
+   "growthPct": 5.3
+  },
+  "3_2": {
+   "off": {
+    "tris": 50809,
+    "meshes": 20
+   },
+   "on": {
+    "tris": 53913,
+    "meshes": 20
+   },
+   "growthPct": 6.1
+  },
+  "4_0": {
+   "off": {
+    "tris": 38455,
+    "meshes": 19
+   },
+   "on": {
+    "tris": 39153,
+    "meshes": 19
+   },
+   "growthPct": 1.8
+  },
+  "4_1": {
+   "off": {
+    "tris": 28040,
+    "meshes": 21
+   },
+   "on": {
+    "tris": 28310,
+    "meshes": 21
+   },
+   "growthPct": 1
+  },
+  "4_2": {
+   "off": {
+    "tris": 40937,
+    "meshes": 20
+   },
+   "on": {
+    "tris": 43533,
+    "meshes": 20
+   },
+   "growthPct": 6.3
+  },
+  "-5_21": {
+   "off": {
+    "tris": 33562,
+    "meshes": 20
+   },
+   "on": {
+    "tris": 33886,
+    "meshes": 20
+   },
+   "growthPct": 1
+  },
+  "-5_22": {
+   "off": {
+    "tris": 31960,
+    "meshes": 20
+   },
+   "on": {
+    "tris": 31982,
+    "meshes": 20
+   },
+   "growthPct": 0.1
+  },
+  "-4_2": {
+   "off": {
+    "tris": 43563,
+    "meshes": 20
+   },
+   "on": {
+    "tris": 44205,
+    "meshes": 20
+   },
+   "growthPct": 1.5
+  },
+  "-4_3": {
+   "off": {
+    "tris": 42578,
+    "meshes": 18
+   },
+   "on": {
+    "tris": 43164,
+    "meshes": 18
+   },
+   "growthPct": 1.4
+  },
+  "-2_15": {
+   "off": {
+    "tris": 54181,
+    "meshes": 21
+   },
+   "on": {
+    "tris": 54251,
+    "meshes": 21
+   },
+   "growthPct": 0.1
+  },
+  "-3_15": {
+   "off": {
+    "tris": 31164,
+    "meshes": 18
+   },
+   "on": {
+    "tris": 31576,
+    "meshes": 18
+   },
+   "growthPct": 1.3
+  },
+  "-2_16": {
+   "off": {
+    "tris": 70712,
+    "meshes": 19
+   },
+   "on": {
+    "tris": 70720,
+    "meshes": 19
+   },
+   "growthPct": 0
+  },
+  "-3_16": {
+   "off": {
+    "tris": 44283,
+    "meshes": 20
+   },
+   "on": {
+    "tris": 44337,
+    "meshes": 20
+   },
+   "growthPct": 0.1
+  },
+  "7_22": {
+   "off": {
+    "tris": 90429,
+    "meshes": 22
+   },
+   "on": {
+    "tris": 90573,
+    "meshes": 22
+   },
+   "growthPct": 0.2
+  },
+  "8_22": {
+   "off": {
+    "tris": 50728,
+    "meshes": 20
+   },
+   "on": {
+    "tris": 50728,
+    "meshes": 20
+   },
+   "growthPct": 0
+  },
+  "7_23": {
+   "off": {
+    "tris": 76135,
+    "meshes": 22
+   },
+   "on": {
+    "tris": 76135,
+    "meshes": 22
+   },
+   "growthPct": 0
+  },
+  "-2_30": {
+   "off": {
+    "tris": 88220,
+    "meshes": 20
+   },
+   "on": {
+    "tris": 88214,
+    "meshes": 20
+   },
+   "growthPct": 0
+  }
+ }
+}

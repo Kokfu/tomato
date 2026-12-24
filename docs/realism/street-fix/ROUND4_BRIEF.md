@@ -69,7 +69,7 @@ Useful: `tools/dev/shots.ts` (`@views.json`, `--url`, `--size`, `--mobile`, `--q
 
 2c. Parked cars, second try, `carfix` v2, **on by default** (`cars/NOTES.md`): blind 18 : 2 : 12. The car alone adds at most
     +5.0 % (Low) and +10.2 % (High) in a chunk. **With `airportfix` the airport chunk `-2_30` is +16.0 % / +20.9 % over
-    `night/city-realism-2`**: over 12 % as a sum, though each item kept to its own. Phone run 26 stopped in its fourth arm: no
+    `night/city-realism-2`**: over 12 % as a sum, though each item kept to its own (fixed since: 2e). Phone run 26 stopped in its fourth arm: no
     cost seen; **a full run of routes G and K is owed** (next free number: 27).
 2d. `night/city-realism-2` (685b08f7) merged into this branch on 2026-12-24 (731f479a), no conflicts. Whether to merge
     the branch back is the owner's decision.
@@ -88,13 +88,13 @@ last two arms of run 23 also overlapped desktop builds, sheets and e2e (the PC s
 drift began before that work, so nothing shows the desktop load mattered and nothing rules it out. As a precaution
 runs 24 and 25 were left alone (no desktop work while they ran).
 
+2e. **Item 4 and the airport's weight, 2026-12-24** (PROGRESS.md R4-4): the airport chunk is +10.9 % (Low) and +11.9 % (High); `groundfix`,
+    `railings` and `aprons` on, `verges` off after its second try. Phone run owed.
+
 ## Left, in order
 
-3. Parked cars: done, see "Done" 2c. Next is item 4; ground, shop signs and trees have not been started.
-4. **Ground, verges, aprons:** (a) `verges` second try (terrain grass, leaf-card hedges, a railing, a street-based town
-   test; `verges/NOTES.md`); (b) `aprons` second try (aisle cameras, 0.15 m bay lines, bays clipped to the aisle;
-   `aprons/NOTES.md`); (c) the airport's muddy ground smear and the south's flat ground textures, if one terrain
-   shading change fixes both. Re-shoot tour view 16 here.
+3. Parked cars: done, see "Done" 2c. Shop signs are with another chat (`claude/street-signs`); trees have not been started.
+4. Ground, verges, aprons: done, see "Done" 2e.
 5. **Shop signs, second pass inside `signs`:** lettering, board heights, blade signs, lit boxes at night, terrace rows,
    mall signs as lit boxes; blind against today's `signs`, day and night.
 6. **Trees:** rain tree shape variety, real palm fronds, leaf cards on district trees; measure every step on the phone.
