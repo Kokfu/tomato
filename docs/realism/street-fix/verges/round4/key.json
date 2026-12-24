@@ -1,0 +1,87 @@
+{
+ "10": {
+  "view": "song-thian-cheok-06",
+  "A": "off",
+  "photo": "docs/research/street-photos/img/east-song-thian-cheok-06.jpg"
+ },
+ "11": {
+  "view": "verge-10_-3",
+  "A": "on",
+  "photo": null
+ },
+ "12": {
+  "view": "p5-petra-02",
+  "A": "off",
+  "photo": "docs/research/street-photos/img/north-petra-jaya-02.jpg"
+ },
+ "13": {
+  "view": "song-thian-cheok-01",
+  "A": "off",
+  "photo": "docs/research/street-photos/img/east-song-thian-cheok-01.jpg"
+ },
+ "14": {
+  "view": "jalan-petra-jaya-approach-01",
+  "A": "on",
+  "photo": "docs/research/street-photos/img/north-jalan-petra-jaya-approach-01.jpg"
+ },
+ "15": {
+  "view": "verge--9_-6",
+  "A": "on",
+  "photo": null
+ },
+ "16": {
+  "view": "verge--9_0",
+  "A": "on",
+  "photo": null
+ },
+ "17": {
+  "view": "verge-1_28",
+  "A": "off",
+  "photo": null
+ },
+ "01": {
+  "view": "verge-4_-3",
+  "A": "off",
+  "photo": null
+ },
+ "02": {
+  "view": "verge-9_18",
+  "A": "on",
+  "photo": null
+ },
+ "03": {
+  "view": "verge--7_34",
+  "A": "off",
+  "photo": null
+ },
+ "04": {
+  "view": "verge-5_11",
+  "A": "on",
+  "photo": null
+ },
+ "05": {
+  "view": "verge-6_23",
+  "A": "off",
+  "photo": null
+ },
+ "06": {
+  "view": "verge-2_0",
+  "A": "on",
+  "photo": null
+ },
+ "07": {
+  "view": "ban-hock-04",
+  "A": "on",
+  "photo": "docs/research/street-photos/img/east-ban-hock-04.jpg"
+ },
+ "08": {
+  "view": "verge-3_-12",
+  "A": "on",
+  "photo": null
+ },
+ "09": {
+  "view": "verge-1_8",
+  "A": "off",
+  "photo": null
+ }
+}

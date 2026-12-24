@@ -1,0 +1,52 @@
+{
+ "10": {
+  "view": "rail-4_2-8",
+  "A": "off",
+  "photo": null
+ },
+ "01": {
+  "view": "rail-3_1-9",
+  "A": "off",
+  "photo": null
+ },
+ "02": {
+  "view": "rail-2_2-3",
+  "A": "on",
+  "photo": null
+ },
+ "03": {
+  "view": "rail-4_0-5",
+  "A": "off",
+  "photo": null
+ },
+ "04": {
+  "view": "rail-3_2-1",
+  "A": "off",
+  "photo": null
+ },
+ "05": {
+  "view": "rail-4_0-0",
+  "A": "on",
+  "photo": null
+ },
+ "06": {
+  "view": "rail-3_1-2",
+  "A": "on",
+  "photo": null
+ },
+ "07": {
+  "view": "rail-4_2-6",
+  "A": "off",
+  "photo": null
+ },
+ "08": {
+  "view": "rail-3_2-7",
+  "A": "on",
+  "photo": null
+ },
+ "09": {
+  "view": "rail-4_0-4",
+  "A": "on",
+  "photo": null
+ }
+}

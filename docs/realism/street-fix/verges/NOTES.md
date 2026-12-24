@@ -1,4 +1,29 @@
-# Street fix round 3: `verges` (grass verges with hedges): OFF by default
+# Street fix rounds 3 and 4: `verges` (grass verges with hedges): OFF by default
+
+## Round 4, second try (2026-12-24): still off
+
+**Blind verdict (17 sheets, High, Sonnet judge, `round4/`): on 8, off 7, same 2.** That total hides two different things:
+
+| Part of the sheets | Verges on | Off | Same |
+|---|---|---|---|
+| Grass, 12 views drawn by a seeded lot (`tools/dev/street-fix/verge-sample.mts`) | 3 | **7** | 2 |
+| Grass, 2 old views whose photograph shows grass (Petra Jaya) | **2** | 0 | 0 |
+| The railing, 3 views (Song Thian Cheok, Ban Hock) | **3** | 0 | 0 |
+
+- **Grass and hedges lost the fair draw, so `verges` stays off.** The judge read the hedges as "a smooth green sausage" and liked
+  the footpath's detail, though it also wrote that a footpath in open country "looks placed".
+- **The railing became its own flag, `railings`,** and was judged again on fresh views (`railings/NOTES.md`).
+
+What changed since round 3 (`?verges=1`): the grass is painted into the terrain (High only) instead of a flat strip; the
+hedges are rounded and swept, on about a third of the roads; the town test reads the street (a town building within 38 m on either side,
+no more than 60 m along), so shop streets keep the footpath. About 31 % of the main roads' sides get a verge.
+
+What a third try would need: hedges with leaves (the `leaves` cards), something on the grass (trees, a drain, signs), and photographs of
+the drawn roads, because without one the judge rewards detail.
+
+---
+
+# Round 3
 
 Flag `verges`, **off by default**; `?verges=1` turns it on. The blind judge did not prefer it, so it is left off, as
 the brief says. Code: `src/world/StreetEdges.ts` (`LAYOUT_GRASS`, `hedges`, `shrubs`) and `src/world/roadside.ts`

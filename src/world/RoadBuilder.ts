@@ -6,7 +6,7 @@ import { ROAD_TYPES, ROAD_STYLE } from './types.ts';
 import { GeoBuf } from './Materials.ts';
 import type { BuildContext } from './ChunkManager.ts';
 import { streetEdges, laneMarkings, kampungBars, stopLine, KERB_H, PAINT_WHITE } from './StreetEdges.ts';
-import { kampungLane, townAt } from './roadside.ts';
+import { kampungLane, railedStreet, vergeAt } from './roadside.ts';
 import { paintSaradiseRoad } from './district/SaradisePaint.ts';
 import { pointInRing } from './CollisionWorld.ts';
 import { roadsEnabled, roadWidthCm, ROAD_DEEP_TUNNEL, ROAD_LINK, ROAD_ROUNDABOUT, ROAD_SUSPENSION } from './roadsFlag.ts';
@@ -477,7 +477,7 @@ export function* buildRoads(data: ChunkData, ctx: BuildContext, structure: GeoBu
       const off = (d: number) => { let o = cache.get(d); if (!o) cache.set(d, (o = offsets(pts, d))); return o; };
       const blocked = (x: number, z: number, oneWayWithin?: number, dirX?: number, dirZ?: number) => onCarriageway(x, z, r.id, oneWayWithin, dirX, dirZ);
       // (street fix round 3, `kampung`: a kampung lane has no kerb and no drain: roadside.ts)
-      if (!bridge && !(r.f & 2) && !kampungLane(data, r)) streetEdges(r, type, pts, hw, ox, oz, ctx, { floor: bufs[0], paving: bufs[1], solid: structure }, off, blocked, inIsland, (x, z) => townAt(data, x, z));
+      if (!bridge && !(r.f & 2) && !kampungLane(data, r)) streetEdges(r, type, pts, hw, ox, oz, ctx, { floor: bufs[0], paving: bufs[1], solid: structure }, off, blocked, inIsland, (x, z) => vergeAt(data, r, x, z), railedStreet(data, r));
       const edge = off(hw);
       const edgeY = pts.map((p, i): [number, number] => (bridge ? [p.y, p.y] : [ctx.height.sample(ox + edge[i].lx, oz + edge[i].lz) + yOff, ctx.height.sample(ox + edge[i].rx, oz + edge[i].rz) + yOff]));
       laneMarkings(r, type, pts, hw, marks, off, edgeY, ctx.quality.name === 'low', blocked, ox, oz);

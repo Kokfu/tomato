@@ -9,7 +9,8 @@ import { roadsEnabled, roadWidthCm, ROAD_DEEP_TUNNEL } from './roadsFlag.ts';
 import { paintAirfield, paintWestLawn } from './district/airport.ts';
 import { CR_SQUARE, crEnabled } from './district/courtRiver.ts';
 import { canopyEnabled, crownRadius, decodeCanopy } from './canopy.ts';
-import { kampungLane } from './roadside.ts';
+import { kampungLane, vergeRows, VERGE_RULE } from './roadside.ts';
+import { genEnabled } from './district/streetfix.ts';
 import { realMapEnabled, decodeLandCover, vegLayer, bareLayer, builtLayer, LC_COLOURS, LC_NODES, LC_STEP, type LandCoverNode } from './landcover.ts';
 
 /**
@@ -121,6 +122,8 @@ function* groundTexture(data: ChunkData, size: number): Generator<void, THREE.Ca
   yield;
   strokeRoads((t, w, k) => (k ? w + 0.8 : ROAD_APRON[t] ? w + 2 * ROAD_APRON[t]! : 0), () => CONCRETE);
   yield;
+  // (street fix round 4, `verges`: grass from the kerb over the concrete beside a main road outside town, under the carriageways)
+  if (genEnabled('verges') && size > 128) paintVerges(g, data, s);
   strokeRoads((t, w) => (ROAD_STYLE[t].group === 0 || t === 'rail' ? 0 : w), (t) => (ROAD_STYLE[t].group >= 2 ? ASPHALT : '#' + ROAD_STYLE[t].color.toString(16).padStart(6, '0')));
   yield;
   // N2-M2 (?roads=1): roundabout central islands and dual-carriageway medians paint green grass over the road apron.
@@ -150,6 +153,25 @@ function* groundTexture(data: ChunkData, size: number): Generator<void, THREE.Ca
   t.colorSpace = THREE.SRGBColorSpace;
   t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping;
   return t;
+}
+
+/** Street fix round 4 (`verges`): the grass verges of the main roads (roadside.ts vergeRows), from under the kerb outward. */
+function paintVerges(g: CanvasRenderingContext2D, data: ChunkData, s: number): void {
+  const k = QUANT * s;
+  g.fillStyle = AREA_TINT.grass;
+  for (const r of data.roads) {
+    const rows = vergeRows(data, r);
+    if (!rows) continue;
+    const d0 = roadWidthCm(r) / QUANT / 2, d1 = d0 + VERGE_RULE.width;
+    for (let i = 1; i < rows.length; i++) for (const sg of [1, -1]) {
+      const a = rows[i - 1], b = rows[i];
+      if (!(sg > 0 ? a.left && b.left : a.right && b.right)) continue;
+      const at = (q: typeof a, d: number): [number, number] => [(q.x - q.dz * sg * d) * k, (q.z + q.dx * sg * d) * k];
+      g.beginPath();
+      g.moveTo(...at(a, d0)); g.lineTo(...at(b, d0)); g.lineTo(...at(b, d1)); g.lineTo(...at(a, d1));
+      g.closePath(); g.fill();
+    }
+  }
 }
 
 const hex = (c: readonly number[]) => '#' + c.map((v) => Math.round(v).toString(16).padStart(2, '0')).join('');

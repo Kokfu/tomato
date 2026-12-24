@@ -68,22 +68,21 @@ const PAVER = new THREE.Color(0x8a5546);
 /** Residential and old-town streets: no raised footpath, the drain runs along the road edge. */
 const LAYOUT_SMALL: Layout = { kerb: 0.14, path: 0.14, drain: 0.74, lip: 0.86 };
 /**
- * Street fix round 3 (`verges`): beside a main road with no building close behind it, grass from the kerb to the edge of
- * the road's reach, no paved footpath and no open drain; clipped hedges on some roads, a shrub now and then on the
- * others (west-satok-west-01, south-rock-03, south-stutong-01, south-penrissen-04). Town streets with buildings close
- * behind the kerb keep the footpath.
+ * Street fix rounds 3 and 4 (`verges`): beside a main road outside town (roadside.ts vergeAt) the ground's own grass comes
+ * up to the kerb (painted by TerrainBuilder.ts), no paved footpath and no open drain; a clipped hedge along some roads
+ * (west-satok-west-01, west-haji-taha-03, south-stutong-01, -03). Town streets keep the footpath, and the two streets
+ * photographed with one get its railing.
  */
 const LAYOUT_GRASS: Layout = { kerb: 0.16, path: 0.16, drain: 0.16, lip: 2.55 };
 const LAYOUT_GRASS_T: Layout = { kerb: 0.16, path: 0.16, drain: 0.16, lip: 2.4 };
-/** Verge grass: a mid green between the lawn's and the textured terrain's (a flat bright green reads as a neon band). */
-const GRASS = new THREE.Color(0x5a7140); // (a little duller than the first try: the blind judge found it plastic)
+/** Grass of a planted median (`medians`): a mid green (a flat bright green reads as a neon band). */
+const GRASS = new THREE.Color(0x5a7140);
+const RAIL = new THREE.Color(0x8b9092), RAIL_DARK = new THREE.Color(0x747a7d);
 const HEDGE = [new THREE.Color(0x4b6f35), new THREE.Color(0x5c8040)], HEDGE_SUN = new THREE.Color(0x7c9a4c);
 const hedgeC = new THREE.Color(), hedgeB = new THREE.Color(), hedgeT = new THREE.Color();
 const SHRUB = [new THREE.Color(0x47662f), new THREE.Color(0x587a36), new THREE.Color(0x6f8a3a)];
 const PALM = [new THREE.Color(0x3d6a2e), new THREE.Color(0x4c7a34)], STEM = new THREE.Color(0x6b6250);
 const CORDY = [new THREE.Color(0x4f1f2c), new THREE.Color(0x642838)];
-/** How far behind the kerb a building keeps a road's footpath (a town street), metres. */
-const VERGE_CLEAR = [4.5, 8, 12];
 
 /**
  * True on any other carriageway. With `oneWayWithin` (and the direction of travel): true within that many metres of
@@ -121,7 +120,7 @@ const hash = (a: number, b: number): number => {
 export function streetEdges(
   r: RoadData, type: RoadType, pts: Sample[], hw: number, ox: number, oz: number, ctx: BuildContext, out: EdgeBuffers,
   offsets: (d: number) => Offsets, blocked: Blocked, inIsland?: (x: number, z: number) => boolean,
-  town?: (x: number, z: number) => boolean,
+  vergeHere?: (x: number, z: number) => boolean, railed = false,
 ): void {
   const reach = EDGE_REACH[type];
   if (!reach || pts.length < 2) return;
@@ -154,9 +153,8 @@ export function streetEdges(
       if (!blocked(kx, kz) && !(inIsland && (inIsland(kx, kz) || inIsland(ix, iz))) && !(v5Exclusion.active && v5Exclusion.inCorridor(ox + kx, oz + kz)) && !airportNoKerb(r.id, ox + kx, oz + kz)) {
         // The widest layout that fits: clear of the next carriageway (a narrow median, a service road alongside), of
         // buildings and of water. A kerb stone alone is the last resort.
-        // street fix round 3 (`verges`): grass to the kerb where no building stands close behind it and no shop row,
-        // office block or mall stands near (a town street keeps its footpath: roadside.ts townAt)
-        const verge = vergesOn && !small && type !== 'service' && !isLink && !inDistrict(wx, wz) && !town?.(kx, kz) && VERGE_CLEAR.every((d) => { const [qx, qz] = at(d, i); return !inside(qx, qz); });
+        // street fix round 4 (`verges`): grass to the kerb outside town (roadside.ts vergeAt)
+        const verge = vergesOn && !small && type !== 'service' && !isLink && !!vergeHere?.(kx, kz);
         const wide = type === 'tertiary' ? LAYOUT_TERTIARY : LAYOUT_BIG;
         for (const L of type !== 'service' && !isLink && (padangVerge(ox + kx, oz + kz) || peVergeWidth(ox + kx, oz + kz) > 0) ? [LAYOUT_VERGE] : type !== 'service' && !isLink && taPaver(ox + kx, oz + kz) ? [LAYOUT_PAVER, LAYOUT_BIG, LAYOUT_SMALL, LAYOUT_KERB] : type === 'service' || isLink ? [LAYOUT_KERB] : small || inDistrict(wx, wz) ? [LAYOUT_SMALL, LAYOUT_KERB] : verge ? [type === 'tertiary' ? LAYOUT_GRASS_T : LAYOUT_GRASS, wide, LAYOUT_SMALL, LAYOUT_KERB] : [wide, LAYOUT_SMALL, LAYOUT_KERB]) {
           const [fx, fz] = at(L.lip, i), [mx, mz] = at((L.kerb + L.lip) / 2, i);
@@ -232,11 +230,9 @@ export function streetEdges(
       }
       if (L === LAYOUT_KERB) { strip(out.solid, L.kerb, top, L.kerb, 0, KERB, false, 1); return; }
       if (grassy) {
-        // street fix round 3 (`verges`): grass from the kerb to the reach, and on some roads a clipped hedge along it
+        // (`verges`: the grass is the ground's own; on some roads a clipped hedge stands at its back)
         strip(out.solid, L.kerb, top, L.kerb, 0, KERB, false, 1);
-        strip(out.floor, L.kerb, 0.04, L.lip, 0.04, GRASS, true);
-        if (hash(r.id, 31 + sgn) < 0.5) hedges(i0, i1, L.lip - 1.2, L.lip - 0.5, 0.82, 7, 15, 2.5, 8);
-        else if (!low) shrubs(i0, i1, L.lip - 0.95, 0.5, 14, 30, false);
+        if (hash(r.id, 31 + sgn) < 0.3) softHedge(i0, i1, L.lip - 0.45);
         return;
       }
       if (L === LAYOUT_PAVER) {
@@ -256,6 +252,54 @@ export function streetEdges(
       strip(out.solid, L.drain, top - 0.012, L.lip, top - 0.012, LIP, true);
       if (!low) strip(out.solid, L.lip, top - 0.012, L.lip, 0, LIP, false, 1);
       covers(L, i0, i1, top);
+      if (railed) railing(i0, i1, 0.42, top - 0.012);
+    }
+
+    /** Street fix round 4 (`railings`): a slatted steel railing on the footpath behind the kerb, in 24 m lengths with gaps to cross at. */
+    function railing(i0: number, i1: number, d: number, foot: number): void {
+      const A = along(i0, i1), pitch = low ? 0.8 : 0.4, Y = (x: number, z: number) => ground(x, z) + foot;
+      for (let s = 2.5; s < A.len - 4; s += 26) {
+        const e = Math.min(A.len - 2.5, s + 24);
+        for (let a = s; a < e - 0.1; a += 3) {
+          const [x0, z0, tx, tz] = A.at(a, d), [x1, z1] = A.at(Math.min(e, a + 3), d), y0 = Y(x0, z0), y1 = Y(x1, z1);
+          for (const [h0, h1] of [[0.12, 0.17], [0.95, 1.02]]) {
+            const v = [[x0, y0 + h0, z0], [x1, y1 + h0, z1], [x1, y1 + h1, z1], [x0, y0 + h1, z0]].map((p) => out.solid.vert(p[0], p[1], p[2], tz, 0, -tx, RAIL));
+            quadFacing(out.solid, v[0], v[1], v[2], v[3], tz, 0, -tx);
+          }
+        }
+        for (let a = s, k = 0; a <= e + 0.01; a += pitch, k++) {
+          // a stouter post every 2.4 m
+          const post = k % Math.round(2.4 / pitch) === 0, [x, z, tx, tz] = A.at(a, d), y = Y(x, z), hw2 = post ? 0.05 : low ? 0.04 : 0.025, hi = post ? 1.1 : 1;
+          const v = [[-hw2, 0], [hw2, 0], [hw2, hi], [-hw2, hi]].map(([u, h]) => out.solid.vert(x + tx * u, y + h, z + tz * u, tz, 0, -tx, RAIL_DARK));
+          quadFacing(out.solid, v[0], v[1], v[2], v[3], tz, 0, -tx);
+        }
+      }
+    }
+
+    /**
+     * Street fix round 4 (`verges`): a clipped hedge that is not a box. A rounded section swept along the verge in lengths of
+     * 9 to 20 m, its outline and its green varying from station to station, dark at the foot, normals turned up and out
+     * so the light runs round it. The first try's bevelled boxes read as blocks.
+     */
+    function softHedge(i0: number, i1: number, d: number): void {
+      const A = along(i0, i1), sec = low ? [[-0.42, 0], [-0.3, 0.72], [0.3, 0.72], [0.42, 0]] : [[-0.42, 0], [-0.45, 0.45], [-0.24, 0.78], [0.24, 0.78], [0.45, 0.45], [0.42, 0]], step = low ? 2.4 : 0.9;
+      for (let s = 1 + hash(r.id, 41 + sgn) * 5, k = 0; s < A.len - 5; k++) {
+        const e = Math.min(A.len - 1, s + 9 + hash(r.id, 50 + k) * 11), n = Math.max(2, Math.round((e - s) / step));
+        let prev: number[] | null = null;
+        for (let j = 0; j <= n; j++) {
+          const [x, z, tx, tz] = A.at(s + ((e - s) * j) / n, d), y = ground(x, z), end = j === 0 || j === n, w = end ? 0.72 : 0.9 + 0.2 * hash(j + k * 40, r.id), hh = (end ? 0.8 : 0.93) + 0.14 * hash(j + 7 + k * 40, r.id);
+          const cur = sec.map(([b, h], q) => {
+            const up = h / 0.78, g = hash(q + j * 9, r.id + k), l = Math.hypot(b, 0.25 + up * 0.5);
+            hedgeC.copy(HEDGE[0]).lerp(HEDGE[1], g).lerp(HEDGE_SUN, up > 0.8 ? 0.3 * g : 0).multiplyScalar(0.55 + 0.45 * up);
+            return out.solid.vert(x - tz * b * w, y + h * hh, z + tx * b * w, (-tz * b) / l, (0.25 + up * 0.5) / l, (tx * b) / l, hedgeC);
+          });
+          const p = prev;
+          if (p) for (let q = 0; q < sec.length - 1; q++) { const b = (sec[q][0] + sec[q + 1][0]) / 2; quadFacing(out.solid, p[q], cur[q], cur[q + 1], p[q + 1], -tz * b, 0.3, tx * b); }
+          if (end) { const f = j === 0 ? -1 : 1, q = sec.length; for (let t = 0; t < (q >> 1) - 1 + (q % 2); t++) quadFacing(out.solid, cur[t], cur[t + 1], cur[q - 2 - t], cur[q - 1 - t], tx * f, 0, tz * f); }
+          prev = cur;
+        }
+        s = e + 3 + hash(r.id, 60 + k) * 9;
+      }
     }
 
     /** Points along the run at arc length s (from sample i0) and lateral offset d: [x, z, tangent x, tangent z]. */
