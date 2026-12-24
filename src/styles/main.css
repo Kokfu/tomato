@@ -487,7 +487,9 @@ body.touch-drive #hud:has(#gps-panel:not(.hidden)) #wallet { display: none; }
 #phone .ph-head { display: flex; align-items: center; gap: 8px; padding: 2px 4px 8px; border-bottom: 1px solid var(--line); }
 #phone .ph-title { flex: 1; font-size: 15px; }
 #phone .ph-money { color: var(--accent); font-weight: 700; font-variant-numeric: tabular-nums; }
-#phone .ph-back, #phone .ph-close { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.06); padding: 0; font-size: 17px; line-height: 1; }
+#phone .ph-back, #phone .ph-close { width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--line); background: rgba(255, 255, 255, 0.06); padding: 0; font-size: 17px; line-height: 1; position: relative; }
+/* (drawn 34 px, 42 px to a finger: the head's own padding round them, so nothing moves and no other button is covered) */
+#phone .ph-back::after, #phone .ph-close::after { content: ''; position: absolute; inset: -5px; }
 #phone .ph-body { display: flex; flex-direction: column; gap: 6px; padding-top: 8px; overflow-y: auto; touch-action: pan-y; }
 #phone .ph-row, #phone .ph-offer {
   display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; min-height: 44px; padding: 8px 11px;
