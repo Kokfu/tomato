@@ -125,15 +125,19 @@ Each cell: the two base runs -> the two branch runs.
 
 | Scenario | own work ms | life ms | render call ms | avg draw calls | max tris (k) |
 |---|---|---|---|---|---|
-| A stationary, cold | 8.89, 9.66 -> 10.43, 10.16 | .46, .44 -> .66, .70 | 7.33, 8.14 -> 8.56, 8.20 | 265, 265 -> 264, 264 | 1159, 1167 -> 1171, 1171 |
-| B Jalan China lane, cold | 9.48, 9.58 -> 10.80, 9.93 | .47, .48 -> .57, .58 | 7.84, 7.93 -> 8.97, 8.13 | 263, 266 -> 265, 265 | 1327, 1350 -> 1345, 1347 |
-| E central loop, cold | 8.90, 8.10 -> 9.59, 8.95 | .46, .43 -> .55, .57 | 7.42, 6.75 -> 8.05, 7.41 | 230, 237 -> 237, 237 | 1168, 1198 -> 1177, 1213 |
-| A, warm | 11.94, 10.10 -> 12.43, 10.94 | .47, .39 -> .58, .55 | 10.60, 8.94 -> 10.97, 9.61 | 373, 373 -> 372, 371 | 1384, 1363 -> 1376, 1366 |
-| B, warm | 12.25, 11.36 -> 12.16, 11.85 | .47, .44 -> .55, .56 | 10.66, 9.86 -> 10.56, 10.29 | 366, 364 -> 365, 363 | 1438, 1432 -> 1463, 1452 |
-| E, warm | 9.47, 8.43 -> 8.98, 8.74 | .45, .42 -> .52, .53 | 8.00, 7.06 -> 7.54, 7.25 | 240, 234 -> 232, 230 | 1177, 1198 -> 1178, 1180 |
+| A stationary, cold | 10.29, 9.66 -> 12.33, 10.16 | .47, .44 -> .81, .70 | 8.59, 8.14 -> 9.73, 8.20 | 264, 265 -> 262, 264 | 1159, 1167 -> 1172, 1171 |
+| B Jalan China lane, cold | 11.47, 9.58 -> 11.04, 9.93 | .54, .48 -> .63, .58 | 9.51, 7.93 -> 8.96, 8.13 | 264, 266 -> 264, 265 | 1347, 1350 -> 1359, 1347 |
+| E central loop, cold | 10.97, 8.10 -> 10.61, 8.95 | .55, .43 -> .79, .57 | 9.17, 6.75 -> 8.59, 7.41 | 240, 237 -> 227, 237 | 1162, 1198 -> 1195, 1213 |
+| A, warm | 12.97, 10.10 -> 12.81, 10.94 | .48, .39 -> .65, .55 | 11.49, 8.94 -> 11.21, 9.61 | 371, 373 -> 369, 371 | 1365, 1363 -> 1379, 1366 |
+| B, warm | 13.81, 11.36 -> 14.30, 11.85 | .56, .44 -> .71, .56 | 11.98, 9.86 -> 12.26, 10.29 | 364, 364 -> 364, 363 | 1444, 1432 -> 1459, 1452 |
+| E, warm | 11.11, 8.43 -> 11.20, 8.74 | .54, .42 -> .78, .53 | 9.31, 7.06 -> 9.24, 7.25 | 234, 234 -> 240, 230 | 1207, 1198 -> 1210, 1180 |
 
-- `life` costs 0.1 ms more per frame (0.2 ms standing still, cold). That is the branch.
-- The render call was about 0.6 ms slower in the cold runs of the branch and mixed in the warm ones, with the same draw calls and
-  triangles. No cause in this branch is known; it may be the PC (the runs of one build differ by up to 1.7 ms). Look again on the phone.
+- `life` costs 0.1 to 0.2 ms more per frame (0.3 ms standing still, cold), in every scenario of both pairs. That is the branch.
+- The render call shows no steady difference: 0.0 ms on average in pair 1, 0.4 ms slower in pair 2, with the same draw calls and
+  triangles. Runs of one build differ by up to 2.5 ms, so a small cost cannot be excluded here. Look again on the phone.
+- Pair 1 (the first number of each two) was measured again at 18:23-18:53: browser tests of another chat ran during the first two
+  minutes of its first base run. The whole pair ran slower than pair 2, base and branch alike, so compare within a pair only.
+  The old files are in `overlapped/`; the 0.6 ms for the render call that these notes first gave did not come back in
+  the new pair.
 
 
