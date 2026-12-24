@@ -12,7 +12,8 @@ import { pickRoof } from './roofPalette.ts';
 import { FRONTAGE, lotsAlong, canopyDepth } from './frontageRow.ts';
 import { hash3 } from './frontage.ts';
 import { realMapEnabled } from '../landcover.ts';
-import { genEnabled, shopRowsEnabled } from '../district/streetfix.ts';
+import { genEnabled, shopRowsEnabled, signs2Enabled, signs2Part } from '../district/streetfix.ts';
+import { mallBox, shopSigns2, terraceSigns } from './ShopSigns2Mesh.ts';
 
 /** ?realmap: brightness of a palette roof colour (plus 0..0.15 by hash); the palette is already as seen from above. */
 const ROOF_TONE = 0.82;
@@ -157,7 +158,7 @@ function flatCap(roofs: GeoBuf, outer: number[], holes: number[][], y: number, c
  * (ox, oz) the chunk origin. Far chunks (`ctx.detail` low) get the same silhouette and colours with one quad per
  * wall, no atlas and no small parts.
  */
-export function addTypedBuilding(t: TypedBuilding, rings: number[][], ox: number, oz: number, ctx: BuildContext, walls: GeoBuf, roofs: GeoBuf, front?: ReadonlyMap<number, number>, kampung = false, aisle?: ReadonlyMap<number, number>): void {
+export function addTypedBuilding(t: TypedBuilding, rings: number[][], ox: number, oz: number, ctx: BuildContext, walls: GeoBuf, roofs: GeoBuf, front?: ReadonlyMap<number, number>, kampung = false, aisle?: ReadonlyMap<number, number>, boards?: ReadonlyMap<number, number>): void {
   if (t.type === 'open_roof') return;
   const st = STYLE[t.type], h = t.hash, near = ctx.detail === 'high', fine = near && ctx.quality?.name !== 'low';
   const outer = rings[0], fp = t.fp;
@@ -256,6 +257,17 @@ export function addTypedBuilding(t: TypedBuilding, rings: number[][], ox: number
         }
       }
     }
+  });
+
+  // street fix round 4 (`signs2`): boards over a few doors of a terrace row, a light box on a generic mall's street walls
+  if (boards && near) rings[0].forEach((_, k) => {
+    if (k % 2 || !boards.has(k / 2)) return;
+    const j = (k + 2) % outer.length, ax = outer[k], az = outer[k + 1], len = Math.hypot(outer[j] - ax, outer[j + 1] - az);
+    const dx = (outer[j] - ax) / len, dz = (outer[j + 1] - az) / len, s = ringArea(outer) > 0 ? 1 : -1, w = { ax, az, dx, dz, nx: dz * s, nz: -dx * s, len };
+    const key = Math.round(ax * 10) * 31 + Math.round(az * 10);
+    if (t.type === 'mall') { if (len >= 18) mallBox(walls, w, hash3(h, key, 0), top + st.parapet, fine); return; }
+    const { count, width } = lotsAlong(len, FRONTAGE.terraceUnit);
+    if (t.storeys >= 2) terraceSigns(walls, w, count, width, (q) => hash3(h, key, q), floor + t.ground, top, fine);
   });
 
   // ---- kampung house: timber posts, the dark underside of the floor, a stair ----
@@ -447,7 +459,8 @@ function frontageWall(t: TypedBuilding, st: Style, ax: number, az: number, bx: n
   // street fix round 3 (`signs`): a signboard band on the lots, blade signs, a few boards higher up (arch/ShopSigns.ts)
   // (where the five-foot way's canopy is drawn, the boards stand on its front edge, as the rows of the photographs show)
   const canopy = fine && shop && canopyDepth(room) > 0 && floor + t.ground - 0.16 - ground >= FRONTAGE.minClear ? canopyDepth(room) : 0;
-  if (signs) shopSigns(t, ax, az, dx, dz, nx, nz, count, width, edgeKey, floor + t.ground, upperH, top, fine, walls, canopy);
+  if (signs && signs2Enabled()) shopSigns2(walls, { ax, az, dx, dz, nx, nz, len }, count, width, (q) => hash3(t.hash, edgeKey, q), t.storeys, floor + t.ground, upperH, top, canopy, fine);
+  else if (signs) shopSigns(t, ax, az, dx, dz, nx, nz, count, width, edgeKey, floor + t.ground, upperH, top, fine, walls, canopy);
   // street fix round 3 (`aprons`): the paved walk and the car park's bays in front of a row that stands back from the road
   if (lean && aisle && genEnabled('aprons')) shopApron(ax, az, dx, dz, nx, nz, len, room, edgeKey, walls, H, aisle);
   if (!fine) return run;

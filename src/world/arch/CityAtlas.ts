@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { paintSignBands, signBandV } from './ShopSigns.ts';
+import { ROWS2, paintSigns2 } from './ShopSigns2.ts';
+import { signs2Enabled } from '../district/streetfix.ts';
 
 // One painted facade atlas for every typed building in the city (N1-M3): no downloads, one texture, one material.
 //
@@ -17,8 +19,10 @@ export const ROW = {
   podium: 10, mallClad: 11, mallGround: 12, wareUp: 13, wareGround: 14, school: 15, colonialUp: 16, colonialGround: 17,
   worship: 18, shed: 19, signA: 20, signB: 21, shopGroundBare: 22,
 } as const;
-export const ROWS = 23;
-const PAD = 0.002; // about five texels of a row: keeps the next row out of a storey's head and foot in the first mip levels
+/** Street fix round 4 (`signs2`): nine more rows of sign cells (arch/ShopSigns2.ts); read once, when the page's flags are. */
+const SIGNS2 = signs2Enabled();
+export const ROWS = SIGNS2 ? ROWS2 : 23;
+const PAD = (0.002 * 23) / ROWS; // about five texels of a row: keeps the next row out of a storey's head and foot in the first mip levels
 /** [v at the foot of the storey, v at its head] of a row. */
 export function rowV(row: number): readonly [number, number] {
   return [(row + 1) / ROWS - PAD, row / ROWS + PAD];
@@ -410,7 +414,8 @@ export function cityAtlas(small = false): THREE.DataTexture {
   lit.fillStyle = '#000';
   lit.fillRect(0, 0, W, H * ROWS);
   paint(new Painter(col, mask, lit));
-  paintSignBands(col, mask, lit, ROW.signA * H);
+  if (SIGNS2) paintSigns2(col, mask, lit);
+  else paintSignBands(col, mask, lit, ROW.signA * H);
   const rgba = col.getImageData(0, 0, w, h).data, m = mask.getImageData(0, 0, w, h).data;
   const data = new Uint8Array(w * h * 4);
   for (let i = 0; i < data.length; i += 4) { data[i] = rgba[i]; data[i + 1] = rgba[i + 1]; data[i + 2] = rgba[i + 2]; data[i + 3] = m[i]; }

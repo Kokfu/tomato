@@ -51,6 +51,8 @@ export interface Flags {
   readonly shoprows: boolean;
   readonly bwkerb: boolean;
   readonly signs: boolean;
+  /** Street fix round 4: the signboards' second pass: real trade words, boards of several heights, blade signs, light boxes at night (needs `signs`). */
+  readonly signs2: boolean;
   readonly verges: boolean;
   readonly medians: boolean;
   readonly aprons: boolean;
@@ -117,7 +119,7 @@ export interface Flags {
 export const ECON_SYSTEMS = ['services', 'hire', 'fuel', 'workshops', 'paint', 'ride', 'rating', 'hotspots', 'express', 'cargo', 'dealer', 'home', 'airportJobs', 'sentral', 'courier', 'photo', 'tour', 'trials', 'events', 'durian', 'fines', 'ferry', 'clothes', 'regulars', 'rental', 'freight'] as const;
 
 /** Flags that ?lab=1 switches on. Add a name here only when the owner approves it for the preview. */
-export const LAB_FLAGS = ['v9', 'ux1', 'c1', 'char', 'm5', 'life', 'm7', 'roads', 'signals', 'inferredSignals', 'icons', 'places', 'nightlight', 'malls', 'saradise', 'airport', 'airportfix', 'carfix', 'springfix', 'sarafix', 'heights', 'canopy', 'realmap', 'streetfix', 'shoprows', 'bwkerb', 'signs', 'verges', 'medians', 'aprons', 'kampung', 'groundfix', 'railings', 'trees', 'leaves', 'dodge', 'kerbbump', 'campull', 'people', 'busyroads', 'jobpeople', 'econ', ...ECON_SYSTEMS] as const;
+export const LAB_FLAGS = ['v9', 'ux1', 'c1', 'char', 'm5', 'life', 'm7', 'roads', 'signals', 'inferredSignals', 'icons', 'places', 'nightlight', 'malls', 'saradise', 'airport', 'airportfix', 'carfix', 'springfix', 'sarafix', 'heights', 'canopy', 'realmap', 'streetfix', 'shoprows', 'bwkerb', 'signs', 'signs2', 'verges', 'medians', 'aprons', 'kampung', 'groundfix', 'railings', 'trees', 'leaves', 'dodge', 'kerbbump', 'campull', 'people', 'busyroads', 'jobpeople', 'econ', ...ECON_SYSTEMS] as const;
 
 /** Pure: parse a query string such as "?v9=0". `defaultOn` is what a flag without a parameter means. */
 export function parseFlags(search: string, defaultOn = true): Flags {
@@ -154,6 +156,7 @@ export function parseFlags(search: string, defaultOn = true): Flags {
     shoprows: resolve('shoprows'), // street fix 5: every generic shophouse block's street walls lot by lot (arch/frontageRow.ts), city-wide
     bwkerb: resolve('bwkerb'), // street fix 5: black-and-white painted kerbs along trunk, primary and secondary roads
     signs: resolve('signs'), // street fix round 3: signboard bands on the generic shop rows (arch/ShopSigns.ts; needs shoprows)
+    signs2: resolve('signs2'), // street fix round 4: the signboards' second pass (arch/ShopSigns2.ts; needs signs and shoprows); preferred blind 53 to 0, its terrace boards lost and are off
     // street fix rounds 3 and 4: grass verges and hedges on open main roads (roadside.ts, StreetEdges.ts).
     // OFF by default, on with ?verges=1 (docs/realism/street-fix/verges/NOTES.md)
     verges: q.get('verges') === '1',

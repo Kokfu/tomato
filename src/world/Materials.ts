@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import { facadeAtlas } from './arch/FacadeAtlas.ts';
 import { heritageAtlas } from './arch/HeritageAtlas.ts';
 import { cityAtlas, cityGlow } from './arch/CityAtlas.ts';
+import { SIGN_V_GLSL } from './arch/ShopSigns2.ts';
+import { signs2Enabled } from './district/streetfix.ts';
 import { ENV, ENV_PARS } from './env.ts';
 import { getFlags } from '../flags.ts';
 import { NL, ROOF, WET_PARS, fadeInHaze, litAtNight, markNoRoof, nightLightEnabled, wetGround } from './nightRain.ts';
@@ -489,6 +491,12 @@ export class Materials {
             vec3 k3w = mix(vec3(1.0, 0.7, 0.38), vec3(0.78, 0.92, 1.0), step(0.6, k3s));
             totalEmissiveRadiance += uNight * (k3g.r * k3lit * 1.7 * k3w + k3g.g * 1.5 * k3t.rgb);
           }`);
+      // Street fix round 4 (`signs2`): the sign rows are lit board by board. The whole number in u says how
+      // (arch/ShopSigns2.ts LIT: 0 dark, 1 light box, 2 letters only, 3 floodlit; + 4 x brightness step).
+      if (signs2Enabled()) shader.fragmentShader = shader.fragmentShader.replace('k3g.r * k3lit * 1.7 * k3w + k3g.g * 1.5 * k3t.rgb);', `k3g.r * k3lit * 1.7 * k3w + k3g.g * 1.5 * k3t.rgb) * (1.0 - ${SIGN_V_GLSL});
+            float k3u = floor(vMapUv.x), k3m = mod(k3u, 4.0), k3j = 0.76 + 0.12 * floor(k3u * 0.25);
+            float k3e = k3m < 0.5 ? 0.0 : k3m < 1.5 ? mix(0.62, 1.05, k3g.g * (1.0 - k3t.a)) : k3m < 2.5 ? 1.25 * k3g.g : 0.26;
+            totalEmissiveRadiance += uNight * ${SIGN_V_GLSL} * k3e * k3j * k3t.rgb * mix(vec3(1.0), vColor, k3t.a);`);
     });
     // Far chunks draw walls without the atlas: at night a plain grid of windows stands in for it, from world position.
     // R1-a: the upper storeys of far buildings of FAR_WINDOWS storeys or more carry (bay, -1 - storey - 100 x style) in
