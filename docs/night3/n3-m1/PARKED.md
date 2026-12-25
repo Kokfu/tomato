@@ -69,3 +69,14 @@ Each cell: the two base runs -> the two branch runs.
 No steady difference in either. **The times of these four runs are not used**: another program (a Blender render) may have used the
 graphics chip meanwhile, and one build's own time per frame ranged from 6 to 14 ms in one scenario. Clean runs are owed:
 on 2026-12-25 from about 17:10 to 18:48 one run got started, Blender came back during it, and it was thrown away too.
+A second try the same day (20:54 to 22:04) gave one clean run, of the base; Blender was there during its three earlier tries, and
+no branch run got started. So **there is no comparison of script time or frame time yet**. Missing: branch, branch, base.
+
+| Base `5a2a4eac`, one clean run, cold, Medium | script ms per frame | of which render | life | play | median / p95 frame ms |
+|---|---|---|---|---|---|
+| A stationary | 11.08 | 8.98 | 0.79 | 0.24 | 31.3 / 35.9 |
+| B Jalan China lane | 19.06 | 14.21 | 1.73 | 0.22 | 31.3 / 68.7 |
+| E central loop | 12.95 | 10.60 | 0.93 | 0.17 | 31.3 / 36.4 |
+
+The median is 31.3 ms in all three, which looks like a cap on the frame rate (the PC was used over Remote Desktop), so frame time
+taken this way would hardly show a small difference; script time is the number to compare.
