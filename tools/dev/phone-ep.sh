@@ -4,13 +4,14 @@
 # Usage: SERIAL=<adb serial> bash tools/dev/phone-ep.sh <out> pairs|haul|ui [rounds=2]
 #   pairs  BASE (A,C,E), TIP (A,B,C,E), TIP ?econ=0 (A,B,C,E): the order turns round every other round, one cold page each
 #   haul   the same leg in the hatch with a delivery and in the lorry with 6 pallets (scenario L)
+#   run <label> <build> <scenarios> [query] [bench options]   one cold page, the lock held for this run only (phone-speed.sh)
 #   ui     the Jobs, Vehicles and Wallet screens by real touches
 # APP=org.chromium.webview_shell: a phone without Chrome (a virtual one): its WebView test shell, started here on a blank page
 #   when it is not in front, and its one page used for every run.
 # SIZE=720x1890: this display size for the run (wm size), put back on any exit. Refused when an override is already set.
 # BASE, TIP: the builds. COOL=32 COOL_CPU=42: the cooling gates of docs/boss/baseline.md.
 set -u
-OUT=$1; WHAT=$2; ROUNDS=${3:-2}; PORT=${PORT:-4180}; APP=${APP:-com.android.chrome}; PAGE=
+OUT=$1; WHAT=$2; ROUNDS=${3:-2}; RES=${RES:-1}; PORT=${PORT:-4180}; APP=${APP:-com.android.chrome}; PAGE=
 BASE=${BASE:-D:/Projects/tomato-builds/baseline}; TIP=${TIP:-D:/Projects/tomato-builds/ep-tip}
 LOCK=${LOCK:-D:/Projects/tomato-builds/bench.lock}; : "${SERIAL:?set SERIAL to the adb serial}"
 mkdir -p "$OUT"
@@ -55,10 +56,11 @@ one() { # label dist scenarios query extra
   adb -s "$SERIAL" shell input keyevent 224 # (awake already, checked above: restarts the 10-minute screen timer, no more)
   echo "== $1 $(date +%T)"
   node tools/dev/drive-bench.ts --dist="$2" --port=$PORT --cdp=http://localhost:9222 --adb="$SERIAL" --cool=${COOL:-32} --cool-cpu=${COOL_CPU:-42} \
-    --quality=low --scenarios="$3" --runs=1 --res=1 --query="time=day&rain=off${4:+&$4}" $PAGE ${5:-} --out="$OUT/$1.json" > "$OUT/$1.txt" 2>&1 || { echo "STOP: $1 failed: $(grep -m1 -A2 'bench failed' "$OUT/$1.txt")"; exit 3; }
+    --quality=low --scenarios="$3" --runs=1 --res=$RES --query="time=day&rain=off${4:+&$4}" $PAGE ${5:-} --out="$OUT/$1.json" > "$OUT/$1.txt" 2>&1 || { echo "STOP: $1 failed: $(grep -m1 -A2 'bench failed' "$OUT/$1.txt")"; exit 3; }
   node -e 'const j=JSON.parse(require("fs").readFileSync(process.argv[1]));for(const x of j.results)console.log("  "+x.name,"median",x.medianMs,"p95",x.p95Ms,"p99",x.p99Ms,"worst",x.worstMs,">50",x.over50,"of",x.frames,"battery",x.thermal?.before?.battery)' "$OUT/$1.json"
 }
 [ "$WHAT" = ui ] && { node tools/dev/phone-ui-check.ts --dist="$TIP" --out="$OUT/ui" --port=$PORT --cdp=http://localhost:9222 --adb="$SERIAL" $PAGE; exit $?; }
+[ "$WHAT" = run ] && { one "$3" "$4" "$5" "${6:-}" "${7:-}"; exit $?; }
 for n in $(seq 1 "$ROUNDS"); do
   if [ "$WHAT" = pairs ]; then L=(base tip off); else L=(hatch lorry); fi
   [ $((n % 2)) -eq 0 ] && { R=(); for x in "${L[@]}"; do R=("$x" "${R[@]}"); done; L=("${R[@]}"); }
