@@ -857,8 +857,8 @@ Three steps, a flag and a commit each; everything is in `trees4/NOTES.md`, with 
 
 | Step | What | Blind verdict High, desktop / Low, phone size (on : off : same) | Graphics time, Low / High |
 |---|---|---|---|
-| `rainvary` | sixteen shapes of rain tree instead of one | 6 : 4 : 6 / 6 : 1 : 6 (first tuning 1 : 9 : 6, retuned) | -1.3 % / +1.1 % (noise) |
-| `palmfronds` | palm fronds with cut-out leaflets | 12 : 0 : 0 / 12 : 0 : 0 | +1.6 % / +4.1 % with twenty fronds; the final sixteen not measured yet |
+| `rainvary` | sixteen shapes of rain tree instead of one | 6 : 4 : 6 / 6 : 1 : 6 (first tuning 1 : 9 : 6, retuned) | -1.3 % / +1.1 %, provisional, to be repeated |
+| `palmfronds` | palm fronds with cut-out leaflets | 12 : 0 : 0 / 12 : 0 : 0 | not measured yet (a first run was disturbed by another program) |
 | `citytrees` | the old town's trees from the city's kit | 12 : 0 : 0 / 12 : 0 : 0 | not measured yet |
 
 Triangles: at most +10.3 % in a chunk (1_-1 on Low); two meshes more in that chunk on High, flat elsewhere. **Phone run owed.**

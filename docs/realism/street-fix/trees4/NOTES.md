@@ -29,7 +29,7 @@ sheet shows one place, so no judge was asked about the variety from tree to tree
 
 **Cost:** a rain tree 808 -> 840 triangles on Medium and High (+4 %), 768 to 840 on Low; no mesh and no draw call more.
 
-**Graphics time** (six places with many trees, 1280 x 720 at twice the pixel ratio): mean **Low -1.3 %, High +1.1 %**; single
+**Graphics time, provisional** (13:43 to 13:56, not watched for other programs on the chip; to be repeated; six places with many trees, 1280 x 720 at twice the pixel ratio): mean **Low -1.3 %, High +1.1 %**; single
 places -3.3 to +2.4 %. The old version against itself (Low): mean -1.5 %, single places -6.5 to +3.4 %. So: no cost that this
 measurement can see.
 
@@ -55,7 +55,8 @@ palm views were judged again: **4 / 0** on High, **4 / 0** at phone size.
 **Cost:** a coconut palm 134 -> 158 triangles, a royal palm 408 -> 324; no mesh and no draw call more.
 
 **Graphics time**, measured with twenty fronds on the royal palm: Low +1.6 % (-1.0 to +5.8 by view), High +4.1 % (every view slower;
-royal avenues +6.1 and +9.0 %). That is why it has sixteen now. The final version: **not measured yet** (see the end).
+royal avenues +6.1 and +9.0 %). **Not reliable:** another chat's Blender was writing renders during that run (14:16 to 14:28). The cut to
+sixteen fronds was decided on it; it also saves triangles. The final version: **not measured yet** (see the end).
 
 **Flicker** (`shimmer.mts`: the camera turns by quarter pixels; mean back-and-forth jump of a pixel, solid strips -> feathers):
 High 6.6 to 11.4 -> 6.6 to 10.4, no worse. Low, which has no smoothing pass: coconut avenues +6 to +12 %, the four other views
@@ -115,7 +116,8 @@ Budget: +12 %. Counted with twenty fronds on the royal palms, so the royal palm 
 - Both versions side by side, drawing the same frame many times back to back: steady, but **the same version against
   itself read 4.3 % quicker in the second window**. So the windows now swap places halfway and the two results are averaged.
 - Another program can load the chip meanwhile: on 2026-12-25 three runs were thrown out because another chat's Blender was
-  rendering (the old fronds took four times as long as an hour before). A run counts only if no Blender ran during it.
+  rendering (the old fronds took four times as long as an hour before). From 15:49 on a
+  run counts only if no Blender ran during it; the earlier ones (steps 1 and 2 above) were not watched and are to be repeated.
 
 Looked at by eye, not judged: Medium, night and rain at five places (`foot-view.json`); nothing broken was seen.
 Not tested: a real phone, and flicker in a real drive.
