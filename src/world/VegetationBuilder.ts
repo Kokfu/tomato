@@ -677,7 +677,8 @@ export function buildVegetation(data: ChunkData, ctx: BuildContext): THREE.Objec
     if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
     mesh.castShadow = mesh === crowns || mesh === tcrowns || mesh === fronds || mesh === rcrowns || mesh === yfronds;
     // leaf cards cast leafy shadows (built in the worker: serialize.ts gives the rebuilt mesh the same material)
-    if (mesh.material === ctx.mats.crown && ctx.mats.crown.userData.k3LeafDepth) mesh.customDepthMaterial = ctx.mats.crown.userData.k3LeafDepth as THREE.Material;
+    const depth = (mesh.material as THREE.Material).userData.k3LeafDepth as THREE.Material | undefined;
+    if (depth) mesh.customDepthMaterial = depth;
     mesh.receiveShadow = mesh === rwood;
     mesh.computeBoundingSphere();
     out.push(mesh);

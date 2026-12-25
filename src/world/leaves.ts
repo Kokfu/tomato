@@ -7,6 +7,8 @@
 //   leaf  xyz: the offset from the vertex to its pivot; w: 1 on a card (the pivot its centre), -g on the core (the
 //         pivot its clump's centre, g how much the core grows back when the cards are gone), 0 on everything else
 //         (offset 0: nothing moves). Offsets, not pivots, so that the Low bake stores them in half floats.
+//         2 on a palm frond (`palmfronds`): the pivot is the rib beside the vertex, uv.x runs from the stem to the
+//         frond's tip and uv.y from -1 at one edge over 0 at the rib to 1 at the other.
 // Far away (uLeafNear .. uLeafFar metres from the eye) the cards shrink to their centres and the core grows back to
 // about the crown before the cards: the distant crowns are today's lumps, and no card is drawn smaller than a leaf.
 // The alpha test is done in our own shader code (`discard` where a card's texel is clear), never by blending: no
@@ -24,6 +26,17 @@ let override: boolean | null = null;
 export function setLeaves(v: boolean | null): void { override = v; }
 /** Leaf cards are drawn (they belong to the `trees` kit: off with `?trees=0` too). */
 export function leavesEnabled(): boolean { return (override !== null ? override : getFlags().leaves) && treesEnabled(); }
+
+let frondOverride: boolean | null = null;
+/** Explicit override (tests, tools). Pass null to follow the URL again. */
+export function setPalmFronds(v: boolean | null): void { frondOverride = v; }
+/**
+ * Street fix round 4 (`palmfronds`): palm fronds are feathers with their leaflets cut out in the shader (FROND below),
+ * not solid strips. They live in the leaf cards' shader patch: nothing without `leaves`.
+ */
+export function palmFrondsEnabled(): boolean { return (frondOverride !== null ? frondOverride : getFlags().palmfronds) && leavesEnabled(); }
+/** A frond's leaflets on each side, and how much narrower it is drawn once they are too fine to cut out. */
+export const FROND = { leaflets: 24, far: 0.38 } as const;
 
 /** The core's share of each clump's radius: the cards carry the outline from here to the clump's edge and a little past. */
 export const LEAF_CORE = 0.66;
@@ -260,7 +273,12 @@ export const LEAF_CORE_GAIN = 1.22, LEAF_CARD_GAIN = 1.1;
  * faces (double-sided instanced crowns). `edgeOn` (the colour pass) also drops a card seen almost edge-on, which
  * would show as a stretched green sliver.
  */
-const fragTest = (backCore: boolean, edgeOn: boolean): string => /* glsl */ `
+const fragTest = (backCore: boolean, edgeOn: boolean): string => {
+  const cards = cardTest(backCore, edgeOn);
+  if (!palmFrondsEnabled()) return cards;
+  return `\n  vec4 k3leaf;\n  if (vLeaf.z > 1.5) {${FROND_FRAG(edgeOn ? ' * (gl_FrontFacing ? vec3(1.0) : vec3(0.5, 0.56, 0.4))' : '')}\n  } else {${swap(cards, [['vec4 k3leaf = k3core', 'k3leaf = k3core']])}\n  }`;
+};
+const cardTest = (backCore: boolean, edgeOn: boolean): string => /* glsl */ `
   // (one sample: a card reads its own cell; the core repeats the tile cell, with the gradients of its unwrapped
   // coordinates so the wrap shows no seam)
   bool k3core = vLeaf.z > 0.25 && vLeaf.z < 0.75;
@@ -279,16 +297,37 @@ const fragTest = (backCore: boolean, edgeOn: boolean): string => /* glsl */ `
 function uniformsOf(shader: THREE.WebGLProgramParametersWithUniforms): void {
   shader.uniforms.uLeafEye = LEAF.uLeafEye; shader.uniforms.uLeafNear = LEAF.uLeafNear; shader.uniforms.uLeafFar = LEAF.uLeafFar; shader.uniforms.uLeafMap = LEAF.uLeafMap;
 }
+/** With `palmfronds`: a frond keeps its place, and closes up a little once its leaflets are no longer cut out. */
+const FROND_VERT: [string, string][] = [
+  ['step(0.5, leaf.w);', 'step(0.5, leaf.w) * step(leaf.w, 1.5), k3frond = step(1.5, leaf.w);'],
+  ['mix(1.0 + max(-leaf.w, 0.0) * k3far, 1.0 - k3far, k3card);', `mix(1.0 + max(-leaf.w, 0.0) * k3far, 1.0 - k3far, k3card) * (1.0 - ${FROND.far.toFixed(2)} * k3far * k3frond);`],
+  ['vec4(uv, k3card > 0.5 ?', 'vec4(uv, k3frond > 0.5 ? 2.0 : k3card > 0.5 ?'],
+];
+const swap = (s: string, pairs: [string, string][]): string => pairs.reduce((t, [a, b]) => { if (!t.includes(a)) throw new Error(`leaves: ${a}`); return t.replace(a, () => b); }, s);
+/**
+ * A frond's leaflets: they leave the rib slanting to the tip, narrow to a point and differ in length and shade. Where a
+ * leaflet is less than about two pixels wide they run together again (a cut that fine only flickers). The underside is lit
+ * like the top (leafMaterial), so it is darkened here: in the leaves' own shade, some light coming through.
+ */
+const FROND_FRAG = (backShade: string): string => /* glsl */ `
+    float k3s = abs(vLeaf.y), k3q = vLeaf.x * ${FROND.leaflets.toFixed(1)} - k3s * 1.9, k3w = fwidth(k3q);
+    float k3i = floor(k3q), k3h = fract(sin(k3i * 12.9898 + (vLeaf.y > 0.0 ? 4.1 : 0.0)) * 437.585);
+    float k3blur = max(smoothstep(0.4, 0.85, k3w), vLeaf.w);
+    float k3gap = abs(fract(k3q) - 0.5) * 2.0 - mix(mix(0.86, 0.3, k3s * k3s) * (0.85 + 0.15 * k3h), 1.01, k3blur);
+    if (k3s > 0.07 && (k3gap > 0.0 || k3s > mix(0.7 + 0.3 * k3h, 1.01, k3blur))) discard;
+    k3leaf = vec4(vec3((0.84 + 0.3 * k3h * (1.0 - k3blur)) * (k3s < 0.07 ? 1.12 : 1.0)${backShade}), 1.0);`;
+
 /** `bend`: the instanced crowns also take their rain tree's shape (rainShapes.ts; the Low bake is bent already). */
 function vertexPatch(vs: string, bend = false): string {
-  const vert = !bend ? VERT : VERT.replace('mix(1.0 + max(-leaf.w, 0.0) * k3far, 1.0 - k3far, k3card);', (m) => `${m}
+  const own = palmFrondsEnabled() ? swap(VERT, FROND_VERT) : VERT;
+  const vert = !bend ? own : own.replace('\n    // (z: 1 a card', (m) => `
     #ifdef USE_INSTANCING
     if (k3rain > 0.5) {
       float k3k = k3rainKey(instanceMatrix);
       vec3 k3pb = k3rainBend(k3pv, k3k);
       transformed = k3rainGone(k3k, k3rain) ? k3rainBend(vec3(0.0), k3k) : k3card > 0.5 ? k3pb + (transformed - k3pv) : k3rainBend(transformed, k3k);
     }
-    #endif`);
+    #endif${m}`);
   return vs.replace('#include <common>', `#include <common>${VERT_PARS}${bend ? RAIN_GLSL : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>${vert}`);
 }
 /** The trunks' material: a rain tree's wood takes the shape of its crown. */

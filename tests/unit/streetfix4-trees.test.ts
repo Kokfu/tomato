@@ -1,14 +1,17 @@
-// Street fix round 4, item 6, trees (docs/realism/street-fix/trees4/NOTES.md): the rain tree's shapes (`rainvary`),
+// Street fix round 4, item 6, trees (docs/realism/street-fix/trees4/NOTES.md): the rain tree's shapes (`rainvary`), palm
+// fronds with leaflets (`palmfronds`)
 // (node --test).
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
 import { parseFlags } from '../../src/flags.ts';
 import { setTrees, treeKit } from '../../src/world/trees.ts';
-import { setLeaves } from '../../src/world/leaves.ts';
+import { FROND, leafMaterial, palmFrondsEnabled, setLeaves, setPalmFronds } from '../../src/world/leaves.ts';
+import { bakeTrees } from '../../src/world/VegetationBuilder.ts';
+import type { BuildContext } from '../../src/world/ChunkManager.ts';
 import { RAIN_CLUMP, RAIN_GLSL, RAIN_REACH, RAIN_SHAPES, rainBend, rainDropped, rainShapeOf, rainVaryEnabled, setRainVary } from '../../src/world/rainShapes.ts';
 
-const reset = (): void => { setTrees(null); setLeaves(null); setRainVary(null); };
+const reset = (): void => { setTrees(null); setLeaves(null); setRainVary(null); setPalmFronds(null); };
 const kit = (vary: boolean) => { setTrees(true); setLeaves(true); setRainVary(vary); try { return treeKit(); } finally { reset(); } };
 const tris = (g: THREE.BufferGeometry): number => g.index!.count / 3;
 
@@ -72,4 +75,51 @@ test('rainvary: the shader bends by the same numbers as the bake', () => {
   for (const n of ['0.16', '0.14', '0.15', '0.13', '1.25', '0.24', '0.07', '0.27', '0.045']) assert.ok(num(body).includes(+n) && num(src).includes(+n), `${n} in both`);
   const drop = num(js.slice(js.indexOf('bool k3rainGone'), js.indexOf('vec3 k3rainBend'))), dropJs = num(rainDropped.toString());
   for (const n of [0.13, 0.25, 0.38, 0.5, 0.63, 0.75, 0.88]) assert.ok(drop.includes(n) && dropJs.includes(n), `${n} in both`);
+});
+
+test('palmfronds: its own flag, and nothing without the leaf cards', () => {
+  assert.equal(parseFlags('').palmfronds, true);
+  assert.equal(parseFlags('?palmfronds=0').palmfronds, false);
+  assert.equal(palmFrondsEnabled(), false, 'no location under node');
+  try { setPalmFronds(true); setTrees(true); assert.equal(palmFrondsEnabled(), false); setLeaves(true); assert.equal(palmFrondsEnabled(), true); } finally { reset(); }
+});
+
+test('palmfronds: every frond vertex knows its place on the frond and the rib beside it; the palms keep their size', () => {
+  try {
+    setTrees(true); setLeaves(true); setPalmFronds(false);
+    const was = treeKit(); assert.equal(was.fronds.getAttribute('leaf'), undefined);
+    setPalmFronds(true); const now = treeKit(), v = new THREE.Vector3(), o = new THREE.Vector3();
+    for (const [name, most] of [['fronds', 24], ['royalFronds', 0]] as const) {
+      const g = now[name], old = was[name], p = g.getAttribute('position'), leaf = g.getAttribute('leaf'), uv = g.getAttribute('uv');
+      assert.ok(tris(g) <= tris(old) + most, `${name}: ${tris(g)} against ${tris(old)}`);
+      g.computeBoundingBox(); old.computeBoundingBox();
+      assert.ok(Math.abs(g.boundingBox!.max.x - old.boundingBox!.max.x) < 0.08 && Math.abs(g.boundingBox!.max.y - old.boundingBox!.max.y) < 0.08, `${name}: as wide and as tall as before`);
+      for (let i = 0; i < p.count; i++) {
+        if (leaf.getW(i) === 0) continue; // the royal palm's crownshaft
+        assert.equal(leaf.getW(i), 2);
+        assert.ok([-1, 0, 1].includes(uv.getY(i)) && uv.getX(i) >= 0 && uv.getX(i) <= 1);
+        v.fromBufferAttribute(p, i); o.set(leaf.getX(i), leaf.getY(i), leaf.getZ(i));
+        if (uv.getY(i) === 0) assert.ok(o.length() < 1e-6, 'a rib vertex is its own rib'); else assert.ok(o.length() > 0.01 && o.length() < 0.4);
+      }
+    }
+    // the Low bake carries the marks through its half floats
+    const mesh = bakeTrees([{ geo: now.fronds, matrix: new THREE.Matrix4().makeScale(3, 3, 3), colour: new THREE.Color(1, 1, 1) }], { mats: { treeBake: new THREE.MeshLambertMaterial() } } as unknown as BuildContext);
+    const w = mesh.geometry.getAttribute('leaf'), uv = mesh.geometry.getAttribute('uv');
+    for (let i = 0; i < w.count; i++) { assert.equal(w.getW(i), 2); assert.ok(uv.getY(i) >= -1 && uv.getY(i) <= 1); }
+  } finally { reset(); }
+});
+
+test('palmfronds: the shader cuts leaflets only on fronds, and the patch is not there with the flag off', () => {
+  const patched = (on: boolean): { v: string; f: string } => {
+    try {
+      setTrees(true); setLeaves(true); setPalmFronds(on);
+      const m = leafMaterial(new THREE.MeshLambertMaterial(), 'test', false), s = { uniforms: {}, vertexShader: THREE.ShaderLib.lambert.vertexShader, fragmentShader: THREE.ShaderLib.lambert.fragmentShader };
+      m.onBeforeCompile(s as unknown as THREE.WebGLProgramParametersWithUniforms, null as unknown as THREE.WebGLRenderer);
+      return { v: s.vertexShader, f: s.fragmentShader };
+    } finally { reset(); }
+  };
+  const on = patched(true), off = patched(false);
+  assert.ok(on.v.includes('k3frond') && on.f.includes('if (vLeaf.z > 1.5) {') && on.f.includes(`vLeaf.x * ${FROND.leaflets.toFixed(1)}`));
+  assert.ok(!off.v.includes('k3frond') && !off.f.includes('1.5) {'));
+  assert.equal((on.f.match(/vec4 k3leaf/g) ?? []).length, 1, 'declared once');
 });

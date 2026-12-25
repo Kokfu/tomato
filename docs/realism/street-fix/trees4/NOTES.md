@@ -29,8 +29,9 @@ sheet shows one place, so no judge was asked about the variety from tree to tree
 
 **Cost:** a rain tree 808 -> 840 triangles on Medium and High (+4 %), 768 to 840 on Low; no mesh and no draw call more.
 
-**Graphics time** (six places with many trees, 1280 x 720 at twice the pixel ratio): mean Low 0.0 %, High +1.3 %, single
-places -4.8 to +6.4 %, windows not yet swapped (see below). No cost that this measurement can see.
+**Graphics time** (six places with many trees, 1280 x 720 at twice the pixel ratio): mean **Low -1.3 %, High +1.1 %**; single
+places -3.3 to +2.4 %. The old version against itself (Low): mean -1.5 %, single places -6.5 to +3.4 %. So: no cost that this
+measurement can see.
 
 **Still weak** (the judges, on both sides alike): smooth solid clumps, faceted crowns seen from below, bare limb ends.
 

@@ -18,7 +18,7 @@
 //   trunk, palm   y scaled by the stem's height; fronds scaled evenly by their length
 import * as THREE from 'three';
 import { getFlags } from '../flags.ts';
-import { LEAF_CELLS, LEAF_CORE, LEAF_TILE_REPEAT, leavesEnabled, rng } from './leaves.ts';
+import { LEAF_CELLS, LEAF_CORE, LEAF_TILE_REPEAT, leavesEnabled, palmFrondsEnabled, rng } from './leaves.ts';
 import { RAIN_BEND, RAIN_CLUMP, RAIN_SHAPES, bentGeometry, rainSphere, rainVaryEnabled } from './rainShapes.ts';
 
 let override: boolean | null = null;
@@ -274,8 +274,9 @@ function tube(path: number[][], radii: number[], sides: number, tone: (i: number
 const grey = (k: number): number[] => [k, k, k];
 
 /** A frond with a rib: three vertices across, the two edges hanging `hang` of the half width below the rib (a feather). */
-function foldedFrond(azimuth: number, segs: number, shape: (t: number) => [number, number], width: (t: number) => number, at: number[], tone: (t: number) => number[], hang: number): Part {
-  const out = part(), ca = Math.cos(azimuth), sa = Math.sin(azimuth);
+function foldedFrond(azimuth: number, segs: number, shape: (t: number) => [number, number], width: (t: number) => number, at: number[], tone: (t: number) => number[], hang: number, feather = false): Part {
+  const out = part(); if (feather) { out.uv = []; out.leaf = []; }
+  const ca = Math.cos(azimuth), sa = Math.sin(azimuth);
   for (let i = 0; i <= segs; i++) {
     const t = i / segs, [o, up] = shape(t), [o2, up2] = shape(Math.min(1, t + 0.02)), [o1, up1] = shape(Math.max(0, t - 0.02));
     const dl = Math.hypot(o2 - o1, up2 - up1) || 1, dO = (o2 - o1) / dl, dU = (up2 - up1) / dl, w = width(t) / 2, c = tone(t);
@@ -288,6 +289,8 @@ function foldedFrond(azimuth: number, segs: number, shape: (t: number) => [numbe
       out.nor.push(nx / l, ny / l, nz / l);
       const k = side === 0 ? 1 : 0.86;
       out.col.push(c[0] * k, c[1] * k, c[2] * k);
+      // (round 4 `palmfronds`: where on the frond, for its leaflets, and the rib beside it: leaves.ts)
+      if (feather) { out.uv!.push(t, side); out.leaf!.push(at[0] + ca * o, at[1] + up, at[2] + sa * o, 2); }
     }
     if (i > 0) { const k = (i - 1) * 3; out.idx.push(k, k + 1, k + 3, k + 1, k + 4, k + 3, k + 1, k + 2, k + 4, k + 2, k + 5, k + 4); }
   }
@@ -317,7 +320,7 @@ function frond(azimuth: number, segs: number, shape: (t: number) => [number, num
 const kits = new Map<string, TreeKit>();
 /** The shared tree shapes of the `trees` flag (built once; with leaf cards when `leaves` is on). */
 export function treeKit(): TreeKit {
-  const leaves = leavesEnabled(), vary = rainVaryEnabled(), key = `${leaves},${vary}`, known = kits.get(key);
+  const leaves = leavesEnabled(), vary = rainVaryEnabled(), feather = palmFrondsEnabled(), key = `${leaves},${vary},${feather}`, known = kits.get(key);
   if (known) return known;
   // Leaf cards (leaves.ts): about twenty on a round crown, five to seven on each of a rain tree's eleven clumps
   const roundCards: CardSpec | undefined = leaves ? { perR: 7, place: 0.84, half: 0.48, aspect: 0.8, cells: LEAF_CELLS.round, tile: LEAF_TILE_REPEAT.round, low: -0.5, seed: 1 } : undefined;
@@ -344,7 +347,15 @@ export function treeKit(): TreeKit {
   // --- coconut palm: the fronds of the kit before (eight that arch and droop, five that stand up), shaded by height ---
   const leafTone = (lo: number, hi: number) => (t: number) => mix3([0.62, 0.7, 0.66], [1.06, 1.06, 0.86], smooth(lo + (hi - lo) * t));
   const cocoParts: Part[] = [];
-  for (let i = 0; i < 13; i++) {
+  // Round 4 (`palmfronds`): twelve feathers, folded along the rib, wider than the strips (a third of it is air): eight
+  // that arch and hang, each a little different, four that stand up. A bare stalk at the foot of each.
+  const plume = (t: number) => 0.05 + 0.43 * Math.sin(Math.min(1, Math.max(0, t - 0.06) * 2.6) * Math.PI * 0.5) * (1 - 0.72 * Math.max(0, t - 0.35) / 0.65);
+  for (let i = 0; feather && i < 12; i++) {
+    const upper = i >= 8, j = Math.sin(i * 7.3 + 1), a = upper ? ((i - 8) / 4) * Math.PI * 2 + 0.55 + j * 0.25 : (i / 8) * Math.PI * 2 + j * 0.2;
+    const len = upper ? 0.72 : 0.97 + 0.07 * j, rise = upper ? 0.75 : 0.36 + 0.12 * j, fall = upper ? 0.3 : 0.66 + 0.2 * Math.cos(i * 4.7);
+    cocoParts.push(foldedFrond(a, upper ? 2 : 3, (t) => [len * Math.sin(t * 1.45) / Math.sin(1.45), rise * Math.sin(t * 2.2) - fall * t * t], plume, [0, 0, 0], upper ? leafTone(0.5, 1) : leafTone(0.9, 0.2), 0.55, true));
+  }
+  for (let i = 0; !feather && i < 13; i++) {
     const upper = i >= 8, a = upper ? ((i - 8) / 5) * Math.PI * 2 + 0.4 : (i / 8) * Math.PI * 2 + (i % 2) * 0.2;
     cocoParts.push(frond(a, 4, upper ? (t) => [t * 0.62, 0.62 * Math.sin(t * 1.9) - 0.12 * t * t] : (t) => [t, 0.28 * Math.sin(t * 2.4) - 0.5 * t * t],
       (t) => 0.36 * (1 - t * 0.75), [0, 0, 0], upper ? leafTone(0.55, 1) : leafTone(1, 0.1)));
@@ -385,7 +396,14 @@ export function treeKit(): TreeKit {
   const royalTrunk = build([tube([[0, 0, 0], [0, 0.035, 0], [0, 0.34, 0], [0, 0.72, 0], [0, 1, 0]], [0.37, 0.29, 0.32, 0.26, 0.2], 6, (i) => grey([0.6, 0.88, 1, 1, 1.04][i]))]);
   const SHAFT = 0.4, shaftGreen = [1.25, 1.42, 0.86];
   const royal: Part[] = [tube([[0, 0, 0], [0, SHAFT * 0.5, 0], [0, SHAFT, 0]], [0.066, 0.072, 0.04], 5, () => shaftGreen)];
-  for (let i = 0; i < 17; i++) {
+  for (let i = 0; feather && i < 20; i++) {
+    // round 4 (`palmfronds`): twenty feathers of four pieces for seventeen strips of five; the same triangles, less four
+    const tier = i < 9 ? 0 : i < 16 ? 1 : 2, a = (i * 2.399963) % (Math.PI * 2), j = Math.sin(i * 5.1);
+    const rise = [0.2, 0.52, 0.8][tier] + 0.06 * j, droop = [1.0, 0.62, 0.2][tier] + 0.1 * j, len = [1, 0.97, 0.7][tier];
+    royal.push(foldedFrond(a, 4, (t) => [len * Math.sin(t * 1.5) * 0.98, rise * Math.sin(t * 2.3) - droop * t * t], (t) => plume(t) * 0.92,
+      [0, SHAFT, 0], tier === 0 ? leafTone(0.9, 0.05) : tier === 1 ? leafTone(1, 0.3) : leafTone(0.7, 1), 0.6, true));
+  }
+  for (let i = 0; !feather && i < 17; i++) {
     // three tiers: eight that droop below the crownshaft's top, six that arch, three that stand
     const tier = i < 8 ? 0 : i < 14 ? 1 : 2, a = (i * 2.399963) % (Math.PI * 2);
     const rise = [0.16, 0.5, 0.8][tier], droop = [1.0, 0.62, 0.2][tier], len = [1, 0.95, 0.66][tier];
