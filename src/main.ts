@@ -475,7 +475,7 @@ async function boot(): Promise<void> {
     ? v5Ready.then((c) => { c.primeMode(initialMode); return c.setMode(initialMode); }).catch((e) => console.warn('Default rendering unavailable, using the geographic rendering:', e))
     : Promise.resolve();
   world.chunks.holdWarm = startHold;
-  world.chunks.onBuilt = (o) => { world.streetCars?.built(o); if (startHold && v5?.usesPipeline) prepareObject(o); };
+  world.chunks.onBuilt = (o) => { if (startHold && v5?.usesPipeline) prepareObject(o); };
   // N1-M6: ambient traffic and walkers. Loaded and compiled after `ready`, so they add nothing to start-up.
   const life = getFlags().life ? new Life({ world, baseUrl: import.meta.env.BASE_URL, prepare: (o) => whenCompiled(renderer, prepareObject(o)) }, quality) : null;
   if (life) life.noParked = !getFlags().m7;

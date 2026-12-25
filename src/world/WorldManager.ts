@@ -206,6 +206,7 @@ export class WorldManager {
       const cars = this.streetCars;
       this.chunks.onChunkData = (d) => cars.addChunk(d);
       this.chunks.onChunkRemoved = (cx, cz) => cars.removeChunk(cx, cz);
+      this.chunks.onMesh = (o) => cars.built(o);
     }
 
     // Humid haze: light at street level, closing completely at the edge of the streamed world (atmosphere.ts).

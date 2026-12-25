@@ -154,6 +154,8 @@ export class ChunkManager {
   holdWarm = false;
   /** N1-M3b: called with each finished chunk mesh and each batch of decorations (shader preparation while loading). */
   onBuilt: ((o: THREE.Object3D) => void) | null = null;
+  /** N3-M1 (`takecars`): called for the same objects as `onBuilt`, for as long as the page lives (that one is for start-up). */
+  onMesh: ((o: THREE.Object3D) => void) | null = null;
   /** P1: builds chunk geometry off the main thread (null with `?worker=0`, or where workers are unavailable). */
   readonly worker: ChunkWorkerClient | null;
 
@@ -690,6 +692,7 @@ export class ChunkManager {
     c.decor = detail === 'high';
     this.group.add(g);
     this.stats.built++;
+    this.onMesh?.(g);
     this.onBuilt?.(g);
   }
 
@@ -761,6 +764,7 @@ export class ChunkManager {
       if (!mesh.userData.uploaded) mesh.frustumCulled = false; // (P2: not for buffers preUpload already sent)
       const map = (mesh.material as THREE.MeshLambertMaterial).map;
       if (map && mesh.userData.ownMaterial) this.renderer?.initTexture(map);
+      this.onMesh?.(o);
       this.onBuilt?.(o);
     }
     this.warming.push({ group: g, frame: this.frame });
