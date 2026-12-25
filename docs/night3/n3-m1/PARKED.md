@@ -67,4 +67,5 @@ Each cell: the two base runs -> the two branch runs.
 | E, warm | 239, 237 -> 241, 236 | 1201, 1184 -> 1180, 1213 |
 
 No steady difference in either. **The times of these four runs are not used**: another program (a Blender render) may have used the
-graphics chip meanwhile, and one build's own time per frame ranged from 6 to 14 ms in one scenario. Clean runs are owed.
+graphics chip meanwhile, and one build's own time per frame ranged from 6 to 14 ms in one scenario. Clean runs are owed:
+on 2026-12-25 from about 17:10 to 18:48 one run got started, Blender came back during it, and it was thrown away too.
