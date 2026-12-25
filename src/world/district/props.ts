@@ -31,6 +31,9 @@ export interface Prop {
   v: number;
 }
 
+/** How far left of the carriageway's centre line the kerbside parking of Main Bazaar begins, metres (its cars are up to 1.8 m wide); null away from it. */
+export const bazaarRow = (x: number, z: number): number | null => (stationOf(x, z).d < 0.5 ? HALF - 1.02 - 0.9 : null);
+
 /** Paint of Main Bazaar's parked cars (by `v >>> 4`). */
 export const CAR_PAINT = [0xf2f2f0, 0xdcdddf, 0xa9adb2, 0x2a2c30, 0xf2f2f0, 0x8f1f1c, 0x24457a, 0xc9c9c6, 0x5d6166, 0xe9e6dc, 0x7a1d24, 0x3a6f8f];
 
