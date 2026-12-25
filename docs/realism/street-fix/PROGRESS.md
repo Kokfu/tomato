@@ -851,6 +851,22 @@ Started from f8c4e68a (`night/city-realism-2` after the merge of R4-1 to R4-3). 
 - **Phone run owed** (next folder number 27): routes G and K for the parked cars and the airport, plus a route through Song Thian
   Cheok and the south for this item. Only phone-size pictures on the PC were taken, and only for the ground and the airport.
 
+## R4-6. Trees (`rainvary`, `palmfronds`, `citytrees`; 2026-12-25)
+
+Three steps, a flag and a commit each; everything is in `trees4/NOTES.md`, with pictures. Places and measured heights are unchanged.
+
+| Step | What | Blind verdict High, desktop / Low, phone size (on : off : same) | Graphics time, Low / High |
+|---|---|---|---|
+| `rainvary` | sixteen shapes of rain tree instead of one | 6 : 4 : 6 / 6 : 1 : 6 (first tuning 1 : 9 : 6, retuned) | -1.3 % / +1.1 % (noise) |
+| `palmfronds` | palm fronds with cut-out leaflets | 12 : 0 : 0 / 12 : 0 : 0 | +1.6 % / +4.1 % with twenty fronds; the final sixteen not measured yet |
+| `citytrees` | the old town's trees from the city's kit | 12 : 0 : 0 / 12 : 0 : 0 | not measured yet |
+
+Triangles: at most +10.3 % in a chunk (1_-1 on Low); two meshes more in that chunk on High, flat elsewhere. **Phone run owed.**
+New tools: `tools/dev/street-fix/tree-gpu.mts` (graphics time, old and new side by side), `shimmer.mts` (flicker in motion),
+`tree-sample.mts` (cameras by lot).
+**Flicker:** on Low the palms jump 6 to 34 % more than the solid strips while the view turns; on High no worse.
+**Verification:** typecheck; unit tests 1081 of 1081; production build; e2e 22 of 22 (the same specs as R4-4). Not run: the full suite, `gps`, `opmode`.
+
 ## Round 4: state and flags awaiting the owner's approval
 
 | Flag | Default | State |
@@ -860,10 +876,13 @@ Started from f8c4e68a (`night/city-realism-2` after the merge of R4-1 to R4-3). 
 | `groundfix` | on | blind 7 : 1 : 6; shading only; phone run owed |
 | `railings` | on | blind 6 : 1 : 3, mostly low confidence; phone run owed |
 | `aprons` | on | blind 9 : 1 : 2, mostly low confidence; phone run owed |
+| `rainvary` | on | blind 6 : 4 : 6 and 6 : 1 : 6 after a retune, mild; phone run owed |
+| `palmfronds` | on | blind 12 : 0 and 12 : 0; phone run owed |
+| `citytrees` | on | blind 12 : 0 and 12 : 0; phone run owed |
 | `verges` | off | two tries, not preferred |
 | `springfix` | on | blind 8 : 0 : 8, budgets met; phone A/B: no measurable change (`perf-phone-24/`) |
 | `sarafix` | on | blind 16 : 0 : 4, budgets met (at most +5.2 % in a chunk); phone A/B: no measurable change (`perf-phone-25/`) |
 
 Commits (local, not pushed, not merged): ba3feb38 merge, cf233ffe `carfix` off, 271a183d tools read `K3D_CHANNEL`,
 a48d9cca `springfix`, 4cb2064c `sarafix`. 2d31991e `carfix` v2, 731f479a merge of
-`night/city-realism-2`. Priority 4 is done (R4-4). Next in order: 5 signs (another chat, `claude/street-signs`); 6 trees; 7 and 8 the places, not started.
+`night/city-realism-2`. Priority 4 is done (R4-4). Next in order: 5 signs (another chat, `claude/street-signs`); 6 trees is done (R4-6); 7 and 8 the places, not started.

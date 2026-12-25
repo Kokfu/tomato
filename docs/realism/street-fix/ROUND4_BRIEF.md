@@ -97,7 +97,8 @@ runs 24 and 25 were left alone (no desktop work while they ran).
 4. Ground, verges, aprons: done, see "Done" 2e.
 5. **Shop signs, second pass inside `signs`:** lettering, board heights, blade signs, lit boxes at night, terrace rows,
    mall signs as lit boxes; blind against today's `signs`, day and night.
-6. **Trees:** rain tree shape variety, real palm fronds, leaf cards on district trees; measure every step on the phone.
+6. ~~**Trees:** rain tree shape variety, real palm fronds, leaf cards on district trees~~ done 2026-12-25 (`trees4/NOTES.md`);
+   **the phone run is owed** (next free number: 27).
 7. **Hand-built places' leftovers** under `streetfix`, each with its own `?<place>fix=0`: Padungan east, the temples,
    Main Bazaar, the Padang, Tunku Abdul Rahman, the smaller rows (`padungan-east/GAPS.md`, `temples/GAPS.md`).
 8. **Places never checked against photographs**, only if the round allows.
