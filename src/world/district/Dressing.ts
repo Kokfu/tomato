@@ -16,6 +16,7 @@ import { lightPool } from '../StreetFurniture.ts';
 import { LIGHT_KIND } from '../nightRain.ts';
 import type { BuildContext } from '../ChunkManager.ts';
 import { PROP, chunkProps, medianRuns, stationOfChunk } from './props.ts';
+import { cityTreesEnabled } from './cityTrees.ts';
 import type { Prop } from './props.ts';
 import { MB_CARRIAGEWAY, MB_NORTH, inDistrict, lineLength, pointAt } from './mainBazaar.ts';
 
@@ -268,7 +269,7 @@ export function buildDressing(data: ChunkData, ctx: BuildContext): THREE.Object3
     return [m];
   }
   const solid = new GeoBuf(), leaf = new GeoBuf(), glow = new GeoBuf(), pools = new GeoBuf();
-  const low = ctx.quality.name === 'low';
+  const low = ctx.quality.name === 'low', kitTrees = cityTreesEnabled(); // (round 4: the trees are VegetationBuilder's then)
   const inside = (x: number, z: number) => x >= 0 && x < CHUNK_SIZE && z >= 0 && z < CHUNK_SIZE;
   const white = new THREE.Color(0xffffff);
 
@@ -285,7 +286,7 @@ export function buildDressing(data: ChunkData, ctx: BuildContext): THREE.Object3
   // Individually mapped trees (OpenStreetMap natural=tree) inside the district: real positions.
   for (let i = 0; i < data.trees.length; i += 2) {
     const lx = data.trees[i] / QUANT, lz = data.trees[i + 1] / QUANT;
-    if (inDistrict(ox + lx, oz + lz)) rainTree(solid, leaf, lx, H(lx, lz), lz, (data.trees[i] * 31 + data.trees[i + 1]) >>> 0);
+    if (!kitTrees && inDistrict(ox + lx, oz + lz)) rainTree(solid, leaf, lx, H(lx, lz), lz, (data.trees[i] * 31 + data.trees[i + 1]) >>> 0);
   }
   function drawProp(p: Prop): void {
     const lx = p.x - ox, lz = p.z - oz, y = p.kind === PROP.boat ? WATER_LEVEL + 0.05 : H(lx, lz);
@@ -305,10 +306,10 @@ export function buildDressing(data: ChunkData, ctx: BuildContext): THREE.Object3
     const f = new Fr(solid, lx, y, lz, p.tx, p.tz);
     switch (p.kind) {
       case PROP.car: car(f, p.v); break;
-      case PROP.rainTree: rainTree(solid, leaf, lx, y, lz, p.v); break;
+      case PROP.rainTree: if (!kitTrees) rainTree(solid, leaf, lx, y, lz, p.v); break;
       case PROP.boat: boat(f, p.v); break;
       case PROP.kapcai: kapcai(f, p.v); break;
-      case PROP.palm: palm(f, p.v); break;
+      case PROP.palm: if (!kitTrees) palm(f, p.v); break;
       case PROP.bin:
         f.cyl(0, 0, 0, 0.82, 0.22, 0.26, 8, c.setRGB(0.07, 0.22, 0.13), false);
         f.cyl(0, 0, 0.82, 0.9, 0.28, 0.24, 8, c.setRGB(0.05, 0.09, 0.07));

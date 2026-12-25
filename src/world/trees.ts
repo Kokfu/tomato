@@ -396,11 +396,12 @@ export function treeKit(): TreeKit {
   const royalTrunk = build([tube([[0, 0, 0], [0, 0.035, 0], [0, 0.34, 0], [0, 0.72, 0], [0, 1, 0]], [0.37, 0.29, 0.32, 0.26, 0.2], 6, (i) => grey([0.6, 0.88, 1, 1, 1.04][i]))]);
   const SHAFT = 0.4, shaftGreen = [1.25, 1.42, 0.86];
   const royal: Part[] = [tube([[0, 0, 0], [0, SHAFT * 0.5, 0], [0, SHAFT, 0]], [0.066, 0.072, 0.04], 5, () => shaftGreen)];
-  for (let i = 0; feather && i < 20; i++) {
-    // round 4 (`palmfronds`): twenty feathers of four pieces for seventeen strips of five; the same triangles, less four
-    const tier = i < 9 ? 0 : i < 16 ? 1 : 2, a = (i * 2.399963) % (Math.PI * 2), j = Math.sin(i * 5.1);
+  for (let i = 0; feather && i < 16; i++) {
+    // round 4 (`palmfronds`): sixteen feathers of four pieces for seventeen strips of five. (twenty looked no fuller and
+    // cost High 6 to 9 % of a frame's graphics time on the avenues: feathers overlap, and each pixel is tested)
+    const tier = i < 7 ? 0 : i < 13 ? 1 : 2, a = (i * 2.399963) % (Math.PI * 2), j = Math.sin(i * 5.1);
     const rise = [0.2, 0.52, 0.8][tier] + 0.06 * j, droop = [1.0, 0.62, 0.2][tier] + 0.1 * j, len = [1, 0.97, 0.7][tier];
-    royal.push(foldedFrond(a, 4, (t) => [len * Math.sin(t * 1.5) * 0.98, rise * Math.sin(t * 2.3) - droop * t * t], (t) => plume(t) * 0.92,
+    royal.push(foldedFrond(a, 4, (t) => [len * Math.sin(t * 1.5) * 0.98, rise * Math.sin(t * 2.3) - droop * t * t], (t) => plume(t) * 0.95,
       [0, SHAFT, 0], tier === 0 ? leafTone(0.9, 0.05) : tier === 1 ? leafTone(1, 0.3) : leafTone(0.7, 1), 0.6, true));
   }
   for (let i = 0; !feather && i < 17; i++) {

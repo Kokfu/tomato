@@ -63,6 +63,8 @@ export interface Flags {
   readonly leaves: boolean;
   /** Street fix round 4, trees: sixteen rain tree shapes instead of one (src/world/rainShapes.ts). */
   readonly rainvary: boolean;
+  /** Street fix round 4, trees: the old town's rain trees and promenade palms from the city's tree kit (src/world/district/cityTrees.ts). */
+  readonly citytrees: boolean;
   /** Street fix round 4, trees: palm fronds with cut-out leaflets instead of solid strips (src/world/leaves.ts, trees.ts). */
   readonly palmfronds: boolean;
   /** N3-M4: walkers make way for the player's vehicle, run from a speeding one and look round at its horn (src/life/dodge.ts). */
@@ -123,7 +125,7 @@ export interface Flags {
 export const ECON_SYSTEMS = ['services', 'hire', 'fuel', 'workshops', 'paint', 'ride', 'rating', 'hotspots', 'express', 'cargo', 'dealer', 'home', 'airportJobs', 'sentral', 'courier', 'photo', 'tour', 'trials', 'events', 'durian', 'fines', 'ferry', 'clothes', 'regulars', 'rental', 'freight'] as const;
 
 /** Flags that ?lab=1 switches on. Add a name here only when the owner approves it for the preview. */
-export const LAB_FLAGS = ['v9', 'ux1', 'c1', 'char', 'm5', 'life', 'm7', 'roads', 'signals', 'inferredSignals', 'icons', 'places', 'nightlight', 'malls', 'saradise', 'airport', 'airportfix', 'carfix', 'springfix', 'sarafix', 'heights', 'canopy', 'realmap', 'streetfix', 'shoprows', 'bwkerb', 'signs', 'signs2', 'verges', 'medians', 'aprons', 'kampung', 'groundfix', 'railings', 'trees', 'leaves', 'rainvary', 'palmfronds', 'dodge', 'kerbbump', 'campull', 'people', 'busyroads', 'jobpeople', 'econ', ...ECON_SYSTEMS] as const;
+export const LAB_FLAGS = ['v9', 'ux1', 'c1', 'char', 'm5', 'life', 'm7', 'roads', 'signals', 'inferredSignals', 'icons', 'places', 'nightlight', 'malls', 'saradise', 'airport', 'airportfix', 'carfix', 'springfix', 'sarafix', 'heights', 'canopy', 'realmap', 'streetfix', 'shoprows', 'bwkerb', 'signs', 'signs2', 'verges', 'medians', 'aprons', 'kampung', 'groundfix', 'railings', 'trees', 'leaves', 'rainvary', 'palmfronds', 'citytrees', 'dodge', 'kerbbump', 'campull', 'people', 'busyroads', 'jobpeople', 'econ', ...ECON_SYSTEMS] as const;
 
 /** Pure: parse a query string such as "?v9=0". `defaultOn` is what a flag without a parameter means. */
 export function parseFlags(search: string, defaultOn = true): Flags {
@@ -177,6 +179,7 @@ export function parseFlags(search: string, defaultOn = true): Flags {
     railings: resolve('railings'),
     trees: resolve('trees'), // street fix round 2: crown colours and shading, irregular crowns, roots and limbs, royal palms, wind (docs/realism/street-fix/trees)
     leaves: resolve('leaves'), // leaf cards: near rain-tree and round crowns break up into leaves against the sky (docs/realism/street-fix/leaves)
+    citytrees: resolve('citytrees'), // street fix round 4: the old town's trees with leaves (docs/realism/street-fix/trees4/NOTES.md)
     palmfronds: resolve('palmfronds'), // street fix round 4: feathered palm fronds (docs/realism/street-fix/trees4/NOTES.md)
     rainvary: resolve('rainvary'), // street fix round 4: rain trees of many shapes (docs/realism/street-fix/trees4/NOTES.md)
     dodge: resolve('dodge'),

@@ -27,6 +27,7 @@ import { ROYAL_CLEAR, royalPalmSites } from './royalPalms.ts';
 import { chunkInPadang, padangRainTrees, pmEnabled } from './district/padang.ts';
 import { chunkInEast, peEnabled, peOnMedian, peRainTrees, peTrees } from './district/padunganEast.ts';
 import { taPalms } from './district/tunkuAbdulRahman.ts';
+import { CITY_DIP, cityTrees } from './district/cityTrees.ts';
 import { SPRING_FRONT_TREE, springFrontTrees } from './district/springFront.ts';
 
 /** Tree forms (N1-M2). Species are not mapped anywhere: the mix stands in for Kuching's planting (inferred appearance). */
@@ -37,9 +38,9 @@ export const tallCrown = (t: TreeSite): boolean => ((t.a * 31.7) % 1) < (t.kind 
  * One tree: chunk-local metres, form, and two random numbers in [0, 1) for its size and colour. A tree from the canopy
  * height map (R2) also has its measured height `top` and the factor `wide` its crown is widened by where trees were
  * thinned, and `wood` where it stands among others: 0 by a road to 1 well away from one; without `top` the size is
- * invented from `a` and `b`.
+ * invented from `a` and `b`. `dip`: how far its foot is set into the ground, where the paving round it is uneven.
  */
-export interface TreeSite { x: number; z: number; kind: number; a: number; b: number; top?: number; wide?: number; wood?: number }
+export interface TreeSite { x: number; z: number; kind: number; a: number; b: number; top?: number; wide?: number; wood?: number; dip?: number }
 
 /** R2: the share of a chunk's canopy crowns each preset draws near the camera (a prefix of the evenly ordered list). */
 export const CANOPY_SHARE = { low: 0.4, medium: 0.7, high: 1 } as const;
@@ -373,6 +374,13 @@ export function treeSites(data: ChunkData, ctx: BuildContext, far = false): Tree
     out.length = 0; out.push(...kept);
     for (const p of royal) out.push({ x: p.x, z: p.z, kind: TREE.royal, a: hash(p.s * 7 + 3, 41), b: hash(p.s * 5 + 1, 23) });
   }
+  // Street fix round 4 (`citytrees`): the old town's rain trees and promenade palms, drawn by Dressing.ts before.
+  // (sizes through measure(): a palm without `top` stands 6 + 5.5 a metres with fronds of 2.6 + 1.1 b)
+  if (!far) for (const t of cityTrees(data)) {
+    const wx = Math.round((ox + t.x) * 10), wz = Math.round((oz + t.z) * 10), b = hash(wz + 17, wx - 5), dip = CITY_DIP, top = t.top + dip;
+    if (t.palm) out.push({ x: t.x, z: t.z, kind: TREE.palm, dip, a: (top - 6) / 5.5, b: (t.r - 2.6) / 1.1 + (b - 0.5) * 0.5 });
+    else out.push({ x: t.x, z: t.z, kind: TREE.rain, dip, a: hash(wx, wz), b, top, wide: t.r / (crownRadius(top) * CANOPY_DRAWN * (0.8 + b * 0.35) * 1.25) });
+  }
   if (airportEnabled()) { const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE; return out.filter((t) => !onAirfield(ox + t.x, oz + t.z)); }
   return out;
 }
@@ -595,7 +603,7 @@ export function buildVegetation(data: ChunkData, ctx: BuildContext): THREE.Objec
     const add = (geo: THREE.BufferGeometry, x: number, y: number, z: number, sx: number, sy: number, sz: number, colour: THREE.Color) =>
       parts.push({ geo, matrix: new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(sx, sy, sz)), colour });
     for (const t of sites) {
-      const { h, r, ry, cy, girth } = measure(t), y = ctx.height.sample(ox + t.x, oz + t.z), leaf = crownColour(t, new THREE.Color(), toneAt(t));
+      const { h, r, ry, cy, girth } = measure(t), y = ctx.height.sample(ox + t.x, oz + t.z) - (t.dip ?? 0), leaf = crownColour(t, new THREE.Color(), toneAt(t));
       q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, t.a * 6.283);
       if (t.kind === TREE.rain) {
         // (round 4 `rainvary`: one of the bent shapes)
@@ -633,7 +641,7 @@ export function buildVegetation(data: ChunkData, ctx: BuildContext): THREE.Objec
   const ox = data.cx * CHUNK_SIZE, oz = data.cz * CHUNK_SIZE;
   let it = 0, ip = 0, ir = 0, ic = 0, itc = 0, iy = 0;
   for (const t of sites) {
-    const { h, r, ry, cy, girth } = measure(t), y = ctx.height.sample(ox + t.x, oz + t.z);
+    const { h, r, ry, cy, girth } = measure(t), y = ctx.height.sample(ox + t.x, oz + t.z) - (t.dip ?? 0);
     q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, t.a * 6.283);
     if (t.kind === TREE.rain) {
       m.compose(p.set(t.x, y, t.z), q, s.set(r, h, r));

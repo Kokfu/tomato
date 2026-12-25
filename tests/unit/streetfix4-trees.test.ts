@@ -1,5 +1,5 @@
 // Street fix round 4, item 6, trees (docs/realism/street-fix/trees4/NOTES.md): the rain tree's shapes (`rainvary`), palm
-// fronds with leaflets (`palmfronds`)
+// fronds with leaflets (`palmfronds`), the old town's trees from the city's kit (`citytrees`)
 // (node --test).
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -7,11 +7,16 @@ import * as THREE from 'three';
 import { parseFlags } from '../../src/flags.ts';
 import { setTrees, treeKit } from '../../src/world/trees.ts';
 import { FROND, leafMaterial, palmFrondsEnabled, setLeaves, setPalmFronds } from '../../src/world/leaves.ts';
-import { bakeTrees } from '../../src/world/VegetationBuilder.ts';
+import { readFileSync } from 'node:fs';
+import { CITY_DIP, cityTrees, cityTreesEnabled, setCityTrees } from '../../src/world/district/cityTrees.ts';
+import { setM5 } from '../../src/world/district/m5.ts';
+import { PROP, chunkProps, propObstacles } from '../../src/world/district/props.ts';
+import type { ChunkData } from '../../src/world/types.ts';
+import { TREE, bakeTrees, measure, treeSites, treeTop } from '../../src/world/VegetationBuilder.ts';
 import type { BuildContext } from '../../src/world/ChunkManager.ts';
 import { RAIN_CLUMP, RAIN_GLSL, RAIN_REACH, RAIN_SHAPES, rainBend, rainDropped, rainShapeOf, rainVaryEnabled, setRainVary } from '../../src/world/rainShapes.ts';
 
-const reset = (): void => { setTrees(null); setLeaves(null); setRainVary(null); setPalmFronds(null); };
+const reset = (): void => { setTrees(null); setLeaves(null); setRainVary(null); setPalmFronds(null); setCityTrees(null); setM5(null); };
 const kit = (vary: boolean) => { setTrees(true); setLeaves(true); setRainVary(vary); try { return treeKit(); } finally { reset(); } };
 const tris = (g: THREE.BufferGeometry): number => g.index!.count / 3;
 
@@ -122,4 +127,40 @@ test('palmfronds: the shader cuts leaflets only on fronds, and the patch is not 
   assert.ok(on.v.includes('k3frond') && on.f.includes('if (vLeaf.z > 1.5) {') && on.f.includes(`vLeaf.x * ${FROND.leaflets.toFixed(1)}`));
   assert.ok(!off.v.includes('k3frond') && !off.f.includes('1.5) {'));
   assert.equal((on.f.match(/vec4 k3leaf/g) ?? []).length, 1, 'declared once');
+});
+
+const chunk = (key: string): ChunkData => JSON.parse(readFileSync(`public/data/kuching/chunks/${key}.json`, 'utf8')) as ChunkData;
+const ctx = { quality: { name: 'low', treeDensity: 0.35 }, collision: { insideStructure: () => false, insideBuilding: () => false, inWater: () => false }, height: { sample: () => 0 } } as unknown as BuildContext;
+
+test('citytrees: its own flag, and nothing without the leaf cards', () => {
+  assert.equal(parseFlags('').citytrees, true);
+  assert.equal(parseFlags('?citytrees=0').citytrees, false);
+  assert.equal(cityTreesEnabled(), false, 'no location under node');
+  try { setCityTrees(true); setTrees(true); assert.equal(cityTreesEnabled(), false); assert.deepEqual(cityTrees(chunk('0_-1')), []); setLeaves(true); assert.equal(cityTreesEnabled(), true); } finally { reset(); }
+});
+
+test('citytrees: every rain tree and palm of the old town stands where it stood, as tall as it was; its footing stays', () => {
+  try {
+    setTrees(true); setLeaves(true); setM5(true);
+    let rain = 0, palms = 0;
+    for (const key of ['0_-1', '1_-1', '1_0']) {
+      const data = chunk(key);
+      setCityTrees(false); const before = treeSites(data, ctx), feet = JSON.stringify(propObstacles(data));
+      setCityTrees(true); const all = treeSites(data, ctx), mine = all.slice(before.length), trees = cityTrees(data);
+      assert.deepEqual(all.slice(0, before.length), before, 'the other trees do not change');
+      assert.equal(JSON.stringify(propObstacles(data)), feet);
+      assert.equal(mine.length, trees.length);
+      const props = chunkProps(data).filter((p) => p.kind === PROP.rainTree || p.kind === PROP.palm);
+      props.forEach((p, i) => { assert.ok(Math.hypot(p.x - data.cx * 256 - mine[i].x, p.z - data.cz * 256 - mine[i].z) < 1e-6); });
+      mine.forEach((t, i) => {
+        const m = measure(t); assert.equal(t.dip, CITY_DIP);
+        if (t.kind === TREE.palm) { palms++; assert.ok(Math.abs(m.h - CITY_DIP - trees[i].top) < 1e-6 && m.r > 2.9 && m.r < 3.7, 'stem height kept, fronds of about 3.3 m'); return; }
+        rain++; assert.equal(t.kind, TREE.rain);
+        assert.ok(Math.abs(treeTop(t) - CITY_DIP - trees[i].top) < 1e-6 && trees[i].top >= 8.5 && trees[i].top <= 11.5);
+        assert.ok(Math.abs(m.r - trees[i].r) < 1e-6);
+      });
+      assert.equal(treeSites(data, ctx, true).length, (setCityTrees(false), treeSites(data, ctx, true).length), 'the far chunk is as before');
+    }
+    assert.ok(rain >= 30 && palms >= 20, `${rain} rain trees, ${palms} palms`);
+  } finally { reset(); }
 });
