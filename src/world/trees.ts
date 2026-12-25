@@ -19,6 +19,7 @@
 import * as THREE from 'three';
 import { getFlags } from '../flags.ts';
 import { LEAF_CELLS, LEAF_CORE, LEAF_TILE_REPEAT, leavesEnabled, rng } from './leaves.ts';
+import { RAIN_BEND, RAIN_CLUMP, RAIN_SHAPES, bentGeometry, rainSphere, rainVaryEnabled } from './rainShapes.ts';
 
 let override: boolean | null = null;
 /** Explicit override (tests, tools). Pass null to follow the URL again. */
@@ -30,6 +31,8 @@ export interface TreeKit {
   palmTrunk: THREE.BufferGeometry; fronds: THREE.BufferGeometry;
   rainWood: THREE.BufferGeometry; rainCrown: THREE.BufferGeometry;
   royalTrunk: THREE.BufferGeometry; royalFronds: THREE.BufferGeometry;
+  /** Rain tree shapes (rainShapes.ts), for the Low bake: shape k's wood and crown, built when first asked for. */
+  rainShape?: (k: number) => { wood: THREE.BufferGeometry; crown: THREE.BufferGeometry };
 }
 
 /**
@@ -43,7 +46,7 @@ const MIN_UP = 0.3;
 
 /** A shape's vertices; `uv` and `leaf` only on a leaf crown (leaves.ts: atlas place, and pivot / card flag; here the
  * pivot itself, in the geometry the offset to it). */
-interface Part { pos: number[]; nor: number[]; col: number[]; idx: number[]; uv?: number[]; leaf?: number[] }
+interface Part { pos: number[]; nor: number[]; col: number[]; idx: number[]; uv?: number[]; leaf?: number[]; lobe?: number[] }
 const part = (): Part => ({ pos: [], nor: [], col: [], idx: [] });
 function build(parts: Part[]): THREE.BufferGeometry {
   const pos: number[] = [], nor: number[] = [], col: number[] = [], idx: number[] = [], uv: number[] = [], leaf: number[] = [];
@@ -63,6 +66,8 @@ function build(parts: Part[]): THREE.BufferGeometry {
   g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
   g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
   if (cards) { g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setAttribute('leaf', new THREE.Float32BufferAttribute(leaf, 4)); }
+  // (which lobe each vertex belongs to, -1 none: only the rain tree's shapes ask, and it is taken off again)
+  if (parts.some((p) => p.lobe)) g.userData.lobe = parts.flatMap((p) => p.lobe ?? new Array<number>(p.pos.length / 3).fill(-1));
   g.setIndex(idx);
   return g;
 }
@@ -164,7 +169,7 @@ function crownOf(s: CrownSpec): THREE.BufferGeometry {
     const c = mix3(COOL, WARM, t), shade = (1 - 0.16 * inner) * (card ? 1.02 : 1);
     return [c[0] * shade, c[1] * shade, c[2] * shade, n.x, n.y, n.z];
   };
-  if (cs) { out.uv = []; out.leaf = []; }
+  if (cs) { out.uv = []; out.leaf = []; out.lobe = []; }
   s.lobes.forEach(([lx, ly, lz, r0, sy], k) => {
     const r = r0 * core;
     const base = out.pos.length / 3, away = Math.hypot(lx, lz);
@@ -191,7 +196,7 @@ function crownOf(s: CrownSpec): THREE.BufferGeometry {
       }
     }
     for (const i of faces) out.idx.push(base + i);
-    if (cs) addCards(out, cs, lx, ly, lz, r0, sy, k, away, shadeAt);
+    if (cs) { addCards(out, cs, lx, ly, lz, r0, sy, k, away, shadeAt); while (out.lobe!.length < out.pos.length / 3) out.lobe!.push(k); }
   });
   return build([out]);
 }
@@ -309,10 +314,10 @@ function frond(azimuth: number, segs: number, shape: (t: number) => [number, num
   return out;
 }
 
-const kits = new Map<boolean, TreeKit>();
+const kits = new Map<string, TreeKit>();
 /** The shared tree shapes of the `trees` flag (built once; with leaf cards when `leaves` is on). */
 export function treeKit(): TreeKit {
-  const leaves = leavesEnabled(), known = kits.get(leaves);
+  const leaves = leavesEnabled(), vary = rainVaryEnabled(), key = `${leaves},${vary}`, known = kits.get(key);
   if (known) return known;
   // Leaf cards (leaves.ts): about twenty on a round crown, five to seven on each of a rain tree's eleven clumps
   const roundCards: CardSpec | undefined = leaves ? { perR: 7, place: 0.84, half: 0.48, aspect: 0.8, cells: LEAF_CELLS.round, tile: LEAF_TILE_REPEAT.round, low: -0.5, seed: 1 } : undefined;
@@ -366,6 +371,15 @@ export function treeKit(): TreeKit {
     const mx = ex * 0.42 - ez * kink * 1.6, mz = ez * 0.42 + ex * kink * 1.6, my = y0 + (ey - y0) * 0.7;
     wood.push(tube([[0, y0, 0], [mx, my, mz], [ex, ey, ez]], [0.034, 0.022, 0.009], 4, () => grey(1)));
   });
+  if (vary) {
+    // round 4: a side branch from the nearest limb's elbow to each clump that no limb ends in; it goes with its clump
+    const elbow = (i: number): number[] => { const [[px, , pz], kink] = reach[i], y0 = 0.3 + 0.025 * (i % 3); return [px * 0.87 * 0.42 - pz * 0.87 * kink * 1.6, y0 + (reach[i][0][1] + 0.012 - y0) * 0.7, pz * 0.87 * 0.42 + px * 0.87 * kink * 1.6]; };
+    for (const [pad, limb] of [[5, 1], [7, 4], [10, 3], [3, 3]]) {
+      const [px, py, pz] = pads[pad], t = tube([elbow(limb), [px * 0.85, py + 0.01, pz * 0.85]], [0.017, 0.007], 4, () => grey(1));
+      t.lobe = new Array<number>(t.pos.length / 3).fill(pad);
+      wood.push(t);
+    }
+  }
   const rainWood = build(wood);
   // --- royal palm: a stout pale stem, swollen below the middle; a smooth green crownshaft; a full, drooping head ---
   const royalTrunk = build([tube([[0, 0, 0], [0, 0.035, 0], [0, 0.34, 0], [0, 0.72, 0], [0, 1, 0]], [0.37, 0.29, 0.32, 0.26, 0.2], 6, (i) => grey([0.6, 0.88, 1, 1, 1.04][i]))]);
@@ -379,8 +393,20 @@ export function treeKit(): TreeKit {
       [0, SHAFT, 0], tier === 0 ? leafTone(0.9, 0.05) : tier === 1 ? leafTone(1, 0.3) : leafTone(0.7, 1), 0.75));
   }
   const royalFronds = build(royal);
-  const kit = { trunk, crown, crownTall, palmTrunk, fronds, rainWood, rainCrown, royalTrunk, royalFronds };
-  kits.set(leaves, kit);
+  const kit: TreeKit = { trunk, crown, crownTall, palmTrunk, fronds, rainWood, rainCrown, royalTrunk, royalFronds };
+  if (vary) {
+    // the wood is drawn with the crowns' ambient-occlusion material, which reads `leaf`: it carries it, at rest
+    const nw = rainWood.getAttribute('position').count, lobe = rainCrown.userData.lobe as number[];
+    rainWood.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array(nw * 2), 2));
+    rainWood.setAttribute('leaf', new THREE.Float32BufferAttribute(new Float32Array(nw * 4), 4));
+    rainWood.setAttribute('k3rain', new THREE.Float32BufferAttribute((rainWood.userData.lobe as number[]).map((l) => RAIN_CLUMP[l] ?? RAIN_BEND), 1));
+    rainCrown.setAttribute('k3rain', new THREE.Float32BufferAttribute(lobe.map((l) => RAIN_CLUMP[l] ?? RAIN_BEND), 1));
+    rainSphere(rainWood); rainSphere(rainCrown);
+    const bent: { wood: THREE.BufferGeometry; crown: THREE.BufferGeometry }[] = new Array(RAIN_SHAPES);
+    kit.rainShape = (k) => (bent[k] ??= { wood: bentGeometry(rainWood, k), crown: bentGeometry(rainCrown, k) });
+  }
+  for (const g of [crown, crownTall, rainCrown, rainWood]) delete g.userData.lobe;
+  kits.set(key, kit);
   return kit;
 }
 /** Height of the royal palm's crownshaft and head above the stem's top, in frond lengths. */

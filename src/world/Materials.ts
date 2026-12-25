@@ -8,7 +8,8 @@ import { ENV, ENV_PARS } from './env.ts';
 import { getFlags } from '../flags.ts';
 import { NL, ROOF, WET_PARS, fadeInHaze, litAtNight, markNoRoof, nightLightEnabled, wetGround } from './nightRain.ts';
 import { treesEnabled } from './trees.ts';
-import { LEAF, leafDepthMaterial, leafMaterial, leafTexture, leavesEnabled } from './leaves.ts';
+import { LEAF, bentWood, leafDepthMaterial, leafMaterial, leafTexture, leavesEnabled } from './leaves.ts';
+import { rainVaryEnabled } from './rainShapes.ts';
 import { signAtlas } from './arch/SignAtlas.ts';
 import { flatGroundTextures, GROUND_MEAN } from './GroundTextures.ts';
 import type { GroundTextures } from './GroundTextures.ts';
@@ -614,6 +615,7 @@ export class Materials {
       leafMaterial(this.crown, 'k3d-crown-leaf', true);
       leafMaterial(this.treeBake, 'k3d-treebake-leaf', false);
       this.crown.userData.k3LeafDepth = leafDepthMaterial();
+      if (rainVaryEnabled()) bentWood(this.trunk, 'k3d-trunk-bent'); // street fix round 4: a rain tree's limbs follow its crown
     }
     this.water = new THREE.ShaderMaterial({
       vertexShader: WATER_VERT,

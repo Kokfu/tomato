@@ -20,7 +20,9 @@ import { v5Exclusion } from '../v5/geo.ts';
 import { canopyEnabled, canopyUnseen, crownRadius, decodeCanopy } from './canopy.ts';
 import { treeTone } from './landcover.ts';
 import { ROYAL_HEAD, treeKit, treesEnabled } from './trees.ts';
+import type { TreeKit } from './trees.ts';
 import { halfAttribute, leavesEnabled } from './leaves.ts';
+import { rainShapeOf } from './rainShapes.ts';
 import { ROYAL_CLEAR, royalPalmSites } from './royalPalms.ts';
 import { chunkInPadang, padangRainTrees, pmEnabled } from './district/padang.ts';
 import { chunkInEast, peEnabled, peOnMedian, peRainTrees, peTrees } from './district/padunganEast.ts';
@@ -509,7 +511,7 @@ const BARK = new THREE.Color(0x9a8468);
 /** The royal palm's pale grey stem (baked trees). */
 const ROYAL_BARK = new THREE.Color(0xb6b3ab);
 /** The tree shapes in use: the `trees` kit (trees.ts), or the kit before it with its one crown and its one palm. */
-function kitNow(): Kit & { crownTall: THREE.BufferGeometry; royalTrunk: THREE.BufferGeometry; royalFronds: THREE.BufferGeometry } {
+function kitNow(): Kit & { crownTall: THREE.BufferGeometry; royalTrunk: THREE.BufferGeometry; royalFronds: THREE.BufferGeometry; rainShape?: TreeKit['rainShape'] } {
   if (treesEnabled()) return treeKit();
   const k = shared();
   return { ...k, crownTall: k.crown, royalTrunk: k.palmTrunk, royalFronds: k.fronds };
@@ -596,8 +598,10 @@ export function buildVegetation(data: ChunkData, ctx: BuildContext): THREE.Objec
       const { h, r, ry, cy, girth } = measure(t), y = ctx.height.sample(ox + t.x, oz + t.z), leaf = crownColour(t, new THREE.Color(), toneAt(t));
       q.setFromAxisAngle(THREE.Object3D.DEFAULT_UP, t.a * 6.283);
       if (t.kind === TREE.rain) {
-        add(k.rainWood, t.x, y, t.z, r, h, r, BARK.clone().multiplyScalar(0.55));
-        add(k.rainCrown, t.x, y, t.z, r, h, r, leaf);
+        // (round 4 `rainvary`: one of the bent shapes)
+        const own = k.rainShape?.(rainShapeOf(t.a));
+        add(own?.wood ?? k.rainWood, t.x, y, t.z, r, h, r, BARK.clone().multiplyScalar(0.55));
+        add(own?.crown ?? k.rainCrown, t.x, y, t.z, r, h, r, leaf);
       } else if (t.kind === TREE.palm) {
         add(k.palmTrunk, t.x, y, t.z, 1, h, 1, BARK);
         add(k.fronds, t.x, y + h, t.z, r, r, r, leaf);

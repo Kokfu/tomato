@@ -149,7 +149,8 @@ export class V5Pipeline {
         gv.overrideVisibility = () => {
           leafList.length = 0;
           // (only what is drawn: a leaf crown in a hidden chunk stays hidden)
-          scene.traverseVisible((o) => { const m = (o as THREE.Mesh).material; if (m && !Array.isArray(m) && m.userData.k3LeafDepth) leafList.push(o); });
+          // (and a rain tree's wood, which the vertex shader bends with its crown: rainShapes.ts)
+          scene.traverseVisible((o) => { const m = (o as THREE.Mesh).material; if (m && !Array.isArray(m) && (m.userData.k3LeafDepth || (o as THREE.Mesh).geometry.attributes.k3rain)) leafList.push(o); });
           hideAo();
           for (const o of leafList) o.visible = false; // (restoreVisibility shows them again)
         };

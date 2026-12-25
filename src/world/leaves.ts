@@ -17,6 +17,7 @@
 import * as THREE from 'three';
 import { getFlags } from '../flags.ts';
 import { treesEnabled } from './trees.ts';
+import { RAIN_GLSL, RAIN_WOOD_VERT, rainVaryEnabled } from './rainShapes.ts';
 
 let override: boolean | null = null;
 /** Explicit override (tests, tools). Pass null to follow the URL again. */
@@ -278,8 +279,27 @@ const fragTest = (backCore: boolean, edgeOn: boolean): string => /* glsl */ `
 function uniformsOf(shader: THREE.WebGLProgramParametersWithUniforms): void {
   shader.uniforms.uLeafEye = LEAF.uLeafEye; shader.uniforms.uLeafNear = LEAF.uLeafNear; shader.uniforms.uLeafFar = LEAF.uLeafFar; shader.uniforms.uLeafMap = LEAF.uLeafMap;
 }
-function vertexPatch(vs: string): string {
-  return vs.replace('#include <common>', `#include <common>${VERT_PARS}`).replace('#include <begin_vertex>', `#include <begin_vertex>${VERT}`);
+/** `bend`: the instanced crowns also take their rain tree's shape (rainShapes.ts; the Low bake is bent already). */
+function vertexPatch(vs: string, bend = false): string {
+  const vert = !bend ? VERT : VERT.replace('mix(1.0 + max(-leaf.w, 0.0) * k3far, 1.0 - k3far, k3card);', (m) => `${m}
+    #ifdef USE_INSTANCING
+    if (k3rain > 0.5) {
+      float k3k = k3rainKey(instanceMatrix);
+      vec3 k3pb = k3rainBend(k3pv, k3k);
+      transformed = k3rainGone(k3k, k3rain) ? k3rainBend(vec3(0.0), k3k) : k3card > 0.5 ? k3pb + (transformed - k3pv) : k3rainBend(transformed, k3k);
+    }
+    #endif`);
+  return vs.replace('#include <common>', `#include <common>${VERT_PARS}${bend ? RAIN_GLSL : ''}`).replace('#include <begin_vertex>', `#include <begin_vertex>${vert}`);
+}
+/** The trunks' material: a rain tree's wood takes the shape of its crown. */
+export function bentWood<T extends THREE.Material>(mat: T, key: string): T {
+  const first = mat.onBeforeCompile;
+  mat.onBeforeCompile = (shader, renderer) => {
+    first.call(mat, shader, renderer);
+    shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>${RAIN_GLSL}`).replace('#include <begin_vertex>', `#include <begin_vertex>${RAIN_WOOD_VERT}`);
+  };
+  mat.customProgramCacheKey = () => key;
+  return mat;
 }
 
 /**
@@ -295,7 +315,8 @@ export function leafMaterial<T extends THREE.Material>(mat: T, key: string, back
   mat.onBeforeCompile = (shader, renderer) => {
     first.call(mat, shader, renderer);
     uniformsOf(shader);
-    shader.vertexShader = vertexPatch(shader.vertexShader);
+    // (`backCore` marks the instanced crowns: only they are bent here)
+    shader.vertexShader = vertexPatch(shader.vertexShader, backCore && rainVaryEnabled());
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>${FRAG_PARS}`)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>${fragTest(backCore, true)}`)
@@ -313,7 +334,7 @@ export function leafDepthMaterial(): THREE.MeshDepthMaterial {
   const m = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, side: THREE.DoubleSide });
   m.onBeforeCompile = (shader) => {
     uniformsOf(shader);
-    shader.vertexShader = vertexPatch(shader.vertexShader);
+    shader.vertexShader = vertexPatch(shader.vertexShader, rainVaryEnabled());
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>${FRAG_PARS}`)
       .replace('#include <clipping_planes_fragment>', `#include <clipping_planes_fragment>${fragTest(false, false)}`);
@@ -331,7 +352,7 @@ export function leafNormalMaterial(flip: boolean): THREE.MeshNormalMaterial {
   const m = new THREE.MeshNormalMaterial({ side: THREE.DoubleSide, blending: THREE.NoBlending });
   m.onBeforeCompile = (shader) => {
     uniformsOf(shader);
-    shader.vertexShader = vertexPatch(shader.vertexShader);
+    shader.vertexShader = vertexPatch(shader.vertexShader, rainVaryEnabled());
     if (flip) shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAoEye;').replace('#include <project_vertex>', '#include <project_vertex>\n\tvAoEye = - mvPosition.xyz;');
     // (this material's fragment shader has no <common>)
     let fs = shader.fragmentShader
