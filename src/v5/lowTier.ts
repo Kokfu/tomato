@@ -257,7 +257,7 @@ export class V5LowTier {
       this.merged.push(lines);
       if (split.rest) {
         const rest = new THREE.Mesh(split.rest, wire);
-        rest.name = 'wire-rest'; rest.matrixAutoUpdate = false; rest.renderOrder = mesh.renderOrder;
+        rest.name = 'wire-rest'; rest.userData.cars = mesh.userData.cars; rest.matrixAutoUpdate = false; rest.renderOrder = mesh.renderOrder;
         group.add(rest);
         this.merged.push(rest);
       }

@@ -66,6 +66,9 @@ export function vehicleSize(kind: VehicleKind): { half: number; hw: number } {
   return { half: b[b.length - 1][0], hw: Math.max(...b.map((s) => s[1])) };
 }
 
+/** N3-M1 (`takecars`): a parked car as the section has drawn it (kit frame: +x forward, `ry` about y). */
+export interface DrawnCar { key: string; x: number; y: number; z: number; ry: number; kind: VehicleKind; paint: number }
+
 export interface PlateSource { rect(text: string, fg: string, bg: string, aspect: number, vertical?: boolean): [number, number, number, number] }
 
 const BLACK = hex(0x151617), RUBBER = hex(0x17181a), GLASS = hex(0x10181c), ALLOY = hex(0xb4b7ba);

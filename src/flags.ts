@@ -73,6 +73,8 @@ export interface Flags {
   readonly busyroads: boolean;
   /** N3-M1: a person at every job pick-up and drop-off, and places called by their mapped category or shop name. */
   readonly jobpeople: boolean;
+  /** N3-M1: the parked cars of the hand-built streets can be taken like any other parked vehicle (src/world/streetCars.ts). */
+  readonly takecars: boolean;
   readonly econ: boolean;
   // the later economy systems (PLAN_ECONOMY.md E1-E9); each is off whenever `econ` is off
   readonly services: boolean;
@@ -119,7 +121,7 @@ export interface Flags {
 export const ECON_SYSTEMS = ['services', 'hire', 'fuel', 'workshops', 'paint', 'ride', 'rating', 'hotspots', 'express', 'cargo', 'dealer', 'home', 'airportJobs', 'sentral', 'courier', 'photo', 'tour', 'trials', 'events', 'durian', 'fines', 'ferry', 'clothes', 'regulars', 'rental', 'freight'] as const;
 
 /** Flags that ?lab=1 switches on. Add a name here only when the owner approves it for the preview. */
-export const LAB_FLAGS = ['v9', 'ux1', 'c1', 'char', 'm5', 'life', 'm7', 'roads', 'signals', 'inferredSignals', 'icons', 'places', 'nightlight', 'malls', 'saradise', 'airport', 'airportfix', 'carfix', 'springfix', 'sarafix', 'heights', 'canopy', 'realmap', 'streetfix', 'shoprows', 'bwkerb', 'signs', 'signs2', 'verges', 'medians', 'aprons', 'kampung', 'groundfix', 'railings', 'trees', 'leaves', 'dodge', 'kerbbump', 'campull', 'people', 'busyroads', 'jobpeople', 'econ', ...ECON_SYSTEMS] as const;
+export const LAB_FLAGS = ['v9', 'ux1', 'c1', 'char', 'm5', 'life', 'm7', 'roads', 'signals', 'inferredSignals', 'icons', 'places', 'nightlight', 'malls', 'saradise', 'airport', 'airportfix', 'carfix', 'springfix', 'sarafix', 'heights', 'canopy', 'realmap', 'streetfix', 'shoprows', 'bwkerb', 'signs', 'signs2', 'verges', 'medians', 'aprons', 'kampung', 'groundfix', 'railings', 'trees', 'leaves', 'dodge', 'kerbbump', 'campull', 'people', 'busyroads', 'jobpeople', 'takecars', 'econ', ...ECON_SYSTEMS] as const;
 
 /** Pure: parse a query string such as "?v9=0". `defaultOn` is what a flag without a parameter means. */
 export function parseFlags(search: string, defaultOn = true): Flags {
@@ -179,6 +181,7 @@ export function parseFlags(search: string, defaultOn = true): Flags {
     people: resolve('people'),
     busyroads: resolve('busyroads'),
     jobpeople: resolve('jobpeople'),
+    takecars: resolve('takecars'),
     canopy: resolve('canopy'), // R2: generated trees stand where the Meta / WRI canopy height map (v2) has canopy, at its heights
     econ,
     ...systems,

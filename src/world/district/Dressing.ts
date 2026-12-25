@@ -15,7 +15,7 @@ import { GeoBuf } from '../Materials.ts';
 import { lightPool } from '../StreetFurniture.ts';
 import { LIGHT_KIND } from '../nightRain.ts';
 import type { BuildContext } from '../ChunkManager.ts';
-import { PROP, chunkProps, medianRuns, stationOfChunk } from './props.ts';
+import { CAR_PAINT, PROP, chunkProps, medianRuns, stationOfChunk } from './props.ts';
 import type { Prop } from './props.ts';
 import { MB_CARRIAGEWAY, MB_NORTH, inDistrict, lineLength, pointAt } from './mainBazaar.ts';
 
@@ -108,8 +108,6 @@ function limb(buf: GeoBuf, p0: THREE.Vector3, p1: THREE.Vector3, r0: number, r1:
     buf.tri(i0, i1, i2); buf.tri(i0, i2, i3);
   }
 }
-
-const CAR_PAINT = [0xf2f2f0, 0xdcdddf, 0xa9adb2, 0x2a2c30, 0xf2f2f0, 0x8f1f1c, 0x24457a, 0xc9c9c6, 0x5d6166, 0xe9e6dc, 0x7a1d24, 0x3a6f8f];
 
 function car(f: Fr, v: number): void {
   const type = v % 5; // 0-2 hatchback, 3 sedan, 4 pickup

@@ -16,6 +16,7 @@
 // one, the phone's mobile mechanic repairs it, dearer, after a wait in real seconds.
 import * as THREE from 'three';
 import type { WorldManager } from '../world/WorldManager.ts';
+import type { StreetCar } from '../world/streetCars.ts';
 import type { PlayerController } from '../player/PlayerController.ts';
 import type { Minimap } from '../ui/Minimap.ts';
 import type { Life } from '../life/Life.ts';
@@ -127,6 +128,8 @@ export interface Parked extends ParkedDraw {
   borrowed?: boolean;
   /** E2a: its tank, 0..1 (a vehicle placed by the rule: part full, fixed per place). */
   fuel: number;
+  /** N3-M1 (`takecars`): a parked car of a hand-built street, drawn and walled with its street until it is taken. */
+  street?: StreetCar;
 }
 
 /** Street cars: the kinds the Vehicles app lists as for sale (bought by hiring one and buying it), and what it says of each. */
@@ -186,6 +189,8 @@ const BRAKE_WINDOW = 0.2;
 const SKILL_NAME: Record<JobKind, string> = { delivery: 'Delivery', taxi: 'Taxi', ride: 'Ride', express: 'Express', cargo: 'Cargo', airport: 'Airport', sentral: 'Sentral', courier: 'Courier', tour: 'Tour', freight: 'Freight' };
 /** Parked vehicles become walls for the walking player within this distance; the driven vehicle tests boxes within `HIT`. */
 const WALLS = 6, WALL_RANGE = 14, HIT = 9;
+/** N3-M1: a hand-built street's parked car is offered from this close (m): nearer than the others, so that E in the five-foot way behind the row still opens the shop. */
+const STREET_REACH = 1.5;
 /** Street cars: a borrowed vehicle left standing is forgotten beyond this distance (m) from the player. */
 const BORROWED_KEEP = 250;
 
@@ -239,6 +244,10 @@ export class Play {
   private tick = 0;
   private scanned = new Map<string, number>();
   private taken = new Set<string>();
+  /** N3-M1 (`takecars`): the hand-built streets' parked cars, as vehicles to take; not in `parked`: their street draws them and stops a vehicle. */
+  readonly kerbCars: Parked[] = [];
+  private streetSeen = -1;
+  private mapDraw: Parked[] = [];
   private walled = 0;
   /** Which parked vehicle each wall `park0..` stands for (0 = none). */
   private wallIds: number[] = new Array(WALLS).fill(0);
@@ -417,6 +426,10 @@ export class Play {
       host.driving.setVehicle(mine.kind, mine.paint, mine.damage, mine.fuel, this.book.hire ? STOCK : this.upgradesOf(this.book.using));
       if (mine.at) host.driving.start = { ...mine.at };
     }
+
+    // N3-M1: a saved vehicle may stand where a hand-built street's parked car was taken from: that car is left out
+    const saved = [host.driving.start, ...this.book.owned.map((o) => (o.id === this.book.using ? null : o.at))].filter((a) => !!a);
+    host.world.streetCars?.makeWay((c) => saved.some((a) => !!boxOverlap({ x: a.x, z: a.z, heading: a.heading, half: 1.8, hw: 0.7 }, c)));
 
     const hud = document.getElementById('hud')!;
     this.wallet = document.createElement('div');
@@ -989,6 +1002,7 @@ export class Play {
     let n = 0;
     for (const p of job.made) {
       if (p.key && this.taken.has(p.key)) continue;
+      if (this.streetGone(p)) continue;
       // (not on top of the player's own vehicle, wherever that stands, nor of one the player left standing)
       if (car.placed && Math.hypot(p.x - car.car.x, p.z - car.car.z) < 6) continue;
       if (this.hireOn && this.parked.some((q) => !q.key && Math.hypot(p.x - q.x, p.z - q.z) < 6)) continue;
@@ -1007,6 +1021,27 @@ export class Play {
     const pitch = c.isLoaded(x + fx, z + fz) && c.isLoaded(x - fx, z - fz) ? Math.atan2(c.groundAt(x + fx, z + fz, y + 0.8).h - c.groundAt(x - fx, z - fz, y + 0.8).h, 2.4) : 0;
     // (E2a: a vehicle placed by the rule is part full, the same at the same place; callers set the tank of any other)
     return { id: this.nextParkedId++, kind: DRIVE_TO_KIND[drive], drive, x, y: y + 0.03, z, heading, pitch, paint, damage, key, chunk, fuel: key ? foundTank(key) : 1 };
+  }
+
+  /** N3-M1: follow the list of the hand-built streets' parked cars (src/world/streetCars.ts). */
+  private syncStreet(): void {
+    const cars = this.host.world.streetCars;
+    if (!cars || cars.version === this.streetSeen) return;
+    this.streetSeen = cars.version;
+    const had = new Map(this.kerbCars.map((p) => [p.key, p]));
+    this.kerbCars.length = 0;
+    for (const c of cars.list) {
+      this.kerbCars.push(had.get(c.key) ?? { id: this.nextParkedId++, kind: DRIVE_TO_KIND[c.drive], drive: c.drive, x: c.x, y: c.y, z: c.z, heading: c.heading, pitch: 0, paint: c.paint, damage: 0, key: c.key, chunk: null, fuel: foundTank(c.key), street: c });
+    }
+  }
+
+  /** N3-M1: true where a hand-built street's parked car stood that has been taken (nothing else appears in its place). */
+  private streetGone(p: { x: number; z: number; heading: number; kind: number }): boolean {
+    const cars = this.host.world.streetCars;
+    if (!cars?.taken.size) return false;
+    const me = { x: p.x, z: p.z, heading: p.heading, half: SIZE[p.kind].half, hw: SIZE[p.kind].hw };
+    for (const c of cars.taken.values()) if (boxOverlap(me, c)) return true;
+    return false;
   }
 
   /** Distance from a point to a parked vehicle's outline (0 inside). */
@@ -1029,7 +1064,7 @@ export class Play {
     const p = this.near, d = this.host.driving;
     if (!p && this.nearTraffic && !d.active) return this.borrow(this.nearTraffic);
     if (!p || d.active) return false;
-    const i = this.parked.indexOf(p);
+    const i = p.street ? this.kerbCars.indexOf(p) : this.parked.indexOf(p);
     if (i < 0) return false;
     // E1b: a vehicle that is not the player's own is hired: the unlock fee first, or it stays where it is
     // (street cars: a borrowed vehicle the player left standing is still lent to them: free again)
@@ -1038,7 +1073,7 @@ export class Play {
       this.host.toast(`Hiring this ${KIND_WORD[p.drive]} costs ${formatRM(unlockFee(p.drive))}; you have ${formatRM(this.money)}. Earn it with a delivery first (the phone).`, 4);
       return false;
     }
-    this.parked.splice(i, 1);
+    if (p.street) { this.kerbCars.splice(i, 1); this.host.world.streetCars?.take(p.street); } else this.parked.splice(i, 1);
     if (p.key) this.taken.add(p.key);
     this.leaveBehind();
     d.setVehicle(p.drive, p.paint, p.damage, p.fuel, this.upgradesOf(p.owned));
@@ -1455,6 +1490,17 @@ export class Play {
     this.clearWalls();
     this.stale = true;
     return true;
+  }
+
+  /** N3-M1: what the minimap shows: the vehicles drawn as parked, and as many of the hand-built streets' own, nearest first. */
+  private onMap(draw: Parked[], most: number, px: number, pz: number): Parked[] {
+    if (!this.kerbCars.length || most <= 0) return draw;
+    const far = (q: Parked) => Math.hypot(q.x - px, q.z - pz), out = this.mapDraw;
+    out.length = 0;
+    for (const q of this.kerbCars) if (Math.abs(q.x - px) < 170 && Math.abs(q.z - pz) < 170) out.push(q);
+    if (out.length > most) { out.sort((a, b) => far(a) - far(b)); out.length = most; }
+    out.push(...draw);
+    return out;
   }
 
   /** Street cars: the stopped traffic vehicle nearest the walking player within reach that may be borrowed, if any. */
@@ -2443,6 +2489,7 @@ export class Play {
     const { x, z } = this.host.player.position;
     let best: Parked | null = null, bd = Infinity;
     for (const p of this.parked) { const d = Math.hypot(p.x - x, p.z - z); if (p.drive === kind && d < bd) { bd = d; best = p; } }
+    for (const p of this.kerbCars) { const d = Math.hypot(p.x - x, p.z - z); if (p.drive === kind && d < bd) { bd = d; best = p; } }
     if (best) void this.host.minimap.routeTo(this.target(TAXI_ID, `a parked ${kind}`, best.x, best.z), 'walk');
   }
 
@@ -2450,6 +2497,7 @@ export class Play {
     const { x, z } = this.host.player.position;
     let bd = Infinity;
     for (const p of this.parked) if (p.drive === kind) bd = Math.min(bd, Math.hypot(p.x - x, p.z - z));
+    for (const p of this.kerbCars) if (p.drive === kind) bd = Math.min(bd, Math.hypot(p.x - x, p.z - z));
     return bd === Infinity ? null : bd;
   }
 
@@ -3225,7 +3273,8 @@ export class Play {
         if (ghost) { this.lifeDraw.length = 0; this.lifeDraw.push(ghost, ...draw); }
         life.parked = ghost ? this.lifeDraw : draw;
         // street cars: the minimap draws the same list (no scan of its own)
-        this.host.minimap.vehicles = this.hireOn && this.mapCars ? draw : null;
+        this.syncStreet();
+        this.host.minimap.vehicles = this.hireOn && this.mapCars ? this.onMap(draw, budget, p.x, p.z) : null;
         // vehicles the player left standing are in the traffic's way like the player's own
         const obs = this.obstacles;
         let n = 0;
@@ -3267,6 +3316,14 @@ export class Play {
       }
       for (let i = k; i < this.walled; i++) { c.setDynamicWall(`park${i}`, null); wall[i] = 0; }
       this.walled = k;
+      if (budget > 0) {
+        best = Math.min(best, STREET_REACH);
+        for (const q of this.kerbCars) {
+          if (Math.abs(q.x - p.x) > 6 || Math.abs(q.z - p.z) > 6 || Math.abs(q.y - p.y) >= 2) continue;
+          const d = this.reach(q, p.x, p.z);
+          if (d < best) { best = d; near = q; }
+        }
+      }
     }
     this.near = near;
     // street cars: with no parked vehicle in reach, a stopped traffic vehicle whose driver may be asked (looked for

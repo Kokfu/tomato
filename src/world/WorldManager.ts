@@ -7,6 +7,8 @@ import { CollisionWorld } from './CollisionWorld.ts';
 import { Materials } from './Materials.ts';
 import { ChunkManager } from './ChunkManager.ts';
 import { LandmarkManager } from './LandmarkManager.ts';
+import { StreetCars } from './streetCars.ts';
+import { getFlags } from '../flags.ts';
 import type { Quality } from '../ui/GraphicsSettings.ts';
 import { PlaceIndex } from './places/PlaceIndex.ts';
 import { LandmarkModels } from './landmarks/LandmarkModels.ts';
@@ -122,6 +124,8 @@ export class WorldManager {
   readonly collision: CollisionWorld;
   readonly materials: Materials;
   readonly chunks: ChunkManager;
+  /** N3-M1 (`takecars`): the parked cars of the hand-built streets that can be taken; null with the flag (or the play loop) off. */
+  readonly streetCars: StreetCars | null;
   readonly landmarks: LandmarkManager;
   /** Dedicated glTF models of registered landmarks (lazy-loaded, distance LOD). */
   readonly landmarkModels: LandmarkModels;
@@ -192,6 +196,17 @@ export class WorldManager {
     this.places = places;
     this.chunks = new ChunkManager(manifest, this.height, this.collision, this.materials, this.landmarks, places, quality);
     this.scene.add(this.chunks.group);
+    this.streetCars = getFlags().takecars && getFlags().m7 ? new StreetCars({
+      height: (x, z) => this.height.sample(x, z),
+      clearWall: (x, z) => this.collision.clearCar(x, z),
+      chunks: this.chunks.group,
+      holds: (m) => m.name === 'hero-near-props' || m.material === this.materials.furniture,
+    }) : null;
+    if (this.streetCars) {
+      const cars = this.streetCars;
+      this.chunks.onChunkData = (d) => cars.addChunk(d);
+      this.chunks.onChunkRemoved = (cx, cz) => cars.removeChunk(cx, cz);
+    }
 
     // Humid haze: light at street level, closing completely at the edge of the streamed world (atmosphere.ts).
     this.scene.background = new THREE.Color();
