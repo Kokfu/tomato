@@ -125,6 +125,8 @@ const BUSY_WEIGHT = 4, BUSY_NEAR = 70;
 const B_EASY = 2.6, B_FOLLOW = 3.5, B_MAX = 7, ACCEL = 1.8;
 /** Signal cycle, seconds: each of the two directions has 15 s green and 2 s amber, with 1 s of red for all between. */
 export const SIGNAL = SIGNAL_TIMING; // (one definition, shared with the signal heads' shader: src/world/signalsFlag.ts)
+/** N3-M1: gap kept to a row of parked cars, metres. The lane steps sideways where the centre line bends: 0.16 m still clipped a car there by 0.09. */
+const ROW_GAP = 0.35;
 /** Radius of the curve driven through a junction, metres. */
 const CORNER = 6;
 const SAMPLE = [0.8, 2.5, 4.5, 7, 10, 14, 19, 25];
@@ -343,7 +345,7 @@ export class Traffic {
   laneOffset(e: number, kind: number): number {
     const off = this.laneOff(e, kind), row = this.host.rowLeft?.(this.mx[e], this.mz[e]) ?? null;
     // (N3-M1: past a row of parked cars, clear of their doors: they stand in the street's own lane, which was driven through them)
-    return row === null ? off : Math.min(off, row - SIZE[kind].hw - 0.16);
+    return row === null ? off : Math.min(off, row - SIZE[kind].hw - ROW_GAP);
   }
 
   private laneOff(e: number, kind: number): number {

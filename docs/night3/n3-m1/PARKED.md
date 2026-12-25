@@ -27,7 +27,7 @@ of the 96 would have disappeared; as meshes of their own they would have cost dr
 ## Traffic on Jalan Main Bazaar
 
 The traffic there drove through the parked row: motorbikes up to 0.42 m deep, cars 0.1 to 0.2 m, with the flag off too. With `takecars`
-its lane now ends 0.16 m before the row (`rowLeft` in `src/life/traffic.ts`). In the browser 26 vehicles passed in Main Bazaar and 32 at
+its lane now ends 0.35 m before the row (0.16 m at first: at a bend it still clipped a car by up to 0.09 m, found at the merge) (`rowLeft` in `src/life/traffic.ts`). In the browser 26 vehicles passed in Main Bazaar and 32 at
 Jalan Gambier, and none touched a parked car by more than 3 cm. Jalan China is closed to traffic, as before.
 
 ## Pictures
