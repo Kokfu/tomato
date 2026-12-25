@@ -16,9 +16,9 @@ import { lampPost } from './street.ts';
 import type { HeightFn } from './street.ts';
 import { lanternString } from './landmarks/chinese.ts';
 import { vehicle, vehicleSize, plateFor } from './vehicles.ts';
-import type { PlateSource, VehicleKind } from './vehicles.ts';
+import type { DrawnCar, PlateSource, VehicleKind } from './vehicles.ts';
 
-export interface CarpResult { floors: { ring: number[]; h: number }[]; walls: { ring: number[]; top: number }[] }
+export interface CarpResult { floors: { ring: number[]; h: number }[]; walls: { ring: number[]; top: number }[]; cars: DrawnCar[] }
 
 /** Point at distance d along CARP_E (carried straight on beyond either end), the unit tangent there and the half width of the carriageway slab. */
 export function carpAt(d: number): { x: number; z: number; tx: number; tz: number; half: number } {
@@ -57,7 +57,7 @@ function frameOf(id: string): { fr: ReturnType<typeof rowFrame>; w: number } | n
 
 /** `china`: the Jalan China rows are shown (mode 'c'), so the corner block's side elevation is dressed. */
 export function buildCarpenterEast(k: Kit, h: HeightFn, signs: PlateSource, china: boolean): CarpResult {
-  const floors: CarpResult['floors'] = [], walls: CarpResult['walls'] = [];
+  const floors: CarpResult['floors'] = [], walls: CarpResult['walls'] = [], cars: DrawnCar[] = [];
 
   // Carriageway: asphalt on the middle line between the frontages, a slight crown, following the terrain. It starts
   // under the end of the existing section's road and stops where the chunk's own road takes over (geo.ts CLIP_X1).
@@ -94,11 +94,13 @@ export function buildCarpenterEast(k: Kit, h: HeightFn, signs: PlateSource, chin
     if (!f) return;
     const { half, hw } = vehicleSize(kind), out = 0.78 + hw + 0.14;
     const x = f.fr.ox + f.fr.dx * along + f.fr.nx * out, z = f.fr.oz + f.fr.dz * along + f.fr.nz * out, y = h(x, z) + 0.035;
-    k.at({ x, y, z, ry: f.fr.ry + (flip ? Math.PI : 0) + (rnd(i, 41) - 0.5) * 0.04 }, () => vehicle(k, kind, hex(paint), signs, plateFor(40 + i)));
+    const ry = f.fr.ry + (flip ? Math.PI : 0) + (rnd(i, 41) - 0.5) * 0.04;
+    cars.push({ key: `street:carpenter:${i}`, x, y, z, ry, kind, paint });
+    k.at({ x, y, z, ry }, () => vehicle(k, kind, hex(paint), signs, plateFor(40 + i)));
     const q = (u: number, v: number) => [x + f.fr.dx * u + f.fr.nx * v, z + f.fr.dz * u + f.fr.nz * v];
     walls.push({ ring: [...q(-half - 0.03, -hw - 0.03), ...q(half + 0.03, -hw - 0.03), ...q(half + 0.03, hw + 0.03), ...q(-half - 0.03, hw + 0.03)], top: y + 1.5 });
   });
-  return { floors, walls };
+  return { floors, walls, cars };
 }
 
 /**

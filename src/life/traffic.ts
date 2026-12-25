@@ -39,6 +39,8 @@ export interface TrafficHost {
   loaded(x: number, z: number): boolean;
   /** Mapped carriageway width at this point, or null when it is not known (yet). */
   width(x: number, z: number): number | null;
+  /** N3-M1 (`takecars`): how far left of a carriageway's centre line (x, z) the parked cars at its kerb begin, metres; null = none stand in the lane. */
+  rowLeft?(x: number, z: number): number | null;
   /** A mapped traffic signal stands at this junction; null = its data is not loaded yet. */
   signal(x: number, z: number): boolean | null;
   /** N2-M3: shared physical junction spec at (x, z), `false` if unsignalized, or `null` if not loaded yet. */
@@ -339,6 +341,12 @@ export class Traffic {
 
   /** How far left of the centre line this kind keeps on an edge. */
   laneOffset(e: number, kind: number): number {
+    const off = this.laneOff(e, kind), row = this.host.rowLeft?.(this.mx[e], this.mz[e]) ?? null;
+    // (N3-M1: past a row of parked cars, clear of their doors: they stand in the street's own lane, which was driven through them)
+    return row === null ? off : Math.min(off, row - SIZE[kind].hw - 0.16);
+  }
+
+  private laneOff(e: number, kind: number): number {
     const w = this.width(e), bike = kind === KIND.kapcai;
     if (this.g.isOneWay(e)) {
       if (!this.rules) return w >= 7.5 ? w / 4 + (bike ? 0.7 : 0) : bike ? Math.max(0, Math.min(0.8, w / 2 - 0.9)) : 0; // night 1

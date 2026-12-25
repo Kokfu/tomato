@@ -29,6 +29,7 @@ import { iconsEnabled } from '../world/icons/iconsFlag.ts';
 import { FRITTER, fritterOpen, fritterState } from '../world/icons/places.ts';
 import { CLOCK, clockListeners } from '../world/env.ts';
 import { vehicle, plateFor } from './vehicles.ts';
+import type { DrawnCar, VehicleKind } from './vehicles.ts';
 import { buildTemple, buildGenericTemple } from './landmarks/temple.ts';
 import { buildFoodCourt, buildGenericFoodCourt, buildOperaStage, buildGenericStage } from './landmarks/foodcourt.ts';
 import { paintAtlas, ATLAS_SIZE } from './landmarks/atlas.ts';
@@ -49,7 +50,12 @@ export interface V5Host {
   setFloors(floors: { ring: number[]; h: number }[]): void;
   /** Blocking outlines (piers, parked cars) registered with the collision world while V5 is shown. */
   setWalls(walls: { ring: number[]; top: number }[]): void;
+  /** N3-M1 (`takecars`): the parked cars drawn while V5 is shown, once they are in the scene (none: it is not shown). */
+  setCars?(cars: DrawnCar[]): void;
 }
+
+/** What a parked car is drawn in (vehicles.ts): the only meshes looked through when one is taken. */
+const CAR_MATERIALS = new Set<string>(['carpaint', 'wire', 'glass', 'gold', 'sign', 'contact']);
 
 /** One canvas that holds all run-time sign text (shop names from the mapped place data). */
 class SignAtlas implements SignSource {
@@ -414,6 +420,7 @@ export class V5Scene {
     if (token !== this.token) return;
     const rowDefs = china ? ROWS.filter((r) => r.id !== 'JC').map((r) => (r.id === 'N3' ? { ...r, depth: 5.5 } : r)) : ROWS;
     let walls: { ring: number[]; top: number }[] = [];
+    const cars: DrawnCar[] = [];
     const stepWalls: { ring: number[]; top: number }[] = [];
     // a row's frame after its corner skip, and the floor datum of each of its lots
     const frame = (def: RowDef) => {
@@ -482,8 +489,8 @@ export class V5Scene {
         cables(kit, [fr.ox + fr.nx * 0.16, y, fr.oz + fr.nz * 0.16], [fr.ox + fr.dx * fr.len + fr.nx * 0.16, y, fr.oz + fr.dz * fr.len + fr.nz * 0.16], 3, row.lots);
       }
     }
-    if (china) { const r = buildChinaStreet(kitChina, h, this.signs, photo); floors.push(...r.floors); walls = r.walls; lots += r.lots; }
-    if (m5Enabled()) { const r = buildCarpenterEast(kitEast, h, this.signs, china); floors.push(...r.floors); walls.push(...r.walls, ...stepWalls); }
+    if (china) { const r = buildChinaStreet(kitChina, h, this.signs, photo); floors.push(...r.floors); walls = r.walls; lots += r.lots; cars.push(...r.cars); }
+    if (m5Enabled()) { const r = buildCarpenterEast(kitEast, h, this.signs, china); floors.push(...r.floors); walls.push(...r.walls, ...stepWalls); cars.push(...r.cars); }
     else walls.push(...stepWalls); // N3-M2: only the `?places=1` threshold lines can be here with ?m5=0
     const allRowDefs = china ? [...rowDefs, CHINA_WEST, CHINA_EAST] : ROWS;
     const westBlocks = m5Enabled() ? BLOCKS.slice(0, -2) : BLOCKS;
@@ -530,10 +537,11 @@ export class V5Scene {
         fritterState.anchor = { x: tf.x, z: tf.z, yaw: tf.yaw };
       } else at(-6.6, 0.9, 0.2, () => pushcart(kitWest));
       // cars at the kerb either side of the food court mouth (iPackTravel street-front photograph)
-      at(-7.4, 6.7, 0.03, () => vehicle(kitWest, 'saloon', hex(0xc9cdd0), this.signs, plateFor(1)));
-      at(7.6, 6.7, Math.PI - 0.02, () => vehicle(kitWest, 'hatch', hex(0xe9e9e6), this.signs, plateFor(2)));
-      at(-21, 1.75, Math.PI, () => vehicle(kitWest, 'hatch', hex(0x7a1f1c), this.signs, plateFor(3)));
-      at(24, 6.6, 0, () => vehicle(kitWest, 'suv', hex(0x2c3e55), this.signs, plateFor(4)));
+      ([[-7.4, 6.7, 0.03, 'saloon', 0xc9cdd0], [7.6, 6.7, Math.PI - 0.02, 'hatch', 0xe9e9e6], [-21, 1.75, Math.PI, 'hatch', 0x7a1f1c], [24, 6.6, 0, 'suv', 0x2c3e55]] as [number, number, number, VehicleKind, number][])
+        .forEach(([u, v, ry, kind, paint], i) => {
+          at(u, v, ry, () => vehicle(kitWest, kind, hex(paint), this.signs, plateFor(i + 1)));
+          cars.push({ key: `street:temple:${i}`, ...pose(u, v, ry), kind, paint });
+        });
       streetLanterns(kitWest, h, [0.16, 0.3, 0.72, 0.86]);
     }
 
@@ -546,6 +554,7 @@ export class V5Scene {
       mesh.castShadow = !NO_SHADOW.has(name); mesh.receiveShadow = !NO_RECEIVE.has(name);
       mesh.renderOrder = name === 'poly' ? 5 : name === 'pane' ? 6 : 0;
       mesh.matrixAutoUpdate = false;
+      if (CAR_MATERIALS.has(name)) mesh.userData.cars = true;
       this.group.add(mesh);
       tris += buf.idx.length / 3; calls++; gbytes += buf.count * 44 + buf.idx.length * (buf.count > 65535 ? 4 : 2);
     };
@@ -598,6 +607,7 @@ export class V5Scene {
     }
     this.host.setFloors(floors);
     this.host.setWalls(walls);
+    this.host.setCars?.(cars);
     this.mode = mode;
     const S = this.signs.canvas.width, det = (this.materials.uniforms.uDetail.value.image as { width: number }).width;
     this.stats = { ...this.stats, triangles: Math.round(tris), drawCalls: calls, buildMs: Math.round(performance.now() - t0), glb: glbs.length > 0, lots, geometryBytes: gbytes,
@@ -686,5 +696,5 @@ export class V5Scene {
     }
   }
 
-  dispose(): void { this.token++; this.disposeMeshes(); this.cart = null; fritterState.anchor = null; this.host.setFloors([]); this.host.setWalls([]); this.mode = null; }
+  dispose(): void { this.token++; this.disposeMeshes(); this.cart = null; fritterState.anchor = null; this.host.setFloors([]); this.host.setWalls([]); this.host.setCars?.([]); this.mode = null; }
 }

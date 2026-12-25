@@ -6,6 +6,9 @@ import { RouteGraph } from '../../src/ui/Router.ts';
 import type { GraphFile } from '../../src/ui/Router.ts';
 import { KIND, SIGNAL, SIZE, Traffic } from '../../src/life/traffic.ts';
 import type { FillOptions, Obstacle, TrafficHost, Vehicle } from '../../src/life/traffic.ts';
+import { boxOverlap } from '../../src/play/crash.ts';
+import { MB_CARRIAGEWAY, MB_LINE, lineLength, pointAt, stationOf } from '../../src/world/district/mainBazaar.ts';
+import { bazaarRow } from '../../src/world/district/props.ts';
 
 const graph = new RouteGraph(JSON.parse(readFileSync('public/data/kuching/drive-graph.json', 'utf8')) as GraphFile);
 const flat = (signal = false): TrafficHost => ({ ground: () => 0, loaded: () => true, width: () => null, signal: () => signal });
@@ -171,4 +174,32 @@ test('the same seed gives the same traffic', () => {
   const run = () => { const t = new Traffic(graph, flat(), 7); t.update(0.05, FX, FZ, FILL, [], true); for (let i = 0; i < 400; i++) t.update(0.05, FX, FZ, FILL); return t.vehicles.map((v) => [v.id, v.kind, +v.x.toFixed(3), +v.z.toFixed(3)]); };
   assert.deepEqual(run(), run());
   assert.equal(KIND.kapcai, 3);
+});
+
+test('N3-M1: on Jalan Main Bazaar no vehicle touches the cars parked at its kerb', () => {
+  // (the row src/world/district/props.ts draws, as if a car stood every 6 m; none stand at the two corners; without `rowLeft` the traffic drove through it)
+  const corners = [stationOf(218.2, -68.7).s, stationOf(288.8, -17.8).s + 2];
+  const cars: { x: number; z: number; heading: number; half: number; hw: number }[] = [];
+  for (let s = 20; s < lineLength(MB_LINE) - 12; s += 6) {
+    if (corners.some((c) => Math.abs(s - c) < 11)) continue;
+    const p = pointAt(MB_LINE, s), side = MB_CARRIAGEWAY / 2 - 1.02;
+    cars.push({ x: p.x - p.tz * side, z: p.z + p.tx * side, heading: Math.atan2(p.tx, p.tz), half: 2.55, hw: 0.9 });
+  }
+  const touches = (row: boolean) => {
+    const t = new Traffic(graph, { ...flat(), width: (x, z) => (stationOf(x, z).d < 3 ? MB_CARRIAGEWAY : null), rowLeft: row ? bazaarRow : undefined }, 5), hit = new Set<number>(), near = new Set<number>();
+    t.update(0.05, 200, -80, { ...FILL, rMin: 0 }, [], true);
+    for (let i = 0; i < 2400; i++) {
+      t.update(0.05, 200, -80, FILL);
+      for (const v of t.vehicles) for (const c of cars) {
+        if (Math.abs(v.x - c.x) > 6 || Math.abs(v.z - c.z) > 6 || stationOf(v.x, v.z).d > 1.5) continue;
+        near.add(v.id);
+        if (boxOverlap({ x: v.x, z: v.z, heading: v.heading, ...SIZE[v.kind] }, c)) hit.add(v.id);
+      }
+    }
+    return { hit: hit.size, near: near.size };
+  };
+  const before = touches(false), after = touches(true);
+  assert.ok(before.hit > 5, `without the rule ${before.hit} of ${before.near} touched one`);
+  assert.ok(after.near > 5, `${after.near} passed`);
+  assert.equal(after.hit, 0, `${after.hit} of ${after.near} touched one`);
 });

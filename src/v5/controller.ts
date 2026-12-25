@@ -100,6 +100,7 @@ export class V5Controller {
       low, renderer,
       setFloors: (f) => world.collision.setExtraFloors(f),
       setWalls: (w) => world.collision.setExtraWalls(w),
+      setCars: (c) => world.streetCars?.setSection(c, this.scene.group),
     });
     this.lowTier = new V5LowTier(this.scene.materials);
     this.pedsEnabled = new URLSearchParams(location.search).get('peds') === 'on';

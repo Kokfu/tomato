@@ -35,6 +35,8 @@ interface Wall {
    * chunk's props were loaded yet (the chunk worker and the main thread would build it differently).
    */
   prop?: true;
+  /** N3-M1 (`takecars`): a parked car the player has taken: it blocks nothing any more (`clearCar`). */
+  gone?: true;
 }
 interface WaterPoly { minX: number; maxX: number; minZ: number; maxZ: number; rings: Float32Array[] }
 interface ChunkCollision {
@@ -113,6 +115,22 @@ export class CollisionWorld {
   private extraWalls: Wall[] = [];
   setExtraWalls(walls: { ring: number[]; top: number }[]): void {
     this.extraWalls = walls.map((w) => { const ring = Float32Array.from(w.ring); return { ...bbox(ring), rings: [ring], top: w.top }; });
+    this.dropCars(this.extraWalls);
+  }
+  /** N3-M1 (`takecars`): where parked cars stood that the player has taken, [x, z, ...]. */
+  private readonly carsGone: number[] = [];
+  /**
+   * The wall whose middle is (x, z), a parked car's, blocks nothing from now on, also after its chunk or section is loaded
+   * again. The chunk builders (`insideStructure`) still see it: a street is built the same with or without its cars.
+   */
+  clearCar(x: number, z: number): void {
+    this.carsGone.push(x, z);
+    this.dropCars(this.extraWalls);
+    for (const c of this.chunks.values()) this.dropCars(c.walls);
+  }
+  private dropCars(walls: Wall[]): void {
+    const g = this.carsGone;
+    if (g.length) for (const w of walls) for (let i = 0; i < g.length; i += 2) if (Math.abs((w.minX + w.maxX) / 2 - g[i]) < 0.06 && Math.abs((w.minZ + w.maxZ) / 2 - g[i + 1]) < 0.06 && w.maxX - w.minX < 7 && w.maxZ - w.minZ < 7) w.gone = true;
   }
   /** Movable obstacles (the parked drivable car): block walking and the walking camera; a vehicle ignores them. */
   private dynWalls = new Map<string, Wall>();
@@ -234,6 +252,7 @@ export class CollisionWorld {
       pass[i + 3] = oz + src[i + 3] / QUANT;
       pass[i + 4] = src[i + 4] / QUANT;
     }
+    this.dropCars(walls);
     this.chunks.set(chunkKey(data.cx, data.cz), { walls, water, decks, pdecks, pass, floors, steps });
   }
 
@@ -336,7 +355,7 @@ export class CollisionWorld {
     return low;
   }
 
-  private forNearWalls(x: number, z: number, pad: number, fn: (w: Wall) => void, dynamic = true): void {
+  private forNearWalls(x: number, z: number, pad: number, fn: (w: Wall) => void, dynamic = true, gone = false): void {
     const cx = Math.floor(x / CHUNK_SIZE), cz = Math.floor(z / CHUNK_SIZE);
     for (let dz = -1; dz <= 1; dz++)
       for (let dx = -1; dx <= 1; dx++) {
@@ -346,11 +365,12 @@ export class CollisionWorld {
           if (x < w.minX - pad || x > w.maxX + pad || z < w.minZ - pad || z > w.maxZ + pad) continue;
           // District five-foot-way dressing of a block that a V5 section currently draws itself.
           if (w.dressOf !== undefined && v5Exclusion.active && v5Exclusion.ids.has(w.dressOf)) continue;
+          if (w.gone && !gone) continue;
           fn(w);
         }
       }
     for (const w of this.extraWalls) {
-      if (x < w.minX - pad || x > w.maxX + pad || z < w.minZ - pad || z > w.maxZ + pad) continue;
+      if (x < w.minX - pad || x > w.maxX + pad || z < w.minZ - pad || z > w.maxZ + pad || (w.gone && !gone)) continue;
       fn(w);
     }
     if (dynamic) for (const w of this.dynWalls.values()) {
@@ -463,7 +483,7 @@ export class CollisionWorld {
     if (this.inPassage(x, z)) return false;
     this.forNearWalls(x, z, 0, (w) => {
       if (!hit && (props || !w.prop) && y < w.top && pointInRings(x, z, w.rings)) hit = true;
-    }, dynamic);
+    }, dynamic, !props);
     return hit;
   }
   /** For the chunk builders: inside a building or a static structure, ignoring props and moving things (see Wall.prop). */
@@ -509,7 +529,7 @@ export class CollisionWorld {
     let best = 1;
     const x0 = Math.min(ox, ox + dx), x1 = Math.max(ox, ox + dx), z0 = Math.min(oz, oz + dz), z1 = Math.max(oz, oz + dz);
     const test = (w: Wall) => {
-      if (w.prop || w.dressOf !== undefined || (w.maxX - w.minX < 3 && w.maxZ - w.minZ < 3)) return;
+      if (w.prop || w.gone || w.dressOf !== undefined || (w.maxX - w.minX < 3 && w.maxZ - w.minZ < 3)) return;
       if (w.maxX < x0 || w.minX > x1 || w.maxZ < z0 || w.minZ > z1) return;
       for (const ring of w.rings) {
         const n = ring.length;

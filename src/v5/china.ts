@@ -24,7 +24,7 @@ import type { LotSpec, SignSource } from './shophouse.ts';
 import { CHINA, CHINA_WEST, CHINA_EAST } from './geo.ts';
 import { buildApron, cables } from './street.ts';
 import { vehicle, vehicleSize, plateFor } from './vehicles.ts';
-import type { VehicleKind } from './vehicles.ts';
+import type { DrawnCar, VehicleKind } from './vehicles.ts';
 import { lanternString } from './landmarks/chinese.ts';
 
 type HeightFn = (x: number, z: number) => number;
@@ -728,7 +728,7 @@ function extras(k: Kit, s: LotSpec, signs: SignSource, e: Extra): void {
 // assembly
 // ---------------------------------------------------------------------------------------------
 
-export interface ChinaResult { floors: { ring: number[]; h: number }[]; walls: { ring: number[]; top: number }[]; lots: number }
+export interface ChinaResult { floors: { ring: number[]; h: number }[]; walls: { ring: number[]; top: number }[]; lots: number; cars: DrawnCar[] }
 
 /** Parked cars seen nose to tail on both sides in [A] and [B]: [metres from the Carpenter end, side, body colour]. Positions are approximate. */
 const CARS: [number, number, number][] = [
@@ -831,6 +831,7 @@ export function buildChinaStreet(kit: Kit, h: HeightFn, signs: SignSource, photo
   }
 
   // parked cars (blocking) and lantern strings across the street ([A], [B])
+  const cars: DrawnCar[] = [];
   CARS.forEach(([s, side, col], i) => {
     const kind = CAR_KINDS[i % CAR_KINDS.length], { half, hw } = vehicleSize(kind);
     const o = side * (S.half - 0.78 - 1.02), [x, z] = S.toWorld(s, o);
@@ -838,7 +839,9 @@ export function buildChinaStreet(kit: Kit, h: HeightFn, signs: SignSource, photo
     const back = side < 0 ? i !== 0 : rnd(i, 5) < 0.5;
     // the street falls toward the river: the car sits on the slope, not level
     const yf = yAt(s + 1.25, o), yr = yAt(s - 1.25, o), pitch = Math.atan2(yf - yr, 2.5);
-    kit.at({ x, y: (yf + yr) / 2 - 0.01, z, ry: ryStreet + (back ? Math.PI : 0) + (rnd(s, 3) - 0.5) * 0.05, rz: back ? -pitch : pitch }, () => vehicle(kit, kind, hex(col), signs, plateFor(10 + (i % 5))));
+    const y = (yf + yr) / 2 - 0.01, ry = ryStreet + (back ? Math.PI : 0) + (rnd(s, 3) - 0.5) * 0.05;
+    cars.push({ key: `street:china:${i}`, x, y, z, ry, kind, paint: col });
+    kit.at({ x, y, z, ry, rz: back ? -pitch : pitch }, () => vehicle(kit, kind, hex(col), signs, plateFor(10 + (i % 5))));
     const c = (ds: number, dob: number) => S.toWorld(s + ds, o + dob);
     walls.push({ ring: [...c(-half - 0.03, -hw - 0.03), ...c(half + 0.03, -hw - 0.03), ...c(half + 0.03, hw + 0.03), ...c(-half - 0.03, hw + 0.03)], top: ground(s) + 1.5 });
   });
@@ -846,5 +849,5 @@ export function buildChinaStreet(kit: Kit, h: HeightFn, signs: SignSource, photo
     const [ax, az] = S.toWorld(s, -S.half + 0.1), [bx, bz] = S.toWorld(s + 1.5, S.half - 0.1), y = ground(s) + 7.25;
     lanternString(kit, [ax, y, az], [bx, y, bz], 8, 0.15, 0.35);
   }
-  return { floors, walls, lots: WEST.length + EAST.length };
+  return { floors, walls, lots: WEST.length + EAST.length, cars };
 }
