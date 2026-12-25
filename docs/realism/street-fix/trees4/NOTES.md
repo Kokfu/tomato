@@ -29,9 +29,8 @@ sheet shows one place, so no judge was asked about the variety from tree to tree
 
 **Cost:** a rain tree 808 -> 840 triangles on Medium and High (+4 %), 768 to 840 on Low; no mesh and no draw call more.
 
-**Graphics time, provisional** (13:43 to 13:56, not watched for other programs on the chip; to be repeated; six places with many trees, 1280 x 720 at twice the pixel ratio): mean **Low -1.3 %, High +1.1 %**; single
-places -3.3 to +2.4 %. The old version against itself (Low): mean -1.5 %, single places -6.5 to +3.4 %. So: no cost that this
-measurement can see.
+**Graphics time** (six places with many trees, 1280 x 720 at twice the pixel ratio): mean **Low -1.0 %, High +0.9 %**, single places
+-5.0 to +2.9 %. An older run of the old version against itself (Low) read -1.5 % on the mean. So: no cost that this measurement can see.
 
 **Still weak** (the judges, on both sides alike): smooth solid clumps, faceted crowns seen from below, bare limb ends.
 
@@ -54,9 +53,9 @@ palm views were judged again: **4 / 0** on High, **4 / 0** at phone size.
 
 **Cost:** a coconut palm 134 -> 158 triangles, a royal palm 408 -> 324; no mesh and no draw call more.
 
-**Graphics time**, measured with twenty fronds on the royal palm: Low +1.6 % (-1.0 to +5.8 by view), High +4.1 % (every view slower;
-royal avenues +6.1 and +9.0 %). **Not reliable:** another chat's Blender was writing renders during that run (14:16 to 14:28). The cut to
-sixteen fronds was decided on it; it also saves triangles. The final version: **not measured yet** (see the end).
+**Graphics time** (places with many palms): mean **Low +2.1 %** (-0.3 to +6.0), **High +4.9 %** (+3.7 to +7.7, every view slower), about
+0.1 to 0.6 ms a frame on High here. Medium: about **+6 %**, not a clean figure (three runs, +10.0, +2.8 and +5.9 %, Blender ran for part of each). An earlier run, on which the cut to sixteen fronds was decided, was
+disturbed by another program and is not used.
 
 **Flicker** (`shimmer.mts`: the camera turns by quarter pixels; mean back-and-forth jump of a pixel, solid strips -> feathers):
 High 6.6 to 11.4 -> 6.6 to 10.4, no worse. Low, which has no smoothing pass: coconut avenues +6 to +12 %, the four other views
@@ -68,7 +67,7 @@ frond can look folded or blunt.
 
 Pictures: `palms-high.jpg`, `palms-low-phone.jpg`.
 
-## 3. The old town's trees: `citytrees`, ON by default
+## 3. The old town's trees: `citytrees`, ON by default on Medium and High; Low keeps the trees before
 
 `?citytrees=0` turns it off. Code: `src/world/district/cityTrees.ts`, small guards in `Dressing.ts`. Needs `leaves`.
 
@@ -78,34 +77,47 @@ Pictures: `palms-high.jpg`, `palms-low-phone.jpg`.
 **What it does:** hands them to the city's own trees: leaf cards, the sixteen shapes, feathered palms, wind, leafy shadows.
 Each keeps its place, height and footing (unit test). The crowns are about as wide as before. Near chunks only, as before.
 
-**Blind verdicts:** High, desktop **12 / 0 / 0**; Low, phone size **12 / 0 / 0**. One judge saw a gap under a trunk where the
+**Blind verdicts:** High, desktop **12 / 0 / 0**; Low, phone size **12 / 0 / 0**. The Low version was
+left off all the same, for its graphics time (below). One judge saw a gap under a trunk where the
 paving steps down; the trees are now set 0.2 m into the ground, as the old ones were (not judged again).
 
 **Cost:** a rain tree 552 -> 840 triangles at most. High: chunk 1_-1 draws two meshes more (18 -> 20); all other counts are flat.
 
-**Graphics time: not measured yet** (see the end).
+**Graphics time** (six places close to these trees):
+
+| Preset | Mean | Single places |
+|---|---|---|
+| Low, all leaf cards | **+11.9 %** | -3.7 to +19.1 %, five of six slower |
+| Low, half the cards | +7.1 % | -7.7 to +12.1 % |
+| Low, no cards | +6.4 % | -5.1 to +11.6 % |
+| Medium | +5.5 % (fastest bursts +0.5 %: a noisy run) | -1.6 to +10.7 % |
+| High | +5.1 % | -2.5 to +10.2 % |
+
+The leaf cards are about half of it: they overlap close to the street. The trees cost more even without them, and then lose
+what the judges liked, so **on Low these trees are off** (`cityTreesFor`). To try again: a phone run with the
+gate taken out; the 12 % is about 0.3 ms on this PC.
 
 **Still weak** (the judges): smooth lens-shaped cores show between the leaves, leaf scraps hang free of any branch, limb ends
 are bare. The hedges and the ball shrubs there are untouched and look plain beside the new trees.
 
-Pictures: `oldtown-high.jpg`, `oldtown-low-phone.jpg`.
+Pictures: `oldtown-high.jpg`, `oldtown-low-phone.jpg` (the judged Low version, which is not drawn now).
 
 ## Triangles in the chunks touched (all three together)
 
-Budget: +12 %. Counted with twenty fronds on the royal palms, so the royal palm chunks (6_-3, 4_-4) are lower now.
+Budget: +12 %. Final version.
 
 | Chunk | Low, before -> after | High, before -> after |
 |---|---|---|
 | 13_30 (most palms) | 62,310 -> 63,334 (+1.6 %) | 158,861 -> 163,597 (+3.0 %) |
 | 13_31 | 54,827 -> 55,853 (+1.9 %) | 139,945 -> 142,849 (+2.1 %) |
 | 14_32 | 37,858 -> 39,250 (+3.7 %) | 100,448 -> 104,048 (+3.6 %) |
-| 6_-3 (royal palms) | 47,420 -> 47,586 (+0.4 %) | 94,127 -> 95,823 (+1.8 %) |
-| 4_-4 (royal palms) | 39,072 -> 39,482 (+1.0 %) | 77,464 -> 79,192 (+2.2 %) |
-| 5_9 (most rain trees) | 57,388 -> 57,292 (-0.2 %) | 78,923 -> 80,071 (+1.5 %) |
-| 12_3 | 24,874 -> 24,896 (+0.1 %) | 43,890 -> 44,906 (+2.3 %) |
-| 0_-1 (old town) | 88,141 -> 93,959 (+6.6 %) | 98,491 -> 105,531 (+7.1 %) |
-| 1_-1 (old town) | 31,761 -> 35,047 (**+10.3 %**) | 48,509 -> 52,671 (**+8.6 %**) |
-| 1_0 (old town) | 106,271 -> 108,748 (+2.3 %) | 126,455 -> 129,526 (+2.4 %) |
+| 6_-3 (royal palms) | 47,420 -> 46,178 (-2.6 %) | 94,127 -> 94,415 (+0.3 %) |
+| 4_-4 (royal palms) | 39,072 -> 38,074 (-2.6 %) | 77,464 -> 77,784 (+0.4 %) |
+| 5_9 (most rain trees) | 57,388 -> 57,292 (-0.2 %) | 78,911 -> 80,083 (+1.5 %) |
+| 12_3 | 24,874 -> 24,896 (+0.1 %) | 43,896 -> 44,906 (+2.3 %) |
+| 0_-1 (old town) | 88,141 -> 88,357 (+0.2 %) | 98,629 -> 105,531 (+7.0 %) |
+| 1_-1 (old town) | 31,761 -> 32,097 (+1.1 %) | 48,509 -> 52,671 (**+8.6 %**) |
+| 1_0 (old town) | 106,271 -> 106,383 (+0.1 %) | 126,455 -> 129,526 (+2.4 %) |
 
 ## How the graphics time was measured
 
@@ -115,9 +127,9 @@ Budget: +12 %. Counted with twenty fronds on the royal palms, so the royal palm 
   20 to 40 % apart, and a first try even showed the new trees 13 % "quicker", from one slow run of the old ones.
 - Both versions side by side, drawing the same frame many times back to back: steady, but **the same version against
   itself read 4.3 % quicker in the second window**. So the windows now swap places halfway and the two results are averaged.
-- Another program can load the chip meanwhile: on 2026-12-25 three runs were thrown out because another chat's Blender was
-  rendering (the old fronds took four times as long as an hour before). From 15:49 on a
-  run counts only if no Blender ran during it; the earlier ones (steps 1 and 2 above) were not watched and are to be repeated.
+- Another program can load the chip meanwhile: on 2026-12-25 every run before 18:00 was thrown out, and two later ones, because another chat's Blender was
+  rendering (the old fronds took four times as long as an hour before). Every figure
+  above, but the ones marked, comes from a run under the bench lock during which no Blender ran.
 
 Looked at by eye, not judged: Medium, night and rain at five places (`foot-view.json`); nothing broken was seen.
 Not tested: a real phone, and flicker in a real drive.

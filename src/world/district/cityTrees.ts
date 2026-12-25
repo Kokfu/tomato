@@ -14,8 +14,8 @@ let override: boolean | null = null;
 /** Explicit override (tests, tools). Pass null to follow the URL again. */
 export function setCityTrees(v: boolean | null): void { override = v; }
 /**
- * On for a preset: not on Low, where they took 12 % more graphics time in the old town (the leaf cards overlap close to the
- * street; 7 % with half of them), and nothing without `leaves` (the lumps were made for a city of lumps).
+ * On for a preset: not on Low, where they took 12 % more graphics time in the old town (7 % with
+ * half the leaf cards, 6 % with none), and nothing without `leaves` (the lumps were made for a city of lumps).
  */
 export function cityTreesFor(quality: string): boolean { return quality !== 'low' && cityTreesEnabled(); }
 /** The flag itself, with what it needs. */

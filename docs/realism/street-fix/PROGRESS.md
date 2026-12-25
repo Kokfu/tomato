@@ -857,11 +857,11 @@ Three steps, a flag and a commit each; everything is in `trees4/NOTES.md`, with 
 
 | Step | What | Blind verdict High, desktop / Low, phone size (on : off : same) | Graphics time, Low / High |
 |---|---|---|---|
-| `rainvary` | sixteen shapes of rain tree instead of one | 6 : 4 : 6 / 6 : 1 : 6 (first tuning 1 : 9 : 6, retuned) | -1.3 % / +1.1 %, provisional, to be repeated |
-| `palmfronds` | palm fronds with cut-out leaflets | 12 : 0 : 0 / 12 : 0 : 0 | not measured yet (a first run was disturbed by another program) |
-| `citytrees` | the old town's trees from the city's kit | 12 : 0 : 0 / 12 : 0 : 0 | not measured yet |
+| `rainvary` | sixteen shapes of rain tree instead of one | 6 : 4 : 6 / 6 : 1 : 6 (first tuning 1 : 9 : 6, retuned) | -1.0 % / +0.9 % (noise) |
+| `palmfronds` | palm fronds with cut-out leaflets | 12 : 0 : 0 / 12 : 0 : 0 | +2.1 % / +4.9 % |
+| `citytrees` | the old town's trees from the city's kit | 12 : 0 : 0 / 12 : 0 : 0 | **+11.9 %**, so off on Low / +5.1 % |
 
-Triangles: at most +10.3 % in a chunk (1_-1 on Low); two meshes more in that chunk on High, flat elsewhere. **Phone run owed.**
+Triangles: at most +3.7 % in a chunk on Low (14_32), +8.6 % on High (1_-1); two meshes more in 1_-1 on High, flat elsewhere. **Phone run owed.**
 New tools: `tools/dev/street-fix/tree-gpu.mts` (graphics time, old and new side by side), `shimmer.mts` (flicker in motion),
 `tree-sample.mts` (cameras by lot).
 **Flicker:** on Low the palms jump 6 to 34 % more than the solid strips while the view turns; on High no worse.
@@ -878,7 +878,7 @@ New tools: `tools/dev/street-fix/tree-gpu.mts` (graphics time, old and new side 
 | `aprons` | on | blind 9 : 1 : 2, mostly low confidence; phone run owed |
 | `rainvary` | on | blind 6 : 4 : 6 and 6 : 1 : 6 after a retune, mild; phone run owed |
 | `palmfronds` | on | blind 12 : 0 and 12 : 0; phone run owed |
-| `citytrees` | on | blind 12 : 0 and 12 : 0; phone run owed |
+| `citytrees` | on (Medium, High) | blind 12 : 0 and 12 : 0; Low keeps the old trees: +12 % graphics time there |
 | `verges` | off | two tries, not preferred |
 | `springfix` | on | blind 8 : 0 : 8, budgets met; phone A/B: no measurable change (`perf-phone-24/`) |
 | `sarafix` | on | blind 16 : 0 : 4, budgets met (at most +5.2 % in a chunk); phone A/B: no measurable change (`perf-phone-25/`) |
