@@ -8,7 +8,7 @@ import { parseFlags } from '../../src/flags.ts';
 import { setTrees, treeKit } from '../../src/world/trees.ts';
 import { FROND, leafMaterial, palmFrondsEnabled, setLeaves, setPalmFronds } from '../../src/world/leaves.ts';
 import { readFileSync } from 'node:fs';
-import { CITY_DIP, cityTrees, cityTreesEnabled, setCityTrees } from '../../src/world/district/cityTrees.ts';
+import { CITY_DIP, cityTrees, cityTreesEnabled, cityTreesFor, setCityTrees } from '../../src/world/district/cityTrees.ts';
 import { setM5 } from '../../src/world/district/m5.ts';
 import { PROP, chunkProps, propObstacles } from '../../src/world/district/props.ts';
 import type { ChunkData } from '../../src/world/types.ts';
@@ -130,13 +130,14 @@ test('palmfronds: the shader cuts leaflets only on fronds, and the patch is not 
 });
 
 const chunk = (key: string): ChunkData => JSON.parse(readFileSync(`public/data/kuching/chunks/${key}.json`, 'utf8')) as ChunkData;
-const ctx = { quality: { name: 'low', treeDensity: 0.35 }, collision: { insideStructure: () => false, insideBuilding: () => false, inWater: () => false }, height: { sample: () => 0 } } as unknown as BuildContext;
+const ctx = { quality: { name: 'medium', treeDensity: 0.35 }, collision: { insideStructure: () => false, insideBuilding: () => false, inWater: () => false }, height: { sample: () => 0 } } as unknown as BuildContext;
 
 test('citytrees: its own flag, and nothing without the leaf cards', () => {
   assert.equal(parseFlags('').citytrees, true);
   assert.equal(parseFlags('?citytrees=0').citytrees, false);
   assert.equal(cityTreesEnabled(), false, 'no location under node');
-  try { setCityTrees(true); setTrees(true); assert.equal(cityTreesEnabled(), false); assert.deepEqual(cityTrees(chunk('0_-1')), []); setLeaves(true); assert.equal(cityTreesEnabled(), true); } finally { reset(); }
+  try { setCityTrees(true); setTrees(true); assert.equal(cityTreesEnabled(), false); assert.deepEqual(cityTrees(chunk('0_-1')), []); setLeaves(true); assert.equal(cityTreesEnabled(), true);
+    assert.deepEqual(['low', 'medium', 'high'].map(cityTreesFor), [false, true, true], 'Low keeps the trees before: graphics time'); } finally { reset(); }
 });
 
 test('citytrees: every rain tree and palm of the old town stands where it stood, as tall as it was; its footing stays', () => {
@@ -159,6 +160,8 @@ test('citytrees: every rain tree and palm of the old town stands where it stood,
         assert.ok(Math.abs(treeTop(t) - CITY_DIP - trees[i].top) < 1e-6 && trees[i].top >= 8.5 && trees[i].top <= 11.5);
         assert.ok(Math.abs(m.r - trees[i].r) < 1e-6);
       });
+      const low = { ...ctx, quality: { ...ctx.quality, name: 'low' } } as BuildContext, lowOn = treeSites(data, low);
+      setCityTrees(false); assert.deepEqual(lowOn, treeSites(data, low), 'nothing changes on Low'); setCityTrees(true);
       assert.equal(treeSites(data, ctx, true).length, (setCityTrees(false), treeSites(data, ctx, true).length), 'the far chunk is as before');
     }
     assert.ok(rain >= 30 && palms >= 20, `${rain} rain trees, ${palms} palms`);

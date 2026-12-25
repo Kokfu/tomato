@@ -27,7 +27,7 @@ import { ROYAL_CLEAR, royalPalmSites } from './royalPalms.ts';
 import { chunkInPadang, padangRainTrees, pmEnabled } from './district/padang.ts';
 import { chunkInEast, peEnabled, peOnMedian, peRainTrees, peTrees } from './district/padunganEast.ts';
 import { taPalms } from './district/tunkuAbdulRahman.ts';
-import { CITY_DIP, cityTrees } from './district/cityTrees.ts';
+import { CITY_DIP, cityTrees, cityTreesFor } from './district/cityTrees.ts';
 import { SPRING_FRONT_TREE, springFrontTrees } from './district/springFront.ts';
 
 /** Tree forms (N1-M2). Species are not mapped anywhere: the mix stands in for Kuching's planting (inferred appearance). */
@@ -376,7 +376,7 @@ export function treeSites(data: ChunkData, ctx: BuildContext, far = false): Tree
   }
   // Street fix round 4 (`citytrees`): the old town's rain trees and promenade palms, drawn by Dressing.ts before.
   // (sizes through measure(): a palm without `top` stands 6 + 5.5 a metres with fronds of 2.6 + 1.1 b)
-  if (!far) for (const t of cityTrees(data)) {
+  if (!far && cityTreesFor(ctx.quality.name)) for (const t of cityTrees(data)) {
     const wx = Math.round((ox + t.x) * 10), wz = Math.round((oz + t.z) * 10), b = hash(wz + 17, wx - 5), dip = CITY_DIP, top = t.top + dip;
     if (t.palm) out.push({ x: t.x, z: t.z, kind: TREE.palm, dip, a: (top - 6) / 5.5, b: (t.r - 2.6) / 1.1 + (b - 0.5) * 0.5 });
     else out.push({ x: t.x, z: t.z, kind: TREE.rain, dip, a: hash(wx, wz), b, top, wide: t.r / (crownRadius(top) * CANOPY_DRAWN * (0.8 + b * 0.35) * 1.25) });

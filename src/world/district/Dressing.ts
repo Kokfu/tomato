@@ -16,7 +16,7 @@ import { lightPool } from '../StreetFurniture.ts';
 import { LIGHT_KIND } from '../nightRain.ts';
 import type { BuildContext } from '../ChunkManager.ts';
 import { PROP, chunkProps, medianRuns, stationOfChunk } from './props.ts';
-import { cityTreesEnabled } from './cityTrees.ts';
+import { cityTreesFor } from './cityTrees.ts';
 import type { Prop } from './props.ts';
 import { MB_CARRIAGEWAY, MB_NORTH, inDistrict, lineLength, pointAt } from './mainBazaar.ts';
 
@@ -269,7 +269,7 @@ export function buildDressing(data: ChunkData, ctx: BuildContext): THREE.Object3
     return [m];
   }
   const solid = new GeoBuf(), leaf = new GeoBuf(), glow = new GeoBuf(), pools = new GeoBuf();
-  const low = ctx.quality.name === 'low', kitTrees = cityTreesEnabled(); // (round 4: the trees are VegetationBuilder's then)
+  const low = ctx.quality.name === 'low', kitTrees = cityTreesFor(ctx.quality.name); // (round 4: the trees are VegetationBuilder's then)
   const inside = (x: number, z: number) => x >= 0 && x < CHUNK_SIZE && z >= 0 && z < CHUNK_SIZE;
   const white = new THREE.Color(0xffffff);
 
