@@ -61,7 +61,10 @@ test('budget: chunk 0_0 grows by at most +16,487 tris (< 12 % of the 137,397 V8.
   // 2026-12-24 street fix round 4 (`aprons`, now on by default): painted parking bays along one car park aisle, +18.
   // 2026-12-24 street fix round 4 (`signs2`, on in this helper's page): the signboards put together from cells, more upper
   // boards and blade signs on the chunk's shop rows, +66. With ?signs2=0 the sum without it holds.
-  assert.equal(off, 137397 + 10636 + 545 + 2922 + 144 - 604 + 78 + 228 + 2814 - 70 + 2538 + 403 + 1476 + 993 + 18 + 66, 'flag-off chunk 0_0 baseline moved');
+  // 2026-12-25 street fix round 4, trees (`rainvary`, `palmfronds`, `citytrees`, on in this helper's page): rain trees of
+  // sixteen shapes, some lacking a clump, -84; thirteen palms with feathered fronds (24 triangles each), +312; no tree of the
+  // old town stands in this chunk. With all three off the sum without them holds.
+  assert.equal(off, 137397 + 10636 + 545 + 2922 + 144 - 604 + 78 + 228 + 2814 - 70 + 2538 + 403 + 1476 + 993 + 18 + 66 - 84 + 312, 'flag-off chunk 0_0 baseline moved');
   assert.ok(on - off <= 16487, `delta ${on - off}`);
   assert.ok(on - off < 0.12 * 137397);
   assert.deepEqual(ON.perChunk['0_-1'], OFF.perChunk['0_-1'], 'chunk 0_-1 must not change');

@@ -7,6 +7,8 @@
 //   res: the pixel ratio is multiplied by this, so that shading weighs more. Life is off, the hour and the weather fixed.
 // The whole is done twice with the two windows' places swapped, and the two results averaged: the same version against
 // itself read 5 to 7 % quicker in the second window.
+// Other work on the chip can only slow a burst down: where medians and fastest bursts disagree, or a place takes far
+// longer than in another run, the run was disturbed and is to be repeated.
 //   Give the same query twice to see the noise. The result includes the processor's share of drawing, the same for both.
 import { readFileSync } from 'node:fs';
 import { chromium } from '@playwright/test';
@@ -50,7 +52,7 @@ async function stand(page: Page, v: { name: string; cam: Record<string, number> 
   for (let same = 0, was = -1, n = 0; same < 3 && n < 40; n++) { await page.waitForTimeout(400); const t = await page.evaluate(() => (window as any).__k3d.renderer.info.render.triangles); same = Math.abs(t - was) <= was * 0.002 ? same + 1 : 0; was = t; }
   return page.evaluate(() => { const i = (window as any).__k3d.renderer.info.render; (window as any).__tree.hold = true; return { calls: i.calls, tris: i.triangles }; });
 }
-interface Row { a: number; b: number; d: number[]; ia: { calls: number; tris: number }; ib: { calls: number; tris: number } }
+interface Row { a: number; b: number; fa: number; fb: number; d: number[]; ia: { calls: number; tris: number }; ib: { calls: number; tris: number } }
 const rounds: Row[][] = [];
 for (const swapped of [false, true]) {
 const first = await open(swapped ? qb : qa), second = await open(swapped ? qa : qb), A = swapped ? second : first, B = swapped ? first : second, rows: Row[] = [];
@@ -61,15 +63,16 @@ for (const v of views) {
   const a: number[] = [], b: number[] = [];
   for (let i = 0; i < +pairs; i++) for (const s of i % 2 ? ['b', 'a'] : ['a', 'b']) (s === 'a' ? a : b).push(await burst(s === 'a' ? A : B, n));
   const d = a.map((x, i) => (b[i] / x - 1) * 100);
-  rows.push({ a: med(a), b: med(b), d, ia, ib });
+  rows.push({ a: med(a), b: med(b), fa: Math.min(...a), fb: Math.min(...b), d, ia, ib });
 }
 rounds.push(rows); await A.context().close(); await B.context().close();
 }
 console.log(`${quality}, ${size} x${res}, 2 x ${pairs} pairs, windows swapped between; ms a frame: a "${qa}" | b "${qb}"`);
-const rel: number[] = [];
+const rel: number[] = [], fast: number[] = [];
 views.forEach((v, i) => {
-  const [p, s] = rounds.map((r) => r[i]), m = (med(p.d) + med(s.d)) / 2; rel.push(m);
-  console.log(`${v.name.padEnd(22)} ${((p.a + s.a) / 2).toFixed(2)} | ${((p.b + s.b) / 2).toFixed(2)} | ${m >= 0 ? '+' : ''}${m.toFixed(1)} % (b in the second window ${med(p.d).toFixed(1)}, in the first ${med(s.d).toFixed(1)}) | calls ${p.ia.calls} ${p.ib.calls} | ktris ${(p.ia.tris / 1e3).toFixed(0)} ${(p.ib.tris / 1e3).toFixed(0)}`);
+  const [p, s] = rounds.map((r) => r[i]), m = (med(p.d) + med(s.d)) / 2, f = ((p.fb + s.fb) / (p.fa + s.fa) - 1) * 100; rel.push(m); fast.push(f);
+  console.log(`${v.name.padEnd(22)} ${((p.a + s.a) / 2).toFixed(2)} | ${((p.b + s.b) / 2).toFixed(2)} | ${m >= 0 ? '+' : ''}${m.toFixed(1)} % (b in the second window ${med(p.d).toFixed(1)}, in the first ${med(s.d).toFixed(1)}; fastest bursts ${((p.fa + s.fa) / 2).toFixed(2)} | ${((p.fb + s.fb) / 2).toFixed(2)}, ${f >= 0 ? '+' : ''}${f.toFixed(1)} %) | calls ${p.ia.calls} ${p.ib.calls} | ktris ${(p.ia.tris / 1e3).toFixed(0)} ${(p.ib.tris / 1e3).toFixed(0)}`);
 });
-console.log(`mean of the views      ${(rel.reduce((s, x) => s + x, 0) / rel.length).toFixed(1)} %`);
+const mean = (x: number[]): string => (x.reduce((s, y) => s + y, 0) / x.length).toFixed(1);
+console.log(`mean of the views      ${mean(rel)} %, of the fastest bursts ${mean(fast)} %`);
 await browser.close();

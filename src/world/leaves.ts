@@ -306,13 +306,14 @@ const FROND_VERT: [string, string][] = [
 const swap = (s: string, pairs: [string, string][]): string => pairs.reduce((t, [a, b]) => { if (!t.includes(a)) throw new Error(`leaves: ${a}`); return t.replace(a, () => b); }, s);
 /**
  * A frond's leaflets: they leave the rib slanting to the tip, narrow to a point and differ in length and shade. Where a
- * leaflet is less than about two pixels wide they run together again (a cut that fine only flickers). The underside is lit
+ * leaflet is less than two to five pixels wide they run together again (a cut that fine only flickers: with one to two and
+ * a half pixels, royal palms on Low flickered half as much again as the solid strips; shimmer.mts). The underside is lit
  * like the top (leafMaterial), so it is darkened here: in the leaves' own shade, some light coming through.
  */
 const FROND_FRAG = (backShade: string): string => /* glsl */ `
     float k3s = abs(vLeaf.y), k3q = vLeaf.x * ${FROND.leaflets.toFixed(1)} - k3s * 1.9, k3w = fwidth(k3q);
     float k3i = floor(k3q), k3h = fract(sin(k3i * 12.9898 + (vLeaf.y > 0.0 ? 4.1 : 0.0)) * 437.585);
-    float k3blur = max(smoothstep(0.4, 0.85, k3w), vLeaf.w);
+    float k3blur = max(smoothstep(0.2, 0.5, k3w), vLeaf.w);
     float k3gap = abs(fract(k3q) - 0.5) * 2.0 - mix(mix(0.86, 0.3, k3s * k3s) * (0.85 + 0.15 * k3h), 1.01, k3blur);
     if (k3s > 0.07 && (k3gap > 0.0 || k3s > mix(0.7 + 0.3 * k3h, 1.01, k3blur))) discard;
     k3leaf = vec4(vec3((0.84 + 0.3 * k3h * (1.0 - k3blur)) * (k3s < 0.07 ? 1.12 : 1.0)${backShade}), 1.0);`;
